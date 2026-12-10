@@ -9,11 +9,20 @@ import numpy as np
 import trimesh
 
 
+def srgb_to_linear_u8(c):
+    """COLOR_0 is linear in glTF. The palette is written in sRGB: convert the RGB channels."""
+    c = np.asarray(c, np.uint8).copy()
+    x = c[:, :3] / 255.0
+    lin = np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+    c[:, :3] = np.round(lin * 255).astype(np.uint8)
+    return c
+
+
 def _glb(layers):
     scene = trimesh.Scene()
     for name, (v, f, c, fid) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
-        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=c)
+        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(c))
         if fid is not None:
             mesh.vertex_attributes["_FEATURE_ID"] = fid.astype(np.float32)
         _ = mesh.vertex_normals          # fill the cache so that the exporter writes NORMAL

@@ -87,7 +87,10 @@ class Terrain:
         verts, faces = np.concatenate(verts), np.concatenate(faces)
         # weld the vertices that pieces share along triangle borders
         uniq, inverse = np.unique(np.round(verts, 3), axis=0, return_inverse=True)
-        return uniq, inverse.reshape(-1)[faces]
+        faces = inverse.reshape(-1)[faces]
+        a, b, c = (uniq[faces[:, k]] for k in range(3))
+        cross = (b[:, 0] - a[:, 0]) * (a[:, 2] - c[:, 2]) - (a[:, 2] - b[:, 2]) * (c[:, 0] - a[:, 0])
+        return uniq, faces[np.abs(cross) > 2e-3]     # drop slivers made by the weld
 
 
 def load_dem_terrain(dem_path, to_lonlat, half, cell, smooth_sigma_px=1.5):

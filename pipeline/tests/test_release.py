@@ -53,8 +53,10 @@ def check_release(folder):
     assert ids <= set(table)
     assert (face_normals(scene.geometry["roofs"])[:, 1] > -1e-9).all(), "a roof face looks down"
     assert (np.abs(face_normals(scene.geometry["walls"])[:, 1]) < 0.01).all(), "a wall face is not vertical"
-    terrain = scene.geometry["terrain"]
-    assert (face_normals(terrain)[:, 1] > 0).all(), "a terrain face looks down"
+    for name in ("terrain", "roads", "green", "water"):
+        if name in scene.geometry:
+            n = face_normals(scene.geometry[name])
+            assert (n[:, 1] > 0).all(), f"a {name} face looks down"
     for b in table.values():
         assert b["height_method"] in METHODS
         assert b["eave_m"] <= b["height_m"] + 1e-6

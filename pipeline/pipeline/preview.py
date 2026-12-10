@@ -23,6 +23,7 @@ def load_triangles(glb):
     for name, g in scene.geometry.items():
         v, f = np.asarray(g.vertices), np.asarray(g.faces)
         c = np.asarray(g.visual.vertex_colors)[:, :3] / 255.0
+        c = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)   # COLOR_0 is linear: show sRGB
         tris.append(v[f])
         cols.append(c[f].mean(axis=1))
         names += [name] * len(f)
