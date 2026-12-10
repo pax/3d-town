@@ -17,7 +17,7 @@ from shapely import STRtree
 from shapely.ops import transform
 
 from .features import parse_levels, parse_number
-from .roofs import pick_shape
+from .roofs import is_flat
 
 log = logging.getLogger("pipeline")
 
@@ -101,7 +101,7 @@ def assign_heights(items, matches, overrides, finish=True):
             it.update(height_m=h_tag, height_method="osm_height",
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
         elif levels and 0 < levels <= 60:
-            pitched = pick_shape(it["poly"], tags.get("roof:shape")) != "flat"
+            pitched = not is_flat(it["poly"], tags)
             eave = levels * LEVEL_M
             it.update(height_m=eave + (ROOF_ALLOWANCE if pitched else 0.0), eave_hint=eave if pitched else None,
                       height_method="osm_levels",

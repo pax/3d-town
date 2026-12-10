@@ -19,8 +19,11 @@ OSM_URL = "https://download.geofabrik.de/europe/romania-latest.osm.pbf"
 EUBUCCO_URL = "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id={r}/{r}.parquet"
 DEM_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/"
            "Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif")
+GEDTM_URL = ("https://s3.opengeohub.org/global/dtm/v1.2/"
+             "gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif")
 LICENCES = {"osm": "ODbL 1.0, © OpenStreetMap contributors",
             "eubucco": "ODbL 1.0 (EUBUCCO v0.2)",
+            "gedtm30": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
             "dem": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"}
 
 
@@ -79,3 +82,42 @@ def crop_osm(pbf, bbox, out):
     log.info("osmium extract (bbox %s)", b)
     subprocess.run(cmd, check=True)
     return out
+
+
+def ensure_gedtm30(town_id, bounds):
+    """Pin a window of the GEDTM30 cloud file (docs/specs/terrain.md section 4). `bounds` is
+    (lon_min, lat_min, lon_max, lat_max). Later builds read the saved window, not the URL.
+    The raw values are metres: the file scale tag (0.1) is not applied."""
+    import numpy as np
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    SOURCES.mkdir(parents=True, exist_ok=True)
+    registry_path = SOURCES / "SOURCES.json"
+    registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
+    name = f"gedtm30_{town_id}_window.tif"
+    path = SOURCES / name
+    if path.exists():
+        entry = registry.get(name)
+        if entry is None or entry["sha256"] != sha256(path):
+            raise RuntimeError(f"{name} does not match SOURCES.json")
+        return path, entry
+    log.info("read the GEDTM30 window %s", bounds)
+    with rasterio.Env(GDAL_HTTP_TIMEOUT=60, GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        with rasterio.open("/vsicurl/" + GEDTM_URL) as src:
+            win = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
+            dem = src.read(1, window=win).astype("float64")
+            transform = src.window_transform(win)
+            nodata = src.nodata
+    if (nodata is not None and (dem == nodata).any()) or not np.isfinite(dem).all() or (dem > 1e6).any():
+        raise RuntimeError("the GEDTM30 window holds NoData cells: stop")
+    with rasterio.open(path, "w", driver="GTiff", height=dem.shape[0], width=dem.shape[1], count=1,
+                       dtype="float32", crs="EPSG:4326", transform=transform, compress="lzw") as dst:
+        dst.write(dem.astype("float32"), 1)
+    head = requests.head(GEDTM_URL, timeout=60)
+    registry[name] = {"url": GEDTM_URL, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                      "window_bounds_lonlat": [round(b, 6) for b in bounds],
+                      "etag": head.headers.get("ETag"), "last_modified": head.headers.get("Last-Modified"),
+                      "sha256": sha256(path), "bytes": path.stat().st_size, "licence": LICENCES["gedtm30"]}
+    registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    return path, registry[name]

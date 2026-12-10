@@ -1,17 +1,19 @@
-"""Terrain: a regular grid in local metres (x east, y north), smoothed Copernicus DEM.
+"""Terrain: a regular 10 m grid in local metres (x east, y north) on one bare-earth surface.
 
 Heights stored here are absolute elevations. `height()` returns metres above the origin elevation,
-that is the scene Y. The interpolation follows the mesh triangles exactly, so a base that is
-computed from `height()` touches the rendered mesh.
+that is the scene Y. The interpolation follows the mesh triangles exactly (docs/specs/terrain.md
+section 5), so every layer that uses `height()` touches the rendered mesh.
 """
 import logging
 
 import numpy as np
 import shapely
-from shapely import Polygon
+from shapely import STRtree
 import trimesh
 
 log = logging.getLogger("pipeline")
+SKIRT_DROP_M = 10.0
+SKIRT_SHADE = 0.8
 
 
 class Terrain:
@@ -25,6 +27,8 @@ class Terrain:
         self.axis = -half + cell * np.arange(self.n + 1)
 
     def height(self, x, y):
+        """Barycentric height. Every cell splits along the diagonal from its north-west node to its
+        south-east node: triangle (a, b, d) in the south-west, (b, c, d) in the north-east."""
         x = np.clip(np.asarray(x, float), -self.half, self.half - 1e-9)
         y = np.clip(np.asarray(y, float), -self.half, self.half - 1e-9)
         gx, gy = (x + self.half) / self.cell, (y + self.half) / self.cell
@@ -32,55 +36,67 @@ class Terrain:
         fx, fy = gx - i, gy - j
         ha, hb = self.h[j, i], self.h[j, i + 1]
         hc, hd = self.h[j + 1, i + 1], self.h[j + 1, i]
-        low = ha + fx * (hb - ha) + fy * (hc - hb)     # triangle a, b, c
-        up = ha + fx * (hc - hd) + fy * (hd - ha)      # triangle a, c, d
-        return np.where(fx >= fy, low, up)
+        sw = ha + fx * (hb - ha) + fy * (hd - ha)
+        ne = hc + (1 - fx) * (hd - hc) + (1 - fy) * (hb - hc)
+        return np.where(fx + fy <= 1.0, sw, ne)
 
     def triangles_xy(self):
         """All terrain triangles as an array (T, 3, 2), same order as the mesh faces."""
-        n, ax = self.n, self.axis
+        ax = self.axis
         X0, Y0 = np.meshgrid(ax[:-1], ax[:-1])
         X1, Y1 = X0 + self.cell, Y0 + self.cell
         a, b, c, d = (np.stack([X, Y], -1).reshape(-1, 2) for X, Y in
                       ((X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)))
-        return np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)])
+        return np.concatenate([np.stack([a, b, d], 1), np.stack([b, c, d], 1)])
 
     def mesh(self, color):
-        """Scene-space mesh. Vertices (x, y_up, z = -north)."""
+        """Scene-space mesh (x, y_up, z = -north) with a vertical skirt round the edge."""
         n = self.n
         X, Y = np.meshgrid(self.axis, self.axis)
         verts = np.column_stack([X.ravel(), self.h.ravel(), -Y.ravel()])
         idx = np.arange((n + 1) ** 2).reshape(n + 1, n + 1)
         a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
-        faces = np.concatenate([np.stack([a, b, c], -1).reshape(-1, 3),
-                                np.stack([a, c, d], -1).reshape(-1, 3)])
-        return verts, faces, np.tile(np.array(color, np.uint8), (len(verts), 1))
+        faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3),
+                                np.stack([b, c, d], -1).reshape(-1, 3)])
+        cols = np.tile(np.array(color, np.uint8), (len(verts), 1))
+        # skirt: counter-clockwise walk of the border nodes, outward-facing quads
+        border = ([(0, i) for i in range(n)] + [(j, n) for j in range(n)] +
+                  [(n, i) for i in range(n, 0, -1)] + [(j, 0) for j in range(n, 0, -1)])
+        nodes = [(j, i) for j, i in border]
+        bottom = float(self.h.min()) - SKIRT_DROP_M
+        sv, sf = [], []
+        for (j0, i0), (j1, i1) in zip(nodes, nodes[1:] + nodes[:1]):
+            k = len(sv)
+            p, q = verts[j0 * (n + 1) + i0], verts[j1 * (n + 1) + i1]
+            sv += [(p[0], bottom, p[2]), (q[0], bottom, q[2]), tuple(q), tuple(p)]
+            sf += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+        sv, sf = np.array(sv), np.array(sf) + len(verts)
+        shade = np.tile((np.array(color, np.uint8) * SKIRT_SHADE).astype(np.uint8), (len(sv), 1))
+        return np.concatenate([verts, sv]), np.concatenate([faces, sf]), np.concatenate([cols, shade])
 
     def drape(self, geom, dy):
-        """Clip a (multi)polygon to the terrain triangles. Return scene vertices and faces."""
+        """Cut a (multi)polygon by the terrain triangles and lift each piece onto its triangle.
+        Return scene vertices and faces."""
         if geom is None or geom.is_empty:
             return np.zeros((0, 3)), np.zeros((0, 3), int)
-        tris = self.triangles_xy()
-        tri_geoms = shapely.polygons(tris)
+        tri_geoms = shapely.polygons(self.triangles_xy())
         geom = shapely.make_valid(geom)
         shapely.prepare(geom)
-        hit = np.nonzero(shapely.intersects(tri_geoms, geom))[0]
+        hit = np.sort(STRtree(tri_geoms).query(geom, predicate="intersects"))
         verts, faces = [], []
         count = 0
         for k in hit:
             piece = shapely.intersection(tri_geoms[k], geom)
-            for g in getattr(piece, "geoms", [piece]):
+            for g in shapely.get_parts(piece):
                 if g.geom_type != "Polygon" or g.area < 0.02:
                     continue
-                v, f = trimesh.creation.triangulate_polygon(g, engine="earcut")
+                tris = shapely.get_parts(shapely.constrained_delaunay_triangles(g))
+                v = np.array([shapely.get_coordinates(t)[:3] for t in tris]).reshape(-1, 2)
+                if len(v) == 0:
+                    continue
                 y = self.height(v[:, 0], v[:, 1]) + dy
                 verts.append(np.column_stack([v[:, 0], y, -v[:, 1]]))
-                f = f.copy()
-                # keep the face normal upward in the scene (x, y_up, -north)
-                a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
-                cross = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
-                f[cross < 0] = f[cross < 0][:, ::-1]
-                faces.append(f + count)
+                faces.append(np.arange(len(v)).reshape(-1, 3) + count)
                 count += len(v)
         if not verts:
             return np.zeros((0, 3)), np.zeros((0, 3), int)
@@ -89,33 +105,66 @@ class Terrain:
         uniq, inverse = np.unique(np.round(verts, 3), axis=0, return_inverse=True)
         faces = inverse.reshape(-1)[faces]
         a, b, c = (uniq[faces[:, k]] for k in range(3))
-        cross = (b[:, 0] - a[:, 0]) * (a[:, 2] - c[:, 2]) - (a[:, 2] - b[:, 2]) * (c[:, 0] - a[:, 0])
+        # scene cross product y component: positive when the face looks up
+        cross = (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0]) - (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2])
+        faces = np.where((cross < 0)[:, None], faces[:, ::-1], faces)
         return uniq, faces[np.abs(cross) > 2e-3]     # drop slivers made by the weld
 
+    def outline_samples(self, poly, step=2.0):
+        """Points on every ring of `poly`: the vertices and a sample every `step` metres."""
+        pts = []
+        for ring in [poly.exterior, *poly.interiors]:
+            c = np.array(ring.coords)
+            for p, q in zip(c[:-1], c[1:]):
+                m = max(int(np.ceil(np.hypot(*(q - p)) / step)), 1)
+                pts.append(p + (q - p) * (np.arange(m) / m)[:, None])
+        return np.concatenate(pts)
 
-def load_dem_terrain(dem_path, to_lonlat, half, cell, smooth_sigma_px=1.5):
-    """Sample the smoothed DSM on the terrain grid. `to_lonlat(e, n)` maps local metres to lon, lat."""
+
+def read_window(path, bounds):
+    """Read the raster cells that cover `bounds` (lon_min, lat_min, lon_max, lat_max). Return (array, transform)."""
     import rasterio
-    from scipy.ndimage import gaussian_filter, minimum_filter
-    from scipy.interpolate import RegularGridInterpolator
+    from rasterio.windows import from_bounds
+    with rasterio.open(path) as src:
+        win = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
+        return src.read(1, window=win).astype("float64"), src.window_transform(win)
 
+
+def load_terrain(source, window_path, glo_path, e0, n0, half, cell):
+    """Absolute elevations on the grid (rows = north ascending). `source`: 'gedtm30' or 'glo30'.
+
+    gedtm30: the pinned window. glo30: the Copernicus tile, with a 5 x 5 grey opening and no blur.
+    Both are resampled once to the grid (cubic spline, EPSG:3844, nodes at multiples of `cell` from
+    the origin). The T1 check of docs/specs/terrain.md stops the build when the two sources disagree.
+    """
+    import rasterio
+    from rasterio.transform import Affine, array_bounds
+    from rasterio.warp import Resampling, reproject
+    from scipy.ndimage import grey_opening
+
+    with rasterio.open(window_path) as src:
+        gedtm, tf = src.read(1).astype("float64"), src.transform
+        bounds = rasterio.transform.array_bounds(*gedtm.shape, tf)    # (west, south, east, north)
+    glo, glo_tf = read_window(glo_path, bounds)
+    if not np.isfinite(gedtm).all() or (gedtm > 1e6).any():
+        raise RuntimeError("T1: the GEDTM30 window holds NoData cells")
+    diff = float(np.median(gedtm) - np.median(glo))
+    log.info("T1: GEDTM30 median %.1f m, GLO-30 median %.1f m (difference %.1f m)", np.median(gedtm), np.median(glo), diff)
+    if abs(diff) > 10:
+        raise RuntimeError(f"T1: the medians of GEDTM30 and GLO-30 differ by {diff:.1f} m")
+    if source == "gedtm30":
+        arr, src_tf = gedtm, tf
+    elif source == "glo30":
+        arr, src_tf = grey_opening(glo, size=5), glo_tf
+    else:
+        raise ValueError(f"terrain.source must be gedtm30 or glo30, not {source!r}")
     n = int(round(2 * half / cell))
-    ax = -half + cell * np.arange(n + 1)
-    X, Y = np.meshgrid(ax, ax)
-    lon, lat = to_lonlat(X, Y)
-    with rasterio.open(dem_path) as ds:
-        pad = 6
-        r0, c0 = ds.index(lon.min(), lat.max())
-        r1, c1 = ds.index(lon.max(), lat.min())
-        win = rasterio.windows.Window(c0 - pad, r0 - pad, c1 - c0 + 2 * pad + 1, r1 - r0 + 2 * pad + 1)
-        arr = ds.read(1, window=win).astype(np.float64)
-        tf = ds.window_transform(win)
-    # DSM: roofs and trees make bumps. A 3x3 minimum removes thin peaks, then a Gaussian smooths.
-    arr = gaussian_filter(minimum_filter(arr, size=3), smooth_sigma_px)
-    rows, cols = arr.shape
-    lons = tf.c + tf.a * (np.arange(cols) + 0.5)
-    lats = tf.f + tf.e * (np.arange(rows) + 0.5)       # descending
-    interp = RegularGridInterpolator((lats[::-1], lons), arr[::-1], bounds_error=True)
-    z = interp(np.column_stack([lat.ravel(), lon.ravel()])).reshape(lon.shape)
-    log.debug("DEM terrain: min %.1f max %.1f m", z.min(), z.max())
+    dst_tf = Affine(cell, 0, e0 - half - cell / 2, 0, -cell, n0 + half + cell / 2)
+    out = np.full((n + 1, n + 1), np.nan)
+    reproject(arr, out, src_transform=src_tf, src_crs="EPSG:4326", dst_transform=dst_tf, dst_crs="EPSG:3844",
+              resampling=Resampling.cubic_spline, dst_nodata=np.nan)
+    if not np.isfinite(out).all():
+        raise RuntimeError("the terrain grid reaches beyond the DEM window")
+    z = out[::-1]                      # row 0 = south
+    log.debug("terrain %s: min %.1f max %.1f m", source, z.min(), z.max())
     return z

@@ -17,7 +17,7 @@ def main():
                         datefmt="%H:%M:%S")
     if a.fixture:
         from .fixture import build_fixture
-        out = a.out or REPO / "viewer/public/towns/fixture"
+        out = a.out or REPO / "viewer/public/towns/fixture-py"
         m = build_fixture(out)
         print(f"fixture written to {out}: {m['files']['scene']['bytes']} bytes GLB, {m['stats']}")
         from .preview import render_release

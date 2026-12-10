@@ -50,7 +50,7 @@ def build_fixture(out_dir, seed=1):
     road = LineString([(-90, -5), (90, -5)]).buffer(4, cap_style="flat")
     plaza = _rect(30, 45, 30, 20)
     green = _rect(-45, -10, 24, 18)
-    surfaces = [("green", "green", green, 0.05), ("roads", "road", road, 0.12), ("roads", "plaza", plaza, 0.12)]
+    surfaces = [("green", "green", green, 0.05), ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     trees = [(-45, -10), (-40, -14), (-50, -6), (25, 40), (35, 50)]
     layers, _ = build_scene(buildings, terrain, surfaces, trees, seed)
 

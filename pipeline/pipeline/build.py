@@ -16,11 +16,12 @@ from .export import write_release
 from .features import read_osm, repair, split_features, to_local_transformer
 from .heights import assign_heights, load_eubucco, load_overrides, match_eubucco
 from .scene import Building, build_scene
-from .terrain import Terrain, load_dem_terrain
+from .terrain import Terrain, load_terrain
 
 log = logging.getLogger("pipeline")
 REPO = Path(__file__).resolve().parents[2]
-CELL_M = 8.0
+CELL_M = 10.0
+TERRAIN_EXTRA_M = 20.0     # terrain reaches this far beyond the context ring
 MIN_PIECE_M2 = 8.0
 
 
@@ -126,13 +127,25 @@ def build_town(town_yaml, out_dir=None):
             final.append({**o, "poly": q})
     final += part_items
 
-    # 5. terrain (needed for the origin elevation)
-    n_cells = int(np.ceil(2 * half_ctx / CELL_M))
-    cell = 2 * half_ctx / n_cells
-    elev = load_dem_terrain(dem, lambda X, Y: back.transform(X + e0, Y + n0), half_ctx, cell)
-    probe = Terrain(half_ctx, cell, elev, 0.0)
+    # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
+    terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
+    half_ter = half_ctx + TERRAIN_EXTRA_M
+    gedtm_path = None
+    if terrain_src == "gedtm30":
+        m = half_ter + 150      # square, buffer, 20 m and a margin for the resampling
+        cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+        gedtm_path, gedtm_src = fetch.ensure_gedtm30(
+            tid, (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)))
+    elif gedtm_path is None and terrain_src != "glo30":
+        raise ValueError(f"terrain.source must be gedtm30 or glo30, not {terrain_src!r}")
+    if terrain_src == "glo30":
+        # the T1 check still needs a GEDTM30 window to compare with: use it when it is pinned
+        pinned = fetch.SOURCES / f"gedtm30_{tid}_window.tif"
+        gedtm_path = pinned if pinned.exists() else None
+    elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, CELL_M)
+    probe = Terrain(half_ter, CELL_M, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
-    terrain = Terrain(half_ctx, cell, elev, elevation0)
+    terrain = Terrain(half_ter, CELL_M, elev, elevation0)
 
     # buildings -> contract records
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0))
@@ -146,14 +159,14 @@ def build_town(town_yaml, out_dir=None):
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"]))
 
     # surfaces
-    terrain_box = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
+    terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
     def merged(key):
         g = unary_union([x for x in feats[key] if x is not None and not x.is_empty])
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
     road = road.difference(plaza)
-    surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.08),
-                ("roads", "road", road, 0.12), ("roads", "plaza", plaza, 0.12)]
+    surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
+                ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
 
     # 7. export
@@ -162,10 +175,17 @@ def build_town(town_yaml, out_dir=None):
          "licence": "ODbL 1.0", "credit": "© OpenStreetMap contributors", "url": fetch.OSM_URL},
         {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
          "licence": "ODbL 1.0", "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"]},
-        {"name": "Copernicus DEM GLO-30", "release": f"{dem.name}, sha256 {dem_src['sha256'][:12]}",
-         "licence": "Copernicus DEM licence", "credit": "Contains Copernicus DEM GLO-30 data, © DLR e.V. and Airbus Defence and Space GmbH, provided under COPERNICUS by the EU and ESA",
-         "url": dem_src["url"]},
     ]
+    copernicus = {"name": "Copernicus DEM GLO-30", "release": f"{dem.name}, sha256 {dem_src['sha256'][:12]}",
+                  "licence": "Copernicus DEM licence",
+                  "credit": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+                  "url": dem_src["url"]}
+    if terrain_src == "gedtm30":
+        credit.append({"name": "GEDTM30", "release": f"v1.2, window sha256 {gedtm_src['sha256'][:12]}, ETag {gedtm_src['etag']}",
+                       "licence": "CC BY 4.0",
+                       "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
+                       "url": gedtm_src["url"]})
+    credit.append(copernicus)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
@@ -185,4 +205,6 @@ def print_summary(manifest, buildings, layers, seconds, bases=None):
         buried = np.array([v[1] for v in bases.values()])
         print(f"wall base below terrain (m): median {np.median(buried):.2f}, p95 {np.percentile(buried, 95):.2f}, "
               f"max {buried.max():.2f}; buildings over 3 m: {(buried > 3).sum()}")
+    from .roofs import LAST_STATS
+    print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")
