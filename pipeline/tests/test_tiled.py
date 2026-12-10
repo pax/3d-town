@@ -303,8 +303,14 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     assert sum(t["gzip_bytes"] for t in ma["tiles"]["list"]) + ma["files"]["overview"]["gzip_bytes"] <= 12 * 1024 * 1024
     # the central tile of the wide scene holds the landmarks
     names = {r["name"] for r in table.values() if r["kind"] == "landmark"}
-    assert {"Casa Sfatului", "Biserica Neagră"} <= names
-    assert {table[k]["tile"] for k, r in table.items() if r["kind"] == "landmark"} == {"2_2"}
+    assert {"Casa Sfatului", "Biserica Neagră", "Turnul Alb", "Turnul Negru", "Poarta Ecaterinei",
+            "Bastionul Țesătorilor", "Biserica Sfântul Nicolae", "Poarta Șchei"} == names
+    tiles = {t["id"]: t["bounds"] for t in ma["tiles"]["list"]}
+    for r in table.values():
+        if r["kind"] == "landmark":        # a landmark belongs to the tile of its point (bounds are x, z)
+            x0, z0, x1, z1 = tiles[r["tile"]]
+            assert x0 <= r["centroid"][0] < x1 and z0 <= r["centroid"][1] < z1, r["name"]
+    assert {r["tile"] for r in table.values() if r["name"] in ("Casa Sfatului", "Biserica Neagră")} == {"2_2"}
 
 
 @needs_sources
