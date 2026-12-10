@@ -30,6 +30,7 @@ node_modules/
 !/viewer/public/towns/index.json
 !/viewer/public/towns/fixture/
 !/viewer/public/towns/fixture-py/
+!/viewer/public/towns/fixture-tiled/
 /viewer/shots/
 /viewer/dist/
 /pipeline/out/

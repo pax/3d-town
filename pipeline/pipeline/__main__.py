@@ -24,6 +24,10 @@ def main():
         print(f"fixture written to {out}: {m['files']['scene']['bytes']} bytes GLB, {m['stats']}")
         from .preview import render_release
         render_release(out, REPO / "pipeline/out/preview-fixture")
+        from .fixture import build_tiled_fixture
+        tiled = REPO / "viewer/public/towns/fixture-tiled" if a.out is None else a.out.with_name(a.out.name + "-tiled")
+        m = build_tiled_fixture(tiled)
+        print(f"tiled fixture written to {tiled}: {len(m['tiles']['list'])} tiles, {m['stats']}")
     elif a.command == "build":
         from .build import build_town
         build_town(a.town, a.out)

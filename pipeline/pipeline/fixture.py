@@ -6,9 +6,12 @@ from pyproj import Transformer
 from shapely import Polygon, LineString, box
 from shapely.affinity import rotate, translate
 
-from .export import write_release
+from . import forest
+from .export import write_release, write_tiled_release
 from .scene import Building, build_scene
 from .terrain import Terrain
+from .tiled import build_overview, build_tiles
+from .tiles import Tiling
 
 TOWN = {"id": "fixture", "name": "Fixture (synthetic)", "size_m": 120, "buffer_m": 30,
         "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0}}
@@ -59,3 +62,45 @@ def build_fixture(out_dir, seed=1):
     sources = [{"name": "Synthetic fixture", "release": "none", "licence": "CC0 (invented geometry)",
                 "credit": "Synthetic data for viewer tests", "url": ""}]
     return write_release(out_dir, TOWN, origin, layers, buildings, sources, built="2026-01-01T00:00:00Z")
+
+
+TOWN_TILED = {"id": "fixture-tiled", "name": "Fixture, tiled (synthetic)", "size_m": 360, "buffer_m": 0,
+              "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0}}
+
+
+def build_tiled_fixture(out_dir, seed=1):
+    """A tiny synthetic release of schema 2: 3 x 3 tiles of 120 m. The centre tile holds the buildings of the fixture,
+    two more stand in the tiles to the east and north-west. A small wood lies in the north-west tile."""
+    tiling = Tiling(360, 120)
+    half, cell = 180.0, 4.0
+    n = int(2 * half / cell)
+    ax = -half + cell * np.arange(n + 1)
+    X, Y = np.meshgrid(ax, ax)
+    elev = 600 + 0.12 * Y + 1.5 * np.sin(X / 25.0)
+    terrain = Terrain(half, cell, elev, 600.0)
+    src = {"dataset": "Valoare implicită", "id": "8 m"}
+    buildings = [
+        Building(fid=1, osm="way/9001", poly=_rect(-30, 20, 14, 9, 8), name="Gabled house", height_m=11.5, levels=3,
+                 height_method="osm_levels", height_source={"dataset": "OpenStreetMap", "id": "building:levels=3"}),
+        Building(fid=2, osm="way/9002", poly=_rect(10, 28, 12, 12), name="Hipped house", tags={"roof:shape": "hipped"},
+                 height_m=13.2, height_method="osm_height", height_source={"dataset": "OpenStreetMap", "id": "height tag"}),
+        Building(fid=3, osm="way/9003", poly=Polygon([(-5, -10), (15, -10), (15, 0), (5, 0), (5, 8), (-5, 8)]), height_m=14.1,
+                 height_method="eubucco_estimate", height_source={"dataset": "EUBUCCO v0.2", "id": "RO12-100037", "iou": 0.9, "interval_m": [11.5, 16.8]}),
+        Building(fid=4, osm="way/9004", poly=_rect(45, 5, 8, 6), height_m=8.0, height_method="default", height_source=src),
+        Building(fid=5, osm="way/9005", poly=_rect(-130, -130, 16, 10), name="Far north-west house", height_m=9.0, height_method="default", height_source=src),
+        Building(fid=7, osm="way/9007", poly=_rect(-4, -38, 9, 6), name="Southern shed", height_m=6.0, height_method="default", height_source=src),
+        Building(fid=6, osm="way/9006", poly=_rect(150, 10, 18, 12), name="Far east house", height_m=10.0, height_method="default", height_source=src),
+    ]
+    wood = _rect(-120, 120, 90, 90)
+    surfaces = [("roads", "road", LineString([(-178, -5), (178, -5)]).buffer(3, cap_style="flat"), 0.10),
+                ("green", "green", _rect(-60, -10, 24, 18), 0.05), ("forest", "forest", wood, 0.05)]
+    points = forest.scatter(wood, 9.0, seed, 300)
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], points, seed, tiling)
+    overview, _ = build_overview(buildings, terrain, tiling, {"forest": wood}, seed)
+    e, nn = Transformer.from_crs(4326, 3844, always_xy=True).transform(LON, LAT)
+    origin = {"lon": LON, "lat": LAT, "east": round(e, 2), "north": round(nn, 2), "elevation": 600.0}
+    sources = [{"name": "OpenStreetMap", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+                "credit": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "changes": "Invented geometry, no real data"},
+               {"name": "EUBUCCO", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+                "credit": "EUBUCCO v0.2 (invented values)", "url": "https://eubucco.com"}]
+    return write_tiled_release(out_dir, TOWN_TILED, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z")

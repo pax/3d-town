@@ -11,11 +11,11 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { TabletopCamera } from './camera';
+import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, resolveSelection } from './features';
 import { KINDS, METHODS, creditItems, formatHeight, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
-import { TownMissing, buildHighlight, fidOfHit, loadTown, setOverlay, type Town } from './town';
+import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
 import type { Overlay, ViewState } from './types';
 import './style.css';
 
@@ -136,7 +136,7 @@ async function start(): Promise<void> {
       return;
     }
   }
-  const loadMs = performance.now() - t0;
+  let loadMs = performance.now() - t0;
   const m = town.manifest;
   document.title = `${m.name} 3D`;
   $('town-name').textContent = m.name;
@@ -151,7 +151,8 @@ async function start(): Promise<void> {
   const R = town.sphere.radius;
   const c = town.sphere.center;
   const sun = new DirectionalLight(0xfff3dd, 3.0);
-  sun.position.copy(c).add(new Vector3(-0.55, 0.85, 0.5).normalize().multiplyScalar(R * 2));
+  const sunDir = new Vector3(-0.55, 0.85, 0.5).normalize();
+  sun.position.copy(c).add(sunDir.clone().multiplyScalar(R * 2));
   sun.target.position.copy(c);
   sun.castShadow = true;
   const mapSize = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -168,9 +169,33 @@ async function start(): Promise<void> {
   sun.shadow.radius = 2.5;
   scene.add(sun, sun.target);
 
-  const extent = {
+  // A tiled scene is too wide for one shadow map (a 2.5 km box on 4096 texels gives 0.6 m texels). The shadow box
+  // follows the view: it covers what the screen shows, and is fitted again when the view has moved or changed zoom.
+  const shadowFit = { cx: 0, cz: 0, half: 0 };
+  function fitShadow(cx: number, cz: number, half: number): void {
+    const ty = extent.targetY ?? (town.bounds.min.y + town.bounds.max.y) / 2;
+    const reach = half * 1.2 + 500; // the box also holds the relief and the tall buildings along the light
+    const dist = half * 1.5 + 400;
+    sun.target.position.set(cx, ty, cz);
+    sun.position.set(cx, ty, cz).addScaledVector(sunDir, dist);
+    sc.left = -half;
+    sc.right = half;
+    sc.top = half;
+    sc.bottom = -half;
+    sc.near = Math.max(1, dist - reach);
+    sc.far = dist + reach;
+    sc.updateProjectionMatrix();
+    sun.target.updateMatrixWorld();
+    Object.assign(shadowFit, { cx, cz, half });
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  // The zoom 1 framing is the scene (schema 1) or one tile (schema 2). A tiled scene zooms out to show all of it.
+  const frame = m.tiles?.tile_m ?? m.size_m;
+  const extent: SceneExtent = {
     panHalf: (m.size_m + m.buffer_m) / 2,
-    sizeM: m.size_m,
+    sizeM: frame,
+    ...(m.tiles ? { zoomMin: (0.7 * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? 0, initial.cz ?? 0, 300) } : {}),
     minY: town.bounds.min.y,
     maxY: town.bounds.max.y + 60, // allow for tall buildings above the terrain
     radius: R + 60,
@@ -237,21 +262,60 @@ async function start(): Promise<void> {
   cam.onChange = () => {
     requestRender();
     scheduleHash();
+    scheduleSettle();
   };
+
+  // ---- tiles and shadow follow the view (schema 2) ----
+  let settleTimer = 0;
+  const scheduleSettle = (): void => {
+    if (!town.tiles) return;
+    clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(settleView, 180);
+  };
+  /** Ground area of the screen: the four corners on the ground plane, as a box and a radius round the view centre. */
+  function viewGround(): { x0: number; z0: number; x1: number; z1: number; radius: number } {
+    const corners = [[0, 0], [cam.width, 0], [0, cam.height], [cam.width, cam.height]].map(([px, py]) => cam.groundAt(px!, py!));
+    const xs = corners.map((p) => p[0]);
+    const zs = corners.map((p) => p[1]);
+    const radius = Math.max(...corners.map((p) => Math.hypot(p[0] - cam.view.cx, p[1] - cam.view.cz)));
+    return { x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), radius };
+  }
+  function settleView(): void {
+    const tiles = town.tiles;
+    if (!tiles) return;
+    const g = viewGround();
+    const margin = 120; // metres: the next tile starts to load before the edge of the screen reaches it
+    tiles.request(tiles.intersecting(g.x0 - margin, g.z0 - margin, g.x1 + margin, g.z1 + margin, cam.view.cx, cam.view.cz));
+    const half = Math.min(1300, Math.max(420, g.radius * 1.1 + 100));
+    const moved = Math.hypot(cam.view.cx - shadowFit.cx, cam.view.cz - shadowFit.cz) > 0.2 * shadowFit.half;
+    if (moved || half > shadowFit.half * 1.05 || half < shadowFit.half * 0.7) {
+      fitShadow(cam.view.cx, cam.view.cz, half);
+      requestRender();
+    }
+  }
+  /** A tile has joined the scene: draw it, light it, and show the selection on the detailed faces. */
+  function onTileLoaded(): void {
+    renderer.shadowMap.needsUpdate = true;
+    if (state.selected !== null) setHighlight(state.selected);
+    requestRender();
+  }
 
   // ---- selection and card ----
   let highlight: Group | null = null;
-  function select(fid: number | null, reveal = false): void {
+  /** Draw the highlight of `fid` on the faces that are visible now. Return false when the building has none. */
+  function setHighlight(fid: number | null): boolean {
     if (highlight) {
       scene.remove(highlight);
       highlight.children.forEach((ch) => (ch as unknown as { geometry: { dispose(): void } }).geometry.dispose());
       highlight = null;
     }
-    if (fid !== null) {
-      highlight = buildHighlight(town, fid);
-      if (highlight) scene.add(highlight);
-      else fid = null;
-    }
+    if (fid === null) return true;
+    highlight = buildHighlight(town, fid);
+    if (highlight) scene.add(highlight);
+    return highlight !== null;
+  }
+  function select(fid: number | null, reveal = false): void {
+    if (!setHighlight(fid)) fid = null;
     state.selected = fid;
     renderCard(fid);
     if (reveal && fid !== null) revealAboveCard(fid);
@@ -566,7 +630,7 @@ async function start(): Promise<void> {
 
   window.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const step = (0.6 * m.size_m) / cam.view.zoom / 12;
+    const step = (0.6 * frame) / cam.view.zoom / 12;
     const k = e.key;
     let handled = true;
     if (k === 'ArrowLeft') cam.panByMetres(-step, 0);
@@ -615,11 +679,26 @@ async function start(): Promise<void> {
     setOverlayState(h.overlay ?? 'none');
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
   });
+  if (town.tiles) {
+    // First view: the overview is on screen already. Wait for the tile under the view centre and the tile of a linked
+    // building; the other tiles stream in afterwards.
+    const need = new Set<string>();
+    const here = town.tiles.tileAt(state.cx, state.cz);
+    if (here) need.add(here);
+    const linked = resolveSelection(osmIndex, town.buildings, initial);
+    const linkedTile = linked === null ? null : town.buildings.get(linked)?.tile;
+    if (linkedTile) need.add(linkedTile);
+    await town.tiles.ensure([...need]);
+    town.tiles.onLoad = onTileLoaded;
+    fitShadow(state.cx, state.cz, 520);
+  }
   setOverlayState(state.overlay);
   if (selectFromLink(initial)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
   renderer.shadowMap.needsUpdate = true;
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
+  loadMs = performance.now() - t0;
+  if (town.tiles) scheduleSettle(); // the tiles that the first screen shows load now
   // The first render also draws the shadow map once. Later renders reuse it.
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
@@ -649,9 +728,22 @@ async function start(): Promise<void> {
     },
     /** Material side of every pickable mesh (0 = front only), for the culling test. */
     pickSides: (): number[] => town.pick.map((p) => (p.mesh.material as { side: number }).side),
-    sceneTriangles: town.stats.triangles,
-    glbBytes: town.stats.bytes,
+    get sceneTriangles(): number {
+      return town.stats.triangles;
+    },
+    get glbBytes(): number {
+      return town.stats.bytes;
+    },
     screenOf,
+    /** Tile states (schema 2), or null. */
+    tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
+    /** Resolve when no tile is loading or waiting (schema 2). */
+    async tilesIdle(): Promise<void> {
+      while (town.tiles && !town.tiles.idle) await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => setTimeout(r, 50));
+    },
+    /** Make the tile loader ask for these tiles now (tests). */
+    settle: settleView,
   };
   log('ready', info());
 }

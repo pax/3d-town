@@ -1,0 +1,230 @@
+{
+  "schema": 2,
+  "id": "fixture-tiled",
+  "name": "Fixture, tiled (synthetic)",
+  "built": "2026-01-01T00:00:00Z",
+  "origin": {
+    "lon": 25.589,
+    "lat": 45.642,
+    "east": 546028.31,
+    "north": 460419.38,
+    "elevation": 600.0,
+    "crs": "EPSG:3844"
+  },
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "size_m": 360,
+  "buffer_m": 0,
+  "home_camera": {
+    "bearing": 30,
+    "tilt": 50,
+    "zoom": 1.0
+  },
+  "tiles": {
+    "tile_m": 120,
+    "grid": [
+      3,
+      3
+    ],
+    "list": [
+      {
+        "id": "0_0",
+        "i": 0,
+        "j": 0,
+        "bounds": [
+          -180.0,
+          -180.0,
+          -60.0,
+          -60.0
+        ],
+        "buildings": 0,
+        "tree_instances": 92,
+        "path": "tiles/0_0.glb",
+        "sha256": "3fef9f9ca22b9aee1f7ca0628e55a6381344b7259d8b76dffffe7c69695fd5f2",
+        "bytes": 97692,
+        "gzip_bytes": 28263
+      },
+      {
+        "id": "1_0",
+        "i": 1,
+        "j": 0,
+        "bounds": [
+          -60.0,
+          -180.0,
+          60.0,
+          -60.0
+        ],
+        "buildings": 0,
+        "tree_instances": 0,
+        "path": "tiles/1_0.glb",
+        "sha256": "89cb045f7445a4ebe47367ddf553a0bf66bdc2cffc47e1bbb37492dd8aa1a784",
+        "bytes": 53736,
+        "gzip_bytes": 14220
+      },
+      {
+        "id": "2_0",
+        "i": 2,
+        "j": 0,
+        "bounds": [
+          60.0,
+          -180.0,
+          180.0,
+          -60.0
+        ],
+        "buildings": 0,
+        "tree_instances": 0,
+        "path": "tiles/2_0.glb",
+        "sha256": "ce549d55d2c1494802741f8e591c08cb3069c93089f7c581b2bb84ad8a54155c",
+        "bytes": 57800,
+        "gzip_bytes": 14989
+      },
+      {
+        "id": "0_1",
+        "i": 0,
+        "j": 1,
+        "bounds": [
+          -180.0,
+          -60.0,
+          -60.0,
+          60.0
+        ],
+        "buildings": 0,
+        "tree_instances": 0,
+        "path": "tiles/0_1.glb",
+        "sha256": "a50ed66b434b6a16b621c370da6b864877c7f7aa89cb8c89eeb6f62d21812161",
+        "bytes": 62108,
+        "gzip_bytes": 18258
+      },
+      {
+        "id": "1_1",
+        "i": 1,
+        "j": 1,
+        "bounds": [
+          -60.0,
+          -60.0,
+          60.0,
+          60.0
+        ],
+        "buildings": 5,
+        "tree_instances": 0,
+        "path": "tiles/1_1.glb",
+        "sha256": "55fa9eff172abaadd722f0c764c92504ef3a4b580b7e02116964a80dbf6cdc16",
+        "bytes": 67916,
+        "gzip_bytes": 18934
+      },
+      {
+        "id": "2_1",
+        "i": 2,
+        "j": 1,
+        "bounds": [
+          60.0,
+          -60.0,
+          180.0,
+          60.0
+        ],
+        "buildings": 1,
+        "tree_instances": 0,
+        "path": "tiles/2_1.glb",
+        "sha256": "4111702776a4650ae062df8ee26329a3f77cb898b5dcec824db7c180192f2303",
+        "bytes": 63760,
+        "gzip_bytes": 18061
+      },
+      {
+        "id": "0_2",
+        "i": 0,
+        "j": 2,
+        "bounds": [
+          -180.0,
+          60.0,
+          -60.0,
+          180.0
+        ],
+        "buildings": 1,
+        "tree_instances": 0,
+        "path": "tiles/0_2.glb",
+        "sha256": "6b6edf9380f61343571ccd3f6619647839c074ea0a9050202f19a293905e3a87",
+        "bytes": 61032,
+        "gzip_bytes": 15837
+      },
+      {
+        "id": "1_2",
+        "i": 1,
+        "j": 2,
+        "bounds": [
+          -60.0,
+          60.0,
+          60.0,
+          180.0
+        ],
+        "buildings": 0,
+        "tree_instances": 0,
+        "path": "tiles/1_2.glb",
+        "sha256": "110b0e8add54d0f8a44139a0139cba529a2e415551fb0a152093e896e2d40e62",
+        "bytes": 53732,
+        "gzip_bytes": 14307
+      },
+      {
+        "id": "2_2",
+        "i": 2,
+        "j": 2,
+        "bounds": [
+          60.0,
+          60.0,
+          180.0,
+          180.0
+        ],
+        "buildings": 0,
+        "tree_instances": 0,
+        "path": "tiles/2_2.glb",
+        "sha256": "73387e7aafccc0b9bf3b84dcf7e5930be1dc6fb259a6001946d70eed850bd8cd",
+        "bytes": 57780,
+        "gzip_bytes": 15072
+      }
+    ]
+  },
+  "files": {
+    "overview": {
+      "path": "overview.glb",
+      "sha256": "fa0d9a3e8cf4238d55e4fb8075e8fb0a00354b17a770f93be30b15c586164b93",
+      "bytes": 44552,
+      "gzip_bytes": 7540
+    },
+    "buildings": {
+      "path": "buildings.json",
+      "sha256": "9f4f0149565cc0bdd2bd9010e1a781d2966f86aa063cc2230191e849325b42af",
+      "bytes": 2104
+    }
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap",
+      "release": "synthetic",
+      "licence": "ODbL 1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "credit": "© OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "changes": "Invented geometry, no real data"
+    },
+    {
+      "name": "EUBUCCO",
+      "release": "synthetic",
+      "licence": "ODbL 1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "credit": "EUBUCCO v0.2 (invented values)",
+      "url": "https://eubucco.com"
+    }
+  ],
+  "stats": {
+    "buildings": 7,
+    "by_height_method": {
+      "osm_levels": 1,
+      "osm_height": 1,
+      "eubucco_estimate": 1,
+      "default": 4
+    },
+    "by_roof_shape": {
+      "skeleton": 6,
+      "hipped": 1
+    }
+  }
+}
