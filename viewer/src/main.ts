@@ -86,12 +86,12 @@ async function start(): Promise<void> {
   const scene = new Scene();
   scene.background = new Color('#dfe6ea');
   scene.add(town.root);
-  scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 1.1));
+  scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 0.95));
   scene.add(new AmbientLight(0xffffff, 0.35));
 
   const R = town.sphere.radius;
   const c = town.sphere.center;
-  const sun = new DirectionalLight(0xfff3dd, 2.6);
+  const sun = new DirectionalLight(0xfff3dd, 3.0);
   sun.position.copy(c).add(new Vector3(-0.55, 0.85, 0.5).normalize().multiplyScalar(R * 2));
   sun.target.position.copy(c);
   sun.castShadow = true;
@@ -450,6 +450,8 @@ async function start(): Promise<void> {
   renderer.shadowMap.needsUpdate = true;
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
+  // The first render also draws the shadow map once. Later renders reuse it.
+  const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
   if (notice) toast(notice);
 
@@ -462,6 +464,7 @@ async function start(): Promise<void> {
   // Test and debug hook. It reads state, except `select`.
   (window as unknown as { __town: unknown }).__town = {
     info,
+    firstFrame,
     state: currentState,
     select,
     sceneTriangles: town.stats.triangles,
