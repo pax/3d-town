@@ -7,7 +7,7 @@ Date: 2026-12-10 · Brief: `docs/briefs/03-research-roofs-landmarks-terrain.md` 
 - `docs/specs/roofs.md` — row-aware straight-skeleton roofs, with measured footprint statistics, a solver proof on the real square, a fallback chain and 10 scriptable checks.
 - `docs/specs/landmarks.md` — primitive decompositions of Casa Sfatului and Biserica Neagră in a frame tied to their OSM outlines; recognition and omission lists; the next three landmarks.
 - `docs/specs/terrain.md` — the search for better terrain (negative for finer-than-30 m sources), the GEDTM30 recipe, and the treatment of the grid for a 500 m scene.
-- Evidence and throwaway scripts, outside git: `/Volumes/geana/NAS-devbox/3d-cities/research/` (`osm/`, `terrain/`, `photos/`, `docs/`, `scripts/`, `venv/`, `uv-cache/`; about 300 MB in total, mostly the venv).
+- Evidence and throwaway scripts, outside git: `/Volumes/geana/NAS-devbox/3d-cities/research/` (`osm/`, `terrain/`, `photos/`, `docs/`, `scripts/`, `venv/`, `uv-cache/`; 383 MB in total, mostly the venv).
 
 ## Hard
 
