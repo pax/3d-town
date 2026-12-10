@@ -2,7 +2,7 @@
 
 Start with the [Brașov pilot decision summary](docs/pilot-decision.md).
 
-[Height data, Google terms and heritage partnerships](docs/height-sources.md) · [Original brief](docs/romanian-town-maps.md) · [Printable PDF](docs/romanian-town-maps.pdf)
+[All data sources and city coverage](docs/data-sources.md) · [Height data, Google terms and heritage partnerships](docs/height-sources.md) · [Original brief](docs/romanian-town-maps.md) · [Printable PDF](docs/romanian-town-maps.pdf)
 
 The report compares the ten references below, checks Romanian building data and proposes a Brașov pilot. The [evidence folder](docs/evidence/) contains both the OSM sample and the EUBUCCO height matches. The [audit scripts](scripts/) reproduce the checks. Earlier briefs and the Cartografia prototype are in [reference material](docs/reference/).
 

@@ -136,3 +136,19 @@
 - **Measured (overseer, on the rebuilt releases, headless Chromium with software GL):** `pnpm build` passes (bundle 644.50 kB, 164.46 kB gzip). 26 unit tests pass. End-to-end: fixture passes, Sibiu passes, Brașov failed the glide check in 1 of 4 runs and passed all checks in 3. `FrontSide` against `DoubleSide` on 38 shots: no missing face (agent).
 - **Assumed:** shadow behaviour on a real GPU, real touch devices.
 - **State at the end of the session:** `main` at the commit of this entry, nothing pushed. Two towns build and load. Pipeline: 103 tests pass.
+
+## Wider Brașov and data survey
+
+### 2026-12-11 — Brief 10: data sources and city coverage (merged, `96c3a08`)
+
+- **Done:** `docs/data-sources.md`: 49 sources with coverage, licence and access; a measured matrix of 66 towns (1 × 1 km windows); a readiness ranking; partner questions. Script `scripts/coverage_matrix.py`, output in `docs/evidence/coverage-matrix.json` and `eubucco-romania.json`. Full detail: `docs/briefs/reports/10-data-sources.md`.
+- **Hard:** `land.copernicus.eu` and the EEA hosts returned HTTP 503 all day. The ANCPI and INSPIRE geoportals have no DNS record. Urban Atlas 2012 city coverage, EU-DEM and Tree Cover Density stay unverified.
+- **Decided:** readiness rule: at least 150 OSM buildings in the window, at least 90% of them with a height (tag, floor count or one-to-one EUBUCCO match), and at most 5% of the EUBUCCO footprint area missing in OSM. The rule was set on Brașov, Sibiu and Oradea before the full run.
+- **Measured:**
+  - Ready now: 13 towns (Gherla, Hunedoara, Sebeș, Sighișoara, Târgu Jiu, Slatina, Brașov, Piatra-Neamț, Sibiu, Constanța, Râșnov, Cluj-Napoca, Arad). One step: 27. Blocked: 26.
+  - 84.8% of the 12.6 million EUBUCCO buildings in Romania have Microsoft footprints; 99.7% of the heights are estimates. In the Oradea window 311 of 565 EUBUCCO buildings are Microsoft footprints: the cause of the 26% match.
+  - INP publishes 35 Brașov monument scans on Sketchfab under CC BY 4.0, downloadable.
+  - Urban Atlas Building Block Height 2021 lists 34 Romanian cities; a download needs a free account.
+  - Downloads: 1.43 GB (seven EUBUCCO region files).
+- **Assumed:** the suggested next towns (Sighișoara, Cluj-Napoca) weigh data readiness with a recognisable centre.
+- **Wrong turn found:** `docs/height-sources.md` and the original brief linked `laviitor.patrimoniu.ro` as the heritage archive. The site is compromised. The overseer removed both links.

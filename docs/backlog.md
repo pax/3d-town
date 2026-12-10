@@ -32,13 +32,22 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Brașov lists one OSM way twice (fids 100 context and 101 building). Pipeline defect.
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
 - [~] (agent, 2026-12-11) Brief 09: Brașov wider area, about 2 × 2 km (`docs/briefs/09-brasov-wide.md`). Owner decision 2026-12-11: enhance Brașov before a third town.
-- [~] (agent, 2026-12-11) Brief 10: data sources and city coverage document (`docs/briefs/10-data-sources-document.md`).
+- [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.
+- [ ] Area-weighted height transfer: give an untagged OSM outline the EUBUCCO height when EUBUCCO polygons cover at least half of it, with its own provenance label. Raises Oradea from 26% to about 73% (upper bound). Needed for Oradea and 8 other towns.
+- [ ] EUBUCCO footprints where OSM has none, as plain volumes. Unblocks 17 towns (Mediaș and others).
+- [ ] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models.
+- [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
+- [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
 - [~] (agent, 2026-12-11) Brief 11: landmark specs for the wider Brașov (`docs/briefs/11-landmarks-wide-spec.md`).
 - [ ] Brief 12: implement the landmarks of brief 11.
 - [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
+
+- [ ] Waits for owner: a free Copernicus Data Space account, so that an agent can download Urban Atlas Building Block Height 2021 (34 Romanian cities, 10 m) as an independent check of the EUBUCCO heights.
+- [ ] Waits for owner: allow or drop a 1.47 GB download of 3D-GloBFP, a second height estimate.
+- [ ] Waits for owner: confirm with INP that CC BY 4.0 covers a simplified public copy of its Brașov scans.
 
 - [x] Sibiu floor cap stays 2.0 m for now (owner, 2026-12-11).
 - [ ] Publication, later (owner, 2026-12-11): use ODbL for the release. A public page needs gzip on the host and the share-alike offer.
