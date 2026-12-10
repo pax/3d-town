@@ -10,7 +10,10 @@
 <body>
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
 
-  <header id="title"><span id="town-name"></span></header>
+  <header id="title">
+    <button id="town-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
+    <ul id="town-menu" hidden aria-label="Orașe"></ul>
+  </header>
 
   <nav id="controls" aria-label="Comenzi hartă">
     <button id="btn-compass" type="button" aria-label="Orientare spre nord" title="Orientare spre nord">

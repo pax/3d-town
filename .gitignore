@@ -27,6 +27,7 @@ node_modules/
 
 # 3d-town
 /viewer/public/towns/*
+!/viewer/public/towns/index.json
 !/viewer/public/towns/fixture/
 !/viewer/public/towns/fixture-py/
 /viewer/shots/
