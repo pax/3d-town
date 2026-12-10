@@ -1,8 +1,8 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
-import { launch, openView, settle, startServer } from './lib.mjs';
+import { chooseBuilding, launch, openView, settle, startServer } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
-const fid = Number(process.env.FID ?? (town === 'fixture' ? 4 : 0));
+const { fid } = chooseBuilding(town);
 const { server, url } = await startServer(5198);
 const browser = await launch();
 let failures = 0;
