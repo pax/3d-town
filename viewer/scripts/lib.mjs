@@ -1,4 +1,5 @@
 // Shared helpers for the Playwright scripts: a Vite dev server and a headless Chromium with software GL.
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -45,4 +46,20 @@ export async function openView(browser, url, hash, contextOptions = {}) {
 export async function settle(page) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await page.waitForTimeout(350);
+}
+
+/** A building to click in a release: env FID, else the building closest to the origin that has a centroid. */
+export function chooseBuilding(town) {
+  const file = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8'));
+  const entries = Object.entries(file.buildings).filter(([, b]) => b.centroid);
+  const want = process.env.FID;
+  if (want !== undefined) {
+    const b = file.buildings[want];
+    if (!b?.centroid) throw new Error(`FID ${want} has no centroid in ${town}`);
+    return { fid: Number(want), centroid: b.centroid };
+  }
+  const pool = entries.filter(([, b]) => b.kind === 'building');
+  pool.sort((a, b) => Math.hypot(...a[1].centroid) - Math.hypot(...b[1].centroid));
+  const [k, b] = pool[0] ?? entries[0];
+  return { fid: Number(k), centroid: b.centroid };
 }

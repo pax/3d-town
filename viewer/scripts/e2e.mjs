@@ -1,9 +1,21 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
-import { launch, openView, settle, startServer } from './lib.mjs';
+import { chooseBuilding, launch, openView, settle, startServer } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
-const fid = Number(process.env.FID ?? (town === 'fixture' ? 4 : 0));
+const { fid } = chooseBuilding(town);
 const { server, url } = await startServer(5198);
+const frames = (page) => page.evaluate(() => window.__town.info().frames);
+/** Drag from (x0, y) to (x1, y) in small timed steps, so that the release has a speed. */
+async function flick(page, x0, x1, y = 400) {
+  await page.mouse.move(x0, y);
+  await page.mouse.down();
+  const n = 8;
+  for (let i = 1; i <= n; i++) {
+    await page.mouse.move(x0 + ((x1 - x0) * i) / n, y);
+    await page.waitForTimeout(12);
+  }
+  await page.mouse.up();
+}
 const browser = await launch();
 let failures = 0;
 const check = (name, ok, detail = '') => {
@@ -72,7 +84,9 @@ try {
     check('zoom floor at 0.5', (await state(page)).zoom === 0.5);
     for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
     const s = await state(page);
-    check('pan limited to the scene', Math.hypot(s.cx, s.cz) <= 260 * 1.5 && Math.abs(s.cx) <= 200 && Math.abs(s.cz) <= 200, `c=${s.cx},${s.cz}`);
+    const mf = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
+    const limit = (mf.size_m + mf.buffer_m) / 2;
+    check('pan limited to the scene', Math.abs(s.cx) <= limit + 0.01 && Math.abs(s.cz) <= limit + 0.01, `c=${s.cx},${s.cz}, limit ${limit}`);
     for (let i = 0; i < 5; i++) await page.keyboard.press('e'); // 350 + 25 -> wraps
     const w = (await state(page)).bearing;
     check('bearing wraps through 360', w >= 0 && w < 360 && near(w, 15, 0.5), `bearing=${w}`);
@@ -84,7 +98,7 @@ try {
 
   // 3. Drag pans, shift-drag rotates, Escape clears selection, buttons have accessible names.
   {
-    const { context, page } = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`);
+    const { context, page } = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`, { reducedMotion: 'reduce' }); // no glide: the checks read exact positions
     const s0 = await state(page);
     await page.mouse.move(600, 400);
     await page.mouse.down();
@@ -131,6 +145,80 @@ try {
     const s2 = await state(page);
     check('two fingers zoom', s2.zoom > 1.5, `zoom=${s2.zoom}`);
     check('two fingers rotate', near(s2.bearing, 360 - 30, 3), `bearing=${s2.bearing}`);
+    await context.close();
+  }
+
+  // 3b2. Picking cost: one pick (raycast and id lookup) must stay under 8 ms. Over that, add a BVH (brief 06, task 6).
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}&b=30&p=50&z=1&c=0,0`);
+    const hitPos = (await page.evaluate((f) => window.__town.screenOf(f), fid)) ?? [640, 400];
+    const empty = await page.evaluate(([x, y]) => window.__town.timePicks(x, y, 1), [5, 5]); // warm up on a miss
+    const hit = await page.evaluate(([x, y]) => window.__town.timePicks(x, y, 30), hitPos);
+    const miss = await page.evaluate(() => window.__town.timePicks(5, 5, 30)); // a corner: mostly terrain-free sky
+    const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const worst = Math.max(...hit, ...miss);
+    check('one pick takes under 8 ms', worst < 8, `hit median ${median(hit).toFixed(2)} ms, max ${Math.max(...hit).toFixed(2)}; miss median ${median(miss).toFixed(2)} ms, max ${Math.max(...miss).toFixed(2)}; first ${empty[0].toFixed(2)}`);
+    await context.close();
+  }
+
+  // 3c. Inertia: the view glides after a flick, then the render loop stops. Reduced motion turns the glide off.
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`);
+    const s0 = await state(page);
+    await flick(page, 600, 760);
+    const s1 = await state(page);
+    await page.waitForTimeout(400);
+    const s2 = await state(page);
+    check('view glides on after the flick', Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1.cx},${s1.cz} -> ${s2.cx},${s2.cz}`);
+    await page.waitForTimeout(1500);
+    const f1 = await frames(page);
+    await page.waitForTimeout(600);
+    const f2 = await frames(page);
+    check('render loop stops after the glide (frame counter is flat)', f1 === f2, `frames ${f1} -> ${f2}`);
+    const s3 = await state(page);
+    check('glide moved the view west of the start (drag right)', s3.cx < s0.cx - 5, `cx ${s0.cx} -> ${s3.cx}`);
+    await context.close();
+    const rm = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`, { reducedMotion: 'reduce' });
+    await flick(rm.page, 600, 760);
+    const r1 = await state(rm.page);
+    await rm.page.waitForTimeout(400);
+    const r2 = await state(rm.page);
+    check('reduced motion: no glide', r1.cx === r2.cx && r1.cz === r2.cz, `c ${r1.cx} -> ${r2.cx}`);
+    await rm.context.close();
+  }
+
+  // 3d. Town menu: lists the towns of towns/index.json, switches town, resets the camera to home_camera.
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}&b=100&p=30&z=3&c=20,20`);
+    const index = await (await page.request.get(`${url}towns/index.json`)).json();
+    check('towns/index.json lists {id, name}', Array.isArray(index) && index.length >= 2 && index.every((t) => t.id && t.name), JSON.stringify(index));
+    await page.click('#town-btn');
+    const items = await page.$$eval('#town-menu button', (bs) => bs.map((b) => b.dataset.town));
+    check('menu shows every town', items.join() === index.map((t) => t.id).join(), items.join());
+    const ok = [];
+    const bad = [];
+    for (const t of index) {
+      if (t.id === town) continue;
+      // The dev server answers a missing file with index.html (HTTP 200), so test for real JSON.
+      const json = await (await page.request.get(`${url}towns/${t.id}/manifest.json`)).json().catch(() => null);
+      (json?.schema === 1 ? ok : bad).push(t.id);
+    }
+    if (ok.length) {
+      const other = ok[0];
+      const home = (await (await page.request.get(`${url}towns/${other}/manifest.json`)).json()).home_camera;
+      await Promise.all([page.waitForNavigation(), page.click(`#town-menu button[data-town="${other}"]`)]);
+      await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+      await settle(page);
+      const s = await state(page);
+      check('town switch loads the other town at its home_camera', s.town === other && near(s.bearing, home.bearing, 0.1) && near(s.tilt, home.tilt, 0.1) && near(s.zoom, home.zoom, 0.01) && s.cx === 0 && s.cz === 0, JSON.stringify(s));
+    } else check('town switch (needs a second release)', true, 'skipped: no other town is built');
+    if (bad.length) {
+      await page.click('#town-btn');
+      await page.click(`#town-menu button[data-town="${bad[0]}"]`);
+      await page.waitForSelector('#message:not([hidden])', { timeout: 10000 });
+      check('menu entry of a missing town shows the error message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
+      check('menu stays usable on the error screen', await page.isVisible('#town-btn'));
+    }
     await context.close();
   }
 

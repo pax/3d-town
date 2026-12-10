@@ -20,15 +20,30 @@ const UNKNOWN: MethodInfo = { key: 'unknown', label: 'Necunoscută', colour: '#8
 
 export const methodInfo = (key: string | undefined): MethodInfo => METHODS.find((m) => m.key === key) ?? UNKNOWN;
 
-const ROOFS: Record<string, string> = {
+/** Roof labels. Keys: the contract values of `roof_shape`, then common OSM `roof:shape` values. */
+export const ROOFS: Record<string, string> = {
+  skeleton: 'în mai multe ape',
+  skeleton_cut: 'în mai multe ape, cu vârf plat',
+  skeleton_single: 'în mai multe ape, formă simplă',
+  gabled_fallback: 'în două ape',
+  flat: 'terasă',
+  landmark: 'formă specială (reper)',
   gabled: 'în două ape',
   hipped: 'în patru ape',
-  flat: 'terasă',
+  'half-hipped': 'în patru ape, cu fruntar',
   pyramidal: 'piramidală',
-  mansard: 'mansardă',
+  skillion: 'într-o apă',
   shed: 'într-o apă',
+  mansard: 'mansardă',
+  gambrel: 'mansardă în două ape',
+  dome: 'cupolă',
+  round: 'rotundă',
+  onion: 'în formă de bulb',
+  saltbox: 'asimetrică',
+  double_saltbox: 'asimetrică, dublă',
+  quadruple_saltbox: 'asimetrică, în patru părți',
 };
-export const roofLabel = (s: string | undefined): string | null => (s ? (ROOFS[s] ?? s) : null);
+export const roofLabel = (s: string | undefined): string | null => (s ? (Object.hasOwn(ROOFS, s) ? ROOFS[s]! : s) : null);
 
 export const KINDS: Record<string, string> = { building: 'Clădire', landmark: 'Reper', context: 'Context (în afara zonei detaliate)' };
 

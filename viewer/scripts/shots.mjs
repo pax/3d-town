@@ -1,10 +1,12 @@
-// Saves screenshots to viewer/shots/. Env: TOWN=<id> (default fixture), FID=<fid to select>.
+// Saves screenshots to viewer/shots/. Env: TOWN=<id> (default fixture), FID=<fid to select; default: the building closest to the origin>.
+// The "selected" shots centre on the centroid of that building.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { launch, openView, settle, startServer, viewerDir } from './lib.mjs';
+import { chooseBuilding, launch, openView, settle, startServer, viewerDir } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
-const fid = Number(process.env.FID ?? (town === 'fixture' ? 4 : 0));
+const { fid, centroid } = chooseBuilding(town);
+const at = `${centroid[0].toFixed(1)},${centroid[1].toFixed(1)}`;
 const out = join(viewerDir, 'shots');
 mkdirSync(out, { recursive: true });
 
@@ -34,14 +36,16 @@ try {
     if (!pos) throw new Error(`building ${fid} not found`);
     await page.mouse.click(pos[0], pos[1]);
   };
-  await shot('selected', `#t=${town}&b=30&p=50&z=2.2&c=60,-60`, {}, select);
+  await shot('selected', `#t=${town}&b=30&p=50&z=2.2&c=${at}`, {}, select);
+  await shot('low-tilt', `#t=${town}&b=30&p=20&z=2&c=${at}`); // surfaces against the terrain at a grazing angle
   await shot('overlay', `#t=${town}&b=30&p=50&z=1&c=0,0&o=method`);
   await shot('phone', `#t=${town}&b=30&p=50&z=1&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await shot('phone-selected', `#t=${town}&b=30&p=50&z=2.2&c=60,-60`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, async (page) => {
+  await shot('phone-selected', `#t=${town}&b=30&p=50&z=2.2&c=${at}`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, async (page) => {
     const pos = await page.evaluate((f) => window.__town.screenOf(f), fid);
     if (!pos) throw new Error(`building ${fid} not found`);
     await page.touchscreen.tap(pos[0], pos[1]);
   });
+  await shot('phone-menu', `#t=${town}&b=30&p=50&z=1&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, (page) => page.tap('#town-btn'));
   writeFileSync(join(out, 'metrics.json'), JSON.stringify(metrics, null, 1));
   console.log(JSON.stringify(metrics['bearing-30']));
 } finally {

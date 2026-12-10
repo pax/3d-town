@@ -23,6 +23,12 @@ export interface SceneExtent {
 
 const rad = MathUtils.degToRad;
 
+/** Half of the short screen side, as a fraction of `size_m`, in portrait at zoom 1. */
+export const PORTRAIT_FIT = 0.52;
+
+/** Glide speed cap in pixels per millisecond: with tau = 120 ms the glide travels at most 300 px. */
+const MAX_FLING_SPEED = 2.5;
+
 /**
  * Orthographic tabletop camera. The view is `bearing` (0 = looking north, north up on screen),
  * `tilt` (degrees above the horizon), `zoom` and a ground centre (cx, cz).
@@ -35,6 +41,7 @@ export class TabletopCamera {
   height = 1;
   onChange: () => void = () => {};
   private anim = 0;
+  private fling = 0;
 
   constructor(private ext: SceneExtent) {
     this.apply();
@@ -43,7 +50,10 @@ export class TabletopCamera {
   /** Ground distance covered by one screen pixel across the screen width/height axes. */
   private halfExtents(): { halfW: number; halfH: number } {
     const aspect = this.width / this.height;
-    const halfShort = (0.6 * this.ext.sizeM) / this.view.zoom;
+    // Landscape: the short side (height) spans 1.2 x size_m, and tilt stretches the ground depth.
+    // Portrait: the short side (width) spans 1.04 x size_m at zoom 1, so the detailed square fills the screen width.
+    const fit = aspect >= 1 ? 0.6 : PORTRAIT_FIT;
+    const halfShort = (fit * this.ext.sizeM) / this.view.zoom;
     return aspect >= 1 ? { halfW: halfShort * aspect, halfH: halfShort } : { halfW: halfShort, halfH: halfShort / aspect };
   }
 
@@ -117,6 +127,39 @@ export class TabletopCamera {
     });
   }
 
+  /** Rotate by a screen-space drag (pixels): horizontal changes the bearing, vertical the tilt. */
+  rotateByPixels(dx: number, dy: number): void {
+    this.set({ bearing: this.view.bearing + dx * 0.35, tilt: this.view.tilt + dy * 0.25 });
+  }
+
+  /**
+   * Glide on after a drag ends. `vx` and `vy` are in pixels per millisecond. The speed decays with time constant
+   * `tau` (ms), so the glide is short. The loop runs only while the speed is above `minSpeed`, then it stops.
+   */
+  startInertia(mode: 'pan' | 'rotate', vx: number, vy: number, tau = 120, minSpeed = 0.03): void {
+    cancelAnimationFrame(this.fling);
+    const speed = Math.hypot(vx, vy);
+    if (speed > MAX_FLING_SPEED) {
+      vx *= MAX_FLING_SPEED / speed;
+      vy *= MAX_FLING_SPEED / speed;
+    }
+    if (Math.hypot(vx, vy) < minSpeed) return;
+    let last = performance.now();
+    const step = (now: number): void => {
+      const dt = Math.min(50, now - last);
+      last = now;
+      const decay = Math.exp(-dt / tau);
+      // Integral of v * exp(-t / tau) over dt: moves exactly as far as continuous damping would.
+      const dist = tau * (1 - decay);
+      if (mode === 'pan') this.panByPixels(vx * dist, vy * dist);
+      else this.rotateByPixels(vx * dist, vy * dist);
+      vx *= decay;
+      vy *= decay;
+      if (Math.hypot(vx, vy) >= minSpeed) this.fling = requestAnimationFrame(step);
+    };
+    this.fling = requestAnimationFrame(step);
+  }
+
   /** Move by a screen-direction step in metres (keyboard). `fwd` and `right` are -1, 0 or 1. */
   panByMetres(right: number, fwd: number): void {
     const b = rad(this.view.bearing);
@@ -151,7 +194,7 @@ export class TabletopCamera {
 
   /** Ease to a view in `ms` milliseconds. The bearing takes the short way round. */
   animateTo(target: Partial<CameraView>, ms = 450): void {
-    cancelAnimationFrame(this.anim);
+    this.stopAnimation();
     const from = { ...this.view };
     const to = this.clamp({ ...from, ...target });
     let dBearing = ((to.bearing - from.bearing + 540) % 360) - 180;
@@ -174,5 +217,6 @@ export class TabletopCamera {
 
   stopAnimation(): void {
     cancelAnimationFrame(this.anim);
+    cancelAnimationFrame(this.fling);
   }
 }

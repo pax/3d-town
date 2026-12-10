@@ -20,6 +20,8 @@ import type { Building, BuildingsFile, Manifest } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks'];
+/** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
+const SURFACE_OFFSET: Record<string, number> = { green: -1, roads: -2, water: -2 };
 const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'trees'];
 
 interface PickMesh {
@@ -95,6 +97,12 @@ export async function loadTown(base: string, version: string): Promise<Town> {
         name === 'terrain'
           ? new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide })
           : new MeshLambertMaterial({ vertexColors: hasColour, side: DoubleSide });
+      const offset = SURFACE_OFFSET[name];
+      if (offset !== undefined) {
+        mat.polygonOffset = true;
+        mat.polygonOffsetFactor = offset;
+        mat.polygonOffsetUnits = offset;
+      }
       (mesh.material as { dispose?: () => void }).dispose?.();
       mesh.material = mat;
       mesh.castShadow = SHADOW_CASTERS.includes(name);
