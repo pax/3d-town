@@ -34,7 +34,7 @@ DEFAULTS = {
     "stats": None,              # dict that build() fills in
 }
 WALL_DROP_M = 0.3               # walls start this far below the lowest outline sample
-PLINTH_BAND_MIN_M = 0.5         # a lower plinth gets no band of its own: the wall bottom only goes lower (file size)
+PLINTH_BAND_MIN_M = 1.0         # a lower plinth gets no band of its own: the wall bottom only goes lower (file size)
 PARAPET_H, PARAPET_W = 0.3, 0.25
 MIN_RAD = 0.05                  # ring cleaning: vertices closer than this are merged
 MIN_TURN_DEG = 1.0              # ring cleaning: vertices that turn less than this are dropped

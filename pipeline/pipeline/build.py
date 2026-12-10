@@ -225,6 +225,8 @@ def print_summary(manifest, buildings, layers, seconds, bases=None):
         det = {b.fid: b for b in buildings if b.kind == "building" and b.fid in bases}
         bad = sorted(f for f in det if bases[f][1] > 3.0)
         share = 1 - len(bad) / max(len(det), 1)
+        if share < 0.98:
+            log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %%", 100 * share)
         print(f"T7: {100 * share:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
               f"{[(f, det[f].osm, round(bases[f][1], 2)) for f in bad]}")
         plinth = [b.floor_m for b in buildings if b.floor_m is not None]

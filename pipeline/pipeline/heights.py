@@ -54,7 +54,7 @@ def load_eubucco(path, bbox_3035):
             rows.append({"id": batch.column("id")[i].as_py(), "geom": g, "height": None if no_height else float(h),
                          "source": batch.column("height_source")[i].as_py(),
                          "interval": [float(lo), float(hi)] if lo is not None and hi is not None else None})
-    log.info("EUBUCCO: %d candidate rows in the crop", len(rows))
+    log.info("EUBUCCO: %d candidate rows in the crop, %d without a height", len(rows), sum(r["height"] is None for r in rows))
     return rows
 
 
