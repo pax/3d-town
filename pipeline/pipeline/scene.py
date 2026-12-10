@@ -24,6 +24,7 @@ PALETTE = {
 PLASTER = [(228, 208, 164), (234, 218, 186), (216, 176, 138), (206, 192, 164),
            (238, 228, 204), (200, 172, 124), (222, 196, 150), (190, 180, 160)]
 CLAY = (176, 82, 58)
+PLINTH_SHADE = 0.8
 
 
 @dataclass
@@ -41,6 +42,8 @@ class Building:
     roof_shape: str = "flat"
     height_method: str = "default"
     height_source: dict = field(default_factory=dict)
+    roof_pitch_deg: float | None = None   # pitch after the height fit
+    floor_m: float | None = None     # plinth: floor level above the lowest outline sample (terrain.md section 10)
     model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
 
 
@@ -118,10 +121,12 @@ def building_base(poly, terrain, extra_xy=None):
 def add_building(b, roof, terrain, layers, seed):
     """Add the walls and roof of `roof` (a roofs.RoofResult) to the layers."""
     wall_xy = np.unique(np.concatenate([v[:, :2] for v, _ in roof.walls]), axis=0) if roof.walls else None
-    low, high = building_base(roof.poly, terrain, wall_xy)
-    base = low                      # the walls reach 0.3 m below it (roofs.WALL_DROP_M)
+    low_all, high_all = building_base(roof.poly, terrain, wall_xy)    # lowest base and highest ground, the first rule
+    base = roof.z_floor             # heights and roof start here; the walls reach down to z_low - 0.3 m
     b.roof_shape, b.eave_m = roof.shape, round(roof.eave_m, 2)
     b.height_m = round(roof.height_m, 2)
+    b.roof_pitch_deg = roof.pitch_deg
+    b.floor_m = round(roof.z_floor - roof.z_low, 2)
     if b.kind == "context":
         wc, rc = PALETTE["context"], tuple(int(x * 0.88) for x in PALETTE["context"])
         wl, rl = layers["context"], layers["context"]
@@ -131,11 +136,17 @@ def add_building(b, roof, terrain, layers, seed):
     else:
         wc, rc = wall_color(b.fid, seed), roof_color(b.fid, seed)
         wl, rl = layers["walls"], layers["roofs"]
+    plinth_c = tuple(int(x * PLINTH_SHADE) for x in wc)
     for v, f in roof.walls:
-        wl.add(_to_scene(v, base), f, wc, b.fid)
+        # plinth band: the faces with every vertex at or below the floor (z <= 0), see roofs._wall_strip
+        col = np.tile(np.array(wc, np.uint8), (len(v), 1))
+        low_faces = f[(v[f, 2] <= 1e-9).all(axis=1)]
+        col[np.unique(low_faces)] = plinth_c
+        wl.add(_to_scene(v, base), f, col, b.fid)
     for v, f in roof.roofs:
         rl.add(_to_scene(v, base), f, rc, b.fid)
-    return base, high - base      # base height and the deepest buried wall depth
+    # floor y, burial (highest outline sample minus the floor: check T7), burial by the first rule (lowest base)
+    return base, roof.z_high - roof.z_floor, high_all - low_all
 
 
 def tree_mesh(x, north, ground_y, h=6.5, r=2.4):
@@ -171,7 +182,8 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
         if b.model is not None:
             layers["landmarks"].add(*b.model.arrays(), fid=b.fid)
     generated = [b for b in buildings if b.model is None]
-    results = roofs.build(generated, terrain, {"streets": streets})
+    landmark_outlines = [b.poly for b in buildings if b.model is not None]
+    results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, layers, seed)
     for x, n in trees:

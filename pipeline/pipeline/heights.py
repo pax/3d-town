@@ -23,7 +23,7 @@ log = logging.getLogger("pipeline")
 
 IOU_MIN = 0.65
 LEVEL_M = 3.0          # metres per level (Brasov noise study, docs/height-sources.md)
-ROOF_ALLOWANCE = 3.0   # total height above the eave for a pitched roof from floor counts
+ROOF_ALLOWANCE = 3.0   # most that a pitched roof from floor counts rises above its eave (levels x 3 m)
 DEFAULT_M = 8.0
 MIN_TYPE_SAMPLE = 5
 MIN_H, MAX_H = 3.0, 150.0
@@ -47,19 +47,19 @@ def load_eubucco(path, bbox_3035):
         for i, g in enumerate(geoms):
             h = batch.column("height")[i].as_py()
             lo, hi = batch.column("height_confidence_lower")[i].as_py(), batch.column("height_confidence_upper")[i].as_py()
-            if g is None or not g.is_valid or g.area <= 0 or h is None or float(h) <= 0:
+            if g is None or not g.is_valid or g.area <= 0:
                 continue
-            rows.append({"id": batch.column("id")[i].as_py(), "geom": g, "height": float(h),
+            # rows without a height stay in: they count in the uniqueness test (review F11) but never give a height
+            no_height = h is None or float(h) <= 0
+            rows.append({"id": batch.column("id")[i].as_py(), "geom": g, "height": None if no_height else float(h),
                          "source": batch.column("height_source")[i].as_py(),
                          "interval": [float(lo), float(hi)] if lo is not None and hi is not None else None})
-    log.info("EUBUCCO: %d candidate rows in the crop", len(rows))
+    log.info("EUBUCCO: %d candidate rows in the crop, %d without a height", len(rows), sum(r["height"] is None for r in rows))
     return rows
 
 
-def match_eubucco(polys_3035, rows):
-    """Return {index into polys_3035: row} for matches that are unique in both directions."""
-    if not rows or not polys_3035:
-        return {}
+def _unique_pairs(polys_3035, rows):
+    """{index into polys_3035: row + iou} for pairs with IoU >= IOU_MIN that are unique in both directions."""
     tree = STRtree([r["geom"] for r in rows])
     left, right, hits = Counter(), Counter(), []
     for i, p in enumerate(polys_3035):
@@ -76,13 +76,30 @@ def match_eubucco(polys_3035, rows):
     return {i: {**rows[j], "iou": iou} for i, j, iou in hits if left[i] == right[j] == 1}
 
 
+def match_eubucco(polys_3035, rows):
+    """Return {index into polys_3035: row} for matches that are unique in both directions.
+    A row without a height takes part in the uniqueness test but never gives a height (review F11).
+    `match_eubucco.stats` counts the outlines that the old rule (those rows dropped first) matched
+    and the new rule does not."""
+    if not rows or not polys_3035:
+        match_eubucco.stats = {"matched": 0, "matched_by_old_rule": 0}
+        return {}
+    found = _unique_pairs(polys_3035, rows)
+    matches = {i: r for i, r in found.items() if r["height"] is not None}
+    old = _unique_pairs(polys_3035, [r for r in rows if r["height"] is not None])
+    match_eubucco.stats = {"matched": len(matches), "matched_by_old_rule": len(old),
+                           "lost_to_height_less_rows": len(set(old) - set(matches))}
+    return matches
+
+
 def load_overrides(folder):
     path = Path(folder) / "heights.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def assign_heights(items, matches, overrides, finish=True):
-    """Apply the chain. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
+def assign_heights(items, matches, overrides, finish=True, half_det=None):
+    """Apply the chain. `half_det`: half the side of the detailed square; an item whose representative
+    point lies outside it is a context volume and is always flat, so it gets no roof allowance. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
     height_m, eave_hint, levels, height_method, height_source. Items without a known height are
     returned in `pending`; with finish=True they receive the type median or the default."""
     known_by_type, pending = defaultdict(list), []
@@ -101,12 +118,14 @@ def assign_heights(items, matches, overrides, finish=True):
             it.update(height_m=h_tag, height_method="osm_height",
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
         elif levels and 0 < levels <= 60:
-            pitched = not is_flat(it["poly"], tags)
+            rp = it["poly"].representative_point()
+            context = half_det is not None and (abs(rp.x) > half_det or abs(rp.y) > half_det)
+            pitched = not context and not is_flat(it["poly"], tags)
             eave = levels * LEVEL_M
             it.update(height_m=eave + (ROOF_ALLOWANCE if pitched else 0.0), eave_hint=eave if pitched else None,
                       height_method="osm_levels",
                       height_source={"dataset": "OpenStreetMap", "tag": f"building:levels={tags['building:levels']}",
-                                     "rule": f"{LEVEL_M:g} m per level" + (f", roof from {ROOF_ALLOWANCE:g} m allowance" if pitched else "")})
+                                     "rule": f"{LEVEL_M:g} m per level" + (f", roof rises up to {ROOF_ALLOWANCE:g} m above the eave" if pitched else "")})
         elif k in matches:
             m = matches[k]
             it.update(height_m=m["height"], height_method="eubucco_estimate",

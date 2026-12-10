@@ -18,6 +18,10 @@ def srgb_to_linear_u8(c):
     return c
 
 
+RELEASE_LICENCE = "ODbL 1.0"        # OSM and EUBUCCO are ODbL: the release is a derivative database
+RELEASE_LICENCE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
+
+
 def _glb(layers):
     scene = trimesh.Scene()
     for name, (v, f, c, fid) in layers.items():
@@ -42,19 +46,24 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
     (out / "scene.glb").write_bytes(_glb(layers))
     table = {}
     for b in sorted(buildings, key=lambda b: b.fid):
-        c = b.poly.centroid
+        c = b.poly.representative_point()       # a point inside the footprint (the area centroid can lie outside)
         table[str(b.fid)] = {
             "osm": b.osm, "name": b.name, "kind": b.kind,
             "height_m": round(b.height_m, 2), "eave_m": b.eave_m, "levels": b.levels,
             "roof_shape": b.roof_shape, "height_method": b.height_method,
             "height_source": b.height_source, "centroid": [round(c.x, 2), round(-c.y, 2)],
         }
+        if b.roof_pitch_deg is not None:
+            table[str(b.fid)]["roof_pitch_deg"] = b.roof_pitch_deg
+        if b.floor_m is not None:
+            table[str(b.fid)]["floor_m"] = b.floor_m
     (out / "buildings.json").write_text(
         json.dumps({"schema": 1, "buildings": table}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
         "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "origin": {**origin, "crs": "EPSG:3844"},
+        "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         "files": {"scene": _ref(out / "scene.glb"), "buildings": _ref(out / "buildings.json")},
         "sources": sources,
