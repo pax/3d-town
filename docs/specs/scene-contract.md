@@ -1,4 +1,4 @@
-# Scene contract v1.2
+# Scene contract v1.2 and v2
 
 This contract is the interface between the pipeline (`pipeline/`) and the viewer (`viewer/`).
 The pipeline writes the files. The viewer reads them. Change this file before you change either side.
@@ -124,7 +124,19 @@ The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=
 `s` can be a `fid` or an OSM reference (`s=way/123456`). The viewer writes the OSM reference, because a `fid` changes when the OSM input changes. It still reads a number.
 A reload of the same URL restores the same camera, selection and overlay.
 
+## Schema 2: tiled release (accepted 2026-12-11, from brief 09)
+
+A town with `tile_m` in `town.yaml` builds a tiled release. The sections above describe schema 1, which Sibiu and the fixtures use. The viewer loads both.
+
+- `town.yaml`: `tile_m` (tile side, metres) and `forest` (bool). `size_m` must be an odd multiple of `tile_m`; `buffer_m` must be 0. Tile (2,2) of a 5 x 5 grid is centred on the origin.
+- `manifest.json` `schema: 2`: `files.scene` is replaced by `files.overview` and `tiles: {tile_m, grid, list[{id, i, j, bounds, path, bytes, sha256, gzip_bytes, buildings, tree_instances}]}`. Tile id is `"i_j"`; i counts from the west edge, j from the north edge. Bounds are scene coordinates.
+- `buildings.json` stays global and keeps schema 1 records; each record gains `"tile"`. Fids do not depend on the tiling.
+- Tile GLB layers: terrain, roads, water, green, forest, walls, roofs, landmarks, trees, and `forest_trees` (instanced with `EXT_mesh_gpu_instancing`, TRANSLATION and SCALE). Terrain tiles use normals from the whole grid. Skirts only on the outer edge of the scene.
+- `overview.glb`: per tile `ovt_<id>` (terrain, vertex colours, skirts on four sides) and `ov_<id>` (volumes, no NORMAL, flat-shaded, with `_FEATURE_ID`). The viewer hides both when the tile loads.
+- Schema 1 releases load as before.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
 - v1.2 (2026-12-10, after the Opus review): release licence in the manifest; `tower` roof shape; `centroid` inside the footprint; `roof_pitch_deg` and `floor_m`; selection by OSM reference in the URL. Each `sources` entry can carry `licence_url` and `changes`.
+- v2 (2026-12-11): tiled release with an overview file, for the 2.5 km Brașov scene. Schema 1 stays valid.

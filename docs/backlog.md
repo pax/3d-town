@@ -26,10 +26,13 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Review F15: the pipeline report said 588 EUBUCCO matches, the current code gives 585 of 595. Cause not found.
 - [ ] The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
 - [x] Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
-- [ ] Flaky end-to-end check "view glides on after the flick" on Brașov (failed 1 of 4 runs under software GL).
-- [ ] Brașov lists one OSM way twice (fids 100 context and 101 building). Pipeline defect.
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
-- [~] (agent, 2026-12-11) Brief 09: Brașov wider area, about 2 × 2 km (`docs/briefs/09-brasov-wide.md`). Owner decision 2026-12-11: enhance Brașov before a third town.
+- [x] Brief 09: Brașov wider area, 2.5 × 2.5 km in 25 tiles with an overview and forest (`docs/briefs/09-brasov-wide.md`).
+- [ ] Wide scene: no level of detail at far zoom. All 25 tiles load (8.4 MB gzip, 654,000 triangles).
+- [ ] Wide scene: roads are not in the overview; the overview terrain is coarse (50 m cells).
+- [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
+- [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.
+- [ ] End-to-end checks tuned for fast frames fail on the wide scene under software GL: the glide check, and at times the compass check.
 - [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.
 - [ ] Area-weighted height transfer: give an untagged OSM outline the EUBUCCO height when EUBUCCO polygons cover at least half of it, with its own provenance label. Raises Oradea from 26% to about 73% (upper bound). Needed for Oradea and 8 other towns.
 - [ ] EUBUCCO footprints where OSM has none, as plain volumes. Unblocks 17 towns (Mediaș and others).
@@ -37,7 +40,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
 - [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
 - [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
-- [ ] Brief 12: implement them (`docs/briefs/12-landmarks-wide.md`). Starts when brief 09 is merged.
+- [~] (agent, 2026-12-11) Brief 12: implement them (`docs/briefs/12-landmarks-wide.md`).
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.

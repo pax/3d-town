@@ -160,3 +160,22 @@
 - **Decided:** where a published plan size disagrees with OSM, the model follows OSM, so that it lands on the mapped outline. `axis_fold: 90` for three near-square outlines: without it a small OSM edit can turn the frame by 90° and stop the build. The overseer accepted the new code, the heights and the triangle caps (6,000 for the eight landmarks).
 - **Measured:** tops from the downhill foot: Turnul Alb 17.0 m, Turnul Negru 13.9 m (masonry 11.0 m), Poarta Ecaterinei 25.0 m, Bastionul Țesătorilor 23.0 m (±15%), Biserica Sf. Nicolae 46.5 m (±15%), Poarta Șchei 12.0 m. Frames and areas from OSM; heights from Commons photos. Budget: about 4,860 triangles for the eight.
 - **Assumed:** colours, the tower corners of Țesătorilor (the published text and the photos disagree), the 1.75 m person used as a photo scale.
+
+### 2026-12-11 — Brief 09: wider Brașov (merged, `20ac6de`)
+
+- **Done:** Brașov is now 2.5 × 2.5 km: 25 tiles of 500 m, an overview file that loads first, one global `buildings.json`, forest on Tâmpa and the Warthe hill with instanced trees. Contract schema 2 is in `docs/specs/scene-contract.md`. Full detail: `docs/briefs/reports/09-brasov-wide.md`.
+- **Hard:** the first overview was 1.59 MB gzip; shared vertices, no normals and simplification brought it to 0.71 MB. Three solver timeouts on a stale crop did not repeat. End-to-end checks with fixed waits fail when a frame takes 150 ms under software GL.
+- **Decided:**
+  - Tiles and an overview, because a single file fails the targets: 3.12 MB first view at 1 km (target 3 MB) and a 10.3 ms pick at 2 km (target 8 ms).
+  - Tile (2,2) is the old 500 m square, so the centre stays as before. A building belongs to the tile of its representative point and keeps its `fid`.
+  - Forest cap: 10,000 trees of 6 triangles each.
+  - A tiled scene has no context ring (`buffer_m: 0`).
+- **Measured (headless Chromium, software GL; not a phone estimate):**
+  - Single file, no code change: 1 km 2,187 buildings, 3.03 MB gzip; 1.5 km 4,143 buildings, 5.16 MB; 2 km 6,116 buildings, 8.01 MB, 513,507 triangles.
+  - Tiled 2.5 km: first view 1.43 MB gzip (overview 0.714 + `buildings.json` 0.261 + centre tile 0.452). Whole scene 9.36 MB gzip. Pick 0.7 ms median, 2.3 ms max. First frame after 1.93 s (500 m baseline: 1.26 s). Build 32.1 s, 1.05 GB memory.
+  - Orbit frame time: 150 ms median at home zoom; 447 ms at far zoom with all 25 tiles (654,000 triangles).
+  - Solver: 5,604 calls, 5 errors (all handled by fallback 1), 0 timeouts, 0 crashes.
+  - Burial check T7: 95.4% pass (limit 98%), 261 buildings over 3 m.
+  - Sibiu bytes unchanged. 120 pipeline tests and 26 viewer unit tests pass.
+- **Assumed:** 10,000 trees look good enough. The five fallback buildings were not inspected.
+- **Seen (overseer):** the old town between Tâmpa and the Warthe hill, Șchei and the new centre read as one town from a far view. The forest reads as forest. The former grey ring is now roofed buildings.
