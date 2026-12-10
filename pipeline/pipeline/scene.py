@@ -42,6 +42,7 @@ class Building:
     roof_shape: str = "flat"
     height_method: str = "default"
     height_source: dict = field(default_factory=dict)
+    model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
 
 
 class Layer:
@@ -188,6 +189,9 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
         layers[layer].add(v, f, PALETTE[key])
     bases = {}
     for b in buildings:
+        if b.model is not None:
+            layers["landmarks"].add(*b.model.arrays(), fid=b.fid)
+            continue
         bases[b.fid] = add_building(b, terrain, layers, seed)
     for x, n in trees:
         gy = float(terrain.height(x, n))

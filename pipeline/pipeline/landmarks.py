@@ -1,0 +1,508 @@
+"""Parametric landmarks (docs/specs/landmarks.md): Casa Sfatului and Biserica Neagra.
+
+Every part is a closed triangle soup with outward normals, in a local frame (u, v, h) in metres.
+All numbers come from towns/<id>/overrides/landmarks.yaml. The frame is tied to the live OSM outline.
+A mesh is an array (M, 3, 3) of triangles; each vertex is its own (flat shading).
+"""
+import logging
+from pathlib import Path
+
+import mapbox_earcut
+import numpy as np
+from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
+import yaml
+
+from .scene import Building, building_base
+
+log = logging.getLogger("pipeline")
+NO_MESH = np.zeros((0, 3, 3))
+
+
+class LandmarkError(RuntimeError):
+    """The live OSM data does not match the numbers of the spec."""
+
+
+# ---------------------------------------------------------------- primitives (section 1.3)
+
+def _poly(p):
+    return orient(p if hasattr(p, "exterior") else Polygon(p), 1.0)
+
+
+def _ring(coords):
+    """(n, 2) array without the closing point and without repeated points."""
+    r = np.asarray(coords, float)
+    if len(r) > 1 and np.allclose(r[0], r[-1]):
+        r = r[:-1]
+    keep = [i for i in range(len(r)) if not np.allclose(r[i], r[i - 1])]
+    return r[keep]
+
+
+def _xyz(pts, h):
+    pts = np.asarray(pts, float)
+    return np.column_stack([pts, np.full(len(pts), h)])
+
+
+def _quad(a, b, c, d):
+    return [(a, b, c), (a, c, d)]
+
+
+def _cap(poly, h, up):
+    """Triangles that fill a polygon (holes allowed) at height h. Normal up or down."""
+    poly = _poly(poly)
+    rings = [_ring(r.coords) for r in (poly.exterior, *poly.interiors)]
+    pts = np.concatenate(rings)
+    ends = np.cumsum([len(r) for r in rings]).astype(np.uint32)
+    idx = mapbox_earcut.triangulate_float64(pts, ends).reshape(-1, 3)
+    out = []
+    for i, j, k in idx:
+        a, b, c = pts[i], pts[j], pts[k]
+        ccw = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0
+        t = [a, b, c] if ccw == up else [a, c, b]
+        out.append([(x, y, h) for x, y in t])
+    return out
+
+
+def _fix(tris):
+    """Drop zero-area triangles. Flip all faces when the signed volume is negative."""
+    t = np.asarray(tris, float).reshape(-1, 3, 3)
+    a2 = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1)
+    t = t[a2 > 1e-9]
+    vol = np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6
+    return t[:, ::-1] if vol < 0 else t
+
+
+def prism(poly, h0, h1):
+    """Vertical extrusion of a polygon (holes allowed) between h0 and h1."""
+    poly = _poly(poly)
+    out = []
+    for r in (poly.exterior, *poly.interiors):
+        r = _ring(r.coords)
+        for p, q in zip(r, np.roll(r, -1, axis=0)):
+            out += _quad((*p, h0), (*q, h0), (*q, h1), (*p, h1))
+    out += _cap(poly, h1, True) + _cap(poly, h0, False)
+    return _fix(out)
+
+
+def box(u0, u1, v0, v1, h0, h1):
+    return prism([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], h0, h1)
+
+
+def frustum(poly_bottom, h0, poly_top, h1):
+    """Two rings with the same vertex count. Repeated vertices are allowed (they make triangles)."""
+    b, t = np.asarray(poly_bottom, float), np.asarray(poly_top, float)
+    assert len(b) == len(t)
+    if _area(b) < 0:
+        b, t = b[::-1], t[::-1]
+    out = []
+    n = len(b)
+    for i in range(n):
+        j = (i + 1) % n
+        out += _quad((*b[i], h0), (*b[j], h0), (*t[j], h1), (*t[i], h1))
+    out += _cap(_dedupe(t), h1, True) + _cap(_dedupe(b), h0, False)
+    return _fix(out)
+
+
+def _dedupe(r):
+    return Polygon(_ring(r))
+
+
+def _area(r):
+    x, y = np.asarray(r).T
+    return 0.5 * np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)
+
+
+def _swap(mesh):
+    return _fix(mesh[..., [1, 0, 2]])             # a swap mirrors the mesh: _fix turns the faces back
+
+
+def hip_roof(rect, h_eave, h_ridge):
+    """rect = (u0, u1, v0, v1). The ridge runs along the long side. Equal pitch on all four faces."""
+    u0, u1, v0, v1 = rect
+    if (u1 - u0) < (v1 - v0):
+        return _swap(hip_roof((v0, v1, u0, u1), h_eave, h_ridge))
+    s, vm = (v1 - v0) / 2, (v0 + v1) / 2
+    c0, c1, c2, c3 = (u0, v0, h_eave), (u1, v0, h_eave), (u1, v1, h_eave), (u0, v1, h_eave)
+    ra, rb = (u0 + s, vm, h_ridge), (u1 - s, vm, h_ridge)
+    out = _quad(c0, c1, rb, ra) + [(c1, c2, rb)] + _quad(c2, c3, ra, rb) + [(c3, c0, ra)]
+    out += _quad(c0, c3, c2, c1)
+    return _fix(out)
+
+
+def gable_roof(rect, h_eave, h_ridge, ridge_axis="u"):
+    """Two slopes and two vertical gable triangles. The ridge runs along `ridge_axis`, centred."""
+    u0, u1, v0, v1 = rect
+    if ridge_axis == "v":
+        return _swap(gable_roof((v0, v1, u0, u1), h_eave, h_ridge, "u"))
+    vm = (v0 + v1) / 2
+    c0, c1, c2, c3 = (u0, v0, h_eave), (u1, v0, h_eave), (u1, v1, h_eave), (u0, v1, h_eave)
+    r0, r1 = (u0, vm, h_ridge), (u1, vm, h_ridge)
+    out = _quad(c0, c1, r1, r0) + _quad(c2, c3, r0, r1) + [(c1, c2, r1), (c3, c0, r0)]
+    out += _quad(c0, c3, c2, c1)
+    return _fix(out)
+
+
+def cone(poly_base, h0, apex_uv, h_apex):
+    """Pyramid on a polygon (a half-pyramid when the polygon is an open arc closed by a chord)."""
+    b = np.asarray(poly_base, float)
+    if _area(b) < 0:
+        b = b[::-1]
+    apex = (*apex_uv, h_apex)
+    out = [((*p, h0), (*q, h0), apex) for p, q in zip(b, np.roll(b, -1, axis=0))]
+    out += _cap(_dedupe(b), h0, False)
+    return _fix(out)
+
+
+def octagon(cu, cv, r):
+    """Regular octagon with circumradius r and one vertex at 22.5 degrees."""
+    a = np.radians(22.5 + 45 * np.arange(8))
+    return np.column_stack([cu + r * np.cos(a), cv + r * np.sin(a)])
+
+
+def slab(poly_uh, v0, v1):
+    """A vertical polygon in the (u, h) plane, extruded along v from v0 to v1."""
+    m = prism(poly_uh, v0, v1)            # coordinates (u, h, v)
+    return _fix(m[..., [0, 2, 1]])
+
+
+def panel(face, rect, offset=0.0, thickness=0.05, sink=0.02):
+    """A thin box in front of a wall face. face = (axis, coord, sign): the wall plane `axis = coord`
+    with its outside towards `sign`. rect = (a0, a1, h0, h1) along the other horizontal axis.
+    The box starts `sink` inside the wall, so that no gap shows."""
+    axis, coord, sign = face
+    a0, a1, h0, h1 = rect
+    d = sorted([coord - sign * sink, coord + sign * (offset + thickness)])
+    return box(a0, a1, *d, h0, h1) if axis == "v" else box(*d, a0, a1, h0, h1)
+
+
+def place(mesh, pu, pv, nu, nv):
+    """Move a mesh made in (d, s, h) to the frame: d runs along n = (nu, nv) from (pu, pv)."""
+    d, s, h = mesh[..., 0], mesh[..., 1], mesh[..., 2]
+    return np.stack([pu + d * nu - s * nv, pv + d * nv + s * nu, h], axis=-1)
+
+
+# ---------------------------------------------------------------- frame and guard (section 1.1)
+
+def frame_angle(poly):
+    """Angle of the long side of the minimum rotated rectangle, folded into (-90, 90] degrees."""
+    r = np.array(poly.minimum_rotated_rectangle.exterior.coords)
+    e = np.diff(r, axis=0)[:2]
+    d = e[np.argmax(np.linalg.norm(e, axis=1))]
+    a = np.degrees(np.arctan2(d[1], d[0]))
+    if a <= -90:
+        a += 180
+    elif a > 90:
+        a -= 180
+    return float(a)
+
+
+def check_guard(name, outline, frame_part, expect, guard):
+    """Stop when OSM changed: area off by more than 2 percent, or the frame angle off by more than 1 degree."""
+    area, ang = outline.area, frame_angle(frame_part)
+    err = []
+    if abs(area / expect["area_m2"] - 1) > guard["area_tol"]:
+        err.append(f"outline area {area:.1f} m2, spec {expect['area_m2']} m2")
+    d_ang = (ang - expect["angle_deg"] + 90) % 180 - 90
+    if abs(d_ang) > guard["angle_tol_deg"]:
+        err.append(f"frame angle {ang:.2f} deg, spec {expect['angle_deg']} deg")
+    if err:
+        raise LandmarkError(f"{name}: OSM changed, review docs/specs/landmarks.md section 1.1 ({'; '.join(err)})")
+    return ang
+
+
+# ---------------------------------------------------------------- models
+
+def rgb(hexcolor):
+    h = hexcolor.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+class Parts:
+    """Collects named parts: (name, mesh, colour)."""
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, mesh, color):
+        if len(mesh):
+            self.items.append((name, mesh, rgb(color)))
+
+
+def _grow(rect, g):
+    u0, u1, v0, v1 = rect
+    return u0 - g, u1 + g, v0 - g, v1 + g
+
+
+def _rect_ring(rect):
+    u0, u1, v0, v1 = rect
+    return np.array([(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+
+
+def _rect_to_octagon(rect, c, r):
+    """Bottom ring (8 vertices: every corner twice) and the octagon above it, for a squinch roof."""
+    u0, u1, v0, v1 = rect
+    corners = [(u1, v1), (u0, v1), (u0, v0), (u1, v0)]       # CCW from the +u +v corner
+    return np.array([p for p in corners for _ in range(2)]), octagon(c[0], c[1], r)
+
+
+def _dormers(P, parts):
+    """C4: gabled dormers on the four slopes of C2. Positions are symmetric about each face centre."""
+    c1, c2, c5, t1 = P["C1"], P["C2"], P["C5"], P["T1"]
+    d = P["C4"]
+    u0, u1 = c1["u"]
+    v0, v1 = c1["v"]
+    x_front = (d["sill"] - c2["h"][0]) / np.tan(np.radians(d["slope_deg"]))     # front face, inwards from the wall
+    half = d["width"] / 2
+    # (outward normal, wall point of the face centre, length of the face, zones along the face to skip)
+    faces = [((0, -1), (0.0, v0), u1 - u0, [tuple(c5["u"])]),
+             ((0, 1), (0.0, v1), u1 - u0, [tuple(t1["u"])]),
+             ((-1, 0), (u0, (v0 + v1) / 2), v1 - v0, []),
+             ((1, 0), (u1, (v0 + v1) / 2), v1 - v0, [])]
+    count = 0
+    for (ou, ov), (pu, pv), length, skips in faces:
+        k_max = int((length / 2 - d["edge_margin"]) // d["pitch"])
+        for k in range(-k_max, k_max + 1):
+            s = k * d["pitch"]
+            along = pu + s if ov else pv + s
+            if any(a - d["skip"] - half < along < b + d["skip"] + half for a, b in skips):
+                continue
+            h_wall = d["sill"] + d["wall_height"]
+            rect = (x_front, x_front + d["depth"], -half, half)
+            w = box(*rect, d["sill"], h_wall)
+            r = gable_roof(rect, h_wall, d["sill"] + d["height"], "u")
+            # (d, s, h) -> frame: d runs inwards, from the wall point of the dormer centre
+            base_u, base_v = (along, pv) if ov else (pu, along)
+            args = (base_u, base_v, -ou, -ov)
+            parts.add(f"C4.{count}.wall", place(w, *args), d["wall_color"])
+            parts.add(f"C4.{count}.roof", place(r, *args), d["roof_color"])
+            count += 1
+
+
+def casa_sfatului(P, outline_uv):
+    """Section 2.2. Returns the parts in the local frame."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h            # a wall that starts at 0 goes down to the foot
+    th = P["panel_thickness"]
+    c1 = P["C1"]
+    rect1 = (*c1["u"], *c1["v"])
+    parts.add("C1", box(*rect1, g0(c1["h"][0]), c1["h"][1]), c1["color"])
+    c2 = P["C2"]
+    inset = _grow(rect1, -c2["inset"])
+    parts.add("C2", frustum(_rect_ring(rect1), c2["h"][0], _rect_ring(inset), c2["h"][1]), c2["color"])
+    c3 = P["C3"]
+    parts.add("C3", hip_roof((*c3["u"], *c3["v"]), c3["eave"], c3["ridge"]), c3["color"])
+    if P["C4"]["enabled"]:
+        _dormers(P, parts)
+    c5, c6, c7, c8 = P["C5"], P["C6"], P["C7"], P["C8"]
+    rect5 = (*c5["u"], *c5["v"])
+    parts.add("C5", box(*rect5, g0(c5["h"][0]), c5["h"][1]), c5["color"])
+    parts.add("C6", gable_roof(rect5, c6["eave"], c6["ridge"], c6["ridge_axis"]), c6["color"])
+    cu = c7["centre_u"]
+    half = [(cu + x, h) for x, h in c7["half"]]
+    outline = half + [(2 * cu - x, h) for x, h in reversed(half[:-1])]
+    wall_v = c7["v"][0]
+    parts.add("C7", slab(outline, wall_v - c7["front_extra"], c7["v"][1]), c7["color"])
+    face = ("v", wall_v, -1)
+    parts.add("C8.arcade", panel(face, (*c8["u"], *c8["h"]), 0.0, th), c8["color"])
+    for i, du in enumerate(c8["pier_u"]):
+        x = cu + du
+        pw = c8["pier_width"] / 2
+        parts.add(f"C8.pier{i}", panel(face, (x - pw, x + pw, *c8["h"]), 0.0, c8["pier_offset"] + th), c8["pier_color"])
+    # tower
+    t1 = P["T1"]
+    rect_t = (*t1["u"], *t1["v"])
+    cu_t, cv_t = np.mean(t1["u"]), np.mean(t1["v"])
+    parts.add("T1", box(*rect_t, g0(t1["h"][0]), t1["h"][1]), t1["color"])
+    t2 = P["T2"]
+    rect_c = _grow(rect_t, t2["grow"])
+    parts.add("T2", box(*rect_c, *t2["h"]), t2["color"])
+    t3 = P["T3"]
+    s = t3["square"] / 2
+    top = _rect_ring((cu_t - s, cu_t + s, cv_t - s, cv_t + s))
+    parts.add("T3", frustum(_rect_ring(rect_c), t3["h"][0], top, t3["h"][1]), t3["color"])
+    t4 = P["T4"]
+    if t4["enabled"]:
+        b = t4["base"]
+        for i, (cu_, cv_) in enumerate([(rect_c[0], rect_c[2]), (rect_c[1], rect_c[2]),
+                                        (rect_c[1], rect_c[3]), (rect_c[0], rect_c[3])]):
+            # the pinnacle stands on the cornice: its base lies inside the corner
+            su, sv = (1 if cu_ < cu_t else -1), (1 if cv_ < cv_t else -1)
+            q = [(cu_ + su * x, cv_ + sv * y) for x, y in [(0, 0), (b, 0), (b, b), (0, b)]]
+            parts.add(f"T4.{i}", cone(q, t4["h"][0], (cu_ + su * b / 2, cv_ + sv * b / 2), t4["h"][1]), t4["color"])
+    t5 = P["T5"]
+    s = t5["size"] / 2
+    parts.add("T5", box(cu_t - s, cu_t + s, cv_t - s, cv_t + s, *t5["h"]), t5["color"])
+    stack = P["T6"]["stack"]
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"T6.{i}", frustum(octagon(cu_t, cv_t, r0), h0, octagon(cu_t, cv_t, r1), h1), P["T6"]["color"])
+    t7 = P["T7"]
+    s = t7["size"] / 2
+    parts.add("T7.spike", box(cu_t - s, cu_t + s, cv_t - s, cv_t + s, *t7["h"]), t7["color"])
+    parts.add("T7.ball", prism(octagon(cu_t, cv_t, t7["ball_r"]), *t7["ball_h"]), t7["color"])
+    t8 = P["T8"]
+    s = t8["size"] / 2
+    hh = (t8["centre_h"] - s, t8["centre_h"] + s)
+    for i, f in enumerate([("v", rect_t[2], -1), ("v", rect_t[3], 1), ("u", rect_t[0], -1), ("u", rect_t[1], 1)]):
+        c = cu_t if f[0] == "v" else cv_t
+        parts.add(f"T8.{i}", panel(f, (c - s, c + s, *hh), 0.0, th), t8["color"])
+    return parts
+
+
+def biserica_neagra(P, outline_uv):
+    """Section 3.2. `outline_uv`: the live outline polygon in the local frame."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    th = P["panel_thickness"]
+    b1 = P["B1"]
+    parts.add("B1", prism(outline_uv, g0(b1["h"][0]), b1["h"][1]), b1["color"])
+    b2 = P["B2"]
+    ring = outline_uv.buffer(b2["grow"], join_style="mitre").difference(outline_uv)
+    parts.add("B2", prism(ring, *b2["h"]), b2["color"])
+    b3, b4, b5 = P["B3"], P["B4"], P["B5"]
+    parts.add("B3", hip_roof((*b3["u"], *b3["v"]), b3["eave"], b3["ridge"]), b3["color"])
+    parts.add("B4", gable_roof((*b4["u"], *b4["v"]), b4["eave"], b4["ridge"], b4["ridge_axis"]), b4["color"])
+    parts.add("B5", cone(b5["base"], b5["eave"], b5["apex"], b5["apex_h"]), b5["color"])
+
+    def buttress(name, pu, pv, nu, nv, width, depth, top_h, pinnacle, color):
+        e = P["B6"]["embed"]
+        profile = [(-e, foot), (depth, foot), (depth, top_h - depth), (0.0, top_h), (-e, top_h)]
+        parts.add(name, place(slab(profile, -width / 2, width / 2), pu, pv, nu, nv), color)
+        if pinnacle:
+            b7 = P["B7"]
+            s = b7["base"] / 2
+            d0 = 0.5                                           # pinnacle centre, from the wall
+            sq = [(d0 - s, -s), (d0 + s, -s), (d0 + s, s), (d0 - s, s)]
+            shaft = prism(sq, b7["shaft_from"], b7["h"][0])
+            apex = (d0, 0.0)
+            cn = cone(sq, b7["h"][0], apex, b7["h"][1])
+            for sub, m in (("shaft", shaft), ("cone", cn)):
+                parts.add(f"{name}.{sub}", place(m, pu, pv, nu, nv), b7["color"])
+
+    b6 = P["B6"]
+    apex = np.array(b5["apex"])
+    for i, p in enumerate(b5["base"]):
+        n = np.array(p) - apex
+        n /= np.linalg.norm(n)
+        buttress(f"B6.apse{i}", p[0], p[1], n[0], n[1], b6["width"], b6["depth"], b6["top_h"], True, b6["color"])
+    for i, u in enumerate(b6["south_wall"]["u"]):
+        buttress(f"B6.s{i}", u, b6["south_wall"]["v"], 0, -1, b6["width"], b6["depth"], b6["top_h"], True, b6["color"])
+    for i, u in enumerate(b6["north_wall"]["u"]):
+        buttress(f"B6.n{i}", u, b6["north_wall"]["v"], 0, 1, b6["width"], b6["depth"], b6["top_h"], True, b6["color"])
+    b8 = P["B8"]
+    for i, u in enumerate(b8["u"]):
+        buttress(f"B8.s{i}", u, b8["south_v"], 0, -1, b8["width"], b8["depth"], b8["top_h"], False, b8["color"])
+        buttress(f"B8.n{i}", u, b8["north_v"], 0, 1, b8["width"], b8["depth"], b8["top_h"], False, b8["color"])
+    # tower
+    w1, w2, w3, w4, w5, w6, w7, w8 = (P[k] for k in ("W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"))
+    rect_w = (*w1["u"], *w1["v"])
+    cu, cv = P["tower_centre"]
+    parts.add("W1", box(*rect_w, g0(w1["h"][0]), w1["h"][1]), w1["color"])
+    parts.add("W2", box(*_grow(rect_w, w2["grow"]), *w2["h"]), w2["color"])
+    bottom, top = _rect_to_octagon(_grow(rect_w, w3["grow"]), (cu, cv), w3["r"])
+    parts.add("W3", frustum(bottom, w3["h0"], top, w3["h1"]), w3["color"])
+    parts.add("W4", prism(octagon(cu, cv, w4["r"]), *w4["h"]), w4["color"])
+    parts.add("W5", frustum(octagon(cu, cv, w5["r0"]), w5["h0"], octagon(cu, cv, w5["r1"]), w5["h1"]), w5["color"])
+    parts.add("W6", cone(octagon(cu, cv, w6["r"]), w6["h0"], (cu, cv), w6["apex_h"]), w6["color"])
+    s, bl = w7["size"] / 2, w7["bar_len"] / 2
+    parts.add("W7.post", box(cu - s, cu + s, cv - s, cv + s, *w7["h"]), w7["color"])
+    parts.add("W7.bar", box(cu - s, cu + s, cv - bl, cv + bl, w7["bar_h"] - s, w7["bar_h"] + s), w7["color"])
+    s = w8["size"] / 2
+    hh = (w8["centre_h"] - s, w8["centre_h"] + s)
+    for i, f in enumerate(w8["faces"]):
+        parts.add(f"W8.{i}", panel((f["axis"], f["coord"], f["sign"]), (f["along"] - s, f["along"] + s, *hh), 0.0, th), w8["color"])
+    return parts
+
+
+MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra}
+
+
+# ---------------------------------------------------------------- scene hook
+
+def load_landmarks(path):
+    path = Path(path)
+    return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+class Model:
+    """A built landmark in scene coordinates."""
+
+    def __init__(self, parts, frame, base_y):
+        cx, cy, a = frame
+        ca, sa = np.cos(np.radians(a)), np.sin(np.radians(a))
+        self.parts, self.base_y = [], base_y
+        for name, m, col in parts.items:
+            u, v, h = m[..., 0], m[..., 1], m[..., 2]
+            east, north = cx + u * ca - v * sa, cy + u * sa + v * ca
+            self.parts.append((name, np.stack([east, base_y + h, -north], axis=-1), col))
+        self.local = parts
+        self.max_h = max(m[..., 2].max() for _, m, _ in parts.items)
+
+    def arrays(self):
+        """Scene vertices (3M, 3), faces (M, 3) and colours (3M, 3), flat shaded."""
+        v = np.concatenate([m.reshape(-1, 3) for _, m, _ in self.parts])
+        c = np.concatenate([np.tile(col, (len(m) * 3, 1)) for _, m, col in self.parts]).astype(np.uint8)
+        return v, np.arange(len(v)).reshape(-1, 3), c
+
+    @property
+    def triangles(self):
+        return sum(len(m) for _, m, _ in self.parts)
+
+
+def build_model(key, cfg, outline, frame_part, terrain):
+    """Build one landmark. `outline`, `frame_part`: shapely polygons in scene metres (x east, y north)."""
+    P = cfg[key]
+    ang = check_guard(P["name"], outline, frame_part, P["expect"], cfg["guard"])
+    c = outline.centroid
+    ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
+    uv = Polygon([((x - c.x) * ca + (y - c.y) * sa, -(x - c.x) * sa + (y - c.y) * ca) for x, y in outline.exterior.coords])
+    low, high = building_base(outline, terrain)
+    parts = MODELS[key]({**P, "foot": cfg["foot_m"]}, uv)
+    model = Model(parts, (c.x, c.y, ang), low)
+    if abs(model.max_h - P["height_m"]) > 0.01:
+        raise LandmarkError(f"{P['name']}: highest point {model.max_h:.2f} m, spec {P['height_m']} m")
+    log.info("landmark %s: %d triangles, frame (%.2f, %.2f) a=%.2f, base %.2f m, terrain relief under the outline %.2f m",
+             key, model.triangles, c.x, c.y, ang, low, high - low)
+    return model
+
+
+def apply_landmarks(path, buildings, items, terrain):
+    """Replace the generated volumes of the landmarks by their models.
+
+    `items`: list of (osm id, polygon) for outlines and parts, local metres. Return the new building list.
+    A town without a landmarks file builds as before.
+    """
+    cfg = load_landmarks(path)
+    if not cfg:
+        return buildings
+    polys = {}
+    for osm, p in items:
+        if osm not in polys or p.area > polys[osm].area:
+            polys[osm] = p
+    out, models = list(buildings), []
+    for key in MODELS:
+        if key not in cfg:
+            continue
+        P = cfg[key]
+        outline = polys.get(P["outline"])
+        if outline is None:
+            continue                                   # the landmark lies outside this scene
+        if P["frame_part"] not in polys:
+            raise LandmarkError(f"{P['name']}: frame part {P['frame_part']} not found in the OSM data")
+        model = build_model(key, cfg, outline, polys[P["frame_part"]], terrain)
+        zone = outline.buffer(1.0)
+        gone = [b for b in out if b.osm in P["suppress"]
+                or (b.tags.get("building:part") and zone.contains(b.poly.representative_point()))]
+        fids = [b.fid for b in gone if b.osm == P["outline"]] or [b.fid for b in gone]
+        fid = min(fids) if fids else max([b.fid for b in out], default=0) + 1
+        gone_ids = {id(b) for b in gone}
+        out = [b for b in out if id(b) not in gone_ids]
+        log.info("landmark %s: fid %d, %d generated pieces suppressed", key, fid, len(gone))
+        out.append(Building(
+            fid=fid, osm=P["outline"], poly=outline, kind="landmark", name=P["name"],
+            height_m=round(model.max_h, 2), eave_m=P["eave_m"], roof_shape="landmark",
+            height_method="landmark_model", height_source={"dataset": "docs/specs/landmarks.md", "id": key},
+            model=model))
+    out.sort(key=lambda b: b.fid)
+    return out

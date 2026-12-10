@@ -14,6 +14,7 @@ import yaml
 from . import fetch
 from .export import write_release
 from .features import read_osm, repair, split_features, to_local_transformer
+from .landmarks import apply_landmarks
 from .heights import assign_heights, load_eubucco, load_overrides, match_eubucco
 from .scene import Building, build_scene
 from .terrain import Terrain, load_dem_terrain
@@ -144,6 +145,9 @@ def build_town(town_yaml, out_dir=None):
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name"), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"]))
+
+    buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain)
 
     # surfaces
     terrain_box = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
