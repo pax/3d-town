@@ -51,9 +51,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; }
 #card dt { color: var(--muted); }
 #card dd { margin: 0; overflow-wrap: anywhere; }
+#card dd small { display: block; color: var(--muted); font-size: 12px; }
 
-#credit-line { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px max(10px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-size: 11.5px; color: #33414a; background: rgba(255,255,255,.7); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#credit-text { display: block; overflow: hidden; text-overflow: ellipsis; }
+#credit-line { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px max(10px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-size: 11.5px; line-height: 1.4; color: #33414a; background: rgba(255,255,255,.7); pointer-events: none; }
+#credit-text { display: block; }
+#credit-line a, #credit-more { pointer-events: auto; color: #1d5fa3; text-decoration: underline; }
+#credit-more { border: 0; background: none; padding: 0; margin: 0; font: inherit; cursor: pointer; }
+#credit-line a:focus-visible, #credit-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 #panel { position: fixed; inset: 0; background: rgba(20, 30, 36, 0.5); display: grid; place-items: center; padding: 16px; }
 .panel-body { position: relative; background: #fff; border-radius: 14px; max-width: 560px; width: 100%; max-height: 100%; overflow: auto; padding: 18px 20px; }
@@ -62,6 +66,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 .panel-body ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
 .panel-body .warn { background: #fff4d6; border-radius: 8px; padding: 8px 12px; font-weight: 600; margin: 0; }
 .panel-body p { font-size: 13px; color: var(--muted); }
+.panel-body #panel-licence { color: var(--ink); font-size: 14px; }
+.panel-body details { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .panel-body a { color: var(--accent); }
 #panel-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; font-size: 24px; box-shadow: none; background: transparent; }
 

@@ -13,8 +13,9 @@ import {
 } from 'three';
 import { TabletopCamera } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
-import { KINDS, METHODS, formatHeight, isEstimate, methodInfo, sourceRows } from './labels';
-import { buildHighlight, fidOfHit, loadTown, setOverlay, type Town } from './town';
+import { buildOsmIndex, resolveSelection } from './features';
+import { KINDS, METHODS, creditItems, formatHeight, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
+import { TownMissing, buildHighlight, fidOfHit, loadTown, setOverlay, type Town } from './town';
 import type { Overlay, ViewState } from './types';
 import './style.css';
 
@@ -123,7 +124,7 @@ async function start(): Promise<void> {
   } catch (e) {
     log('load failed', townId, e);
     if (explicit || townId === 'fixture') {
-      showMessage('Nu am putut încărca harta', `Orașul „${townId}” nu se încarcă. ${(e as Error).message}`);
+      showMessage('Nu am putut încărca harta', e instanceof TownMissing ? e.message : `Orașul „${townId}” nu se încarcă. ${(e as Error).message}`);
       return;
     }
     try {
@@ -177,6 +178,7 @@ async function start(): Promise<void> {
   const cam = new TabletopCamera(extent);
 
   // ---- state ----
+  const osmIndex = buildOsmIndex(town.buildings);
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -214,6 +216,8 @@ async function start(): Promise<void> {
   let hashTimer = 0;
   const currentState = (): ViewState => ({
     ...state,
+    // The link names the building by its OSM reference, if that reference leads back to the same fid.
+    selectedOsm: ((o) => (o && osmIndex.get(o) === state.selected ? o : null))(state.selected === null ? undefined : town.buildings.get(state.selected)?.osm),
     bearing: wrapDeg(cam.view.bearing),
     tilt: cam.view.tilt,
     zoom: cam.view.zoom,
@@ -235,7 +239,7 @@ async function start(): Promise<void> {
 
   // ---- selection and card ----
   let highlight: Group | null = null;
-  function select(fid: number | null): void {
+  function select(fid: number | null, reveal = false): void {
     if (highlight) {
       scene.remove(highlight);
       highlight.children.forEach((ch) => (ch as unknown as { geometry: { dispose(): void } }).geometry.dispose());
@@ -248,8 +252,38 @@ async function start(): Promise<void> {
     }
     state.selected = fid;
     renderCard(fid);
+    if (reveal && fid !== null) revealAboveCard(fid);
     requestRender();
     scheduleHash();
+  }
+
+  /** Screen position (client px) of the roof point above a building centroid, or null. */
+  function screenOf(fid: number): [number, number] | null {
+    const b = town.buildings.get(fid);
+    if (!b?.centroid) return null;
+    const ray = new Raycaster(new Vector3(b.centroid[0], 2000, b.centroid[1]), new Vector3(0, -1, 0));
+    const hit = ray.intersectObjects(town.pickMeshes, false)[0];
+    if (!hit) return null;
+    const v = hit.point.clone().project(cam.camera);
+    const rect = canvas.getBoundingClientRect();
+    return [rect.left + ((v.x + 1) / 2) * rect.width, rect.top + ((1 - v.y) / 2) * rect.height];
+  }
+
+  /** On the phone the card is a bottom sheet. Move the view so that the building sits in the middle of the free area above it. */
+  const phoneLayout = window.matchMedia('(max-width: 600px)');
+  function revealAboveCard(fid: number): void {
+    if (!phoneLayout.matches) return;
+    const pos = screenOf(fid);
+    if (!pos) return;
+    const free = window.innerHeight - $('card').getBoundingClientRect().height - 26; // 26 px: the credit line under the card
+    const visible = pos[1] > 60 && pos[1] < free - 30 && pos[0] > 0 && pos[0] < window.innerWidth;
+    if (visible) return;
+    const target = Math.max(120, free / 2);
+    const from = { ...cam.view };
+    cam.panByPixels(0, target - pos[1]);
+    const to = { ...cam.view };
+    cam.set(from); // go back, then glide to the new centre
+    cam.animateTo(to, 250);
   }
 
   function renderCard(fid: number | null): void {
@@ -285,10 +319,24 @@ async function start(): Promise<void> {
       dt.textContent = r.label;
       const dd = document.createElement('dd');
       dd.textContent = r.value;
+      if (r.hint) {
+        const hint = document.createElement('small');
+        hint.textContent = r.hint;
+        dd.append(hint);
+      }
       dl.append(dt, dd);
     }
   }
   $('card-close').addEventListener('click', () => select(null));
+
+  /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
+  function selectFromLink(h: Partial<ViewState>): boolean {
+    const asked = !!h.selectedOsm || (h.selected !== undefined && h.selected !== null);
+    const fid = resolveSelection(osmIndex, town.buildings, h);
+    select(fid, true);
+    return asked && fid === null;
+  }
+  const NOT_FOUND = 'Clădirea din link nu există în această ediție.';
 
   // ---- overlay and legend ----
   function setOverlayState(o: Overlay): void {
@@ -320,24 +368,66 @@ async function start(): Promise<void> {
   $('btn-overlay').addEventListener('click', () => setOverlayState(state.overlay === 'method' ? 'none' : 'method'));
 
   // ---- credits ----
-  $('credit-text').textContent = [...m.sources.map((s) => s.credit), 'Înălțimile sunt estimări'].join(' · ');
+  const panel = $('panel');
+  const openPanel = (): void => {
+    panel.hidden = false;
+    $('panel-close').focus();
+  };
+  const link = (text: string, href: string): HTMLAnchorElement => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = text;
+    return a;
+  };
+  const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
+  const creditText = $('credit-text');
+  creditItems(m.sources).forEach((c, i) => {
+    if (i) creditText.append(' · ');
+    creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
+  });
+  creditText.append(' · ');
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.id = 'credit-more';
+  more.textContent = 'Detalii';
+  more.addEventListener('click', openPanel);
+  creditText.append(more);
+
+  const notice1 = releaseNotice(m);
+  if (notice1) {
+    const p = $('panel-licence');
+    p.append(`${notice1}. `);
+    if (safe(m.licence_url)) p.append(link('Textul licenței', m.licence_url));
+    p.hidden = false;
+  }
   const list = $('panel-sources');
   for (const s of m.sources) {
     const li = document.createElement('li');
-    li.append(document.createTextNode(`${s.name}${s.release ? ` (${s.release})` : ''}${s.licence ? `, ${s.licence}` : ''}. ${s.credit}. `));
-    if (s.url && /^https?:\/\//.test(s.url)) {
-      const a = document.createElement('a');
-      a.href = s.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = s.url;
-      li.append(a);
+    const strong = document.createElement('strong');
+    strong.textContent = shortName(s.name);
+    li.append(strong, `. ${s.credit}. `);
+    if (s.licence) {
+      li.append('Licență: ');
+      li.append(safe(s.licence_url) ? link(s.licence, s.licence_url) : s.licence);
+      li.append('. ');
     }
+    if (s.changes) li.append(`Modificări: ${s.changes.replace(/[.\s]+$/, '')}. `);
+    if (safe(s.url)) li.append(link('Sursa datelor', s.url));
     list.append(li);
   }
+  // Release names and file names: for readers who want the exact inputs. Kept apart from the credits.
+  const tech = $('panel-tech');
+  for (const s of m.sources) {
+    if (!s.release) continue;
+    const li = document.createElement('li');
+    li.textContent = `${shortName(s.name)}: ${s.release}`;
+    tech.append(li);
+  }
+  $('panel-tech-box').hidden = !tech.childElementCount;
   $('panel-build').textContent = `Ediția ${m.id}, construită la ${m.built}. ${m.stats.buildings} clădiri.`;
-  const panel = $('panel');
-  $('btn-info').addEventListener('click', () => (panel.hidden = false));
+  $('btn-info').addEventListener('click', openPanel);
   $('panel-close').addEventListener('click', () => (panel.hidden = true));
   panel.addEventListener('click', (e) => {
     if (e.target === panel) panel.hidden = true;
@@ -353,12 +443,12 @@ async function start(): Promise<void> {
   $('btn-zoom-out').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom / 1.4 }, 200));
 
   let toastTimer = 0;
-  const toast = (text: string): void => {
+  const toast = (text: string, ms = 2200): void => {
     const el = $('toast');
     el.textContent = text;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (el.hidden = true), 2200);
+    toastTimer = window.setTimeout(() => (el.hidden = true), ms);
   };
   $('btn-share').addEventListener('click', async () => {
     writeHash();
@@ -507,7 +597,7 @@ async function start(): Promise<void> {
     const t = performance.now();
     const fid = fidAt(clientX, clientY);
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
-    select(fid);
+    select(fid, true);
   }
 
   // ---- go ----
@@ -521,17 +611,17 @@ async function start(): Promise<void> {
     }
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
-    select(h.selected ?? null);
+    if (selectFromLink(h)) toast(NOT_FOUND, 4500);
   });
   setOverlayState(state.overlay);
-  if (initial.selected !== undefined) select(initial.selected);
+  if (selectFromLink(initial)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
   renderer.shadowMap.needsUpdate = true;
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
   // The first render also draws the shadow map once. Later renders reuse it.
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
-  if (notice) toast(notice);
+  if (notice) toast(notice, 4500);
 
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
     calls: renderer.info.render.calls,
@@ -555,19 +645,11 @@ async function start(): Promise<void> {
       }
       return out;
     },
+    /** Material side of every pickable mesh (0 = front only), for the culling test. */
+    pickSides: (): number[] => town.pick.map((p) => (p.mesh.material as { side: number }).side),
     sceneTriangles: town.stats.triangles,
     glbBytes: town.stats.bytes,
-    /** Screen position (client px) of the roof point above a building centroid, for test clicks. */
-    screenOf(fid: number): [number, number] | null {
-      const b = town.buildings.get(fid);
-      if (!b?.centroid) return null;
-      const ray = new Raycaster(new Vector3(b.centroid[0], 2000, b.centroid[1]), new Vector3(0, -1, 0));
-      const hit = ray.intersectObjects(town.pickMeshes, false)[0];
-      if (!hit) return null;
-      const v = hit.point.clone().project(cam.camera);
-      const rect = canvas.getBoundingClientRect();
-      return [rect.left + ((v.x + 1) / 2) * rect.width, rect.top + ((1 - v.y) / 2) * rect.height];
-    },
+    screenOf,
   };
   log('ready', info());
 }

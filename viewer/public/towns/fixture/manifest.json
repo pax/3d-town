@@ -26,24 +26,51 @@
   },
   "buildings": {
    "path": "buildings.json",
-   "sha256": "a96d0eb330c93e26c75a9b66b89faffce217ba1c2f1772c2201e9cc1d86a7e9d",
-   "bytes": 4152
+   "sha256": "bb18b13422ec037f66869fbe2ba0758bd94e3de951f79eee3021429bf49c7dfd",
+   "bytes": 4259
   }
  },
+ "licence": "ODbL 1.0",
+ "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
  "sources": [
-  {
-   "name": "Synthetic fixture",
-   "release": "v1",
-   "licence": "CC0",
-   "credit": "Date sintetice pentru teste",
-   "url": ""
-  },
   {
    "name": "OpenStreetMap",
    "release": "fixture",
    "licence": "ODbL 1.0",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
    "credit": "© OpenStreetMap contributors",
-   "url": "https://www.openstreetmap.org/copyright"
+   "url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf"
+  },
+  {
+   "name": "EUBUCCO",
+   "release": "v0.2 RO12",
+   "licence": "ODbL 1.0",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)",
+   "url": "https://docs.eubucco.com/"
+  },
+  {
+   "name": "GEDTM30",
+   "release": "v1.2",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "changes": "reeșantionat la 10 m (spline cubic)",
+   "credit": "GEDTM30 v1.2, OpenGeoHub",
+   "url": ""
+  },
+  {
+   "name": "Copernicus DEM GLO-30",
+   "release": "Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif",
+   "licence": "Copernicus DEM licence",
+   "credit": "produs cu Copernicus WorldDEM-30",
+   "url": ""
+  },
+  {
+   "name": "Scenă sintetică",
+   "release": "v1",
+   "licence": "CC0",
+   "credit": "Date sintetice pentru teste",
+   "url": ""
   }
  ],
  "stats": {

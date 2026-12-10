@@ -1,8 +1,11 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
-import { chooseBuilding, launch, openView, settle, startServer } from './lib.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chooseBuilding, launch, openView, settle, startServer, viewerDir } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
+const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const { server, url } = await startServer(5198);
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Drag from (x0, y) to (x1, y) in small timed steps, so that the release has a speed. */
@@ -44,7 +47,7 @@ try {
     await settle(page);
     const before = await state(page);
     const href = page.url();
-    check('hash holds the state', /s=\d+/.test(href) && /o=method/.test(href), href);
+    check('hash holds the state, the building as OSM reference', /s=(way|node|relation)\/\d+/.test(href) && /o=method/.test(href), href);
     check('selection is the clicked building', before.selected === fid, `selected=${before.selected}`);
     check('bearing changed by keys', near(before.bearing, 30 + 15, 0.5), `bearing=${before.bearing}`);
 
@@ -232,6 +235,7 @@ try {
     });
     await page.waitForSelector('#message:not([hidden])', { timeout: 10000 });
     check('missing town shows a message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
+    check('missing town: short text, no JSON error, no path', (await page.textContent('#message-text')) === 'Orașul nu este disponibil încă.', await page.textContent('#message-text'));
     await context.close();
     const ctx = await browser.newContext();
     await ctx.addInitScript(() => {
@@ -242,6 +246,131 @@ try {
     await p.waitForSelector('#message:not([hidden])', { timeout: 10000 });
     check('no WebGL shows a message', /WebGL/.test((await p.textContent('#message-text')) ?? ''), await p.textContent('#message-text'));
     await ctx.close();
+  }
+
+  // 5. Links by OSM reference (brief 08, task 1).
+  {
+    const osm = buildingsFile[fid].osm;
+    const a = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=${osm}`);
+    const sa = await state(a.page);
+    check('link with an OSM reference selects the building', sa.selected === fid && (await a.page.isVisible('#card')), `selected=${sa.selected}, want ${fid} (${osm})`);
+    check('the link keeps the OSM reference after load', decodeURIComponent(a.page.url()).includes(`s=${osm}`), a.page.url());
+    await a.context.close();
+    const b = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=${fid}`);
+    check('old link with a fid still selects', (await state(b.page)).selected === fid);
+    await b.context.close();
+    const c = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=way/1`);
+    const sc = await state(c.page);
+    const toastText = (await c.page.isVisible('#toast')) ? await c.page.textContent('#toast') : '';
+    check('unknown OSM reference: view loads, no selection, short notice', sc.selected === null && !(await c.page.isVisible('#card')) && /nu există/.test(toastText ?? '') && c.errors.length === 0, `selected=${sc.selected} toast=${toastText} errors=${c.errors.join('|')}`);
+    await c.context.close();
+    const d = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=987654321`);
+    check('unknown fid: no selection, notice', (await state(d.page)).selected === null && /nu există/.test((await d.page.textContent('#toast')) ?? ''));
+    await d.context.close();
+    // The mapping of shifted fids (a rebuild) needs a second GLB, so the unit test in tests/features.test.ts covers it.
+  }
+
+  // 6. Building card text (tasks 2, 3, 9): no path, no English value, no raw key, for each kind of source.
+  {
+    const { context, page, errors } = await openView(browser, url, `#t=${town}&b=30&p=50&z=1&c=0,0`);
+    const cardText = (id) =>
+      page.evaluate((f) => {
+        window.__town.select(f);
+        return document.getElementById('card').innerText;
+      }, id);
+    const seen = new Set();
+    const picks = [];
+    for (const [k, b] of Object.entries(buildingsFile)) {
+      const key = `${b.kind}|${b.height_method}|${b.height_source?.dataset}|${b.roof_pitch_deg !== undefined}|${b.floor_m !== undefined}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      picks.push(Number(k));
+    }
+    const bad = [];
+    for (const f of picks) {
+      const text = await cardText(f);
+      if (/docs\/|towns\/|\.md\b|local type|Interval\b|_[a-z]|height tag/.test(text)) bad.push(`${f}: ${text.replace(/\n/g, ' | ')}`);
+    }
+    check('card shows no path, English value or raw key', bad.length === 0, `${picks.length} kinds checked. ${bad.join(' || ')}`);
+    const withInterval = Object.entries(buildingsFile).find(([, b]) => b.height_source?.interval_m);
+    if (withInterval) {
+      const text = await cardText(Number(withInterval[0]));
+      check('interval is "Dispersia modelului" with an explanation', /Dispersia modelului/.test(text) && /Nu este eroarea înălțimii/.test(text), text.replace(/\n/g, ' | '));
+    }
+    const withNew = Object.entries(buildingsFile).find(([, b]) => b.roof_pitch_deg !== undefined);
+    if (withNew) {
+      const text = await cardText(Number(withNew[0]));
+      const b = withNew[1];
+      check('card shows the roof pitch', text.includes(`≈ ${Math.round(b.roof_pitch_deg)}°`), text.replace(/\n/g, ' | '));
+      if (b.floor_m > 0.5) check('card shows the plinth', /Soclu\s+≈ \d/.test(text), text.replace(/\n/g, ' | '));
+    } else console.log('SKIP new fields on the card: this release has no roof_pitch_deg');
+    const low = Object.entries(buildingsFile).find(([, b]) => b.floor_m !== undefined && b.floor_m <= 0.5);
+    if (low) {
+      const text = await cardText(Number(low[0]));
+      check('plinth of 0.5 m or less is not shown', !/Soclu/.test(text), text.replace(/\n/g, ' | '));
+    }
+    check('no console errors while selecting', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
+
+  // 7. Credit line and credits panel (tasks 4, 5).
+  for (const [label, opts] of [['desktop', {}], ['phone', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
+    const { context, page } = await openView(browser, url, `#t=${town}`, opts);
+    const mf = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
+    const line = await page.evaluate(() => {
+      const el = document.getElementById('credit-text');
+      return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
+    });
+    const flat = line.text.replace(/\s+/g, ' ').trim();
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
+    const osmHref = await page.getAttribute('#credit-text a', 'href');
+    check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
+    await page.click('#credit-more');
+    check(`${label}: "Detalii" opens the panel`, await page.isVisible('#panel'));
+    const panelText = await page.innerText('#panel');
+    if (mf.licence) {
+      check(`${label}: panel states the release licence with a link`, /Conține date .* disponibile sub /.test(panelText) && (await page.$$eval('#panel-licence a', (a) => a.length)) === 1, panelText.slice(0, 300));
+    } else console.log(`SKIP release licence sentence: ${town} manifest has no licence`);
+    const withUrl = mf.sources.filter((s) => s.licence_url);
+    check(`${label}: each source with licence_url has a licence link`, await page.$$eval('#panel-sources a', (as, urls) => urls.every((u) => as.some((a) => a.href === u)), withUrl.map((s) => s.licence_url)), String(withUrl.length));
+    const withChanges = mf.sources.filter((s) => s.changes);
+    check(`${label}: changes text shown`, withChanges.every((s) => panelText.includes(s.changes.replace(/[.\s]+$/, ''))), String(withChanges.length));
+    check(`${label}: panel shows no file name outside the folded details`, !/\.(tif|parquet|pbf)\b/.test(await page.evaluate(() => [...document.querySelectorAll('#panel-sources, #panel-licence')].map((e) => e.innerText).join(' '))));
+    await page.keyboard.press('Escape');
+    check(`${label}: Escape closes the panel`, !(await page.isVisible('#panel')));
+    await context.close();
+  }
+
+  // 8. Back-face culling on the building layers (task 6).
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}`);
+    const sides = await page.evaluate(() => window.__town.pickSides());
+    check('building layers use FrontSide', sides.length > 0 && sides.every((v) => v === 0), JSON.stringify(sides));
+    await context.close();
+  }
+
+  // 9. Phone: the bottom card must not cover the selected building (task 7).
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}&b=30&p=50&z=2.5&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    // The building lowest on the screen that still has its centre on screen: the card will cover that place.
+    const cand = await page.evaluate((ids) => {
+      let best = null;
+      for (const id of ids) {
+        const p = window.__town.screenOf(id);
+        if (p && p[0] > 40 && p[0] < 350 && p[1] < 780 && (!best || p[1] > best.y)) best = { id, x: p[0], y: p[1] };
+      }
+      return best;
+    }, Object.entries(buildingsFile).filter(([, b]) => b.kind === 'building').map(([k]) => Number(k)));
+    if (!cand) check('phone: a building low on the screen exists', false);
+    else {
+      await page.touchscreen.tap(cand.x, cand.y);
+      await page.waitForTimeout(900);
+      const r = await page.evaluate((id) => ({ pos: window.__town.screenOf(id), top: document.getElementById('card').getBoundingClientRect().top, sel: window.__town.state().selected }), cand.id);
+      check('phone: the tap selected a building', r.sel !== null, `selected=${r.sel}`);
+      check('phone: the tapped building was in the card area, and is above the card after it opens', cand.y > r.top - 10 && !!r.pos && r.pos[1] < r.top - 10 && r.pos[1] > 40, `was y=${cand.y.toFixed(0)}, now y=${r.pos?.[1]?.toFixed(0)}, card top=${r.top.toFixed(0)}`);
+    }
+    await context.close();
   }
 } finally {
   await browser.close();

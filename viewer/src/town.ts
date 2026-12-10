@@ -10,6 +10,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
+  Side,
   Sphere,
   Vector3,
 } from 'three';
@@ -22,6 +23,8 @@ import type { Building, BuildingsFile, Manifest } from './types';
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks'];
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
 const SURFACE_OFFSET: Record<string, number> = { green: -1, roads: -2, water: -2 };
+/** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
+const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide };
 const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'trees'];
 
 interface PickMesh {
@@ -44,13 +47,26 @@ export interface Town {
   stats: { triangles: number; bytes: number };
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
+/** The town has no release in this place. The dev server answers a missing file with `index.html` and HTTP 200. */
+export class TownMissing extends Error {
+  constructor() {
+    super('Orașul nu este disponibil încă.');
+  }
+}
+
+async function fetchJson<T>(url: string, isManifest = false): Promise<T> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const html = (res.headers.get('content-type') ?? '').includes('text/html');
+  if (isManifest && (res.status === 404 || (res.ok && html))) throw new TownMissing();
+  if (!res.ok || html) {
+    console.error(`${url}: HTTP ${res.status}`);
+    throw new Error('Datele orașului nu s-au putut încărca.');
+  }
   try {
     return (await res.json()) as T;
   } catch {
-    throw new Error(`${url}: nu este JSON valid`);
+    console.error(`${url}: nu este JSON valid`);
+    throw new Error('Datele orașului nu sunt valide.');
   }
 }
 
@@ -62,12 +78,15 @@ export function featureAttribute(geometry: BufferGeometry): BufferAttribute | nu
 
 /** Load one release folder: manifest, then scene.glb and buildings.json. */
 export async function loadTown(base: string, version: string): Promise<Town> {
-  const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`);
-  if (manifest.schema !== 1) throw new Error(`Schema ${manifest.schema} nu este acceptată.`);
+  const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`, true);
+  if (manifest.schema !== 1) throw new Error('Această ediție a hărții nu este acceptată de viewer.');
   const q = `?v=${encodeURIComponent(manifest.built)}`;
   const [glb, bfile] = await Promise.all([
     fetch(`${base}/${manifest.files.scene.path}${q}`).then((r) => {
-      if (!r.ok) throw new Error(`${manifest.files.scene.path}: HTTP ${r.status}`);
+      if (!r.ok) {
+        console.error(`${manifest.files.scene.path}: HTTP ${r.status}`);
+        throw new Error('Datele orașului nu s-au putut încărca.');
+      }
       return r.arrayBuffer();
     }),
     fetchJson<BuildingsFile>(`${base}/${manifest.files.buildings.path}${q}`),
@@ -96,7 +115,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
       const mat =
         name === 'terrain'
           ? new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide })
-          : new MeshLambertMaterial({ vertexColors: hasColour, side: DoubleSide });
+          : new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[name] ?? DoubleSide });
       const offset = SURFACE_OFFSET[name];
       if (offset !== undefined) {
         mat.polygonOffset = true;

@@ -40,4 +40,24 @@ describe('hash round trip', () => {
     expect(d.selected).toBeUndefined();
     expect(d.overlay).toBe('none');
   });
+
+  it('writes the OSM reference instead of the fid, and reads both', () => {
+    const h = encodeHash({ ...base, selectedOsm: 'way/123456' });
+    expect(h).toContain('s=way/123456');
+    expect(h).not.toContain('s=17');
+    const d = decodeHash(`#${h}`);
+    expect(d.selectedOsm).toBe('way/123456');
+    expect(d.selected).toBeUndefined();
+    expect(decodeHash('s=relation/9').selectedOsm).toBe('relation/9');
+    expect(decodeHash('s=17')).toMatchObject({ selected: 17 });
+    expect(decodeHash('s=17').selectedOsm).toBeUndefined();
+  });
+
+  it('ignores a malformed OSM reference', () => {
+    for (const bad of ['way/', 'way/x', 'wy/12', '../../etc', 'way/12/13']) {
+      const d = decodeHash(`s=${bad}`);
+      expect(d.selectedOsm).toBeUndefined();
+      expect(d.selected).toBeUndefined();
+    }
+  });
 });

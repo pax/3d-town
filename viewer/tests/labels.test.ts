@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ROOFS, roofLabel } from '../src/labels';
+import { ROOFS, creditItems, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
+import type { Building } from '../src/types';
 
 describe('roofLabel', () => {
   it('maps every contract value to a Romanian label', () => {
@@ -12,5 +13,63 @@ describe('roofLabel', () => {
     expect(roofLabel('butterfly')).toBe('butterfly');
     expect(roofLabel('constructor')).toBe('constructor');
     expect(roofLabel(undefined)).toBeNull();
+  });
+});
+
+const b = (over: Partial<Building>): Building => ({ kind: 'building', height_m: 12, height_method: 'eubucco_estimate', ...over });
+
+describe('card rows', () => {
+  it('never shows a path or an English value as the source', () => {
+    for (const d of ['docs/specs/landmarks.md', 'towns/fixture/overrides', 'local type median', 'EUBUCCO v0.2', 'OpenStreetMap', 'some_internal_key']) {
+      expect(datasetLabel(d)).not.toMatch(/\.md|docs\/|towns\/|local type|_/);
+    }
+    expect(datasetLabel('docs/specs/landmarks.md')).toBe('Model ilustrativ de reper');
+    expect(datasetLabel('local type median')).toBe('Mediana clădirilor de același tip din zonă');
+  });
+
+  it('labels the EUBUCCO interval as model spread, not as error', () => {
+    const rows = sourceRows(b({ height_source: { dataset: 'EUBUCCO v0.2', id: 'x-1', iou: 0.9, interval_m: [9, 13.2] } }));
+    const r = rows.find((x) => x.value === '9–13 m');
+    expect(r?.label).toBe('Dispersia modelului');
+    expect(r?.hint).toMatch(/Nu este eroarea/);
+    expect(rows.some((x) => x.label === 'Interval')).toBe(false);
+  });
+
+  it('shows pitch and plinth when present, the plinth only above 0.5 m', () => {
+    const rows = sourceRows(b({ roof_pitch_deg: 44.6, floor_m: 1.5 }));
+    expect(rows).toContainEqual({ label: 'Panta acoperișului', value: '≈ 45°' });
+    expect(rows).toContainEqual({ label: 'Soclu', value: '≈ 1,5 m' });
+    expect(sourceRows(b({ floor_m: 0.5 })).some((x) => x.label === 'Soclu')).toBe(false);
+    expect(sourceRows(b({})).some((x) => x.label === 'Soclu' || x.label === 'Panta acoperișului')).toBe(false);
+  });
+});
+
+describe('credits', () => {
+  const sources = [
+    { name: 'OpenStreetMap', url: 'https://download.geofabrik.de/europe/romania-latest.osm.pbf', licence: 'ODbL 1.0' },
+    { name: 'EUBUCCO', url: 'x', licence: 'ODbL 1.0' },
+    { name: 'GEDTM30', url: 'x', licence: 'CC BY 4.0' },
+    { name: 'Copernicus DEM GLO-30', url: 'x', licence: 'Copernicus DEM licence' },
+  ];
+
+  it('builds the short line from the sources', () => {
+    expect(creditItems(sources).map((i) => i.text).join(' · ')).toBe('© OpenStreetMap · EUBUCCO · GEDTM30 · Copernicus DEM');
+  });
+
+  it('links OSM to the copyright page unless the source url is on openstreetmap.org', () => {
+    expect(creditItems(sources)[0]!.href).toBe('https://www.openstreetmap.org/copyright');
+    expect(creditItems([{ name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }])[0]!.href).toBe('https://www.openstreetmap.org/copyright');
+    expect(creditItems([{ name: 'OpenStreetMap' }])[0]!.href).toBe('https://www.openstreetmap.org/copyright');
+    expect(creditItems(sources)[1]!.href).toBeUndefined();
+  });
+
+  it('shortens names', () => {
+    expect(shortName('Copernicus DEM GLO-30')).toBe('Copernicus DEM');
+    expect(shortName('EUBUCCO v0.2')).toBe('EUBUCCO');
+  });
+
+  it('writes the release notice only when the manifest has a licence', () => {
+    expect(releaseNotice({ licence: 'ODbL 1.0', sources })).toBe('Conține date OpenStreetMap și EUBUCCO, disponibile sub ODbL 1.0');
+    expect(releaseNotice({ sources })).toBeNull();
   });
 });

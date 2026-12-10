@@ -157,13 +157,13 @@ for (let i = 0; i < 12; i++) tree(-135 + rand() * 60, 45 + rand() * 50);
 // ---- buildings -----------------------------------------------------------
 // roof: gabled | hipped | flat. height_m is the ridge height above the base, eave_m the wall height.
 const B = [
-  { fid: 1, x: -90, z: -60, w: 24, d: 12, rot: 0, eave: 7.5, ridge: 12.8, roof: 'gabled', method: 'eubucco_estimate', name: 'Casa Roșie', wall: 0xd8b48a, rf: 0xa8483a },
-  { fid: 2, x: -20, z: -70, w: 20, d: 14, rot: 0, eave: 9.3, ridge: 14.0, roof: 'gabled', method: 'osm_height', wall: 0xe3d3a6, rf: 0x9b4a3c },
+  { fid: 1, x: -90, z: -60, w: 24, d: 12, rot: 0, eave: 7.5, ridge: 12.8, roof: 'gabled', method: 'eubucco_estimate', name: 'Casa Roșie', pitch: 45, floor: 1.5, wall: 0xd8b48a, rf: 0xa8483a },
+  { fid: 2, x: -20, z: -70, w: 20, d: 14, rot: 0, eave: 9.3, ridge: 14.0, roof: 'gabled', method: 'osm_height', pitch: 40, floor: 1.5, wall: 0xe3d3a6, rf: 0x9b4a3c },
   { fid: 3, x: 20, z: -75, w: 18, d: 12, rot: 0, eave: 6.0, ridge: 10.1, roof: 'gabled', method: 'osm_levels', levels: 2, wall: 0xc9d4b0, rf: 0x8a4a3e },
   { fid: 4, x: 60, z: -60, w: 26, d: 14, rot: 10, eave: 10.4, ridge: 16.2, roof: 'gabled', method: 'override', name: 'Hotel Central', wall: 0xe0c0a0, rf: 0x7a3c34 },
   { fid: 5, x: -100, z: -10, w: 16, d: 16, rot: 0, eave: 6.2, ridge: 10.0, roof: 'hipped', method: 'eubucco_estimate', wall: 0xcfc4b0, rf: 0xa05446 },
   { fid: 6, x: 30, z: 70, w: 22, d: 12, rot: 0, eave: 8.1, ridge: 12.4, roof: 'gabled', method: 'eubucco_estimate', wall: 0xd9c6a0, rf: 0x8d4538 },
-  { fid: 7, x: -20, z: 70, w: 14, d: 14, rot: 0, eave: 8.0, ridge: 8.0, roof: 'flat', method: 'default', wall: 0xbfbab0, rf: 0x7d7a74 },
+  { fid: 7, x: -20, z: 70, w: 14, d: 14, rot: 0, eave: 8.0, ridge: 8.0, roof: 'flat', method: 'default', floor: 0.3, wall: 0xbfbab0, rf: 0x7d7a74 },
   { fid: 8, x: 90, z: 10, w: 20, d: 12, rot: 90, eave: 5.1, ridge: 8.9, roof: 'gabled', method: 'eubucco_estimate', wall: 0xe6d9b8, rf: 0xa6513f },
 ];
 const CTX = [
@@ -244,6 +244,8 @@ for (const b of B) {
     height_m: b.ridge,
     eave_m: b.eave,
     levels: b.levels ?? null,
+    ...(b.pitch ? { roof_pitch_deg: b.pitch } : {}),
+    ...(b.floor !== undefined ? { floor_m: b.floor } : {}),
     roof_shape: b.roof,
     height_method: b.method,
     height_source: sources[b.method](b),
@@ -336,9 +338,14 @@ const manifest = {
     scene: { path: 'scene.glb', sha256: sha(glb), bytes: glb.length },
     buildings: { path: 'buildings.json', sha256: sha(buildingsJson), bytes: buildingsJson.length },
   },
+  licence: 'ODbL 1.0',
+  licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/',
   sources: [
-    { name: 'Synthetic fixture', release: 'v1', licence: 'CC0', credit: 'Date sintetice pentru teste', url: '' },
-    { name: 'OpenStreetMap', release: 'fixture', licence: 'ODbL 1.0', credit: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
+    { name: 'OpenStreetMap', release: 'fixture', licence: 'ODbL 1.0', licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/', credit: '© OpenStreetMap contributors', url: 'https://download.geofabrik.de/europe/romania-latest.osm.pbf' },
+    { name: 'EUBUCCO', release: 'v0.2 RO12', licence: 'ODbL 1.0', licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/', credit: 'EUBUCCO v0.2 (Milojevic-Dupont et al.)', url: 'https://docs.eubucco.com/' },
+    { name: 'GEDTM30', release: 'v1.2', licence: 'CC BY 4.0', licence_url: 'https://creativecommons.org/licenses/by/4.0/', changes: 'reeșantionat la 10 m (spline cubic)', credit: 'GEDTM30 v1.2, OpenGeoHub', url: '' },
+    { name: 'Copernicus DEM GLO-30', release: 'Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif', licence: 'Copernicus DEM licence', credit: 'produs cu Copernicus WorldDEM-30', url: '' },
+    { name: 'Scenă sintetică', release: 'v1', licence: 'CC0', credit: 'Date sintetice pentru teste', url: '' },
   ],
   stats: { buildings: Object.keys(meta).length, by_height_method: byMethod },
 };
