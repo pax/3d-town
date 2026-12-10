@@ -14,6 +14,7 @@ import trimesh
 log = logging.getLogger("pipeline")
 SKIRT_DROP_M = 10.0
 SKIRT_SHADE = 0.8
+PLINTH_MAX_M = 2.0     # docs/specs/terrain.md section 10: the floor lies at most this far above the lowest outline sample
 
 
 class Terrain:
@@ -109,6 +110,15 @@ class Terrain:
         cross = (b[:, 2] - a[:, 2]) * (c[:, 0] - a[:, 0]) - (b[:, 0] - a[:, 0]) * (c[:, 2] - a[:, 2])
         faces = np.where((cross < 0)[:, None], faces[:, ::-1], faces)
         return uniq, faces[np.abs(cross) > 2e-3]     # drop slivers made by the weld
+
+    def floor_levels(self, poly):
+        """Floor rule (docs/specs/terrain.md section 10). Return (z_low, z_floor, z_high): the lowest
+        outline sample, the floor level min(median, z_low + PLINTH_MAX_M) and the highest outline
+        sample, all as scene Y."""
+        pts = self.outline_samples(poly)
+        z = self.height(pts[:, 0], pts[:, 1])
+        low = float(z.min())
+        return low, min(float(np.median(z)), low + PLINTH_MAX_M), float(z.max())
 
     def outline_samples(self, poly, step=2.0):
         """Points on every ring of `poly`: the vertices and a sample every `step` metres."""

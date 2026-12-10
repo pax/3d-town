@@ -30,9 +30,11 @@ DEFAULTS = {
     "pitch_deg": 50.0,
     "solver_timeout_s": 10.0,
     "streets": None,            # shapely geometry of roads and squares, for the street-facing rule
+    "extra_outlines": (),       # outlines that are not built here (landmarks) but count as neighbours
     "stats": None,              # dict that build() fills in
 }
-WALL_DROP_M = 0.3               # walls start this far below z_base
+WALL_DROP_M = 0.3               # walls start this far below the lowest outline sample
+PLINTH_BAND_MIN_M = 0.5         # a lower plinth gets no band of its own: the wall bottom only goes lower (file size)
 PARAPET_H, PARAPET_W = 0.3, 0.25
 MIN_RAD = 0.05                  # ring cleaning: vertices closer than this are merged
 MIN_TURN_DEG = 1.0              # ring cleaning: vertices that turn less than this are dropped
@@ -56,6 +58,10 @@ class RoofResult:
     reason: str = ""
     degenerate: int = 0         # triangles removed because their area was below DEGENERATE_M2
     plan_ratio: float = 1.0     # projected roof area / outline area (check R4)
+    pitch_deg: float | None = None   # pitch after the height fit (None for flat roofs)
+    z_low: float = 0.0          # floor rule (terrain.md section 10): scene Y of the lowest outline sample
+    z_floor: float = 0.0        # scene Y of the floor; heights and the roof are measured from it
+    z_high: float = 0.0         # scene Y of the highest outline sample
 
 
 # --------------------------------------------------------------------------------------------
@@ -70,15 +76,16 @@ def _classify(poly, tags, kind):
     tags = tags or {}
     shape = (tags.get("roof:shape") or "").strip().lower()
     levels = parse_levels(tags.get("building:levels"))
-    b = tags.get("building", "yes")
     area = poly.area
     angle = parse_number(tags.get("roof:angle"))
     out = {"type": "row", "theta": None, "tag": None, "theta_min": 35.0}
+    b = tags.get("building", "yes")
+    by_type = 55.0 if b in ("church", "chapel") else (30.0 if area < 40.0 else None)    # pitch by type, section 5.1
     if shape == "flat":
         out["type"] = "flat"
         return out
     if shape and shape != "no":
-        out.update(type="tag", tag=shape, theta=angle)
+        out.update(type="tag", tag=shape, theta=angle or by_type)
         if shape in GABLE_TAG_ONLY:
             out["tag"] = "gabled"
         out["theta_min"] = 25.0 if area < 40 else 35.0
@@ -91,10 +98,10 @@ def _classify(poly, tags, kind):
             (name.startswith("Turnul ") and area < 200.0):
         out.update(type="tower", theta=60.0)
         return out
-    if b in ("church", "chapel"):
-        out["theta"] = 55.0
-    elif area < 40.0:
-        out.update(theta=30.0, theta_min=25.0)
+    if by_type:
+        out["theta"] = by_type
+    if b not in ("church", "chapel") and area < 40.0:
+        out["theta_min"] = 25.0
     return out
 
 
@@ -404,17 +411,19 @@ def _d_max(pieces):
     return best
 
 
-def _fit(pieces, h, theta, theta_min, roof_h_tag=None):
-    """Return (final pieces [(poly, (ax, ay, a0))], eave, roof_h, kind) with kind in
-    'full', 'lowered', 'cut', 'tag'. Return None when no pitched roof fits."""
+def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None):
+    """Return (final pieces [(poly, (ax, ay, a0))], eave, roof_h, kind, tan) with kind in
+    'full', 'lowered', 'cut', 'tag'. Return None when no pitched roof fits.
+    With `eave_hint` (floor count, reviewed eave) the wall keeps that height and the roof rises
+    only in the rest of `h`: eave = eave_hint, r_max = h - eave_hint (spec 5.5, step 1)."""
     d_max = _d_max(pieces)
-    r_max = min(0.5 * h, h - 2.5)
+    r_max = min(0.5 * h, h - 2.5) if eave_hint is None else h - eave_hint
     if d_max < 0.3 or r_max < 0.5:
         return None
     tan = math.tan(math.radians(theta))
     kind = "full"
     d_cut = None
-    if roof_h_tag is not None and 0.3 < roof_h_tag <= 0.6 * h:
+    if roof_h_tag is not None and 0.3 < roof_h_tag <= (0.6 * h if eave_hint is None else r_max):
         tan, roof_h, kind = roof_h_tag / d_max, roof_h_tag, "tag"
     elif d_max * tan <= r_max:
         roof_h = d_max * tan
@@ -423,7 +432,7 @@ def _fit(pieces, h, theta, theta_min, roof_h_tag=None):
     else:
         tan = math.tan(math.radians(theta_min))
         roof_h, kind, d_cut = r_max, "cut", r_max / tan
-    eave = h - roof_h
+    eave = h - roof_h if eave_hint is None else eave_hint
     out = []
     for p, plane in pieces:
         nx, ny, c = plane
@@ -434,7 +443,7 @@ def _fit(pieces, h, theta, theta_min, roof_h_tag=None):
             out.append((part, (tan * nx, tan * ny, eave + tan * c)))
         for part in _parts(p.intersection(_half_plane(plane, d_cut, +1))):
             out.append((part, (0.0, 0.0, eave + r_max)))
-    return out, eave, roof_h, kind
+    return out, eave, roof_h, kind, tan
 
 
 # --------------------------------------------------------------------------------------------
@@ -460,15 +469,21 @@ def _mesh_piece(poly, plane):
     return np.column_stack([uv, z]), inverse.reshape(-1, 3), int((~keep).sum())
 
 
-def _wall_strip(p, q, profile, z0):
-    """Vertical wall on the edge p -> q. `profile`: [(x, y, z_top)] sorted along the edge."""
-    verts = []
+def _wall_strip(p, q, profile, z0, plinth=0.0, band=True):
+    """Vertical wall on the edge p -> q. `profile`: [(x, y, z_top)] sorted along the edge.
+    The bottom lies `plinth` lower. From PLINTH_BAND_MIN_M on, a separate band, bottom to z = 0, forms the
+    plinth: it has its own vertices, so that the scene can colour it apart (all its vertices have z <= 0)."""
+    verts, faces = [], []
+    band = band and plinth >= PLINTH_BAND_MIN_M
+    k = 4 if band else 2
     for x, y, zt in profile:
-        verts += [(x, y, z0), (x, y, zt)]
-    faces = []
+        verts += [(x, y, z0 - plinth), (x, y, 0.0), (x, y, 0.0), (x, y, zt)] if band else [(x, y, z0 - plinth), (x, y, zt)]
     for i in range(len(profile) - 1):
-        b0, t0, b1, t1 = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
-        faces += [(b0, b1, t1), (b0, t1, t0)]
+        a, b = k * i, k * (i + 1)
+        if band:
+            faces += [(a, b, b + 1), (a, b + 1, a + 1), (a + 2, b + 2, b + 3), (a + 2, b + 3, a + 3)]
+        else:
+            faces += [(a, b, b + 1), (a, b + 1, a + 1)]
     return np.array(verts, float), np.array(faces, int)
 
 
@@ -503,7 +518,7 @@ def _edge_profile(p, q, roof_xyz):
     return out
 
 
-def _walls(poly, roof_meshes):
+def _walls(poly, roof_meshes, plinth=0.0, band=True):
     roof_xyz = np.concatenate([v for v, _ in roof_meshes]) if roof_meshes else np.zeros((0, 3))
     out = []
     for ring in [poly.exterior, *poly.interiors]:
@@ -511,7 +526,7 @@ def _walls(poly, roof_meshes):
         for p, q in zip(c[:-1], c[1:]):
             if np.hypot(q[0] - p[0], q[1] - p[1]) < 0.02:
                 continue
-            out.append(_wall_strip(p, q, _edge_profile(p, q, roof_xyz), -WALL_DROP_M))
+            out.append(_wall_strip(p, q, _edge_profile(p, q, roof_xyz), -WALL_DROP_M, plinth, band))
     return out
 
 
@@ -550,37 +565,48 @@ def _plan_ratio(roofs, poly):
     return area / poly.area
 
 
-def _result(b, poly, shape, fitted, level, reason, flat=None):
-    """Assemble the RoofResult of one building from fitted pieces, or from a flat roof."""
+def _result(b, poly, shape, fitted, level, reason, flat=None, floor=None):
+    """Assemble the RoofResult of one building from fitted pieces, or from a flat roof.
+    `floor` = (z_low, z_floor, z_high) from Terrain.floor_levels, or None (no terrain: flat ground)."""
+    low, fl, high = floor if floor is not None else (0.0, 0.0, 0.0)
+    plinth = fl - low
+    band = b.kind != "context"     # grey context volumes get the lower floor but no band (file size)
     if flat is not None:
         roofs, extra_walls, eave = flat
-        res = RoofResult(b.fid, "flat", eave, float(b.height_m), poly, roofs, [], level, reason)
-        res.walls = _walls(poly, roofs) + extra_walls
+        res = RoofResult(b.fid, "flat", eave, float(b.height_m), poly, roofs, [], level, reason,
+                         z_low=low, z_floor=fl, z_high=high)
+        res.walls = _walls(poly, roofs, plinth, band) + extra_walls
         res.plan_ratio = _plan_ratio(roofs, poly)
         return res
-    pieces, eave, roof_h, kind = fitted
+    pieces, eave, roof_h, kind, tan = fitted
     roofs, degenerate = [], 0
     for p, plane in pieces:
         v, f, n = _mesh_piece(p, plane)
         degenerate += n
         if len(f):
             roofs.append((v, f))
-    res = RoofResult(b.fid, shape, eave, float(b.height_m), poly, roofs, [], level, reason, degenerate)
-    res.walls = _walls(poly, roofs)
+    # height_m follows the roof: the ridge stands roof_h above the eave (equal to b.height_m unless an eave hint
+    # leaves the roof lower than its allowance)
+    res = RoofResult(b.fid, shape, eave, eave + roof_h, poly, roofs, [], level, reason, degenerate,
+                     pitch_deg=round(math.degrees(math.atan(tan)), 1), z_low=low, z_floor=fl, z_high=high)
+    res.walls = _walls(poly, roofs, plinth, band)
     res.plan_ratio = _plan_ratio(roofs, poly)
     return res
 
 
 def build(buildings, terrain=None, cfg=None):
     """Roofs and walls of all buildings. `buildings` carry fid, osm, poly, tags, kind, height_m.
-    `terrain` is not used: heights are relative to z_base. Return a list of RoofResult."""
+    `terrain` gives the floor level of each building (terrain.md section 10); without it the floor
+    is the base. `cfg["extra_outlines"]`: outlines (landmarks) that count as neighbours for the
+    party-wall test only. Return a list of RoofResult."""
     cfg = {**DEFAULTS, **(cfg or {})}
     t0 = time.time()
     stats = {"solver_calls": 0, "solver_errors": 0, "timeouts": 0, "crashes": 0, "restarts": 0,
              "fallback1": 0, "fallback2": 0, "fallback3": 0, "degenerate": 0, "party_edges": 0,
              "fit": {}, "r4_violations": [], "seconds": 0.0}
     cleaned = [clean_polygon(b.poly) for b in buildings]
-    tree = STRtree(cleaned)
+    others = cleaned + list(cfg["extra_outlines"])      # the party-wall test sees the landmarks too (spec 5.2 step 4)
+    tree = STRtree(others)
     pool = SolverPool(cfg["solver_timeout_s"])
 
     def solve(b, variant, poly):
@@ -595,9 +621,10 @@ def build(buildings, terrain=None, cfg=None):
     results = []
     try:
         for i, (b, poly) in enumerate(zip(buildings, cleaned)):
-            edges = party_edges(poly, tree, cleaned, i)
+            edges = party_edges(poly, tree, others, i)
             stats["party_edges"] += len(edges)
-            res = _one(b, poly, edges, solve, cfg, stats)
+            floor = terrain.floor_levels(poly) if terrain is not None else None
+            res = _one(b, poly, edges, solve, cfg, stats, floor)
             stats["degenerate"] += res.degenerate
             if not 0.995 <= res.plan_ratio <= 1.005:
                 stats["r4_violations"].append(b.fid)
@@ -616,29 +643,30 @@ def build(buildings, terrain=None, cfg=None):
     return results
 
 
-def _one(b, poly, edges, solve, cfg, stats):
+def _one(b, poly, edges, solve, cfg, stats, floor=None):
     h = float(b.height_m)
+    hint = getattr(b, "eave_hint", None)
     tags = b.tags or {}
     plan = {"type": "context"} if b.kind == "context" else _classify(poly, tags, b.kind)
     kind = plan["type"]
     if kind == "context":
-        return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False))
+        return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
     if kind == "flat":
-        return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True))
+        return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True), floor=floor)
     theta, theta_min = plan["theta"] or cfg["pitch_deg"], plan["theta_min"]
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
     why = []
 
     def fit(pieces, shape, level, note):
-        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag) if pieces else None
+        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag, hint) if pieces else None
         if fitted is None:
             why.append(f"{note}: no pitched roof fits")
             return None
         if fitted[3] == "cut" and shape == "skeleton":
             shape = "skeleton_cut"
         stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1
-        res = _result(b, poly, shape, fitted, level, "; ".join(why))
+        res = _result(b, poly, shape, fitted, level, "; ".join(why), floor=floor)
         return res if res.roofs else None
 
     def skeleton(variant, polygon, shape, level):
@@ -663,10 +691,9 @@ def _one(b, poly, edges, solve, cfg, stats):
                     stats["fallback1"] += res is not None
             else:
                 res = skeleton("plain", sanitise_holes(poly), "skeleton", 0)
-                if res is None:
-                    res = skeleton("plain", sanitise_holes(poly), "skeleton_single", 1)
+                # no retry: a second plain call would repeat the first one (review F8)
         elif kind == "tower":
-            res = skeleton("plain", sanitise_holes(poly), "skeleton_single", 0)
+            res = skeleton("plain", sanitise_holes(poly), "tower", 0)
         elif plan["tag"] == "gabled":
             axis = _long_axis(poly)
             if (tags.get("roof:orientation") or "").lower() == "across":
@@ -691,7 +718,7 @@ def _one(b, poly, edges, solve, cfg, stats):
         res = None
     if res is None:
         stats["fallback3"] += 1
-        res = _result(b, poly, "flat", None, 3, "; ".join(why), flat=_flat_meshes(poly, h, True))
+        res = _result(b, poly, "flat", None, 3, "; ".join(why), flat=_flat_meshes(poly, h, True), floor=floor)
     if res.level or why:
         log.debug("fid %s (%s): level %d, shape %s: %s", b.fid, b.osm, res.level, res.shape, "; ".join(why) or "-")
     return res

@@ -98,16 +98,16 @@ def build_town(town_yaml, out_dir=None):
     box35 = (min(c[0] for c in corners35), min(c[1] for c in corners35), max(c[0] for c in corners35), max(c[1] for c in corners35))
     rows = load_eubucco(eub, box35)
     matches = match_eubucco([p3035(o["poly"]) for o in outlines], rows)
-    log.info("EUBUCCO matches: %d of %d outlines", len(matches), len(outlines))
+    log.info("EUBUCCO matches: %d of %d outlines; F11 check: %s", len(matches), len(outlines), match_eubucco.stats)
     overrides = load_overrides(town_dir / "overrides")
-    assign_heights(outlines, matches, overrides)
+    assign_heights(outlines, matches, overrides, half_det=half_det)
     by_idx = {id(o): o for o in outlines}
     # parts: own tags first, else inherit from the parent outline
     part_items = []
     for j, part in attached:
         part["parent"] = outlines[j]
         part_items.append(part)
-    pending = assign_heights(part_items, {}, overrides, finish=False)
+    pending = assign_heights(part_items, {}, overrides, finish=False, half_det=half_det)
     for part in pending:
         par = part["parent"]
         part.update(height_m=par["height_m"], eave_hint=par["eave_hint"], levels=par["levels"],
@@ -174,19 +174,27 @@ def build_town(town_yaml, out_dir=None):
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
 
     # 7. export
+    odbl = "https://opendatacommons.org/licenses/odbl/1-0/"
     credit = [
         {"name": "OpenStreetMap", "release": f"Geofabrik romania-latest, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
-         "licence": "ODbL 1.0", "credit": "© OpenStreetMap contributors", "url": fetch.OSM_URL},
+         "licence": "ODbL 1.0", "licence_url": odbl, "credit": "© OpenStreetMap contributors",
+         "url": "https://www.openstreetmap.org/copyright", "download": fetch.OSM_URL,
+         "changes": "Cropped to the town, footprints clipped and simplified (0.1 m), buildings extruded"},
         {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
-         "licence": "ODbL 1.0", "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"]},
+         "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
+         "changes": "Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"},
     ]
     copernicus = {"name": "Copernicus DEM GLO-30", "release": f"{dem.name}, sha256 {dem_src['sha256'][:12]}",
                   "licence": "Copernicus DEM licence",
+                  "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
+                  "changes": ("Resampled to a 10 m grid (5 x 5 grey opening, cubic spline, EPSG:3844)" if terrain_src == "glo30"
+                              else "Used only to check GEDTM30 (test T1); no height of the scene comes from it"),
                   "credit": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
                   "url": dem_src["url"]}
     if terrain_src == "gedtm30":
         credit.append({"name": "GEDTM30", "release": f"v1.2, window sha256 {gedtm_src['sha256'][:12]}, ETag {gedtm_src['etag']}",
-                       "licence": "CC BY 4.0",
+                       "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+                       "changes": "Resampled to a 10 m grid (cubic spline, EPSG:3844)",
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)
@@ -206,9 +214,21 @@ def print_summary(manifest, buildings, layers, seconds, bases=None):
     print("layers (vertices):", {k: len(v[0]) for k, v in layers.items()})
     print(f"scene.glb: {manifest['files']['scene']['bytes']} bytes; buildings.json: {manifest['files']['buildings']['bytes']} bytes")
     if bases:
-        buried = np.array([v[1] for v in bases.values()])
-        print(f"wall base below terrain (m): median {np.median(buried):.2f}, p95 {np.percentile(buried, 95):.2f}, "
-              f"max {buried.max():.2f}; buildings over 3 m: {(buried > 3).sum()}")
+        # F12: the detailed square and the context ring have separate numbers.
+        # burial = highest outline sample minus the floor (T7); first rule = highest ground minus the lowest base.
+        for kind in ("building", "context"):
+            for label, idx in (("burial above the floor", 1), ("burial by the first rule (z_low)", 2)):
+                v = np.array([bases[b.fid][idx] for b in buildings if b.kind == kind and b.fid in bases])
+                if len(v):
+                    print(f"{kind:9s} {label}: n {len(v)}, median {np.median(v):.2f} m, p95 {np.percentile(v, 95):.2f} m, "
+                          f"max {v.max():.2f} m, over 3 m: {(v > 3).sum()}")
+        det = {b.fid: b for b in buildings if b.kind == "building" and b.fid in bases}
+        bad = sorted(f for f in det if bases[f][1] > 3.0)
+        share = 1 - len(bad) / max(len(det), 1)
+        print(f"T7: {100 * share:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
+              f"{[(f, det[f].osm, round(bases[f][1], 2)) for f in bad]}")
+        plinth = [b.floor_m for b in buildings if b.floor_m is not None]
+        print(f"plinth over 1 m: {sum(p > 1 for p in plinth)} of {len(plinth)} buildings, max {max(plinth):.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")

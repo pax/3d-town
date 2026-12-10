@@ -1,5 +1,7 @@
 """Roof v2 checks R1 to R7 (docs/specs/roofs.md section 7) on synthetic outlines."""
 from collections import Counter
+import platform
+import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -16,8 +18,8 @@ CASES = [("rect", rotate(box(0, 0, 18, 9), 33)), ("square", box(0, 0, 12, 12)), 
          ("long", rotate(box(0, 0, 40, 7), -70))]
 
 
-def house(fid, poly, h=12.0, tags=None, kind="building"):
-    return SimpleNamespace(fid=fid, osm=f"way/{fid}", poly=poly, tags=tags or {}, kind=kind, height_m=h)
+def house(fid, poly, h=12.0, tags=None, kind="building", eave_hint=None):
+    return SimpleNamespace(fid=fid, osm=f"way/{fid}", poly=poly, tags=tags or {}, kind=kind, height_m=h, eave_hint=eave_hint)
 
 
 def weld(verts, faces, tol=1e-3):
@@ -253,13 +255,15 @@ def test_worker_survives_a_dead_process():
         pool.close()
 
 
+@pytest.mark.skipif(sys.platform != "darwin" or platform.machine() != "arm64",
+                    reason="the crash was measured on macOS arm64 with compas_cgal 0.10.0")
 def test_worker_survives_a_solver_crash_on_touching_holes():
-    """Measured on macOS arm64 with compas_cgal 0.10.0: CGAL kills the worker on this polygon."""
+    """Measured on macOS arm64 with compas_cgal 0.10.0: CGAL kills the worker on this polygon (3 of 3 runs)."""
     p = box(0, 0, 40, 30).difference(box(5, 5, 15, 15)).difference(box(15, 15, 25, 25))
     pool = SolverPool(timeout_s=30)
     try:
         status, _ = pool.solve("raw", p)
-        assert status in {"crash", "error", "timeout", "ok"}
+        assert status == "crash" and pool.restarts == 1
         assert pool.solve("next", box(0, 0, 10, 6))[0] == "ok"
     finally:
         pool.close()
@@ -298,3 +302,70 @@ def test_roof_faces_look_up_after_scene_conversion():
         s = _to_scene(v, 0.0)
         n = np.cross(s[f[:, 1]] - s[f[:, 0]], s[f[:, 2]] - s[f[:, 0]])
         assert np.abs(n[:, 1]).max() < 1e-9
+
+
+@pytest.mark.parametrize("levels,poly", [(2, box(0, 0, 8, 9)), (3, box(0, 0, 8, 30)), (2, box(0, 0, 24, 40)), (4, rotate(box(0, 0, 14, 9), 25))])
+def test_floor_count_house_keeps_its_wall_height(levels, poly):
+    """F1 and F17: levels x 3 m is the wall. The roof rises above it within the 3 m allowance, and height_m follows the ridge."""
+    eave = 3.0 * levels
+    res = build([house(1, poly, eave + 3.0, eave_hint=eave)])[0]
+    assert res.shape in {"skeleton", "skeleton_cut"}
+    assert res.eave_m == pytest.approx(eave)
+    z = np.concatenate([v[:, 2] for v, _ in res.roofs])
+    assert z.min() >= eave - 0.01 and z.max() <= eave + 3.0 + 0.01
+    assert res.height_m == pytest.approx(z.max(), abs=0.01) and res.height_m - res.eave_m <= 3.0 + 1e-6
+    assert check_result(res, eave + 3.0, tags=True) is None
+
+
+def test_floor_count_house_with_a_low_roof_reports_the_real_ridge():
+    res = build([house(1, box(0, 0, 4.5, 12), 9.0, eave_hint=6.0)])[0]     # half depth 2.25 m: 50 degrees gives 2.7 m
+    assert res.eave_m == pytest.approx(6.0) and res.height_m == pytest.approx(6.0 + 2.25 * np.tan(np.radians(50)), abs=0.01)
+    assert res.pitch_deg == 50.0
+
+
+def test_pitch_is_reported():
+    res = build([house(1, box(0, 0, 8, 30), 8.0)])[0]        # lowered to 4 m over 4 m half depth
+    assert res.pitch_deg == pytest.approx(45.0, abs=0.1)
+
+
+def test_roof_shape_tag_uses_the_pitch_by_type():
+    """F6: a roof:shape tag without roof:angle takes the pitch of its type (church 55, outbuilding 30)."""
+    assert _classify(box(0, 0, 12, 12), {"roof:shape": "hipped", "building": "church"}, "building")["theta"] == 55.0
+    assert _classify(box(0, 0, 5, 5), {"roof:shape": "hipped"}, "building")["theta"] == 30.0
+    assert _classify(box(0, 0, 12, 12), {"roof:shape": "hipped"}, "building")["theta"] is None      # default 50
+    assert _classify(box(0, 0, 12, 12), {"roof:shape": "hipped", "roof:angle": "25", "building": "church"}, "building")["theta"] == 25.0
+
+
+def test_tower_rule_writes_its_own_shape():
+    res = build([house(1, box(0, 0, 8, 8), 20.0, {"name": "Turnul Alb"})])[0]
+    assert res.shape == "tower" and res.level == 0
+
+
+def test_a_landmark_outline_makes_a_party_wall():
+    """F9: the party-wall test sees the landmarks."""
+    me, landmark = box(0, 0, 10, 8), box(10, -2, 25, 12)
+    assert build([house(1, me, 12.0)], cfg={"stats": (st := {})})[0] and st["party_edges"] == 0
+    build([house(1, me, 12.0)], cfg={"stats": (st := {}), "extra_outlines": [landmark]})
+    assert st["party_edges"] == 1
+
+
+def test_plinth_band_under_the_floor_on_a_slope():
+    """Terrain.md section 10: the floor lies at the median of the outline (at most 2 m above the lowest sample);
+    the walls reach 0.3 m below the lowest sample; a band of its own forms the plinth."""
+    from pipeline.terrain import Terrain
+    n, half = 20, 100.0
+    ax = -half + 10.0 * np.arange(n + 1)
+    elev = np.tile(0.2 * ax, (n + 1, 1))                  # rises 0.2 m per metre towards the east
+    terrain = Terrain(half, 10.0, elev, 0.0)
+    res = build([house(1, box(0, 0, 10, 10), 9.0)], terrain)[0]       # 2 m of relief under the outline
+    assert res.z_high - res.z_low == pytest.approx(2.0, abs=0.01)
+    assert res.z_floor - res.z_low == pytest.approx(1.0, abs=0.15)    # the median
+    w = np.concatenate([v for v, _ in res.walls])
+    assert w[:, 2].min() == pytest.approx(-(res.z_floor - res.z_low) - roofs.WALL_DROP_M)
+    band = [f for v, f in res.walls if len(f) == 4]               # plinth and wall quads: two quads per edge
+    assert band, "a plinth over PLINTH_BAND_MIN_M gets a band"
+    steep = Terrain(half, 10.0, np.tile(1.0 * ax, (n + 1, 1)), 0.0)  # 10 m of relief: the plinth stops at 2 m
+    res = build([house(1, box(0, 0, 10, 10), 9.0)], steep)[0]
+    assert res.z_floor - res.z_low == pytest.approx(2.0)
+    flat = build([house(1, box(0, 0, 10, 10), 9.0)], Terrain(half, 10.0, np.zeros((n + 1, n + 1)), 0.0))[0]
+    assert flat.z_floor == flat.z_low

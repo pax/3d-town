@@ -110,13 +110,20 @@ def check_scene_v2(folder, table, strict_roofs=True):
     rv_, rfaces = np.asarray(roofs_.vertices), np.asarray(roofs_.faces)
     rn = face_normals(roofs_)
     problems = {"R1": [], "R2": [], "R3": [], "R5": [], "R6": [], "T3": []}
+    over3 = []        # T7: detailed buildings whose highest bottom-ring vertex lies more than 3 m above the floor
+    detailed = 0
     for fid in sorted({int(x) for x in np.unique(wf)}):
         rec = table[str(fid)]
         wsel = np.nonzero(wf == fid)[0]
-        base = wv_[wsel, 1].min() + 0.3                       # z_base; the walls start 0.3 m below it
-        bottom = wv_[wsel][wv_[wsel, 1] < base - 0.3 + 1e-3]
-        if (terrain.height(bottom[:, 0], -bottom[:, 2]) < bottom[:, 1] + 0.3 - 2e-3).any():
+        wall_bottom = wv_[wsel, 1].min()                      # z_low - 0.3 m
+        base = wall_bottom + 0.3 + rec.get("floor_m", 0.0)    # the floor: heights and roof start here (terrain.md section 10)
+        bottom = wv_[wsel][wv_[wsel, 1] < wall_bottom + 1e-3]
+        if (terrain.height(bottom[:, 0], -bottom[:, 2]) < bottom[:, 1] + 0.01).any():     # T3: terrain above the wall bottom
             problems["T3"].append(fid)
+        if rec["kind"] == "building":
+            detailed += 1
+            if terrain.height(bottom[:, 0], -bottom[:, 2]).max() - base > 3.0:
+                over3.append(fid)
         rsel = np.nonzero(rf == fid)[0]
         z = rv_[rsel, 1] - base
         h, eave = rec["height_m"], rec["eave_m"]
@@ -139,6 +146,7 @@ def check_scene_v2(folder, table, strict_roofs=True):
             problems["R5"].append(fid)
     found = {k: v for k, v in problems.items() if v}
     assert not found, f"offending fids: {found}"
+    return {"T7_over_3m": over3, "T7_share": 1 - len(over3) / max(detailed, 1)}
 
 
 def test_fixture_release_is_valid_and_fids_are_stable(tmp_path):
@@ -191,8 +199,13 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     stats = dict(roofs.LAST_STATS)
     build_town(REPO / "towns/brasov/town.yaml", b)
     table, scene = check_release(a)
-    check_scene_v2(a, table)
+    checks = check_scene_v2(a, table)
+    assert checks["T7_share"] >= 0.98, f"T7: over 3 m: {checks['T7_over_3m']}"
     manifest = check_brasov(a, table)
+    # F1: a detailed building with a pitched roof from floor counts keeps its wall of levels x 3 m
+    pitched = [t for t in table.values() if t["kind"] == "building" and t["height_method"] == "osm_levels" and t["roof_shape"] != "flat"]
+    assert pitched and all(abs(t["eave_m"] - 3 * t["levels"]) < 0.01 for t in pitched)
+    assert all("floor_m" in t for t in table.values() if t["kind"] != "landmark")
     assert (a / "buildings.json").read_bytes() == (b / "buildings.json").read_bytes()
     assert (a / "scene.glb").read_bytes() == (b / "scene.glb").read_bytes()
     assert len(table) > 300
@@ -204,8 +217,12 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     assert stats["fallback2"] + stats["fallback3"] <= 0.02 * detailed, "R8"
     assert stats["solver_errors"] + stats["timeouts"] + stats["crashes"] <= 0.02 * stats["solver_calls"], "R9"
     assert stats["seconds"] <= 60, "R10"
-    # licence lines of docs/specs/terrain.md section 6
+    # licence lines of docs/specs/terrain.md section 6, and the release licence (review F22, F24, F25)
+    assert manifest["licence"] == "ODbL 1.0" and manifest["licence_url"].startswith("https://opendatacommons.org/licenses/odbl")
     names = {s["name"]: s for s in manifest["sources"]}
+    assert names["OpenStreetMap"]["url"] == "https://www.openstreetmap.org/copyright" and "geofabrik" in names["OpenStreetMap"]["download"]
+    assert all(s["licence_url"].startswith("https://") for s in names.values())
+    assert "10 m" in names["GEDTM30"]["changes"]
     assert "CC BY 4.0" in names["GEDTM30"]["licence"] and "doi:10.5281/zenodo.14900180" in names["GEDTM30"]["credit"]
     assert "COPERNICUS" in names["Copernicus DEM GLO-30"]["credit"]
     # T6: the base of Turnul Alb within 5 m of the GEDTM30 value at its centroid (a warning, not a stop)
@@ -228,12 +245,15 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
 @needs_sources
 def test_brasov_glo30_fallback_and_licence_lines(tmp_path):
     from pipeline.build import build_town
+    import shutil
     yaml = tmp_path / "town.yaml"
     yaml.write_text((REPO / "towns/brasov/town.yaml").read_text().replace("source: gedtm30", "source: glo30"))
+    shutil.copytree(REPO / "towns/brasov/overrides", tmp_path / "overrides")      # F20: the build needs the landmarks
     out = tmp_path / "out"
     build_town(yaml, out)
     table, _ = check_release(out)
     check_scene_v2(out, table)
     manifest = check_brasov(out, table)
     assert "GEDTM30" not in {s["name"] for s in manifest["sources"]}          # the Copernicus notice alone
+    assert {"Casa Sfatului", "Biserica Neagră"} <= {t["name"] for t in table.values() if t["kind"] == "landmark"}
     assert any("COPERNICUS" in s["credit"] for s in manifest["sources"])

@@ -101,6 +101,10 @@ def test_loader_stops_when_the_two_sources_disagree(tmp_path):          # T1
     write_raster(tmp_path / "glo_bad.tif", base + 25)
     z = load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo_ok.tif", e0, n0, 100.0, 10.0)
     assert z.shape == (21, 21) and 590 < z.min() and z.max() < 650
+    # F19: the raster grows by 0.5 m per row going south and by 0.2 m per column going east. Grid row 0 is the
+    # south edge and the last row is the north edge (the raster's first row); columns run east.
+    assert z[0].mean() > z[-1].mean() + 2, "north-south flip"
+    assert z[:, -1].mean() > z[:, 0].mean() + 0.5, "east-west flip"
     with pytest.raises(RuntimeError, match="T1"):
         load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo_bad.tif", e0, n0, 100.0, 10.0)
     nodata = base.copy()
@@ -144,3 +148,16 @@ def test_pinned_window_is_recorded_and_both_sources_give_the_origin_elevation():
         out[source] = float(Terrain(420.0, 10.0, z, 0.0).height(0.0, 0.0))
         assert 584 <= out[source] <= 590, out                  # T2
     print("origin elevation:", out)
+
+
+def test_floor_levels_follow_the_rule():
+    """Terrain.md section 10: z_floor = min(median, z_low + 2 m). All values are scene Y."""
+    n, half = 20, 100.0
+    ax = -half + 10.0 * np.arange(n + 1)
+    gentle = Terrain(half, 10.0, np.tile(0.1 * ax, (n + 1, 1)), 0.0)
+    low, floor, high = gentle.floor_levels(box(0, 0, 10, 10))
+    assert (low, high) == (pytest.approx(0.0, abs=1e-9), pytest.approx(1.0, abs=1e-9))
+    assert 0.0 < floor <= 0.6                                  # the median, below the 2 m cap
+    steep = Terrain(half, 10.0, np.tile(1.0 * ax, (n + 1, 1)), 0.0)
+    low, floor, high = steep.floor_levels(box(0, 0, 10, 10))
+    assert floor == pytest.approx(low + 2.0) and high - low == pytest.approx(10.0)
