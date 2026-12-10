@@ -1,0 +1,6 @@
+{
+  "name": "Cartografia 3D România",
+  "description": "Technical feasibility report, geospatial data audit, stack architecture, and interactive 3D prototype for rotatable Romanian town maps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

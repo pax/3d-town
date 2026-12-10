@@ -1,0 +1,117 @@
+# Scene contract v1
+
+This contract is the interface between the pipeline (`pipeline/`) and the viewer (`viewer/`).
+The pipeline writes the files. The viewer reads them. Change this file before you change either side.
+
+## Folders
+
+| Path | Content | In git |
+|---|---|---|
+| `towns/<id>/town.yaml` | Build input for one town. | yes |
+| `towns/<id>/overrides/` | Reviewed heights and landmark definitions. | yes |
+| `/Volumes/geana/NAS-devbox/3d-cities/sources/` | Pinned source downloads, with `SOURCES.json` (URL, date, sha256, licence). | no |
+| `/Volumes/geana/NAS-devbox/3d-cities/work/<id>/` | Intermediate files. | no |
+| `viewer/public/towns/<id>/` | The release that the viewer loads. Git ignores it. | no |
+| `viewer/public/towns/fixture/` | A small synthetic release for viewer tests. | yes |
+
+## Coordinates
+
+- Metric grid: EPSG:3844 (Stereo 70) for all towns. Absolute datum error of a few metres is accepted, because all layers use the same transform.
+- `origin`: the town centre from `town.yaml`, in EPSG:3844, with the terrain elevation at that point.
+- Scene axes (glTF, Y up): `x = east - origin.east`, `y = elevation - origin.elevation`, `z = -(north - origin.north)`. The unit is the metre.
+
+## `town.yaml`
+
+```yaml
+id: brasov
+name: Brașov
+centre: {lon: 25.5890, lat: 45.6420}   # Piața Sfatului
+size_m: 500          # the detailed scene is a square of this side
+buffer_m: 150        # context ring: buildings as plain grey volumes, terrain apron
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+```
+
+## Release files
+
+### `manifest.json`
+
+```json
+{
+  "schema": 1,
+  "id": "brasov",
+  "name": "Brașov",
+  "built": "2026-12-10T20:00:00Z",
+  "origin": {"lon": 25.589, "lat": 45.642, "east": 0, "north": 0, "elevation": 0, "crs": "EPSG:3844"},
+  "size_m": 500,
+  "buffer_m": 150,
+  "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0},
+  "files": {"scene": {"path": "scene.glb", "sha256": "", "bytes": 0},
+            "buildings": {"path": "buildings.json", "sha256": "", "bytes": 0}},
+  "sources": [{"name": "OpenStreetMap", "release": "", "licence": "ODbL 1.0", "credit": "© OpenStreetMap contributors", "url": ""}],
+  "stats": {"buildings": 0, "by_height_method": {}}
+}
+```
+
+### `scene.glb`
+
+One glTF binary file. One mesh for each layer. The node name is the layer name.
+
+| Node name | Content | `_FEATURE_ID` |
+|---|---|---|
+| `terrain` | Ground surface, detailed square and apron. | no |
+| `roads` | Street and square surfaces, draped on the terrain. | no |
+| `water`, `green` | Optional surfaces. | no |
+| `walls` | Building walls in the detailed square. | yes |
+| `roofs` | Building roofs in the detailed square. | yes |
+| `context` | Buildings in the buffer ring, plain volumes. | yes |
+| `landmarks` | Parametric landmark models. They replace the generated volume of the same building. | yes |
+| `trees` | Optional. | no |
+
+- `_FEATURE_ID` is a FLOAT vertex attribute. Its value is the integer `fid` of the building. The viewer reads it for picking and for the source-colour overlay.
+- Vertex colours (`COLOR_0`) carry the default palette. The viewer can replace them.
+- Normals are present. No textures in v1.
+- Target size: at most 3 MB for the 500 m scene, without compression.
+
+### `buildings.json`
+
+```json
+{
+  "schema": 1,
+  "buildings": {
+    "17": {
+      "osm": "way/123456",
+      "name": "Casa Sfatului",
+      "kind": "landmark",
+      "height_m": 12.8,
+      "eave_m": 9.3,
+      "levels": null,
+      "roof_shape": "gabled",
+      "height_method": "eubucco_estimate",
+      "height_source": {"dataset": "EUBUCCO v0.2", "id": "", "iou": 0.91, "interval_m": [10.5, 15.0]},
+      "centroid": [12.5, -40.2]
+    }
+  }
+}
+```
+
+- The key is the `fid` as a string. A `fid` is stable for the same pinned inputs.
+- `height_m` is the total height (ridge). `eave_m` is the wall height.
+- `centroid` is `[x, z]` in scene coordinates.
+- `kind`: `building`, `landmark` or `context`.
+- `height_method` is one of these values, in priority order:
+
+| Value | Meaning | Label in the viewer |
+|---|---|---|
+| `override` | Reviewed value from `towns/<id>/overrides/`. | Reviewed |
+| `landmark_model` | Parametric landmark model. | Illustrative model |
+| `osm_height` | OSM `height` tag. | Mapped height |
+| `osm_levels` | OSM `building:levels` × 3 m, plus the roof allowance. | From floor count |
+| `eubucco_estimate` | EUBUCCO v0.2 match (IoU ≥ 0.65, unique in both directions). | Estimated |
+| `default` | Local type median, else 8 m. | Default |
+
+## Viewer URL state
+
+The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=<zoom>&c=<x>,<z>&s=<fid>&o=<overlay>`.
+A reload of the same URL restores the same camera, selection and overlay.

@@ -1,0 +1,46 @@
+{
+  "credit": "EUBUCCO v0.2 and © OpenStreetMap contributors (ODbL 1.0)",
+  "min_iou": 0.65,
+  "sha256": {
+    "brasov.osm": "c912c53824f63e25d787db31230f6790a06727542881daf65f6352ab70a4148c",
+    "oradea.osm": "4bf85d92908f17d04f2716fd15cd30f9df2ada09df3adf2c4785cc4b914ccfed",
+    "sibiu.osm": "27437befd57193876085bb41c80d9ae4c65ba8f2664c5d00d94dedd627cf417c",
+    "RO11.parquet": "678c5675a93e2112e050d4b7f8c809a5b15bf2ae030f40b7b70c6ff422ca5049",
+    "RO12.parquet": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5"
+  },
+  "results": {
+    "brasov": {
+      "missing_closed_ways": 546,
+      "any_positive_overlap": 545,
+      "matched": 539,
+      "height_sources": {
+        "estimated": 539
+      },
+      "median_height_m": 12.8,
+      "intervals": 539,
+      "median_interval_width_m": 4.5
+    },
+    "oradea": {
+      "missing_closed_ways": 495,
+      "any_positive_overlap": 356,
+      "matched": 87,
+      "height_sources": {
+        "estimated": 87
+      },
+      "median_height_m": 14.8,
+      "intervals": 87,
+      "median_interval_width_m": 5.4
+    },
+    "sibiu": {
+      "missing_closed_ways": 685,
+      "any_positive_overlap": 684,
+      "matched": 676,
+      "height_sources": {
+        "estimated": 676
+      },
+      "median_height_m": 9.6,
+      "intervals": 676,
+      "median_interval_width_m": 2.4
+    }
+  }
+}

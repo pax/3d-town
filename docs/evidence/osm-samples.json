@@ -1,0 +1,33 @@
+{
+  "credit": "© OpenStreetMap contributors, ODbL 1.0",
+  "terms": "https://www.openstreetmap.org/copyright",
+  "samples": {
+    "brasov": {
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=25.584,45.638,25.594,45.645",
+      "sha256": "c912c53824f63e25d787db31230f6790a06727542881daf65f6352ab70a4148c",
+      "objects": 622,
+      "height": 2,
+      "building:levels": 31,
+      "roof:shape": 17,
+      "height_or_levels": 33
+    },
+    "oradea": {
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=21.923,47.052,21.933,47.059",
+      "sha256": "4bf85d92908f17d04f2716fd15cd30f9df2ada09df3adf2c4785cc4b914ccfed",
+      "objects": 553,
+      "height": 1,
+      "building:levels": 3,
+      "roof:shape": 0,
+      "height_or_levels": 4
+    },
+    "sibiu": {
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=24.137,45.793,24.147,45.800",
+      "sha256": "27437befd57193876085bb41c80d9ae4c65ba8f2664c5d00d94dedd627cf417c",
+      "objects": 769,
+      "height": 8,
+      "building:levels": 48,
+      "roof:shape": 13,
+      "height_or_levels": 54
+    }
+  }
+}
