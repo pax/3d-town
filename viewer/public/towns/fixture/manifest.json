@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "id": "fixture",
+ "name": "Fixture",
+ "built": "2026-12-10T20:00:00Z",
+ "origin": {
+  "lon": 25.589,
+  "lat": 45.642,
+  "east": 0,
+  "north": 0,
+  "elevation": 0,
+  "crs": "EPSG:3844"
+ },
+ "size_m": 300,
+ "buffer_m": 100,
+ "home_camera": {
+  "bearing": 30,
+  "tilt": 50,
+  "zoom": 1
+ },
+ "files": {
+  "scene": {
+   "path": "scene.glb",
+   "sha256": "30269ba1e2bcdefddc5c5daa56d53360ec42b255eead7afd17e78b0cb2d86935",
+   "bytes": 758292
+  },
+  "buildings": {
+   "path": "buildings.json",
+   "sha256": "a96d0eb330c93e26c75a9b66b89faffce217ba1c2f1772c2201e9cc1d86a7e9d",
+   "bytes": 4152
+  }
+ },
+ "sources": [
+  {
+   "name": "Synthetic fixture",
+   "release": "v1",
+   "licence": "CC0",
+   "credit": "Date sintetice pentru teste",
+   "url": ""
+  },
+  {
+   "name": "OpenStreetMap",
+   "release": "fixture",
+   "licence": "ODbL 1.0",
+   "credit": "© OpenStreetMap contributors",
+   "url": "https://www.openstreetmap.org/copyright"
+  }
+ ],
+ "stats": {
+  "buildings": 12,
+  "by_height_method": {
+   "eubucco_estimate": 6,
+   "osm_height": 1,
+   "osm_levels": 1,
+   "override": 1,
+   "default": 2,
+   "landmark_model": 1
+  }
+ }
+}
