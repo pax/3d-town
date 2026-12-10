@@ -152,3 +152,11 @@
   - Downloads: 1.43 GB (seven EUBUCCO region files).
 - **Assumed:** the suggested next towns (Sighișoara, Cluj-Napoca) weigh data readiness with a recognisable centre.
 - **Wrong turn found:** `docs/height-sources.md` and the original brief linked `laviitor.patrimoniu.ro` as the heritage archive. The site is compromised. The overseer removed both links.
+
+### 2026-12-11 — Brief 11: landmark specs for the wider Brașov (merged)
+
+- **Done:** `docs/specs/landmarks.md` Part 2 (§7–§16): polish of the two existing models and full specs for Turnul Alb, Turnul Negru, Poarta Ecaterinei, Bastionul Țesătorilor, Biserica Sfântul Nicolae and Poarta Șchei. Full detail: `docs/briefs/reports/11-landmarks-wide-spec.md`. Nothing is built yet.
+- **Hard:** the INP scans need a Sketchfab login (HTTP 401), so no value comes from a scan. Four of the six landmarks have no published height.
+- **Decided:** where a published plan size disagrees with OSM, the model follows OSM, so that it lands on the mapped outline. `axis_fold: 90` for three near-square outlines: without it a small OSM edit can turn the frame by 90° and stop the build. The overseer accepted the new code, the heights and the triangle caps (6,000 for the eight landmarks).
+- **Measured:** tops from the downhill foot: Turnul Alb 17.0 m, Turnul Negru 13.9 m (masonry 11.0 m), Poarta Ecaterinei 25.0 m, Bastionul Țesătorilor 23.0 m (±15%), Biserica Sf. Nicolae 46.5 m (±15%), Poarta Șchei 12.0 m. Frames and areas from OSM; heights from Commons photos. Budget: about 4,860 triangles for the eight.
+- **Assumed:** colours, the tower corners of Țesătorilor (the published text and the photos disagree), the 1.75 m person used as a photo scale.

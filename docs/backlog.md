@@ -15,8 +15,6 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Buried uphill walls in Brașov: floor rule with plinth. Over 3 m: 1 detailed, 13 context.
 - [ ] Roof pitch: 161 of 300 roofs get a lowered pitch, because the EUBUCCO height is taken as the total height. Check on real houses whether it is the eave height.
 - [x] Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
-- [ ] Landmark polish: round arcade arches, larger onion cap on the Casa Sfatului tower.
-- [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
 - [x] Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`). Zero engine changes.
 - [x] Size target: the contract now sets 3 MB of gzip transfer. Sibiu is 3.45 MB raw, 1.06 MB gzip.
 - [ ] Terrain checks T2 and T6 name Brașov values. Make them town-neutral (spec change).
@@ -38,12 +36,15 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models.
 - [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
 - [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
-- [~] (agent, 2026-12-11) Brief 11: landmark specs for the wider Brașov (`docs/briefs/11-landmarks-wide-spec.md`).
-- [ ] Brief 12: implement the landmarks of brief 11.
+- [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
+- [ ] Brief 12: implement them (`docs/briefs/12-landmarks-wide.md`). Starts when brief 09 is merged.
+- [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
+
+- [ ] Waits for owner: a Sketchfab login for the project, to download the INP scans (CC BY 4.0) of the eight Brașov landmarks and check the photo-based heights. The tower corners of Bastionul Țesătorilor are unverified without it.
 
 - [ ] Waits for owner: a free Copernicus Data Space account, so that an agent can download Urban Atlas Building Block Height 2021 (34 Romanian cities, 10 m) as an independent check of the EUBUCCO heights.
 - [ ] Waits for owner: allow or drop a 1.47 GB download of 3D-GloBFP, a second height estimate.
