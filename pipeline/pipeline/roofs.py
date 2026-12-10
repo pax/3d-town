@@ -249,7 +249,9 @@ def _worker(inq, outq):
 
 
 class SolverPool:
-    """One long-lived spawned worker. A crash or a timeout loses the job, not the process."""
+    """One long-lived spawned worker. A crash or a timeout loses the job, not the process.
+    A script that calls build() needs an `if __name__ == "__main__":` guard: the spawned worker
+    imports the main module again."""
 
     def __init__(self, timeout_s=10.0):
         self.timeout_s = timeout_s
@@ -599,7 +601,6 @@ def build(buildings, terrain=None, cfg=None):
             stats["degenerate"] += res.degenerate
             if not 0.995 <= res.plan_ratio <= 1.005:
                 stats["r4_violations"].append(b.fid)
-            stats["fit"][res.shape] = stats["fit"].get(res.shape, 0) + 1
             results.append(res)
         stats["restarts"] = pool.restarts
     finally:

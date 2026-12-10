@@ -253,6 +253,18 @@ def test_worker_survives_a_dead_process():
         pool.close()
 
 
+def test_worker_survives_a_solver_crash_on_touching_holes():
+    """Measured on macOS arm64 with compas_cgal 0.10.0: CGAL kills the worker on this polygon."""
+    p = box(0, 0, 40, 30).difference(box(5, 5, 15, 15)).difference(box(15, 15, 25, 25))
+    pool = SolverPool(timeout_s=30)
+    try:
+        status, _ = pool.solve("raw", p)
+        assert status in {"crash", "error", "timeout", "ok"}
+        assert pool.solve("next", box(0, 0, 10, 6))[0] == "ok"
+    finally:
+        pool.close()
+
+
 def test_touching_holes_do_not_stop_the_build():
     """The crash of spec 4.2: holes that touch at a point. The sanitiser shrinks them."""
     outer = box(0, 0, 40, 30)
