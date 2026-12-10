@@ -35,6 +35,62 @@ function showMessage(title: string, text: string): void {
   $('message').hidden = false;
 }
 
+/** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
+async function setupTownMenu(root: string, currentId: () => string): Promise<void> {
+  let list: { id: string; name: string }[];
+  try {
+    const res = await fetch(`${root}index.json`);
+    if (!res.ok) return;
+    const raw: unknown = await res.json();
+    if (!Array.isArray(raw)) return;
+    list = raw.filter((t): t is { id: string; name: string } => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string');
+  } catch {
+    return; // no menu: the viewer works with the one town in the link
+  }
+  if (list.length < 2) return;
+  const btn = $<HTMLButtonElement>('town-btn');
+  const menu = $('town-menu');
+  btn.classList.add('has-menu');
+  $('town-caret').hidden = false;
+  for (const t of list) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.name;
+    b.dataset.town = t.id;
+    b.addEventListener('click', () => {
+      menu.hidden = true;
+      if (t.id === currentId()) return;
+      history.replaceState(null, '', `#t=${t.id}`); // only the town: the new town starts at its home_camera
+      location.reload();
+    });
+    li.append(b);
+    menu.append(li);
+  }
+  const close = (): void => {
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.addEventListener('click', () => {
+    menu.hidden = !menu.hidden;
+    for (const b of menu.querySelectorAll('button')) {
+      if (b.dataset.town === currentId()) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    }
+    btn.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!menu.hidden && !$('title').contains(e.target as Node)) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      close();
+      btn.focus();
+      e.stopPropagation();
+    }
+  }, true);
+}
+
 async function start(): Promise<void> {
   const t0 = performance.now();
   const canvas = $<HTMLCanvasElement>('view');
@@ -58,6 +114,8 @@ async function start(): Promise<void> {
   const explicit = initial.town !== undefined;
   const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/';
   let townId = initial.town ?? 'brasov';
+  $('town-name').textContent = townId;
+  void setupTownMenu(root, () => townId);
   let town: Town;
   let notice = '';
   try {
@@ -331,6 +389,8 @@ async function start(): Promise<void> {
   let travel = 0;
   let multi = false;
   let downAt = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let samples: { t: number; x: number; y: number }[] = []; // recent single-pointer moves, for the glide speed
   let pinch: { dist: number; angle: number; my: number } | null = null;
 
   const pinchOf = (): { dist: number; angle: number; mx: number; my: number } => {
@@ -345,6 +405,7 @@ async function start(): Promise<void> {
     if (pointers.size === 1) {
       travel = 0;
       multi = false;
+      samples = [];
       downAt = performance.now();
       mode = e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey || e.ctrlKey) ? 'rotate' : 'pan';
     } else if (pointers.size === 2) {
@@ -363,7 +424,10 @@ async function start(): Promise<void> {
     if (pointers.size === 1) {
       travel += Math.abs(dx) + Math.abs(dy);
       if (mode === 'pan') cam.panByPixels(dx, dy);
-      else cam.set({ bearing: cam.view.bearing + dx * 0.35, tilt: cam.view.tilt + dy * 0.25 });
+      else cam.rotateByPixels(dx, dy);
+      // Event time stamps, not handler time: a slow frame must not change the measured speed.
+      samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+      while (samples.length > 2 && e.timeStamp - samples[0]!.t > 100) samples.shift();
     } else if (pointers.size === 2 && pinch) {
       const p = pinchOf();
       const rect = canvas.getBoundingClientRect();
@@ -381,6 +445,16 @@ async function start(): Promise<void> {
     pointers.delete(e.pointerId);
     pinch = null;
     if (e.type === 'pointerup' && wasSingle && !multi && travel < 8 && performance.now() - downAt < 700) pickAt(e.clientX, e.clientY);
+    if (e.type === 'pointerup' && wasSingle && !multi && travel >= 8 && !reducedMotion.matches) {
+      // Glide on at the speed of the last moves, unless the finger rested for 100 ms before it lifted.
+      const first = samples[0];
+      const lastS = samples[samples.length - 1];
+      if (first && lastS && lastS !== first && e.timeStamp - lastS.t < 100) {
+        const dt = lastS.t - first.t;
+        if (dt > 0) cam.startInertia(mode, (lastS.x - first.x) / dt, (lastS.y - first.y) / dt);
+      }
+    }
+    samples = [];
     if (pointers.size === 1) mode = 'pan'; // continue as a pan from the remaining finger
   };
   canvas.addEventListener('pointerup', end);
@@ -422,13 +496,17 @@ async function start(): Promise<void> {
 
   // ---- picking ----
   const raycaster = new Raycaster();
-  function pickAt(clientX: number, clientY: number): void {
+  function fidAt(clientX: number, clientY: number): number | null {
     const rect = canvas.getBoundingClientRect();
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
     raycaster.setFromCamera(ndc, cam.camera);
     const hit = raycaster.intersectObjects(town.pickMeshes, false)[0];
-    const fid = hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
-    log('pick', fid);
+    return hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+  }
+  function pickAt(clientX: number, clientY: number): void {
+    const t = performance.now();
+    const fid = fidAt(clientX, clientY);
+    log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
     select(fid);
   }
 
@@ -467,6 +545,16 @@ async function start(): Promise<void> {
     firstFrame,
     state: currentState,
     select,
+    /** Time `n` picks (raycast and id lookup, no selection) at a screen point. Returns milliseconds for each. */
+    timePicks(x: number, y: number, n: number): number[] {
+      const out: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const t = performance.now();
+        fidAt(x, y);
+        out.push(performance.now() - t);
+      }
+      return out;
+    },
     sceneTriangles: town.stats.triangles,
     glbBytes: town.stats.bytes,
     /** Screen position (client px) of the roof point above a building centroid, for test clicks. */
