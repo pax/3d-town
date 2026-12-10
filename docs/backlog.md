@@ -17,7 +17,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
 - [ ] Landmark polish: round arcade arches, larger onion cap on the Casa Sfatului tower.
 - [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
-- [~] (agent, 2026-12-10) Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`).
+- [x] Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`). Zero engine changes.
+- [ ] Sibiu `scene.glb` is 3.12 MB, 4% over the 3 MB target. Candidates: fewer trees, merged context volumes.
+- [ ] Terrain checks T2 and T6 name Brașov values. Make them town-neutral (spec change).
+- [ ] Sibiu landmarks (Turnul Sfatului, cathedral polish) and the dormers called "the eyes of Sibiu".
+- [ ] `SOURCES.json` lives only on the NAS. Keep a copy in git.
 - [~] (agent, 2026-12-10) Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
 - [~] (agent, 2026-12-10) Opus review of pipeline and viewer against the specs.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.

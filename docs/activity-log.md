@@ -70,3 +70,20 @@
   - Scene origin elevation: 587.52 m (GEDTM30), 586.27 m (GLO-30).
 - **Assumed:** pitches, the street rule, the 20 m extension, the EUBUCCO height as total height. None is checked against real roofs.
 - **Seen in the viewer (overseer):** the square now reads as a town of steep tiled roofs with open courtyards. Lowered pitches (161 of 300) make many roofs shallower than the real ones: the EUBUCCO total height limits the roof.
+
+## Second town: Sibiu
+
+### 2026-12-10 — Brief 05: Sibiu with zero engine changes (merged, `1074a7d`)
+
+- **Done:** `towns/sibiu/town.yaml` builds a 500 m scene around Piața Mare (OSM `way/24536785`, lon 24.151778, lat 45.796690). No engine file changed. The Brașov output is byte-identical before and after. Full detail and the comparison table: `docs/briefs/reports/05-sibiu.md`.
+- **Hard:** `TOWN=sibiu pnpm shots` fails with the default `FID=0`; it passes with `FID=830`.
+- **Decided:** six decimals for the centre (four shift it by up to 6 m). The GLB size was not cut: a cut is a design change.
+- **Measured:**
+  - 1,077 buildings (452 detailed, 625 context). EUBUCCO matched 829 of 877 outlines (94.5%).
+  - Height methods: eubucco_estimate 406, osm_levels 373, osm_height 257, default 41. Sibiu has far more mapped heights than Brașov.
+  - Roofs: 135 of 452 detailed roofs follow an OSM tag. Fit of the others: full 42, lowered 131, cut 109. Solver: 211 calls, 1 error (fallback 1 handled it), 0 crashes.
+  - `scene.glb` 3,121,664 bytes: 4% over the 3 MB target. 64,331 triangles. Build 17.2 s with downloads.
+  - Buried walls: 124 of 1,077 buildings over 3 m (12%; Brașov 7%).
+  - Work time: about 15 minutes of agent wall time, estimated from log timestamps.
+- **Assumed:** the origin elevation of 425.37 m (may be about 10 m high; no surveyed point checked). The cause of the 48 unmatched outlines.
+- **Seen (overseer):** the three squares, the cathedral with its spire (from OSM parts) and the street rows read well. The grey context ring is heavy: 625 volumes.
