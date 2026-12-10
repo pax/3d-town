@@ -1,4 +1,4 @@
-# Scene contract v1
+# Scene contract v1.1
 
 This contract is the interface between the pipeline (`pipeline/`) and the viewer (`viewer/`).
 The pipeline writes the files. The viewer reads them. Change this file before you change either side.
@@ -31,6 +31,7 @@ buffer_m: 150        # context ring: buildings as plain grey volumes, terrain ap
 eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
 ```
 
 ## Release files
@@ -66,7 +67,7 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 | `walls` | Building walls in the detailed square. | yes |
 | `roofs` | Building roofs in the detailed square. | yes |
 | `context` | Buildings in the buffer ring, plain volumes. | yes |
-| `landmarks` | Parametric landmark models. They replace the generated volume of the same building. | yes |
+| `landmarks` | Parametric landmark models. They replace the generated volume of the same building. A landmark can stand in the buffer ring. | yes |
 | `trees` | Optional. | no |
 
 - `_FEATURE_ID` is a FLOAT vertex attribute. Its value is the integer `fid` of the building. The viewer reads it for picking and for the source-colour overlay.
@@ -100,6 +101,8 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 - `height_m` is the total height (ridge). `eave_m` is the wall height.
 - `centroid` is `[x, z]` in scene coordinates.
 - `kind`: `building`, `landmark` or `context`.
+- `roof_shape`: `skeleton`, `skeleton_cut`, `skeleton_single`, `gabled_fallback`, `flat`, `landmark`, or the value of an OSM `roof:shape` tag (see `docs/specs/roofs.md`).
+- For a landmark, `height_source` is `{"dataset": "docs/specs/landmarks.md", "id": "<landmark id>"}`.
 - `height_method` is one of these values, in priority order:
 
 | Value | Meaning | Label in the viewer |
@@ -115,3 +118,7 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 
 The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=<zoom>&c=<x>,<z>&s=<fid>&o=<overlay>`.
 A reload of the same URL restores the same camera, selection and overlay.
+
+## Changes
+
+- v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.

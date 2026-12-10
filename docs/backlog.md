@@ -7,12 +7,15 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Research report, height audit, pilot decision (`docs/pilot-decision.md`).
 - [x] Scene contract v1 (`docs/specs/scene-contract.md`).
 - [~] (claude-md-codebase-documentation, 2026-12-10, main) Oversee briefs 01–03 and the next phases.
-- [~] (agent, 2026-12-10) Brief 01: build pipeline, first version (`docs/briefs/01-pipeline.md`).
+- [x] Brief 01: build pipeline, first version (`docs/briefs/01-pipeline.md`).
 - [x] Brief 02: Three.js viewer (`docs/briefs/02-viewer.md`), tested on the fixture only.
-- [ ] Run the viewer checks on the real `brasov` release (`TOWN=brasov pnpm shots`, `pnpm e2e`).
+- [x] Viewer screenshots on the real `brasov` release.
+- [ ] Run `pnpm e2e` on the real `brasov` release.
 - [ ] Viewer: portrait framing at zoom 1.0 shows the square small; no inertia; no BVH for picking.
-- [~] (agent, 2026-12-10) Brief 03: specs for roofs, landmarks, terrain (`docs/briefs/03-research-roofs-landmarks-terrain.md`).
-- [ ] Brief 04: roofs v2 and two parametric landmarks, from the specs of brief 03.
+- [x] Brief 03: specs for roofs, landmarks, terrain (`docs/specs/`).
+- [~] (agent, 2026-12-10) Brief 04a: roofs v2 and terrain v2 (`docs/briefs/04a-roofs-terrain.md`).
+- [~] (agent, 2026-12-10) Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
+- [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
 - [ ] Brief 05: repeat in Sibiu with a new `town.yaml`. Log each engine change.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
@@ -20,8 +23,13 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - [ ] Recognition test: four of five local reviewers identify the square from two opposite views.
 - [ ] Phone timing trace on a named mid-range Android phone.
+- [ ] Waits for owner: terrain source. GEDTM30 (bare earth, CC BY 4.0) is in use, but its record says "use for testing purposes only". The fallback is GLO-30, a surface model that is 7.7 m too high on the forested hill.
+- [ ] Waits for owner: Casa Sfatului tower height. 58 m is in use (ro.wikipedia, and about 57 m from a photo). Wikidata says 49 m, the OSM tag says 40 m.
+- [ ] Local review of roof pitches and ridge directions on about ten houses.
+- [ ] Write to ANCPI for the download address of terrain tiles G12 (Brașov) and G09 (Sibiu), and for LiDAR plans.
 - [ ] Partner requests (city floor counts, digital twin geometry, heritage surveys). See `docs/height-sources.md`.
 
 ## Verified limits
 
-(none yet)
+- [-] ANCPI terrain for the pilot: `geoportal.ancpi.ro` does not resolve and the tile download links fail (2026-12-10). The product is a 5 m grid from contour lines, not LiDAR. No LiDAR covers Brașov or Sibiu.
+- [-] Terrain finer than 30 m from open sources for Brașov or Sibiu: none reachable (2026-12-10). See `docs/specs/terrain.md` §2.

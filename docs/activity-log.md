@@ -35,3 +35,15 @@
   - Downloads: Romania PBF 335 MB, RO12.parquet 190 MB, DEM tile 42.5 MB.
 - **Assumed:** EUBUCCO geometry is EPSG:3035. 3 m per level, 30° pitch. No height was checked against an independent source.
 - **Seen in the screenshots (overseer):** the street plan, the square and the Tâmpa-side slope read correctly. Roofs are the weak point: 132 of 307 detailed buildings are flat, and Biserica Neagră is a flat block.
+
+### 2026-12-10 — Brief 03: specs for roofs, landmarks, terrain (merged)
+
+- **Done:** `docs/specs/roofs.md`, `landmarks.md`, `terrain.md`. Full detail: `docs/briefs/reports/03-research.md`.
+- **Hard:** the CGAL solver kills the Python process on 2 of 66 merged-row polygons (two courtyard holes that touch at one point). A 0.10 m shrink of such holes cures it. One run of a rejected variant lost 14 buildings and an identical run lost none; no cause found.
+- **Decided:**
+  - Roofs: CGAL straight skeleton (`compas_cgal==0.10.0`) with a 20 m extension across party walls, in a worker process with a 10 s timeout. A plain gable on the long axis cannot give party walls or courtyard eaves.
+  - Terrain: GEDTM30 v1.2 (bare earth, CC BY 4.0), with GLO-30 as a one-flag fallback. GLO-30 is a surface model and puts Turnul Alb on the tree canopy.
+  - Contract v1.1 (overseer): terrain source in `town.yaml`, landmarks allowed in the buffer ring, `roof_shape` values listed.
+  - Casa Sfatului tower: 58 m. Sources conflict (58, 49, 40 m). The owner decides.
+- **Measured:** 300 buildings in the square: 2.0% relations, 2.0% with holes, 17.7% near-rectangular, 87.7% share a wall, 68 rows, 2% with a `roof:shape` tag. Solver: 300 of 300 footprints in 0.68 s; 3 of 293 need the first fallback. Height fit at 50°: 38% keep the pitch, 53% get a lower pitch, 8% are cut flat. GLO-30 minus GEDTM30: 1.4–1.6 m in built-up cells, 7.7 m on the forested hill.
+- **Assumed:** the pitch table (50° houses, 55° churches, 60° towers), ridges parallel to the street, whether the EUBUCCO height is the total or the eave height.
