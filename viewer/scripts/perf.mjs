@@ -13,6 +13,10 @@ const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 try {
   const { context, page, errors, wallMs } = await openView(browser, url, `#t=${town}&${view}`);
   const info = await page.evaluate(() => ({ ...window.__town.info(), firstFrame: window.__town.firstFrame, glbBytes: window.__town.glbBytes, sceneTriangles: window.__town.sceneTriangles }));
+  // First view: what the viewer holds right after the loading screen: overview, buildings.json and the centre tile.
+  const first = await page.evaluate(() => ({ tiles: window.__town.tiles?.() ?? null, calls: window.__town.info().calls }));
+  // Then wait for every tile near the view, so that the pick and orbit numbers describe a settled scene.
+  await page.evaluate(() => window.__town.tilesIdle?.());
   const picks = await page.evaluate(() => {
     const out = [];
     for (const [x, y] of [[640, 400], [500, 300], [800, 500], [300, 650]]) out.push(...window.__town.timePicks(x, y, 10));
@@ -41,6 +45,8 @@ try {
     firstFrameTriangles: info.firstFrame.triangles,
     sceneTriangles: info.sceneTriangles,
     glbBytes: info.glbBytes,
+    firstView: first,
+    settledTriangles: await page.evaluate(() => window.__town.sceneTriangles),
     pickMs: { median: median(picks), max: Math.max(...picks) },
     orbitMs: { median: median(orbit), p95: [...orbit].sort((a, b) => a - b)[Math.floor(orbit.length * 0.95)], max: Math.max(...orbit) },
     errors,
