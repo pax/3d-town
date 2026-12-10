@@ -1,0 +1,64 @@
+{
+  "romania-latest.osm.pbf": {
+    "url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "09719ad0524e494a502b5318285adbc360a69b5ac48315e5cb436d0ebbe3478b",
+    "bytes": 335114886,
+    "licence": "ODbL 1.0, © OpenStreetMap contributors"
+  },
+  "RO12.parquet": {
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO12/RO12.parquet",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5",
+    "bytes": 190013908,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+  },
+  "Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "24b51fbeb6bfa747e7c8438a58d60e6af891218fdc1e15829c93c85a2251b026",
+    "bytes": 42545531,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+  },
+  "gedtm30_brasov_window.tif": {
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "date": "2026-12-10",
+    "window_bounds_lonlat": [
+      25.581634,
+      45.636832,
+      25.596367,
+      45.647167
+    ],
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "sha256": "c8a0dfa9f2323e424bfe4937e4c30123dd5ee34c6938e1cc2bd17494d2637d5f",
+    "bytes": 4294,
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  },
+  "Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E024_00_DEM/Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif",
+    "date": "2026-12-10",
+    "last_modified": "Mon, 09 May 2022 14:24:58 GMT",
+    "sha256": "3674b7bfdd9df159d12f34dd013b932c61ee829df5ed08621e4d43375489cd8a",
+    "bytes": 43180219,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+  },
+  "gedtm30_sibiu_window.tif": {
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "date": "2026-12-10",
+    "window_bounds_lonlat": [
+      24.144367,
+      45.791506,
+      24.159188,
+      45.801873
+    ],
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "sha256": "368d4c6e24df234441b2361417701c153d9d9d8430a5c6ee954f53bae554123f",
+    "bytes": 3600,
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  }
+}

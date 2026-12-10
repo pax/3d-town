@@ -27,6 +27,16 @@ LICENCES = {"osm": "ODbL 1.0, © OpenStreetMap contributors",
             "dem": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"}
 
 
+LOCK = Path(__file__).resolve().parents[1] / "sources.lock.json"     # a copy of SOURCES.json that git tracks
+
+
+def _save(registry_path, registry):
+    """Write SOURCES.json on the NAS and its copy in the repository (the NAS file is not in git)."""
+    text = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
+    registry_path.write_text(text)
+    LOCK.write_text(text)
+
+
 def sha256(path):
     with open(path, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -67,7 +77,7 @@ def ensure(url, licence):
                               "bytes": path.stat().st_size, "licence": licence}
         elif entry["sha256"] != digest:
             raise RuntimeError(f"{name} changed on disk: sha256 {digest} differs from SOURCES.json {entry['sha256']}")
-    registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    _save(registry_path, registry)
     return path, registry[name]
 
 
@@ -119,5 +129,5 @@ def ensure_gedtm30(town_id, bounds):
                       "window_bounds_lonlat": [round(b, 6) for b in bounds],
                       "etag": head.headers.get("ETag"), "last_modified": head.headers.get("Last-Modified"),
                       "sha256": sha256(path), "bytes": path.stat().st_size, "licence": LICENCES["gedtm30"]}
-    registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    _save(registry_path, registry)
     return path, registry[name]
