@@ -127,3 +127,12 @@
   - `scene.glb`: Brașov 2,743,940 bytes (915,690 gzip); Sibiu 3,446,720 bytes (1,022,413 gzip).
   - F11: 0 EUBUCCO rows without a height in either crop. Matches: Brașov 585 of 595, Sibiu 829 of 877.
 - **Assumed:** a 1.0 m band minimum is enough for the picture. The Copernicus licence URL is not checked.
+
+### 2026-12-11 — Brief 08: viewer fixes from the review (merged, `5acbf73`)
+
+- **Done:** links by OSM reference, honest wording for the EUBUCCO interval ("Dispersia modelului"), Romanian source labels, a short credit line that wraps, release licence and per-source licence links in the credits panel, `FrontSide` on building layers, the phone view moves a selected building above the card, a clear message for a missing town, roof pitch and plinth in the card. Full detail: `docs/briefs/reports/08-review-fixes-viewer.md`.
+- **Hard:** Brașov has one OSM way listed twice (fids 100 context and 101 building); the link falls back to the `fid` there. The check "view glides on after the flick" is flaky on Brașov under software GL.
+- **Decided:** the "© OpenStreetMap" link goes to the OSM copyright page. The interval stays in the card with the line "Nu este eroarea înălțimii".
+- **Measured (overseer, on the rebuilt releases, headless Chromium with software GL):** `pnpm build` passes (bundle 644.50 kB, 164.46 kB gzip). 26 unit tests pass. End-to-end: fixture passes, Sibiu passes, Brașov failed the glide check in 1 of 4 runs and passed all checks in 3. `FrontSide` against `DoubleSide` on 38 shots: no missing face (agent).
+- **Assumed:** shadow behaviour on a real GPU, real touch devices.
+- **State at the end of the session:** `main` at the commit of this entry, nothing pushed. Two towns build and load. Pipeline: 103 tests pass.

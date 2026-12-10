@@ -6,7 +6,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - [x] Research report, height audit, pilot decision (`docs/pilot-decision.md`).
 - [x] Scene contract v1 (`docs/specs/scene-contract.md`).
-- [~] (claude-md-codebase-documentation, 2026-12-10, main) Oversee briefs 01–03 and the next phases.
+- [x] Oversee briefs 01–08 (2026-12-10 to 2026-12-11).
 - [x] Brief 01: build pipeline, first version (`docs/briefs/01-pipeline.md`).
 - [x] Brief 02: Three.js viewer (`docs/briefs/02-viewer.md`), tested on the fixture only.
 - [x] Viewer screenshots on the real `brasov` release.
@@ -27,11 +27,18 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Sibiu fails the new burial check T7: 97.8% of detailed buildings at most 3 m into the slope, limit 98% (10 of 452 over). A floor cap of 3.0 m gives 99.1%.
 - [ ] Review F15: the pipeline report said 588 EUBUCCO matches, the current code gives 585 of 595. Cause not found.
 - [ ] The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
-- [ ] Z-fighting on double party walls in Sibiu previews (may go away with `FrontSide` in the viewer, brief 08).
-- [~] (agent, 2026-12-10) Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
+- [x] Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
+- [ ] Flaky end-to-end check "view glides on after the flick" on Brașov (failed 1 of 4 runs under software GL).
+- [ ] Brașov lists one OSM way twice (fids 100 context and 101 building). Pipeline defect.
+- [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
+- [ ] Next towns and scope: Oradea (hard case, needs EUBUCCO RO11), or the 2 × 2 km centre of Brașov with chunks.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
+
+- [ ] Waits for owner: free space on the internal disk of the Mac (about 500 MB free). Agents keep Python environments on the NAS volume for this reason.
+- [ ] Waits for owner: Sibiu floor cap. 2.0 m (in use) fails the burial check at 97.8%; 3.0 m gives 99.1% and taller plinths.
+- [ ] Waits for owner: publication. The release is an ODbL database (OSM + EUBUCCO). A public page needs gzip on the host and the share-alike offer. Nothing is pushed or deployed.
 
 - [ ] Recognition test: four of five local reviewers identify the square from two opposite views.
 - [ ] Phone timing trace on a named mid-range Android phone.

@@ -4,30 +4,65 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State of the project
 
-The repository is in the research phase. It holds reports, evidence and two audit scripts. It holds no renderer code yet. There is no build, no lint and no test suite at the root.
+A working pilot exists. A Python pipeline builds a 500 × 500 m scene of a town centre into a static release. A Three.js viewer displays it. Two towns build: Brașov (Piața Sfatului, with two landmark models) and Sibiu (Piața Mare, no engine change needed).
 
-The goal is a rotatable 3D map of Romanian town centres. The first target is a 500 × 500 m scene around Piața Sfatului in Brașov.
+Project memory: `docs/backlog.md` (tasks, owner decisions, verified limits) and `docs/activity-log.md` (decisions with measured numbers). Read both first. Briefs for agents are in `docs/briefs/`, their reports in `docs/briefs/reports/`.
 
-## Read first
+## Architecture
 
-Read the documents in this order. A later document revises an earlier one.
+```
+towns/<id>/town.yaml  ──►  pipeline/  ──►  viewer/public/towns/<id>/  ──►  viewer/
+   (+ overrides/)         (Python, offline)   manifest.json, scene.glb,      (Vite + TypeScript
+                                              buildings.json                  + Three.js, static)
+```
 
-1. `docs/pilot-decision.md` — the current decision summary. It wins when documents disagree.
-2. `docs/height-sources.md` — height data, the match method, the Google terms and the partner requests.
-3. `docs/romanian-town-maps.md` — the original brief (pipeline, roadmap, release tests). Its town order is superseded.
-4. `docs/reference/` — earlier briefs and the Cartografia prototype. This folder is reference material only.
+- `docs/specs/scene-contract.md` is the only interface between pipeline and viewer. Change the contract first, then either side.
+- `docs/specs/roofs.md`, `landmarks.md`, `terrain.md` define the algorithms. The code follows them; a deviation is recorded in the spec.
+- Pipeline stages (`pipeline/pipeline/`): `fetch` (pinned sources) → `features` (OSM to local metric coordinates) → `heights` (priority chain with provenance) → `terrain` → `roofs` (CGAL straight skeleton in a worker process) → `landmarks` (parametric models from `overrides/landmarks.yaml`) → `scene` → `export`.
+- A building is picked in the viewer through the `_FEATURE_ID` vertex attribute, which GLTFLoader exposes as `_feature_id`.
+- A new town needs only `towns/<id>/town.yaml` and an entry in `viewer/public/towns/index.json`.
+- Releases in `viewer/public/towns/<id>/` are build output and git ignores them. `fixture/` (viewer tests) and `fixture-py/` (pipeline writer) are committed.
+
+## Commands
+
+Large data lives on the external volume, not on the internal disk, which is nearly full.
+
+```sh
+# Pipeline (run in pipeline/). Set these two variables before each uv command.
+export UV_PROJECT_ENVIRONMENT=/Volumes/geana/NAS-devbox/3d-cities/work/venv-pipeline
+export UV_CACHE_DIR=/Volumes/geana/NAS-devbox/3d-cities/work/uv-cache
+uv run python -m pipeline build ../towns/brasov/town.yaml [--debug]
+uv run python -m pipeline preview ../viewer/public/towns/brasov   # PNG previews
+uv run pytest -q                       # all tests
+uv run pytest tests/test_roofs.py -k party   # one test
+
+# Viewer (run in viewer/)
+pnpm install
+pnpm dev --host          # http://localhost:5173/#t=brasov
+pnpm build               # strict tsc, then Vite
+pnpm test                # unit tests (Vitest)
+TOWN=brasov pnpm e2e     # Playwright checks; TOWN defaults to fixture
+TOWN=sibiu pnpm shots    # screenshots to viewer/shots/
+```
+
+- Sources (Romania OSM PBF, EUBUCCO RO12, terrain windows) are pinned in `/Volumes/geana/NAS-devbox/3d-cities/sources/`; `pipeline/sources.lock.json` is the copy in git.
+- Python is 3.12 through `uv`. The system Python has no wheels for the dependencies.
+- The roof solver (`compas_cgal`) can kill its process on rare polygons. It runs in a worker with a timeout. Do not call it in the main process.
+- Two builds of the same pinned inputs give identical bytes. Check this after an engine change.
+- Look at screenshots after a visual change. Tests do not catch a wrong picture.
 
 ## Decisions that constrain the code
 
 - **Town order:** Brașov first, Sibiu second, Oradea as the hard case (split footprints, missing geometry).
+- **Scope of this phase:** the 500 m square, not the 2 × 2 km centre of the original brief.
 - **Renderer:** Three.js displays a prebuilt GLB. Keep the projected footprints and the building IDs, so that MapLibre and PMTiles stay possible for the later atlas.
-- **Height priority:** reviewed local model → surveyed or tagged height → verified floor count with an explicit conversion → matched EUBUCCO estimate → local type median or documented default (3 m per level, 8 m when levels are unknown).
+- **Height priority:** reviewed local model → surveyed or tagged height → verified floor count with an explicit conversion → matched EUBUCCO estimate → local type median or documented default (3 m per level, 8 m when levels are unknown). The EUBUCCO value is the total height (ridge), not the eave.
 - **Provenance:** store the source of each height (source polygon ID, match score, interval, release, method). The viewer shows an "estimated" label and a source-colour toggle.
 - **Google:** do not copy Google-derived geometry or measurements into the scene. The EEA terms restrict extraction, and no private-demo exception exists.
 - **Licences:** OSM and EUBUCCO v0.2 are ODbL. Keep the attribution and the release identifiers in each output.
 - **Cartografia prototype** (`docs/reference/cartografia-3d-românia/`, Next.js 15 + Three.js): reuse its orbit controls, selectable buildings and shareable camera links. Do not reuse its scene generator or its coverage numbers: the geography is synthetic.
 
-## Audit scripts
+## Audit scripts (research phase)
 
 The scripts reproduce the numbers in `docs/evidence/`. Run them in this order with the same data directory. Use a directory that git ignores, for example `tmp/audit`.
 
