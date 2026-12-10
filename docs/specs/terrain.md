@@ -138,3 +138,15 @@ Put them in `manifest.json` → `sources` and in the viewer credits.
 - GEDTM30: `https://zenodo.org/records/18887460` (v1.2.0, CC BY 4.0), file `https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif`, paper `https://peerj.com/articles/19673`.
 - FABDEM: `https://data.bris.ac.uk/data/dataset/s5hqmjcdj8yo2ibzi9b4ew3sn` (not reachable), `https://gee-community-catalog.org/projects/fabdem/` (licence, secondary).
 - GLO-30 tile (v1 input): `https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif` (pinned copy in `sources/`, read only, sha256 `24b51fbeb6bfa747…`).
+
+## 10. Amendment (overseer, 2026-12-10): floor level on slopes
+
+The rule of §5 (base at the lowest outline sample) buries the uphill side: 10 detailed and 36 context buildings in Brașov sit more than 3 m into the slope. The review (`docs/reviews/2026-12-10-opus-review.md`, question 5) proposed this rule, and it replaces the base rule:
+
+- `z_low` = lowest outline sample. `z_floor = min(median(outline samples), z_low + 2.0 m)`.
+- Measure `height_m`, `eave_m` and the roof from `z_floor`.
+- Walls start at `z_low - 0.3 m`, so nothing floats. The band below `z_floor` is a plinth: wall colour × 0.8.
+- T3 becomes: every outline sample lies above the wall bottom.
+- T7 (new): burial (highest outline sample minus `z_floor`) is at most 3 m for at least 98% of the detailed buildings.
+- Expected in Brașov (review replay, not a build): buildings over 3 m go from 46 to 14 in total, from 10 to 1 in the detailed square. 114 buildings show a plinth over 1 m, up to 2 m.
+- Landmarks keep their own base rule (`landmarks.md` §1.1).

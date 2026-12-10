@@ -1,4 +1,4 @@
-# Scene contract v1.1
+# Scene contract v1.2
 
 This contract is the interface between the pipeline (`pipeline/`) and the viewer (`viewer/`).
 The pipeline writes the files. The viewer reads them. Change this file before you change either side.
@@ -50,6 +50,8 @@ terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrai
   "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0},
   "files": {"scene": {"path": "scene.glb", "sha256": "", "bytes": 0},
             "buildings": {"path": "buildings.json", "sha256": "", "bytes": 0}},
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
   "sources": [{"name": "OpenStreetMap", "release": "", "licence": "ODbL 1.0", "credit": "© OpenStreetMap contributors", "url": ""}],
   "stats": {"buildings": 0, "by_height_method": {}}
 }
@@ -99,9 +101,11 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 
 - The key is the `fid` as a string. A `fid` is stable for the same pinned inputs.
 - `height_m` is the total height (ridge). `eave_m` is the wall height.
-- `centroid` is `[x, z]` in scene coordinates.
+- `centroid` is `[x, z]` in scene coordinates. It is a point inside the footprint (the representative point), not the area centroid.
+- `roof_pitch_deg` (optional): the pitch that the roof uses after the height fit.
+- `floor_m` (optional): height of the ground floor above the lowest wall point (the plinth). `height_m` and `eave_m` are measured from the floor.
 - `kind`: `building`, `landmark` or `context`.
-- `roof_shape`: `skeleton`, `skeleton_cut`, `skeleton_single`, `gabled_fallback`, `flat`, `landmark`, or the value of an OSM `roof:shape` tag (see `docs/specs/roofs.md`).
+- `roof_shape`: `skeleton`, `skeleton_cut`, `skeleton_single`, `gabled_fallback`, `tower`, `flat`, `landmark`, or the value of an OSM `roof:shape` tag (see `docs/specs/roofs.md`).
 - For a landmark, `height_source` is `{"dataset": "docs/specs/landmarks.md", "id": "<landmark id>"}`.
 - `height_method` is one of these values, in priority order:
 
@@ -117,8 +121,10 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 ## Viewer URL state
 
 The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=<zoom>&c=<x>,<z>&s=<fid>&o=<overlay>`.
+`s` can be a `fid` or an OSM reference (`s=way/123456`). The viewer writes the OSM reference, because a `fid` changes when the OSM input changes. It still reads a number.
 A reload of the same URL restores the same camera, selection and overlay.
 
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
+- v1.2 (2026-12-10, after the Opus review): release licence in the manifest; `tower` roof shape; `centroid` inside the footprint; `roof_pitch_deg` and `floor_m`; selection by OSM reference in the URL. Each `sources` entry can carry `licence_url` and `changes`.
