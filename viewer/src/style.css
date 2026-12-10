@@ -59,7 +59,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #credit-more { border: 0; background: none; padding: 0; margin: 0; font: inherit; cursor: pointer; }
 #credit-line a:focus-visible, #credit-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-#panel { position: fixed; inset: 0; background: rgba(20, 30, 36, 0.5); display: grid; place-items: center; padding: 16px; }
+#panel { z-index: 12; position: fixed; inset: 0; background: rgba(20, 30, 36, 0.5); display: grid; place-items: center; padding: 16px; }
 .panel-body { position: relative; background: #fff; border-radius: 14px; max-width: 560px; width: 100%; max-height: 100%; overflow: auto; padding: 18px 20px; }
 .panel-body h2 { margin: 0 40px 8px 0; font-size: 20px; }
 .panel-body h3 { margin: 16px 0 4px; font-size: 15px; }
@@ -75,9 +75,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #message h2 { margin: 0 0 8px; }
 #message p { max-width: 460px; margin: 0 auto; color: var(--muted); }
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); font-size: 17px; z-index: 5; }
-#toast { position: fixed; left: 50%; bottom: calc(48px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #1f2a30; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; z-index: 6; }
+#toast { position: fixed; left: 50%; bottom: calc(var(--credit-h, 26px) + 22px); transform: translateX(-50%); background: #1f2a30; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; z-index: 6; }
 
 @media (max-width: 600px) {
-  #card { top: auto; left: 0; right: 0; bottom: 26px; width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   #legend { bottom: auto; top: 56px; }
+  #credit-line { font-size: 11px; }
 }

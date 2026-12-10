@@ -191,6 +191,8 @@ async function start(): Promise<void> {
   };
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
   const resize = (): void => {
+    // The credit line can wrap on a narrow screen: the card and the toast sit above it.
+    document.documentElement.style.setProperty('--credit-h', `${$('credit-line').offsetHeight}px`);
     const w = window.innerWidth;
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
@@ -275,7 +277,7 @@ async function start(): Promise<void> {
     if (!phoneLayout.matches) return;
     const pos = screenOf(fid);
     if (!pos) return;
-    const free = window.innerHeight - $('card').getBoundingClientRect().height - 26; // 26 px: the credit line under the card
+    const free = $('card').getBoundingClientRect().top;
     const visible = pos[1] > 60 && pos[1] < free - 30 && pos[0] > 0 && pos[0] < window.innerWidth;
     if (visible) return;
     const target = Math.max(120, free / 2);
