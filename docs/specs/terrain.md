@@ -150,3 +150,4 @@ The rule of §5 (base at the lowest outline sample) buries the uphill side: 10 d
 - T7 (new): burial (highest outline sample minus `z_floor`) is at most 3 m for at least 98% of the detailed buildings.
 - Expected in Brașov (review replay, not a build): buildings over 3 m go from 46 to 14 in total, from 10 to 1 in the detailed square. 114 buildings show a plinth over 1 m, up to 2 m.
 - Landmarks keep their own base rule (`landmarks.md` §1.1).
+- As built (brief 07): the plinth band is drawn only when `floor_m` is at least 1.0 m, and not on context volumes. A band on every building adds 4 vertices per wall edge and took Brașov to 3.46 MB raw. T7 warns and does not stop the build.

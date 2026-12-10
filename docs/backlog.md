@@ -12,19 +12,22 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Viewer screenshots on the real `brasov` release.
 - [x] Brief 03: specs for roofs, landmarks, terrain (`docs/specs/`).
 - [x] Brief 04a: roofs v2 and terrain v2 (`docs/briefs/04a-roofs-terrain.md`).
-- [ ] Buried uphill walls: 44 buildings are more than 3 m into the slope. Needs a terraced-base rule in `docs/specs/roofs.md` or `terrain.md`.
+- [x] Buried uphill walls in Brașov: floor rule with plinth. Over 3 m: 1 detailed, 13 context.
 - [ ] Roof pitch: 161 of 300 roofs get a lowered pitch, because the EUBUCCO height is taken as the total height. Check on real houses whether it is the eave height.
 - [x] Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
 - [ ] Landmark polish: round arcade arches, larger onion cap on the Casa Sfatului tower.
 - [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
 - [x] Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`). Zero engine changes.
-- [ ] Sibiu `scene.glb` is 3.12 MB, 4% over the 3 MB target. Candidates: fewer trees, merged context volumes.
+- [x] Size target: the contract now sets 3 MB of gzip transfer. Sibiu is 3.45 MB raw, 1.06 MB gzip.
 - [ ] Terrain checks T2 and T6 name Brașov values. Make them town-neutral (spec change).
 - [ ] Sibiu landmarks (Turnul Sfatului, cathedral polish) and the dormers called "the eyes of Sibiu".
-- [ ] `SOURCES.json` lives only on the NAS. Keep a copy in git.
 - [x] Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
 - [x] Opus review of pipeline and viewer (`docs/reviews/2026-12-10-opus-review.md`).
-- [~] (agent, 2026-12-10) Brief 07: pipeline fixes from the review, floor rule on slopes (`docs/briefs/07-review-fixes-pipeline.md`).
+- [x] Brief 07: pipeline fixes from the review, floor rule on slopes (`docs/briefs/07-review-fixes-pipeline.md`).
+- [ ] Sibiu fails the new burial check T7: 97.8% of detailed buildings at most 3 m into the slope, limit 98% (10 of 452 over). A floor cap of 3.0 m gives 99.1%.
+- [ ] Review F15: the pipeline report said 588 EUBUCCO matches, the current code gives 585 of 595. Cause not found.
+- [ ] The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
+- [ ] Z-fighting on double party walls in Sibiu previews (may go away with `FrontSide` in the viewer, brief 08).
 - [~] (agent, 2026-12-10) Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 

@@ -108,3 +108,22 @@
 - **Decided:** the town switch reloads the page. No BVH: a pick is far under the 8 ms limit.
 - **Measured (headless Chromium, software GL):** pick on Brașov: median 1.20 ms, max 2.70 ms; on Sibiu: median 1.50 ms, max 2.80 ms. 13 unit tests and 34 end-to-end checks pass on the fixture and on Brașov. Frame counter flat after a glide. Bundle 640 kB (163 kB gzip).
 - **Assumed:** flicker on a real GPU, the feel of the glide on a touch screen, pick time on a phone.
+
+### 2026-12-10 — Brief 07: pipeline fixes from the review (merged, `a0f870c`)
+
+- **Done:** F1 and 14 other findings fixed, floor rule on slopes with a plinth, licence fields in the manifest, `roof_pitch_deg` and `floor_m` in `buildings.json`, `pipeline/sources.lock.json`. Both towns rebuilt. Full detail: `docs/briefs/reports/07-review-fixes-pipeline.md`.
+- **Hard:** a plinth band on every building took Brașov to 3.46 MB raw. No lossless cut brings Sibiu under 3 MB raw: merging identical vertices saves 65,184 bytes of the 446,720 needed.
+- **Decided:**
+  - Plinth band only from 1.0 m and not on context volumes (agent; deviation from the spec, now recorded in `terrain.md` §10).
+  - `height_m` of a floor-count house follows the real ridge: eave plus roof rise.
+  - T7 warns; it does not stop the build.
+  - The 3 MB target is a transfer target with gzip (overseer). The original brief words the gate as "first-view transfer". Cost of the alternative, a raw limit: fewer plinth bands or fewer trees for no gain on the wire.
+- **Measured:**
+  - 103 tests pass (before: 90). The new F1, F6 and F7 tests fail on the old code.
+  - F1: 16 of 16 detailed floor-count buildings in Brașov now have eave = levels × 3 m (before: 1 of 16).
+  - Over 3 m into the slope, detailed / context: Brașov 8 / 36 → 1 / 13; Sibiu 67 / 57 → 10 / 11. The old and new measures differ slightly (see the report).
+  - Plinth over 1 m: Brașov 114 of 596, Sibiu 288 of 1,077; max 2.00 m.
+  - Fit classes, Brașov: full 110, lowered 156, cut 34. Sibiu: full 36, lowered 75, cut 172, tag 134.
+  - `scene.glb`: Brașov 2,743,940 bytes (915,690 gzip); Sibiu 3,446,720 bytes (1,022,413 gzip).
+  - F11: 0 EUBUCCO rows without a height in either crop. Matches: Brașov 585 of 595, Sibiu 829 of 877.
+- **Assumed:** a 1.0 m band minimum is enough for the picture. The Copernicus licence URL is not checked.

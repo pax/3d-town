@@ -75,7 +75,7 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 - `_FEATURE_ID` is a FLOAT vertex attribute. Its value is the integer `fid` of the building. The viewer reads it for picking and for the source-colour overlay.
 - Vertex colours (`COLOR_0`) carry the default palette. The viewer can replace them.
 - Normals are present. No textures in v1.
-- Target size: at most 3 MB for the 500 m scene, without compression.
+- Target size: at most 3 MB of transfer for the first view (`scene.glb` + `buildings.json`, gzip). The host must serve both files compressed. Measured 2026-12-10: Brașov 0.94 MB, Sibiu 1.06 MB.
 
 ### `buildings.json`
 
@@ -103,7 +103,7 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 - `height_m` is the total height (ridge). `eave_m` is the wall height.
 - `centroid` is `[x, z]` in scene coordinates. It is a point inside the footprint (the representative point), not the area centroid.
 - `roof_pitch_deg` (optional): the pitch that the roof uses after the height fit.
-- `floor_m` (optional): height of the ground floor above the lowest wall point (the plinth). `height_m` and `eave_m` are measured from the floor.
+- `floor_m` (optional): height of the ground floor above the lowest outline sample of the terrain (the plinth). The wall bottom is 0.3 m lower. `height_m` and `eave_m` are measured from the floor.
 - `kind`: `building`, `landmark` or `context`.
 - `roof_shape`: `skeleton`, `skeleton_cut`, `skeleton_single`, `gabled_fallback`, `tower`, `flat`, `landmark`, or the value of an OSM `roof:shape` tag (see `docs/specs/roofs.md`).
 - For a landmark, `height_source` is `{"dataset": "docs/specs/landmarks.md", "id": "<landmark id>"}`.
