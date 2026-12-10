@@ -1,0 +1,81 @@
+"""Download and pin the source files. Everything goes to the sources folder on the NAS."""
+from datetime import datetime, timezone
+import hashlib
+import json
+import logging
+import math
+import os
+from pathlib import Path
+import subprocess
+
+import requests
+
+log = logging.getLogger("pipeline")
+
+ROOT = Path(os.environ.get("TOWN3D_ROOT", "/Volumes/geana/NAS-devbox/3d-cities"))
+SOURCES, WORK = ROOT / "sources", ROOT / "work"
+
+OSM_URL = "https://download.geofabrik.de/europe/romania-latest.osm.pbf"
+EUBUCCO_URL = "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id={r}/{r}.parquet"
+DEM_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/"
+           "Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif")
+LICENCES = {"osm": "ODbL 1.0, © OpenStreetMap contributors",
+            "eubucco": "ODbL 1.0 (EUBUCCO v0.2)",
+            "dem": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"}
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def dem_url(lon, lat):
+    la, lo = math.floor(lat), math.floor(lon)
+    return DEM_URL.format(ns="N" if la >= 0 else "S", lat=abs(la), ew="E" if lo >= 0 else "W", lon=abs(lo))
+
+
+def ensure(url, licence):
+    """Return the local path of `url`. Download if missing. Check the sha256 against SOURCES.json."""
+    SOURCES.mkdir(parents=True, exist_ok=True)
+    registry_path = SOURCES / "SOURCES.json"
+    registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
+    name = url.rsplit("/", 1)[1]
+    path = SOURCES / name
+    if not path.exists():
+        log.info("download %s", url)
+        tmp = path.with_suffix(path.suffix + ".part")
+        with requests.get(url, stream=True, timeout=60) as r:
+            r.raise_for_status()
+            last_modified = r.headers.get("Last-Modified")
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+        tmp.rename(path)
+        registry[name] = {"url": url, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                          "last_modified": last_modified, "sha256": sha256(path), "bytes": path.stat().st_size,
+                          "licence": licence}
+    else:
+        digest = sha256(path)
+        entry = registry.get(name)
+        if entry is None:
+            log.info("pin existing %s", name)
+            date = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
+            registry[name] = {"url": url, "date": date, "last_modified": None, "sha256": digest,
+                              "bytes": path.stat().st_size, "licence": licence}
+        elif entry["sha256"] != digest:
+            raise RuntimeError(f"{name} changed on disk: sha256 {digest} differs from SOURCES.json {entry['sha256']}")
+    registry_path.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    return path, registry[name]
+
+
+def crop_osm(pbf, bbox, out):
+    """Cut the crop with osmium. The smart strategy keeps complete multipolygon relations."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() and out.stat().st_mtime >= pbf.stat().st_mtime:
+        return out
+    b = ",".join(f"{v:.6f}" for v in bbox)
+    cmd = ["osmium", "extract", f"--bbox={b}", "--strategy=smart", "-S", "types=multipolygon",
+           "--overwrite", "-o", str(out), str(pbf)]
+    log.info("osmium extract (bbox %s)", b)
+    subprocess.run(cmd, check=True)
+    return out

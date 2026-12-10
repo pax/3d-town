@@ -1,0 +1,132 @@
+"""Height chain: override, OSM height, OSM levels, EUBUCCO match, local type median, default.
+
+The match rule comes from scripts/audit_heights.py: IoU >= 0.65 in EPSG:3035, unique in both directions.
+"""
+from collections import Counter, defaultdict
+import json
+import logging
+from pathlib import Path
+from statistics import median
+
+import numpy as np
+from pyproj import Transformer
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+import shapely
+from shapely import STRtree
+from shapely.ops import transform
+
+from .features import parse_levels, parse_number
+from .roofs import pick_shape
+
+log = logging.getLogger("pipeline")
+
+IOU_MIN = 0.65
+LEVEL_M = 3.0          # metres per level (Brasov noise study, docs/height-sources.md)
+ROOF_ALLOWANCE = 3.0   # total height above the eave for a pitched roof from floor counts
+DEFAULT_M = 8.0
+MIN_TYPE_SAMPLE = 5
+MIN_H, MAX_H = 3.0, 150.0
+METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "default"]
+
+
+def load_eubucco(path, bbox_3035):
+    """EUBUCCO rows inside the bbox (EPSG:3035). Return a list of dicts with a shapely geometry."""
+    x0, y0, x1, y1 = bbox_3035
+    cols = ["id", "bbox", "geometry", "height", "height_source", "height_confidence_lower",
+            "height_confidence_upper"]
+    rows = []
+    for batch in pq.ParquetFile(path).iter_batches(columns=cols, batch_size=65536):
+        b = batch.column("bbox")
+        keep = pc.and_(pc.and_(pc.greater_equal(b.field("xmax"), x0), pc.less_equal(b.field("xmin"), x1)),
+                       pc.and_(pc.greater_equal(b.field("ymax"), y0), pc.less_equal(b.field("ymin"), y1)))
+        batch = batch.filter(keep)
+        if not len(batch):
+            continue
+        geoms = shapely.from_wkb(batch.column("geometry").to_pylist())
+        for i, g in enumerate(geoms):
+            h = batch.column("height")[i].as_py()
+            lo, hi = batch.column("height_confidence_lower")[i].as_py(), batch.column("height_confidence_upper")[i].as_py()
+            if g is None or not g.is_valid or g.area <= 0 or h is None or float(h) <= 0:
+                continue
+            rows.append({"id": batch.column("id")[i].as_py(), "geom": g, "height": float(h),
+                         "source": batch.column("height_source")[i].as_py(),
+                         "interval": [float(lo), float(hi)] if lo is not None and hi is not None else None})
+    log.info("EUBUCCO: %d candidate rows in the crop", len(rows))
+    return rows
+
+
+def match_eubucco(polys_3035, rows):
+    """Return {index into polys_3035: row} for matches that are unique in both directions."""
+    if not rows or not polys_3035:
+        return {}
+    tree = STRtree([r["geom"] for r in rows])
+    left, right, hits = Counter(), Counter(), []
+    for i, p in enumerate(polys_3035):
+        for j in tree.query(p):
+            g = rows[j]["geom"]
+            common = p.intersection(g).area
+            if common <= 0:
+                continue
+            iou = common / (p.area + g.area - common)
+            if iou >= IOU_MIN:
+                hits.append((i, j, iou))
+                left[i] += 1
+                right[j] += 1
+    return {i: {**rows[j], "iou": iou} for i, j, iou in hits if left[i] == right[j] == 1}
+
+
+def load_overrides(folder):
+    path = Path(folder) / "heights.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def assign_heights(items, matches, overrides, finish=True):
+    """Apply the chain. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
+    height_m, eave_hint, levels, height_method, height_source. Items without a known height are
+    returned in `pending`; with finish=True they receive the type median or the default."""
+    known_by_type, pending = defaultdict(list), []
+    for k, it in enumerate(items):
+        tags = it["tags"]
+        ov = overrides.get(it["osm"])
+        h_tag = parse_number(tags.get("height"))
+        levels = parse_levels(tags.get("building:levels"))
+        it.update(levels=levels, eave_hint=None)
+        if ov:
+            it.update(height_m=float(ov["height_m"]), height_method="override",
+                      height_source={"dataset": "towns overrides", "note": ov.get("note", "")})
+            if ov.get("eave_m"):
+                it["eave_hint"] = float(ov["eave_m"])
+        elif h_tag and MIN_H <= h_tag <= MAX_H:
+            it.update(height_m=h_tag, height_method="osm_height",
+                      height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
+        elif levels and 0 < levels <= 60:
+            pitched = pick_shape(it["poly"], tags.get("roof:shape")) != "flat"
+            eave = levels * LEVEL_M
+            it.update(height_m=eave + (ROOF_ALLOWANCE if pitched else 0.0), eave_hint=eave if pitched else None,
+                      height_method="osm_levels",
+                      height_source={"dataset": "OpenStreetMap", "tag": f"building:levels={tags['building:levels']}",
+                                     "rule": f"{LEVEL_M:g} m per level" + (f", roof from {ROOF_ALLOWANCE:g} m allowance" if pitched else "")})
+        elif k in matches:
+            m = matches[k]
+            it.update(height_m=m["height"], height_method="eubucco_estimate",
+                      height_source={"dataset": "EUBUCCO v0.2", "id": m["id"], "iou": round(m["iou"], 3),
+                                     "interval_m": m["interval"], "source": m["source"]})
+        else:
+            pending.append(it)
+            continue
+        it["height_m"] = float(np.clip(it["height_m"], MIN_H, MAX_H))
+        known_by_type[tags.get("building", "yes")].append(it["height_m"])
+    if not finish:
+        return pending
+    for it in pending:
+        kind = it["tags"].get("building", "yes")
+        sample = known_by_type.get(kind, [])
+        if len(sample) >= MIN_TYPE_SAMPLE:
+            med = round(median(sample), 1)
+            it.update(height_m=med, height_method="default",
+                      height_source={"dataset": "local type median", "building": kind, "n": len(sample)})
+        else:
+            it.update(height_m=DEFAULT_M, height_method="default",
+                      height_source={"dataset": "default", "rule": f"{DEFAULT_M:g} m, levels unknown"})
+    return pending

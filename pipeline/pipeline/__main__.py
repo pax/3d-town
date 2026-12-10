@@ -1,0 +1,36 @@
+import argparse
+import logging
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def main():
+    p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
+    p.add_argument("command", nargs="?", choices=["build", "preview"], help="build a town, or render previews of a release")
+    p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
+    p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
+    p.add_argument("--debug", action="store_true", help="verbose logging")
+    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>)")
+    a = p.parse_args()
+    logging.basicConfig(level=logging.DEBUG if a.debug else logging.INFO, format="%(asctime)s %(message)s",
+                        datefmt="%H:%M:%S")
+    if a.fixture:
+        from .fixture import build_fixture
+        out = a.out or REPO / "viewer/public/towns/fixture"
+        m = build_fixture(out)
+        print(f"fixture written to {out}: {m['files']['scene']['bytes']} bytes GLB, {m['stats']}")
+        from .preview import render_release
+        render_release(out, REPO / "pipeline/out/preview-fixture")
+    elif a.command == "build":
+        from .build import build_town
+        build_town(a.town, a.out)
+    elif a.command == "preview":
+        from .preview import render_release
+        render_release(a.town, REPO / "pipeline/out/preview")
+    else:
+        p.print_help()
+
+
+if __name__ == "__main__":
+    main()

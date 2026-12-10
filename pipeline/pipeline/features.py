@@ -1,0 +1,177 @@
+"""Read an OSM XML crop into projected, repaired shapely features (local metres, EPSG:3844)."""
+import logging
+import re
+import xml.etree.ElementTree as ET
+
+import numpy as np
+from pyproj import Transformer
+import shapely
+from shapely import LineString, MultiPolygon, Polygon, Point
+from shapely.ops import polygonize, unary_union
+
+log = logging.getLogger("pipeline")
+
+ROAD_WIDTH = {"motorway": 12, "trunk": 10, "primary": 9, "secondary": 8, "tertiary": 7, "unclassified": 6,
+              "residential": 6, "living_street": 5, "service": 3.5, "pedestrian": 5, "footway": 2,
+              "path": 2, "cycleway": 2.5, "steps": 2, "track": 3, "motorway_link": 6, "trunk_link": 6,
+              "primary_link": 6, "secondary_link": 5, "tertiary_link": 5}
+PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
+WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
+GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
+         "landuse": {"grass", "forest", "meadow", "village_green", "recreation_ground", "orchard", "cemetery"},
+         "natural": {"wood", "scrub", "grassland", "heath"}}
+
+
+def to_local_transformer(centre_lon, centre_lat):
+    fwd = Transformer.from_crs(4326, 3844, always_xy=True)
+    e0, n0 = fwd.transform(centre_lon, centre_lat)
+    return fwd, e0, n0
+
+
+def parse_number(text):
+    """First number in a tag value such as '12', '12,5 m', '40 ft', "40'". Return metres or None."""
+    if text is None:
+        return None
+    m = re.match(r"\s*(-?\d+(?:[.,]\d+)?)\s*([a-zA-Z'\"]*)", str(text))
+    if not m:
+        return None
+    value = float(m.group(1).replace(",", "."))
+    unit = m.group(2).lower()
+    if unit in ("ft", "feet", "'", "foot"):
+        value *= 0.3048
+    elif unit in ("in", '"'):
+        value *= 0.0254
+    elif unit not in ("", "m", "meter", "meters", "metre", "metres"):
+        return None
+    return value
+
+
+def parse_levels(text):
+    """building:levels: first integer-like value; for '3;4' take the larger."""
+    if text is None:
+        return None
+    nums = [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str(text))]
+    return max(nums) if nums else None
+
+
+def repair(geom, min_area=1.0):
+    """Return a list of valid Polygons (invalid rings repaired, tiny pieces dropped)."""
+    if geom is None or geom.is_empty:
+        return []
+    if not geom.is_valid:
+        geom = shapely.make_valid(geom)
+    polys = []
+    for g in getattr(geom, "geoms", [geom]):
+        if g.geom_type == "Polygon":
+            polys.append(g)
+        elif g.geom_type == "MultiPolygon":
+            polys.extend(g.geoms)
+        elif g.geom_type == "GeometryCollection":
+            polys.extend(p for p in g.geoms if p.geom_type == "Polygon")
+    return [p for p in polys if p.area >= min_area]
+
+
+def read_osm(path, centre_lon, centre_lat):
+    """Parse the crop. Return a dict of raw features in local metres."""
+    fwd, e0, n0 = to_local_transformer(centre_lon, centre_lat)
+    tree = ET.parse(path)
+    root = tree.getroot()
+    ids, lon, lat, node_tags = [], [], [], {}
+    for n in root.iterfind("node"):
+        ids.append(int(n.get("id")))
+        lon.append(float(n.get("lon")))
+        lat.append(float(n.get("lat")))
+        tg = {t.get("k"): t.get("v") for t in n.iterfind("tag")}
+        if tg:
+            node_tags[ids[-1]] = tg
+    e, nn = fwd.transform(np.array(lon), np.array(lat))
+    xy = {i: (x - e0, y - n0) for i, x, y in zip(ids, e, nn)}
+    ways = {}
+    for w in root.iterfind("way"):
+        ways[int(w.get("id"))] = ([int(r.get("ref")) for r in w.iterfind("nd")],
+                                  {t.get("k"): t.get("v") for t in w.iterfind("tag")})
+    relations = []
+    for r in root.iterfind("relation"):
+        tg = {t.get("k"): t.get("v") for t in r.iterfind("tag")}
+        if tg.get("type") in ("multipolygon", "boundary"):
+            relations.append((int(r.get("id")), tg,
+                              [(m.get("role"), int(m.get("ref"))) for m in r.iterfind("member") if m.get("type") == "way"]))
+    log.info("OSM crop: %d nodes, %d ways, %d multipolygon relations", len(ids), len(ways), len(relations))
+
+    def line(refs):
+        pts = [xy[r] for r in refs if r in xy]
+        return LineString(pts) if len(pts) >= 2 else None
+
+    def ring_poly(refs):
+        pts = [xy[r] for r in refs if r in xy]
+        return Polygon(pts) if len(pts) >= 4 and refs[0] == refs[-1] else None
+
+    polys = []     # (osm id, tags, Polygon, source)
+    relation_member_ways = set()
+    for rid, tg, members in relations:
+        for role, wid in members:
+            relation_member_ways.add(wid)
+        outers = [line(ways[w][0]) for role, w in members if role in ("outer", "") and w in ways]
+        inners = [line(ways[w][0]) for role, w in members if role == "inner" and w in ways]
+        outers, inners = [g for g in outers if g], [g for g in inners if g]
+        if not outers:
+            continue
+        outer = unary_union(list(polygonize(unary_union(outers))))
+        if outer.is_empty:
+            continue
+        inner = unary_union(list(polygonize(unary_union(inners)))) if inners else None
+        geom = outer.difference(inner) if inner is not None and not inner.is_empty else outer
+        polys.append((f"relation/{rid}", tg, geom, "relation"))
+    # closed ways. A way that belongs to a building relation as outer is not a building by itself
+    # when the relation carries the building tag.
+    building_relations = {w for rid, tg, members in relations if tg.get("building") for _, w in members}
+    for wid, (refs, tg) in ways.items():
+        if wid in building_relations:
+            continue
+        p = ring_poly(refs)
+        if p is not None:
+            polys.append((f"way/{wid}", tg, p, "way"))
+    return {"polys": polys, "ways": ways, "xy": xy, "node_tags": node_tags, "line": line,
+            "relation_member_ways": relation_member_ways, "origin": (e0, n0)}
+
+
+def split_features(raw, half):
+    """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres."""
+    out = {"buildings": [], "parts": [], "plaza": [], "road": [], "water": [], "green": [], "trees": []}
+    for oid, tg, geom, src in raw["polys"]:
+        b = tg.get("building")
+        if tg.get("building:part") and tg["building:part"] != "no":
+            out["parts"].append((oid, tg, geom))
+        elif b and b not in ("no", "roof", "disused"):
+            out["buildings"].append((oid, tg, geom))
+        elif tg.get("place") == "square" or tg.get("area:highway") or (
+                tg.get("highway") in PLAZA_ROADS | {"pedestrian"} and tg.get("area") == "yes"):
+            kind = tg.get("area:highway")
+            street = kind is not None and kind not in PLAZA_ROADS | {"pedestrian"}
+            out["road" if street else "plaza"].append(geom)
+        elif tg.get("natural") == "water" or tg.get("waterway") == "riverbank" or tg.get("landuse") == "reservoir":
+            out["water"].append(geom)
+        elif any(tg.get(k) in v for k, v in GREEN.items()):
+            out["green"].append(geom)
+    # linear features
+    line = raw["line"]
+    for wid, (refs, tg) in raw["ways"].items():
+        hw = tg.get("highway")
+        if hw in ROAD_WIDTH and not (tg.get("area") == "yes") and tg.get("tunnel") not in ("yes", "building_passage", "culvert") \
+                and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0:
+            ln = line(refs)
+            if ln is None:
+                continue
+            width = parse_number(tg.get("width")) or (
+                ROAD_WIDTH[hw] if not tg.get("lanes") or hw in PLAZA_ROADS else max(ROAD_WIDTH[hw], 3.0 * (parse_levels(tg["lanes"]) or 2)))
+            (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(ln.buffer(width / 2, cap_style="flat", join_style="round"))
+        elif tg.get("waterway") in WATER_LINE and tg.get("tunnel") not in ("yes", "culvert"):
+            ln = line(refs)
+            if ln is not None:
+                out["water"].append(ln.buffer(WATER_LINE[tg["waterway"]] / 2, cap_style="flat"))
+    for nid, tg in raw["node_tags"].items():
+        if tg.get("natural") == "tree":
+            x, y = raw["xy"][nid]
+            if abs(x) <= half and abs(y) <= half:
+                out["trees"].append((x, y))
+    return out
