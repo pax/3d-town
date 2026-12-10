@@ -1,4 +1,4 @@
-"""Parametric landmarks (docs/specs/landmarks.md): Casa Sfatului and Biserica Neagra.
+"""Parametric landmarks (docs/specs/landmarks.md): eight models of Brasov (Part 1 and Part 2).
 
 Every part is a closed triangle soup with outward normals, in a local frame (u, v, h) in metres.
 All numbers come from towns/<id>/overrides/landmarks.yaml. The frame is tied to the live OSM outline.
@@ -153,6 +153,19 @@ def cone(poly_base, h0, apex_uv, h_apex):
     return _fix(out)
 
 
+def loft(rings):
+    """Tube through K >= 3 rings [(poly_uv, h)]: same vertex count and order, quads between consecutive rings and
+    from the last back to the first, no caps (the courtyard stays open). Spec 7.4."""
+    out = []
+    for (pa, ha), (pb, hb) in zip(rings, rings[1:] + rings[:1]):
+        pa, pb = np.asarray(pa, float), np.asarray(pb, float)
+        assert len(pa) == len(pb)
+        for i in range(len(pa)):
+            j = (i + 1) % len(pa)
+            out += _quad((*pa[i], ha), (*pa[j], ha), (*pb[j], hb), (*pb[i], hb))
+    return _fix(out)
+
+
 def octagon(cu, cv, r):
     """Regular octagon with circumradius r and one vertex at 22.5 degrees."""
     a = np.radians(22.5 + 45 * np.arange(8))
@@ -181,6 +194,25 @@ def place(mesh, pu, pv, nu, nv):
     return np.stack([pu + d * nu - s * nv, pv + d * nv + s * nu, h], axis=-1)
 
 
+def arch(parts, name, face, a0, a1, h_spring, dark, wall, h0=0.0, top=None, offset=0.0, segments=8,
+         thickness=0.05, foot=0.0):
+    """Round-headed opening (spec 7.4): a dark panel up to the crown and a spandrel `slab` above the arc.
+    `parts` collects the result. `dark` None: no dark panel (an arcade panel exists already).
+    `foot`: the height at which a panel with h0 = 0 starts (the wall foot)."""
+    axis, coord, sign = face
+    r, ac = (a1 - a0) / 2, (a0 + a1) / 2
+    h_c = h_spring + r
+    top = h_c + 0.3 if top is None else top
+    if dark:
+        parts.add(f"{name}.dark", panel(face, (a0, a1, foot if h0 == 0 else h0, h_c), offset, thickness), dark)
+    th = np.radians(180 - np.arange(1, segments) * 180 / segments)
+    pts = [(a0, top), (a0, h_spring)] + [(ac + r * np.cos(t), h_spring + r * np.sin(t)) for t in th] \
+        + [(a1, h_spring), (a1, top)]
+    d = sorted([coord - sign * 0.02, coord + sign * (offset + 0.10)])
+    m = slab(pts, *d)
+    parts.add(f"{name}.spandrel", m if axis == "v" else _swap(m), wall)
+
+
 # ---------------------------------------------------------------- frame and guard (section 1.1)
 
 def frame_angle(poly):
@@ -196,13 +228,24 @@ def frame_angle(poly):
     return float(a)
 
 
+def _wrap180(a):
+    return (a + 180) % 360 - 180
+
+
 def check_guard(name, outline, frame_part, expect, guard):
-    """Stop when OSM changed: area off by more than 2 percent, or the frame angle off by more than 1 degree."""
+    """Stop when OSM changed: area off by more than 2 percent, or the frame angle off by more than 1 degree.
+    `expect.axis_fold` (spec 7.2): for an almost square outline, take the angle a_raw + k * fold nearest to the
+    expected one, so that a swap of the long side does not stop the build. Return the frame angle."""
     area, ang = outline.area, frame_angle(frame_part)
+    fold = expect.get("axis_fold")
+    if fold:
+        ang = min((ang + k * fold for k in range(-2, 3)), key=lambda c: abs(_wrap180(c - expect["angle_deg"])))
+        d_ang = _wrap180(ang - expect["angle_deg"])
+    else:
+        d_ang = (ang - expect["angle_deg"] + 90) % 180 - 90
     err = []
     if abs(area / expect["area_m2"] - 1) > guard["area_tol"]:
         err.append(f"outline area {area:.1f} m2, spec {expect['area_m2']} m2")
-    d_ang = (ang - expect["angle_deg"] + 90) % 180 - 90
     if abs(d_ang) > guard["angle_tol_deg"]:
         err.append(f"frame angle {ang:.2f} deg, spec {expect['angle_deg']} deg")
     if err:
@@ -309,6 +352,10 @@ def casa_sfatului(P, outline_uv):
         x = cu + du
         pw = c8["pier_width"] / 2
         parts.add(f"C8.pier{i}", panel(face, (x - pw, x + pw, *c8["h"]), 0.0, c8["pier_offset"] + th), c8["pier_color"])
+    ar = c8["arches"]       # spec 8.1: round heads above the dark panel, flush with the piers
+    for i, (a0, a1) in enumerate(ar["u"]):
+        arch(parts, f"C8.arch{i}", face, a0, a1, ar["h_spring"], None, c8["pier_color"], top=ar["top"],
+             offset=ar["offset"], thickness=th)
     # tower
     t1 = P["T1"]
     rect_t = (*t1["u"], *t1["v"])
@@ -382,7 +429,7 @@ def biserica_neagra(P, outline_uv):
 
     b6 = P["B6"]
     apex = np.array(b5["apex"])
-    for i, p in enumerate(b5["base"]):
+    for i, p in enumerate(b6["apse_points"]):
         n = np.array(p) - apex
         n /= np.linalg.norm(n)
         buttress(f"B6.apse{i}", p[0], p[1], n[0], n[1], b6["width"], b6["depth"], b6["top_h"], True, b6["color"])
@@ -415,7 +462,181 @@ def biserica_neagra(P, outline_uv):
     return parts
 
 
-MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra}
+def _turret(parts, name, T, c):
+    """Turret at the centre c: optional corbel, body, cone roof and optional spike (keys: see landmarks.yaml)."""
+    if "corbel" in T:
+        (r0, h0), (r1, h1) = T["corbel"]
+        parts.add(f"{name}.corbel", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), T["body_color"])
+    parts.add(f"{name}.body", prism(octagon(*c, T["r"]), *T["h"]), T["body_color"])
+    parts.add(f"{name}.roof", cone(octagon(*c, T["roof_r"]), T["h"][1], c, T["apex_h"]), T["roof_color"])
+    if "spike" in T:
+        sp = T["spike"]
+        s = sp["size"] / 2
+        parts.add(f"{name}.spike", box(c[0] - s, c[0] + s, c[1] - s, c[1] + s, T["apex_h"], sp["top"]), sp["color"])
+
+
+def _finial(parts, name, c, T, color):
+    """Ball, cross post and cross bar on a spire (NI6, NI10)."""
+    parts.add(f"{name}.ball", prism(octagon(*c, T["ball_r"]), *T["ball_h"]), color)
+    s, bl = T["post"] / 2, T["bar_len"] / 2
+    parts.add(f"{name}.post", box(c[0] - s, c[0] + s, c[1] - s, c[1] + s, *T["post_h"]), color)
+    parts.add(f"{name}.bar", box(c[0] - s, c[0] + s, c[1] - bl, c[1] + bl, T["bar_h"] - s, T["bar_h"] + s), color)
+
+
+def _unit(n):
+    n = np.array(n, float)
+    return n / np.linalg.norm(n)
+
+
+def turnul_alb(P, outline_uv):
+    """Section 9.2. Bartizans are boxes placed on the wall with place(): anchor and outward normal."""
+    parts = Parts()
+    al1, al2, al3 = P["AL1"], P["AL2"], P["AL3"]
+    parts.add("AL1", prism(outline_uv, -P["foot"] if al1["h"][0] == 0 else al1["h"][0], al1["h"][1]), al1["color"])
+    parts.add("AL2", prism(Polygon(outline_uv.exterior, [P["inset_ring"]]), *al2["h"]), al2["color"])
+    parts.add("AL3", prism(P["inset_ring"], *al3["h"]), al3["color"])
+    for key in ("AL4", "AL5"):
+        for k, b in enumerate(P[key]["anchors"]):
+            rect = (*P[key]["d"], *P[key]["s"])
+            args = (*b["at"], *_unit(b["n"]))
+            parts.add(f"{key}.{k}.wall", place(box(*rect, *P[key]["h"]), *args), P[key]["wall_color"])
+            parts.add(f"{key}.{k}.roof", place(gable_roof(rect, P[key]["eave"], P[key]["ridge"], "u"), *args),
+                      P[key]["roof_color"])
+    return parts
+
+
+def turnul_negru(P, outline_uv):
+    """Section 10.2. The bottom ring is the measured ring of the spec, in the vertex order of the top ring."""
+    parts = Parts()
+    ng1, ng2, ng3 = P["NG1"], P["NG2"], P["NG3"]
+    parts.add("NG1", frustum(P["ring"], -P["foot"], ng1["top_ring"], ng1["h"]), ng1["color"])
+    parts.add("NG2", prism(ng1["top_ring"], *ng2["h"]), ng2["color"])
+    parts.add("NG3", cone(ng3["base"], ng3["h"], ng3["apex"], ng3["apex_h"]), ng3["color"])
+    return parts
+
+
+def poarta_ecaterinei(P, outline_uv):
+    """Section 11.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    th = P["panel_thickness"]
+    ec1, ec2, ec3, ec4 = P["EC1"], P["EC2"], P["EC3"], P["EC4"]
+    rect1 = (*ec1["u"], *ec1["v"])
+    parts.add("EC1", box(*rect1, foot, ec1["h"][1]), ec1["color"])
+    west, east = ("v", ec1["v"][0], -1), ("v", ec1["v"][1], 1)
+    parts.add("EC2", panel(west, (*ec2["u"], foot, ec2["h"][1]), ec2["offset"], th), ec2["color"])
+    arch(parts, "EC3", west, *ec3["u"], ec3["h_spring"], ec3["dark"], ec2["color"], top=ec3["top"],
+         offset=ec3["offset"], thickness=th, foot=foot)
+    arch(parts, "EC4", east, *ec4["u"], ec4["h_spring"], ec4["dark"], ec1["color"], top=ec4["top"],
+         thickness=th, foot=foot)
+    ec5, ec6, ec7 = P["EC5"], P["EC6"], P["EC7"]
+    cu, cv = ec5["centre"]
+    s = ec5["square"] / 2
+    sq = _rect_ring((cu - s, cu + s, cv - s, cv + s))
+    parts.add("EC5", frustum(_rect_ring(_grow(rect1, ec5["grow"])), ec5["h"][0], sq, ec5["h"][1]), ec5["color"])
+    parts.add("EC6", cone(sq, ec5["h"][1], (cu, cv), ec6["apex_h"]), ec6["color"])
+    s = ec7["size"] / 2
+    parts.add("EC7.spike", box(cu - s, cu + s, cv - s, cv + s, ec6["apex_h"], ec7["top"]), ec7["color"])
+    parts.add("EC7.ball", prism(octagon(cu, cv, ec7["ball_r"]), *ec7["ball_h"]), ec7["color"])
+    for i, c in enumerate(P["EC8"]["centres"]):
+        _turret(parts, f"EC8.{i}", P["EC8"], c)
+    return parts
+
+
+def bastionul_tesatorilor(P, outline_uv):
+    """Section 12.3. The rings S, M, C77, C have 11 vertices in the same order. The towers are plain YAML corners."""
+    parts = Parts()
+    foot = -P["foot"]
+    S, M, C77, C = (P["rings"][k] for k in ("S", "M", "C77", "C"))
+    ts1, ts2, ts3, ts4, ts5 = (P[k] for k in ("TS1", "TS2", "TS3", "TS4", "TS5"))
+    if P["open_courtyard"]:
+        # decision (brief 12): the prism of S and the frustum S -> M of the spec are solid and close the courtyard
+        # at 7.0 and 8.2 m, in tile colour. TS1 gets the hole C77 (the gallery ring TS4 fills it up to C; a hole C would
+        # put the TS1 wall in the plane of the TS4 wall) and TS2 is a loft (a tube, no caps).
+        parts.add("TS1", prism(Polygon(S, [C77]), foot, ts1["h"][1]), ts1["color"])
+        parts.add("TS2", loft([(S, ts2["h"][0]), (M, ts2["h"][1]), (M, ts2["h"][0])]), ts2["color"])
+    else:
+        parts.add("TS1", prism(S, foot, ts1["h"][1]), ts1["color"])
+        parts.add("TS2", frustum(S, ts2["h"][0], M, ts2["h"][1]), ts2["color"])
+    parts.add("TS3", prism(Polygon(M, [C77]), foot, ts3["h"][1]), ts3["color"])
+    parts.add("TS4", prism(Polygon(C77, [C]), foot, ts4["h"][1]), ts4["color"])
+    parts.add("TS5", loft([(M, ts5["h_outer"]), (C, ts5["h_inner"]), (M, ts5["h_inner"])]), ts5["color"])
+    for name, T in P["towers"].items():
+        rect = (*T["d"], *T["s"])
+        args = (*T["corner"], *_unit(T["n"]))
+        parts.add(f"TS.{name}.wall", place(box(*rect, foot, T["h"]), *args), T["wall_color"])
+        c = ((rect[0] + rect[1]) / 2, (rect[2] + rect[3]) / 2)
+        parts.add(f"TS.{name}.roof", place(cone(_rect_ring(_grow(rect, T["grow"])), T["h"], c, T["apex_h"]), *args),
+                  T["roof_color"])
+    return parts
+
+
+def biserica_sf_nicolae(P, outline_uv):
+    """Section 13.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    th = P["panel_thickness"]
+    ni1, ni2, ni3 = P["NI1"], P["NI2"], P["NI3"]
+    parts.add("NI1", prism(outline_uv, foot, ni1["h"][1]), ni1["color"])
+    parts.add("NI2", gable_roof((*ni2["u"], *ni2["v"]), ni2["eave"], ni2["ridge"], "u"), ni2["color"])
+    parts.add("NI3", cone(ni3["base"], ni3["eave"], ni3["apex"], ni3["apex_h"]), ni3["color"])
+    for i, r in enumerate(P["NI4"]["roofs"]):
+        parts.add(f"NI4.{i}", hip_roof((*r["u"], *r["v"]), r["eave"], r["ridge"]), P["NI4"]["color"])
+    ni5, ni6 = P["NI5"], P["NI6"]                       # clock tower
+    rect5 = (*ni5["u"], *ni5["v"])
+    parts.add("NI5", box(*rect5, foot, ni5["h"][1]), ni5["color"])
+    c6 = ni6["centre"]
+    bottom, top = _rect_to_octagon(_grow(rect5, ni6["grow"]), c6, ni6["r"])
+    parts.add("NI6.squinch", frustum(bottom, ni5["h"][1], top, ni6["h1"]), ni6["color"])
+    parts.add("NI6.cone", cone(octagon(*c6, ni6["r"]), ni6["h1"], c6, ni6["apex_h"]), ni6["color"])
+    _finial(parts, "NI6", c6, ni6, ni6["color_gold"])
+    s = P["NI7"]["size"] / 2
+    hh = (P["NI7"]["centre_h"] - s, P["NI7"]["centre_h"] + s)
+    for i, f in enumerate(P["NI7"]["faces"]):
+        parts.add(f"NI7.{i}", panel((f["axis"], f["coord"], f["sign"]), (f["along"] - s, f["along"] + s, *hh), 0.0, th),
+                  P["NI7"]["color"])
+    for i, c in enumerate(P["NI8"]["centres"]):
+        _turret(parts, f"NI8.{i}", {**P["NI8"], "h": [foot, P["NI8"]["h"][1]]}, c)
+    ni9, ni10 = P["NI9"], P["NI10"]                     # main tower
+    rect9 = (*ni9["u"], *ni9["v"])
+    parts.add("NI9", box(*rect9, foot, ni9["h"][1]), ni9["color"])
+    rect_c = _grow(rect9, ni9["grow"])
+    parts.add("NI9.cornice", box(*rect_c, *ni9["cornice_h"]), ni9["cornice_color"])
+    c10 = ni10["centre"]
+    bottom, top = _rect_to_octagon(rect_c, c10, ni10["r0"])
+    parts.add("NI10.squinch", frustum(bottom, ni9["cornice_h"][1], top, ni10["h0"]), ni10["color"])
+    parts.add("NI10.taper", frustum(octagon(*c10, ni10["r0"]), ni10["h0"], octagon(*c10, ni10["r1"]), ni10["h1"]),
+              ni10["color"])
+    parts.add("NI10.cone", cone(octagon(*c10, ni10["r1"]), ni10["h1"], c10, ni10["apex_h"]), ni10["color"])
+    _finial(parts, "NI10", c10, ni10, ni10["color_gold"])
+    for key in ("NI11", "NI12"):
+        for i, c in enumerate(P[key]["centres"]):
+            _turret(parts, f"{key}.{i}", P[key], c)
+    _turret(parts, "NI13", P["NI13"], P["NI13"]["centre"])
+    return parts
+
+
+def poarta_schei(P, outline_uv):
+    """Section 14.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    sc1, sc2, sc3, sc4 = P["SC1"], P["SC2"], P["SC3"], P["SC4"]
+    rect1 = (*sc1["u"], *sc1["v"])
+    parts.add("SC1", box(*rect1, foot, sc1["h"][1]), sc1["color"])
+    parts.add("SC2", frustum(_rect_ring(rect1), sc2["h"][0], _rect_ring(_grow(rect1, -sc2["inset"])), sc2["h"][1]),
+              sc2["color"])
+    parts.add("SC3", box(*sc3["u"], *sc3["v"], *sc3["h"]), sc3["color"])
+    for fi, face in enumerate((("v", sc1["v"][0], -1), ("v", sc1["v"][1], 1))):
+        for i, (a0, a1, hs) in enumerate(sc4["arches"]):
+            arch(parts, f"SC4.{fi}.{i}", face, a0, a1, hs, sc4["dark"], sc1["color"], thickness=P["panel_thickness"],
+                 foot=foot)
+    return parts
+
+
+MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
+          "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
+          "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
+          "poarta_schei": poarta_schei}
 
 
 # ---------------------------------------------------------------- scene hook

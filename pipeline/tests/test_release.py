@@ -242,10 +242,11 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     assert "COPERNICUS" in names["Copernicus DEM GLO-30"]["credit"]
     # T6: the base of Turnul Alb within 5 m of the GEDTM30 value at its centroid (a warning, not a stop)
     rec = next(r for r in table.values() if r["osm"] == TURNUL_ALB)
-    walls = scene.geometry["walls"]
+    # Turnul Alb is a landmark model since brief 12: its walls reach 0.5 m under the lowest terrain value
+    layer = scene.geometry["landmarks" if rec["kind"] == "landmark" else "walls"]
     fid = int(next(k for k, r in table.items() if r["osm"] == TURNUL_ALB))
-    wsel = np.asarray(walls.vertex_attributes["_FEATURE_ID"]).ravel() == fid
-    base = float(np.asarray(walls.vertices)[wsel, 1].min() + 0.3) + manifest["origin"]["elevation"]
+    wsel = np.asarray(layer.vertex_attributes["_FEATURE_ID"]).ravel() == fid
+    base = float(np.asarray(layer.vertices)[wsel, 1].min() + (0.5 if rec["kind"] == "landmark" else 0.3)) + manifest["origin"]["elevation"]
     import rasterio
     from pyproj import Transformer
     o = manifest["origin"]
