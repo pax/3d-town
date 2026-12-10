@@ -41,6 +41,13 @@ class Terrain:
         ne = hc + (1 - fx) * (hd - hc) + (1 - fy) * (hb - hc)
         return np.where(fx + fy <= 1.0, sw, ne)
 
+    def _triangle_index(self):
+        """All terrain triangles as shapely polygons and their STRtree. Built once: a tiled build drapes many pieces."""
+        if getattr(self, "_tri_index", None) is None:
+            geoms = shapely.polygons(self.triangles_xy())
+            self._tri_index = (geoms, STRtree(geoms))
+        return self._tri_index
+
     def triangles_xy(self):
         """All terrain triangles as an array (T, 3, 2), same order as the mesh faces."""
         ax = self.axis
@@ -75,15 +82,80 @@ class Terrain:
         shade = np.tile((np.array(color, np.uint8) * SKIRT_SHADE).astype(np.uint8), (len(sv), 1))
         return np.concatenate([verts, sv]), np.concatenate([faces, sf]), np.concatenate([cols, shade])
 
+    def _grid(self):
+        """Vertices and faces of the whole grid without skirt (the same triangulation as `mesh`), and the vertex
+        normals of that surface. Built once."""
+        if getattr(self, "_grid_cache", None) is None:
+            n = self.n
+            X, Y = np.meshgrid(self.axis, self.axis)
+            verts = np.column_stack([X.ravel(), self.h.ravel(), -Y.ravel()])
+            idx = np.arange((n + 1) ** 2).reshape(n + 1, n + 1)
+            a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
+            faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
+            normals = np.asarray(trimesh.Trimesh(verts, faces, process=False).vertex_normals)
+            self._grid_cache = (verts, faces, normals)
+        return self._grid_cache
+
+    def _skirt(self, nodes, bottom, normal, color):
+        """Vertical skirt quads along consecutive border nodes (j, i), facing `normal`."""
+        verts = self._grid()[0]
+        n = self.n
+        sv, sf = [], []
+        for (j0, i0), (j1, i1) in nodes:
+            k = len(sv)
+            p, q = verts[j0 * (n + 1) + i0], verts[j1 * (n + 1) + i1]
+            sv += [(p[0], bottom, p[2]), (q[0], bottom, q[2]), tuple(q), tuple(p)]
+            sf += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+        sv, sf = np.array(sv).reshape(-1, 3), np.array(sf).reshape(-1, 3)
+        shade = np.tile((np.array(color, np.uint8) * SKIRT_SHADE).astype(np.uint8), (len(sv), 1))
+        return sv, sf, shade, np.tile(np.array(normal, float), (len(sv), 1))
+
+    def tile_mesh(self, x0, y0, x1, y1, color, skirt="", colour_at=None):
+        """The part of the grid mesh in the local box [x0, x1] x [y0, y1] (grid lines, y north), with the vertex
+        normals of the whole surface, so that neighbouring tiles light the shared border alike. `skirt`: any of
+        "S", "E", "N", "W": the box sides that get a vertical skirt (the outer edge of the scene). `colour_at(x, y)`
+        gives an (N, 3) colour array for local points instead of the plain colour. Return scene vertices, faces,
+        colours and normals."""
+        n, cell, half = self.n, self.cell, self.half
+        i0, i1 = int(round((x0 + half) / cell)), int(round((x1 + half) / cell))
+        j0, j1 = int(round((y0 + half) / cell)), int(round((y1 + half) / cell))
+        verts, _, normals = self._grid()
+        jj, ii = np.meshgrid(np.arange(j0, j1 + 1), np.arange(i0, i1 + 1), indexing="ij")
+        node = jj * (n + 1) + ii
+        local = np.arange(node.size).reshape(node.shape)
+        a, b, c, d = local[:-1, :-1], local[:-1, 1:], local[1:, 1:], local[1:, :-1]
+        faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
+        v, nr = verts[node.ravel()], normals[node.ravel()]
+        cols = np.tile(np.array(color, np.uint8), (len(v), 1))
+        if colour_at is not None:
+            cols = np.asarray(colour_at(v[:, 0], -v[:, 2]), np.uint8)
+        bottom = float(self.h.min()) - SKIRT_DROP_M
+        # counter-clockwise walk of the sides, as in `mesh`: south (east), east (north), north (west), west (south)
+        sides = {"S": ([((j0, i), (j0, i + 1)) for i in range(i0, i1)], (0, 0, 1)),
+                 "E": ([((j, i1), (j + 1, i1)) for j in range(j0, j1)], (1, 0, 0)),
+                 "N": ([((j1, i), (j1, i - 1)) for i in range(i1, i0, -1)], (0, 0, -1)),
+                 "W": ([((j, i0), (j - 1, i0)) for j in range(j1, j0, -1)], (-1, 0, 0))}
+        vs, fs, cs, ns = [v], [faces], [cols], [nr]
+        count = len(v)
+        for side in skirt:
+            nodes, normal = sides[side]
+            sv, sf, sc, sn = self._skirt(nodes, bottom, normal, color)
+            vs.append(sv)
+            fs.append(sf + count)
+            cs.append(sc)
+            ns.append(sn)
+            count += len(sv)
+        return np.concatenate(vs), np.concatenate(fs), np.concatenate(cs), np.concatenate(ns)
+
     def drape(self, geom, dy):
         """Cut a (multi)polygon by the terrain triangles and lift each piece onto its triangle.
         Return scene vertices and faces."""
         if geom is None or geom.is_empty:
             return np.zeros((0, 3)), np.zeros((0, 3), int)
-        tri_geoms = shapely.polygons(self.triangles_xy())
+        tri_geoms, tree = self._triangle_index()
         geom = shapely.make_valid(geom)
         shapely.prepare(geom)
-        hit = np.sort(STRtree(tri_geoms).query(geom, predicate="intersects"))
+        hit = np.sort(tree.query(geom, predicate="intersects"))
         verts, faces = [], []
         count = 0
         for k in hit:

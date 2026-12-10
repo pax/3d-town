@@ -183,6 +183,20 @@ needs_sources = pytest.mark.skipif(not (SOURCES.exists() and GEDTM_WINDOW.exists
 TURNUL_ALB = "way/560348172"
 
 
+def brasov_500(tmp_path):
+    """A town.yaml of the 500 m Brasov (schema 1, with a context ring), next to a copy of the overrides. The town
+    file of the repository builds the wide, tiled scene."""
+    import shutil
+    wide = (REPO / "towns/brasov/town.yaml").read_text()
+    text = "".join(line for line in wide.splitlines(True) if not line.startswith(("tile_m", "forest")))
+    text = text.replace("size_m: 2500", "size_m: 500").replace("buffer_m: 0 ", "buffer_m: 150")
+    folder = tmp_path / "town500"
+    folder.mkdir()
+    (folder / "town.yaml").write_text(text)
+    shutil.copytree(REPO / "towns/brasov/overrides", folder / "overrides")
+    return folder / "town.yaml"
+
+
 def check_brasov(folder, table):
     manifest = json.loads((folder / "manifest.json").read_text())
     # T2: the origin elevation (Brasov, measured 586.0 m in the DEM cell)
@@ -195,9 +209,10 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     from pipeline import roofs
     from pipeline.build import build_town
     a, b = tmp_path / "a", tmp_path / "b"
-    build_town(REPO / "towns/brasov/town.yaml", a)
+    town = brasov_500(tmp_path)
+    build_town(town, a)
     stats = dict(roofs.LAST_STATS)
-    build_town(REPO / "towns/brasov/town.yaml", b)
+    build_town(town, b)
     table, scene = check_release(a)
     checks = check_scene_v2(a, table)
     assert checks["T7_share"] >= 0.98, f"T7: over 3 m: {checks['T7_over_3m']}"
@@ -246,9 +261,9 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
 def test_brasov_glo30_fallback_and_licence_lines(tmp_path):
     from pipeline.build import build_town
     import shutil
-    yaml = tmp_path / "town.yaml"
-    yaml.write_text((REPO / "towns/brasov/town.yaml").read_text().replace("source: gedtm30", "source: glo30"))
-    shutil.copytree(REPO / "towns/brasov/overrides", tmp_path / "overrides")      # F20: the build needs the landmarks
+    town = brasov_500(tmp_path)         # F20: the build needs the landmarks: the helper copies them
+    yaml = town.parent / "glo.yaml"
+    yaml.write_text(town.read_text().replace("source: gedtm30", "source: glo30"))
     out = tmp_path / "out"
     build_town(yaml, out)
     table, _ = check_release(out)

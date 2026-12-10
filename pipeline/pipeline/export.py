@@ -1,9 +1,11 @@
 """Write a release: scene.glb, buildings.json, manifest.json (see docs/specs/scene-contract.md)."""
 from collections import Counter
 from datetime import datetime, timezone
+import gzip
 import hashlib
 import json
 from pathlib import Path
+import struct
 
 import numpy as np
 import trimesh
@@ -34,16 +36,74 @@ def _glb(layers):
     return scene.export(file_type="glb", include_normals=True)
 
 
+def _glb_v2(layers, normals=None, instances=None):
+    """Like `_glb`, for a tile or the overview. `normals`: {layer: (N, 3)} replaces the computed vertex normals (a
+    tile border needs the normals of the whole surface). `instances`: {layer: (verts, faces, colours, translations,
+    scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing."""
+    normals, instances = normals or {}, instances or {}
+    no_normals = {n for n in layers if n.startswith("ov_")}      # overview volumes: the viewer flat-shades them
+    scene = trimesh.Scene()
+    for name, (v, f, c, fid) in layers.items():
+        mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
+        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(c))
+        if fid is not None:
+            mesh.vertex_attributes["_FEATURE_ID"] = fid.astype(np.float32)
+        if name in normals:
+            mesh.vertex_normals = normals[name]
+        if name not in no_normals:
+            _ = mesh.vertex_normals
+        scene.add_geometry(mesh, node_name=name, geom_name=name)
+    for name, (v, f, c, _t, _s) in instances.items():
+        mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
+        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(np.column_stack([c, np.full(len(c), 255)])))
+        _ = mesh.vertex_normals
+        scene.add_geometry(mesh, node_name=name, geom_name=name)
+    glb = scene.export(file_type="glb", include_normals=None)      # a mesh writes NORMAL when its normals are cached
+    for name, (_v, _f, _c, trans, scales) in instances.items():
+        glb = add_instancing(glb, name, trans, scales)
+    return glb
+
+
+def add_instancing(glb, node_name, translations, scales):
+    """Add EXT_mesh_gpu_instancing to the node `node_name` of a GLB: one instance for each row of `translations`
+    (N, 3) and `scales` (N, 3), float32."""
+    magic, version, _ = struct.unpack("<4sII", glb[:12])
+    assert magic == b"glTF" and version == 2
+    jlen, _ = struct.unpack("<I4s", glb[12:20])
+    gltf = json.loads(glb[20:20 + jlen])
+    off = 20 + jlen
+    blen, _ = struct.unpack("<I4s", glb[off:off + 8])
+    binary = bytearray(glb[off + 8:off + 8 + blen])
+    attrs = {}
+    for key, arr in (("TRANSLATION", translations), ("SCALE", scales)):
+        arr = np.ascontiguousarray(arr, np.float32)
+        assert arr.shape == (len(translations), 3)
+        while len(binary) % 4:
+            binary.append(0)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": arr.nbytes})
+        binary += arr.tobytes()
+        gltf["accessors"].append({"bufferView": len(gltf["bufferViews"]) - 1, "componentType": 5126,
+                                  "count": len(arr), "type": "VEC3"})
+        attrs[key] = len(gltf["accessors"]) - 1
+    node = next(n for n in gltf["nodes"] if n.get("name") == node_name)
+    node.setdefault("extensions", {})["EXT_mesh_gpu_instancing"] = {"attributes": attrs}
+    gltf.setdefault("extensionsUsed", []).append("EXT_mesh_gpu_instancing")
+    gltf["buffers"][0]["byteLength"] = len(binary)
+    j = json.dumps(gltf, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    binary += b"\0" * (-len(binary) % 4)
+    total = 12 + 8 + len(j) + 8 + len(binary)
+    return (struct.pack("<4sII", b"glTF", 2, total) + struct.pack("<I4s", len(j), b"JSON") + j +
+            struct.pack("<I4s", len(binary), b"BIN\0") + bytes(binary))
+
+
 def _ref(path):
     data = Path(path).read_bytes()
     return {"path": Path(path).name, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
 
 
-def write_release(out_dir, town, origin, layers, buildings, sources, built=None):
-    """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building."""
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "scene.glb").write_bytes(_glb(layers))
+def _building_table(buildings):
+    """The buildings.json records, by fid."""
     table = {}
     for b in sorted(buildings, key=lambda b: b.fid):
         c = b.poly.representative_point()       # a point inside the footprint (the area centroid can lie outside)
@@ -57,6 +117,15 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
             table[str(b.fid)]["roof_pitch_deg"] = b.roof_pitch_deg
         if b.floor_m is not None:
             table[str(b.fid)]["floor_m"] = b.floor_m
+    return table
+
+
+def write_release(out_dir, town, origin, layers, buildings, sources, built=None):
+    """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "scene.glb").write_bytes(_glb(layers))
+    table = _building_table(buildings)
     (out / "buildings.json").write_text(
         json.dumps({"schema": 1, "buildings": table}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     manifest = {
@@ -66,6 +135,47 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         "files": {"scene": _ref(out / "scene.glb"), "buildings": _ref(out / "buildings.json")},
+        "sources": sources,
+        "stats": {"buildings": len(buildings),
+                  "by_height_method": dict(Counter(b.height_method for b in buildings)),
+                  "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return manifest
+
+
+def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None):
+    """Write a release of schema 2: `overview.glb`, `tiles/<i>_<j>.glb`, `buildings.json`, `manifest.json`.
+    `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
+    `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building."""
+    out = Path(out_dir)
+    (out / "tiles").mkdir(parents=True, exist_ok=True)
+    (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals")))
+    tile_refs = []
+    for (i, j), t in sorted(tiles.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        tid = tiling.id(i, j)
+        path = out / "tiles" / f"{tid}.glb"
+        path.write_bytes(_glb_v2(t["layers"], t.get("normals"), t.get("instances")))
+        ref = _ref(path)
+        ref["path"] = f"tiles/{tid}.glb"
+        ref["gzip_bytes"] = len(gzip.compress(path.read_bytes(), 6))
+        tile_refs.append({"id": tid, "i": i, "j": j, "bounds": tiling.bounds(i, j),
+                          "buildings": sum(1 for b in buildings if getattr(b, "tile", None) == tid),
+                          "tree_instances": len(t["instances"]["forest_trees"][3]) if t.get("instances") else 0, **ref})
+    table = _building_table(buildings)
+    for b in buildings:
+        table[str(b.fid)]["tile"] = getattr(b, "tile", None)
+    (out / "buildings.json").write_text(
+        json.dumps({"schema": 1, "buildings": table}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    manifest = {
+        "schema": 2, "id": town["id"], "name": town["name"],
+        "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "origin": {**origin, "crs": "EPSG:3844"},
+        "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
+        "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
+        "tiles": {"tile_m": tiling.tile_m, "grid": [tiling.n, tiling.n], "list": tile_refs},
+        "files": {"overview": {**_ref(out / "overview.glb"), "gzip_bytes": len(gzip.compress((out / "overview.glb").read_bytes(), 6))},
+                  "buildings": _ref(out / "buildings.json")},
         "sources": sources,
         "stats": {"buildings": len(buildings),
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),

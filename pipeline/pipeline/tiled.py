@@ -1,0 +1,158 @@
+"""Tiled scene (scene contract v2): the detailed layers cut into square tiles, and a coarse overview.
+
+A tile holds the layers of the contract v1 (terrain, roads, water, green, walls, roofs, landmarks, trees), the
+wooded ground (`forest`) and the instanced forest trees (`forest_trees`). A building belongs to the tile that
+holds its representative point, with all its faces, even where the roof reaches over the tile edge. The
+overview holds one coarse terrain and, for each tile, a node `ov_<i>_<j>` with plain volumes of its buildings.
+"""
+import logging
+
+import numpy as np
+import shapely
+from shapely import Polygon
+
+from . import forest as forest_mod
+from . import roofs
+from .scene import PALETTE, Layer, _to_scene, add_building, roof_color, tree_mesh, wall_color
+from .tiles import Tiling
+
+log = logging.getLogger("pipeline")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees")
+FID_LAYERS = ("walls", "roofs", "landmarks")
+OVERVIEW_STEP = 5            # overview terrain: every fifth node, so 50 m cells
+OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
+OVERVIEW_MIN_AREA_M2 = 40.0  # smaller buildings stay out of the overview
+OVERVIEW_ROOF_SHARE = 0.4    # the flat top stands at the eave plus this part of the roof rise
+OVERVIEW_BASE_DROP_M = 2.5   # a volume reaches this far below its lowest outline sample: the coarse terrain can lie lower
+
+
+def _new_layers():
+    return {name: Layer(with_fid=name in FID_LAYERS) for name in TILE_LAYERS}
+
+
+def assign_tiles(buildings, tiling: Tiling):
+    """Set `Building.tile` from the representative point of the footprint. Return {tile id: count}."""
+    counts = {}
+    for b in buildings:
+        p = b.poly.representative_point()
+        b.tile = tiling.id(*tiling.index(p.x, p.y))
+        counts[b.tile] = counts.get(b.tile, 0) + 1
+    return counts
+
+
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling):
+    """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
+    trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
+    ({(i, j): {"layers", "normals", "instances"}}, bases)."""
+    grid = {ij: _new_layers() for ij in tiling.all()}
+    normals = {ij: {} for ij in tiling.all()}
+    for (i, j), layers in grid.items():
+        x0, y0, x1, y1 = tiling.local_box(i, j)
+        v, f, c, n = terrain.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], tiling.outer_sides(i, j))
+        layers["terrain"].add(v, f, c)
+        normals[(i, j)]["terrain"] = n
+        for layer, key, geom, dy in surfaces:
+            if geom is None or geom.is_empty:
+                continue
+            part = shapely.clip_by_rect(geom, x0, y0, x1, y1)
+            if not part.is_empty:
+                v, f = terrain.drape(part, dy)
+                layers[layer].add(v, f, PALETTE[key])
+    assign_tiles(buildings, tiling)
+    by_id = {tiling.id(*ij): grid[ij] for ij in grid}
+    for b in buildings:
+        if b.model is not None:
+            by_id[b.tile]["landmarks"].add(*b.model.arrays(), fid=b.fid)
+    streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
+    generated = [b for b in buildings if b.model is None]
+    landmark_outlines = [b.poly for b in buildings if b.model is not None]
+    results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
+    bases = {}
+    for b, roof in zip(generated, results):
+        bases[b.fid] = add_building(b, roof, terrain, by_id[b.tile], seed)
+    for x, n in trees:
+        gy = float(terrain.height(x, n))
+        v, f = tree_mesh(x, n, gy)
+        by_id[tiling.id(*tiling.index(x, n))]["trees"].add(v, f, PALETTE["tree"])
+    instances = {ij: {} for ij in grid}
+    if len(forest_points):
+        sizes = forest_mod.sizes(forest_points, seed)
+        ground = terrain.height(forest_points[:, 0], forest_points[:, 1])
+        proto = forest_mod.prototype()
+        owner = np.array([tiling.index(x, y) for x, y in forest_points])
+        for ij in grid:
+            sel = np.nonzero((owner[:, 0] == ij[0]) & (owner[:, 1] == ij[1]))[0]
+            if not len(sel):
+                continue
+            p = forest_points[sel]
+            trans = np.column_stack([p[:, 0], ground[sel] - forest_mod.GROUND_DROP_M, -p[:, 1]])
+            scale = np.column_stack([sizes[sel, 0], sizes[sel, 1], sizes[sel, 0]])
+            instances[ij]["forest_trees"] = (*proto, trans, scale)
+    tiles = {}
+    for ij, layers in grid.items():
+        arrays = {k: l.arrays() for k, l in layers.items()}
+        tiles[ij] = {"layers": {k: v for k, v in arrays.items() if v is not None},
+                     "normals": normals[ij], "instances": instances[ij]}
+    return tiles, bases
+
+
+def extrude(ring, z_bottom, z_top, wall_rgb, roof_rgb):
+    """A prism with a flat top on a footprint ring, with shared vertices: a bottom ring, a wall-top ring (wall
+    colour) and a roof ring (roof colour). No normals: the viewer flat-shades the overview. `ring` is a Polygon
+    in local metres without holes. Return local vertices (x, y, z up), faces and colours."""
+    import mapbox_earcut
+    ring = shapely.geometry.polygon.orient(ring, 1.0)
+    xy = np.array(ring.exterior.coords)[:-1]
+    n = len(xy)
+    verts = np.concatenate([np.column_stack([xy, np.full(n, z_bottom)]), np.column_stack([xy, np.full(n, z_top)]),
+                            np.column_stack([xy, np.full(n, z_top)])])
+    cols = np.concatenate([np.tile(wall_rgb, (2 * n, 1)), np.tile(roof_rgb, (n, 1))]).astype(np.uint8)
+    faces = []
+    for k in range(n):
+        k1 = (k + 1) % n
+        faces += [(k, k1, n + k1), (k, n + k1, n + k)]        # outward for a counter-clockwise ring
+    tri = mapbox_earcut.triangulate_float64(xy, np.array([n], np.uint32)).reshape(-1, 3)
+    for a, b, c in tri:
+        cross = (xy[b, 0] - xy[a, 0]) * (xy[c, 1] - xy[a, 1]) - (xy[b, 1] - xy[a, 1]) * (xy[c, 0] - xy[a, 0])
+        faces.append((2 * n + a, 2 * n + b, 2 * n + c) if cross > 0 else (2 * n + a, 2 * n + c, 2 * n + b))
+    return verts, np.array(faces), cols
+
+
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed):
+    """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
+    (`cover`: {"forest": geom, "green": geom, "water": geom}), and a node `ov_<tile>` with plain volumes of the
+    buildings. The viewer hides both when the tile itself has loaded. Return ({"layers", "normals"}, stats)."""
+    from .terrain import Terrain
+    sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
+    coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
+
+    def colour_at(x, y):
+        cols = np.tile(np.array(PALETTE["terrain"], np.uint8), (len(x), 1))
+        for key in ("green", "forest", "water"):
+            g = cover.get(key)
+            if g is not None and not g.is_empty:
+                cols[shapely.contains_xy(g, x, y)] = PALETTE[key]
+        return cols
+
+    layers, normals = {}, {}
+    for i, j in tiling.all():
+        x0, y0, x1, y1 = tiling.local_box(i, j)
+        v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], "SENW", colour_at)
+        layer = Layer(False)
+        layer.add(v, f, c)
+        layers[f"ovt_{tiling.id(i, j)}"] = layer
+        normals[f"ovt_{tiling.id(i, j)}"] = n
+    kept = 0
+    for b in buildings:
+        ring = Polygon(b.poly.exterior).simplify(OVERVIEW_SIMPLIFY_M, preserve_topology=True)
+        if ring.geom_type != "Polygon" or not ring.is_valid or ring.area < OVERVIEW_MIN_AREA_M2:
+            continue
+        eave = b.eave_m if b.eave_m is not None else b.height_m
+        h = max(eave + OVERVIEW_ROOF_SHARE * (b.height_m - eave), 2.5)
+        low, floor, _ = terrain.floor_levels(ring)
+        v, f, c = extrude(ring, floor - (floor - low) - OVERVIEW_BASE_DROP_M, floor + h, wall_color(b.fid, seed), roof_color(b.fid, seed))
+        layer = layers.setdefault(f"ov_{b.tile}", Layer())
+        layer.add(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]), f, c, b.fid)
+        kept += 1
+    arrays = {k: l.arrays() for k, l in layers.items()}
+    return {"layers": {k: v for k, v in arrays.items() if v is not None}, "normals": normals}, {"buildings": kept}

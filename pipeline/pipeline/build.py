@@ -1,5 +1,6 @@
 """Build one town: fetch, features, heights, terrain, scene, release."""
 from collections import Counter
+import hashlib
 import logging
 from pathlib import Path
 import time
@@ -12,12 +13,15 @@ from shapely.ops import transform, unary_union
 import yaml
 
 from . import fetch
-from .export import write_release
+from . import forest as forest_mod
+from .export import write_release, write_tiled_release
 from .features import read_osm, repair, split_features, to_local_transformer
 from .landmarks import apply_landmarks
 from .heights import assign_heights, load_eubucco, load_overrides, match_eubucco
 from .scene import Building, build_scene
 from .terrain import Terrain, load_terrain
+from .tiled import assign_tiles, build_overview, build_tiles
+from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
 REPO = Path(__file__).resolve().parents[2]
@@ -69,6 +73,13 @@ def build_town(town_yaml, out_dir=None):
     tid, seed = cfg["id"], cfg.get("seed", 1)
     size, buf = cfg["size_m"], cfg["buffer_m"]
     half_det, half_ctx = size / 2, size / 2 + buf
+    # tile_m: tiled release (scene contract v2). forest: wooded ground and instanced trees.
+    tiling = Tiling(size, cfg["tile_m"]) if cfg.get("tile_m") else None
+    if tiling and buf:
+        raise ValueError("a tiled scene has no context ring: set buffer_m to 0")
+    use_forest = bool(cfg.get("forest", False))
+    if use_forest and not tiling:
+        raise ValueError("forest needs a tiled scene: set tile_m")
     lon0, lat0 = cfg["centre"]["lon"], cfg["centre"]["lat"]
     out_dir = Path(out_dir) if out_dir else REPO / "viewer/public/towns" / tid
 
@@ -81,11 +92,13 @@ def build_town(town_yaml, out_dir=None):
     m = half_ctx + 60
     corners = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
     bbox = (min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners))
-    crop = fetch.crop_osm(pbf, bbox, fetch.WORK / tid / f"crop-{osm_src['sha256'][:8]}.osm")
+    # the crop name holds the bbox: a wider scene of the same town must not reuse a smaller crop
+    box_tag = hashlib.sha1(",".join(f"{v:.5f}" for v in bbox).encode()).hexdigest()[:6]
+    crop = fetch.crop_osm(pbf, bbox, fetch.WORK / tid / f"crop-{osm_src['sha256'][:8]}-{box_tag}.osm")
 
     # 3. features
     raw = read_osm(crop, lon0, lat0)
-    feats = split_features(raw, half_ctx)
+    feats = split_features(raw, half_ctx, forest=use_forest)
     outlines, attached, orphans = _make_items(feats, half_ctx)
     outlines += orphans
     log.info("buildings: %d outlines (%d orphan parts), %d attached parts", len(outlines), len(orphans), len(attached))
@@ -125,12 +138,14 @@ def build_town(town_yaml, out_dir=None):
         if polys:
             pieces = [q for q in repair(o["poly"].difference(unary_union(polys)), MIN_PIECE_M2)]
         for q in pieces:
-            final.append({**o, "poly": q})
+            # the pieces of one outline share one kind: the outline decides, not each piece (brief 09: one way was
+            # listed as context and as building). A single piece keeps its own point, as before.
+            final.append({**o, "poly": q, **({"anchor": o["poly"]} if len(pieces) > 1 else {})})
     final += part_items
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
-    half_ter = half_ctx + TERRAIN_EXTRA_M
+    half_ter = half_ctx + (0.0 if tiling else TERRAIN_EXTRA_M)     # a tiled scene ends at its tile edge
     gedtm_path = None
     if terrain_src == "gedtm30":
         m = half_ter + 150      # square, buffer, 20 m and a margin for the resampling
@@ -152,7 +167,7 @@ def build_town(town_yaml, out_dir=None):
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0))
     buildings = []
     for k, it in enumerate(final, start=1):
-        c = it["poly"].representative_point()
+        c = it.get("anchor", it["poly"]).representative_point()
         ctx = abs(c.x) > half_det or abs(c.y) > half_det
         buildings.append(Building(
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
@@ -171,9 +186,33 @@ def build_town(town_yaml, out_dir=None):
     road = road.difference(plaza)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    wood, forest_points = None, np.zeros((0, 2))
+    if use_forest:
+        wood = merged("forest")
+        if not wood.is_empty:
+            green = shapely.make_valid(green.difference(wood))
+            surfaces[0] = ("green", "green", green, 0.05)
+            surfaces.insert(1, ("forest", "forest", wood, 0.05))
+            # trees only on bare wooded ground: not on roads, paths or buildings
+            built = unary_union([b.poly for b in buildings]).buffer(2.0)
+            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built])))
+            forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+    if tiling:
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir,
+                             {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
+                             osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
 
     # 7. export
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
+    origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
+    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
+    print_summary(manifest, buildings, layers, time.time() - t0, bases)
+    return manifest
+
+
+def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
+    """The `sources` list of the manifest."""
     odbl = "https://opendatacommons.org/licenses/odbl/1-0/"
     credit = [
         {"name": "OpenStreetMap", "release": f"Geofabrik romania-latest, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
@@ -198,10 +237,43 @@ def build_town(town_yaml, out_dir=None):
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)
+    return credit
+
+
+def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, cover,
+                  elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
+    """Tiles, overview and release of schema 2."""
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed)
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
-    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
-    print_summary(manifest, buildings, layers, time.time() - t0, bases)
+    manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
+    print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0)
     return manifest
+
+
+def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds):
+    s = manifest["stats"]
+    print("\n== build summary (tiled) ==")
+    print(f"buildings: {s['buildings']}; by height_method: {dict(sorted(s['by_height_method'].items()))}")
+    print("by roof_shape:", dict(sorted(s["by_roof_shape"].items())))
+    t = manifest["tiles"]["list"]
+    print(f"tiles: {len(t)} of {manifest['tiles']['tile_m']} m; files in bytes (gzip): overview "
+          f"{manifest['files']['overview']['bytes']} ({manifest['files']['overview']['gzip_bytes']}), "
+          f"buildings.json {manifest['files']['buildings']['bytes']}")
+    for k in t:
+        print(f"  tile {k['id']}: {k['buildings']:4d} buildings, {k['tree_instances']:5d} trees, {k['bytes']:8d} bytes ({k['gzip_bytes']} gzip)")
+    print(f"tiles total: {sum(k['bytes'] for k in t)} bytes ({sum(k['gzip_bytes'] for k in t)} gzip)")
+    print(f"overview: {ov_stats['buildings']} building volumes")
+    print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
+          f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
+    det = {b.fid: b for b in buildings if b.fid in bases}
+    bad = sorted(f for f in det if bases[f][1] > 3.0)
+    share = 1 - len(bad) / max(len(det), 1)
+    print(f"T7: {100 * share:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {len(bad)}")
+    from .roofs import LAST_STATS
+    print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
+    print(f"built in {seconds:.1f} s")
 
 
 def print_summary(manifest, buildings, layers, seconds, bases=None):

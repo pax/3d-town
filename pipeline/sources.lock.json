@@ -60,5 +60,20 @@
     "sha256": "368d4c6e24df234441b2361417701c153d9d9d8430a5c6ee954f53bae554123f",
     "bytes": 3600,
     "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  },
+  "gedtm30_brasov_window_ec679d54.tif": {
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "date": "2026-12-10",
+    "window_bounds_lonlat": [
+      25.57091,
+      45.629307,
+      25.607098,
+      45.65469
+    ],
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "sha256": "c57bd4151cd429156973e554c68070781242a6018a2729684f04915a2da97c25",
+    "bytes": 26554,
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
   }
 }

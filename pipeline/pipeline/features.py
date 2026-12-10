@@ -135,9 +135,10 @@ def read_osm(path, centre_lon, centre_lat):
             "relation_member_ways": relation_member_ways, "origin": (e0, n0)}
 
 
-def split_features(raw, half):
-    """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres."""
-    out = {"buildings": [], "parts": [], "plaza": [], "road": [], "water": [], "green": [], "trees": []}
+def split_features(raw, half, forest=False):
+    """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
+    ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
+    out = {"buildings": [], "parts": [], "plaza": [], "road": [], "water": [], "green": [], "forest": [], "trees": []}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -151,6 +152,8 @@ def split_features(raw, half):
             out["road" if street else "plaza"].append(geom)
         elif tg.get("natural") == "water" or tg.get("waterway") == "riverbank" or tg.get("landuse") == "reservoir":
             out["water"].append(geom)
+        elif forest and (tg.get("natural") == "wood" or tg.get("landuse") == "forest"):
+            out["forest"].append(geom)
         elif any(tg.get(k) in v for k, v in GREEN.items()):
             out["green"].append(geom)
     # linear features
