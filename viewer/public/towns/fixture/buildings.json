@@ -8,6 +8,8 @@
    "height_m": 12.8,
    "eave_m": 7.5,
    "levels": null,
+   "roof_pitch_deg": 45,
+   "floor_m": 1.5,
    "roof_shape": "gabled",
    "height_method": "eubucco_estimate",
    "height_source": {
@@ -30,6 +32,8 @@
    "height_m": 14,
    "eave_m": 9.3,
    "levels": null,
+   "roof_pitch_deg": 40,
+   "floor_m": 1.5,
    "roof_shape": "gabled",
    "height_method": "osm_height",
    "height_source": {
@@ -126,6 +130,7 @@
    "height_m": 8,
    "eave_m": 8,
    "levels": null,
+   "floor_m": 0.3,
    "roof_shape": "flat",
    "height_method": "default",
    "height_source": {

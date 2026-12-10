@@ -31,3 +31,37 @@ export function groupFacesByFeature(feature: AttrLike, index: AttrLike | null): 
   }
   return out;
 }
+
+export interface OsmEntry {
+  osm?: string;
+  kind: string;
+}
+
+const KIND_RANK: Record<string, number> = { landmark: 0, building: 1, context: 2 };
+
+/** OSM reference to `fid`. One OSM way can appear twice (a building cut by the square edge): the detailed one wins, then the lowest `fid`. */
+export function buildOsmIndex(buildings: Map<number, OsmEntry>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const [fid, b] of buildings) {
+    if (!b.osm) continue;
+    const have = out.get(b.osm);
+    if (have === undefined) {
+      out.set(b.osm, fid);
+      continue;
+    }
+    const rank = (id: number): number => KIND_RANK[buildings.get(id)?.kind ?? ''] ?? 3;
+    if (rank(fid) < rank(have) || (rank(fid) === rank(have) && fid < have)) out.set(b.osm, fid);
+  }
+  return out;
+}
+
+/** The `fid` for a link: the OSM reference first, then the plain number. Null when the release has no such building. */
+export function resolveSelection(
+  index: Map<string, number>,
+  buildings: Map<number, unknown>,
+  link: { selectedOsm?: string | null; selected?: number | null },
+): number | null {
+  if (link.selectedOsm) return index.get(link.selectedOsm) ?? null;
+  if (link.selected !== undefined && link.selected !== null) return buildings.has(link.selected) ? link.selected : null;
+  return null;
+}

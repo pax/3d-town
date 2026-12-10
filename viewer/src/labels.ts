@@ -56,22 +56,90 @@ export function formatHeight(m: number): string {
 export interface CardRow {
   label: string;
   value: string;
+  /** A one-line explanation under the value. */
+  hint?: string;
 }
+
+/** Romanian labels of `height_source.dataset`. Pipeline strings (also file paths) never reach the visitor. */
+export const DATASETS: Record<string, string> = {
+  'EUBUCCO v0.2': 'EUBUCCO v0.2 (estimare statistică)',
+  OpenStreetMap: 'OpenStreetMap',
+  'local type median': 'Mediana clădirilor de același tip din zonă',
+  'docs/specs/landmarks.md': 'Model ilustrativ de reper',
+  'towns/fixture/overrides': 'Verificare manuală',
+};
+
+/** Label for a dataset. An unknown value that looks like a path or a key becomes a neutral label. */
+export function datasetLabel(s: string): string {
+  if (Object.hasOwn(DATASETS, s)) return DATASETS[s]!;
+  return /[/\\]|_|\.[a-z]{2,4}$/i.test(s) ? 'Sursă internă' : s;
+}
+
+const fmt = (v: number, d = 1): string => String(Number(v.toFixed(d))).replace('.', ',');
 
 /** Rows of the building card below the height line. */
 export function sourceRows(b: Building): CardRow[] {
   const rows: CardRow[] = [];
   const s = b.height_source;
-  if (s?.dataset) rows.push({ label: 'Sursă', value: s.dataset });
-  if (s?.id) rows.push({ label: 'Identificator', value: s.id });
-  if (typeof s?.iou === 'number') rows.push({ label: 'Potrivire (IoU)', value: String(s.iou).replace('.', ',') });
-  if (s?.interval_m) rows.push({ label: 'Interval', value: `${Math.round(s.interval_m[0])}–${Math.round(s.interval_m[1])} m` });
+  if (s?.dataset) rows.push({ label: 'Sursă', value: datasetLabel(s.dataset) });
+  if (s?.id && s.dataset?.startsWith('EUBUCCO')) rows.push({ label: 'Identificator', value: s.id });
+  if (typeof s?.iou === 'number') rows.push({ label: 'Potrivire (IoU)', value: fmt(s.iou, 3) });
+  if (s?.interval_m) {
+    // EUBUCCO bounds are the spread of 10 model runs. They are not the error of the height.
+    rows.push({
+      label: 'Dispersia modelului',
+      value: `${Math.round(s.interval_m[0])}–${Math.round(s.interval_m[1])} m`,
+      hint: 'Variația între rulările modelului. Nu este eroarea înălțimii.',
+    });
+  }
+  if (typeof s?.n === 'number' && s.dataset === 'local type median') rows.push({ label: 'Eșantion', value: `${s.n} clădiri` });
   if (typeof b.eave_m === 'number' && b.eave_m !== b.height_m) rows.push({ label: 'Până la streașină', value: formatHeight(b.eave_m) });
   if (typeof b.levels === 'number') rows.push({ label: 'Etaje', value: String(b.levels) });
   const roof = roofLabel(b.roof_shape);
   if (roof) rows.push({ label: 'Acoperiș', value: roof });
+  if (typeof b.roof_pitch_deg === 'number' && b.roof_pitch_deg > 0) rows.push({ label: 'Panta acoperișului', value: `≈ ${Math.round(b.roof_pitch_deg)}°` });
+  if (typeof b.floor_m === 'number' && b.floor_m > 0.5) rows.push({ label: 'Soclu', value: `≈ ${fmt(b.floor_m)} m` });
   if (b.osm) rows.push({ label: 'OSM', value: b.osm });
   return rows;
+}
+
+export interface CreditItem {
+  text: string;
+  href?: string;
+}
+
+const OSM_COPYRIGHT = 'https://www.openstreetmap.org/copyright';
+const isOsm = (name: string): boolean => /openstreetmap/i.test(name);
+
+/** "Copernicus DEM GLO-30" -> "Copernicus DEM": drop version and tile tokens. */
+export function shortName(name: string): string {
+  const words = name.split(/\s+/).filter((w) => !/^(v?\d[\w.-]*|GLO-\d+)$/i.test(w));
+  return words.join(' ') || name;
+}
+
+/** OSM credit link. The `url` of the source is often a data download: use it only when it is on openstreetmap.org. */
+export function osmLink(sources: { name: string; url?: string }[]): string {
+  const url = sources.find((s) => isOsm(s.name))?.url;
+  try {
+    if (url && /(^|\.)openstreetmap\.org$/.test(new URL(url).hostname)) return url;
+  } catch {
+    /* fall through */
+  }
+  return OSM_COPYRIGHT;
+}
+
+/** The short credit line, built from the manifest: "© OpenStreetMap · EUBUCCO · ...". The "Detalii" button is added by the caller. */
+export function creditItems(sources: { name: string; url?: string }[]): CreditItem[] {
+  return sources.map((s) => (isOsm(s.name) ? { text: '© OpenStreetMap', href: osmLink(sources) } : { text: shortName(s.name) }));
+}
+
+/** "Conține date OpenStreetMap și EUBUCCO, disponibile sub ODbL 1.0": the sources under the licence of the release. Null for a release without licence. */
+export function releaseNotice(m: { licence?: string; sources: { name: string; licence?: string }[] }): string | null {
+  if (!m.licence) return null;
+  const names = m.sources.filter((s) => s.licence === m.licence).map((s) => shortName(s.name));
+  if (!names.length) return null;
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} și ${names[names.length - 1]}` : names[0]!;
+  return `Conține date ${list}, disponibile sub ${m.licence}`;
 }
 
 /** True when the height is an estimate that the visitor must see labelled as such. */

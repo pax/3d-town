@@ -16,7 +16,10 @@ export const wrapDeg = (a: number): number => ((a % 360) + 360) % 360;
 
 const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 
-/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=fid&o=overlay` (no leading `#`). */
+/** An OSM reference such as `way/123456`. */
+export const OSM_REF = /^(node|way|relation)\/\d+$/;
+
+/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [
     `t=${encodeURIComponent(s.town)}`,
@@ -25,7 +28,8 @@ export function encodeHash(s: ViewState): string {
     `z=${r(s.zoom, 3)}`,
     `c=${r(s.cx, 1)},${r(s.cz, 1)}`,
   ];
-  if (s.selected !== null) parts.push(`s=${s.selected}`);
+  if (s.selectedOsm) parts.push(`s=${s.selectedOsm}`);
+  else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
   return parts.join('&');
 }
@@ -51,8 +55,12 @@ export function decodeHash(hash: string): Partial<ViewState> {
       out.cz = cz;
     }
   }
-  const s = num(params.get('s'));
-  if (s !== null && Number.isInteger(s) && s >= 0) out.selected = s;
+  const sRaw = params.get('s')?.trim() ?? '';
+  if (OSM_REF.test(sRaw)) out.selectedOsm = sRaw;
+  else {
+    const s = num(sRaw);
+    if (s !== null && Number.isInteger(s) && s >= 0) out.selected = s;
+  }
   const o = params.get('o');
   out.overlay = (o === 'method' ? 'method' : 'none') as Overlay;
   return out;
