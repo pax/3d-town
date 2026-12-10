@@ -31,14 +31,17 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Flaky end-to-end check "view glides on after the flick" on Brașov (failed 1 of 4 runs under software GL).
 - [ ] Brașov lists one OSM way twice (fids 100 context and 101 building). Pipeline defect.
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
-- [ ] Next towns and scope: Oradea (hard case, needs EUBUCCO RO11), or the 2 × 2 km centre of Brașov with chunks.
+- [~] (agent, 2026-12-11) Brief 09: Brașov wider area, about 2 × 2 km (`docs/briefs/09-brasov-wide.md`). Owner decision 2026-12-11: enhance Brașov before a third town.
+- [~] (agent, 2026-12-11) Brief 10: data sources and city coverage document (`docs/briefs/10-data-sources-document.md`).
+- [~] (agent, 2026-12-11) Brief 11: landmark specs for the wider Brașov (`docs/briefs/11-landmarks-wide-spec.md`).
+- [ ] Brief 12: implement the landmarks of brief 11.
+- [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
 
-- [ ] Waits for owner: free space on the internal disk of the Mac (about 500 MB free). Agents keep Python environments on the NAS volume for this reason.
-- [ ] Waits for owner: Sibiu floor cap. 2.0 m (in use) fails the burial check at 97.8%; 3.0 m gives 99.1% and taller plinths.
-- [ ] Waits for owner: publication. The release is an ODbL database (OSM + EUBUCCO). A public page needs gzip on the host and the share-alike offer. Nothing is pushed or deployed.
+- [x] Sibiu floor cap stays 2.0 m for now (owner, 2026-12-11).
+- [ ] Publication, later (owner, 2026-12-11): use ODbL for the release. A public page needs gzip on the host and the share-alike offer.
 
 - [ ] Recognition test: four of five local reviewers identify the square from two opposite views.
 - [ ] Phone timing trace on a named mid-range Android phone.
