@@ -37,6 +37,7 @@ class Building:
     tags: dict = field(default_factory=dict)
     height_m: float = 8.0
     eave_m: float | None = None
+    eave_hint: float | None = None   # wall height from floor counts; the roof adds its rise
     levels: float | None = None
     roof_shape: str = "flat"
     height_method: str = "default"
@@ -106,7 +107,8 @@ def _roof_faces(tris, base_y):
     """Scene verts and faces from roof triangles (M, 3, 3) with local x, north, z."""
     a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
     cross = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
-    tris = tris.copy()
+    keep = np.abs(cross) > 2e-3          # drop sliver triangles: their normal is numerical noise
+    tris, cross = tris[keep].copy(), cross[keep]
     flip = cross < 0
     tris[flip] = tris[flip][:, ::-1]
     flat = tris.reshape(-1, 3)
@@ -127,14 +129,16 @@ def building_base(poly, terrain):
         pts = np.concatenate([pts, G])
     c = poly.centroid
     pts = np.concatenate([pts, [[c.x, c.y]]])
-    return float(terrain.height(pts[:, 0], pts[:, 1]).min())
+    h = terrain.height(pts[:, 0], pts[:, 1])
+    return float(h.min()), float(h.max())
 
 
 def add_building(b, terrain, layers, seed):
     poly = orient(b.poly, 1.0)
-    base = building_base(poly, terrain) - 0.2
+    low, high = building_base(poly, terrain)
+    base = low - 0.2
     shape = "flat" if b.kind == "context" else pick_shape(poly, b.tags.get("roof:shape"))
-    roof = build_roof(poly, b.height_m, shape)
+    roof = build_roof(poly, b.height_m, shape, None if b.kind == "context" else b.eave_hint)
     b.roof_shape, b.eave_m = roof.shape, round(roof.eave_m, 2)
     b.height_m = round(roof.height_m, 2)
     if b.kind == "context":
@@ -152,7 +156,7 @@ def add_building(b, terrain, layers, seed):
         wl.add(v, f, wc, b.fid)
     v, f = _roof_faces(roof.triangles, base)
     rl.add(v, f, rc if b.kind != "context" else tuple(int(x * 0.88) for x in rc), b.fid)
-    return base
+    return base, high - base      # base height and the deepest buried wall depth
 
 
 def tree_mesh(x, north, ground_y, h=6.5, r=2.4):
@@ -190,4 +194,4 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
         v, f = tree_mesh(x, n, gy)
         layers["trees"].add(v, f, PALETTE["tree"])
     out = {k: l.arrays() for k, l in layers.items()}
-    return {k: v for k, v in out.items() if v is not None}, bases
+    return {k: v for k, v in out.items() if v is not None}, bases   # bases: fid -> (base_y, buried_m)

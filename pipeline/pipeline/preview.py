@@ -29,7 +29,7 @@ def load_triangles(glb):
     return np.concatenate(tris), np.concatenate(cols), np.array(names)
 
 
-def render(tris, cols, bearing, pitch, path, title="", cull=True, size=(14, 10)):
+def render(tris, cols, bearing, pitch, path, title="", cull=True, size=(14, 10), focus=None):
     # `title` is kept for the log only
     b, p = np.radians(bearing), np.radians(pitch)
     up = np.array([0, 1.0, 0])
@@ -39,6 +39,10 @@ def render(tris, cols, bearing, pitch, path, title="", cull=True, size=(14, 10))
         right = np.array([np.sin(b + np.pi / 2), 0, -np.cos(b + np.pi / 2)])
     right /= np.linalg.norm(right)
     cam_up = np.cross(right, fwd)
+    zoom = None
+    if focus:     # frame the view on triangles within +-focus metres of the origin (x, z)
+        centre = tris.mean(axis=1)
+        zoom = (np.abs(centre[:, 0]) <= focus) & (np.abs(centre[:, 2]) <= focus)
     n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     ln = np.linalg.norm(n, axis=1)
     ok = ln > 1e-9
@@ -48,7 +52,8 @@ def render(tris, cols, bearing, pitch, path, title="", cull=True, size=(14, 10))
     t, c = tris[visible], cols[visible] * shade[visible, None]
     sx, sy, dz = t @ right, t @ cam_up, t @ fwd
     W, H = int(size[0] * 100), int(size[1] * 100)
-    x0, x1, y0, y1 = sx.min(), sx.max(), sy.min(), sy.max()
+    fr = zoom[visible] if zoom is not None else slice(None)
+    x0, x1, y0, y1 = sx[fr].min(), sx[fr].max(), sy[fr].min(), sy[fr].max()
     k = min(W / (x1 - x0), H / (y1 - y0)) * 0.98
     px = (sx - (x0 + x1) / 2) * k + W / 2
     py = H / 2 - (sy - (y0 + y1) / 2) * k
@@ -84,3 +89,5 @@ def render_release(release_dir, out_dir, bearings=(30, 120, 210, 300), pitch=50)
     for b in bearings:
         render(tris, cols, b, pitch, out / f"view-{b:03d}.png", f"bearing {b}, pitch {pitch}")
     render(tris, cols, 0, 0, out / "plan.png", "plan view", size=(10, 10))
+    for b in (30, 210):
+        render(tris, cols, b, 40, out / f"zoom-{b:03d}.png", "zoom", focus=130)

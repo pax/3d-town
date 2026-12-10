@@ -131,18 +131,26 @@ def _flat(poly, height_m):
                 lambda x, y: np.full(np.shape(x), height_m))
 
 
-def _rise(height_m, run):
+def _fit(height_m, eave_hint, run):
+    """Return (eave, rise). Without a hint, the total height is the budget. With a hint, the wall
+    height is fixed and the roof adds its own rise."""
+    if eave_hint is not None:
+        return eave_hint, min(run * PITCH, MAX_RISE)
     rise = min(run * PITCH, MAX_RISE, 0.45 * height_m, height_m - MIN_EAVE)
-    return rise
+    return height_m - rise, rise
 
 
-def build_roof(poly, height_m, shape):
+def build_roof(poly, height_m, shape, eave_hint=None):
     """Build the roof of one footprint. `shape` is one of flat, gabled, hipped, pyramidal.
 
-    The result may be flat when the footprint does not allow the shape or the height is too low.
+    `height_m` is the total height. `eave_hint` (wall height, from floor counts) makes the roof
+    add its rise on top of it. The result may be flat when the footprint does not allow the shape
+    or the height is too low.
     """
     poly = orient(poly, 1.0)
-    if shape == "flat" or poly.is_empty or height_m < MIN_EAVE + 0.8:
+    if eave_hint is not None:
+        height_m = eave_hint        # the flat fallback uses the wall height
+    if shape == "flat" or poly.is_empty or (eave_hint is None and height_m < MIN_EAVE + 0.8):
         return _flat(poly, height_m)
 
     if shape == "pyramidal" and not poly.interiors:
@@ -151,10 +159,10 @@ def build_roof(poly, height_m, shape):
             shape = "hipped"       # fall through to the rectangle frame
         else:
             r = poly.exterior.distance(apex)
-            rise = _rise(height_m, r)
+            eave, rise = _fit(height_m, eave_hint, r)
             if rise < 0.6:
                 return _flat(poly, height_m)
-            eave = height_m - rise
+            height_m = eave + rise
             tris = [[(*p0, eave), (*p1, eave), (apex.x, apex.y, height_m)]
                     for p0, p1 in zip(poly.exterior.coords[:-1], poly.exterior.coords[1:])]
             return Roof("pyramidal", eave, height_m, np.array(tris), [],
@@ -165,10 +173,10 @@ def build_roof(poly, height_m, shape):
     mrr, c, a, n, l, w = _frame(poly)
     if w < 1.0:
         return _flat(poly, height_m)
-    rise = _rise(height_m, w)
+    eave, rise = _fit(height_m, eave_hint, w)
     if rise < 0.6:
         return _flat(poly, height_m)
-    eave = height_m - rise
+    height_m = eave + rise
 
     def uv(x, y):
         d = np.stack([np.asarray(x) - c[0], np.asarray(y) - c[1]], axis=-1)

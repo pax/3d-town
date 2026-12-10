@@ -21,8 +21,8 @@
   "files": {
     "scene": {
       "path": "scene.glb",
-      "sha256": "a7b3f2c460671cbf80a65321db2337a45529b3e18afe6b8c4de3a98ef996cc66",
-      "bytes": 295152
+      "sha256": "9ae3e3f01dbe42dd767714259f663cc7705faeb49777c2e93635cf9ad1cd2931",
+      "bytes": 236044
     },
     "buildings": {
       "path": "buildings.json",

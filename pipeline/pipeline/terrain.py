@@ -84,7 +84,10 @@ class Terrain:
                 count += len(v)
         if not verts:
             return np.zeros((0, 3)), np.zeros((0, 3), int)
-        return np.concatenate(verts), np.concatenate(faces)
+        verts, faces = np.concatenate(verts), np.concatenate(faces)
+        # weld the vertices that pieces share along triangle borders
+        uniq, inverse = np.unique(np.round(verts, 3), axis=0, return_inverse=True)
+        return uniq, inverse.reshape(-1)[faces]
 
 
 def load_dem_terrain(dem_path, to_lonlat, half, cell, smooth_sigma_px=1.5):
