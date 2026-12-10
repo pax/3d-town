@@ -37,6 +37,7 @@ try {
     await page.mouse.click(pos[0], pos[1]);
   };
   await shot('selected', `#t=${town}&b=30&p=50&z=2.2&c=${at}`, {}, select);
+  await shot('low-tilt', `#t=${town}&b=30&p=20&z=2&c=${at}`); // surfaces against the terrain at a grazing angle
   await shot('overlay', `#t=${town}&b=30&p=50&z=1&c=0,0&o=method`);
   await shot('phone', `#t=${town}&b=30&p=50&z=1&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await shot('phone-selected', `#t=${town}&b=30&p=50&z=2.2&c=${at}`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, async (page) => {
@@ -44,6 +45,7 @@ try {
     if (!pos) throw new Error(`building ${fid} not found`);
     await page.touchscreen.tap(pos[0], pos[1]);
   });
+  await shot('phone-menu', `#t=${town}&b=30&p=50&z=1&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, (page) => page.tap('#town-btn'));
   writeFileSync(join(out, 'metrics.json'), JSON.stringify(metrics, null, 1));
   console.log(JSON.stringify(metrics['bearing-30']));
 } finally {
