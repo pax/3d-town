@@ -1,0 +1,5492 @@
+{
+ "credit": "© OpenStreetMap contributors (ODbL 1.0); EUBUCCO v0.2 (ODbL 1.0); RO-LiDAR GeoQuickView zone layers (ArcGIS Online, account Q2Kmg0bQDn3rySgn)",
+ "method": {
+  "window_m": 1000.0,
+  "crs": "EPSG:3035",
+  "min_iou": 0.65,
+  "candidate_buffer_m": 100.0,
+  "not_in_osm_max_overlap": 0.1,
+  "readiness_rule": {
+   "min_osm_buildings": 150,
+   "ready_height_share": 0.9,
+   "ready_max_gap": 0.05,
+   "one_step_height_share": 0.6,
+   "one_step_max_gap": 0.15
+  },
+  "note": "Match rates measure footprint matching in a 1 km window. They do not measure height accuracy or citywide coverage."
+ },
+ "inputs": {
+  "pbf": {
+   "path": "romania-latest.osm.pbf",
+   "sha256": "09719ad0524e494a502b5318285adbc360a69b5ac48315e5cb436d0ebbe3478b",
+   "replication_timestamp": "2026-12-09T21:20:55Z"
+  },
+  "eubucco": {
+   "RO11.parquet": "678c5675a93e2112e050d4b7f8c809a5b15bf2ae030f40b7b70c6ff422ca5049",
+   "RO12.parquet": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5",
+   "RO21.parquet": "0f8b10e2401734b540ffa99da93e899086c4934ea6c5aedcd10da9362a864ad7",
+   "RO22.parquet": "8adde6c6dff1ff0a2c7399bd145db21dfaca6ee8f9d27395ac8c259ab1efc078",
+   "RO31.parquet": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
+   "RO32.parquet": "7feb046714a2883f4beacfad618397a2cebe6a64a045fe083531984860d8f2a9",
+   "RO41.parquet": "467161583ba5054bd0674d90c398a08e00882657c6ff7c4d63c9fc63f6ddc21b",
+   "RO42.parquet": "b6e36904d4c86c9cfeb1b531629ec9f2c5f7ee1d9ad68059ec3886c80ca8f551"
+  },
+  "lidar_layers": {
+   "0.5_m": "7fb621e08a67d6b2074095241ac0fa03397a522d430c44cc0340b48cb7e573b6",
+   "Ro_1m_Integral": "5571fa539df28734c28626cc297113365662470141bff7c41ef752d80db625b3",
+   "Ro_1m_Agregare5m": "592591874cfccaa074b533883b348ea8c11bed65fa396d101d25e85df44417c8",
+   "2_m": "8df06cda4f3fffa0e59d164c5b34a31c019652521baf91e1fde824ae5be1fa13",
+   "5m": "a5fbf69b914cbc9dffe338153c9e7f3446d79a0f21f7671882b5431ce1aab7ce",
+   "ANCPI_MNT": "2ecbdaed5dff0df63ddb91b721bc13849a6256237d282fc4d49a0802ddd47f6d"
+  },
+  "urban_atlas_catalogue": {
+   "sha256": "9a9f167548a205af723f59d715e35cc65ef79f7f68e939243c4effd59634f377",
+   "romanian_products": {
+    "building_block_height_2021": 34,
+    "street_tree_layer_2021": 35
+   }
+  },
+  "sketchfab_cimec_search": {
+   "sha256": "c4fc2a46953be1ec147d0f0b2b2e054172aea44b826f54f6f70357eb487f3d07"
+  }
+ },
+ "cities_not_found_in_osm": [],
+ "results": {
+  "alba-iulia": {
+   "name": "Alba Iulia",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.566476,
+    "lat": 46.068275,
+    "place_node": "n422868186",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 15,
+    "lmi_objects": 5,
+    "buildings": 606,
+    "buildings_ways": 604,
+    "with_height": 28,
+    "with_levels": 7,
+    "with_height_or_levels": 32,
+    "with_roof_shape": 3,
+    "with_lmi": 1,
+    "buildings_relations": 2,
+    "building_parts": 309,
+    "buildings_area_m2": 172542
+   },
+   "match": {
+    "eligible_closed_ways": 572,
+    "any_positive_overlap": 564,
+    "matched": 527,
+    "half_covered": 553,
+    "match_rate": 0.921,
+    "median_matched_height_m": 9.3
+   },
+   "eubucco": {
+    "buildings": 683,
+    "with_positive_height": 683,
+    "median_height_m": 9.0,
+    "median_interval_width_m": 4.2,
+    "height_source": {
+     "estimated": 680,
+     "osm": 3
+    },
+    "geometry_source": {
+     "osm": 576,
+     "msft": 107
+    },
+    "buildings_area_m2": 186733,
+    "not_in_osm": 113,
+    "not_in_osm_area_m2": 15939,
+    "not_in_osm_geometry_source": {
+     "osm": 7,
+     "msft": 106
+    },
+    "region_files": {
+     "RO12/RO121": 1048
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "H08"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO014",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO014L1_ALBA_IULIA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO014",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO014L1_ALBA_IULIA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.922,
+   "tag_share": 0.053,
+   "footprint_gap_share": 0.186,
+   "footprint_gap_area_share": 0.092,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "alexandria": {
+   "name": "Alexandria",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.328846,
+    "lat": 43.970224,
+    "place_node": "n140154764",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 9,
+    "lmi_objects": 4,
+    "buildings": 701,
+    "buildings_ways": 699,
+    "with_height": 0,
+    "with_levels": 8,
+    "with_height_or_levels": 8,
+    "with_roof_shape": 1,
+    "with_lmi": 1,
+    "buildings_relations": 2,
+    "building_parts": 34,
+    "buildings_area_m2": 210704
+   },
+   "match": {
+    "eligible_closed_ways": 692,
+    "any_positive_overlap": 653,
+    "matched": 424,
+    "half_covered": 608,
+    "match_rate": 0.613,
+    "median_matched_height_m": 7.5
+   },
+   "eubucco": {
+    "buildings": 1252,
+    "with_positive_height": 1252,
+    "median_height_m": 6.0,
+    "median_interval_width_m": 2.2,
+    "height_source": {
+     "estimated": 1252
+    },
+    "geometry_source": {
+     "osm": 343,
+     "msft": 909
+    },
+    "buildings_area_m2": 250057,
+    "not_in_osm": 578,
+    "not_in_osm_area_m2": 44145,
+    "not_in_osm_geometry_source": {
+     "msft": 578
+    },
+    "region_files": {
+     "RO31/RO317": 1938
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "B11"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.616,
+   "tag_share": 0.011,
+   "footprint_gap_share": 0.825,
+   "footprint_gap_area_share": 0.21,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "arad": {
+   "name": "Arad",
+   "role": "county seat",
+   "centre": {
+    "lon": 21.319634,
+    "lat": 46.175379,
+    "place_node": "n25721593",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 23,
+    "buildings": 470,
+    "buildings_ways": 461,
+    "with_height": 8,
+    "with_levels": 192,
+    "with_height_or_levels": 194,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 9,
+    "building_parts": 9,
+    "buildings_area_m2": 255959
+   },
+   "match": {
+    "eligible_closed_ways": 270,
+    "any_positive_overlap": 259,
+    "matched": 232,
+    "half_covered": 248,
+    "match_rate": 0.859,
+    "median_matched_height_m": 12.6
+   },
+   "eubucco": {
+    "buildings": 531,
+    "with_positive_height": 531,
+    "median_height_m": 12.5,
+    "median_interval_width_m": 5.6,
+    "height_source": {
+     "estimated": 523,
+     "osm": 8
+    },
+    "geometry_source": {
+     "osm": 446,
+     "msft": 85
+    },
+    "buildings_area_m2": 259212,
+    "not_in_osm": 85,
+    "not_in_osm_area_m2": 9318,
+    "not_in_osm_geometry_source": {
+     "osm": 5,
+     "msft": 80
+    },
+    "region_files": {
+     "RO42/RO421": 866
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "covers",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "H03"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO008",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO008L1_ARAD_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO008",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO008L1_ARAD_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.906,
+   "tag_share": 0.413,
+   "footprint_gap_share": 0.181,
+   "footprint_gap_area_share": 0.036,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "bacau": {
+   "name": "Bacău",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.915356,
+    "lat": 46.556049,
+    "place_node": "n1308825513",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 8,
+    "buildings": 334,
+    "buildings_ways": 330,
+    "with_height": 0,
+    "with_levels": 54,
+    "with_height_or_levels": 54,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 4,
+    "buildings_area_m2": 202918
+   },
+   "match": {
+    "eligible_closed_ways": 276,
+    "any_positive_overlap": 269,
+    "matched": 233,
+    "half_covered": 258,
+    "match_rate": 0.844,
+    "median_matched_height_m": 11.1
+   },
+   "eubucco": {
+    "buildings": 385,
+    "with_positive_height": 385,
+    "median_height_m": 11.0,
+    "median_interval_width_m": 5.1,
+    "height_source": {
+     "estimated": 385
+    },
+    "geometry_source": {
+     "osm": 303,
+     "msft": 82
+    },
+    "buildings_area_m2": 206115,
+    "not_in_osm": 73,
+    "not_in_osm_area_m2": 10231,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 71
+    },
+    "region_files": {
+     "RO21/RO211": 683
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "I14"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO007",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO007L1_BACAU_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO007",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO007L1_BACAU_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.859,
+   "tag_share": 0.162,
+   "footprint_gap_share": 0.219,
+   "footprint_gap_area_share": 0.05,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "baia-mare": {
+   "name": "Baia Mare",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.581622,
+    "lat": 47.659658,
+    "place_node": "n128510650",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Libertății",
+    "square_id": "a87376132",
+    "square_to_place_node_m": 803
+   },
+   "osm": {
+    "lmi_objects": 3,
+    "wikidata_objects": 2,
+    "buildings": 743,
+    "buildings_ways": 743,
+    "with_height": 1,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 0,
+    "with_lmi": 1,
+    "buildings_area_m2": 179211
+   },
+   "match": {
+    "eligible_closed_ways": 741,
+    "any_positive_overlap": 704,
+    "matched": 405,
+    "half_covered": 657,
+    "match_rate": 0.547,
+    "median_matched_height_m": 9.4
+   },
+   "eubucco": {
+    "buildings": 1162,
+    "with_positive_height": 1162,
+    "median_height_m": 8.2,
+    "median_interval_width_m": 4.2,
+    "height_source": {
+     "estimated": 1161,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 387,
+     "msft": 775
+    },
+    "buildings_area_m2": 287644,
+    "not_in_osm": 581,
+    "not_in_osm_area_m2": 104178,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 580
+    },
+    "region_files": {
+     "RO11/RO114": 1689
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "L08"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO507",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO507L1_BAIA_MARE_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO507",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO507L1_BAIA_MARE_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.548,
+   "tag_share": 0.003,
+   "footprint_gap_share": 0.782,
+   "footprint_gap_area_share": 0.581,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60; EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "bistrita": {
+   "name": "Bistrița",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.496395,
+    "lat": 47.132701,
+    "place_node": "n128561166",
+    "place_nodes_with_name": 1,
+    "source": "place node",
+    "square_not_found": "Piața Centrală"
+   },
+   "osm": {
+    "wikidata_objects": 3,
+    "buildings": 614,
+    "buildings_ways": 613,
+    "with_height": 1,
+    "with_levels": 20,
+    "with_height_or_levels": 21,
+    "with_roof_shape": 5,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "building_parts": 3,
+    "buildings_area_m2": 254460
+   },
+   "match": {
+    "eligible_closed_ways": 592,
+    "any_positive_overlap": 592,
+    "matched": 590,
+    "half_covered": 592,
+    "match_rate": 0.997,
+    "median_matched_height_m": 11.3
+   },
+   "eubucco": {
+    "buildings": 878,
+    "with_positive_height": 878,
+    "median_height_m": 10.2,
+    "median_interval_width_m": 3.8,
+    "height_source": {
+     "estimated": 878
+    },
+    "geometry_source": {
+     "osm": 612,
+     "msft": 266
+    },
+    "buildings_area_m2": 289061,
+    "not_in_osm": 265,
+    "not_in_osm_area_m2": 34325,
+    "not_in_osm_geometry_source": {
+     "msft": 265
+    },
+    "region_files": {
+     "RO11/RO112": 1163
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "K10"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO022",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO022L1_BISTRITA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO022",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO022L1_BISTRITA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.995,
+   "tag_share": 0.034,
+   "footprint_gap_share": 0.432,
+   "footprint_gap_area_share": 0.135,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "botosani": {
+   "name": "Botoșani",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.659986,
+    "lat": 47.745071,
+    "place_node": "n130388465",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 15,
+    "lmi_objects": 1,
+    "buildings": 494,
+    "buildings_ways": 492,
+    "with_height": 3,
+    "with_levels": 234,
+    "with_height_or_levels": 236,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 2,
+    "buildings_area_m2": 231288
+   },
+   "match": {
+    "eligible_closed_ways": 258,
+    "any_positive_overlap": 257,
+    "matched": 254,
+    "half_covered": 257,
+    "match_rate": 0.984,
+    "median_matched_height_m": 10.4
+   },
+   "eubucco": {
+    "buildings": 619,
+    "with_positive_height": 619,
+    "median_height_m": 11.9,
+    "median_interval_width_m": 4.3,
+    "height_source": {
+     "estimated": 616,
+     "osm": 3
+    },
+    "geometry_source": {
+     "osm": 488,
+     "msft": 131
+    },
+    "buildings_area_m2": 246791,
+    "not_in_osm": 128,
+    "not_in_osm_area_m2": 15942,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 127
+    },
+    "region_files": {
+     "RO21/RO212": 951
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "L14"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO510",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO510L1_BOTOSANI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO510",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO510L1_BOTOSANI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.992,
+   "tag_share": 0.478,
+   "footprint_gap_share": 0.259,
+   "footprint_gap_area_share": 0.069,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "braila": {
+   "name": "Brăila",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.974293,
+    "lat": 45.271609,
+    "place_node": "n27511706",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "lmi_objects": 105,
+    "buildings": 891,
+    "buildings_ways": 890,
+    "with_height": 0,
+    "with_levels": 355,
+    "with_height_or_levels": 355,
+    "with_roof_shape": 124,
+    "with_lmi": 50,
+    "buildings_relations": 1,
+    "building_parts": 1,
+    "buildings_area_m2": 232305
+   },
+   "match": {
+    "eligible_closed_ways": 535,
+    "any_positive_overlap": 476,
+    "matched": 197,
+    "half_covered": 427,
+    "match_rate": 0.368,
+    "median_matched_height_m": 9.7
+   },
+   "eubucco": {
+    "buildings": 955,
+    "with_positive_height": 955,
+    "median_height_m": 8.7,
+    "median_interval_width_m": 3.9,
+    "height_source": {
+     "estimated": 955
+    },
+    "geometry_source": {
+     "osm": 496,
+     "msft": 459
+    },
+    "buildings_area_m2": 283857,
+    "not_in_osm": 216,
+    "not_in_osm_area_m2": 47382,
+    "not_in_osm_geometry_source": {
+     "osm": 4,
+     "msft": 212
+    },
+    "region_files": {
+     "RO22/RO221": 1332
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "F16"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO005",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO005L1_BRAILA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO005",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO005L1_BRAILA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.62,
+   "tag_share": 0.398,
+   "footprint_gap_share": 0.242,
+   "footprint_gap_area_share": 0.204,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "brasov": {
+   "name": "Brașov",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.589229,
+    "lat": 45.642129,
+    "place_node": "n265006357",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Sfatului",
+    "square_id": "a19240775",
+    "square_to_place_node_m": 2033
+   },
+   "osm": {
+    "wikidata_objects": 72,
+    "lmi_objects": 26,
+    "buildings": 833,
+    "buildings_ways": 814,
+    "with_height": 2,
+    "with_levels": 35,
+    "with_height_or_levels": 37,
+    "with_roof_shape": 18,
+    "with_lmi": 12,
+    "buildings_relations": 19,
+    "building_parts": 9,
+    "buildings_area_m2": 273018
+   },
+   "match": {
+    "eligible_closed_ways": 778,
+    "any_positive_overlap": 777,
+    "matched": 771,
+    "half_covered": 777,
+    "match_rate": 0.991,
+    "median_matched_height_m": 12.4
+   },
+   "eubucco": {
+    "buildings": 856,
+    "with_positive_height": 856,
+    "median_height_m": 12.3,
+    "median_interval_width_m": 4.3,
+    "height_source": {
+     "estimated": 854,
+     "osm": 2
+    },
+    "geometry_source": {
+     "osm": 829,
+     "msft": 27
+    },
+    "buildings_area_m2": 270798,
+    "not_in_osm": 27,
+    "not_in_osm_area_m2": 1125,
+    "not_in_osm_geometry_source": {
+     "msft": 27
+    },
+    "region_files": {
+     "RO12/RO122": 1231
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "partial",
+    "5m": "partial",
+    "ancpi_mnt_tiles": [
+     "F12",
+     "G12"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO504",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO504L1_BRASOV_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO504",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO504L1_BRASOV_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 35,
+    "cc_by": 35,
+    "examples": [
+     "Cazarma Neagră - Brașov",
+     "Sinagoga Belt Israel - Brașov",
+     "Biserica Neagră din Brașov",
+     "Casa Philippi - Brașov",
+     "Bastionul Graft - Brașov"
+    ]
+   },
+   "height_ready_share": 0.97,
+   "tag_share": 0.044,
+   "footprint_gap_share": 0.032,
+   "footprint_gap_area_share": 0.004,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "bucuresti": {
+   "name": "București",
+   "role": "capital",
+   "centre": {
+    "lon": 26.102684,
+    "lat": 44.436141,
+    "place_node": "n96209423",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 138,
+    "lmi_objects": 165,
+    "buildings": 872,
+    "buildings_ways": 840,
+    "with_height": 25,
+    "with_levels": 257,
+    "with_height_or_levels": 265,
+    "with_roof_shape": 76,
+    "with_lmi": 85,
+    "building_parts": 560,
+    "buildings_relations": 32,
+    "buildings_area_m2": 399344
+   },
+   "match": {
+    "eligible_closed_ways": 589,
+    "any_positive_overlap": 578,
+    "matched": 484,
+    "half_covered": 564,
+    "match_rate": 0.822,
+    "median_matched_height_m": 15.6
+   },
+   "eubucco": {
+    "buildings": 1186,
+    "with_positive_height": 1186,
+    "median_height_m": 14.9,
+    "median_interval_width_m": 8.8,
+    "height_source": {
+     "estimated": 1172,
+     "osm": 14
+    },
+    "geometry_source": {
+     "osm": 1133,
+     "msft": 53
+    },
+    "buildings_area_m2": 403572,
+    "not_in_osm": 72,
+    "not_in_osm_area_m2": 7344,
+    "not_in_osm_geometry_source": {
+     "osm": 25,
+     "msft": 47
+    },
+    "region_files": {
+     "RO32/RO321": 1986
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "C13"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO001",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO001L1_BUCURESTI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO001",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO001L1_BUCURESTI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.859,
+   "tag_share": 0.304,
+   "footprint_gap_share": 0.083,
+   "footprint_gap_area_share": 0.018,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "buftea": {
+   "name": "Buftea",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.949892,
+    "lat": 44.55982,
+    "place_node": "n255591401",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 2,
+    "lmi_objects": 1,
+    "buildings": 703,
+    "buildings_ways": 703,
+    "with_height": 0,
+    "with_levels": 49,
+    "with_height_or_levels": 49,
+    "with_roof_shape": 6,
+    "with_lmi": 0,
+    "buildings_area_m2": 118798
+   },
+   "match": {
+    "eligible_closed_ways": 654,
+    "any_positive_overlap": 620,
+    "matched": 352,
+    "half_covered": 597,
+    "match_rate": 0.538,
+    "median_matched_height_m": 6.5
+   },
+   "eubucco": {
+    "buildings": 1261,
+    "with_positive_height": 1261,
+    "median_height_m": 5.7,
+    "median_interval_width_m": 1.4,
+    "height_source": {
+     "estimated": 1261
+    },
+    "geometry_source": {
+     "osm": 205,
+     "msft": 1056
+    },
+    "buildings_area_m2": 162883,
+    "not_in_osm": 615,
+    "not_in_osm_area_m2": 40178,
+    "not_in_osm_geometry_source": {
+     "msft": 615
+    },
+    "region_files": {
+     "RO32/RO322": 1712
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "partial",
+    "2_m": "partial",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "C12",
+     "D12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.57,
+   "tag_share": 0.07,
+   "footprint_gap_share": 0.875,
+   "footprint_gap_area_share": 0.338,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60; EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "buzau": {
+   "name": "Buzău",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.830656,
+    "lat": 45.149006,
+    "place_node": "n60710142",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 3,
+    "lmi_objects": 17,
+    "buildings": 1871,
+    "buildings_ways": 1871,
+    "with_height": 2,
+    "with_levels": 109,
+    "with_height_or_levels": 110,
+    "with_roof_shape": 0,
+    "with_lmi": 8,
+    "buildings_area_m2": 291247
+   },
+   "match": {
+    "eligible_closed_ways": 1761,
+    "any_positive_overlap": 1748,
+    "matched": 1567,
+    "half_covered": 1691,
+    "match_rate": 0.89,
+    "median_matched_height_m": 8.7
+   },
+   "eubucco": {
+    "buildings": 2038,
+    "with_positive_height": 2038,
+    "median_height_m": 8.7,
+    "median_interval_width_m": 4.0,
+    "height_source": {
+     "estimated": 2036,
+     "osm": 2
+    },
+    "geometry_source": {
+     "osm": 1724,
+     "msft": 314
+    },
+    "buildings_area_m2": 312382,
+    "not_in_osm": 207,
+    "not_in_osm_area_m2": 13710,
+    "not_in_osm_geometry_source": {
+     "osm": 8,
+     "msft": 199
+    },
+    "region_files": {
+     "RO22/RO222": 2810
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E14"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO508",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO508L1_BUZAU_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO508",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO508L1_BUZAU_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 1,
+    "cc_by": 1,
+    "examples": [
+     "House from Chiojdu Mic, Buzău County"
+    ]
+   },
+   "height_ready_share": 0.896,
+   "tag_share": 0.059,
+   "footprint_gap_share": 0.111,
+   "footprint_gap_area_share": 0.047,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "calarasi": {
+   "name": "Călărași",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.331323,
+    "lat": 44.196165,
+    "place_node": "n142256099",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 4,
+    "lmi_objects": 80,
+    "buildings": 162,
+    "buildings_ways": 161,
+    "with_height": 0,
+    "with_levels": 31,
+    "with_height_or_levels": 31,
+    "with_roof_shape": 0,
+    "with_lmi": 40,
+    "buildings_relations": 1,
+    "buildings_area_m2": 89213
+   },
+   "match": {
+    "eligible_closed_ways": 130,
+    "any_positive_overlap": 122,
+    "matched": 101,
+    "half_covered": 121,
+    "match_rate": 0.777,
+    "median_matched_height_m": 10.9
+   },
+   "eubucco": {
+    "buildings": 1136,
+    "with_positive_height": 1136,
+    "median_height_m": 8.3,
+    "median_interval_width_m": 3.4,
+    "height_source": {
+     "estimated": 1136
+    },
+    "geometry_source": {
+     "osm": 144,
+     "msft": 992
+    },
+    "buildings_area_m2": 245327,
+    "not_in_osm": 985,
+    "not_in_osm_area_m2": 157945,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 983
+    },
+    "region_files": {
+     "RO31/RO312": 1455
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "C15"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO012",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO012L1_CALARASI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO012",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO012L1_CALARASI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.815,
+   "tag_share": 0.191,
+   "footprint_gap_share": 6.08,
+   "footprint_gap_area_share": 1.77,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "cluj-napoca": {
+   "name": "Cluj-Napoca",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.590281,
+    "lat": 46.769521,
+    "place_node": "n32591050",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Unirii",
+    "square_id": "a30952771",
+    "square_to_place_node_m": 30
+   },
+   "osm": {
+    "wikidata_objects": 61,
+    "lmi_objects": 6,
+    "buildings": 1001,
+    "buildings_ways": 969,
+    "with_height": 1,
+    "with_levels": 101,
+    "with_height_or_levels": 102,
+    "with_roof_shape": 11,
+    "with_lmi": 3,
+    "buildings_relations": 32,
+    "building_parts": 2,
+    "buildings_area_m2": 413864
+   },
+   "match": {
+    "eligible_closed_ways": 878,
+    "any_positive_overlap": 876,
+    "matched": 828,
+    "half_covered": 872,
+    "match_rate": 0.943,
+    "median_matched_height_m": 12.0
+   },
+   "eubucco": {
+    "buildings": 1101,
+    "with_positive_height": 1101,
+    "median_height_m": 11.9,
+    "median_interval_width_m": 4.9,
+    "height_source": {
+     "estimated": 1100,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 1069,
+     "msft": 32
+    },
+    "buildings_area_m2": 415703,
+    "not_in_osm": 48,
+    "not_in_osm_area_m2": 3985,
+    "not_in_osm_geometry_source": {
+     "osm": 16,
+     "msft": 32
+    },
+    "region_files": {
+     "RO11/RO113": 1456
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "J08"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO002",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO002L1_CLUJ_NAPOCA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO002",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO002L1_CLUJ_NAPOCA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.929,
+   "tag_share": 0.102,
+   "footprint_gap_share": 0.048,
+   "footprint_gap_area_share": 0.01,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "constanta": {
+   "name": "Constanța",
+   "role": "county seat",
+   "centre": {
+    "lon": 28.658346,
+    "lat": 44.174245,
+    "place_node": "n317989136",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Ovidiu",
+    "square_id": "a2383801016",
+    "square_to_place_node_m": 661
+   },
+   "osm": {
+    "lmi_objects": 124,
+    "wikidata_objects": 26,
+    "buildings": 499,
+    "buildings_ways": 497,
+    "with_height": 1,
+    "with_levels": 309,
+    "with_height_or_levels": 309,
+    "with_roof_shape": 56,
+    "with_lmi": 54,
+    "buildings_relations": 2,
+    "building_parts": 7,
+    "buildings_area_m2": 156728
+   },
+   "match": {
+    "eligible_closed_ways": 188,
+    "any_positive_overlap": 176,
+    "matched": 160,
+    "half_covered": 169,
+    "match_rate": 0.851,
+    "median_matched_height_m": 10.3
+   },
+   "eubucco": {
+    "buildings": 508,
+    "with_positive_height": 508,
+    "median_height_m": 11.2,
+    "median_interval_width_m": 4.9,
+    "height_source": {
+     "estimated": 507,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 463,
+     "msft": 45
+    },
+    "buildings_area_m2": 155598,
+    "not_in_osm": 41,
+    "not_in_osm_area_m2": 6169,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 40
+    },
+    "region_files": {
+     "RO22/RO223": 598
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "C18"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO501",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO501L1_CONSTANTA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO501",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO501L1_CONSTANTA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.94,
+   "tag_share": 0.619,
+   "footprint_gap_share": 0.082,
+   "footprint_gap_area_share": 0.039,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "craiova": {
+   "name": "Craiova",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.796561,
+    "lat": 44.319016,
+    "place_node": "n390384649",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 14,
+    "lmi_objects": 6,
+    "buildings": 763,
+    "buildings_ways": 762,
+    "with_height": 0,
+    "with_levels": 378,
+    "with_height_or_levels": 378,
+    "with_roof_shape": 0,
+    "with_lmi": 3,
+    "buildings_relations": 1,
+    "building_parts": 1,
+    "buildings_area_m2": 247826
+   },
+   "match": {
+    "eligible_closed_ways": 385,
+    "any_positive_overlap": 381,
+    "matched": 348,
+    "half_covered": 368,
+    "match_rate": 0.904,
+    "median_matched_height_m": 9.4
+   },
+   "eubucco": {
+    "buildings": 964,
+    "with_positive_height": 964,
+    "median_height_m": 10.6,
+    "median_interval_width_m": 4.4,
+    "height_source": {
+     "estimated": 964
+    },
+    "geometry_source": {
+     "osm": 725,
+     "msft": 239
+    },
+    "buildings_area_m2": 277344,
+    "not_in_osm": 216,
+    "not_in_osm_area_m2": 27796,
+    "not_in_osm_geometry_source": {
+     "msft": 216
+    },
+    "region_files": {
+     "RO41/RO411": 1748
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "covers",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "C08"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO004",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO004L1_CRAIOVA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO004",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO004L1_CRAIOVA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.952,
+   "tag_share": 0.495,
+   "footprint_gap_share": 0.283,
+   "footprint_gap_area_share": 0.112,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "deva": {
+   "name": "Deva",
+   "role": "county seat",
+   "centre": {
+    "lon": 22.900861,
+    "lat": 45.88174,
+    "place_node": "n26980624",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 11,
+    "lmi_objects": 1,
+    "buildings": 650,
+    "buildings_ways": 648,
+    "with_height": 0,
+    "with_levels": 36,
+    "with_height_or_levels": 36,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 2,
+    "building_parts": 1,
+    "buildings_area_m2": 240461
+   },
+   "match": {
+    "eligible_closed_ways": 612,
+    "any_positive_overlap": 591,
+    "matched": 301,
+    "half_covered": 449,
+    "match_rate": 0.492,
+    "median_matched_height_m": 12.8
+   },
+   "eubucco": {
+    "buildings": 768,
+    "with_positive_height": 768,
+    "median_height_m": 10.4,
+    "median_interval_width_m": 5.3,
+    "height_source": {
+     "estimated": 768
+    },
+    "geometry_source": {
+     "osm": 510,
+     "msft": 258
+    },
+    "buildings_area_m2": 260176,
+    "not_in_osm": 170,
+    "not_in_osm_area_m2": 21474,
+    "not_in_osm_geometry_source": {
+     "osm": 7,
+     "msft": 163
+    },
+    "region_files": {
+     "RO42/RO423": 1154
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "covers",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G06"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.518,
+   "tag_share": 0.055,
+   "footprint_gap_share": 0.262,
+   "footprint_gap_area_share": 0.089,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60"
+  },
+  "drobeta-turnu-severin": {
+   "name": "Drobeta-Turnu Severin",
+   "role": "county seat",
+   "centre": {
+    "lon": 22.653197,
+    "lat": 44.625784,
+    "place_node": "n126278515",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 20,
+    "lmi_objects": 62,
+    "buildings": 451,
+    "buildings_ways": 450,
+    "with_height": 31,
+    "with_levels": 326,
+    "with_height_or_levels": 327,
+    "with_roof_shape": 1,
+    "with_lmi": 28,
+    "building_parts": 4,
+    "buildings_relations": 1,
+    "buildings_area_m2": 130617
+   },
+   "match": {
+    "eligible_closed_ways": 124,
+    "any_positive_overlap": 124,
+    "matched": 121,
+    "half_covered": 124,
+    "match_rate": 0.976,
+    "median_matched_height_m": 10.9
+   },
+   "eubucco": {
+    "buildings": 1177,
+    "with_positive_height": 1177,
+    "median_height_m": 9.1,
+    "median_interval_width_m": 3.3,
+    "height_source": {
+     "estimated": 1146,
+     "osm": 31
+    },
+    "geometry_source": {
+     "osm": 417,
+     "msft": 760
+    },
+    "buildings_area_m2": 257646,
+    "not_in_osm": 737,
+    "not_in_osm_area_m2": 125873,
+    "not_in_osm_geometry_source": {
+     "msft": 737
+    },
+    "region_files": {
+     "RO41/RO413": 1798
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "covers",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "D06"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO513",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO513L1_DROBETA_TURNU_SEVERIN_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO513",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO513L1_DROBETA_TURNU_SEVERIN_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.993,
+   "tag_share": 0.725,
+   "footprint_gap_share": 1.634,
+   "footprint_gap_area_share": 0.964,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "focsani": {
+   "name": "Focșani",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.185692,
+    "lat": 45.697274,
+    "place_node": "n27511708",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 8,
+    "lmi_objects": 80,
+    "buildings": 638,
+    "buildings_ways": 637,
+    "with_height": 0,
+    "with_levels": 491,
+    "with_height_or_levels": 491,
+    "with_roof_shape": 0,
+    "with_lmi": 38,
+    "buildings_relations": 1,
+    "buildings_area_m2": 237133
+   },
+   "match": {
+    "eligible_closed_ways": 146,
+    "any_positive_overlap": 142,
+    "matched": 138,
+    "half_covered": 142,
+    "match_rate": 0.945,
+    "median_matched_height_m": 11.9
+   },
+   "eubucco": {
+    "buildings": 887,
+    "with_positive_height": 887,
+    "median_height_m": 13.6,
+    "median_interval_width_m": 4.5,
+    "height_source": {
+     "estimated": 887
+    },
+    "geometry_source": {
+     "osm": 624,
+     "msft": 263
+    },
+    "buildings_area_m2": 270038,
+    "not_in_osm": 252,
+    "not_in_osm_area_m2": 32871,
+    "not_in_osm_geometry_source": {
+     "msft": 252
+    },
+    "region_files": {
+     "RO22/RO226": 1454
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G15"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO015",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO015L1_FOCSANI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO015",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO015L1_FOCSANI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.986,
+   "tag_share": 0.77,
+   "footprint_gap_share": 0.395,
+   "footprint_gap_area_share": 0.139,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "galati": {
+   "name": "Galați",
+   "role": "county seat",
+   "centre": {
+    "lon": 28.054939,
+    "lat": 45.433822,
+    "place_node": "n100035698",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 8,
+    "lmi_objects": 34,
+    "buildings": 500,
+    "buildings_ways": 500,
+    "with_height": 0,
+    "with_levels": 60,
+    "with_height_or_levels": 60,
+    "with_roof_shape": 38,
+    "with_lmi": 14,
+    "building_parts": 2,
+    "buildings_area_m2": 181792
+   },
+   "match": {
+    "eligible_closed_ways": 440,
+    "any_positive_overlap": 414,
+    "matched": 147,
+    "half_covered": 374,
+    "match_rate": 0.334,
+    "median_matched_height_m": 13.8
+   },
+   "eubucco": {
+    "buildings": 781,
+    "with_positive_height": 781,
+    "median_height_m": 10.2,
+    "median_interval_width_m": 4.2,
+    "height_source": {
+     "estimated": 781
+    },
+    "geometry_source": {
+     "osm": 209,
+     "msft": 572
+    },
+    "buildings_area_m2": 257417,
+    "not_in_osm": 399,
+    "not_in_osm_area_m2": 56483,
+    "not_in_osm_geometry_source": {
+     "osm": 3,
+     "msft": 396
+    },
+    "region_files": {
+     "RO22/RO224": 1260
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "F16"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO503",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO503L1_GALATI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO503",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO503L1_GALATI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.414,
+   "tag_share": 0.12,
+   "footprint_gap_share": 0.798,
+   "footprint_gap_area_share": 0.311,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60; EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "giurgiu": {
+   "name": "Giurgiu",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.965645,
+    "lat": 43.896127,
+    "place_node": "n119510228",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "lmi_objects": 6,
+    "buildings": 1011,
+    "buildings_ways": 1007,
+    "with_height": 95,
+    "with_levels": 23,
+    "with_height_or_levels": 115,
+    "with_roof_shape": 8,
+    "with_lmi": 1,
+    "buildings_relations": 4,
+    "building_parts": 71,
+    "buildings_area_m2": 224061
+   },
+   "match": {
+    "eligible_closed_ways": 892,
+    "any_positive_overlap": 792,
+    "matched": 192,
+    "half_covered": 652,
+    "match_rate": 0.215,
+    "median_matched_height_m": 7.8
+   },
+   "eubucco": {
+    "buildings": 1023,
+    "with_positive_height": 1023,
+    "median_height_m": 6.8,
+    "median_interval_width_m": 2.5,
+    "height_source": {
+     "estimated": 1023
+    },
+    "geometry_source": {
+     "osm": 381,
+     "msft": 642
+    },
+    "buildings_area_m2": 224101,
+    "not_in_osm": 232,
+    "not_in_osm_area_m2": 16115,
+    "not_in_osm_geometry_source": {
+     "osm": 5,
+     "msft": 227
+    },
+    "region_files": {
+     "RO31/RO314": 1970
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "B12"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO013",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO013L1_GIURGIU_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO013",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO013L1_GIURGIU_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.304,
+   "tag_share": 0.114,
+   "footprint_gap_share": 0.229,
+   "footprint_gap_area_share": 0.072,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60"
+  },
+  "iasi": {
+   "name": "Iași",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.580214,
+    "lat": 47.166823,
+    "place_node": "n129984582",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Unirii",
+    "square_id": "a6813951",
+    "square_to_place_node_m": 644
+   },
+   "osm": {
+    "wikidata_objects": 41,
+    "lmi_objects": 2,
+    "buildings": 771,
+    "buildings_ways": 760,
+    "with_height": 2,
+    "with_levels": 126,
+    "with_height_or_levels": 126,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 11,
+    "building_parts": 20,
+    "buildings_area_m2": 270803
+   },
+   "match": {
+    "eligible_closed_ways": 639,
+    "any_positive_overlap": 633,
+    "matched": 566,
+    "half_covered": 619,
+    "match_rate": 0.886,
+    "median_matched_height_m": 9.6
+   },
+   "eubucco": {
+    "buildings": 877,
+    "with_positive_height": 877,
+    "median_height_m": 9.7,
+    "median_interval_width_m": 3.4,
+    "height_source": {
+     "estimated": 876,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 755,
+     "msft": 122
+    },
+    "buildings_area_m2": 283624,
+    "not_in_osm": 127,
+    "not_in_osm_area_m2": 13628,
+    "not_in_osm_geometry_source": {
+     "osm": 7,
+     "msft": 120
+    },
+    "region_files": {
+     "RO21/RO213": 1440
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "K15"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO502",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO502L1_IASI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO502",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO502L1_IASI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 1,
+    "cc_by": 1,
+    "examples": [
+     "Conacul Cantacuzino-Pașcanu, Ceplenița (Iași)"
+    ]
+   },
+   "height_ready_share": 0.898,
+   "tag_share": 0.163,
+   "footprint_gap_share": 0.165,
+   "footprint_gap_area_share": 0.05,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "miercurea-ciuc": {
+   "name": "Miercurea Ciuc",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.802667,
+    "lat": 46.361404,
+    "place_node": "n142172498",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "lmi_objects": 4,
+    "buildings": 670,
+    "buildings_ways": 668,
+    "with_height": 207,
+    "with_levels": 376,
+    "with_height_or_levels": 394,
+    "with_roof_shape": 350,
+    "with_lmi": 1,
+    "building_parts": 13,
+    "buildings_relations": 2,
+    "buildings_area_m2": 224250
+   },
+   "match": {
+    "eligible_closed_ways": 276,
+    "any_positive_overlap": 276,
+    "matched": 276,
+    "half_covered": 276,
+    "match_rate": 1.0,
+    "median_matched_height_m": 8.1
+   },
+   "eubucco": {
+    "buildings": 881,
+    "with_positive_height": 881,
+    "median_height_m": 8.4,
+    "median_interval_width_m": 2.8,
+    "height_source": {
+     "osm": 186,
+     "estimated": 695
+    },
+    "geometry_source": {
+     "osm": 655,
+     "msft": 226
+    },
+    "buildings_area_m2": 239242,
+    "not_in_osm": 226,
+    "not_in_osm_area_m2": 15606,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 225
+    },
+    "region_files": {
+     "RO12/RO124": 1221
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "H12",
+     "I12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 1.0,
+   "tag_share": 0.588,
+   "footprint_gap_share": 0.337,
+   "footprint_gap_area_share": 0.07,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "oradea": {
+   "name": "Oradea",
+   "role": "county seat",
+   "centre": {
+    "lon": 21.928736,
+    "lat": 47.054624,
+    "place_node": "n2691094601",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Unirii",
+    "square_id": "w509433918",
+    "square_to_place_node_m": 36
+   },
+   "osm": {
+    "lmi_objects": 7,
+    "wikidata_objects": 20,
+    "buildings": 873,
+    "buildings_ways": 840,
+    "with_height": 1,
+    "with_levels": 5,
+    "with_height_or_levels": 6,
+    "with_roof_shape": 1,
+    "with_lmi": 1,
+    "buildings_relations": 33,
+    "buildings_area_m2": 388653
+   },
+   "match": {
+    "eligible_closed_ways": 834,
+    "any_positive_overlap": 689,
+    "matched": 222,
+    "half_covered": 631,
+    "match_rate": 0.266,
+    "median_matched_height_m": 12.6
+   },
+   "eubucco": {
+    "buildings": 565,
+    "with_positive_height": 565,
+    "median_height_m": 11.8,
+    "median_interval_width_m": 4.0,
+    "height_source": {
+     "estimated": 565
+    },
+    "geometry_source": {
+     "osm": 254,
+     "msft": 311
+    },
+    "buildings_area_m2": 330952,
+    "not_in_osm": 133,
+    "not_in_osm_area_m2": 12051,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 132
+    },
+    "region_files": {
+     "RO11/RO111": 926
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "covers",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "K05"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO006",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO006L1_ORADEA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO006",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO006L1_ORADEA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.261,
+   "tag_share": 0.007,
+   "footprint_gap_share": 0.152,
+   "footprint_gap_area_share": 0.031,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60"
+  },
+  "piatra-neamt": {
+   "name": "Piatra-Neamț",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.369505,
+    "lat": 46.931989,
+    "place_node": "n130484930",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 16,
+    "lmi_objects": 13,
+    "building_parts": 2,
+    "buildings": 928,
+    "buildings_ways": 926,
+    "with_height": 3,
+    "with_levels": 263,
+    "with_height_or_levels": 264,
+    "with_roof_shape": 0,
+    "with_lmi": 6,
+    "buildings_relations": 2,
+    "buildings_area_m2": 218420
+   },
+   "match": {
+    "eligible_closed_ways": 663,
+    "any_positive_overlap": 652,
+    "matched": 635,
+    "half_covered": 641,
+    "match_rate": 0.958,
+    "median_matched_height_m": 7.6
+   },
+   "eubucco": {
+    "buildings": 962,
+    "with_positive_height": 962,
+    "median_height_m": 8.2,
+    "median_interval_width_m": 3.0,
+    "height_source": {
+     "estimated": 960,
+     "osm": 2
+    },
+    "geometry_source": {
+     "osm": 915,
+     "msft": 47
+    },
+    "buildings_area_m2": 216817,
+    "not_in_osm": 48,
+    "not_in_osm_area_m2": 5734,
+    "not_in_osm_geometry_source": {
+     "osm": 6,
+     "msft": 42
+    },
+    "region_files": {
+     "RO21/RO214": 1410
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "J13"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO011",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO011L1_PIATRA_NEAMT_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO011",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO011L1_PIATRA_NEAMT_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.969,
+   "tag_share": 0.284,
+   "footprint_gap_share": 0.052,
+   "footprint_gap_area_share": 0.026,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "pitesti": {
+   "name": "Pitești",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.872116,
+    "lat": 44.857288,
+    "place_node": "n126383941",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 17,
+    "lmi_objects": 13,
+    "buildings": 657,
+    "buildings_ways": 656,
+    "with_height": 9,
+    "with_levels": 222,
+    "with_height_or_levels": 222,
+    "with_roof_shape": 0,
+    "with_lmi": 6,
+    "building_parts": 15,
+    "buildings_relations": 1,
+    "buildings_area_m2": 236971
+   },
+   "match": {
+    "eligible_closed_ways": 435,
+    "any_positive_overlap": 412,
+    "matched": 356,
+    "half_covered": 388,
+    "match_rate": 0.818,
+    "median_matched_height_m": 12.8
+   },
+   "eubucco": {
+    "buildings": 838,
+    "with_positive_height": 838,
+    "median_height_m": 11.7,
+    "median_interval_width_m": 4.4,
+    "height_source": {
+     "estimated": 829,
+     "osm": 9
+    },
+    "geometry_source": {
+     "osm": 607,
+     "msft": 231
+    },
+    "buildings_area_m2": 251084,
+    "not_in_osm": 216,
+    "not_in_osm_area_m2": 23609,
+    "not_in_osm_geometry_source": {
+     "osm": 11,
+     "msft": 205
+    },
+    "region_files": {
+     "RO31/RO311": 1308
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "D10"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO506",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO506L1_PITESTI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO506",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO506L1_PITESTI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.88,
+   "tag_share": 0.338,
+   "footprint_gap_share": 0.329,
+   "footprint_gap_area_share": 0.1,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "ploiesti": {
+   "name": "Ploiești",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.02365,
+    "lat": 44.941747,
+    "place_node": "n60018211",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 59,
+    "lmi_objects": 88,
+    "buildings": 986,
+    "buildings_ways": 982,
+    "with_height": 3,
+    "with_levels": 34,
+    "with_height_or_levels": 35,
+    "with_roof_shape": 0,
+    "with_lmi": 42,
+    "buildings_relations": 4,
+    "building_parts": 4,
+    "buildings_area_m2": 285839
+   },
+   "match": {
+    "eligible_closed_ways": 948,
+    "any_positive_overlap": 905,
+    "matched": 842,
+    "half_covered": 896,
+    "match_rate": 0.888,
+    "median_matched_height_m": 12.6
+   },
+   "eubucco": {
+    "buildings": 1049,
+    "with_positive_height": 1049,
+    "median_height_m": 12.1,
+    "median_interval_width_m": 5.2,
+    "height_source": {
+     "estimated": 1046,
+     "osm": 3
+    },
+    "geometry_source": {
+     "osm": 895,
+     "msft": 154
+    },
+    "buildings_area_m2": 284780,
+    "not_in_osm": 124,
+    "not_in_osm_area_m2": 8163,
+    "not_in_osm_geometry_source": {
+     "msft": 124
+    },
+    "region_files": {
+     "RO31/RO316": 1742
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E13"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO505",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO505L1_PLOIESTI_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO505",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO505L1_PLOIESTI_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.889,
+   "tag_share": 0.035,
+   "footprint_gap_share": 0.126,
+   "footprint_gap_area_share": 0.029,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "ramnicu-valcea": {
+   "name": "Râmnicu Vâlcea",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.364721,
+    "lat": 45.103173,
+    "place_node": "n140109135",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 6,
+    "lmi_objects": 2,
+    "buildings": 641,
+    "buildings_ways": 641,
+    "with_height": 2,
+    "with_levels": 181,
+    "with_height_or_levels": 182,
+    "with_roof_shape": 140,
+    "with_lmi": 0,
+    "building_parts": 20,
+    "buildings_area_m2": 242669
+   },
+   "match": {
+    "eligible_closed_ways": 459,
+    "any_positive_overlap": 434,
+    "matched": 375,
+    "half_covered": 400,
+    "match_rate": 0.817,
+    "median_matched_height_m": 12.0
+   },
+   "eubucco": {
+    "buildings": 693,
+    "with_positive_height": 693,
+    "median_height_m": 11.3,
+    "median_interval_width_m": 4.0,
+    "height_source": {
+     "estimated": 693
+    },
+    "geometry_source": {
+     "osm": 577,
+     "msft": 116
+    },
+    "buildings_area_m2": 242888,
+    "not_in_osm": 103,
+    "not_in_osm_area_m2": 7788,
+    "not_in_osm_geometry_source": {
+     "osm": 3,
+     "msft": 100
+    },
+    "region_files": {
+     "RO41/RO415": 1049
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E09"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO511",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO511L1_RAMNICU_VALCEA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO511",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO511L1_RAMNICU_VALCEA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.869,
+   "tag_share": 0.284,
+   "footprint_gap_share": 0.161,
+   "footprint_gap_area_share": 0.032,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "resita": {
+   "name": "Reșița",
+   "role": "county seat",
+   "centre": {
+    "lon": 21.887861,
+    "lat": 45.289027,
+    "place_node": "n34079017",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 2,
+    "buildings": 215,
+    "buildings_ways": 215,
+    "with_height": 0,
+    "with_levels": 3,
+    "with_height_or_levels": 3,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 106712
+   },
+   "match": {
+    "eligible_closed_ways": 212,
+    "any_positive_overlap": 198,
+    "matched": 114,
+    "half_covered": 180,
+    "match_rate": 0.538,
+    "median_matched_height_m": 12.8
+   },
+   "eubucco": {
+    "buildings": 516,
+    "with_positive_height": 516,
+    "median_height_m": 9.3,
+    "median_interval_width_m": 3.1,
+    "height_source": {
+     "estimated": 516
+    },
+    "geometry_source": {
+     "osm": 154,
+     "msft": 362
+    },
+    "buildings_area_m2": 160975,
+    "not_in_osm": 327,
+    "not_in_osm_area_m2": 58148,
+    "not_in_osm_geometry_source": {
+     "msft": 327
+    },
+    "region_files": {
+     "RO42/RO422": 720
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "covers",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "F04"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.544,
+   "tag_share": 0.014,
+   "footprint_gap_share": 1.521,
+   "footprint_gap_area_share": 0.545,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60; EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "satu-mare": {
+   "name": "Satu Mare",
+   "role": "county seat",
+   "centre": {
+    "lon": 22.87256,
+    "lat": 47.789176,
+    "place_node": "n146881926",
+    "place_nodes_with_name": 1,
+    "source": "place node",
+    "square_not_found": "Piața Libertății"
+   },
+   "osm": {
+    "wikidata_objects": 12,
+    "buildings": 486,
+    "buildings_ways": 486,
+    "with_height": 0,
+    "with_levels": 17,
+    "with_height_or_levels": 17,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "building_parts": 14,
+    "buildings_area_m2": 225547
+   },
+   "match": {
+    "eligible_closed_ways": 469,
+    "any_positive_overlap": 463,
+    "matched": 419,
+    "half_covered": 461,
+    "match_rate": 0.893,
+    "median_matched_height_m": 10.0
+   },
+   "eubucco": {
+    "buildings": 549,
+    "with_positive_height": 549,
+    "median_height_m": 9.5,
+    "median_interval_width_m": 4.5,
+    "height_source": {
+     "estimated": 548,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 474,
+     "msft": 75
+    },
+    "buildings_area_m2": 239807,
+    "not_in_osm": 76,
+    "not_in_osm_area_m2": 15776,
+    "not_in_osm_geometry_source": {
+     "osm": 3,
+     "msft": 73
+    },
+    "region_files": {
+     "RO11/RO115": 940
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "M07"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO509",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO509L1_SATU_MARE_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO509",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO509L1_SATU_MARE_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.897,
+   "tag_share": 0.035,
+   "footprint_gap_share": 0.156,
+   "footprint_gap_area_share": 0.07,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "sfantu-gheorghe": {
+   "name": "Sfântu Gheorghe",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.786537,
+    "lat": 45.865994,
+    "place_node": "n128566747",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 29,
+    "lmi_objects": 2,
+    "buildings": 756,
+    "buildings_ways": 756,
+    "with_height": 0,
+    "with_levels": 68,
+    "with_height_or_levels": 68,
+    "with_roof_shape": 6,
+    "with_lmi": 1,
+    "buildings_area_m2": 208863
+   },
+   "match": {
+    "eligible_closed_ways": 688,
+    "any_positive_overlap": 685,
+    "matched": 382,
+    "half_covered": 677,
+    "match_rate": 0.555,
+    "median_matched_height_m": 11.9
+   },
+   "eubucco": {
+    "buildings": 964,
+    "with_positive_height": 964,
+    "median_height_m": 8.8,
+    "median_interval_width_m": 3.2,
+    "height_source": {
+     "estimated": 964
+    },
+    "geometry_source": {
+     "osm": 743,
+     "msft": 221
+    },
+    "buildings_area_m2": 217335,
+    "not_in_osm": 214,
+    "not_in_osm_area_m2": 9874,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 212
+    },
+    "region_files": {
+     "RO12/RO123": 1540
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "G12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.595,
+   "tag_share": 0.09,
+   "footprint_gap_share": 0.283,
+   "footprint_gap_area_share": 0.047,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60"
+  },
+  "sibiu": {
+   "name": "Sibiu",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.151871,
+    "lat": 45.796773,
+    "place_node": "n290485693",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Mare",
+    "square_id": "a49073570",
+    "square_to_place_node_m": 69
+   },
+   "osm": {
+    "wikidata_objects": 79,
+    "lmi_objects": 6,
+    "buildings": 1313,
+    "buildings_ways": 1257,
+    "with_height": 65,
+    "with_levels": 458,
+    "with_height_or_levels": 503,
+    "with_roof_shape": 318,
+    "with_lmi": 2,
+    "buildings_relations": 56,
+    "building_parts": 356,
+    "buildings_area_m2": 416208
+   },
+   "match": {
+    "eligible_closed_ways": 806,
+    "any_positive_overlap": 788,
+    "matched": 765,
+    "half_covered": 775,
+    "match_rate": 0.949,
+    "median_matched_height_m": 10.7
+   },
+   "eubucco": {
+    "buildings": 1411,
+    "with_positive_height": 1411,
+    "median_height_m": 11.7,
+    "median_interval_width_m": 3.8,
+    "height_source": {
+     "estimated": 1380,
+     "osm": 31
+    },
+    "geometry_source": {
+     "osm": 1272,
+     "msft": 139
+    },
+    "buildings_area_m2": 419136,
+    "not_in_osm": 138,
+    "not_in_osm_area_m2": 6558,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 137
+    },
+    "region_files": {
+     "RO12/RO126": 1944
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "G09"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO009",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO009L1_SIBIU_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO009",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO009L1_SIBIU_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.966,
+   "tag_share": 0.383,
+   "footprint_gap_share": 0.105,
+   "footprint_gap_area_share": 0.016,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "slatina": {
+   "name": "Slatina",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.363184,
+    "lat": 44.429997,
+    "place_node": "n138033311",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "lmi_objects": 2,
+    "buildings": 699,
+    "buildings_ways": 699,
+    "with_height": 4,
+    "with_levels": 169,
+    "with_height_or_levels": 171,
+    "with_roof_shape": 29,
+    "with_lmi": 1,
+    "building_parts": 31,
+    "buildings_area_m2": 197304
+   },
+   "match": {
+    "eligible_closed_ways": 528,
+    "any_positive_overlap": 525,
+    "matched": 520,
+    "half_covered": 523,
+    "match_rate": 0.985,
+    "median_matched_height_m": 8.1
+   },
+   "eubucco": {
+    "buildings": 810,
+    "with_positive_height": 810,
+    "median_height_m": 8.2,
+    "median_interval_width_m": 2.9,
+    "height_source": {
+     "estimated": 806,
+     "osm": 4
+    },
+    "geometry_source": {
+     "osm": 692,
+     "msft": 118
+    },
+    "buildings_area_m2": 202261,
+    "not_in_osm": 116,
+    "not_in_osm_area_m2": 5517,
+    "not_in_osm_geometry_source": {
+     "msft": 116
+    },
+    "region_files": {
+     "RO41/RO414": 1277
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "C09"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO019",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO019L1_SLATINA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO019",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO019L1_SLATINA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.989,
+   "tag_share": 0.245,
+   "footprint_gap_share": 0.166,
+   "footprint_gap_area_share": 0.028,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "slobozia": {
+   "name": "Slobozia",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.361848,
+    "lat": 44.5636,
+    "place_node": "n99967143",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 4,
+    "lmi_objects": 2,
+    "buildings": 505,
+    "buildings_ways": 502,
+    "with_height": 0,
+    "with_levels": 306,
+    "with_height_or_levels": 306,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 3,
+    "buildings_area_m2": 195272
+   },
+   "match": {
+    "eligible_closed_ways": 196,
+    "any_positive_overlap": 180,
+    "matched": 106,
+    "half_covered": 157,
+    "match_rate": 0.541,
+    "median_matched_height_m": 12.9
+   },
+   "eubucco": {
+    "buildings": 849,
+    "with_positive_height": 849,
+    "median_height_m": 11.8,
+    "median_interval_width_m": 4.9,
+    "height_source": {
+     "estimated": 849
+    },
+    "geometry_source": {
+     "osm": 470,
+     "msft": 379
+    },
+    "buildings_area_m2": 239846,
+    "not_in_osm": 369,
+    "not_in_osm_area_m2": 57390,
+    "not_in_osm_geometry_source": {
+     "osm": 3,
+     "msft": 366
+    },
+    "region_files": {
+     "RO31/RO315": 1395
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "D15"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.816,
+   "tag_share": 0.606,
+   "footprint_gap_share": 0.731,
+   "footprint_gap_area_share": 0.294,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "suceava": {
+   "name": "Suceava",
+   "role": "county seat",
+   "centre": {
+    "lon": 26.25226,
+    "lat": 47.647001,
+    "place_node": "n128556778",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 17,
+    "lmi_objects": 4,
+    "buildings": 1124,
+    "buildings_ways": 1124,
+    "with_height": 944,
+    "with_levels": 6,
+    "with_height_or_levels": 948,
+    "with_roof_shape": 2,
+    "with_lmi": 1,
+    "building_parts": 3,
+    "buildings_area_m2": 229117
+   },
+   "match": {
+    "eligible_closed_ways": 176,
+    "any_positive_overlap": 170,
+    "matched": 113,
+    "half_covered": 145,
+    "match_rate": 0.642,
+    "median_matched_height_m": 9.9
+   },
+   "eubucco": {
+    "buildings": 1302,
+    "with_positive_height": 1302,
+    "median_height_m": 10.0,
+    "median_interval_width_m": 2.7,
+    "height_source": {
+     "osm": 998,
+     "estimated": 304
+    },
+    "geometry_source": {
+     "osm": 1121,
+     "msft": 181
+    },
+    "buildings_area_m2": 248851,
+    "not_in_osm": 195,
+    "not_in_osm_area_m2": 21258,
+    "not_in_osm_geometry_source": {
+     "osm": 36,
+     "msft": 159
+    },
+    "region_files": {
+     "RO21/RO215": 1814
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "L13"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO512",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO512L1_SUCEAVA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO512",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO512L1_SUCEAVA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.944,
+   "tag_share": 0.843,
+   "footprint_gap_share": 0.173,
+   "footprint_gap_area_share": 0.093,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "targoviste": {
+   "name": "Târgoviște",
+   "role": "county seat",
+   "centre": {
+    "lon": 25.462816,
+    "lat": 44.926771,
+    "place_node": "n116851075",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 3,
+    "lmi_objects": 6,
+    "buildings": 616,
+    "buildings_ways": 615,
+    "with_height": 1,
+    "with_levels": 39,
+    "with_height_or_levels": 39,
+    "with_roof_shape": 4,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 218961
+   },
+   "match": {
+    "eligible_closed_ways": 577,
+    "any_positive_overlap": 573,
+    "matched": 566,
+    "half_covered": 571,
+    "match_rate": 0.981,
+    "median_matched_height_m": 11.2
+   },
+   "eubucco": {
+    "buildings": 745,
+    "with_positive_height": 745,
+    "median_height_m": 10.5,
+    "median_interval_width_m": 4.0,
+    "height_source": {
+     "estimated": 745
+    },
+    "geometry_source": {
+     "osm": 605,
+     "msft": 140
+    },
+    "buildings_area_m2": 230852,
+    "not_in_osm": 136,
+    "not_in_osm_area_m2": 12950,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 135
+    },
+    "region_files": {
+     "RO31/RO313": 1207
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E11"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO018",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO018L1_TARGOVISTE_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO018",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO018L1_TARGOVISTE_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.982,
+   "tag_share": 0.063,
+   "footprint_gap_share": 0.221,
+   "footprint_gap_area_share": 0.059,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "targu-jiu": {
+   "name": "Târgu Jiu",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.272812,
+    "lat": 45.042295,
+    "place_node": "n138009623",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 6,
+    "buildings": 573,
+    "buildings_ways": 568,
+    "with_height": 1,
+    "with_levels": 12,
+    "with_height_or_levels": 12,
+    "with_roof_shape": 2,
+    "with_lmi": 0,
+    "buildings_relations": 5,
+    "buildings_area_m2": 212723
+   },
+   "match": {
+    "eligible_closed_ways": 557,
+    "any_positive_overlap": 557,
+    "matched": 555,
+    "half_covered": 557,
+    "match_rate": 0.996,
+    "median_matched_height_m": 11.6
+   },
+   "eubucco": {
+    "buildings": 692,
+    "with_positive_height": 692,
+    "median_height_m": 11.0,
+    "median_interval_width_m": 4.8,
+    "height_source": {
+     "estimated": 691,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 572,
+     "msft": 120
+    },
+    "buildings_area_m2": 219675,
+    "not_in_osm": 116,
+    "not_in_osm_area_m2": 6900,
+    "not_in_osm_geometry_source": {
+     "msft": 116
+    },
+    "region_files": {
+     "RO41/RO412": 1110
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "covers",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E07"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO016",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO016L1_TARGU_JIU_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO016",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO016L1_TARGU_JIU_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.99,
+   "tag_share": 0.021,
+   "footprint_gap_share": 0.202,
+   "footprint_gap_area_share": 0.032,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "targu-mures": {
+   "name": "Târgu Mureș",
+   "role": "county seat",
+   "centre": {
+    "lon": 24.561196,
+    "lat": 46.544625,
+    "place_node": "n26292942",
+    "place_nodes_with_name": 1,
+    "source": "place node",
+    "square_not_found": "Piața Trandafirilor"
+   },
+   "osm": {
+    "wikidata_objects": 38,
+    "lmi_objects": 1,
+    "buildings": 1372,
+    "buildings_ways": 1365,
+    "with_height": 42,
+    "with_levels": 542,
+    "with_height_or_levels": 560,
+    "with_roof_shape": 17,
+    "with_lmi": 0,
+    "building_parts": 635,
+    "buildings_relations": 7,
+    "buildings_area_m2": 309362
+   },
+   "match": {
+    "eligible_closed_ways": 807,
+    "any_positive_overlap": 807,
+    "matched": 802,
+    "half_covered": 806,
+    "match_rate": 0.994,
+    "median_matched_height_m": 10.6
+   },
+   "eubucco": {
+    "buildings": 1685,
+    "with_positive_height": 1685,
+    "median_height_m": 10.3,
+    "median_interval_width_m": 3.3,
+    "height_source": {
+     "estimated": 1645,
+     "osm": 40
+    },
+    "geometry_source": {
+     "osm": 1593,
+     "msft": 92
+    },
+    "buildings_area_m2": 338934,
+    "not_in_osm": 232,
+    "not_in_osm_area_m2": 21555,
+    "not_in_osm_geometry_source": {
+     "osm": 150,
+     "msft": 82
+    },
+    "region_files": {
+     "RO12/RO125": 2600
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "I10"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO010",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO010L1_TARGU_MURES_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO010",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO010L1_TARGU_MURES_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.993,
+   "tag_share": 0.408,
+   "footprint_gap_share": 0.169,
+   "footprint_gap_area_share": 0.07,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "timisoara": {
+   "name": "Timișoara",
+   "role": "county seat",
+   "centre": {
+    "lon": 21.229519,
+    "lat": 45.757923,
+    "place_node": "n57116400",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Unirii",
+    "square_id": "a1337149496",
+    "square_to_place_node_m": 543
+   },
+   "osm": {
+    "wikidata_objects": 58,
+    "lmi_objects": 12,
+    "buildings": 505,
+    "buildings_ways": 418,
+    "with_height": 110,
+    "with_levels": 54,
+    "with_height_or_levels": 146,
+    "with_roof_shape": 115,
+    "with_lmi": 6,
+    "buildings_relations": 87,
+    "building_parts": 198,
+    "buildings_area_m2": 276926
+   },
+   "match": {
+    "eligible_closed_ways": 292,
+    "any_positive_overlap": 289,
+    "matched": 275,
+    "half_covered": 287,
+    "match_rate": 0.942,
+    "median_matched_height_m": 12.6
+   },
+   "eubucco": {
+    "buildings": 511,
+    "with_positive_height": 511,
+    "median_height_m": 14.2,
+    "median_interval_width_m": 6.9,
+    "height_source": {
+     "estimated": 509,
+     "osm": 2
+    },
+    "geometry_source": {
+     "osm": 493,
+     "msft": 18
+    },
+    "buildings_area_m2": 279390,
+    "not_in_osm": 17,
+    "not_in_osm_area_m2": 3143,
+    "not_in_osm_geometry_source": {
+     "osm": 4,
+     "msft": 13
+    },
+    "region_files": {
+     "RO42/RO424": 750
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "G03"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO003",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO003L1_TIMISOARA_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO003",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO003L1_TIMISOARA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.834,
+   "tag_share": 0.289,
+   "footprint_gap_share": 0.034,
+   "footprint_gap_area_share": 0.011,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "tulcea": {
+   "name": "Tulcea",
+   "role": "county seat",
+   "centre": {
+    "lon": 28.801635,
+    "lat": 45.177518,
+    "place_node": "n128657320",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 5,
+    "lmi_objects": 45,
+    "buildings": 191,
+    "buildings_ways": 191,
+    "with_height": 0,
+    "with_levels": 17,
+    "with_height_or_levels": 17,
+    "with_roof_shape": 0,
+    "with_lmi": 22,
+    "buildings_area_m2": 114512
+   },
+   "match": {
+    "eligible_closed_ways": 174,
+    "any_positive_overlap": 174,
+    "matched": 160,
+    "half_covered": 166,
+    "match_rate": 0.92,
+    "median_matched_height_m": 12.7
+   },
+   "eubucco": {
+    "buildings": 1136,
+    "with_positive_height": 1136,
+    "median_height_m": 7.5,
+    "median_interval_width_m": 2.8,
+    "height_source": {
+     "estimated": 1136
+    },
+    "geometry_source": {
+     "osm": 186,
+     "msft": 950
+    },
+    "buildings_area_m2": 253451,
+    "not_in_osm": 942,
+    "not_in_osm_area_m2": 137979,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 941
+    },
+    "region_files": {
+     "RO22/RO225": 1907
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "E18"
+    ]
+   },
+   "urban_atlas_2021": {
+    "street_tree_layer_2021": {
+     "fua": "RO017",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO017L1_TULCEA_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.927,
+   "tag_share": 0.089,
+   "footprint_gap_share": 4.932,
+   "footprint_gap_area_share": 1.205,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "vaslui": {
+   "name": "Vaslui",
+   "role": "county seat",
+   "centre": {
+    "lon": 27.730951,
+    "lat": 46.639394,
+    "place_node": "n245919721",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 2,
+    "buildings": 391,
+    "buildings_ways": 391,
+    "with_height": 0,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 200778
+   },
+   "match": {
+    "eligible_closed_ways": 389,
+    "any_positive_overlap": 381,
+    "matched": 300,
+    "half_covered": 375,
+    "match_rate": 0.771,
+    "median_matched_height_m": 12.4
+   },
+   "eubucco": {
+    "buildings": 600,
+    "with_positive_height": 600,
+    "median_height_m": 9.0,
+    "median_interval_width_m": 3.2,
+    "height_source": {
+     "estimated": 600
+    },
+    "geometry_source": {
+     "osm": 309,
+     "msft": 291
+    },
+    "buildings_area_m2": 237031,
+    "not_in_osm": 221,
+    "not_in_osm_area_m2": 36223,
+    "not_in_osm_geometry_source": {
+     "msft": 221
+    },
+    "region_files": {
+     "RO21/RO216": 949
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "I16"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.772,
+   "tag_share": 0.005,
+   "footprint_gap_share": 0.565,
+   "footprint_gap_area_share": 0.18,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "zalau": {
+   "name": "Zalău",
+   "role": "county seat",
+   "centre": {
+    "lon": 23.056214,
+    "lat": 47.181942,
+    "place_node": "n129993092",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 6,
+    "lmi_objects": 2,
+    "buildings": 244,
+    "buildings_ways": 243,
+    "with_height": 0,
+    "with_levels": 19,
+    "with_height_or_levels": 19,
+    "with_roof_shape": 11,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 117917
+   },
+   "match": {
+    "eligible_closed_ways": 224,
+    "any_positive_overlap": 223,
+    "matched": 219,
+    "half_covered": 219,
+    "match_rate": 0.978,
+    "median_matched_height_m": 10.9
+   },
+   "eubucco": {
+    "buildings": 866,
+    "with_positive_height": 866,
+    "median_height_m": 9.0,
+    "median_interval_width_m": 2.7,
+    "height_source": {
+     "estimated": 866
+    },
+    "geometry_source": {
+     "osm": 240,
+     "msft": 626
+    },
+    "buildings_area_m2": 223002,
+    "not_in_osm": 621,
+    "not_in_osm_area_m2": 105531,
+    "not_in_osm_geometry_source": {
+     "msft": 621
+    },
+    "region_files": {
+     "RO11/RO116": 1330
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "K07"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 9,
+    "cc_by": 9,
+    "examples": [
+     "Ulcior de apă – Zalău",
+     "The statue of Ady Endre (Zalău, Sălaj County)",
+     "Mozaicul de la \"Armătura\" - Zalău (jud. Sălaj)",
+     "Turnulețul cu clopot al CNS Zalău/jud. Sălaj",
+     "Ploscă mică – Zalău"
+    ]
+   },
+   "height_ready_share": 0.975,
+   "tag_share": 0.078,
+   "footprint_gap_share": 2.545,
+   "footprint_gap_area_share": 0.895,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "aiud": {
+   "name": "Aiud",
+   "role": "other",
+   "centre": {
+    "lon": 23.718706,
+    "lat": 46.310947,
+    "place_node": "n114310670",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "lmi_objects": 1,
+    "buildings": 340,
+    "buildings_ways": 340,
+    "with_height": 0,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 127840
+   },
+   "match": {
+    "eligible_closed_ways": 338,
+    "any_positive_overlap": 338,
+    "matched": 337,
+    "half_covered": 338,
+    "match_rate": 0.997,
+    "median_matched_height_m": 10.9
+   },
+   "eubucco": {
+    "buildings": 796,
+    "with_positive_height": 796,
+    "median_height_m": 8.7,
+    "median_interval_width_m": 3.0,
+    "height_source": {
+     "estimated": 796
+    },
+    "geometry_source": {
+     "osm": 340,
+     "msft": 456
+    },
+    "buildings_area_m2": 185355,
+    "not_in_osm": 453,
+    "not_in_osm_area_m2": 57372,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 452
+    },
+    "region_files": {
+     "RO12/RO121": 1249
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "H08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.997,
+   "tag_share": 0.006,
+   "footprint_gap_share": 1.332,
+   "footprint_gap_area_share": 0.449,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "barlad": {
+   "name": "Bârlad",
+   "role": "other",
+   "centre": {
+    "lon": 27.66897,
+    "lat": 46.227535,
+    "place_node": "n245900016",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 3,
+    "lmi_objects": 2,
+    "buildings": 568,
+    "buildings_ways": 568,
+    "with_height": 0,
+    "with_levels": 3,
+    "with_height_or_levels": 3,
+    "with_roof_shape": 0,
+    "with_lmi": 1,
+    "buildings_area_m2": 173187
+   },
+   "match": {
+    "eligible_closed_ways": 565,
+    "any_positive_overlap": 538,
+    "matched": 425,
+    "half_covered": 513,
+    "match_rate": 0.752,
+    "median_matched_height_m": 9.8
+   },
+   "eubucco": {
+    "buildings": 885,
+    "with_positive_height": 885,
+    "median_height_m": 8.6,
+    "median_interval_width_m": 4.1,
+    "height_source": {
+     "estimated": 885
+    },
+    "geometry_source": {
+     "osm": 422,
+     "msft": 463
+    },
+    "buildings_area_m2": 217371,
+    "not_in_osm": 364,
+    "not_in_osm_area_m2": 43294,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 363
+    },
+    "region_files": {
+     "RO21/RO216": 1567
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "H16"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO020",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO020L1_BARLAD_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO020",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO020L1_BARLAD_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.754,
+   "tag_share": 0.005,
+   "footprint_gap_share": 0.641,
+   "footprint_gap_area_share": 0.25,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "blaj": {
+   "name": "Blaj",
+   "role": "other",
+   "centre": {
+    "lon": 23.922483,
+    "lat": 46.174157,
+    "place_node": "n422868211",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 5,
+    "buildings": 248,
+    "buildings_ways": 248,
+    "with_height": 0,
+    "with_levels": 5,
+    "with_height_or_levels": 5,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 104612
+   },
+   "match": {
+    "eligible_closed_ways": 243,
+    "any_positive_overlap": 241,
+    "matched": 212,
+    "half_covered": 238,
+    "match_rate": 0.872,
+    "median_matched_height_m": 11.9
+   },
+   "eubucco": {
+    "buildings": 711,
+    "with_positive_height": 711,
+    "median_height_m": 9.3,
+    "median_interval_width_m": 4.3,
+    "height_source": {
+     "estimated": 711
+    },
+    "geometry_source": {
+     "osm": 228,
+     "msft": 483
+    },
+    "buildings_area_m2": 176116,
+    "not_in_osm": 463,
+    "not_in_osm_area_m2": 70302,
+    "not_in_osm_geometry_source": {
+     "msft": 463
+    },
+    "region_files": {
+     "RO12/RO121": 1180
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "H08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.875,
+   "tag_share": 0.02,
+   "footprint_gap_share": 1.867,
+   "footprint_gap_area_share": 0.672,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "campulung": {
+   "name": "Câmpulung",
+   "role": "other",
+   "centre": {
+    "lon": 25.043864,
+    "lat": 45.26977,
+    "place_node": "n130609433",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 13,
+    "lmi_objects": 62,
+    "buildings": 755,
+    "buildings_ways": 743,
+    "with_height": 0,
+    "with_levels": 14,
+    "with_height_or_levels": 14,
+    "with_roof_shape": 7,
+    "with_lmi": 30,
+    "buildings_relations": 12,
+    "buildings_area_m2": 192284
+   },
+   "match": {
+    "eligible_closed_ways": 729,
+    "any_positive_overlap": 711,
+    "matched": 588,
+    "half_covered": 682,
+    "match_rate": 0.807,
+    "median_matched_height_m": 11.2
+   },
+   "eubucco": {
+    "buildings": 1026,
+    "with_positive_height": 1026,
+    "median_height_m": 9.8,
+    "median_interval_width_m": 3.5,
+    "height_source": {
+     "estimated": 1026
+    },
+    "geometry_source": {
+     "osm": 613,
+     "msft": 413
+    },
+    "buildings_area_m2": 206123,
+    "not_in_osm": 284,
+    "not_in_osm_area_m2": 18964,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 282
+    },
+    "region_files": {
+     "RO31/RO311": 1387
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E11"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 1,
+    "cc_by": 1,
+    "examples": [
+     "Castrul de la Jidova - Câmpulung"
+    ]
+   },
+   "height_ready_share": 0.797,
+   "tag_share": 0.019,
+   "footprint_gap_share": 0.376,
+   "footprint_gap_area_share": 0.099,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "campulung-moldovenesc": {
+   "name": "Câmpulung Moldovenesc",
+   "role": "other",
+   "centre": {
+    "lon": 25.559748,
+    "lat": 47.529776,
+    "place_node": "n464340975",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 1,
+    "lmi_objects": 1,
+    "buildings": 795,
+    "buildings_ways": 795,
+    "with_height": 0,
+    "with_levels": 568,
+    "with_height_or_levels": 568,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 175618
+   },
+   "match": {
+    "eligible_closed_ways": 227,
+    "any_positive_overlap": 227,
+    "matched": 227,
+    "half_covered": 227,
+    "match_rate": 1.0,
+    "median_matched_height_m": 8.1
+   },
+   "eubucco": {
+    "buildings": 1127,
+    "with_positive_height": 1127,
+    "median_height_m": 7.6,
+    "median_interval_width_m": 2.4,
+    "height_source": {
+     "estimated": 1127
+    },
+    "geometry_source": {
+     "osm": 795,
+     "msft": 332
+    },
+    "buildings_area_m2": 202576,
+    "not_in_osm": 327,
+    "not_in_osm_area_m2": 26424,
+    "not_in_osm_geometry_source": {
+     "osm": 1,
+     "msft": 326
+    },
+    "region_files": {
+     "RO21/RO215": 1670
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "L12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 1.0,
+   "tag_share": 0.714,
+   "footprint_gap_share": 0.411,
+   "footprint_gap_area_share": 0.15,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "caransebes": {
+   "name": "Caransebeș",
+   "role": "other",
+   "centre": {
+    "lon": 22.218223,
+    "lat": 45.410611,
+    "place_node": "n34088249",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 5,
+    "buildings": 144,
+    "buildings_ways": 143,
+    "with_height": 0,
+    "with_levels": 3,
+    "with_height_or_levels": 3,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 71719
+   },
+   "match": {
+    "eligible_closed_ways": 140,
+    "any_positive_overlap": 140,
+    "matched": 140,
+    "half_covered": 140,
+    "match_rate": 1.0,
+    "median_matched_height_m": 12.1
+   },
+   "eubucco": {
+    "buildings": 738,
+    "with_positive_height": 738,
+    "median_height_m": 10.0,
+    "median_interval_width_m": 4.9,
+    "height_source": {
+     "estimated": 738
+    },
+    "geometry_source": {
+     "osm": 144,
+     "msft": 594
+    },
+    "buildings_area_m2": 249864,
+    "not_in_osm": 594,
+    "not_in_osm_area_m2": 178267,
+    "not_in_osm_geometry_source": {
+     "msft": 594
+    },
+    "region_files": {
+     "RO42/RO422": 1052
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "covers",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "F05"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.993,
+   "tag_share": 0.021,
+   "footprint_gap_share": 4.125,
+   "footprint_gap_area_share": 2.486,
+   "readiness": "blocked",
+   "readiness_reason": "fewer than 150 OSM buildings in the window"
+  },
+  "cisnadie": {
+   "name": "Cisnădie",
+   "role": "other",
+   "centre": {
+    "lon": 24.154624,
+    "lat": 45.716842,
+    "place_node": "n130553908",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 3,
+    "buildings": 845,
+    "buildings_ways": 845,
+    "with_height": 18,
+    "with_levels": 1,
+    "with_height_or_levels": 19,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 198854
+   },
+   "match": {
+    "eligible_closed_ways": 826,
+    "any_positive_overlap": 798,
+    "matched": 495,
+    "half_covered": 739,
+    "match_rate": 0.599,
+    "median_matched_height_m": 9.0
+   },
+   "eubucco": {
+    "buildings": 1229,
+    "with_positive_height": 1229,
+    "median_height_m": 7.6,
+    "median_interval_width_m": 2.2,
+    "height_source": {
+     "estimated": 1214,
+     "osm": 15
+    },
+    "geometry_source": {
+     "osm": 445,
+     "msft": 784
+    },
+    "buildings_area_m2": 245784,
+    "not_in_osm": 431,
+    "not_in_osm_area_m2": 39670,
+    "not_in_osm_geometry_source": {
+     "msft": 431
+    },
+    "region_files": {
+     "RO12/RO126": 1655
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "G09"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.608,
+   "tag_share": 0.022,
+   "footprint_gap_share": 0.51,
+   "footprint_gap_area_share": 0.199,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "curtea-de-arges": {
+   "name": "Curtea de Argeș",
+   "role": "other",
+   "centre": {
+    "lon": 24.677983,
+    "lat": 45.146934,
+    "place_node": "n129642766",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 1,
+    "lmi_objects": 1,
+    "buildings": 600,
+    "buildings_ways": 599,
+    "with_height": 0,
+    "with_levels": 22,
+    "with_height_or_levels": 22,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 133601
+   },
+   "match": {
+    "eligible_closed_ways": 577,
+    "any_positive_overlap": 577,
+    "matched": 575,
+    "half_covered": 576,
+    "match_rate": 0.997,
+    "median_matched_height_m": 9.2
+   },
+   "eubucco": {
+    "buildings": 850,
+    "with_positive_height": 850,
+    "median_height_m": 8.6,
+    "median_interval_width_m": 2.4,
+    "height_source": {
+     "estimated": 850
+    },
+    "geometry_source": {
+     "osm": 600,
+     "msft": 250
+    },
+    "buildings_area_m2": 145179,
+    "not_in_osm": 250,
+    "not_in_osm_area_m2": 11975,
+    "not_in_osm_geometry_source": {
+     "msft": 250
+    },
+    "region_files": {
+     "RO31/RO311": 1088
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "covers",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "E10"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.995,
+   "tag_share": 0.037,
+   "footprint_gap_share": 0.417,
+   "footprint_gap_area_share": 0.09,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "dej": {
+   "name": "Dej",
+   "role": "other",
+   "centre": {
+    "lon": 23.875988,
+    "lat": 47.142667,
+    "place_node": "n2266253042",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 7,
+    "buildings": 920,
+    "buildings_ways": 918,
+    "with_height": 0,
+    "with_levels": 549,
+    "with_height_or_levels": 549,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 2,
+    "buildings_area_m2": 231975
+   },
+   "match": {
+    "eligible_closed_ways": 371,
+    "any_positive_overlap": 355,
+    "matched": 241,
+    "half_covered": 323,
+    "match_rate": 0.65,
+    "median_matched_height_m": 7.8
+   },
+   "eubucco": {
+    "buildings": 937,
+    "with_positive_height": 937,
+    "median_height_m": 8.0,
+    "median_interval_width_m": 2.2,
+    "height_source": {
+     "estimated": 937
+    },
+    "geometry_source": {
+     "osm": 724,
+     "msft": 213
+    },
+    "buildings_area_m2": 238766,
+    "not_in_osm": 176,
+    "not_in_osm_area_m2": 10439,
+    "not_in_osm_geometry_source": {
+     "osm": 11,
+     "msft": 165
+    },
+    "region_files": {
+     "RO11/RO113": 1311
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "K08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.859,
+   "tag_share": 0.597,
+   "footprint_gap_share": 0.191,
+   "footprint_gap_area_share": 0.045,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "fagaras": {
+   "name": "Făgăraș",
+   "role": "other",
+   "centre": {
+    "lon": 24.970321,
+    "lat": 45.844946,
+    "place_node": "n129950988",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 9,
+    "lmi_objects": 1,
+    "buildings": 1052,
+    "buildings_ways": 1051,
+    "with_height": 23,
+    "with_levels": 72,
+    "with_height_or_levels": 79,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 233883
+   },
+   "match": {
+    "eligible_closed_ways": 973,
+    "any_positive_overlap": 897,
+    "matched": 726,
+    "half_covered": 858,
+    "match_rate": 0.746,
+    "median_matched_height_m": 8.8
+   },
+   "eubucco": {
+    "buildings": 1161,
+    "with_positive_height": 1161,
+    "median_height_m": 8.2,
+    "median_interval_width_m": 2.3,
+    "height_source": {
+     "estimated": 1138,
+     "osm": 23
+    },
+    "geometry_source": {
+     "osm": 765,
+     "msft": 396
+    },
+    "buildings_area_m2": 237329,
+    "not_in_osm": 225,
+    "not_in_osm_area_m2": 14424,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 223
+    },
+    "region_files": {
+     "RO12/RO122": 1589
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "G10"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.765,
+   "tag_share": 0.075,
+   "footprint_gap_share": 0.214,
+   "footprint_gap_area_share": 0.062,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "gherla": {
+   "name": "Gherla",
+   "role": "other",
+   "centre": {
+    "lon": 23.90774,
+    "lat": 47.02877,
+    "place_node": "n128545214",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 4,
+    "buildings": 1007,
+    "buildings_ways": 1006,
+    "with_height": 0,
+    "with_levels": 10,
+    "with_height_or_levels": 10,
+    "with_roof_shape": 9,
+    "with_lmi": 0,
+    "buildings_relations": 1,
+    "buildings_area_m2": 221706
+   },
+   "match": {
+    "eligible_closed_ways": 996,
+    "any_positive_overlap": 996,
+    "matched": 996,
+    "half_covered": 996,
+    "match_rate": 1.0,
+    "median_matched_height_m": 7.2
+   },
+   "eubucco": {
+    "buildings": 1182,
+    "with_positive_height": 1182,
+    "median_height_m": 6.5,
+    "median_interval_width_m": 2.5,
+    "height_source": {
+     "estimated": 1182
+    },
+    "geometry_source": {
+     "osm": 1005,
+     "msft": 177
+    },
+    "buildings_area_m2": 229051,
+    "not_in_osm": 177,
+    "not_in_osm_area_m2": 7084,
+    "not_in_osm_geometry_source": {
+     "msft": 177
+    },
+    "region_files": {
+     "RO11/RO113": 1619
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "J08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.999,
+   "tag_share": 0.01,
+   "footprint_gap_share": 0.176,
+   "footprint_gap_area_share": 0.032,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "hunedoara": {
+   "name": "Hunedoara",
+   "role": "other",
+   "centre": {
+    "lon": 22.907352,
+    "lat": 45.757454,
+    "place_node": "n129982060",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 1,
+    "buildings": 587,
+    "buildings_ways": 587,
+    "with_height": 490,
+    "with_levels": 65,
+    "with_height_or_levels": 493,
+    "with_roof_shape": 196,
+    "with_lmi": 0,
+    "building_parts": 65,
+    "buildings_area_m2": 180978
+   },
+   "match": {
+    "eligible_closed_ways": 94,
+    "any_positive_overlap": 94,
+    "matched": 92,
+    "half_covered": 94,
+    "match_rate": 0.979,
+    "median_matched_height_m": 10.4
+   },
+   "eubucco": {
+    "buildings": 518,
+    "with_positive_height": 518,
+    "median_height_m": 9.9,
+    "median_interval_width_m": 4.5,
+    "height_source": {
+     "osm": 390,
+     "estimated": 128
+    },
+    "geometry_source": {
+     "osm": 485,
+     "msft": 33
+    },
+    "buildings_area_m2": 167116,
+    "not_in_osm": 33,
+    "not_in_osm_area_m2": 3062,
+    "not_in_osm_geometry_source": {
+     "msft": 33
+    },
+    "region_files": {
+     "RO42/RO423": 911
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "covers",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G06"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.997,
+   "tag_share": 0.84,
+   "footprint_gap_share": 0.056,
+   "footprint_gap_area_share": 0.017,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "lugoj": {
+   "name": "Lugoj",
+   "role": "other",
+   "centre": {
+    "lon": 21.906316,
+    "lat": 45.686254,
+    "place_node": "n31726127",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 6,
+    "buildings": 70,
+    "buildings_ways": 70,
+    "with_height": 0,
+    "with_levels": 23,
+    "with_height_or_levels": 23,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 42243
+   },
+   "match": {
+    "eligible_closed_ways": 47,
+    "any_positive_overlap": 47,
+    "matched": 42,
+    "half_covered": 45,
+    "match_rate": 0.894,
+    "median_matched_height_m": 16.1
+   },
+   "eubucco": {
+    "buildings": 550,
+    "with_positive_height": 550,
+    "median_height_m": 10.4,
+    "median_interval_width_m": 5.5,
+    "height_source": {
+     "estimated": 550
+    },
+    "geometry_source": {
+     "osm": 64,
+     "msft": 486
+    },
+    "buildings_area_m2": 246424,
+    "not_in_osm": 480,
+    "not_in_osm_area_m2": 203600,
+    "not_in_osm_geometry_source": {
+     "msft": 480
+    },
+    "region_files": {
+     "RO42/RO424": 908
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G04"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.929,
+   "tag_share": 0.329,
+   "footprint_gap_share": 6.857,
+   "footprint_gap_area_share": 4.82,
+   "readiness": "blocked",
+   "readiness_reason": "fewer than 150 OSM buildings in the window"
+  },
+  "medias": {
+   "name": "Mediaș",
+   "role": "other",
+   "centre": {
+    "lon": 24.347386,
+    "lat": 46.162521,
+    "place_node": "n114320365",
+    "place_nodes_with_name": 1,
+    "source": "place node",
+    "square_not_found": "Piața Regele Ferdinand"
+   },
+   "osm": {
+    "wikidata_objects": 5,
+    "buildings": 453,
+    "buildings_ways": 453,
+    "with_height": 0,
+    "with_levels": 5,
+    "with_height_or_levels": 5,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 184023
+   },
+   "match": {
+    "eligible_closed_ways": 448,
+    "any_positive_overlap": 448,
+    "matched": 447,
+    "half_covered": 447,
+    "match_rate": 0.998,
+    "median_matched_height_m": 9.4
+   },
+   "eubucco": {
+    "buildings": 745,
+    "with_positive_height": 745,
+    "median_height_m": 8.1,
+    "median_interval_width_m": 2.0,
+    "height_source": {
+     "estimated": 745
+    },
+    "geometry_source": {
+     "osm": 451,
+     "msft": 294
+    },
+    "buildings_area_m2": 222685,
+    "not_in_osm": 291,
+    "not_in_osm_area_m2": 49460,
+    "not_in_osm_geometry_source": {
+     "msft": 291
+    },
+    "region_files": {
+     "RO12/RO126": 1079
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "H09"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.998,
+   "tag_share": 0.011,
+   "footprint_gap_share": 0.642,
+   "footprint_gap_area_share": 0.269,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "odorheiu-secuiesc": {
+   "name": "Odorheiu Secuiesc",
+   "role": "other",
+   "centre": {
+    "lon": 25.295026,
+    "lat": 46.304746,
+    "place_node": "n380025514",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 10,
+    "lmi_objects": 4,
+    "buildings": 906,
+    "buildings_ways": 899,
+    "with_height": 0,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 0,
+    "with_lmi": 2,
+    "buildings_relations": 7,
+    "buildings_area_m2": 227886
+   },
+   "match": {
+    "eligible_closed_ways": 898,
+    "any_positive_overlap": 898,
+    "matched": 896,
+    "half_covered": 898,
+    "match_rate": 0.998,
+    "median_matched_height_m": 9.1
+   },
+   "eubucco": {
+    "buildings": 1141,
+    "with_positive_height": 1141,
+    "median_height_m": 8.3,
+    "median_interval_width_m": 2.4,
+    "height_source": {
+     "estimated": 1141
+    },
+    "geometry_source": {
+     "osm": 906,
+     "msft": 235
+    },
+    "buildings_area_m2": 241881,
+    "not_in_osm": 233,
+    "not_in_osm_area_m2": 13407,
+    "not_in_osm_geometry_source": {
+     "msft": 233
+    },
+    "region_files": {
+     "RO12/RO124": 1687
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "H11"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.991,
+   "tag_share": 0.002,
+   "footprint_gap_share": 0.257,
+   "footprint_gap_area_share": 0.059,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "orastie": {
+   "name": "Orăștie",
+   "role": "other",
+   "centre": {
+    "lon": 23.195845,
+    "lat": 45.836764,
+    "place_node": "n117030632",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 5,
+    "lmi_objects": 1,
+    "buildings": 748,
+    "buildings_ways": 743,
+    "with_height": 0,
+    "with_levels": 8,
+    "with_height_or_levels": 8,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 5,
+    "buildings_area_m2": 211027
+   },
+   "match": {
+    "eligible_closed_ways": 735,
+    "any_positive_overlap": 734,
+    "matched": 721,
+    "half_covered": 730,
+    "match_rate": 0.981,
+    "median_matched_height_m": 9.7
+   },
+   "eubucco": {
+    "buildings": 1020,
+    "with_positive_height": 1020,
+    "median_height_m": 9.0,
+    "median_interval_width_m": 4.5,
+    "height_source": {
+     "estimated": 1020
+    },
+    "geometry_source": {
+     "osm": 743,
+     "msft": 277
+    },
+    "buildings_area_m2": 236621,
+    "not_in_osm": 273,
+    "not_in_osm_area_m2": 24983,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 271
+    },
+    "region_files": {
+     "RO42/RO423": 1398
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "covers",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G07"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.975,
+   "tag_share": 0.011,
+   "footprint_gap_share": 0.365,
+   "footprint_gap_area_share": 0.118,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "radauti": {
+   "name": "Rădăuți",
+   "role": "other",
+   "centre": {
+    "lon": 25.918182,
+    "lat": 47.846105,
+    "place_node": "n264527858",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 15,
+    "lmi_objects": 1,
+    "buildings": 355,
+    "buildings_ways": 355,
+    "with_height": 0,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 138967
+   },
+   "match": {
+    "eligible_closed_ways": 353,
+    "any_positive_overlap": 348,
+    "matched": 291,
+    "half_covered": 318,
+    "match_rate": 0.824,
+    "median_matched_height_m": 10.3
+   },
+   "eubucco": {
+    "buildings": 1068,
+    "with_positive_height": 1068,
+    "median_height_m": 7.9,
+    "median_interval_width_m": 2.4,
+    "height_source": {
+     "estimated": 1068
+    },
+    "geometry_source": {
+     "osm": 333,
+     "msft": 735
+    },
+    "buildings_area_m2": 241601,
+    "not_in_osm": 726,
+    "not_in_osm_area_m2": 101328,
+    "not_in_osm_geometry_source": {
+     "osm": 4,
+     "msft": 722
+    },
+    "region_files": {
+     "RO21/RO215": 1671
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "M12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.825,
+   "tag_share": 0.006,
+   "footprint_gap_share": 2.045,
+   "footprint_gap_area_share": 0.729,
+   "readiness": "blocked",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 15 %"
+  },
+  "rasnov": {
+   "name": "Râșnov",
+   "role": "other",
+   "centre": {
+    "lon": 25.465616,
+    "lat": 45.591031,
+    "place_node": "n130569462",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 4,
+    "lmi_objects": 2,
+    "buildings": 1133,
+    "buildings_ways": 1131,
+    "with_height": 0,
+    "with_levels": 2,
+    "with_height_or_levels": 2,
+    "with_roof_shape": 7,
+    "with_lmi": 1,
+    "buildings_relations": 2,
+    "buildings_area_m2": 192305
+   },
+   "match": {
+    "eligible_closed_ways": 1129,
+    "any_positive_overlap": 1108,
+    "matched": 1058,
+    "half_covered": 1074,
+    "match_rate": 0.937,
+    "median_matched_height_m": 8.0
+   },
+   "eubucco": {
+    "buildings": 1254,
+    "with_positive_height": 1254,
+    "median_height_m": 7.7,
+    "median_interval_width_m": 3.0,
+    "height_source": {
+     "estimated": 1254
+    },
+    "geometry_source": {
+     "osm": 1091,
+     "msft": 163
+    },
+    "buildings_area_m2": 200475,
+    "not_in_osm": 172,
+    "not_in_osm_area_m2": 8053,
+    "not_in_osm_geometry_source": {
+     "osm": 12,
+     "msft": 160
+    },
+    "region_files": {
+     "RO12/RO122": 1737
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "F11"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.936,
+   "tag_share": 0.002,
+   "footprint_gap_share": 0.152,
+   "footprint_gap_area_share": 0.042,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "roman": {
+   "name": "Roman",
+   "role": "other",
+   "centre": {
+    "lon": 26.928417,
+    "lat": 46.92528,
+    "place_node": "n130487612",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 11,
+    "lmi_objects": 2,
+    "buildings": 802,
+    "buildings_ways": 802,
+    "with_height": 0,
+    "with_levels": 43,
+    "with_height_or_levels": 43,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "building_parts": 1,
+    "buildings_area_m2": 256787
+   },
+   "match": {
+    "eligible_closed_ways": 759,
+    "any_positive_overlap": 684,
+    "matched": 267,
+    "half_covered": 627,
+    "match_rate": 0.352,
+    "median_matched_height_m": 9.1
+   },
+   "eubucco": {
+    "buildings": 825,
+    "with_positive_height": 825,
+    "median_height_m": 8.1,
+    "median_interval_width_m": 2.9,
+    "height_source": {
+     "estimated": 825
+    },
+    "geometry_source": {
+     "osm": 300,
+     "msft": 525
+    },
+    "buildings_area_m2": 255272,
+    "not_in_osm": 232,
+    "not_in_osm_area_m2": 13091,
+    "not_in_osm_geometry_source": {
+     "msft": 232
+    },
+    "region_files": {
+     "RO21/RO214": 1304
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "J14"
+    ]
+   },
+   "urban_atlas_2021": {
+    "building_block_height_2021": {
+     "fua": "RO021",
+     "product": "CLMS_UA_BBH_S2021_R10m_RO021L1_ROMAN_03035_V02_R03_20260226"
+    },
+    "street_tree_layer_2021": {
+     "fua": "RO021",
+     "product": "CLMS_UA_STL_S2021_V005ha_RO021L1_ROMAN_03035_V01_R02_20251121"
+    }
+   },
+   "inp_sketchfab_models": {
+    "models": 1,
+    "cc_by": 1,
+    "examples": [
+     "The Roman Amphitheatre at Ulpia Traiana (Ro)."
+    ]
+   },
+   "height_ready_share": 0.387,
+   "tag_share": 0.054,
+   "footprint_gap_share": 0.289,
+   "footprint_gap_area_share": 0.051,
+   "readiness": "blocked",
+   "readiness_reason": "height share below 0.60"
+  },
+  "sebes": {
+   "name": "Sebeș",
+   "role": "other",
+   "centre": {
+    "lon": 23.569157,
+    "lat": 45.957538,
+    "place_node": "n1642378429",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 9,
+    "lmi_objects": 10,
+    "buildings": 1781,
+    "buildings_ways": 1781,
+    "with_height": 73,
+    "with_levels": 9,
+    "with_height_or_levels": 78,
+    "with_roof_shape": 0,
+    "with_lmi": 5,
+    "buildings_area_m2": 244338
+   },
+   "match": {
+    "eligible_closed_ways": 1703,
+    "any_positive_overlap": 1701,
+    "matched": 1694,
+    "half_covered": 1700,
+    "match_rate": 0.995,
+    "median_matched_height_m": 8.2
+   },
+   "eubucco": {
+    "buildings": 1958,
+    "with_positive_height": 1958,
+    "median_height_m": 8.0,
+    "median_interval_width_m": 3.9,
+    "height_source": {
+     "estimated": 1893,
+     "osm": 65
+    },
+    "geometry_source": {
+     "osm": 1769,
+     "msft": 189
+    },
+    "buildings_area_m2": 253537,
+    "not_in_osm": 190,
+    "not_in_osm_area_m2": 9847,
+    "not_in_osm_geometry_source": {
+     "osm": 3,
+     "msft": 187
+    },
+    "region_files": {
+     "RO12/RO121": 2791
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "G08_c"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.995,
+   "tag_share": 0.044,
+   "footprint_gap_share": 0.107,
+   "footprint_gap_area_share": 0.04,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "sighetu-marmatiei": {
+   "name": "Sighetu Marmației",
+   "role": "other",
+   "centre": {
+    "lon": 23.891558,
+    "lat": 47.928324,
+    "place_node": "n128554280",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 18,
+    "lmi_objects": 1,
+    "buildings": 1103,
+    "buildings_ways": 1100,
+    "with_height": 0,
+    "with_levels": 4,
+    "with_height_or_levels": 4,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_relations": 3,
+    "buildings_area_m2": 276341
+   },
+   "match": {
+    "eligible_closed_ways": 1096,
+    "any_positive_overlap": 1096,
+    "matched": 1091,
+    "half_covered": 1093,
+    "match_rate": 0.995,
+    "median_matched_height_m": 9.0
+   },
+   "eubucco": {
+    "buildings": 1319,
+    "with_positive_height": 1319,
+    "median_height_m": 8.4,
+    "median_interval_width_m": 2.6,
+    "height_source": {
+     "estimated": 1319
+    },
+    "geometry_source": {
+     "osm": 1104,
+     "msft": 215
+    },
+    "buildings_area_m2": 294109,
+    "not_in_osm": 215,
+    "not_in_osm_area_m2": 17066,
+    "not_in_osm_geometry_source": {
+     "osm": 2,
+     "msft": 213
+    },
+    "region_files": {
+     "RO11/RO114": 1845
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "M08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.993,
+   "tag_share": 0.004,
+   "footprint_gap_share": 0.195,
+   "footprint_gap_area_share": 0.062,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  },
+  "sighisoara": {
+   "name": "Sighișoara",
+   "role": "other",
+   "centre": {
+    "lon": 24.792569,
+    "lat": 46.219978,
+    "place_node": "n59722301",
+    "place_nodes_with_name": 1,
+    "source": "square",
+    "square": "Piața Cetății",
+    "square_id": "w19546675",
+    "square_to_place_node_m": 72
+   },
+   "osm": {
+    "wikidata_objects": 44,
+    "buildings": 1650,
+    "buildings_ways": 1650,
+    "with_height": 1,
+    "with_levels": 24,
+    "with_height_or_levels": 25,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 223194
+   },
+   "match": {
+    "eligible_closed_ways": 1625,
+    "any_positive_overlap": 1625,
+    "matched": 1617,
+    "half_covered": 1620,
+    "match_rate": 0.995,
+    "median_matched_height_m": 8.0
+   },
+   "eubucco": {
+    "buildings": 1729,
+    "with_positive_height": 1729,
+    "median_height_m": 7.9,
+    "median_interval_width_m": 2.0,
+    "height_source": {
+     "estimated": 1728,
+     "osm": 1
+    },
+    "geometry_source": {
+     "osm": 1649,
+     "msft": 80
+    },
+    "buildings_area_m2": 226572,
+    "not_in_osm": 82,
+    "not_in_osm_area_m2": 3950,
+    "not_in_osm_geometry_source": {
+     "osm": 5,
+     "msft": 77
+    },
+    "region_files": {
+     "RO12/RO125": 2575
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "H10"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.995,
+   "tag_share": 0.015,
+   "footprint_gap_share": 0.05,
+   "footprint_gap_area_share": 0.018,
+   "readiness": "ready",
+   "readiness_reason": null
+  },
+  "sinaia": {
+   "name": "Sinaia",
+   "role": "other",
+   "centre": {
+    "lon": 25.548137,
+    "lat": 45.345544,
+    "place_node": "n60012777",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 13,
+    "lmi_objects": 8,
+    "buildings": 603,
+    "buildings_ways": 603,
+    "with_height": 0,
+    "with_levels": 18,
+    "with_height_or_levels": 18,
+    "with_roof_shape": 0,
+    "with_lmi": 4,
+    "buildings_area_m2": 145661
+   },
+   "match": {
+    "eligible_closed_ways": 585,
+    "any_positive_overlap": 561,
+    "matched": 473,
+    "half_covered": 527,
+    "match_rate": 0.809,
+    "median_matched_height_m": 11.6
+   },
+   "eubucco": {
+    "buildings": 667,
+    "with_positive_height": 667,
+    "median_height_m": 11.1,
+    "median_interval_width_m": 4.4,
+    "height_source": {
+     "estimated": 667
+    },
+    "geometry_source": {
+     "osm": 557,
+     "msft": 110
+    },
+    "buildings_area_m2": 144109,
+    "not_in_osm": 99,
+    "not_in_osm_area_m2": 4723,
+    "not_in_osm_geometry_source": {
+     "osm": 6,
+     "msft": 93
+    },
+    "region_files": {
+     "RO31/RO316": 869
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "covers",
+    "5m": "none",
+    "ancpi_mnt_tiles": [
+     "F12"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.814,
+   "tag_share": 0.03,
+   "footprint_gap_share": 0.164,
+   "footprint_gap_area_share": 0.032,
+   "readiness": "one step",
+   "readiness_reason": "height share below 0.90"
+  },
+  "turda": {
+   "name": "Turda",
+   "role": "other",
+   "centre": {
+    "lon": 23.785364,
+    "lat": 46.568521,
+    "place_node": "n57772848",
+    "place_nodes_with_name": 1,
+    "source": "place node"
+   },
+   "osm": {
+    "wikidata_objects": 4,
+    "buildings": 790,
+    "buildings_ways": 790,
+    "with_height": 0,
+    "with_levels": 1,
+    "with_height_or_levels": 1,
+    "with_roof_shape": 0,
+    "with_lmi": 0,
+    "buildings_area_m2": 190857
+   },
+   "match": {
+    "eligible_closed_ways": 789,
+    "any_positive_overlap": 779,
+    "matched": 763,
+    "half_covered": 773,
+    "match_rate": 0.967,
+    "median_matched_height_m": 8.2
+   },
+   "eubucco": {
+    "buildings": 1145,
+    "with_positive_height": 1145,
+    "median_height_m": 7.2,
+    "median_interval_width_m": 2.2,
+    "height_source": {
+     "estimated": 1145
+    },
+    "geometry_source": {
+     "osm": 776,
+     "msft": 369
+    },
+    "buildings_area_m2": 214945,
+    "not_in_osm": 362,
+    "not_in_osm_area_m2": 26468,
+    "not_in_osm_geometry_source": {
+     "osm": 5,
+     "msft": 357
+    },
+    "region_files": {
+     "RO11/RO113": 1578
+    }
+   },
+   "lidar_zones": {
+    "0.5_m": "none",
+    "Ro_1m_Integral": "none",
+    "Ro_1m_Agregare5m": "none",
+    "2_m": "none",
+    "5m": "covers",
+    "ancpi_mnt_tiles": [
+     "I08"
+    ]
+   },
+   "urban_atlas_2021": {},
+   "inp_sketchfab_models": {
+    "models": 0,
+    "cc_by": 0,
+    "examples": []
+   },
+   "height_ready_share": 0.967,
+   "tag_share": 0.001,
+   "footprint_gap_share": 0.458,
+   "footprint_gap_area_share": 0.139,
+   "readiness": "one step",
+   "readiness_reason": "EUBUCCO footprint area missing in OSM above 5 %"
+  }
+ }
+}

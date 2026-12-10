@@ -1,0 +1,133 @@
+{
+ "credit": "EUBUCCO v0.2 (ODbL 1.0)",
+ "regions": {
+  "RO11": {
+   "sha256": "678c5675a93e2112e050d4b7f8c809a5b15bf2ae030f40b7b70c6ff422ca5049",
+   "rows": 1729217,
+   "geometry_source": {
+    "osm": 280599,
+    "msft": 1448618
+   },
+   "height_source": {
+    "estimated": 1728851,
+    "osm": 366
+   },
+   "floors_source": {
+    "estimated": 1724187,
+    "osm": 5030
+   }
+  },
+  "RO12": {
+   "sha256": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5",
+   "rows": 1465469,
+   "geometry_source": {
+    "osm": 440108,
+    "msft": 1025361
+   },
+   "height_source": {
+    "estimated": 1461644,
+    "osm": 3825
+   },
+   "floors_source": {
+    "estimated": 1445482,
+    "osm": 19987
+   }
+  },
+  "RO21": {
+   "sha256": "0f8b10e2401734b540ffa99da93e899086c4934ea6c5aedcd10da9362a864ad7",
+   "rows": 2428174,
+   "geometry_source": {
+    "osm": 192064,
+    "msft": 2236110
+   },
+   "height_source": {
+    "estimated": 2411168,
+    "osm": 17006
+   },
+   "floors_source": {
+    "estimated": 2411021,
+    "osm": 17153
+   }
+  },
+  "RO22": {
+   "sha256": "8adde6c6dff1ff0a2c7399bd145db21dfaca6ee8f9d27395ac8c259ab1efc078",
+   "rows": 1527360,
+   "geometry_source": {
+    "osm": 204134,
+    "msft": 1323226
+   },
+   "height_source": {
+    "estimated": 1526062,
+    "osm": 1298
+   },
+   "floors_source": {
+    "osm": 13179,
+    "estimated": 1514181
+   }
+  },
+  "RO31": {
+   "sha256": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
+   "rows": 2290549,
+   "geometry_source": {
+    "osm": 191363,
+    "msft": 2099186
+   },
+   "height_source": {
+    "estimated": 2290109,
+    "osm": 440
+   },
+   "floors_source": {
+    "osm": 12500,
+    "estimated": 2278049
+   }
+  },
+  "RO32": {
+   "sha256": "7feb046714a2883f4beacfad618397a2cebe6a64a045fe083531984860d8f2a9",
+   "rows": 413579,
+   "geometry_source": {
+    "osm": 171291,
+    "msft": 242288
+   },
+   "height_source": {
+    "estimated": 410732,
+    "osm": 2847
+   },
+   "floors_source": {
+    "estimated": 390037,
+    "osm": 23542
+   }
+  },
+  "RO41": {
+   "sha256": "467161583ba5054bd0674d90c398a08e00882657c6ff7c4d63c9fc63f6ddc21b",
+   "rows": 1761511,
+   "geometry_source": {
+    "osm": 226825,
+    "msft": 1534686
+   },
+   "height_source": {
+    "estimated": 1760360,
+    "osm": 1151
+   },
+   "floors_source": {
+    "osm": 42204,
+    "estimated": 1719307
+   }
+  },
+  "RO42": {
+   "sha256": "b6e36904d4c86c9cfeb1b531629ec9f2c5f7ee1d9ad68059ec3886c80ca8f551",
+   "rows": 1029221,
+   "geometry_source": {
+    "osm": 216831,
+    "msft": 812390
+   },
+   "height_source": {
+    "estimated": 1020946,
+    "osm": 8275
+   },
+   "floors_source": {
+    "estimated": 1020598,
+    "osm": 8623
+   }
+  }
+ }
+}
