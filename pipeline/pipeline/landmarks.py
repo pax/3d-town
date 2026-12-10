@@ -457,12 +457,13 @@ def build_model(key, cfg, outline, frame_part, terrain):
     c = outline.centroid
     ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
     uv = Polygon([((x - c.x) * ca + (y - c.y) * sa, -(x - c.x) * sa + (y - c.y) * ca) for x, y in outline.exterior.coords])
-    low, _ = building_base(outline, terrain)
+    low, high = building_base(outline, terrain)
     parts = MODELS[key]({**P, "foot": cfg["foot_m"]}, uv)
     model = Model(parts, (c.x, c.y, ang), low)
     if abs(model.max_h - P["height_m"]) > 0.01:
         raise LandmarkError(f"{P['name']}: highest point {model.max_h:.2f} m, spec {P['height_m']} m")
-    log.info("landmark %s: %d triangles, frame (%.2f, %.2f) a=%.2f, base %.2f m", key, model.triangles, c.x, c.y, ang, low)
+    log.info("landmark %s: %d triangles, frame (%.2f, %.2f) a=%.2f, base %.2f m, terrain relief under the outline %.2f m",
+             key, model.triangles, c.x, c.y, ang, low, high - low)
     return model
 
 
