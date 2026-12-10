@@ -10,14 +10,16 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 01: build pipeline, first version (`docs/briefs/01-pipeline.md`).
 - [x] Brief 02: Three.js viewer (`docs/briefs/02-viewer.md`), tested on the fixture only.
 - [x] Viewer screenshots on the real `brasov` release.
-- [ ] Run `pnpm e2e` on the real `brasov` release.
-- [ ] Viewer: portrait framing at zoom 1.0 shows the square small; no inertia; no BVH for picking.
 - [x] Brief 03: specs for roofs, landmarks, terrain (`docs/specs/`).
-- [~] (agent, 2026-12-10) Brief 04a: roofs v2 and terrain v2 (`docs/briefs/04a-roofs-terrain.md`).
+- [x] Brief 04a: roofs v2 and terrain v2 (`docs/briefs/04a-roofs-terrain.md`).
+- [ ] Buried uphill walls: 44 buildings are more than 3 m into the slope. Needs a terraced-base rule in `docs/specs/roofs.md` or `terrain.md`.
+- [ ] Roof pitch: 161 of 300 roofs get a lowered pitch, because the EUBUCCO height is taken as the total height. Check on real houses whether it is the eave height.
 - [x] Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
-- [ ] Landmark polish: lighter church colours (stone `#8A8172`, tiles `#6B4E3E`), round arcade arches, larger onion cap on the Casa Sfatului tower.
+- [ ] Landmark polish: round arcade arches, larger onion cap on the Casa Sfatului tower.
 - [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
-- [ ] Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`). Starts when brief 04a is merged.
+- [~] (agent, 2026-12-10) Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`).
+- [~] (agent, 2026-12-10) Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
+- [~] (agent, 2026-12-10) Opus review of pipeline and viewer against the specs.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person

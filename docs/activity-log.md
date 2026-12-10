@@ -56,3 +56,17 @@
 - **Measured:** Casa Sfatului 708 triangles, top 58.00 m. Biserica Neagră 1,090 triangles, top 65.00 m. `scene.glb` 2,611,556 bytes (before: 2,427,592). 125 tests pass (92 old, 33 new). Build time 3.0 s.
 - **Assumed:** all values that the spec marks as assumed, unchanged.
 - **Seen in the viewer (overseer):** both landmarks stand on their outlines and read from opposite bearings. The church is very dark next to the red roofs. Proposed colours: stone `#8A8172`, tiles `#6B4E3E`; not applied yet.
+
+### 2026-12-10 — Brief 04a: roofs v2 and terrain v2 (merged, `273d087`)
+
+- **Done:** straight-skeleton roofs with party walls (`compas_cgal`), a worker process for the solver, GEDTM30 terrain on a 10 m grid with a skirt, draped roads. `pipeline --fixture` writes `fixture-py/`. Full detail: `docs/briefs/reports/04a-roofs-terrain.md`.
+- **Hard:** the merge with brief 04b conflicted in `scene.py`; the overseer resolved it (landmark models skip the roof solver). Zero-area `polygonize` cells failed 5 solver checks until cells under 1e-4 m² were dropped. The CGAL crash on touching holes reproduces; the hole shrink cures it.
+- **Decided:** flat roofs put the deck at `h - 0.3` and the parapet top at `h`, because the spec text conflicts with the rule "nothing above `height_m`". The sliver limit is 1e-6 m², because a larger limit opens seams. Church colours lightened to stone `#8A8172`, tiles `#6B4E3E` (overseer).
+- **Measured (merged build, both landmarks included):**
+  - Roof shapes of 300 detailed buildings: skeleton 269, skeleton_cut 25, skeleton_single 1, OSM-tagged 5. Before: 132 flat.
+  - Fit: full pitch 111, pitch lowered 161, flat top 28. Solver: 297 calls, 0 errors, 0 timeouts, 0 crashes, 0 fallbacks.
+  - `scene.glb` 2,645,260 bytes. Build 3.9 s. 90 tests pass.
+  - Buried walls: median 0.94 m, p95 3.48 m, max 10.95 m; 44 buildings over 3 m (v1: 40). **The slope task failed.**
+  - Scene origin elevation: 587.52 m (GEDTM30), 586.27 m (GLO-30).
+- **Assumed:** pitches, the street rule, the 20 m extension, the EUBUCCO height as total height. None is checked against real roofs.
+- **Seen in the viewer (overseer):** the square now reads as a town of steep tiled roofs with open courtyards. Lowered pitches (161 of 300) make many roofs shallower than the real ones: the EUBUCCO total height limits the roof.
