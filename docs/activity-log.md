@@ -87,3 +87,24 @@
   - Work time: about 15 minutes of agent wall time, estimated from log timestamps.
 - **Assumed:** the origin elevation of 425.37 m (may be about 10 m high; no surveyed point checked). The cause of the 48 unmatched outlines.
 - **Seen (overseer):** the three squares, the cathedral with its spire (from OSM parts) and the street rows read well. The grey context ring is heavy: 625 volumes.
+
+## Review and polish
+
+### 2026-12-10 — Opus review (`docs/reviews/2026-12-10-opus-review.md`)
+
+- **Done:** independent review of pipeline, viewer and reports: 26 findings (1 high, 5 medium, 20 low). Axes, terrain orientation, match rule, height chain, colour handling and manifest hashes are verified correct.
+- **Hard:** the review could not run the two Brașov build tests, because they rewrite `SOURCES.json` on the NAS while another agent used it.
+- **Decided (overseer):**
+  - Contract v1.2: release licence in the manifest, `tower` roof shape, `roof_pitch_deg`, `floor_m`, selection by OSM reference in the URL. A `fid` shifts when the OSM input changes, so a shared link would select a different building.
+  - Floor rule on slopes (`terrain.md` §10): floor at the median outline sample, at most 2 m above the lowest sample, with a plinth below. The alternative, a terraced terrain cut, needs terrain finer than 30 m.
+  - Keep the EUBUCCO height as the total height. 29 buildings with both a floor count and a match have a EUBUCCO median of 3 m × floors + 6.6 m, which is too high for an eave.
+- **Measured (review):** all 16 detailed floor-count buildings in Brașov have an eave of 0.5 × height (F1). Buried over 3 m: 10 detailed and 36 context buildings, not "44 buildings". EUBUCCO matches by replay: 585 of 595.
+- **Assumed:** the EUBUCCO quotes came through a text extraction; check the PDF before citing them outside the project.
+
+### 2026-12-10 — Brief 06: viewer polish (merged, `c85faf6`)
+
+- **Done:** Romanian roof labels, portrait framing, `polygonOffset` on surfaces, town switch from `towns/index.json`, inertia, shots centred on the selected building, end-to-end checks on real towns. Full detail: `docs/briefs/reports/06-viewer-polish.md`.
+- **Hard:** the pan-limit check had fixture numbers and failed on Brașov; it now reads the manifest. A 60 ms glide rule cancelled the glide under software GL; the rule is 100 ms.
+- **Decided:** the town switch reloads the page. No BVH: a pick is far under the 8 ms limit.
+- **Measured (headless Chromium, software GL):** pick on Brașov: median 1.20 ms, max 2.70 ms; on Sibiu: median 1.50 ms, max 2.80 ms. 13 unit tests and 34 end-to-end checks pass on the fixture and on Brașov. Frame counter flat after a glide. Bundle 640 kB (163 kB gzip).
+- **Assumed:** flicker on a real GPU, the feel of the glide on a touch screen, pick time on a phone.

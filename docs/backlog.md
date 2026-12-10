@@ -22,8 +22,10 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Terrain checks T2 and T6 name Brașov values. Make them town-neutral (spec change).
 - [ ] Sibiu landmarks (Turnul Sfatului, cathedral polish) and the dormers called "the eyes of Sibiu".
 - [ ] `SOURCES.json` lives only on the NAS. Keep a copy in git.
-- [~] (agent, 2026-12-10) Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
-- [~] (agent, 2026-12-10) Opus review of pipeline and viewer against the specs.
+- [x] Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
+- [x] Opus review of pipeline and viewer (`docs/reviews/2026-12-10-opus-review.md`).
+- [~] (agent, 2026-12-10) Brief 07: pipeline fixes from the review, floor rule on slopes (`docs/briefs/07-review-fixes-pipeline.md`).
+- [~] (agent, 2026-12-10) Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
