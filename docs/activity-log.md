@@ -47,3 +47,12 @@
   - Casa Sfatului tower: 58 m. Sources conflict (58, 49, 40 m). The owner decides.
 - **Measured:** 300 buildings in the square: 2.0% relations, 2.0% with holes, 17.7% near-rectangular, 87.7% share a wall, 68 rows, 2% with a `roof:shape` tag. Solver: 300 of 300 footprints in 0.68 s; 3 of 293 need the first fallback. Height fit at 50°: 38% keep the pitch, 53% get a lower pitch, 8% are cut flat. GLO-30 minus GEDTM30: 1.4–1.6 m in built-up cells, 7.7 m on the forested hill.
 - **Assumed:** the pitch table (50° houses, 55° churches, 60° towers), ridges parallel to the street, whether the EUBUCCO height is the total or the eave height.
+
+### 2026-12-10 — Brief 04b: parametric landmarks (merged, `9aba1d9`)
+
+- **Done:** `pipeline/pipeline/landmarks.py` builds Casa Sfatului and Biserica Neagră from `towns/brasov/overrides/landmarks.yaml`. The generated volumes of both are suppressed. Full detail: `docs/briefs/reports/04b-landmarks.md`.
+- **Hard:** pinnacles and arcade piers floated with the spec values as written; short shafts and a 0.15 m offset cure it.
+- **Decided:** a failed outline guard stops the build. The landmark takes the `fid` of the outline, else the lowest `fid` of its removed parts.
+- **Measured:** Casa Sfatului 708 triangles, top 58.00 m. Biserica Neagră 1,090 triangles, top 65.00 m. `scene.glb` 2,611,556 bytes (before: 2,427,592). 125 tests pass (92 old, 33 new). Build time 3.0 s.
+- **Assumed:** all values that the spec marks as assumed, unchanged.
+- **Seen in the viewer (overseer):** both landmarks stand on their outlines and read from opposite bearings. The church is very dark next to the red roofs. Proposed colours: stone `#8A8172`, tiles `#6B4E3E`; not applied yet.

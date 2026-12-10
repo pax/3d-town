@@ -14,9 +14,10 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Viewer: portrait framing at zoom 1.0 shows the square small; no inertia; no BVH for picking.
 - [x] Brief 03: specs for roofs, landmarks, terrain (`docs/specs/`).
 - [~] (agent, 2026-12-10) Brief 04a: roofs v2 and terrain v2 (`docs/briefs/04a-roofs-terrain.md`).
-- [~] (agent, 2026-12-10) Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
+- [x] Brief 04b: parametric landmarks (`docs/briefs/04b-landmarks.md`).
+- [ ] Landmark polish: lighter church colours (stone `#8A8172`, tiles `#6B4E3E`), round arcade arches, larger onion cap on the Casa Sfatului tower.
 - [ ] Next three landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei (`docs/specs/landmarks.md` §4).
-- [ ] Brief 05: repeat in Sibiu with a new `town.yaml`. Log each engine change.
+- [ ] Brief 05: repeat in Sibiu (`docs/briefs/05-sibiu.md`). Starts when brief 04a is merged.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
