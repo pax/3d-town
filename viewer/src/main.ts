@@ -1,0 +1,487 @@
+import {
+  AmbientLight,
+  Color,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  PCFShadowMap,
+  Raycaster,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import { TabletopCamera } from './camera';
+import { decodeHash, encodeHash, wrapDeg } from './hash';
+import { KINDS, METHODS, formatHeight, isEstimate, methodInfo, sourceRows } from './labels';
+import { buildHighlight, fidOfHit, loadTown, setOverlay, type Town } from './town';
+import type { Overlay, ViewState } from './types';
+import './style.css';
+
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const log = (...a: unknown[]): void => {
+  if (DEBUG) console.debug('[town]', ...a);
+};
+const $ = <T extends HTMLElement>(id: string): T => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} lipsește`);
+  return el as T;
+};
+
+function showMessage(title: string, text: string): void {
+  $('loading').hidden = true;
+  $('message-title').textContent = title;
+  $('message-text').textContent = text;
+  $('message').hidden = false;
+}
+
+async function start(): Promise<void> {
+  const t0 = performance.now();
+  const canvas = $<HTMLCanvasElement>('view');
+
+  // ---- renderer ----
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  } catch (e) {
+    log('webgl failed', e);
+    showMessage('Nu putem afișa harta 3D', 'Browserul nu pornește WebGL. Încearcă alt browser sau activează accelerarea grafică.');
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // the scene is static: render the shadow map once
+
+  // ---- town ----
+  const initial = decodeHash(location.hash);
+  const explicit = initial.town !== undefined;
+  const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/';
+  let townId = initial.town ?? 'brasov';
+  let town: Town;
+  let notice = '';
+  try {
+    town = await loadTown(`${root}${townId}`, '1');
+  } catch (e) {
+    log('load failed', townId, e);
+    if (explicit || townId === 'fixture') {
+      showMessage('Nu am putut încărca harta', `Orașul „${townId}” nu se încarcă. ${(e as Error).message}`);
+      return;
+    }
+    try {
+      townId = 'fixture';
+      town = await loadTown(`${root}${townId}`, '1');
+      notice = 'Orașul Brașov nu este disponibil. Vezi o scenă de probă.';
+    } catch (e2) {
+      showMessage('Nu am putut încărca harta', (e2 as Error).message);
+      return;
+    }
+  }
+  const loadMs = performance.now() - t0;
+  const m = town.manifest;
+  document.title = `${m.name} 3D`;
+  $('town-name').textContent = m.name;
+
+  // ---- scene ----
+  const scene = new Scene();
+  scene.background = new Color('#dfe6ea');
+  scene.add(town.root);
+  scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 1.1));
+  scene.add(new AmbientLight(0xffffff, 0.35));
+
+  const R = town.sphere.radius;
+  const c = town.sphere.center;
+  const sun = new DirectionalLight(0xfff3dd, 2.6);
+  sun.position.copy(c).add(new Vector3(-0.55, 0.85, 0.5).normalize().multiplyScalar(R * 2));
+  sun.target.position.copy(c);
+  sun.castShadow = true;
+  const mapSize = Math.min(4096, renderer.capabilities.maxTextureSize);
+  sun.shadow.mapSize.set(mapSize, mapSize);
+  const sc = sun.shadow.camera;
+  sc.left = -R * 1.05;
+  sc.right = R * 1.05;
+  sc.top = R * 1.05;
+  sc.bottom = -R * 1.05;
+  sc.near = 1;
+  sc.far = R * 4.5;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.35;
+  sun.shadow.radius = 2.5;
+  scene.add(sun, sun.target);
+
+  const extent = {
+    panHalf: (m.size_m + m.buffer_m) / 2,
+    sizeM: m.size_m,
+    minY: town.bounds.min.y,
+    maxY: town.bounds.max.y + 60, // allow for tall buildings above the terrain
+    radius: R + 60,
+  };
+  const cam = new TabletopCamera(extent);
+
+  // ---- state ----
+  const state: ViewState = {
+    town: townId,
+    bearing: initial.bearing ?? m.home_camera.bearing,
+    tilt: initial.tilt ?? m.home_camera.tilt,
+    zoom: initial.zoom ?? m.home_camera.zoom,
+    cx: initial.cx ?? 0,
+    cz: initial.cz ?? 0,
+    selected: null,
+    overlay: initial.overlay ?? 'none',
+  };
+  cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
+  const resize = (): void => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    cam.resize(w, h);
+    requestRender();
+  };
+
+  // ---- render on demand ----
+  let pending = false;
+  let frames = 0;
+  function requestRender(): void {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      renderer.render(scene, cam.camera);
+      frames++;
+      $('needle').style.transform = `rotate(${-cam.view.bearing}deg)`;
+    });
+  }
+
+  // ---- hash sync ----
+  let hashTimer = 0;
+  const currentState = (): ViewState => ({
+    ...state,
+    bearing: wrapDeg(cam.view.bearing),
+    tilt: cam.view.tilt,
+    zoom: cam.view.zoom,
+    cx: cam.view.cx,
+    cz: cam.view.cz,
+  });
+  const writeHash = (): void => {
+    clearTimeout(hashTimer);
+    history.replaceState(null, '', `#${encodeHash(currentState())}`);
+  };
+  const scheduleHash = (): void => {
+    clearTimeout(hashTimer);
+    hashTimer = window.setTimeout(writeHash, 200);
+  };
+  cam.onChange = () => {
+    requestRender();
+    scheduleHash();
+  };
+
+  // ---- selection and card ----
+  let highlight: Group | null = null;
+  function select(fid: number | null): void {
+    if (highlight) {
+      scene.remove(highlight);
+      highlight.children.forEach((ch) => (ch as unknown as { geometry: { dispose(): void } }).geometry.dispose());
+      highlight = null;
+    }
+    if (fid !== null) {
+      highlight = buildHighlight(town, fid);
+      if (highlight) scene.add(highlight);
+      else fid = null;
+    }
+    state.selected = fid;
+    renderCard(fid);
+    requestRender();
+    scheduleHash();
+  }
+
+  function renderCard(fid: number | null): void {
+    const card = $('card');
+    if (fid === null) {
+      card.hidden = true;
+      return;
+    }
+    const b = town.buildings.get(fid);
+    card.hidden = false;
+    if (!b) {
+      $('card-title').textContent = 'Clădire fără date';
+      $('card-kind').textContent = '';
+      $('card-height').textContent = '';
+      $('card-method').hidden = true;
+      $('card-note').textContent = 'Nu avem date pentru această clădire.';
+      $('card-rows').replaceChildren();
+      return;
+    }
+    const mi = methodInfo(b.height_method);
+    $('card-title').textContent = b.name ?? 'Clădire fără nume';
+    $('card-kind').textContent = KINDS[b.kind] ?? b.kind;
+    $('card-height').textContent = formatHeight(b.height_m);
+    const badge = $('card-method');
+    badge.hidden = false;
+    badge.textContent = mi.label;
+    badge.style.background = mi.colour;
+    $('card-note').textContent = isEstimate(b) ? 'Înălțimea este o estimare, nu o măsurătoare.' : 'Înălțime din sursa indicată mai jos.';
+    const dl = $('card-rows');
+    dl.replaceChildren();
+    for (const r of sourceRows(b)) {
+      const dt = document.createElement('dt');
+      dt.textContent = r.label;
+      const dd = document.createElement('dd');
+      dd.textContent = r.value;
+      dl.append(dt, dd);
+    }
+  }
+  $('card-close').addEventListener('click', () => select(null));
+
+  // ---- overlay and legend ----
+  function setOverlayState(o: Overlay): void {
+    state.overlay = o;
+    setOverlay(town, o === 'method');
+    $('btn-overlay').setAttribute('aria-pressed', String(o === 'method'));
+    $('legend').hidden = o !== 'method';
+    requestRender();
+    scheduleHash();
+  }
+  const legend = $('legend-list');
+  const counts = m.stats.by_height_method;
+  const shown = [...METHODS, ...Object.keys(counts).filter((k) => !METHODS.some((x) => x.key === k)).map((k) => methodInfo(k))];
+  for (const mi of shown) {
+    const n = counts[mi.key] ?? 0;
+    if (!n) continue;
+    const li = document.createElement('li');
+    const sw = document.createElement('span');
+    sw.className = 'sw';
+    sw.style.background = mi.colour;
+    const label = document.createElement('span');
+    label.textContent = mi.label;
+    const num = document.createElement('span');
+    num.className = 'n';
+    num.textContent = String(n);
+    li.append(sw, label, num);
+    legend.append(li);
+  }
+  $('btn-overlay').addEventListener('click', () => setOverlayState(state.overlay === 'method' ? 'none' : 'method'));
+
+  // ---- credits ----
+  $('credit-text').textContent = [...m.sources.map((s) => s.credit), 'Înălțimile sunt estimări'].join(' · ');
+  const list = $('panel-sources');
+  for (const s of m.sources) {
+    const li = document.createElement('li');
+    li.append(document.createTextNode(`${s.name}${s.release ? ` (${s.release})` : ''}${s.licence ? `, ${s.licence}` : ''}. ${s.credit}. `));
+    if (s.url && /^https?:\/\//.test(s.url)) {
+      const a = document.createElement('a');
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = s.url;
+      li.append(a);
+    }
+    list.append(li);
+  }
+  $('panel-build').textContent = `Ediția ${m.id}, construită la ${m.built}. ${m.stats.buildings} clădiri.`;
+  const panel = $('panel');
+  $('btn-info').addEventListener('click', () => (panel.hidden = false));
+  $('panel-close').addEventListener('click', () => (panel.hidden = true));
+  panel.addEventListener('click', (e) => {
+    if (e.target === panel) panel.hidden = true;
+  });
+
+  // ---- buttons ----
+  const home = m.home_camera;
+  $('btn-compass').addEventListener('click', () => cam.animateTo({ bearing: 0 }));
+  $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: 0, cz: 0 }));
+  $('btn-rot-left').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing - 30 }, 300));
+  $('btn-rot-right').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing + 30 }, 300));
+  $('btn-zoom-in').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom * 1.4 }, 200));
+  $('btn-zoom-out').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom / 1.4 }, 200));
+
+  let toastTimer = 0;
+  const toast = (text: string): void => {
+    const el = $('toast');
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => (el.hidden = true), 2200);
+  };
+  $('btn-share').addEventListener('click', async () => {
+    writeHash();
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Linkul a fost copiat.');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      toast(ok ? 'Linkul a fost copiat.' : 'Nu am putut copia. Copiază adresa din bara browserului.');
+    }
+  });
+
+  // ---- pointer input ----
+  interface Ptr {
+    x: number;
+    y: number;
+  }
+  const pointers = new Map<number, Ptr>();
+  let mode: 'pan' | 'rotate' = 'pan';
+  let travel = 0;
+  let multi = false;
+  let downAt = 0;
+  let pinch: { dist: number; angle: number; my: number } | null = null;
+
+  const pinchOf = (): { dist: number; angle: number; mx: number; my: number } => {
+    const [a, b] = [...pointers.values()] as [Ptr, Ptr];
+    return { dist: Math.hypot(b.x - a.x, b.y - a.y), angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    cam.stopAnimation();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      travel = 0;
+      multi = false;
+      downAt = performance.now();
+      mode = e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey || e.ctrlKey) ? 'rotate' : 'pan';
+    } else if (pointers.size === 2) {
+      multi = true;
+      const p = pinchOf();
+      pinch = { dist: p.dist, angle: p.angle, my: p.my };
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    prev.x = e.clientX;
+    prev.y = e.clientY;
+    if (pointers.size === 1) {
+      travel += Math.abs(dx) + Math.abs(dy);
+      if (mode === 'pan') cam.panByPixels(dx, dy);
+      else cam.set({ bearing: cam.view.bearing + dx * 0.35, tilt: cam.view.tilt + dy * 0.25 });
+    } else if (pointers.size === 2 && pinch) {
+      const p = pinchOf();
+      const rect = canvas.getBoundingClientRect();
+      let dAngle = p.angle - pinch.angle;
+      if (dAngle > 180) dAngle -= 360;
+      if (dAngle < -180) dAngle += 360;
+      cam.zoomAt(p.dist / pinch.dist, p.mx - rect.left, p.my - rect.top);
+      cam.set({ bearing: cam.view.bearing - dAngle, tilt: cam.view.tilt + (p.my - pinch.my) * 0.25 });
+      pinch = { dist: p.dist, angle: p.angle, my: p.my };
+    }
+  });
+  const end = (e: PointerEvent): void => {
+    if (!pointers.has(e.pointerId)) return;
+    const wasSingle = pointers.size === 1;
+    pointers.delete(e.pointerId);
+    pinch = null;
+    if (e.type === 'pointerup' && wasSingle && !multi && travel < 8 && performance.now() - downAt < 700) pickAt(e.clientX, e.clientY);
+    if (pointers.size === 1) mode = 'pan'; // continue as a pan from the remaining finger
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      cam.stopAnimation();
+      const unit = e.deltaMode === 1 ? 33 : 1;
+      const rect = canvas.getBoundingClientRect();
+      cam.zoomAt(Math.exp(-e.deltaY * unit * 0.0015), e.clientX - rect.left, e.clientY - rect.top);
+    },
+    { passive: false },
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const step = (0.6 * m.size_m) / cam.view.zoom / 12;
+    const k = e.key;
+    let handled = true;
+    if (k === 'ArrowLeft') cam.panByMetres(-step, 0);
+    else if (k === 'ArrowRight') cam.panByMetres(step, 0);
+    else if (k === 'ArrowUp') cam.panByMetres(0, step);
+    else if (k === 'ArrowDown') cam.panByMetres(0, -step);
+    else if (k === 'q' || k === 'Q') cam.set({ bearing: cam.view.bearing - 5 });
+    else if (k === 'e' || k === 'E') cam.set({ bearing: cam.view.bearing + 5 });
+    else if (k === '+' || k === '=') cam.zoomAt(1.1);
+    else if (k === '-' || k === '_') cam.zoomAt(1 / 1.1);
+    else if (k === 'PageUp') cam.set({ tilt: cam.view.tilt + 3 });
+    else if (k === 'PageDown') cam.set({ tilt: cam.view.tilt - 3 });
+    else if (k === 'Escape') {
+      if (!panel.hidden) panel.hidden = true;
+      else select(null);
+    } else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  // ---- picking ----
+  const raycaster = new Raycaster();
+  function pickAt(clientX: number, clientY: number): void {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
+    raycaster.setFromCamera(ndc, cam.camera);
+    const hit = raycaster.intersectObjects(town.pickMeshes, false)[0];
+    const fid = hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    log('pick', fid);
+    select(fid);
+  }
+
+  // ---- go ----
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('hashchange', () => {
+    const h = decodeHash(location.hash);
+    if (h.town && h.town !== townId) {
+      location.reload();
+      return;
+    }
+    cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
+    setOverlayState(h.overlay ?? 'none');
+    select(h.selected ?? null);
+  });
+  setOverlayState(state.overlay);
+  if (initial.selected !== undefined) select(initial.selected);
+  renderer.shadowMap.needsUpdate = true;
+  cam.set({}); // apply the restored view and write the hash
+  renderer.render(scene, cam.camera);
+  $('loading').hidden = true;
+  if (notice) toast(notice);
+
+  const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
+    calls: renderer.info.render.calls,
+    triangles: renderer.info.render.triangles,
+    loadMs,
+    frames,
+  });
+  // Test and debug hook. It reads state, except `select`.
+  (window as unknown as { __town: unknown }).__town = {
+    info,
+    state: currentState,
+    select,
+    sceneTriangles: town.stats.triangles,
+    glbBytes: town.stats.bytes,
+    /** Screen position (client px) of the roof point above a building centroid, for test clicks. */
+    screenOf(fid: number): [number, number] | null {
+      const b = town.buildings.get(fid);
+      if (!b?.centroid) return null;
+      const ray = new Raycaster(new Vector3(b.centroid[0], 2000, b.centroid[1]), new Vector3(0, -1, 0));
+      const hit = ray.intersectObjects(town.pickMeshes, false)[0];
+      if (!hit) return null;
+      const v = hit.point.clone().project(cam.camera);
+      const rect = canvas.getBoundingClientRect();
+      return [rect.left + ((v.x + 1) / 2) * rect.width, rect.top + ((1 - v.y) / 2) * rect.height];
+    },
+  };
+  log('ready', info());
+}
+
+start().catch((e: unknown) => {
+  console.error(e);
+  showMessage('Ceva nu a mers', e instanceof Error ? e.message : String(e));
+});

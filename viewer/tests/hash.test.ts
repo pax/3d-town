@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { decodeHash, encodeHash } from '../src/hash';
+import type { ViewState } from '../src/types';
+
+const base: ViewState = { town: 'brasov', bearing: 30, tilt: 50, zoom: 1, cx: 12.5, cz: -40.2, selected: 17, overlay: 'method' };
+
+describe('hash round trip', () => {
+  it('restores every field', () => {
+    const h = encodeHash(base);
+    expect(h).toBe('t=brasov&b=30&p=50&z=1&c=12.5,-40.2&s=17&o=method');
+    expect(decodeHash(`#${h}`)).toEqual(base);
+  });
+
+  it('omits selection and overlay when off, and decodes them as absent', () => {
+    const h = encodeHash({ ...base, selected: null, overlay: 'none' });
+    expect(h).not.toContain('s=');
+    expect(h).not.toContain('o=');
+    const d = decodeHash(h);
+    expect(d.selected).toBeUndefined();
+    expect(d.overlay).toBe('none');
+  });
+
+  it('wraps the bearing into [0, 360)', () => {
+    expect(decodeHash('b=-30').bearing).toBe(330);
+    expect(decodeHash('b=725').bearing).toBe(5);
+    expect(encodeHash({ ...base, bearing: -90 })).toContain('b=270');
+  });
+
+  it('rounds on encode so that encode(decode(h)) is stable', () => {
+    const h = encodeHash({ ...base, bearing: 33.333333, zoom: 1.23456, cx: 0.04999, cz: 99.96 });
+    expect(encodeHash({ ...base, ...decodeHash(h) })).toBe(h);
+  });
+
+  it('clamps tilt and zoom, and ignores garbage', () => {
+    const d = decodeHash('t=a b&p=5&z=99&c=1&s=x&o=zzz');
+    expect(d.town).toBeUndefined();
+    expect(d.tilt).toBe(20);
+    expect(d.zoom).toBe(8);
+    expect(d.cx).toBeUndefined();
+    expect(d.selected).toBeUndefined();
+    expect(d.overlay).toBe('none');
+  });
+});

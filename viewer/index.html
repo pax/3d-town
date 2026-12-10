@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#dfe6ea" />
+  <title>Hartă 3D</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
+
+  <header id="title"><span id="town-name"></span></header>
+
+  <nav id="controls" aria-label="Comenzi hartă">
+    <button id="btn-compass" type="button" aria-label="Orientare spre nord" title="Orientare spre nord">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g id="needle"><path d="M12 3 16 13H8z" fill="#c9473d"/><path d="M12 21 8 13h8z" fill="#5b6770"/></g><circle cx="12" cy="13" r="1.4" fill="#fff"/></svg>
+    </button>
+    <button id="btn-home" type="button" aria-label="Vedere inițială" title="Vedere inițială">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-rot-left" type="button" aria-label="Rotește la stânga" title="Rotește la stânga (Q)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-rot-right" type="button" aria-label="Rotește la dreapta" title="Rotește la dreapta (E)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="btn-zoom-in" type="button" aria-label="Mărește" title="Mărește (+)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-zoom-out" type="button" aria-label="Micșorează" title="Micșorează (−)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-overlay" type="button" aria-label="Colorează după sursa înălțimii" aria-pressed="false" title="Colorează după sursa înălțimii">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="#e8962b"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="#2d7fd1"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="#2f9e6b"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="#c9473d"/></svg>
+    </button>
+    <button id="btn-share" type="button" aria-label="Copiază linkul" title="Copiază linkul">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button id="btn-info" type="button" aria-label="Credite și informații" title="Credite și informații">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>
+    </button>
+  </nav>
+
+  <section id="legend" hidden aria-label="Legenda sursei înălțimii">
+    <h3>Sursa înălțimii</h3>
+    <ul id="legend-list"></ul>
+  </section>
+
+  <aside id="card" hidden aria-live="polite">
+    <button id="card-close" type="button" aria-label="Închide fișa clădirii">×</button>
+    <h2 id="card-title"></h2>
+    <p id="card-kind"></p>
+    <p id="card-height"></p>
+    <p id="card-method"></p>
+    <p id="card-note"></p>
+    <dl id="card-rows"></dl>
+  </aside>
+
+  <footer id="credit-line"><span id="credit-text"></span></footer>
+
+  <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <div class="panel-body">
+      <button id="panel-close" type="button" aria-label="Închide">×</button>
+      <h2 id="panel-title">Credite și informații</h2>
+      <p class="warn">Înălțimile sunt estimări. Harta nu este făcută pentru măsurători.</p>
+      <h3>Surse de date</h3>
+      <ul id="panel-sources"></ul>
+      <h3>Comenzi</h3>
+      <ul class="help">
+        <li>Mouse: trage pentru a deplasa. Clic dreapta sau Shift și tragere pentru a roti. Rotița mărește.</li>
+        <li>Touch: un deget deplasează. Două degete rotesc, măresc și înclină.</li>
+        <li>Tastatură: săgeți pentru deplasare, Q și E pentru rotire, + și − pentru mărire, PgUp și PgDn pentru înclinare.</li>
+        <li>Atinge o clădire pentru a vedea baza înălțimii ei.</li>
+      </ul>
+      <p id="panel-build"></p>
+    </div>
+  </section>
+
+  <section id="message" hidden role="alert"><div><h2 id="message-title"></h2><p id="message-text"></p></div></section>
+  <div id="loading" role="status">Se încarcă harta…</div>
+  <div id="toast" role="status" hidden></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

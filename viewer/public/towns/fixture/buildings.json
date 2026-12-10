@@ -1,0 +1,242 @@
+{
+ "schema": 1,
+ "buildings": {
+  "1": {
+   "osm": "way/5000011",
+   "name": "Casa Roșie",
+   "kind": "building",
+   "height_m": 12.8,
+   "eave_m": 7.5,
+   "levels": null,
+   "roof_shape": "gabled",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100037",
+    "iou": 0.8,
+    "interval_m": [
+     10.9,
+     15.4
+    ]
+   },
+   "centroid": [
+    -90,
+    -60
+   ]
+  },
+  "2": {
+   "osm": "way/5000022",
+   "kind": "building",
+   "height_m": 14,
+   "eave_m": 9.3,
+   "levels": null,
+   "roof_shape": "gabled",
+   "height_method": "osm_height",
+   "height_source": {
+    "dataset": "OpenStreetMap",
+    "id": "height tag"
+   },
+   "centroid": [
+    -20,
+    -70
+   ]
+  },
+  "3": {
+   "osm": "way/5000033",
+   "kind": "building",
+   "height_m": 10.1,
+   "eave_m": 6,
+   "levels": 2,
+   "roof_shape": "gabled",
+   "height_method": "osm_levels",
+   "height_source": {
+    "dataset": "OpenStreetMap",
+    "id": "building:levels=2"
+   },
+   "centroid": [
+    20,
+    -75
+   ]
+  },
+  "4": {
+   "osm": "way/5000044",
+   "name": "Hotel Central",
+   "kind": "building",
+   "height_m": 16.2,
+   "eave_m": 10.4,
+   "levels": null,
+   "roof_shape": "gabled",
+   "height_method": "override",
+   "height_source": {
+    "dataset": "towns/fixture/overrides",
+    "id": "review-2026-12-01"
+   },
+   "centroid": [
+    60,
+    -60
+   ]
+  },
+  "5": {
+   "osm": "way/5000055",
+   "kind": "building",
+   "height_m": 10,
+   "eave_m": 6.2,
+   "levels": null,
+   "roof_shape": "hipped",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100185",
+    "iou": 0.9,
+    "interval_m": [
+     8.5,
+     12
+    ]
+   },
+   "centroid": [
+    -100,
+    -10
+   ]
+  },
+  "6": {
+   "osm": "way/5000066",
+   "kind": "building",
+   "height_m": 12.4,
+   "eave_m": 8.1,
+   "levels": null,
+   "roof_shape": "gabled",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100222",
+    "iou": 0.7,
+    "interval_m": [
+     10.5,
+     14.9
+    ]
+   },
+   "centroid": [
+    30,
+    70
+   ]
+  },
+  "7": {
+   "osm": "way/5000077",
+   "kind": "building",
+   "height_m": 8,
+   "eave_m": 8,
+   "levels": null,
+   "roof_shape": "flat",
+   "height_method": "default",
+   "height_source": {
+    "dataset": "Valoare implicită",
+    "id": "8 m"
+   },
+   "centroid": [
+    -20,
+    70
+   ]
+  },
+  "8": {
+   "osm": "way/5000088",
+   "kind": "building",
+   "height_m": 8.9,
+   "eave_m": 5.1,
+   "levels": null,
+   "roof_shape": "gabled",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100296",
+    "iou": 0.9,
+    "interval_m": [
+     7.6,
+     10.7
+    ]
+   },
+   "centroid": [
+    90,
+    10
+   ]
+  },
+  "9": {
+   "osm": "way/6000117",
+   "kind": "context",
+   "height_m": 12,
+   "eave_m": 12,
+   "levels": null,
+   "roof_shape": "flat",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100333",
+    "iou": 0.7,
+    "interval_m": [
+     10.2,
+     14.4
+    ]
+   },
+   "centroid": [
+    -200,
+    60
+   ]
+  },
+  "10": {
+   "osm": "way/6000130",
+   "kind": "context",
+   "height_m": 9,
+   "eave_m": 9,
+   "levels": null,
+   "roof_shape": "flat",
+   "height_method": "default",
+   "height_source": {
+    "dataset": "Valoare implicită",
+    "id": "8 m"
+   },
+   "centroid": [
+    170,
+    -150
+   ]
+  },
+  "11": {
+   "osm": "way/6000143",
+   "kind": "context",
+   "height_m": 14,
+   "eave_m": 14,
+   "levels": null,
+   "roof_shape": "flat",
+   "height_method": "eubucco_estimate",
+   "height_source": {
+    "dataset": "EUBUCCO v0.2",
+    "id": "RO12-100407",
+    "iou": 0.9,
+    "interval_m": [
+     11.9,
+     16.8
+    ]
+   },
+   "centroid": [
+    190,
+    60
+   ]
+  },
+  "12": {
+   "osm": "way/7000012",
+   "name": "Turnul Sfatului",
+   "kind": "landmark",
+   "height_m": 44,
+   "eave_m": 30,
+   "levels": null,
+   "roof_shape": "hipped",
+   "height_method": "landmark_model",
+   "height_source": {
+    "dataset": "Model parametric",
+    "id": "turnul-sfatului"
+   },
+   "centroid": [
+    10,
+    -30
+   ]
+  }
+ }
+}
