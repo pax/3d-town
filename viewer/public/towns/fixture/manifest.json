@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "fixture",
+  "name": "Fixture (synthetic)",
+  "built": "2026-01-01T00:00:00Z",
+  "origin": {
+    "lon": 25.589,
+    "lat": 45.642,
+    "east": 546028.31,
+    "north": 460419.38,
+    "elevation": 600.0,
+    "crs": "EPSG:3844"
+  },
+  "size_m": 120,
+  "buffer_m": 30,
+  "home_camera": {
+    "bearing": 30,
+    "tilt": 50,
+    "zoom": 1.0
+  },
+  "files": {
+    "scene": {
+      "path": "scene.glb",
+      "sha256": "a7b3f2c460671cbf80a65321db2337a45529b3e18afe6b8c4de3a98ef996cc66",
+      "bytes": 295152
+    },
+    "buildings": {
+      "path": "buildings.json",
+      "sha256": "d0d79ffc7c3e0da36967ab551f42d6292b501b98ea1318b868b73a870a76ff4a",
+      "bytes": 2313
+    }
+  },
+  "sources": [
+    {
+      "name": "Synthetic fixture",
+      "release": "none",
+      "licence": "CC0 (invented geometry)",
+      "credit": "Synthetic data for viewer tests",
+      "url": ""
+    }
+  ],
+  "stats": {
+    "buildings": 9,
+    "by_height_method": {
+      "osm_levels": 1,
+      "osm_height": 2,
+      "eubucco_estimate": 2,
+      "override": 1,
+      "landmark_model": 1,
+      "default": 2
+    },
+    "by_roof_shape": {
+      "gabled": 2,
+      "hipped": 1,
+      "pyramidal": 2,
+      "flat": 4
+    }
+  }
+}
