@@ -170,15 +170,70 @@ def test_walls_face_outward_on_the_courtyard_block(tmp_path):
 SOURCES = Path("/Volumes/geana/NAS-devbox/3d-cities/sources/SOURCES.json")
 
 
-@pytest.mark.skipif(not SOURCES.exists(), reason="pinned sources are not on this machine")
+GEDTM_WINDOW = SOURCES.parent / "gedtm30_brasov_window.tif"
+needs_sources = pytest.mark.skipif(not (SOURCES.exists() and GEDTM_WINDOW.exists()), reason="pinned sources are not on this machine")
+TURNUL_ALB = "way/560348172"
+
+
+def check_brasov(folder, table):
+    manifest = json.loads((folder / "manifest.json").read_text())
+    # T2: the origin elevation (Brasov, measured 586.0 m in the DEM cell)
+    assert 584 <= manifest["origin"]["elevation"] <= 590, manifest["origin"]
+    return manifest
+
+
+@needs_sources
 def test_brasov_build_is_valid_and_stable(tmp_path):
+    from pipeline import roofs
     from pipeline.build import build_town
     a, b = tmp_path / "a", tmp_path / "b"
     build_town(REPO / "towns/brasov/town.yaml", a)
+    stats = dict(roofs.LAST_STATS)
     build_town(REPO / "towns/brasov/town.yaml", b)
-    table, _ = check_release(a)
+    table, scene = check_release(a)
     check_scene_v2(a, table)
+    manifest = check_brasov(a, table)
     assert (a / "buildings.json").read_bytes() == (b / "buildings.json").read_bytes()
     assert (a / "scene.glb").read_bytes() == (b / "scene.glb").read_bytes()
     assert len(table) > 300
     assert (a / "scene.glb").stat().st_size <= 3 * 1024 * 1024
+    # R4, R7, R8, R9, R10 (docs/specs/roofs.md section 7). The numbers go into the report.
+    detailed = sum(t["kind"] == "building" for t in table.values())
+    print("roof stats:", {k: v for k, v in stats.items() if k != "fit"})
+    assert stats["r4_violations"] == [], f"R4: {stats['r4_violations']}"
+    assert stats["fallback2"] + stats["fallback3"] <= 0.02 * detailed, "R8"
+    assert stats["solver_errors"] + stats["timeouts"] + stats["crashes"] <= 0.02 * stats["solver_calls"], "R9"
+    assert stats["seconds"] <= 60, "R10"
+    # licence lines of docs/specs/terrain.md section 6
+    names = {s["name"]: s for s in manifest["sources"]}
+    assert "CC BY 4.0" in names["GEDTM30"]["licence"] and "doi:10.5281/zenodo.14900180" in names["GEDTM30"]["credit"]
+    assert "COPERNICUS" in names["Copernicus DEM GLO-30"]["credit"]
+    # T6: the base of Turnul Alb within 5 m of the GEDTM30 value at its centroid (a warning, not a stop)
+    rec = next(r for r in table.values() if r["osm"] == TURNUL_ALB)
+    walls = scene.geometry["walls"]
+    fid = int(next(k for k, r in table.items() if r["osm"] == TURNUL_ALB))
+    wsel = np.asarray(walls.vertex_attributes["_FEATURE_ID"]).ravel() == fid
+    base = float(np.asarray(walls.vertices)[wsel, 1].min() + 0.3) + manifest["origin"]["elevation"]
+    import rasterio
+    from pyproj import Transformer
+    o = manifest["origin"]
+    lon, lat = Transformer.from_crs(3844, 4326, always_xy=True).transform(o["east"] + rec["centroid"][0], o["north"] - rec["centroid"][1])
+    with rasterio.open(GEDTM_WINDOW) as src:
+        ref = next(src.sample([(lon, lat)]))[0]
+    if abs(base - ref) > 5:
+        import warnings
+        warnings.warn(f"T6: Turnul Alb base {base:.1f} m, GEDTM30 {ref:.1f} m")
+
+
+@needs_sources
+def test_brasov_glo30_fallback_and_licence_lines(tmp_path):
+    from pipeline.build import build_town
+    yaml = tmp_path / "town.yaml"
+    yaml.write_text((REPO / "towns/brasov/town.yaml").read_text().replace("source: gedtm30", "source: glo30"))
+    out = tmp_path / "out"
+    build_town(yaml, out)
+    table, _ = check_release(out)
+    check_scene_v2(out, table)
+    manifest = check_brasov(out, table)
+    assert "GEDTM30" not in {s["name"] for s in manifest["sources"]}          # the Copernicus notice alone
+    assert any("COPERNICUS" in s["credit"] for s in manifest["sources"])
