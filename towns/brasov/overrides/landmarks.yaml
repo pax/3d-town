@@ -209,6 +209,7 @@ bastionul_tesatorilor:
     M: [[18.56, -17.43], [18.62, 14.08], [8.69, 14.27], [2.62, 14.56], [-5.47, 13.96], [-13.88, 12.09], [-17.77, 8.97], [-20.47, 4.64], [-21.45, 0.23], [-19.92, -5.67], [-16.22, -10.78]]
     C77: [[10.88, -8.12], [10.91, 6.53], [8.43, 6.57], [2.73, 6.84], [-4.35, 6.32], [-10.46, 4.96], [-11.94, 3.78], [-13.24, 1.69], [-13.53, 0.37], [-12.83, -2.33], [-11.77, -3.79]]
     C: [[10.58, -7.76], [10.61, 6.23], [8.42, 6.27], [2.73, 6.54], [-4.30, 6.02], [-10.33, 4.68], [-11.71, 3.57], [-12.96, 1.57], [-13.22, 0.38], [-12.55, -2.20], [-11.60, -3.52]]
+  open_courtyard: true    # false = the spec as written: TS1 and TS2 are solid and close the courtyard at 7.0 and 8.2 m
   TS1: {h: [0, 7.0], color: "#DCD6C8"}
   TS2: {h: [7.0, 8.2], color: "#A4563B"}
   TS3: {h: [0, 9.5], color: "#E4DFD3"}
@@ -217,9 +218,10 @@ bastionul_tesatorilor:
   # The three towers. UNVERIFIED layout (section 12.1): tall tower at the S corner, small ones at the E and N corners.
   # Each tower: a square in a frame (d, s) that starts at `corner` in the local frame; d runs along `n`, s turns
   # 90 degrees counter-clockwise from it. Change a corner here when the layout is checked against a scan.
+  # S: s starts at -0.1 and E: d ends at 5.1, so that the outer face stands 0.1 m proud of the ring wall (no z-fighting).
   towers:
-    S: {corner: [-16.22, -10.78], n: [0.9822, -0.1878], d: [0, 6.0], s: [0, 6.0], h: 18.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
-    E: {corner: [13.56, -17.43], n: [1, 0], d: [0, 5.0], s: [0, 5.0], h: 16.0, apex_h: 19.5, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
+    S: {corner: [-16.22, -10.78], n: [0.9822, -0.1878], d: [0, 6.0], s: [-0.1, 6.0], h: 18.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
+    E: {corner: [13.56, -17.43], n: [1, 0], d: [0, 5.1], s: [0, 5.0], h: 16.0, apex_h: 19.5, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
     N: {corner: [11.76, 11.66], n: [1, 0], d: [0, 7.18], s: [0, 7.18], h: 14.5, apex_h: 17.5, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
 
 biserica_sf_nicolae:

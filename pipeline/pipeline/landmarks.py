@@ -549,8 +549,15 @@ def bastionul_tesatorilor(P, outline_uv):
     foot = -P["foot"]
     S, M, C77, C = (P["rings"][k] for k in ("S", "M", "C77", "C"))
     ts1, ts2, ts3, ts4, ts5 = (P[k] for k in ("TS1", "TS2", "TS3", "TS4", "TS5"))
-    parts.add("TS1", prism(S, foot, ts1["h"][1]), ts1["color"])
-    parts.add("TS2", frustum(S, ts2["h"][0], M, ts2["h"][1]), ts2["color"])
+    if P["open_courtyard"]:
+        # decision (brief 12): the prism of S and the frustum S -> M of the spec are solid and close the courtyard
+        # at 7.0 and 8.2 m, in tile colour. TS1 gets the hole C77 (the gallery ring TS4 fills it up to C; a hole C would
+        # put the TS1 wall in the plane of the TS4 wall) and TS2 is a loft (a tube, no caps).
+        parts.add("TS1", prism(Polygon(S, [C77]), foot, ts1["h"][1]), ts1["color"])
+        parts.add("TS2", loft([(S, ts2["h"][0]), (M, ts2["h"][1]), (M, ts2["h"][0])]), ts2["color"])
+    else:
+        parts.add("TS1", prism(S, foot, ts1["h"][1]), ts1["color"])
+        parts.add("TS2", frustum(S, ts2["h"][0], M, ts2["h"][1]), ts2["color"])
     parts.add("TS3", prism(Polygon(M, [C77]), foot, ts3["h"][1]), ts3["color"])
     parts.add("TS4", prism(Polygon(C77, [C]), foot, ts4["h"][1]), ts4["color"])
     parts.add("TS5", loft([(M, ts5["h_outer"]), (C, ts5["h_inner"]), (M, ts5["h_inner"])]), ts5["color"])
