@@ -19,3 +19,19 @@
 - **Decided:** own camera controller of about 150 lines, not MapControls (cost: no inertia). Static shadow map. Vertex colours are linear.
 - **Measured (fixture, headless Chromium with software GL, 1280×800):** 9 unit tests pass, 26 end-to-end checks pass, 9 draw calls per frame, 6,946 triangles, bundle 637 kB (162 kB gzip), first load 1,358 ms on localhost.
 - **Assumed:** real GPU and phone frame rates, iOS Safari behaviour, picking speed on the real scene (no BVH).
+
+### 2026-12-10 — Brief 01: build pipeline v1 (merged, `fe70a53`)
+
+- **Done:** `pipeline/` builds `towns/brasov/town.yaml` from pinned sources into `scene.glb`, `buildings.json` and `manifest.json`. The viewer loads the real release. Full detail: `docs/briefs/reports/01-pipeline.md`.
+- **Hard:** both agents wrote a fixture to the same path. The merge keeps the viewer fixture, because the viewer tests use its ids. `pipeline --fixture` overwrites it: move that output in brief 04.
+- **Decided:** the EUBUCCO match includes relations and all OSM buildings (stricter than the audit script). `osm_levels` gives the wall height; the roof adds its rise. `min_height` is ignored.
+- **Measured (Brașov, 500 m square + 150 m ring):**
+  - 603 buildings: 307 detailed, 296 context. EUBUCCO matched 588 of 595 outlines.
+  - Height method: eubucco_estimate 557, osm_levels 28, default 10, osm_height 8.
+  - Roof shape: flat 428 (296 are context), pyramidal 91, gabled 70, hipped 14.
+  - `scene.glb` 2,427,592 bytes, 54,185 triangles, 8 draw calls per frame. 92 pipeline tests pass. Two builds give identical bytes.
+  - Terrain range in the 800 m box: 578.8–668.5 m. 40 buildings are buried more than 3 m on the uphill side.
+  - Viewer on the real scene (headless Chromium, software GL): first load 1,226 ms on localhost.
+  - Downloads: Romania PBF 335 MB, RO12.parquet 190 MB, DEM tile 42.5 MB.
+- **Assumed:** EUBUCCO geometry is EPSG:3035. 3 m per level, 30° pitch. No height was checked against an independent source.
+- **Seen in the screenshots (overseer):** the street plan, the square and the Tâmpa-side slope read correctly. Roofs are the weak point: 132 of 307 detailed buildings are flat, and Biserica Neagră is a flat block.
