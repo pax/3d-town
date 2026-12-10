@@ -1,9 +1,11 @@
 id: brasov
 name: Brașov
 centre: {lon: 25.5890, lat: 45.6420}   # Piața Sfatului
-size_m: 500          # the detailed scene is a square of this side
-buffer_m: 150        # context ring: buildings as plain grey volumes, terrain apron
+size_m: 2500         # the detailed scene is a square of this side: 5 x 5 tiles, Tâmpa to the Warthe hill
+tile_m: 500          # tiled release (scene contract v2); size_m is an odd multiple of tile_m
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # wooded ground and instanced trees (natural=wood, landuse=forest)
 eubucco_region: RO12
 seed: 1
-home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}   # zoom 1 frames one tile (tile_m), like the 500 m scene
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md

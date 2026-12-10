@@ -18,6 +18,7 @@ PALETTE = {
     "water": (120, 160, 182),
     "context": (176, 176, 180),
     "tree": (96, 132, 84),
+    "forest": (86, 120, 76),          # wooded ground (natural=wood, landuse=forest), darker than "green"
     "landmark_wall": (222, 212, 190),
     "landmark_roof": (112, 150, 138),
 }
@@ -45,6 +46,7 @@ class Building:
     roof_pitch_deg: float | None = None   # pitch after the height fit
     floor_m: float | None = None     # plinth: floor level above the lowest outline sample (terrain.md section 10)
     model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
+    tile: str | None = None          # tile id in a tiled release (scene contract v2)
 
 
 class Layer:

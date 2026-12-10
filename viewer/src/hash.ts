@@ -2,7 +2,8 @@ import type { Overlay, ViewState } from './types';
 
 export const TILT_MIN = 20;
 export const TILT_MAX = 80;
-export const ZOOM_MIN = 0.5;
+export const ZOOM_MIN = 0.05;     // the lowest zoom a link can ask for; each scene sets its own limit (SceneExtent.zoomMin)
+export const ZOOM_MIN_DEFAULT = 0.5;
 export const ZOOM_MAX = 8;
 
 const num = (s: string | null | undefined): number | null => {

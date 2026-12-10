@@ -84,7 +84,9 @@ try {
     for (let i = 0; i < 80; i++) await page.keyboard.press('+');
     check('zoom capped at 8', (await state(page)).zoom === 8);
     for (let i = 0; i < 120; i++) await page.keyboard.press('-');
-    check('zoom floor at 0.5', (await state(page)).zoom === 0.5);
+    const mf0 = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
+    const zoomFloor = mf0.tiles ? (0.7 * mf0.tiles.tile_m) / mf0.size_m : 0.5; // a tiled scene zooms out to show all of it
+    check(`zoom floor at ${zoomFloor}`, near((await state(page)).zoom, zoomFloor, 1e-6));
     for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
     const s = await state(page);
     const mf = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
@@ -204,7 +206,7 @@ try {
       if (t.id === town) continue;
       // The dev server answers a missing file with index.html (HTTP 200), so test for real JSON.
       const json = await (await page.request.get(`${url}towns/${t.id}/manifest.json`)).json().catch(() => null);
-      (json?.schema === 1 ? ok : bad).push(t.id);
+      (json?.schema === 1 || json?.schema === 2 ? ok : bad).push(t.id);
     }
     if (ok.length) {
       const other = ok[0];

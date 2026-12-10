@@ -1,5 +1,5 @@
 import { MathUtils, OrthographicCamera, Vector3 } from 'three';
-import { TILT_MAX, TILT_MIN, ZOOM_MAX, ZOOM_MIN, wrapDeg } from './hash';
+import { TILT_MAX, TILT_MIN, ZOOM_MAX, ZOOM_MIN_DEFAULT, wrapDeg } from './hash';
 
 export interface CameraView {
   bearing: number;
@@ -12,8 +12,12 @@ export interface CameraView {
 export interface SceneExtent {
   /** Half-size of the area the view centre may reach (metres). */
   panHalf: number;
-  /** Scene size in metres, sets the zoom 1.0 framing. */
+  /** Size in metres that sets the zoom 1.0 framing: the scene side, or the tile side of a tiled scene. */
   sizeM: number;
+  /** The lowest zoom. Default 0.5; a tiled scene sets a lower one so that the whole scene fits. */
+  zoomMin?: number;
+  /** Height of the point the camera looks at. Default: the middle of minY and maxY. A scene with high hills sets the height of the town. */
+  targetY?: number;
   /** Lowest and highest scene y. */
   minY: number;
   maxY: number;
@@ -73,7 +77,7 @@ export class TabletopCamera {
     return {
       bearing: wrapDeg(v.bearing),
       tilt: MathUtils.clamp(v.tilt, TILT_MIN, TILT_MAX),
-      zoom: MathUtils.clamp(v.zoom, ZOOM_MIN, ZOOM_MAX),
+      zoom: MathUtils.clamp(v.zoom, this.ext.zoomMin ?? ZOOM_MIN_DEFAULT, ZOOM_MAX),
       cx: MathUtils.clamp(v.cx, -p, p),
       cz: MathUtils.clamp(v.cz, -p, p),
     };
@@ -94,7 +98,7 @@ export class TabletopCamera {
     cam.top = halfH;
     cam.bottom = -halfH;
     const e = this.ext;
-    const ty = (e.minY + e.maxY) / 2;
+    const ty = e.targetY ?? (e.minY + e.maxY) / 2;
     // The camera must be above the highest point at the lowest tilt, and outside the scene sphere.
     const lowestSin = Math.sin(rad(TILT_MIN));
     const dist = Math.max(e.radius * 2.5, (e.maxY - ty + 30) / lowestSin);
@@ -185,7 +189,7 @@ export class TabletopCamera {
   /** Zoom by a factor and keep the ground point under (px, py) fixed on screen. */
   zoomAt(factor: number, px = this.width / 2, py = this.height / 2): void {
     const before = this.groundAt(px, py);
-    const zoom = MathUtils.clamp(this.view.zoom * factor, ZOOM_MIN, ZOOM_MAX);
+    const zoom = MathUtils.clamp(this.view.zoom * factor, this.ext.zoomMin ?? ZOOM_MIN_DEFAULT, ZOOM_MAX);
     this.view = { ...this.view, zoom };
     this.apply();
     const after = this.groundAt(px, py);

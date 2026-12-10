@@ -94,6 +94,16 @@ def crop_osm(pbf, bbox, out):
     return out
 
 
+def _window_covers(path, bounds):
+    """True when the saved window holds `bounds` (lon_min, lat_min, lon_max, lat_max), give or take one cell: the
+    window was cut at whole cells, so it can be one cell smaller than the bounds that made it."""
+    import rasterio
+    tol = 0.0005
+    with rasterio.open(path) as src:
+        west, south, east, north = src.bounds
+    return west <= bounds[0] + tol and south <= bounds[1] + tol and east >= bounds[2] - tol and north >= bounds[3] - tol
+
+
 def ensure_gedtm30(town_id, bounds):
     """Pin a window of the GEDTM30 cloud file (docs/specs/terrain.md section 4). `bounds` is
     (lon_min, lat_min, lon_max, lat_max). Later builds read the saved window, not the URL.
@@ -107,6 +117,11 @@ def ensure_gedtm30(town_id, bounds):
     registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
     name = f"gedtm30_{town_id}_window.tif"
     path = SOURCES / name
+    if path.exists() and not _window_covers(path, bounds):
+        # the pinned window is too small for this build (a wider scene): pin a second window, named by its bounds
+        tag = hashlib.sha1(",".join(f"{b:.5f}" for b in bounds).encode()).hexdigest()[:8]
+        name = f"gedtm30_{town_id}_window_{tag}.tif"
+        path = SOURCES / name
     if path.exists():
         entry = registry.get(name)
         if entry is None or entry["sha256"] != sha256(path):

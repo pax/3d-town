@@ -1,4 +1,4 @@
-// Types of the scene contract v1 (docs/specs/scene-contract.md).
+// Types of the scene contract (docs/specs/scene-contract.md): schema 1 (one scene.glb) and schema 2 (tiles).
 export type HeightMethod = 'override' | 'landmark_model' | 'osm_height' | 'osm_levels' | 'eubucco_estimate' | 'default';
 
 export interface HomeCamera {
@@ -26,7 +26,14 @@ export interface Manifest {
   size_m: number;
   buffer_m: number;
   home_camera: HomeCamera;
-  files: { scene: { path: string }; buildings: { path: string } };
+  /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */
+  files: { scene?: { path: string }; overview?: { path: string }; buildings: { path: string } };
+  /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */
+  tiles?: {
+    tile_m: number;
+    grid: [number, number];
+    list: { id: string; i: number; j: number; bounds: [number, number, number, number]; path: string; bytes: number; gzip_bytes?: number }[];
+  };
   /** Licence of the whole release (v1.2). Old releases have none. */
   licence?: string;
   licence_url?: string;
@@ -60,6 +67,8 @@ export interface Building {
   height_method: HeightMethod | string;
   height_source?: HeightSource;
   centroid?: [number, number];
+  /** Schema 2: the tile that holds the building. */
+  tile?: string | null;
 }
 
 export interface BuildingsFile {
