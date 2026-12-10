@@ -8,7 +8,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Scene contract v1 (`docs/specs/scene-contract.md`).
 - [~] (claude-md-codebase-documentation, 2026-12-10, main) Oversee briefs 01–03 and the next phases.
 - [~] (agent, 2026-12-10) Brief 01: build pipeline, first version (`docs/briefs/01-pipeline.md`).
-- [~] (agent, 2026-12-10) Brief 02: Three.js viewer (`docs/briefs/02-viewer.md`).
+- [x] Brief 02: Three.js viewer (`docs/briefs/02-viewer.md`), tested on the fixture only.
+- [ ] Run the viewer checks on the real `brasov` release (`TOWN=brasov pnpm shots`, `pnpm e2e`).
+- [ ] Viewer: portrait framing at zoom 1.0 shows the square small; no inertia; no BVH for picking.
 - [~] (agent, 2026-12-10) Brief 03: specs for roofs, landmarks, terrain (`docs/briefs/03-research-roofs-landmarks-terrain.md`).
 - [ ] Brief 04: roofs v2 and two parametric landmarks, from the specs of brief 03.
 - [ ] Brief 05: repeat in Sibiu with a new `town.yaml`. Log each engine change.
