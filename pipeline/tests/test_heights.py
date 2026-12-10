@@ -55,9 +55,27 @@ def test_default_uses_local_type_median_when_enough_samples():
 
 
 def test_match_is_unique_in_both_directions():
-    rows = [{"geom": box(0, 0, 10, 10)}, {"geom": box(100, 0, 110, 10)}, {"geom": box(200, 0, 210, 10)}]
+    rows = [{"geom": box(0, 0, 10, 10), "height": 9.0}, {"geom": box(100, 0, 110, 10), "height": 9.0},
+            {"geom": box(200, 0, 210, 10), "height": 9.0}]
     polys = [box(0, 0, 10, 10),            # clean 1:1
              box(100, 0, 105, 10),         # IoU 0.5: no match
              box(200, 0, 210, 10), box(200, 0, 210, 10.2)]   # two OSM polygons hit one row: no match
     m = match_eubucco(polys, rows)
     assert list(m) == [0] and m[0]["iou"] == 1.0
+
+
+def test_a_row_without_height_still_breaks_uniqueness():
+    """F11: an outline that overlaps two EUBUCCO rows, one of them without a height, is not a unique match."""
+    rows = [{"geom": box(0, 0, 10, 10), "height": 9.0}, {"geom": box(0, 0.2, 10, 10.2), "height": None},
+            {"geom": box(100, 0, 110, 10), "height": None}]
+    polys = [box(0, 0, 10, 10), box(100, 0, 110, 10)]
+    assert match_eubucco(polys, rows) == {}          # both outlines: no height to give
+    assert match_eubucco.stats == {"matched": 0, "matched_by_old_rule": 1, "lost_to_height_less_rows": 1}
+
+
+def test_context_buildings_get_no_roof_allowance():
+    """F5: a context volume is drawn flat, so levels x 3 m is its height; a detailed house keeps the allowance."""
+    inside, outside = item("way/1", {"building:levels": "2"}), item("way/2", {"building:levels": "2"}, box(300, 0, 310, 8))
+    assign_heights([inside, outside], {}, {}, half_det=250.0)
+    assert inside["height_m"] == 9.0 and inside["eave_hint"] == 6.0
+    assert outside["height_m"] == 6.0 and outside["eave_hint"] is None
