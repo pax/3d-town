@@ -6,3 +6,4 @@ buffer_m: 150        # context ring: buildings as plain grey volumes, terrain ap
 eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md

@@ -4,9 +4,8 @@ import logging
 
 import numpy as np
 import shapely
-from shapely.geometry.polygon import orient
 
-from .roofs import build_roof, pick_shape
+from . import roofs
 from .terrain import Terrain
 
 log = logging.getLogger("pipeline")
@@ -89,38 +88,21 @@ def roof_color(fid, seed):
             int(np.clip(b * (1 + 1.4 * k), 0, 255)))
 
 
-def _wall_quads(ring_pts, base_y, ox=0.0):
-    """Walls for one ring. ring_pts (P, 3): x, north, z above base; closed (first == last).
-    Returns scene verts and faces. Ring direction decides the outward side (exterior CCW)."""
-    v, f = [], []
-    for p, q in zip(ring_pts[:-1], ring_pts[1:]):
-        if np.hypot(q[0] - p[0], q[1] - p[1]) < 0.02:
-            continue
-        k = len(v)
-        v += [(p[0], base_y, -p[1]), (q[0], base_y, -q[1]),
-              (q[0], base_y + q[2], -q[1]), (p[0], base_y + p[2], -p[1])]
-        f += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
-        # degenerate top (gable corner): both triangles still valid, one may be flat
-    return np.array(v).reshape(-1, 3), np.array(f).reshape(-1, 3)
+def _to_scene(verts, base_y):
+    """Local (x, north, z above base) to scene (x, y up, -north). The map is a proper rotation:
+    face windings and normals carry over."""
+    v = np.asarray(verts, float)
+    return np.column_stack([v[:, 0], base_y + v[:, 2], -v[:, 1]])
 
 
-def _roof_faces(tris, base_y):
-    """Scene verts and faces from roof triangles (M, 3, 3) with local x, north, z."""
-    a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
-    cross = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
-    keep = np.abs(cross) > 2e-3          # drop sliver triangles: their normal is numerical noise
-    tris, cross = tris[keep].copy(), cross[keep]
-    flip = cross < 0
-    tris[flip] = tris[flip][:, ::-1]
-    flat = tris.reshape(-1, 3)
-    verts = np.column_stack([flat[:, 0], base_y + flat[:, 2], -flat[:, 1]])
-    return verts, np.arange(len(verts)).reshape(-1, 3)
-
-
-def building_base(poly, terrain):
-    """Lowest terrain height under the footprint (ring points and grid nodes inside)."""
-    pts = [np.array(r.coords) for r in [poly.exterior, *poly.interiors]]
-    pts = np.concatenate(pts)
+def building_base(poly, terrain, extra_xy=None):
+    """z_base: the lowest terrain height on the outline (vertices, a sample every 2 m, and the
+    extra points, for example gable corners). Also return the highest terrain height under the
+    footprint (outline, grid nodes inside, centroid)."""
+    pts = terrain.outline_samples(poly)
+    if extra_xy is not None and len(extra_xy):
+        pts = np.concatenate([pts, extra_xy])
+    low = float(terrain.height(pts[:, 0], pts[:, 1]).min())
     x0, y0, x1, y1 = poly.bounds
     gx = terrain.axis[(terrain.axis >= x0) & (terrain.axis <= x1)]
     gy = terrain.axis[(terrain.axis >= y0) & (terrain.axis <= y1)]
@@ -130,20 +112,18 @@ def building_base(poly, terrain):
         pts = np.concatenate([pts, G])
     c = poly.centroid
     pts = np.concatenate([pts, [[c.x, c.y]]])
-    h = terrain.height(pts[:, 0], pts[:, 1])
-    return float(h.min()), float(h.max())
+    return low, float(terrain.height(pts[:, 0], pts[:, 1]).max())
 
 
-def add_building(b, terrain, layers, seed):
-    poly = orient(b.poly, 1.0)
-    low, high = building_base(poly, terrain)
-    base = low - 0.2
-    shape = "flat" if b.kind == "context" else pick_shape(poly, b.tags.get("roof:shape"))
-    roof = build_roof(poly, b.height_m, shape, None if b.kind == "context" else b.eave_hint)
+def add_building(b, roof, terrain, layers, seed):
+    """Add the walls and roof of `roof` (a roofs.RoofResult) to the layers."""
+    wall_xy = np.unique(np.concatenate([v[:, :2] for v, _ in roof.walls]), axis=0) if roof.walls else None
+    low, high = building_base(roof.poly, terrain, wall_xy)
+    base = low                      # the walls reach 0.3 m below it (roofs.WALL_DROP_M)
     b.roof_shape, b.eave_m = roof.shape, round(roof.eave_m, 2)
     b.height_m = round(roof.height_m, 2)
     if b.kind == "context":
-        wc, rc = PALETTE["context"], PALETTE["context"]
+        wc, rc = PALETTE["context"], tuple(int(x * 0.88) for x in PALETTE["context"])
         wl, rl = layers["context"], layers["context"]
     elif b.kind == "landmark":
         wc, rc = PALETTE["landmark_wall"], PALETTE["landmark_roof"]
@@ -151,12 +131,10 @@ def add_building(b, terrain, layers, seed):
     else:
         wc, rc = wall_color(b.fid, seed), roof_color(b.fid, seed)
         wl, rl = layers["walls"], layers["roofs"]
-    for ring in [poly.exterior, *poly.interiors]:
-        pts = roof.wall_ring(ring.coords)
-        v, f = _wall_quads(pts, base)
-        wl.add(v, f, wc, b.fid)
-    v, f = _roof_faces(roof.triangles, base)
-    rl.add(v, f, rc if b.kind != "context" else tuple(int(x * 0.88) for x in rc), b.fid)
+    for v, f in roof.walls:
+        wl.add(_to_scene(v, base), f, wc, b.fid)
+    for v, f in roof.roofs:
+        rl.add(_to_scene(v, base), f, rc, b.fid)
     return base, high - base      # base height and the deepest buried wall depth
 
 
@@ -188,11 +166,14 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
         v, f = terrain.drape(geom, dy)
         layers[layer].add(v, f, PALETTE[key])
     bases = {}
+    streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     for b in buildings:
         if b.model is not None:
             layers["landmarks"].add(*b.model.arrays(), fid=b.fid)
-            continue
-        bases[b.fid] = add_building(b, terrain, layers, seed)
+    generated = [b for b in buildings if b.model is None]
+    results = roofs.build(generated, terrain, {"streets": streets})
+    for b, roof in zip(generated, results):
+        bases[b.fid] = add_building(b, roof, terrain, layers, seed)
     for x, n in trees:
         gy = float(terrain.height(x, n))
         v, f = tree_mesh(x, n, gy)
