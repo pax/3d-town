@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State of the project
 
-A working pilot exists. A Python pipeline builds a 500 × 500 m scene of a town centre into a static release. A Three.js viewer displays it. Two towns build: Brașov (Piața Sfatului, with two landmark models) and Sibiu (Piața Mare, no engine change needed).
+A working pilot exists. A Python pipeline builds a town centre into a static release. A Three.js viewer displays it. Two towns build: Brașov (2.5 × 2.5 km around Piața Sfatului, in 25 tiles, with eight landmark models) and Sibiu (500 × 500 m around Piața Mare, one file).
+
+`docs/data-sources.md` lists all data sources and a measured readiness ranking of 66 towns.
 
 Project memory: `docs/backlog.md` (tasks, owner decisions, verified limits) and `docs/activity-log.md` (decisions with measured numbers). Read both first. Briefs for agents are in `docs/briefs/`, their reports in `docs/briefs/reports/`.
 
@@ -20,6 +22,7 @@ towns/<id>/town.yaml  ──►  pipeline/  ──►  viewer/public/towns/<id>/
 - `docs/specs/roofs.md`, `landmarks.md`, `terrain.md` define the algorithms. The code follows them; a deviation is recorded in the spec.
 - Pipeline stages (`pipeline/pipeline/`): `fetch` (pinned sources) → `features` (OSM to local metric coordinates) → `heights` (priority chain with provenance) → `terrain` → `roofs` (CGAL straight skeleton in a worker process) → `landmarks` (parametric models from `overrides/landmarks.yaml`) → `scene` → `export`.
 - A building is picked in the viewer through the `_FEATURE_ID` vertex attribute, which GLTFLoader exposes as `_feature_id`.
+- The contract has two release shapes. Schema 1 is one `scene.glb` (Sibiu, fixtures). Schema 2 is an `overview.glb` plus 500 m tiles (`tile_m` in `town.yaml`; Brașov, `fixture-tiled`). The viewer loads both.
 - A new town needs only `towns/<id>/town.yaml` and an entry in `viewer/public/towns/index.json`.
 - Releases in `viewer/public/towns/<id>/` are build output and git ignores them. `fixture/` (viewer tests) and `fixture-py/` (pipeline writer) are committed.
 
@@ -54,7 +57,6 @@ TOWN=sibiu pnpm shots    # screenshots to viewer/shots/
 ## Decisions that constrain the code
 
 - **Town order:** Brașov first, Sibiu second, Oradea as the hard case (split footprints, missing geometry).
-- **Scope of this phase:** the 500 m square, not the 2 × 2 km centre of the original brief.
 - **Renderer:** Three.js displays a prebuilt GLB. Keep the projected footprints and the building IDs, so that MapLibre and PMTiles stay possible for the later atlas.
 - **Height priority:** reviewed local model → surveyed or tagged height → verified floor count with an explicit conversion → matched EUBUCCO estimate → local type median or documented default (3 m per level, 8 m when levels are unknown). The EUBUCCO value is the total height (ridge), not the eave.
 - **Provenance:** store the source of each height (source polygon ID, match score, interval, release, method). The viewer shows an "estimated" label and a source-colour toggle.

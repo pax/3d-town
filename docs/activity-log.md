@@ -179,3 +179,13 @@
   - Sibiu bytes unchanged. 120 pipeline tests and 26 viewer unit tests pass.
 - **Assumed:** 10,000 trees look good enough. The five fallback buildings were not inspected.
 - **Seen (overseer):** the old town between Tâmpa and the Warthe hill, Șchei and the new centre read as one town from a far view. The forest reads as forest. The former grey ring is now roofed buildings.
+
+### 2026-12-11 — Brief 12: eight landmarks in the wider Brașov (merged, `382a84a`)
+
+- **Done:** polish of Casa Sfatului (round arches, new onion cap) and Biserica Neagră (cone roof over the apse); six new parametric landmarks: Turnul Alb, Turnul Negru, Poarta Ecaterinei, Bastionul Țesătorilor, Biserica Sfântul Nicolae, Poarta Șchei. Each sits in the tile of its outline and is selected by its OSM reference. Full detail: `docs/briefs/reports/12-landmarks-wide.md`.
+- **Hard:** the bastion's lower wall and pent roof, as specified, filled the courtyard, so the ring read as a flat plate. The bastion stands on 10.26 m of relief; with one eave level only about 3 m of its north-east wall shows.
+- **Decided (agent, deviations from the spec):** an open courtyard on the bastion (`open_courtyard: false` restores the literal build). Bastion towers pushed 0.1 m out against z-fighting. Sfântul Nicolae parts reach up to 1.54 m past the rounded OSM outline; the spec values stay and the test tolerance is wider for those parts.
+- **Measured:** 4,536 triangles for the eight (cap 6,000). All 25 tiles: 26,271,936 → 26,520,840 raw bytes (+0.9%); gzip 8,389,132 → 8,421,843. 173 pipeline tests pass. Sibiu bytes unchanged. Tops: 58.0, 65.0, 17.0, 13.9, 25.0, 23.0, 46.5, 12.0 m.
+- **Assumed:** each spec value marked assumed, among them the bastion tower corners and the Turnul Alb bartizan positions.
+- **Not done:** the viewer end-to-end checks were not run again (the viewer did not change). Four renders were not opened by the agent.
+- **Seen (overseer, 4 of 29 viewer shots):** Sfântul Nicolae reads with its dark needle spire and turrets; the bastion reads as a ring with three towers and an open yard; Poarta Ecaterinei reads with its spire and four turrets; Casa Sfatului shows the arcade and the reshaped cap.

@@ -40,7 +40,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
 - [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
 - [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
-- [~] (agent, 2026-12-11) Brief 12: implement them (`docs/briefs/12-landmarks-wide.md`).
+- [x] Brief 12: eight landmark models in the wider Brașov (`docs/briefs/12-landmarks-wide.md`).
+- [ ] Bastionul Țesătorilor: one eave level per edge of the ring, so that the north-east wall shows on the slope (spec change).
+- [ ] Biserica Sfântul Nicolae: narrow the clock tower box (NI5, about v ±1.8), so that the model stays inside the OSM outline (spec change).
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
