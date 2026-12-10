@@ -23,6 +23,9 @@ export interface SceneExtent {
 
 const rad = MathUtils.degToRad;
 
+/** Half of the short screen side, as a fraction of `size_m`, in portrait at zoom 1. */
+export const PORTRAIT_FIT = 0.52;
+
 /**
  * Orthographic tabletop camera. The view is `bearing` (0 = looking north, north up on screen),
  * `tilt` (degrees above the horizon), `zoom` and a ground centre (cx, cz).
@@ -43,7 +46,10 @@ export class TabletopCamera {
   /** Ground distance covered by one screen pixel across the screen width/height axes. */
   private halfExtents(): { halfW: number; halfH: number } {
     const aspect = this.width / this.height;
-    const halfShort = (0.6 * this.ext.sizeM) / this.view.zoom;
+    // Landscape: the short side (height) spans 1.2 x size_m, and tilt stretches the ground depth.
+    // Portrait: the short side (width) spans 1.04 x size_m at zoom 1, so the detailed square fills the screen width.
+    const fit = aspect >= 1 ? 0.6 : PORTRAIT_FIT;
+    const halfShort = (fit * this.ext.sizeM) / this.view.zoom;
     return aspect >= 1 ? { halfW: halfShort * aspect, halfH: halfShort } : { halfW: halfShort, halfH: halfShort / aspect };
   }
 
