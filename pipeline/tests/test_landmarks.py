@@ -16,7 +16,14 @@ HERE = Path(__file__).parent
 YAML = HERE.parents[1] / "towns/brasov/overrides/landmarks.yaml"
 OUTLINES = json.loads((HERE / "landmark_outlines.json").read_text())
 CFG = lm.load_landmarks(YAML)
-BUDGET = 5000
+KEYS = list(lm.MODELS)
+NEW = KEYS[2:]
+BUDGET = 5000                  # one landmark (spec 1.3)
+BUDGET_NEW = 1500              # one new landmark (brief 12)
+BUDGET_ALL = 6000              # the eight together
+BUDGET_LAYER = 10000
+WALL = {"casa_sfatului": "C1", "biserica_neagra": "B1", "turnul_alb": "AL1", "turnul_negru": "NG1",
+        "poarta_ecaterinei": "EC1", "bastionul_tesatorilor": "TS1", "biserica_sf_nicolae": "NI1", "poarta_schei": "SC1"}
 
 
 def poly(osm):
@@ -24,10 +31,10 @@ def poly(osm):
 
 
 def terrain():
-    n = 50
-    ax = -250 + 10 * np.arange(n + 1)
+    n = 100
+    ax = -1000 + 20 * np.arange(n + 1)
     X, _ = np.meshgrid(ax, ax)
-    return Terrain(250, 10, 600 + 0.03 * X, 600.0)
+    return Terrain(1000, 20, 600 + 0.03 * X, 600.0)
 
 
 def mesh_of(tris):
@@ -44,7 +51,7 @@ def assert_closed_outward(tris, name=""):
     assert m.volume > 0, f"{name}: normals point inward"
 
 
-@pytest.fixture(scope="module", params=["casa_sfatului", "biserica_neagra"])
+@pytest.fixture(scope="module", params=KEYS)
 def built(request):
     P = CFG[request.param]
     model = lm.build_model(request.param, CFG, poly(P["outline"]), poly(P["frame_part"]), terrain())
@@ -68,7 +75,11 @@ PRIMS = {
     "octagon_prism": lambda: lm.prism(lm.octagon(1, 2, 3), 0, 4),
     "slab": lambda: lm.slab([(0, 0), (6, 0), (6, 3), (3, 5), (0, 3)], 1, 2),
     "panel": lambda: lm.panel(("v", -5.0, -1), (0, 3, 2, 5), 0.0, 0.05),
+    "loft": lambda: lm.loft(LOFT_RINGS),
 }
+SQ = [(0, 0), (10, 0), (10, 10), (0, 10)]
+IN = [(3, 3), (7, 3), (7, 7), (3, 7)]
+LOFT_RINGS = [(SQ, 13.0), (IN, 9.5), (SQ, 9.5)]       # the ring roof of Bastionul Tesatorilor
 
 
 @pytest.mark.parametrize("name", PRIMS)
@@ -100,7 +111,15 @@ def test_models_are_closed_in_the_scene_frame(built):
 
 def test_triangle_budget(built):
     key, P, model = built
-    assert 0 < model.triangles <= BUDGET
+    assert 0 < model.triangles <= (BUDGET_NEW if key in NEW else BUDGET)
+
+
+def test_triangle_budget_of_the_eight_and_of_the_layer():
+    total = 0
+    for key in KEYS:
+        P = CFG[key]
+        total += lm.build_model(key, CFG, poly(P["outline"]), poly(P["frame_part"]), terrain()).triangles
+    assert total <= BUDGET_ALL <= BUDGET_LAYER
 
 
 def test_highest_point_is_height_m(built):
@@ -116,13 +135,15 @@ def test_footprint_stays_in_outline_buffer(built):
     near, wide = out.buffer(1.5), out.buffer(2.5)        # buttresses stand 1.8 to 2.0 m outside the wall
     for name, tris, _ in model.parts:
         v = tris.reshape(-1, 3)
-        zone = wide if name.startswith(("B6", "B8")) else near
+        # buttresses and bartizans stand 1.2 to 2.0 m out; the clock tower and the E and N parts of Sf. Nicolae
+        # reach 1.0 to 1.6 m past the rounded OSM outline (spec 13.2 as written)
+        zone = wide if name.startswith(("B6", "B8", "AL4", "AL5", "NI3", "NI4", "NI5", "NI6", "NI7")) else near
         assert shapely.contains_xy(zone, v[:, 0], -v[:, 2]).all(), name
 
 
 def test_wall_foot_is_below_the_lowest_terrain(built):
     key, P, model = built
-    wall = [m for n, m, _ in model.parts if n in ("C1", "B1")][0]
+    wall = [m for n, m, _ in model.parts if n == WALL[key]][0]
     assert wall[..., 1].min() == pytest.approx(model.base_y - CFG["foot_m"], abs=1e-6)
 
 
@@ -136,7 +157,7 @@ def test_model_sits_on_the_outline_centre(built):
 
 # ---- guard
 
-@pytest.mark.parametrize("key", ["casa_sfatului", "biserica_neagra"])
+@pytest.mark.parametrize("key", KEYS)
 def test_guard_fails_on_a_changed_outline(key):
     P = CFG[key]
     out, part = poly(P["outline"]), poly(P["frame_part"])
@@ -166,9 +187,9 @@ def test_hook_suppresses_parts_and_writes_the_landmarks_layer():
     bs, items = town_buildings()
     out = lm.apply_landmarks(YAML, bs, items, terrain())
     by_osm = {b.osm: b for b in out}
-    assert set(by_osm) == {"way/1", "way/287371398", "way/866090450"}
-    for key, osm in (("casa_sfatului", "way/287371398"), ("biserica_neagra", "way/866090450")):
-        b = by_osm[osm]
+    assert set(by_osm) == {"way/1"} | {CFG[k]["outline"] for k in KEYS}
+    for key in KEYS:
+        b = by_osm[CFG[key]["outline"]]
         assert (b.kind, b.height_method, b.roof_shape) == ("landmark", "landmark_model", "landmark")
         assert b.height_source == {"dataset": "docs/specs/landmarks.md", "id": key}
         assert b.height_m == CFG[key]["height_m"] and b.eave_m == CFG[key]["eave_m"]
@@ -178,9 +199,19 @@ def test_hook_suppresses_parts_and_writes_the_landmarks_layer():
         fids = set(layers[layer][3].astype(int))
         assert fids == {1}, f"{layer} holds {fids}"
     lf = layers["landmarks"][3].astype(int)
-    assert set(lf) == {by_osm["way/287371398"].fid, by_osm["way/866090450"].fid}
+    assert set(lf) == {by_osm[CFG[k]["outline"]].fid for k in KEYS}
     v, f, c, _ = layers["landmarks"]
     assert len(f) == sum(b.model.triangles for b in out if b.model) and c.shape == (len(v), 4)
+
+
+def test_every_suppressed_object_is_absent_from_the_other_layers():
+    bs, items = town_buildings()
+    out = lm.apply_landmarks(YAML, bs, items, terrain())
+    left = {b.osm for b in out if b.model is None}
+    assert left == {"way/1"}
+    for key in KEYS:
+        assert not set(CFG[key]["suppress"]) & left
+    assert "way/1552524394" in CFG["biserica_neagra"]["suppress"]
 
 
 def test_hook_without_a_landmarks_file_changes_nothing(tmp_path):
@@ -194,3 +225,102 @@ def test_hook_fails_when_osm_changed():
     items = [(o, affinity.scale(p, 1.1, 1.1) if o == "way/287371398" else p) for o, p in items]
     with pytest.raises(lm.LandmarkError):
         lm.apply_landmarks(YAML, bs, items, terrain())
+
+
+# ---- Part 2 rules and primitives
+
+def area2(t, cols):
+    a, b, c = t[0][cols], t[1][cols], t[2][cols]
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def covers(tris, x, y):
+    """True when some triangle of the mesh covers the point (x, y) seen from above."""
+    from shapely import contains_xy
+    return any(contains_xy(Polygon(t[:, :2]), x, y) for t in tris if abs(area2(t, [0, 1])) > 1e-9)
+
+
+def test_loft_is_a_tube_with_an_open_courtyard():
+    m = lm.loft(LOFT_RINGS)
+    assert_closed_outward(m, "loft")
+    assert len(m) == 3 * 4 * 2
+    assert not covers(m, 5.0, 5.0)                     # nothing covers the middle of the courtyard
+    assert covers(m, 1.5, 5.0)
+    assert m[..., 2].max() == 13.0 and m[..., 2].min() == 9.5
+
+
+def test_arch_has_a_round_head_and_stands_in_front_of_the_panel():
+    parts = lm.Parts()
+    lm.arch(parts, "A", ("v", -4.0, -1), 1.0, 4.0, 2.0, "#000000", "#ffffff", offset=0.1)
+    names = {n: m for n, m, _ in parts.items}
+    assert set(names) == {"A.dark", "A.spandrel"}
+    for m in names.values():
+        assert_closed_outward(m)
+    sp = names["A.spandrel"]
+    assert sp[..., 2].max() == pytest.approx(2.0 + 1.5 + 0.3)                    # default top = crown + 0.3
+    assert sp[..., 1].min() == pytest.approx(-4.0 - 0.2) and sp[..., 1].max() == pytest.approx(-4.0 + 0.02)
+    assert names["A.dark"][..., 2].max() == pytest.approx(3.5)                   # the panel reaches the crown
+    assert names["A.dark"][..., 1].min() == pytest.approx(-4.0 - 0.15)           # spandrel stands 0.05 m in front
+    pts = sp[..., [0, 2]].reshape(-1, 2)
+    arc = pts[(pts[:, 1] > 2.0 + 1e-9) & (pts[:, 1] < 3.5 + 1e-9) & (np.abs(pts[:, 0] - 1.0) > 1e-9) & (np.abs(pts[:, 0] - 4.0) > 1e-9)]
+    assert len(arc) > 0 and np.allclose(np.hypot(arc[:, 0] - 2.5, arc[:, 1] - 2.0), 1.5)
+    assert len(sp) < 60
+
+
+def test_arch_on_a_u_face_runs_along_v():
+    parts = lm.Parts()
+    lm.arch(parts, "A", ("u", 5.0, 1), -1.0, 1.0, 2.0, "#000000", "#ffffff")
+    for _, m, _ in parts.items:
+        assert_closed_outward(m)
+        assert m[..., 1].min() >= -1.0 - 1e-9 and m[..., 1].max() <= 1.0 + 1e-9
+        assert m[..., 0].min() >= 5.0 - 0.02 - 1e-9
+
+
+@pytest.mark.parametrize("key", ["turnul_negru", "poarta_ecaterinei", "bastionul_tesatorilor"])
+def test_axis_fold_survives_a_swap_of_the_long_side(key):
+    P = CFG[key]
+    out, part = poly(P["outline"]), poly(P["frame_part"])
+    a = lm.check_guard(P["name"], out, part, P["expect"], CFG["guard"])
+    assert a == pytest.approx(P["expect"]["angle_deg"], abs=1.0)
+    for k in (1, -1, 2):          # the long side swapped: the raw angle lies 90 degrees (or 180) away from the spec
+        e = {**P["expect"], "angle_deg": P["expect"]["angle_deg"] + 90 * k}
+        got = lm.check_guard(P["name"], out, part, e, CFG["guard"])
+        assert abs((got - e["angle_deg"] + 180) % 360 - 180) < 1.0
+    plain = {k: v for k, v in P["expect"].items() if k != "axis_fold"}
+    with pytest.raises(lm.LandmarkError, match="angle"):        # without the key, a 90 degree jump stops the build
+        lm.check_guard(P["name"], out, part, {**plain, "angle_deg": plain["angle_deg"] + 90}, CFG["guard"])
+
+
+def to_uv(out, a):
+    c = out.centroid
+    ca, sa = np.cos(np.radians(a)), np.sin(np.radians(a))
+    return Polygon([((x - c.x) * ca + (y - c.y) * sa, -(x - c.x) * sa + (y - c.y) * ca) for x, y in out.exterior.coords])
+
+
+def test_the_rings_of_the_yaml_follow_the_live_outlines():
+    for key in ("turnul_negru", "turnul_alb"):
+        P = CFG[key]
+        out = poly(P["outline"])
+        uv = to_uv(out, lm.check_guard(P["name"], out, out, P["expect"], CFG["guard"]))
+        if key == "turnul_negru":
+            assert uv.hausdorff_distance(Polygon(P["ring"])) < 0.1
+        else:
+            assert uv.contains(Polygon(P["inset_ring"]))
+    R = CFG["bastionul_tesatorilor"]["rings"]
+    assert all(len(r) == 11 for r in R.values())
+    assert Polygon(R["S"]).contains(Polygon(R["M"])) and Polygon(R["M"]).contains(Polygon(R["C77"])) \
+        and Polygon(R["C77"]).contains(Polygon(R["C"]))
+
+
+def test_bastion_courtyard_stays_open():
+    P = CFG["bastionul_tesatorilor"]
+    model = lm.build_model("bastionul_tesatorilor", CFG, poly(P["outline"]), poly(P["frame_part"]), terrain())
+    a = np.radians(P["expect"]["angle_deg"])
+    cx, cy = P["expect"]["centroid"]
+    uc, vc = Polygon(P["rings"]["C"]).centroid.coords[0]                    # courtyard centre in the local frame
+    x, y = cx + uc * np.cos(a) - vc * np.sin(a), cy + uc * np.sin(a) + vc * np.cos(a)
+    for name, tris, _ in model.parts:
+        high = [t[:, [0, 2]] * [1, -1] for t, ok in zip(tris, (tris[..., 1] - model.base_y > 9.6).all(axis=1)) if ok]
+        assert not covers([np.c_[t, np.zeros(3)] for t in high], x, y), f"{name} covers the courtyard above 9.6 m"
+    for name, T in P["towers"].items():                                      # plain YAML corners (unverified layout)
+        assert len(T["corner"]) == 2 and T["apex_h"] > T["h"] > P["eave_m"] and T["wall_color"]
