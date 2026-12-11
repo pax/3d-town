@@ -57,6 +57,8 @@ The height-ready share is the share of OSM buildings that get a tagged height, a
 - Many outlines missing in OSM (more than 15 % of the area), heights fine: Câmpulung Moldovenesc, Mediaș, Aiud, Drobeta-Turnu Severin, Zalău, Tulcea, Blaj, Rădăuți, Slobozia, Călărași, Vaslui, Bârlad, Brăila, Alexandria, Cisnădie. Caransebeș and Lugoj have fewer than 150 OSM buildings in the window (OSM is nearly empty there; EUBUCCO has 738 and 550).
 - The one-to-one match fails (height share below 60 %): Sfântu Gheorghe, Buftea, Baia Mare, Reșița, Deva, Galați, Roman, Giurgiu, **Oradea** (26 %).
 
+> **Update, 11 December 2026 (brief 14, measured).** The area-weighted transfer is built. In Oradea it gives a height to 51 of 382 unmatched outlines, not the upper bound below: 169 outlines sit under merged EUBUCCO blocks more than twice their size, and the EUBUCCO model grows heights with footprint (those blocks gave a median of 34 m against 17 m for matched buildings). With the transfer and the fill, 61 % of the Oradea scene still has a default height. Read the upper bounds in point 1 as ceilings that the data does not reach.
+
 **What would change the ranking.**
 
 1. **Area-weighted height transfer** (pipeline change): give an untagged OSM outline the EUBUCCO height when EUBUCCO polygons cover at least half of it. Upper bound from the "Half covered" column: Oradea 26 % → 73 %, Giurgiu 30 % → 76 %, Sfântu Gheorghe 59 % → 99 %, București 86 % → 95 %, Iași 90 % → 97 %. The heights would be less certain; store the rule in the provenance.

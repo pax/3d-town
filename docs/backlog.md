@@ -29,7 +29,12 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
 - [x] Brief 09: Brașov wider area, 2.5 × 2.5 km in 25 tiles with an overview and forest (`docs/briefs/09-brasov-wide.md`).
 - [~] (agent, 2026-12-11) Brief 13: far-zoom detail levels, roads in the overview, robust viewer checks (`docs/briefs/13-wide-lod.md`).
-- [~] (agent, 2026-12-11) Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea (`docs/briefs/14-height-transfer.md`).
+- [x] Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea builds (`docs/briefs/14-height-transfer.md`). Oradea is only partly solved.
+- [ ] Oradea: 331 of 539 buildings have a default height. Options: a default by footprint-size class (changes the default rule of every town), the Oradea municipal layer of 275 historic buildings (no licence), or local review.
+- [ ] Oradea: the river has no bed and the bridges are flat strips on the water. Needs a bridge and embankment rule.
+- [ ] Oradea fails the burial check T7 at 93.0% (11 detailed buildings).
+- [ ] Viewer: a building with `osm: null` (EUBUCCO-only) must select by `fid` in the URL. Check `hash.ts` and the card's eave row on flat roofs.
+- [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
 - [ ] Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`). Starts when briefs 13 and 14 are merged.
 - [ ] Landmark models for Biserica Sf. Petru și Pavel and the Orthodox church on Piața Sfatului (plain blocks now). Needs a spec.
@@ -39,15 +44,12 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.
 - [ ] End-to-end checks tuned for fast frames fail on the wide scene under software GL: the glide check, and at times the compass check.
 - [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.
-- [ ] Area-weighted height transfer: give an untagged OSM outline the EUBUCCO height when EUBUCCO polygons cover at least half of it, with its own provenance label. Raises Oradea from 26% to about 73% (upper bound). Needed for Oradea and 8 other towns.
-- [ ] EUBUCCO footprints where OSM has none, as plain volumes. Unblocks 17 towns (Mediaș and others).
 - [ ] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models.
 - [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
 - [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
 - [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
 - [x] Brief 12: eight landmark models in the wider Brașov (`docs/briefs/12-landmarks-wide.md`).
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
-- [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
 ## Needs a person
@@ -71,5 +73,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Verified limits
 
+- [-] Area-weighted EUBUCCO transfer as the fix for Oradea: it lifts only 51 of 382 default heights (2026-12-11). 169 outlines sit under merged EUBUCCO blocks whose heights are inflated (median 34 m against 17 m). Do not raise the block-size limit of 2.0 to get more coverage.
+- [-] Validation of the transfer against one-to-one matches: circular. The matched polygon dominates the weighted mean, and no leave-one-out case exists (0 of 829 in Sibiu, 0 of 5,665 in Brașov).
 - [-] ANCPI terrain for the pilot: `geoportal.ancpi.ro` does not resolve and the tile download links fail (2026-12-10). The product is a 5 m grid from contour lines, not LiDAR. No LiDAR covers Brașov or Sibiu.
 - [-] Terrain finer than 30 m from open sources for Brașov or Sibiu: none reachable (2026-12-10). See `docs/specs/terrain.md` §2.

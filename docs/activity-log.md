@@ -201,3 +201,19 @@
 - **Measured (review):** 260 buildings more than 3 m into the slope (report 09 said 261), up to 11.9 m; most in tiles 1_2 (31), 1_1 (30), 2_0 (25), 4_2 (24); the centre tile has 1. Median slope at these buildings 17°, median relief 5.9 m. The courtyard test passes on a closed courtyard (M1). The moved clock tower box stands 0.18 m² outside the outline (current: 3.35 m²).
 - **Visible faults ranked by the reviewer:** no "BRAȘOV" sign on Tâmpa; no town walls; houses sunk into slopes and the bastion as a red horseshoe; bare beige ground and one roof colour; two churches near the square as plain blocks.
 - **Assumed:** the ranking is the reviewer's impression from screenshots, not a resident test.
+
+## Third town: Oradea, and the wide-scene follow-up
+
+### 2026-12-11 — Brief 14: height transfer by area, EUBUCCO fill, Oradea (merged, `cf22f0d`)
+
+- **Done:** `eubucco_transfer` and `eubucco_fill` switches (off by default), the `eubucco_area` height method with provenance, the viewer label "Estimată pe suprafață", `towns/oradea/town.yaml` (500 m around Piața Unirii, OSM way 509433918, both switches on). Contract v1.3. Full detail: `docs/briefs/reports/14-height-transfer.md`.
+- **Hard:** the first transfer gave 214 Oradea outlines a median height of 34 m, against 17 m for matched buildings: 169 of them sat under merged EUBUCCO blocks (median 1,622 m², 5.4 times the outline), and the EUBUCCO model grows heights with footprint (Brașov matches: 6.9 m median under 100 m², 17.3 m above 1,500 m²). A full test run took 90 minutes under a load average of 47 from parallel agents; alone, the wide Brașov test takes 86 s.
+- **Decided:** a EUBUCCO polygon more than 2.0 times the outline area gives no height (sweep: 1.5 → 37 outlines at 16.3 m median; 2.0 → 51 at 15.9 m; 3.0 → 74 at 18.5 m; 5.0 → 101 at 23.4 m; none → 214 at 34.3 m). EUBUCCO-only footprints get flat roofs: a skeleton roof on a jagged machine outline invents a roof from noise. `fetch.ensure` also looks in `sources/eubucco/`.
+- **Measured:**
+  - Oradea, both switches: 539 buildings: default 331, eubucco_estimate 154 (52 of them filled footprints), eubucco_area 51, osm_levels 2, osm_height 1. One-to-one matches: 103 of 487 outlines (21%). `scene.glb` 2,257,124 bytes (724,569 gzip). Solver: 134 calls, 0 errors. T7: 93.0%.
+  - Validation, shifted outlines (the nearest test to the Oradea failure): 3 m shift: median 0.00 m (Brașov) and 0.06 m (Sibiu), p90 0.27 and 0.44 m. 6 m shift: median 0.18 and 0.32 m, p90 0.89 and 1.14 m. Default rule against one-to-one: median 1.70 and 2.20 m, p90 4.50 and 5.86 m.
+  - Against 54 OSM `height` tags in Sibiu: transfer equals one-to-one (median 0.20 m, p90 8.31 m); default: median 2.23 m, p90 23.67 m.
+  - Brașov and Sibiu bytes unchanged with default settings. 179 pipeline tests and 27 viewer unit tests pass.
+- **Assumed:** that a EUBUCCO height on a polygon of the outline's size is as good as a one-to-one height. That 2.0 is a good limit: it is not tuned against ground truth. No independent check exists in Oradea.
+- **Wrong turn:** `docs/data-sources.md` gave 73% as the upper bound for Oradea after the transfer. The built rule reaches far less. The document now carries the measured result.
+- **Seen (overseer):** the overlay shows the problem plainly: the west and south-west of the Oradea scene are default heights, as blocks of equal height. The river is a flat blue band; the bridges are strips on the water.

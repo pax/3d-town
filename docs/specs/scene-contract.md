@@ -135,8 +135,33 @@ A town with `tile_m` in `town.yaml` builds a tiled release. The sections above d
 - `overview.glb`: per tile `ovt_<id>` (terrain, vertex colours, skirts on four sides) and `ov_<id>` (volumes, no NORMAL, flat-shaded, with `_FEATURE_ID`). The viewer hides both when the tile loads.
 - Schema 1 releases load as before.
 
+## v1.3: area-weighted heights and EUBUCCO-only footprints (accepted 2026-12-11, from brief 14)
+
+Add to `town.yaml`:
+
+```yaml
+eubucco_transfer: false   # optional. true: area-weighted EUBUCCO height for outlines without a one-to-one match
+eubucco_fill: false       # optional. true: EUBUCCO footprints that overlap no OSM building enter the scene
+```
+
+Add to the `buildings.json` record list:
+
+- `osm` is `null` for a building that comes from EUBUCCO only. Then `source` is `{"dataset": "EUBUCCO v0.2", "id": "<EUBUCCO id>"}`. The field `source` is absent for all other buildings. The viewer must not build an OSM link or a `s=way/...` URL from a null `osm`; it uses the `fid`.
+- A EUBUCCO-only building has `roof_shape: "flat"` and `height_source.footprint: "EUBUCCO, no OSM building"`.
+
+Add a row to the `height_method` table, after `eubucco_estimate`:
+
+| Value | Meaning | Label in the viewer |
+|---|---|---|
+| `eubucco_area` | Mean of the heights of the EUBUCCO v0.2 polygons that overlap the outline, weighted by the overlap area. EUBUCCO covers at least 50 % of the outline. A polygon more than 2 times larger than the outline gives nothing. | Estimată pe suprafață |
+
+`height_source` for `eubucco_area`: `{"dataset": "EUBUCCO v0.2", "ids": ["..."], "covered": 0.91, "spread_m": [9.6, 12.1], "rule": "..."}`. `covered` is the share of the outline (0-1). `spread_m` is the lowest and highest height of the contributing polygons. It is not an error bound.
+
+Update the order list of `height_method`: `override`, `landmark_model`, `osm_height`, `osm_levels`, `eubucco_estimate`, `eubucco_area`, `default`. Add a line to *Changes*: v1.3 (2026-12-11): `eubucco_area`, `osm: null`, `source`, the two `town.yaml` switches. The schema number stays 1.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
 - v1.2 (2026-12-10, after the Opus review): release licence in the manifest; `tower` roof shape; `centroid` inside the footprint; `roof_pitch_deg` and `floor_m`; selection by OSM reference in the URL. Each `sources` entry can carry `licence_url` and `changes`.
 - v2 (2026-12-11): tiled release with an overview file, for the 2.5 km Brașov scene. Schema 1 stays valid.
+- v1.3 (2026-12-11): `eubucco_transfer` and `eubucco_fill` in `town.yaml`, the `eubucco_area` height method, `osm: null` with a `source` field. Both switches are off by default.
