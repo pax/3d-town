@@ -54,6 +54,8 @@ def ensure(url, licence):
     registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
     name = url.rsplit("/", 1)[1]
     path = SOURCES / name
+    if not path.exists() and (SOURCES / "eubucco" / name).exists():
+        path = SOURCES / "eubucco" / name        # the other EUBUCCO regions are pinned in this subfolder
     if not path.exists():
         log.info("download %s", url)
         tmp = path.with_suffix(path.suffix + ".part")
