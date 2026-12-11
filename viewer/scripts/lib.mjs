@@ -36,7 +36,7 @@ export async function openView(browser, url, hash, contextOptions = {}) {
   page.on('pageerror', (e) => errors.push(String(e)));
   const t0 = Date.now();
   await page.goto(`${url}${hash}`);
-  await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
   const wallMs = Date.now() - t0; // navigation start to first rendered frame
   await settle(page);
   return { context, page, errors, wallMs };

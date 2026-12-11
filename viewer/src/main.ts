@@ -590,7 +590,9 @@ async function start(): Promise<void> {
       if (mode === 'pan') cam.panByPixels(dx, dy);
       else cam.rotateByPixels(dx, dy);
       // Event time stamps, not handler time: a slow frame must not change the measured speed.
-      samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+      // A slow frame merges several moves into one event: read the merged ones, or the glide speed is lost.
+      const merged = e.getCoalescedEvents?.() ?? [];
+      for (const c of merged.length ? merged : [e]) samples.push({ t: c.timeStamp, x: c.clientX, y: c.clientY });
       while (samples.length > 2 && e.timeStamp - samples[0]!.t > 100) samples.shift();
     } else if (pointers.size === 2 && pinch) {
       const p = pinchOf();
