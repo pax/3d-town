@@ -22,6 +22,8 @@
 5. Add Sighișoara to `viewer/public/towns/index.json`. Run `TOWN=sighisoara pnpm e2e`.
 6. Look at the shots (Read tool): each landmark from four sides, the citadel from the lower town, the far view, the Scara from the side. Say plainly what looks wrong.
 
+7. Brașov sign on Tâmpa: it reads "BAASOV" in grey. Give the letters B, R, A, Ș, O, V distinct shapes (R with a diagonal leg, A with a pointed or chamfered top and a crossbar, Ș with a mark below) and a white colour that stays white in the lit view. Show a close shot and a shot from Piața Sfatului.
+
 ## Constraints
 
 - Export `UV_PROJECT_ENVIRONMENT=/Volumes/geana/NAS-devbox/3d-cities/work/venv-pipeline` and `UV_CACHE_DIR=/Volumes/geana/NAS-devbox/3d-cities/work/uv-cache` before each `uv` command. Work files under `/Volumes/geana/NAS-devbox/3d-cities/work/sighisoara-18/`.

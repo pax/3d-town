@@ -33,13 +33,15 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea builds (`docs/briefs/14-height-transfer.md`). Oradea is only partly solved.
 - [ ] Oradea: 331 of 539 buildings have a default height. Options: a default by footprint-size class (changes the default rule of every town), the Oradea municipal layer of 275 historic buildings (no licence), or local review.
 - [ ] Oradea: the river has no bed and the bridges are flat strips on the water. Needs a bridge and embankment rule.
-- [ ] Oradea fails the burial check T7 at 93.0% (11 detailed buildings).
-- [ ] Viewer: a building with `osm: null` (EUBUCCO-only) must select by `fid` in the URL. Check `hash.ts` and the card's eave row on flat roofs.
 - [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
-- [~] (agent, 2026-12-11) Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`).
+- [x] Brief 16: review fixes, floor rule for steep ground, town walls, roof tones, ground colour, the sign on Tâmpa (merged `0f1f640`).
+- [ ] Town walls of Brașov: height 7.0 m and thickness 2.0 m are assumed; published values near Tâmpa are about 12 m and 4.3 m. Decide per wall section from photos or scans.
+- [ ] Sign on Tâmpa: the letter height of 5 m has one weak source. Scale it from a photo.
+- [ ] Plinths of 3 to 5 m on steep slopes (Brașov 121, Sibiu 7, Oradea 9): judge on a real view whether they read as a base.
+- [ ] Landmark fixes L10 (Poarta Ecaterinei turret base) and L11 (bastion ring roof slope) were judged from screenshots only, not against photos.
 - [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
-- [ ] Brief 18: build Sighișoara (tiled 1.5 km) and the two Brașov churches (`docs/briefs/18-sighisoara-and-churches.md`). Starts when brief 16 is merged.
+- [~] (agent, 2026-12-11) Brief 18: build Sighișoara (tiled 1.5 km) and the two Brașov churches (`docs/briefs/18-sighisoara-and-churches.md`).
 - [ ] Check the Part 2 landmark heights of Brașov against the INP scans on Wikimedia Commons (STL, CC BY 4.0, no login). This replaces the Sketchfab login request.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
@@ -56,7 +58,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Needs a person
 
-- [ ] Waits for owner: a Sketchfab login for the project, to download the INP scans (CC BY 4.0) of the eight Brașov landmarks and check the photo-based heights. The tower corners of Bastionul Țesătorilor are unverified without it.
+- [ ] Waits for owner (account made 2026-12-11; needs the API token in `/Volumes/geana/NAS-devbox/3d-cities/secrets/sketchfab-token`): a Sketchfab login for the project, to download the INP scans (CC BY 4.0) of the eight Brașov landmarks and check the photo-based heights. The tower corners of Bastionul Țesătorilor are unverified without it.
 
 - [ ] Waits for owner: a free Copernicus Data Space account, so that an agent can download Urban Atlas Building Block Height 2021 (34 Romanian cities, 10 m) as an independent check of the EUBUCCO heights.
 - [ ] Waits for owner: allow or drop a 1.47 GB download of 3D-GloBFP, a second height estimate.

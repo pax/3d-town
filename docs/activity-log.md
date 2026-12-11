@@ -238,3 +238,16 @@
 - **Decided (overseer):** a level floor (`floor_m`) on sloping ground, not an eave rise for each vertex: the rise would tilt church roofs by 8 to 9 m. Sighișoara is a tiled 1.5 km scene (3 × 3 tiles), because the 500 m square cuts the slopes and drops the lower town. Pipeline extensions `floor_m`, a line anchor and `model: wall_tower` are allowed.
 - **Measured:** Sighișoara 500 m: 556 buildings, 90 m relief. 1.5 km: 3,745 buildings, 136 m relief, 26 tagged heights. Tops: Petru și Pavel 39.8 m and Adormirea 33.6 m (scans); Turnul cu Ceas 64.0 m and Biserica din Deal 42.0 m (published); Mănăstirii 29.6 m (one photo, ±15%). All parts stay inside their outlines (script).
 - **Assumed:** all colours, roof pitches without a scan, the Mănăstirii tower position (±2 m), the Scara cross-section, the clock tower box (12.0 × 8.2 m from a 55-vertex outline).
+
+### 2026-12-11 — Brief 16: review fixes and the visible faults (merged, `0f1f640`)
+
+- **Done:** all 5 medium and 12 low findings of the second review; the floor rule of `terrain.md` §11; the landmark amendments of `landmarks.md` §17; town walls; 7 roof tones chosen by building id; quieter ground with a rock tone on steep slopes; the "BRAȘOV" sign; overview roads by `highway` class; links for buildings without an OSM reference. Contract v2.2. Report: `docs/briefs/reports/16-review-fixes-wide.md`.
+- **Hard:** one test still held the old 2 m plinth cap and failed the agent's single full run; the agent fixed it and ran only that test. The overseer ran the full suite on merged `main`.
+- **Decided:** walls 7.0 m high and 2.0 m thick (assumed; OSM has no tags), from 19 OSM ways, 3,075 m. Sign letters 5 m (one weak source). A building takes the tile of its whole outline. Tiles get a 3 m inner skirt. The viewer checks pick a building that has an OSM reference.
+- **Measured:**
+  - Brașov: buildings more than 3 m into the slope 260 → 30 (T7 95.4% → 99.5%), maximum 11.91 → 8.91 m. Plinths over 3 m: 0 → 121, maximum 5.00 m. First view 1,880,592 → 1,933,766 bytes gzip; whole scene 9,583,743 → 9,873,609 bytes gzip.
+  - Sibiu: T7 97.8% → 99.8%; plinths over 3 m 0 → 7. Oradea: T7 93.0% → 100%; plinths over 3 m 0 → 9.
+  - Merged `main`: `208 passed, 7 skipped in 206.04s` (pipeline). Agent: 37 viewer unit tests pass; e2e passes on brasov, sibiu, oradea, fixture, fixture-tiled.
+- **Assumed:** wall size and colour, sign size, the Poarta Ecaterinei turret base (4.0 m), the bastion roof slope (`ridge_t` 0.4), all colour values. No test checks colours.
+- **Seen (overseer):** roofs at home zoom have visible variety; the bastion stands clear with an open courtyard and a wall joining it. The sign reads "BAASOV" in grey: the block font is wrong. Brief 18 corrects it.
+- **Not checked:** why 7 pipeline tests skip on `main`.

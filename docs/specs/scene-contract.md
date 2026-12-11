@@ -163,6 +163,14 @@ Update the order list of `height_method`: `override`, `landmark_model`, `osm_hei
 
 Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colours, skirts), `ovs_<id>` (main roads, large squares and water draped on that terrain, vertex colours, no NORMAL), `ovl_<id>` (landmark models at full detail, with `_FEATURE_ID`, with NORMAL), `ov_<id>` (flat-top volumes of the other buildings, no NORMAL, with `_FEATURE_ID`). The viewer hides all four when tile `<id>` is loaded and shows them again when it unloads. The viewer may load a tile only when it is close enough for the detail to matter and may unload it at any time; the overview must show the town without any tile.
 
+## v2.2: walls, tile assignment, inner skirt (accepted 2026-12-11, from brief 16)
+
+- Schema 2 tile: optional layer `walls_city` (flat shaded, no NORMAL, not pickable). Overview: optional node `ovw_<tile>` (same rules, no NORMAL).
+- A building belongs to the tile of the representative point of its whole outline, also when clipping cuts it into pieces.
+- A tile has a vertical skirt of 3 m on each border that has a neighbour tile (the outer skirt of the scene stays deep).
+- A landmark record may carry `osm: "node/<id>"`.
+- Overview road choice follows the `highway` class, not only the width.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -170,3 +178,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2 (2026-12-11): tiled release with an overview file, for the 2.5 km Brașov scene. Schema 1 stays valid.
 - v1.3 (2026-12-11): `eubucco_transfer` and `eubucco_fill` in `town.yaml`, the `eubucco_area` height method, `osm: null` with a `source` field. Both switches are off by default.
 - v2.1 (2026-12-11): the overview holds terrain, main roads and water, landmark models and volumes for each tile; the viewer loads and unloads tiles by screen scale.
+- v2.2 (2026-12-11): `walls_city` layer and `ovw_` overview nodes, tile assignment by whole outline, 3 m inner skirt on tiles, `osm: "node/..."` on a landmark, overview roads by `highway` class.

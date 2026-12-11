@@ -851,3 +851,9 @@ Open points:
 - **OSM omits the transept of Adormirea** (2.1 … 2.6 m on each side, measured from the scan). An OSM edit would let a later spec draw the arms. This spec keeps them inside the outline.
 - **The parish house tower** (way/314375353, on the square, octagonal tower rebuilt in 1973, published on ro Wikipedia) is a generated block now. It is the tower that visitors on the square see. It is a candidate for a small model; the owner decides.
 - **The scans can check Part 2.** The Commons files of §18.1 need no login. One afternoon per landmark can check the photo heights of §9–§14 against the scans, with the method of §18.1.
+
+
+## 22. As built in brief 16 (accepted 2026-12-11)
+
+- `landmarks.md`: section "BRAȘOV sign": letters from boxes and slabs on posts, `brasov_sign` key in the overrides YAML (node, text, facing, letter_h 5.0 assumed, letter_w, gap, stroke, depth, lift, post, colours). Ring roof option `ridge_t`. EC5 option `base` (square side, 4.0 m).
+- `terrain.md` and a new "walls" section: wall = ribbon along the OSM line, station every 6 m, top at ground + height, bottom 0.6 m under the lower side, end caps only at true ends, stretches inside building footprints are cut.
