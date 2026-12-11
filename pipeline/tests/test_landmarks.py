@@ -353,7 +353,7 @@ PLACED = {
     "biserica_neagra": [("W6", -31.60, -7.60)],                         # the spire, west end and south of the axis
     "turnul_alb": [("AL5.0.wall", 0.0, -4.15), ("AL4.1.wall", 0.06, 5.53)],       # town-side bartizan -v, hill side +v
     "poarta_ecaterinei": [("EC2", 0.0, -4.72)],                          # the rusticated base stands on the west face (-v)
-    "bastionul_tesatorilor": [("TS.S.roof", -12.70, -8.40), ("TS.E.roof", 16.1, -14.9)],
+    "bastionul_tesatorilor": [("TS.S.roof", -19.68, -2.62), ("TS.E.roof", 16.1, -9.7)],
     "biserica_sf_nicolae": [("NI10.cone", -15.6, 2.5), ("NI13.roof", 20.2, 0.05)],     # the main spire north of the axis; the apse east
     "poarta_schei": [("SC4.0.0.dark", 0.2, -4.5), ("SC4.1.0.dark", 0.2, 4.55)],
     "biserica_petru_pavel": [("PP9", 20.30, -0.02), ("PP7", -12.625, 8.92), ("PP8", -12.16, -9.06)],   # tower at the street end; lean-tos N and S
@@ -540,3 +540,25 @@ def test_the_letters_lean_back_and_stay_closed():
     l = [m for n, m, _ in lean.parts if n == "L0.B.0"][0]
     # the sign faces south (the reader looks north): scene z = -north, so the top moves to smaller z by 5 m * tan 30 = 2.9 m
     assert (b[..., 2].mean() - l[..., 2].mean()) == pytest.approx(2.9 / 2, abs=0.3)
+
+
+def test_the_bastion_towers_stand_inside_the_outline_on_the_ring():
+    """Brief 20: the scan puts the tall tower on the W/SW arc and the E tower 5 m further north. Each roof stays inside the
+    outline (ring S) and outside the courtyard (ring C)."""
+    R = CFG["bastionul_tesatorilor"]["rings"]
+    model = lm.build_model("bastionul_tesatorilor", CFG, poly(CFG["bastionul_tesatorilor"]["outline"]),
+                           poly(CFG["bastionul_tesatorilor"]["frame_part"]), terrain())
+    for name in ("TS.S.roof", "TS.E.roof"):
+        pts = np.concatenate([m[..., :2].reshape(-1, 2) for n, m, _ in model.local.items if n == name])
+        hull = shapely.MultiPoint(pts).convex_hull
+        assert Polygon(R["S"]).buffer(0.15).contains(hull), name      # the E roof stood 0.1 m over the simplified ring S in the spec too
+        assert not Polygon(R["C"]).intersects(hull), name
+
+
+def test_casa_sfatului_top_is_49_m_and_the_tower_head_keeps_its_order():
+    """Brief 20: the scan gives 48.65 m +-1.6, Wikidata 49 m. Cornice (T1, T2) as before; above it: roof, lantern, onion, spire."""
+    P = CFG["casa_sfatului"]
+    assert P["height_m"] == 49.0 and P["T1"]["h"][1] == 39.0 and P["T2"]["h"] == [39.0, 39.5]
+    assert P["T3"]["h"][0] == 39.5 and P["T3"]["h"][1] == P["T5"]["h"][0] and P["T5"]["h"][1] == P["T6"]["stack"][0][1]
+    assert P["T6"]["stack"][-1][1] == P["T7"]["h"][0] and P["T7"]["h"][1] == 49.0
+    assert P["T4"]["h"][1] <= P["T3"]["h"][1]
