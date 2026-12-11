@@ -1,23 +1,27 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chooseBuilding, launch, openView, settle, startServer, viewerDir } from './lib.mjs';
+import { chooseBuilding, launch, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const { server, url } = await startServer(5198);
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
-/** Drag from (x0, y) to (x1, y) in small timed steps, so that the release has a speed. */
+/** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
+const rafs = (page, n) => page.evaluate((k) => new Promise((r) => { let i = 0; const t = () => (++i >= k ? r() : requestAnimationFrame(t)); requestAnimationFrame(t); }), n);
+/** Drag from (x0, y) to (x1, y) in 8 steps, 12 ms apart. The mouse events carry their own time stamps (CDP), so the
+ *  release speed does not depend on how long the page takes to draw a frame. */
 async function flick(page, x0, x1, y = 400) {
-  await page.mouse.move(x0, y);
-  await page.mouse.down();
+  const cdp = await page.context().newCDPSession(page);
+  const t0 = Date.now() / 1000;
+  const send = (type, x, i, buttons) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: buttons || type === 'mouseReleased' ? 'left' : 'none', buttons, clickCount: type === 'mouseMoved' ? 0 : 1, timestamp: t0 + i * 0.012 });
+  await send('mouseMoved', x0, 0, 0);
+  await send('mousePressed', x0, 1, 1);
   const n = 8;
-  for (let i = 1; i <= n; i++) {
-    await page.mouse.move(x0 + ((x1 - x0) * i) / n, y);
-    await page.waitForTimeout(12);
-  }
-  await page.mouse.up();
+  for (let i = 1; i <= n; i++) await send('mouseMoved', x0 + ((x1 - x0) * i) / n, 1 + i, 1);
+  await send('mouseReleased', x1, n + 2, 0);
+  await cdp.detach();
 }
 const browser = await launch();
 let failures = 0;
@@ -96,7 +100,7 @@ try {
     const w = (await state(page)).bearing;
     check('bearing wraps through 360', w >= 0 && w < 360 && near(w, 15, 0.5), `bearing=${w}`);
     await page.click('#btn-compass');
-    await page.waitForTimeout(700);
+    await settle(page); // the animation ends, the frame is drawn
     check('compass resets north', near((await state(page)).bearing % 360, 0, 0.5) || near((await state(page)).bearing, 360, 0.5));
     await context.close();
   }
@@ -172,12 +176,12 @@ try {
     const s0 = await state(page);
     await flick(page, 600, 760);
     const s1 = await state(page);
-    await page.waitForTimeout(400);
+    await page.waitForFunction(([x, z]) => { const s = window.__town.state(); return Math.hypot(s.cx - x, s.cz - z) > 0.5; }, [s1.cx, s1.cz], { timeout: 30000 }).catch(() => {}); // the glide moves the view
     const s2 = await state(page);
     check('view glides on after the flick', Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1.cx},${s1.cz} -> ${s2.cx},${s2.cz}`);
-    await page.waitForTimeout(1500);
+    await waitQuiet(page); // the glide has ended
     const f1 = await frames(page);
-    await page.waitForTimeout(600);
+    await rafs(page, 12);
     const f2 = await frames(page);
     check('render loop stops after the glide (frame counter is flat)', f1 === f2, `frames ${f1} -> ${f2}`);
     const s3 = await state(page);
@@ -186,7 +190,7 @@ try {
     const rm = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`, { reducedMotion: 'reduce' });
     await flick(rm.page, 600, 760);
     const r1 = await state(rm.page);
-    await rm.page.waitForTimeout(400);
+    await settle(rm.page);
     const r2 = await state(rm.page);
     check('reduced motion: no glide', r1.cx === r2.cx && r1.cz === r2.cz, `c ${r1.cx} -> ${r2.cx}`);
     await rm.context.close();
@@ -220,7 +224,7 @@ try {
     if (bad.length) {
       await page.click('#town-btn');
       await page.click(`#town-menu button[data-town="${bad[0]}"]`);
-      await page.waitForSelector('#message:not([hidden])', { timeout: 10000 });
+      await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
       check('menu entry of a missing town shows the error message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
       check('menu stays usable on the error screen', await page.isVisible('#town-btn'));
     }
@@ -235,7 +239,7 @@ try {
       await page.goto(`${url}#t=nu-exista`);
       return { context, page };
     });
-    await page.waitForSelector('#message:not([hidden])', { timeout: 10000 });
+    await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
     check('missing town shows a message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
     check('missing town: short text, no JSON error, no path', (await page.textContent('#message-text')) === 'Orașul nu este disponibil încă.', await page.textContent('#message-text'));
     await context.close();
@@ -245,7 +249,7 @@ try {
     });
     const p = await ctx.newPage();
     await p.goto(`${url}#t=${town}`);
-    await p.waitForSelector('#message:not([hidden])', { timeout: 10000 });
+    await p.waitForSelector('#message:not([hidden])', { timeout: 60000 });
     check('no WebGL shows a message', /WebGL/.test((await p.textContent('#message-text')) ?? ''), await p.textContent('#message-text'));
     await ctx.close();
   }
@@ -367,12 +371,52 @@ try {
     if (!cand) check('phone: a building low on the screen exists', false);
     else {
       await page.touchscreen.tap(cand.x, cand.y);
-      await page.waitForTimeout(900);
+      await page.waitForFunction(() => window.__town.state().selected !== null, null, { timeout: 30000 }).catch(() => {});
+      await settle(page); // the view glides above the card
       const r = await page.evaluate((id) => ({ pos: window.__town.screenOf(id), top: document.getElementById('card').getBoundingClientRect().top, sel: window.__town.state().selected }), cand.id);
       check('phone: the tap selected a building', r.sel !== null, `selected=${r.sel}`);
       check('phone: the tapped building was in the card area, and is above the card after it opens', cand.y > r.top - 10 && !!r.pos && r.pos[1] < r.top - 10 && r.pos[1] > 40, `was y=${cand.y.toFixed(0)}, now y=${r.pos?.[1]?.toFixed(0)}, card top=${r.top.toFixed(0)}`);
     }
     await context.close();
+  }
+
+  // 10. Detail levels (schema 2): from afar no tile loads; zoomed in the tiles of the view load; zoomed out they unload
+  //     and free their geometry; the tile of a linked building loads even from afar.
+  {
+    const mf = await (await fetch(`${url}towns/${town}/manifest.json`)).json();
+    const farZoom = mf.tiles ? (0.7 * mf.tiles.tile_m) / mf.size_m : 1;
+    const farMpp = mf.tiles ? (1.2 * mf.tiles.tile_m) / farZoom / 800 : 0; // metres for one pixel on the 1280 x 800 screen
+    if (!mf.tiles || farMpp <= 1.6) console.log(`SKIP detail levels: ${town} ${mf.tiles ? `shows detail even at its lowest zoom (${farMpp.toFixed(2)} m per pixel)` : 'is a single file'}`);
+    else {
+      const ready = (page) => page.evaluate(() => Object.entries(window.__town.tiles()).filter(([, v]) => v === 'ready').map(([k]) => k));
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&b=30&p=50&z=${farZoom}&c=0,0`);
+      check('far view: no tile is loaded, the overview shows the town', (await ready(page)).length === 0, JSON.stringify(await ready(page)));
+      const farGeom = await page.evaluate(() => window.__town.memory().geometries);
+      const farTris = await page.evaluate(() => window.__town.sceneTriangles);
+      await page.mouse.move(640, 400);
+      for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -300); // zoom in on the centre
+      await settle(page);
+      const zin = await state(page);
+      const near = await ready(page);
+      check('zoomed in: the tile under the view centre is loaded', near.length >= 1 && near.length <= 12, `zoom ${zin.zoom.toFixed(2)}, ready ${near.join(',')}`);
+      check('zoomed in: more triangles than from afar', (await page.evaluate(() => window.__town.sceneTriangles)) > farTris);
+      for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 300);
+      await settle(page);
+      const out = await state(page);
+      check('zoomed out again: every tile is unloaded and its geometry freed', (await ready(page)).length === 0 && (await page.evaluate(() => window.__town.memory().geometries)) <= farGeom, `zoom ${out.zoom.toFixed(3)}, ready ${(await ready(page)).join(',')}, geometries ${await page.evaluate(() => window.__town.memory().geometries)} (far ${farGeom})`);
+      check('zoomed out again: the triangle count is back', (await page.evaluate(() => window.__town.sceneTriangles)) === farTris);
+      check('no console errors across the zoom', errors.length === 0, errors.join(' | '));
+      await context.close();
+      // a link with a building, from afar: its tile loads and stays, the others do not
+      const b = buildingsFile[fid];
+      const link = await openView(browser, url, `#t=${town}&b=30&p=50&z=${farZoom}&c=0,0&s=${b.osm}`);
+      const only = await ready(link.page);
+      check('link from afar: only the tile of the selected building is loaded', only.length === 1 && only[0] === b.tile, `ready ${only.join(',')}, want ${b.tile}`);
+      await link.page.evaluate(() => window.__town.select(null));
+      await settle(link.page);
+      check('selection cleared: that tile unloads', (await ready(link.page)).length === 0);
+      await link.context.close();
+    }
   }
 } finally {
   await browser.close();

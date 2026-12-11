@@ -19,11 +19,16 @@ from .tiles import Tiling
 log = logging.getLogger("pipeline")
 TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees")
 FID_LAYERS = ("walls", "roofs", "landmarks")
-OVERVIEW_STEP = 5            # overview terrain: every fifth node, so 50 m cells
+OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
 OVERVIEW_MIN_AREA_M2 = 40.0  # smaller buildings stay out of the overview
 OVERVIEW_ROOF_SHARE = 0.4    # the flat top stands at the eave plus this part of the roof rise
 OVERVIEW_BASE_DROP_M = 2.5   # a volume reaches this far below its lowest outline sample: the coarse terrain can lie lower
+OVERVIEW_ROAD_MIN_WIDTH_M = 6.6   # a road stays in the overview where a circle of this width fits: tertiary and wider
+OVERVIEW_PLAZA_OPEN_M = 3.0       # pedestrian areas narrower than twice this drop out: paths and trails
+OVERVIEW_PLAZA_MIN_M2 = 600.0     # a pedestrian area stays in the overview from this size
+OVERVIEW_SURFACE_SIMPLIFY_M = 1.0
+OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
 
 
 def _new_layers():
@@ -118,10 +123,34 @@ def extrude(ring, z_bottom, z_top, wall_rgb, roof_rgb):
     return verts, np.array(faces), cols
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed):
+def overview_surfaces(surfaces):
+    """The surfaces that the overview draws: main roads (opened by half the minimum width, so that narrow streets
+    drop out), large pedestrian areas and all water. `surfaces`: (layer, colour key, geometry, dy) as in
+    `build_tiles`. Return [(colour key, geometry)]."""
+    by_key = {}
+    for _layer, key, geom, _dy in surfaces:
+        if geom is not None and not geom.is_empty:
+            by_key[key] = geom
+    out = []
+    r = OVERVIEW_ROAD_MIN_WIDTH_M / 2
+    if "road" in by_key:
+        out.append(("road", by_key["road"].buffer(-r).buffer(r).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+    if "plaza" in by_key:
+        opened = by_key["plaza"].buffer(-OVERVIEW_PLAZA_OPEN_M).buffer(OVERVIEW_PLAZA_OPEN_M)    # squares, not paths
+        big = [g for g in shapely.get_parts(opened) if g.area >= OVERVIEW_PLAZA_MIN_M2]
+        if big:
+            out.append(("plaza", shapely.unary_union(big).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+    if "water" in by_key:
+        out.append(("water", by_key["water"].simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+    return [(k, g) for k, g in out if not g.is_empty]
+
+
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=()):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
-    (`cover`: {"forest": geom, "green": geom, "water": geom}), and a node `ov_<tile>` with plain volumes of the
-    buildings. The viewer hides both when the tile itself has loaded. Return ({"layers", "normals"}, stats)."""
+    (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
+    on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
+    `ov_<tile>` with plain volumes of the other buildings. The viewer hides all four when the tile itself has
+    loaded. Return ({"layers", "normals"}, stats)."""
     from .terrain import Terrain
     sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
     coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
@@ -135,15 +164,28 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed):
         return cols
 
     layers, normals = {}, {}
+    flat = overview_surfaces(surfaces)
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
+        tid = tiling.id(i, j)
         v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], "SENW", colour_at)
         layer = Layer(False)
         layer.add(v, f, c)
-        layers[f"ovt_{tiling.id(i, j)}"] = layer
-        normals[f"ovt_{tiling.id(i, j)}"] = n
+        layers[f"ovt_{tid}"] = layer
+        normals[f"ovt_{tid}"] = n
+        roads = Layer(False)
+        for key, geom in flat:
+            part = shapely.clip_by_rect(geom, x0, y0, x1, y1)
+            if not part.is_empty:
+                dv, df = coarse.drape(part, OVERVIEW_SURFACE_DY_M)
+                roads.add(dv, df, PALETTE[key])
+        layers[f"ovs_{tid}"] = roads
     kept = 0
     for b in buildings:
+        if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar
+            layers.setdefault(f"ovl_{b.tile}", Layer()).add(*b.model.arrays(), fid=b.fid)
+            kept += 1
+            continue
         ring = Polygon(b.poly.exterior).simplify(OVERVIEW_SIMPLIFY_M, preserve_topology=True)
         if ring.geom_type != "Polygon" or not ring.is_valid or ring.area < OVERVIEW_MIN_AREA_M2:
             continue

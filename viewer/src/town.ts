@@ -18,16 +18,27 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Material } from 'three';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
+import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import type { Building, BuildingsFile, Manifest } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks'];
-const isPickLayer = (name: string): boolean => PICK_LAYERS.includes(name) || name.startsWith('ov_');
+const isPickLayer = (name: string): boolean => PICK_LAYERS.includes(name) || name.startsWith('ov_') || name.startsWith('ovl_');
+/** Overview node prefixes of one tile: terrain, roads and water, landmark models, building volumes. All four give way to the loaded tile. */
+const OVERVIEW_PREFIXES = ['ovt_', 'ovs_', 'ovl_', 'ov_'];
+/** The kind of a layer: tile layers are their own kind; the overview pieces map to the material they share. */
+function layerKind(name: string): string {
+  if (name.startsWith('ovt_')) return 'terrain';
+  if (name.startsWith('ovs_')) return 'ovs';
+  if (name.startsWith('ovl_')) return 'landmarks';
+  if (name.startsWith('ov_')) return 'ov';
+  return name;
+}
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
-const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2 };
+const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, ovs: -2 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
 const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide };
-const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'trees', 'forest_trees'];
+const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'trees', 'forest_trees', 'ov'];
 /** Maximum number of tiles that load at the same time. */
 const TILE_CONCURRENCY = 3;
 
@@ -48,7 +59,9 @@ export interface Town {
   sphere: Sphere;
   /** Every pickable mesh, also the hidden ones. */
   pick: PickMesh[];
-  /** The pickable meshes that are visible now. The array changes in place when a tile loads. */
+  /** `pick` by mesh. */
+  pickByMesh: Map<Object3D, PickMesh>;
+  /** The pickable meshes that are visible now. The array changes in place when a tile loads or unloads. */
   pickMeshes: Mesh[];
   stats: { triangles: number; bytes: number };
   /** The terrain meshes of the first file (the overview terrain of a tiled release). */
@@ -102,14 +115,14 @@ const materials = new Map<string, Material>();
 
 /** One material for each kind of layer, shared by all tiles. */
 function materialFor(name: string, hasColour: boolean): Material {
-  const kind = name.startsWith('ovt_') ? 'terrain' : name.startsWith('ov_') ? 'ov' : name;
+  const kind = layerKind(name);
   const key = `${kind}:${hasColour}`;
   let mat = materials.get(key);
   if (mat) return mat;
   let m: MeshLambertMaterial;
   if (kind === 'terrain') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide });
   // The overview volumes have no normals: the shader derives flat normals.
-  else if (kind === 'ov') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true });
+  else if (kind === 'ov' || kind === 'ovs') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true });
   else m = new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[kind] ?? DoubleSide });
   const offset = SURFACE_OFFSET[kind];
   if (offset !== undefined) {
@@ -142,8 +155,9 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       const count = (mesh as Mesh & { count?: number }).count ?? 1; // an InstancedMesh draws its geometry once for each instance
       town.stats.triangles += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * count;
       mesh.material = materialFor(name, !!g.getAttribute('color'));
-      mesh.castShadow = SHADOW_CASTERS.includes(name);
-      mesh.receiveShadow = name !== 'trees' && name !== 'forest_trees';
+      const kind = layerKind(name);
+      mesh.castShadow = SHADOW_CASTERS.includes(kind);
+      mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees';
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       if (isPickLayer(name)) {
@@ -153,6 +167,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
           const p = makePick(mesh, feature, colour, bfile);
           if (town.overlay) g.setAttribute('color', p.colourOverlay);
           town.pick.push(p);
+          town.pickByMesh.set(mesh, p);
         }
       }
     }
@@ -195,6 +210,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
     bounds: new Box3(),
     sphere: new Sphere(),
     pick: [],
+    pickByMesh: new Map(),
     pickMeshes: [],
     stats: { triangles: 0, bytes: glb.byteLength },
     overlay: false,
@@ -238,15 +254,20 @@ export function groundNear(town: Town, x: number, z: number, r: number): number 
 export type TileState = 'idle' | 'loading' | 'ready' | 'failed';
 type TileRef = NonNullable<Manifest['tiles']>['list'][number];
 
-/** Loads the detailed tiles of a release of schema 2 and swaps them for the overview pieces. */
+/** Loads the detailed tiles of a release of schema 2, swaps them for the overview pieces, and unloads them again. */
 export class TileLoader {
   readonly state = new Map<string, TileState>();
   private readonly promises = new Map<string, Promise<void>>();
   private queue: string[] = [];
   private active = 0;
   private readonly refs = new Map<string, TileRef>();
+  private readonly groups = new Map<string, { group: Object3D; triangles: number }>();
+  /** Tiles that may stay in memory (`update`). A tile that finishes loading outside this set is dropped. */
+  private keep = new Set<string>();
   /** Called after a tile has joined the scene. */
   onLoad: (id: string) => void = () => {};
+  /** Called after tiles have left the scene. */
+  onUnload: () => void = () => {};
 
   constructor(
     private town: Town,
@@ -265,6 +286,11 @@ export class TileLoader {
     return [...this.refs.keys()];
   }
 
+  /** The tiles with their scene bounds. */
+  get boxes(): TileBox[] {
+    return [...this.refs.values()].map((t) => ({ id: t.id, bounds: t.bounds as [number, number, number, number] }));
+  }
+
   /** The tile that holds scene point (x, z), or null outside the scene. */
   tileAt(x: number, z: number): string | null {
     for (const [id, t] of this.refs) {
@@ -274,29 +300,47 @@ export class TileLoader {
     return null;
   }
 
-  /** Tiles whose area meets the box [x0, z0, x1, z1], nearest to (cx, cz) first. */
-  intersecting(x0: number, z0: number, x1: number, z1: number, cx: number, cz: number): string[] {
-    const out: { id: string; d: number }[] = [];
-    for (const [id, t] of this.refs) {
-      const [a0, b0, a1, b1] = t.bounds;
-      if (a1 <= x0 || a0 >= x1 || b1 <= z0 || b0 >= z1) continue;
-      out.push({ id, d: Math.hypot((a0 + a1) / 2 - cx, (b0 + b1) / 2 - cz) });
-    }
-    return out.sort((p, q) => p.d - q.d).map((t) => t.id);
-  }
-
   get idle(): boolean {
     return this.active === 0 && this.queue.length === 0;
   }
 
-  /** Replace the waiting queue by `ids` (in this order). Tiles that load now keep loading. */
-  request(ids: string[]): void {
-    this.queue = ids.filter((id) => this.state.get(id) === 'idle');
+  /** Number of tiles in the scene now. */
+  get resident(): number {
+    let n = 0;
+    for (const s of this.state.values()) if (s === 'ready') n++;
+    return n;
+  }
+
+  /**
+   * Apply a plan (`planTiles`): unload the tiles that may not stay, then unload the farthest tiles from (cx, cz)
+   * while more than `MAX_RESIDENT` stay, then replace the waiting queue by `plan.load` in this order.
+   */
+  update(plan: TilePlan, cx: number, cz: number): void {
+    this.keep = new Set(plan.keep);
+    const gone: string[] = [];
+    for (const [id, s] of this.state) if (s === 'ready' && !this.keep.has(id)) gone.push(id);
+    const wanted = new Set(plan.load);
+    const rest = [...this.state].filter(([id, s]) => s === 'ready' && !gone.includes(id) && !wanted.has(id)).map(([id]) => id);
+    let over = this.resident - gone.length - MAX_RESIDENT;
+    if (over > 0) {
+      const dist = (id: string): number => {
+        const b = this.refs.get(id)!.bounds;
+        return Math.hypot((b[0] + b[2]) / 2 - cx, (b[1] + b[3]) / 2 - cz);
+      };
+      for (const id of rest.sort((a, b) => dist(b) - dist(a))) {
+        if (over-- <= 0) break;
+        gone.push(id);
+      }
+    }
+    for (const id of gone) this.unload(id);
+    if (gone.length) this.onUnload();
+    this.queue = plan.load.filter((id) => this.state.get(id) === 'idle');
     this.pump();
   }
 
-  /** Load these tiles now, outside the queue, and resolve when all are ready (or failed). */
+  /** Load these tiles now, outside the queue, and resolve when all are ready (or failed). They may stay until the next `update`. */
   ensure(ids: string[]): Promise<void> {
+    for (const id of ids) this.keep.add(id);
     return Promise.all(ids.map((id) => this.start(id))).then(() => undefined);
   }
 
@@ -315,8 +359,9 @@ export class TileLoader {
     this.state.set(id, 'loading');
     this.active++;
     const job = this.load(id, ref.path)
-      .then(() => {
-        this.state.set(id, 'ready');
+      .then((joined) => {
+        this.state.set(id, joined ? 'ready' : 'idle');
+        if (!joined) this.promises.delete(id);
       })
       .catch((e: unknown) => {
         console.error(`tile ${id}:`, e);
@@ -330,19 +375,65 @@ export class TileLoader {
     return job;
   }
 
-  private async load(id: string, path: string): Promise<void> {
+  /** Fetch and parse a tile and add it to the scene. Resolve false when the tile is no longer wanted. */
+  private async load(id: string, path: string): Promise<boolean> {
     const glb = await fetchBinary(`${this.base}/${path}${this.query}`, path);
+    this.town.stats.bytes += glb.byteLength;
     const gltf = await new GLTFLoader().parseAsync(glb, `${this.base}/`);
     const group = gltf.scene;
+    if (!this.keep.has(id)) {
+      disposeTree(group); // the view moved on while the tile loaded
+      return false;
+    }
     group.name = `tile_${id}`;
-    this.town.stats.bytes += glb.byteLength;
+    const before = this.town.stats.triangles;
     ingest(this.town, group, this.bfile);
+    this.groups.set(id, { group, triangles: this.town.stats.triangles - before });
     this.town.root.add(group);
     // the overview pieces of this tile give way to the detail
-    for (const name of [`ov_${id}`, `ovt_${id}`]) for (const m of this.overview.get(name) ?? []) m.visible = false;
+    this.setOverview(id, false);
     refreshPick(this.town);
     this.onLoad(id);
+    return true;
   }
+
+  private setOverview(id: string, visible: boolean): void {
+    for (const p of OVERVIEW_PREFIXES) for (const m of this.overview.get(`${p}${id}`) ?? []) m.visible = visible;
+  }
+
+  /** Take a tile out of the scene, free its geometry, and show its overview pieces again. Materials are shared and stay. */
+  private unload(id: string): void {
+    const entry = this.groups.get(id);
+    if (!entry) return;
+    this.town.root.remove(entry.group);
+    entry.group.traverse((o) => {
+      const mesh = o as Mesh;
+      if (mesh.isMesh) {
+        const p = this.town.pickByMesh.get(mesh);
+        if (p) {
+          this.town.pickByMesh.delete(mesh);
+          this.town.pick.splice(this.town.pick.indexOf(p), 1);
+        }
+      }
+    });
+    disposeTree(entry.group);
+    this.town.stats.triangles -= entry.triangles;
+    this.groups.delete(id);
+    this.promises.delete(id);
+    this.state.set(id, 'idle');
+    this.setOverview(id, true);
+    refreshPick(this.town);
+  }
+}
+
+/** Free the GPU buffers of every mesh under `root`. An instanced mesh also frees its instance buffer. */
+function disposeTree(root: Object3D): void {
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    if ((mesh as Mesh & { isInstancedMesh?: boolean }).isInstancedMesh) (mesh as unknown as { dispose(): void }).dispose();
+  });
 }
 
 function makePick(mesh: Mesh, feature: BufferAttribute, colour: BufferAttribute, bfile: BuildingsFile): PickMesh {
@@ -373,20 +464,11 @@ export function setOverlay(town: Town, on: boolean): void {
   }
 }
 
-const pickIndex = new WeakMap<Town, { n: number; map: Map<Object3D, PickMesh> }>();
-function pickOf(town: Town, mesh: Object3D): PickMesh | undefined {
-  let ix = pickIndex.get(town);
-  if (!ix || ix.n !== town.pick.length) {
-    ix = { n: town.pick.length, map: new Map(town.pick.map((p) => [p.mesh, p])) };
-    pickIndex.set(town, ix);
-  }
-  return ix.map.get(mesh);
-}
 
 /** The building id under a raycast hit (face on a pickable mesh), or null. */
 export function fidOfHit(town: Town, mesh: Object3D, faceIndex: number | undefined | null): number | null {
   if (faceIndex === undefined || faceIndex === null) return null;
-  const p = pickOf(town, mesh);
+  const p = town.pickByMesh.get(mesh);
   return p ? featureIdAtFace(p.feature, p.mesh.geometry.index, faceIndex) : null;
 }
 

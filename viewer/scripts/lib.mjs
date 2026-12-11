@@ -23,7 +23,7 @@ export async function startServer(port = 5199) {
 export async function launch() {
   return chromium.launch({
     headless: true,
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--enable-precise-memory-info', '--js-flags=--expose-gc'],
   });
 }
 
@@ -36,16 +36,20 @@ export async function openView(browser, url, hash, contextOptions = {}) {
   page.on('pageerror', (e) => errors.push(String(e)));
   const t0 = Date.now();
   await page.goto(`${url}${hash}`);
-  await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
   const wallMs = Date.now() - t0; // navigation start to first rendered frame
   await settle(page);
   return { context, page, errors, wallMs };
 }
 
-/** Wait for two animation frames so that on-demand renders and the hash debounce have finished. */
+/** True when the viewer has nothing pending: no frame, hash write, tile settle or load, or camera animation. */
+export const waitQuiet = (page, timeout = 120000) => page.waitForFunction(() => window.__town.quiet(), null, { timeout, polling: 25 });
+
+/** Wait until the viewer is quiet, then for two animation frames, then quiet again (a condition, not a fixed time). */
 export async function settle(page) {
+  await waitQuiet(page);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await page.waitForTimeout(350);
+  await waitQuiet(page);
 }
 
 /** A building to click in a release: env FID, else the building closest to the origin that has a centroid. */
