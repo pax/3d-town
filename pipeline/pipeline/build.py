@@ -215,7 +215,7 @@ def build_town(town_yaml, out_dir=None):
             source=it.get("source"), anchor=it.get("anchor")))
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
-                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain)
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"])
 
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 

@@ -1,0 +1,15 @@
+id: sighisoara
+name: Sighișoara
+centre: {lon: 24.7919, lat: 46.2193}   # centroid of the convex hull of the seven barrier=city_wall ways (docs/specs/landmarks-sighisoara.md section 1.2)
+size_m: 1500         # the detailed scene is a square of this side: 3 x 3 tiles; the citadel and the lower town fit (136 m of relief)
+tile_m: 500          # tiled release (scene contract v2); size_m is an odd multiple of tile_m
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # wooded ground and instanced trees (the citadel hill and Dealul Școlii)
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}   # zoom 1 frames one tile (tile_m), like the 500 m scene
+terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
+
+# Town walls (brief 16): the OSM lines barrier=city_wall. No height or width tag exists. Height 7.0 m and thickness 2.0 m are
+# assumed, the choice of Brașov (the real walls are 4 to 14 m high and 1 to 2 m thick, assumed from photos; no source read).
+walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}

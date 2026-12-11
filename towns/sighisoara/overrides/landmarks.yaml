@@ -1,0 +1,241 @@
+# Parametric landmarks of Sighisoara (brief 18). The keys mirror docs/specs/landmarks-sighisoara.md (part ids CT.., DE.., MA.., SA..).
+# Lengths are metres in the local frame (u, v, h) of landmarks.md section 1.1; heights h are above the level floor (`floor_m`).
+# Colours are sRGB hex. Labels in the spec: measured / published / assumed. All values are used as written, except where the
+# brief 18 report lists a deviation.
+schema: 1
+foot_m: 0.5               # walls reach down to z_base - foot_m
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+turnul_cu_ceas:
+  name: Turnul cu Ceas
+  outline: way/264048674
+  frame_part: way/264048674
+  suppress: [way/264048674]
+  expect: {area_m2: 302.4, angle_deg: -54.58, centroid: [111.91, -5.53]}
+  floor_m: 6.7            # spec 2.2: the terrain at the tower centre minus z_base
+  height_m: 64.0          # above the floor
+  eave_m: 32.7
+  tower_centre: [-6.65, -2.35]
+  CT1: {u: [-10.75, -2.55], v: [-8.35, 3.65], h: [0, 21.7], color: "#D2C3A0"}
+  CT2: {h: [21.7, 26.6], color: "#B8A784"}
+  CT3: {h: [26.6, 30.0], color: "#D2C3A0"}
+  CT4:
+    size: 2.35
+    centre_h: 28.2
+    along: -2.35
+    faces: [{axis: u, coord: -10.75, sign: -1}, {axis: u, coord: -2.55, sign: 1}]     # NW (upper town) and SE (lower town)
+    color: "#2F3A4A"
+  CT5: {h: [30.0, 31.4], color: "#D2C3A0"}
+  CT6: {inset: 1.4, h: [31.4, 32.7], color: "#4A3B2E"}
+  CT7: {top: [-8.95, -4.35, -6.55, 1.85], h: [32.7, 34.0], color: "#8C5A3C"}
+  CT8: {top: [-8.80, -4.50, -4.50, -0.20], h: [34.0, 39.1], color: "#8C5A3C"}
+  CT9: {r: 2.33, h: [39.1, 41.7], color: "#5C5A55"}
+  CT10: {stack: [[2.33, 41.7], [2.60, 43.9], [0.60, 46.5]], color: "#5C5A55"}
+  CT11: {r: 0.60, h: [46.5, 48.4], color: "#5C5A55"}
+  CT12: {stack: [[0.60, 48.4], [1.35, 49.7], [0.30, 51.2]], color: "#5C5A55"}
+  CT13: {r: 0.30, h: [51.2, 52.7], cone_r: 0.45, apex_h: 61.5, color: "#5C5A55"}
+  CT14: {ball_r: 0.50, ball_h: [61.5, 62.5], post: 0.10, post_h: [62.5, 64.0], bar_len: 0.8, bar_h: 63.4, color: "#C9A645"}
+  CT15:
+    centres: [[-9.65, 2.55], [-3.65, 2.55], [-3.65, -7.25], [-9.65, -7.25]]
+    base: 2.2
+    top: 1.0
+    h: [32.7, 35.6]
+    r: 0.50
+    drum_h: [35.6, 36.8]
+    onion_r: 0.70
+    onion_h: 37.6
+    apex_h: 39.1
+    spike: 0.08
+    spike_top: 42.5
+    pyramid_color: "#8C5A3C"
+    metal_color: "#5C5A55"
+    spike_color: "#C9A645"
+  CT16: {h: [0, 5.3], color: "#E2D3B4"}
+  CT17:
+    eave: 5.3
+    ridge: 7.8
+    roofs: [{u: [-7.3, 6.5], v: [3.9, 6.4]}, {u: [8.5, 13.3], v: [-2.0, 6.2]}, {u: [-2.4, 2.2], v: [-9.4, -5.3]}]
+    color: "#A85A3E"
+  panel_thickness: 0.05
+
+biserica_din_deal:
+  name: Biserica din Deal
+  outline: way/264051096
+  frame_part: way/264051096
+  suppress: [way/264051096]
+  expect: {area_m2: 1090.8, angle_deg: 21.15, centroid: [-102.64, -184.86]}
+  floor_m: 6.7            # spec 2.2: the terrain at the outline centroid minus z_base
+  height_m: 42.0
+  eave_m: 12.0
+  tower_centre: [-17.9, 0.0]
+  DE1: {h: [0, 9.0], color: "#E6D7B5"}
+  DE2:
+    ring: [[-23.2, -10.05], [12.25, -10.05], [12.25, -5.6], [26.0, -5.6], [27.6, -4.5], [29.5, -2.6], [29.8, 1.5], [28.9, 2.4],
+           [27.3, 4.3], [26.0, 4.85], [12.25, 4.85], [12.25, 11.25], [-23.2, 11.25]]
+    h: [9.0, 12.0]
+    color: "#E6D7B5"
+  DE3: {u: [-23.2, 12.25], v: [-10.05, 11.25], eave: 12.0, ridge: 23.0, color: "#9C5238"}
+  DE4: {u: [12.25, 26.0], v: [-5.6, 4.85], eave: 12.0, ridge: 19.5, color: "#7A4E3A"}
+  DE5:
+    base: [[26.0, -5.6], [27.6, -4.5], [29.5, -2.6], [29.8, 1.5], [28.9, 2.4], [27.3, 4.3], [26.0, 4.85]]
+    eave: 12.0
+    apex: [26.0, -0.375]
+    apex_h: 19.5
+    color: "#7A4E3A"
+  DE6: {u: [-23.4, -12.4], v: [-5.5, 5.5], h: [0, 24.0], color: "#E6D7B5"}
+  DE7: {top: [-19.65, -16.15, -1.75, 1.75], h: [24.0, 26.0], color: "#9C5238"}
+  DE8: {h: [26.0, 29.6], color: "#4A3B2E"}
+  DE9: {grow: 0.4, r: 1.0, h: 31.0, apex_h: 41.3, color: "#9C5238"}
+  DE10: {ball_r: 0.30, ball_h: [41.3, 41.8], spike: 0.08, spike_h: [41.8, 42.0], color: "#5C5A55"}
+  DE11: {u: [13.2, 17.6], v: [-10.3, -5.6], h: [9.0, 11.0], high_side: "+v", color: "#9C5238"}
+  panel_thickness: 0.05
+
+biserica_manastirii:
+  name: Biserica Mănăstirii
+  outline: way/240337345
+  frame_part: way/240337345
+  suppress: [way/240337345]
+  expect: {area_m2: 780.6, angle_deg: -20.24, centroid: [121.65, 39.15]}
+  floor_m: 6.1
+  height_m: 29.6
+  eave_m: 10.5
+  tower_centre: [8.55, 6.95]
+  MA1: {h: [0, 10.5], color: "#CFC3A6"}
+  MA2: {u: [-14.55, 4.38], v: [-10.25, 9.27], eave: 10.5, ridge: 24.0, color: "#8E5A44"}
+  MA3: {base: [[-14.55, -10.25], [-20.55, -10.25], [-20.55, 9.27], [-14.55, 9.27]], eave: 10.5, apex: [-14.55, -0.49], apex_h: 24.0, color: "#8E5A44"}
+  MA4: {u: [4.38, 18.0], v: [-7.12, 9.27], eave: 10.5, ridge: 21.8, color: "#8E5A44"}
+  MA5: {base: [[18.0, -7.12], [21.38, -4.0], [21.38, 6.15], [18.0, 9.27]], eave: 10.5, apex: [18.0, 1.075], apex_h: 21.8, color: "#8E5A44"}
+  MA6: {u: [21.38, 23.71], v: [-7.12, -0.52], eave: 10.5, ridge: 12.0, color: "#8E5A44"}
+  MA7: {u: [7.2, 9.9], v: [5.6, 8.3], h: [0, 24.0], color: "#B07A5A"}
+  MA8: {grow: 0.2, r: 0.9, h: 25.0, apex_h: 28.8, color: "#8E5A44"}
+  MA9: {ball_r: 0.20, ball_h: [28.8, 29.2], spike: 0.06, spike_h: [29.2, 29.6], color: "#5C5A55"}
+  panel_thickness: 0.05
+
+# The covered stairs: a line anchor (spec 6.1). The frame starts at the first node and runs up the stairs.
+scara_acoperita:
+  name: Scara acoperită
+  anchor: line
+  outline: way/19545147
+  footprint_m: 3.5        # the footprint polygon of the record: the line, 3.5 m wide
+  suppress: []
+  expect: {length_m: 104.45, bearing_deg: 204.29, start: [-22.00, -39.49]}
+  height_m: 4.0           # above the stairs
+  eave_m: 2.4
+  SA1: {foot: 1.0, eave: 2.4, half_width: 1.6, color: "#5E4632"}
+  SA2: {half_width: 1.75, ridge: 4.0, soffit: 2.15, color: "#5A4C40"}
+
+# The towers of the citadel wall (spec 7; shared model `wall_tower`, brief 18). Heights, roofs and colours are ASSUMED: the
+# spec lists the shapes only, and no height is published except Cositorarilor (25 m). The guard accepts 10 degrees on the frame
+# angle: the outlines are small and almost square, so the long side of the minimum rectangle is not well defined.
+turnul_croitorilor:
+  name: Turnul Croitorilor
+  model: wall_tower
+  outline: way/264045160
+  frame_part: way/264045160
+  suppress: [way/264045160]
+  expect: {area_m2: 123.7, angle_deg: 87.64, angle_tol_deg: 10, axis_fold: 90, centroid: [-54.98, 99.22]}
+  height_m: 13.0
+  eave_m: 9.0
+  body: {h: 9.0, color: "#CBBF9E"}
+  roof: {kind: hip, eave: 9.0, ridge: 13.0, rect: [-7.4, 7.2, -4.6, 4.8], color: "#8E4C34"}     # the main block: the outline has a small tab in the NE
+  arches:
+    - {face: [v, -4.55, -1], span: [-3.8, -1.2], h_spring: 2.2, dark: "#2E2A26"}
+    - {face: [v, -4.55, -1], span: [0.6, 3.4], h_spring: 2.2, dark: "#2E2A26"}
+  panel_thickness: 0.05
+
+turnul_cositorarilor:
+  name: Turnul Cositorarilor
+  model: wall_tower
+  outline: way/264050077
+  frame_part: way/264050077
+  suppress: [way/264050077]
+  expect: {area_m2: 56.7, angle_deg: -18.89, angle_tol_deg: 10, axis_fold: 90, centroid: [26.26, -120.52]}
+  floor_m: centroid
+  height_m: 25.0          # published (en Wikipedia)
+  eave_m: 17.0
+  body: {h: 17.0, color: "#B07A5A"}
+  top: {centre: [0.09, -0.02], r: 3.4, h: [17.0, 21.0], roof_r: 3.7, color: "#C9B999"}      # the octagonal top storey
+  roof: {kind: cone, apex_h: 25.0, color: "#6E5446"}
+
+turnul_cizmarilor:
+  name: Turnul Cizmarilor
+  model: wall_tower
+  outline: way/223840501
+  frame_part: way/223840501
+  suppress: [way/223840501]
+  expect: {area_m2: 102.1, angle_deg: -4.47, angle_tol_deg: 10, axis_fold: 90, centroid: [4.68, 217.80]}
+  height_m: 13.5
+  eave_m: 8.0
+  body: {h: 8.0, color: "#CBBF9E"}
+  roof: {kind: cone, eave: 8.0, apex: [0.0, 0.0], apex_h: 12.5, color: "#8E4C34"}
+  turrets:               # the two small lookout turrets, SE and NW
+    centres: [[3.8, -3.6], [-3.2, 3.2]]
+    r: 0.9
+    h: [8.0, 11.0]
+    roof_r: 1.0
+    apex_h: 13.5
+    body_color: "#CBBF9E"
+    roof_color: "#8E4C34"
+
+turnul_fierarilor:
+  name: Turnul Fierarilor
+  model: wall_tower
+  outline: way/223840502
+  frame_part: way/223840502
+  suppress: [way/223840502]
+  expect: {area_m2: 142.9, angle_deg: 63.85, angle_tol_deg: 10, centroid: [158.19, 27.90]}
+  floor_m: centroid
+  height_m: 14.0
+  eave_m: 10.0
+  body: {h: 10.0, color: "#CBBF9E"}
+  roof: {kind: hip, eave: 10.0, ridge: 14.0, color: "#8E4C34"}
+
+turnul_macelarilor:
+  name: Turnul Măcelarilor
+  model: wall_tower
+  outline: way/264044894
+  frame_part: way/264044894
+  suppress: [way/264044894]
+  expect: {area_m2: 35.9, angle_deg: -71.30, angle_tol_deg: 10, axis_fold: 90, centroid: [-138.36, -62.05]}
+  height_m: 14.5
+  eave_m: 9.5
+  body: {h: 9.5, color: "#CBBF9E"}
+  roof: {kind: cone_hull, eave: 9.5, apex_h: 14.5, color: "#8E4C34"}     # the outline is not star-shaped: the cone stands on its convex hull
+
+turnul_cojocarilor:
+  name: Turnul Cojocarilor
+  model: wall_tower
+  outline: way/264048661
+  frame_part: way/264048661
+  suppress: [way/264048661]
+  expect: {area_m2: 16.4, angle_deg: -35.69, angle_tol_deg: 10, axis_fold: 90, centroid: [-130.00, -31.20]}
+  height_m: 15.5
+  eave_m: 12.0
+  body: {h: 12.0, color: "#CBBF9E"}
+  corbel: {grow: 0.4, h: [10.5, 12.0], color: "#B8AD90"}                  # the wider top level with machicolations
+  roof: {kind: pyramid, grow: 0.4, eave: 12.0, apex_h: 15.5, color: "#8E4C34"}
+
+turnul_tabacarilor:
+  name: Turnul Tăbăcarilor
+  model: wall_tower
+  outline: way/264049811
+  frame_part: way/264049811
+  suppress: [way/264049811]
+  expect: {area_m2: 65.4, angle_deg: -32.38, angle_tol_deg: 10, centroid: [47.92, -76.17]}
+  floor_m: centroid
+  height_m: 11.5
+  eave_m: 9.0
+  body: {h: 9.0, color: "#CBBF9E"}
+  roof: {kind: mono, eave: 9.0, ridge: 11.5, high_side: "+v", color: "#8E4C34"}
+
+turnul_franghierilor:
+  name: Turnul Frânghierilor
+  model: wall_tower
+  outline: way/264050905
+  frame_part: way/264050905
+  suppress: [way/264050905]
+  expect: {area_m2: 49.5, angle_deg: -2.22, angle_tol_deg: 10, centroid: [-148.51, -174.89]}
+  height_m: 10.5
+  eave_m: 7.0
+  body: {h: 7.0, color: "#CBBF9E"}
+  roof: {kind: hip, eave: 7.0, ridge: 10.5, color: "#8E4C34"}
