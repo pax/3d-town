@@ -292,6 +292,34 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     return manifest
 
 
+T7_MIN_SHARE = 0.98
+LAST_T7 = {}        # the numbers of the last summary, for tests (M3)
+
+
+def t7_report(buildings, bases):
+    """T7 (terrain.md sections 10 and 11): the share of the detailed buildings whose highest outline sample lies at
+    most 3 m above the floor. Fills `LAST_T7`, warns in the log when the share is under 98 %, and returns the dict."""
+    det = {b.fid: b for b in buildings if b.fid in bases and b.kind != "context"}
+    ctx = {b.fid: b for b in buildings if b.fid in bases and b.kind == "context"}
+    bad = sorted(f for f in det if bases[f][1] > 3.0)
+    share = 1 - len(bad) / max(len(det), 1)
+    plinth = [b.floor_m for b in buildings if b.floor_m is not None]
+    by_tile = Counter(det[f].tile for f in bad if det[f].tile)
+    ring = Counter()
+    for t, n in by_tile.items():
+        i, j = map(int, t.split("_"))
+        ring["centre" if (i, j) == (2, 2) else "inner" if max(abs(i - 2), abs(j - 2)) == 1 else "outer"] += n
+    LAST_T7.clear()
+    LAST_T7.update(detailed=len(det), over_3m=len(bad), share=share, context_over_3m=sum(bases[f][1] > 3.0 for f in ctx),
+                   by_tile=dict(by_tile), by_ring=dict(ring), plinth_over_1m=sum(p > 1 for p in plinth),
+                   plinth_over_3m=sum(p > 3 for p in plinth), plinth_max=max(plinth, default=0.0), plinth_n=len(plinth),
+                   burial_max=max([bases[f][1] for f in det], default=0.0))
+    if share < T7_MIN_SHARE:
+        log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %% (%d over 3 m)",
+                    100 * share, len(bad))
+    return LAST_T7
+
+
 def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds):
     s = manifest["stats"]
     print("\n== build summary (tiled) ==")
@@ -307,10 +335,10 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
     print(f"overview: {ov_stats['buildings']} building volumes")
     print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
           f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
-    det = {b.fid: b for b in buildings if b.fid in bases}
-    bad = sorted(f for f in det if bases[f][1] > 3.0)
-    share = 1 - len(bad) / max(len(det), 1)
-    print(f"T7: {100 * share:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {len(bad)}")
+    t7 = t7_report(buildings, bases)
+    print(f"T7: {100 * t7['share']:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {t7['over_3m']} "
+          f"of {t7['detailed']}, max burial {t7['burial_max']:.2f} m; by ring {t7['by_ring']}; by tile {dict(sorted(t7['by_tile'].items()))}")
+    print(f"plinth over 1 m: {t7['plinth_over_1m']} of {t7['plinth_n']} buildings, over 3 m: {t7['plinth_over_3m']}, max {t7['plinth_max']:.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")
@@ -334,15 +362,12 @@ def print_summary(manifest, buildings, layers, seconds, bases=None):
                 if len(v):
                     print(f"{kind:9s} {label}: n {len(v)}, median {np.median(v):.2f} m, p95 {np.percentile(v, 95):.2f} m, "
                           f"max {v.max():.2f} m, over 3 m: {(v > 3).sum()}")
+        t7 = t7_report(buildings, bases)
         det = {b.fid: b for b in buildings if b.kind == "building" and b.fid in bases}
         bad = sorted(f for f in det if bases[f][1] > 3.0)
-        share = 1 - len(bad) / max(len(det), 1)
-        if share < 0.98:
-            log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %%", 100 * share)
-        print(f"T7: {100 * share:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
+        print(f"T7: {100 * t7['share']:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
               f"{[(f, det[f].osm, round(bases[f][1], 2)) for f in bad]}")
-        plinth = [b.floor_m for b in buildings if b.floor_m is not None]
-        print(f"plinth over 1 m: {sum(p > 1 for p in plinth)} of {len(plinth)} buildings, max {max(plinth):.2f} m")
+        print(f"plinth over 1 m: {t7['plinth_over_1m']} of {t7['plinth_n']} buildings, over 3 m: {t7['plinth_over_3m']}, max {t7['plinth_max']:.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")

@@ -292,6 +292,9 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     from pipeline.build import build_town
     a, b = tmp_path / "a", tmp_path / "b"
     ma = build_town(REPO / "towns/brasov/town.yaml", a)
+    from pipeline.build import LAST_T7
+    t7 = dict(LAST_T7)
+    assert t7["share"] >= 0.98, f"T7: {t7['over_3m']} of {t7['detailed']} buildings are buried over 3 m (limit 2 %)"     # M3
     build_town(REPO / "towns/brasov/town.yaml", b)
     assert ma["schema"] == 2 and len(ma["tiles"]["list"]) == 25
     for ref in [ma["files"]["overview"], ma["files"]["buildings"], *ma["tiles"]["list"]]:

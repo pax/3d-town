@@ -15,6 +15,8 @@ log = logging.getLogger("pipeline")
 SKIRT_DROP_M = 10.0
 SKIRT_SHADE = 0.8
 PLINTH_MAX_M = 2.0     # docs/specs/terrain.md section 10: the floor lies at most this far above the lowest outline sample
+BURIAL_MAX_M = 3.0     # section 11: the highest outline sample lies at most this far above the floor (T7)
+PLINTH_CAP_M = 5.0     # section 11: the floor of a steep plot rises at most this far above the lowest outline sample
 
 
 class Terrain:
@@ -184,13 +186,15 @@ class Terrain:
         return uniq, faces[np.abs(cross) > 2e-3]     # drop slivers made by the weld
 
     def floor_levels(self, poly):
-        """Floor rule (docs/specs/terrain.md section 10). Return (z_low, z_floor, z_high): the lowest
-        outline sample, the floor level min(median, z_low + PLINTH_MAX_M) and the highest outline
-        sample, all as scene Y."""
+        """Floor rule (docs/specs/terrain.md section 11). Return (z_low, z_floor, z_high): the lowest outline
+        sample, the floor level and the highest outline sample, all as scene Y. The floor is the section 10 level
+        `min(median, z_low + PLINTH_MAX_M)`, lifted where the uphill side would sink more than BURIAL_MAX_M, but
+        never more than PLINTH_CAP_M above the lowest sample."""
         pts = self.outline_samples(poly)
         z = self.height(pts[:, 0], pts[:, 1])
-        low = float(z.min())
-        return low, min(float(np.median(z)), low + PLINTH_MAX_M), float(z.max())
+        low, high = float(z.min()), float(z.max())
+        floor = min(float(np.median(z)), low + PLINTH_MAX_M)
+        return low, max(floor, min(high - BURIAL_MAX_M, low + PLINTH_CAP_M)), high
 
     def outline_samples(self, poly, step=2.0):
         """Points on every ring of `poly`: the vertices and a sample every `step` metres."""
