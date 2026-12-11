@@ -42,7 +42,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Landmark fixes L10 (Poarta Ecaterinei turret base) and L11 (bastion ring roof slope) were judged from screenshots only, not against photos.
 - [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
 - [~] (agent, 2026-12-11) Brief 18: build Sighișoara (tiled 1.5 km) and the two Brașov churches (`docs/briefs/18-sighisoara-and-churches.md`).
-- [ ] Check the Part 2 landmark heights of Brașov against the INP scans on Wikimedia Commons (STL, CC BY 4.0, no login). This replaces the Sketchfab login request.
+- [~] (agent, 2026-12-11) Brief 19: check landmark heights against the ten INP scans, and all building heights against the Urban Atlas raster (`docs/briefs/19-height-checks.md`). The owner signed in to Sketchfab and Copernicus on 2026-12-11; the files are in `sources/inp-scans/` and `sources/urban-atlas-bbh-2021/`.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
@@ -58,9 +58,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Needs a person
 
-- [ ] Waits for owner (account made 2026-12-11; needs the API token in `/Volumes/geana/NAS-devbox/3d-cities/secrets/sketchfab-token`): a Sketchfab login for the project, to download the INP scans (CC BY 4.0) of the eight Brașov landmarks and check the photo-based heights. The tower corners of Bastionul Țesătorilor are unverified without it.
 
-- [ ] Waits for owner: a free Copernicus Data Space account, so that an agent can download Urban Atlas Building Block Height 2021 (34 Romanian cities, 10 m) as an independent check of the EUBUCCO heights.
 - [ ] Waits for owner: allow or drop a 1.47 GB download of 3D-GloBFP, a second height estimate.
 - [ ] Waits for owner: confirm with INP that CC BY 4.0 covers a simplified public copy of its Brașov scans.
 
