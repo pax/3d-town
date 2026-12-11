@@ -742,6 +742,12 @@ async function start(): Promise<void> {
       while (town.tiles && !town.tiles.idle) await new Promise((r) => setTimeout(r, 50));
       await new Promise((r) => setTimeout(r, 50));
     },
+    /** Renderer memory counters and the JS heap (bytes, Chromium only), for the measuring scripts. */
+    memory: (): { geometries: number; textures: number; heap: number | null } => ({
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
+    }),
     /** Make the tile loader ask for these tiles now (tests). */
     settle: settleView,
   };
