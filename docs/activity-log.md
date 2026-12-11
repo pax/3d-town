@@ -189,3 +189,15 @@
 - **Assumed:** each spec value marked assumed, among them the bastion tower corners and the Turnul Alb bartizan positions.
 - **Not done:** the viewer end-to-end checks were not run again (the viewer did not change). Four renders were not opened by the agent.
 - **Seen (overseer, 4 of 29 viewer shots):** Sfântul Nicolae reads with its dark needle spire and turrets; the bastion reads as a ring with three towers and an open yard; Poarta Ecaterinei reads with its spire and four turrets; Casa Sfatului shows the arcade and the reshaped cap.
+
+### 2026-12-11 — Opus review of the wide Brașov (`docs/reviews/2026-12-11-opus-review-wide.md`)
+
+- **Done:** review of the tiled release and the eight landmarks: 0 high, 5 medium, 12 low. The release is correct against schema 2 (hashes, stats, tile assignment, one tile per `fid`, forest at exactly 60,000 triangles, all eight landmarks in place and not mirrored). No fix of the first review regressed.
+- **Hard:** each build rewrites `SOURCES.json` and `sources.lock.json`, so the reviewer could not run the Brașov build tests next to other agents.
+- **Decided (overseer):**
+  - Floor rule for steep ground, `terrain.md` §11: `z_floor = max(min(median, z_low + 2), min(z_high - 3, z_low + 5))`. A higher plain cap (3 m or 4 m) leaves 171 or 156 buildings buried; this rule leaves 30. Cost: 121 houses with a downhill plinth of 3 to 5 m.
+  - Landmark amendments, `landmarks.md` §17: an eave rise for each vertex of the bastion ring; the Sfântul Nicolae clock tower moves 1.2 m east and keeps its measured width.
+  - The bastion's south corner is not raised from the terrain: photos show low ground there, so the 30 m terrain is wrong at that corner.
+- **Measured (review):** 260 buildings more than 3 m into the slope (report 09 said 261), up to 11.9 m; most in tiles 1_2 (31), 1_1 (30), 2_0 (25), 4_2 (24); the centre tile has 1. Median slope at these buildings 17°, median relief 5.9 m. The courtyard test passes on a closed courtyard (M1). The moved clock tower box stands 0.18 m² outside the outline (current: 3.35 m²).
+- **Visible faults ranked by the reviewer:** no "BRAȘOV" sign on Tâmpa; no town walls; houses sunk into slopes and the bastion as a red horseshoe; bare beige ground and one roof colour; two churches near the square as plain blocks.
+- **Assumed:** the ranking is the reviewer's impression from screenshots, not a resident test.

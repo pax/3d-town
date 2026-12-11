@@ -30,7 +30,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 09: Brașov wider area, 2.5 × 2.5 km in 25 tiles with an overview and forest (`docs/briefs/09-brasov-wide.md`).
 - [~] (agent, 2026-12-11) Brief 13: far-zoom detail levels, roads in the overview, robust viewer checks (`docs/briefs/13-wide-lod.md`).
 - [~] (agent, 2026-12-11) Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea (`docs/briefs/14-height-transfer.md`).
-- [~] (agent, 2026-12-11) Brief 15: Opus review of the wide scene and the landmarks (`docs/briefs/15-review-wide.md`).
+- [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
+- [ ] Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`). Starts when briefs 13 and 14 are merged.
+- [ ] Landmark models for Biserica Sf. Petru și Pavel and the Orthodox church on Piața Sfatului (plain blocks now). Needs a spec.
 - [ ] Wide scene: no level of detail at far zoom. All 25 tiles load (8.4 MB gzip, 654,000 triangles).
 - [ ] Wide scene: roads are not in the overview; the overview terrain is coarse (50 m cells).
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
@@ -44,8 +46,6 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
 - [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
 - [x] Brief 12: eight landmark models in the wider Brașov (`docs/briefs/12-landmarks-wide.md`).
-- [ ] Bastionul Țesătorilor: one eave level per edge of the ring, so that the north-east wall shows on the slope (spec change).
-- [ ] Biserica Sfântul Nicolae: narrow the clock tower box (NI5, about v ±1.8), so that the model stays inside the OSM outline (spec change).
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Oradea (hard case, needs EUBUCCO RO11): after Brașov.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.

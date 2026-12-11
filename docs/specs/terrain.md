@@ -151,3 +151,13 @@ The rule of §5 (base at the lowest outline sample) buries the uphill side: 10 d
 - Expected in Brașov (review replay, not a build): buildings over 3 m go from 46 to 14 in total, from 10 to 1 in the detailed square. 114 buildings show a plinth over 1 m, up to 2 m.
 - Landmarks keep their own base rule (`landmarks.md` §1.1).
 - As built (brief 07): the plinth band is drawn only when `floor_m` is at least 1.0 m, and not on context volumes. A band on every building adds 4 vertices per wall edge and took Brașov to 3.46 MB raw. T7 warns and does not stop the build.
+
+## 11. Amendment (overseer, 2026-12-11): floor rule for steep ground
+
+The rule of §10 caps the plinth at 2 m. On the hillsides of the wide Brașov scene (median slope 17°, median relief 5.9 m under an outline) it leaves 260 buildings more than 3 m into the slope, and T7 fails at 95.4%. The review of 2026-12-11 (question 4) measured this replacement on a replay:
+
+- `z_high` = highest outline sample. `z_floor = max(min(median, z_low + 2.0), min(z_high - 3.0, z_low + 5.0))`.
+- Effect (review replay, not a build): 260 → 30 buildings over 3 m; T7 passes at 99.5%. Cost: 121 houses show a downhill plinth of 3 to 5 m, like a walk-out basement.
+- The plinth band of §10 stays (drawn from 1.0 m).
+- T7 failure is a warning in the build log with the count and the share, not a silent print. A test asserts T7 on the wide Brașov build.
+- The rule applies to all towns. Sibiu and the centre tile of Brașov change little (few buildings there have more than 5 m of relief); report the changed counts.

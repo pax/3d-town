@@ -657,3 +657,38 @@ Use for the owner: with a login, one download per landmark can check the photo v
 - Commons photos, licences as listed in §9–§14 and §8. I read proportions only; I copied no geometry. Local copies and `LICENCES.txt`: `/Volumes/geana/NAS-devbox/3d-cities/research/landmarks-11/photos/`.
 - INP models on Sketchfab (CC BY 4.0): metadata only, §15.2. API answers saved in `/Volumes/geana/NAS-devbox/3d-cities/research/landmarks-11/web/`.
 - Scripts (not in git): `/private/tmp/claude-501/s/422993064509/scratchpad/lm11/` (`osm_frames.py`, `osm_more.py`, `terrain_relief.py`, `geom.py`, `tes.py`, `commons_get.py`); a copy is kept in `/Volumes/geana/NAS-devbox/3d-cities/research/landmarks-11/scripts/`.
+
+
+## 17. Amendments from the review of 2026-12-11 (accepted by the overseer)
+
+Source: `docs/reviews/2026-12-11-opus-review-wide.md`, question 3. These texts replace the parts of §12.3 and §13.2 that they name. Also from that review: L3 (Casa Sfatului tower T1 moves 0.07 m, flush with the C1 wall), L4 (bastion N tower 0.1 m out, as the S and E towers), L10 (Poarta Ecaterinei: the main roof EC5 must not cover the inner half of the four turrets; start the turrets outside the grown roof or lower the roof growth to 0), L11 (bastion ring roof TS5: a visible outward tile slope above the wall, not a vertical band).
+
+### 17.1 Bastionul Țesătorilor: an eave level for each vertex of the ring
+
+Add after the table of §12.3:
+
+> **Amendment (2026-12-11, review 15): eave level for each vertex.** The ground under the outline rises 10.1 m (GEDTM30, brief 12). One eave level buries the NE wall. Each vertex `i` of M gets a rise `r_i` in metres. The same rise applies to vertex `i` of C77 and C, because the rings share the vertex order.
+>
+> - YAML key `rise`: a list of 11 values, in the vertex order of M. The default is 0 for each vertex.
+> - Values: vertex 0 (the E corner, M (18.56, −17.43)) gets 4.0 m. All other vertices get 0. So the NE edge (vertices 0–1) and the SE edge (vertices 10–0) rise linearly towards the E corner. Label: measured for the NE edge (photo T3: "the NE wall top rises about 4 m toward the E corner"); assumed for the SE edge.
+> - `loft` (§7.4) accepts a height for each vertex: in a pair `(poly_uv, h)`, `h` is a number or a list with one value for each vertex.
+> - TS3: `loft` [(M, foot), (M, 9.5 + r), (C77, 9.5 + r), (C77, foot)] replaces the prism. TS4: `loft` [(C77, foot), (C77, 9.5 + r), (C, 9.5 + r), (C, foot)] replaces the prism. With all `r_i` = 0, both are the solids of the table.
+> - TS5: `loft` [(M, 13.0 + r), (C, 9.5 + r), (M, 9.5 + r)].
+> - TS1 and TS2 do not change.
+> - TS7 (E tower): `h 0 … 20.0`, apex 23.0 (were 16.0 and 19.5), so that the tower stands above the raised eave (17.0 m) at its corner. The highest point stays 23.0 m. `eave_m` stays 13.0 m.
+> - Checks: every part stays closed with outward normals; the courtyard stays open; with `rise` all 0, the model equals the model without the key.
+> - Limit: this does not fix the S corner. GEDTM30 puts the ground there 8.9 m above `z_base`, but photos T1 and T2 show low ground and a tall wall at the S corner. Do not add a rise there from the terrain alone. Check the S and W sides against the INP scan first (§15.2).
+
+Remove "the rise of the NE wall top" from §12.5 (Omit).
+
+### 17.2 Biserica Sfântul Nicolae: the clock tower box inside the outline
+
+Replace rows NI5, NI6 and NI7 of §13.2:
+
+> | NI5 | Clock tower | `box u −23.1 … −18.1`, `v −2.4 … 2.4`, `h 0 … 19.8` | `#E8E2D2` |
+> | NI6 | Clock tower roof | `frustum` (squinch, as W3 of §3.2): NI5 rectangle grown 0.3 m at 19.8 → `octagon` r 1.0 centred (−20.6, 0.0) at 24.6; `cone` `octagon` r 1.0 at 24.6 → apex 29.4; ball `octagon` r 0.3, `h 29.3 … 29.9`; cross post `box` 0.12 m, `h 29.9 … 31.2`, bar 0.8 m along `v` at 30.7 | slate `#3E4744`; ball and cross gold `#C9A645` |
+> | NI7 | Clock faces (3) | `panel` 1.9 × 1.9 m, centre `h 16.0`: on the W face (`u −23.1`) centred at `v 0`; on the N (`v 2.4`) and S (`v −2.4`) faces centred at `u −20.6` | `#F0EDE4` |
+
+Add under the table:
+
+> Amendment (2026-12-11, review 15): NI5 to NI7 moved 1.2 m east. Measured (OSM, pinned PBF): the west edge of the outline is at u −24.4 for v < 0, but only at u −23.0 … −23.1 for v ≥ 0. The box of Part 2 stood 1.22 m outside the outline at its NW corner. The box keeps its width of 4.8 m (photo SN2: 4.7 m) and its depth of 5.0 m. Its east 0.5 m lies inside NI9 and is hidden. The footprint test uses the 1.5 m zone for NI5 to NI7 again.
