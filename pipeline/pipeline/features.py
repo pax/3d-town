@@ -147,6 +147,10 @@ def split_features(raw, half, forest=False):
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
             out["parts"].append((oid, tg, geom))
+        elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon":
+            # a wall drawn as a thin closed polygon with building=yes (Sighisoara way/264049593, 63 m long on a 28 m slope):
+            # a building floor cannot follow the slope (burial 23 m), so it is a wall along its outline (brief 20)
+            out["walls"].append((oid, tg, LineString(geom.exterior.coords)))
         elif b and b not in ("no", "roof", "disused"):
             out["buildings"].append((oid, tg, geom))
         elif tg.get("place") == "square" or tg.get("area:highway") or (
