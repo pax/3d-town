@@ -312,15 +312,80 @@ def test_the_rings_of_the_yaml_follow_the_live_outlines():
         and Polygon(R["C77"]).contains(Polygon(R["C"]))
 
 
-def test_bastion_courtyard_stays_open():
-    P = CFG["bastionul_tesatorilor"]
-    model = lm.build_model("bastionul_tesatorilor", CFG, poly(P["outline"]), poly(P["frame_part"]), terrain())
+def courtyard_cover(cfg, above_m=1.0):
+    """Names of the bastion parts that cover the middle of the courtyard seen from above. A triangle counts when every
+    vertex lies more than `above_m` above the base: the wall feet and the downward caps at the foot stay out."""
+    P = cfg["bastionul_tesatorilor"]
+    model = lm.build_model("bastionul_tesatorilor", cfg, poly(P["outline"]), poly(P["frame_part"]), terrain())
     a = np.radians(P["expect"]["angle_deg"])
     cx, cy = P["expect"]["centroid"]
     uc, vc = Polygon(P["rings"]["C"]).centroid.coords[0]                    # courtyard centre in the local frame
     x, y = cx + uc * np.cos(a) - vc * np.sin(a), cy + uc * np.sin(a) + vc * np.cos(a)
+    out = []
     for name, tris, _ in model.parts:
-        high = [t[:, [0, 2]] * [1, -1] for t, ok in zip(tris, (tris[..., 1] - model.base_y > 9.6).all(axis=1)) if ok]
-        assert not covers([np.c_[t, np.zeros(3)] for t in high], x, y), f"{name} covers the courtyard above 9.6 m"
+        high = [t[:, [0, 2]] * [1, -1] for t, ok in zip(tris, (tris[..., 1] - model.base_y > above_m).all(axis=1)) if ok]
+        if covers([np.c_[t, np.zeros(3)] for t in high], x, y):
+            out.append(name)
+    return out
+
+
+def test_bastion_courtyard_stays_open():
+    P = CFG["bastionul_tesatorilor"]
+    assert courtyard_cover(CFG) == [], "a part covers the courtyard"
     for name, T in P["towers"].items():                                      # plain YAML corners (unverified layout)
         assert len(T["corner"]) == 2 and T["apex_h"] > T["h"] > P["eave_m"] and T["wall_color"]
+
+
+def test_the_courtyard_test_fails_on_a_closed_courtyard():
+    """M1 of the review of 2026-12-11: the old test looked only above 9.6 m and passed on the spec-literal closed model,
+    whose caps lie at 7.0 and 8.2 m. The test must see them."""
+    closed = {**CFG, "bastionul_tesatorilor": {**CFG["bastionul_tesatorilor"], "open_courtyard": False}}
+    assert {"TS1", "TS2"} <= set(courtyard_cover(closed))
+
+
+# ---- L6: the model stands in the frame of the spec (not mirrored, not turned by 90 degrees)
+
+# (part, local u, local v): the middle of the part, in the frame of spec 1.1 (u along the long side, v to the left)
+PLACED = {
+    "casa_sfatului": [("T7.ball", 2.575, 7.905)],                       # the lantern, behind the wing (v > 0)
+    "biserica_neagra": [("W6", -31.60, -7.60)],                         # the spire, west end and south of the axis
+    "turnul_alb": [("AL5.0.wall", 0.0, -4.15), ("AL4.1.wall", 0.06, 5.53)],       # town-side bartizan -v, hill side +v
+    "poarta_ecaterinei": [("EC2", 0.0, -4.72)],                          # the rusticated base stands on the west face (-v)
+    "bastionul_tesatorilor": [("TS.S.roof", -12.70, -8.40), ("TS.E.roof", 16.1, -14.9)],
+    "biserica_sf_nicolae": [("NI10.cone", -15.6, 2.5), ("NI13.roof", 20.2, 0.05)],     # the main spire north of the axis; the apse east
+    "poarta_schei": [("SC4.0.0.dark", 0.2, -4.5), ("SC4.1.0.dark", 0.2, 4.55)],
+}
+
+
+def local_centre(model, key, part):
+    """Bounding box centre (u, v) of one part of the built model, back in the local frame."""
+    P = CFG[key]
+    out = poly(P["outline"])
+    a = lm.check_guard(P["name"], out, poly(P["frame_part"]), P["expect"], CFG["guard"])
+    c, ca, sa = out.centroid, np.cos(np.radians(a)), np.sin(np.radians(a))
+    tris = next(m for n, m, _ in model.parts if n == part)
+    e, n = tris[..., 0].ravel() - c.x, -tris[..., 2].ravel() - c.y
+    u, v = e * ca + n * sa, -e * sa + n * ca
+    return (u.min() + u.max()) / 2, (v.min() + v.max()) / 2
+
+
+def test_a_known_part_stands_where_the_spec_frame_puts_it(built):
+    key, P, model = built
+    for part, u, v in PLACED.get(key, []):
+        got = local_centre(model, key, part)
+        assert got == pytest.approx((u, v), abs=0.35), f"{key}/{part}: {got}"
+
+
+def test_the_black_tower_keeps_the_corner_of_its_measured_ring(built):
+    key, P, model = built
+    if key != "turnul_negru":
+        pytest.skip("one model")
+    out = poly(P["outline"])
+    a = lm.check_guard(P["name"], out, out, P["expect"], CFG["guard"])
+    c, ca, sa = out.centroid, np.cos(np.radians(a)), np.sin(np.radians(a))
+    tris = next(m for n, m, _ in model.parts if n == "NG1")
+    foot = tris[tris[..., 1] < model.base_y + 0.01].reshape(-1, 3)
+    e, n = foot[:, 0] - c.x, -foot[:, 2] - c.y
+    uv = np.column_stack([e * ca + n * sa, -e * sa + n * ca])
+    for corner in P["ring"]:                      # the ring is not symmetric: a mirrored or turned model misses a corner
+        assert np.min(np.hypot(*(uv - corner).T)) < 0.2, corner

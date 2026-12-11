@@ -1,5 +1,6 @@
 """Scene contract v2: tiles, overview, forest. Synthetic checks first, then the wide Brasov build."""
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -220,7 +221,9 @@ def test_every_building_is_in_exactly_one_tile_and_keeps_its_id_in_the_overview(
     assert set(bases) == set(seen)
 
 
-def test_the_ids_of_a_tiled_scene_equal_the_ids_of_an_untiled_one():
+def test_a_tiled_scene_has_the_same_faces_for_each_building_as_an_untiled_one():
+    """The fids are set before the tiling here, so this cannot show that fids are stable: it checks that the walls
+    of each building are the same with and without tiles. Fid stability is `test_building_ids_do_not_depend_on_the_tiling`."""
     terrain, buildings, surfaces, pts = synthetic_scene()
     flat_layers, _ = build_scene([Building(**{**b.__dict__, "tile": None}) for b in buildings], terrain,
                                  [s for s in surfaces if s[0] != "forest"], [], 1)
@@ -231,12 +234,14 @@ def test_the_ids_of_a_tiled_scene_equal_the_ids_of_an_untiled_one():
         if "walls" in t["layers"]:
             tiled |= {int(x) for x in np.unique(t["layers"]["walls"][3])}
     assert tiled == untiled
-    # one building has the same faces whatever the tiling: compare the vertex count of fid 61
-    def count(layers, fid):
-        v, f, c, ids = layers["walls"]
-        return int((ids == fid).sum())
-    host = next(t for t in tiles.values() if "walls" in t["layers"] and (t["layers"]["walls"][3] == 61).any())
-    assert count(host["layers"], 61) == count(flat_layers, 61)
+    # every building has the same number of wall vertices whatever the tiling
+    per_tile = {}
+    for t in tiles.values():
+        if "walls" in t["layers"]:
+            ids, counts = np.unique(t["layers"]["walls"][3], return_counts=True)
+            per_tile.update({int(k): int(c) for k, c in zip(ids, counts)})
+    ids, counts = np.unique(flat_layers["walls"][3], return_counts=True)
+    assert per_tile == {int(k): int(c) for k, c in zip(ids, counts)}
 
 
 def test_forest_trees_are_instanced_in_the_tile_that_holds_them_and_stay_within_the_budget():
@@ -266,6 +271,7 @@ def test_a_tiled_release_writes_files_that_match_the_manifest(tmp_path):
     for ref in [m["files"]["overview"], m["files"]["buildings"], *m["tiles"]["list"]]:
         data = (tmp_path / ref["path"]).read_bytes()
         assert len(data) == ref["bytes"]
+        assert hashlib.sha256(data).hexdigest() == ref["sha256"], ref["path"]
         if "gzip_bytes" in ref:
             assert len(gzip.compress(data, 6)) == ref["gzip_bytes"]
     table = json.loads((tmp_path / "buildings.json").read_text())["buildings"]
