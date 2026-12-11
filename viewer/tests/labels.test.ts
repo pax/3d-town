@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOFS, creditItems, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
+import { METHODS, ROOFS, creditItems, isEstimate, methodInfo, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
 import type { Building } from '../src/types';
 
 describe('roofLabel', () => {
@@ -33,6 +33,17 @@ describe('card rows', () => {
     expect(r?.label).toBe('Dispersia modelului');
     expect(r?.hint).toMatch(/Nu este eroarea/);
     expect(rows.some((x) => x.label === 'Interval')).toBe(false);
+  });
+
+  it('labels the area transfer and shows its provenance', () => {
+    expect(methodInfo('eubucco_area').label).toBe('Estimată pe suprafață');
+    expect(METHODS.map((m) => m.key).slice(-2)).toEqual(['eubucco_area', 'default']);
+    expect(new Set(METHODS.map((m) => m.colour)).size).toBe(METHODS.length);
+    expect(isEstimate(b({ height_method: 'eubucco_area' }))).toBe(true);
+    const rows = sourceRows(b({ height_method: 'eubucco_area', height_source: { dataset: 'EUBUCCO v0.2', ids: ['a', 'b'], covered: 0.834, spread_m: [9.2, 13.6] } as never }));
+    expect(rows).toContainEqual({ label: 'Identificatori', value: 'a, b' });
+    expect(rows.find((x) => x.label === 'Acoperire')?.value).toBe('83 %');
+    expect(rows.find((x) => x.label === 'Înălțimi folosite')?.value).toBe('9–14 m');
   });
 
   it('shows pitch and plinth when present, the plinth only above 0.5 m', () => {
