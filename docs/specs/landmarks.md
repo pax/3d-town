@@ -692,3 +692,162 @@ Replace rows NI5, NI6 and NI7 of §13.2:
 Add under the table:
 
 > Amendment (2026-12-11, review 15): NI5 to NI7 moved 1.2 m east. Measured (OSM, pinned PBF): the west edge of the outline is at u −24.4 for v < 0, but only at u −23.0 … −23.1 for v ≥ 0. The box of Part 2 stood 1.22 m outside the outline at its NW corner. The box keeps its width of 4.8 m (photo SN2: 4.7 m) and its depth of 5.0 m. Its east 0.5 m lies inside NI9 and is hidden. The footprint test uses the 1.5 m zone for NI5 to NI7 again.
+
+# Part 3 — Two more Brașov churches (brief 17, 2026-12-11)
+
+## 18. Common rules for Part 3
+
+### 18.1 Evidence
+
+- OSM: the same extract as §7.1 (`brasov-2km.osm.pbf`, sha256 `8fbbcf48…`), origin lon 25.5890, lat 45.6420.
+- **INP scans on Wikimedia Commons, without a login.** The heritage institute's Brașov scans are also on Commons as binary STL files, CC BY 4.0. This removes the login blocker of §15.2. All eight Brașov landmarks of Part 1 and Part 2 have a file there (for example `File:Casa Sfatului - Brașov - 51c9ea88b31f4f21a49383b28ba147da.stl`).
+- I downloaded two scans (sha256 below). I read them with NumPy. I did not copy any mesh into the scene. I read dimensions only, as from a photo.
+  - Petru și Pavel: `https://commons.wikimedia.org/wiki/File:Biserica_Romano-Catolică_Sfinții_Petru_și_Pavel_-_bc6e0e04ca0342c9b4afd5540cf2c168.stl`, 1,206,048 triangles, sha256 `159717ac…`.
+  - Adormirea: `https://commons.wikimedia.org/wiki/File:Biserica_„Adormirea_Maicii_Domnului”_-_Braşov_-_4a0353a7585c49e987209989a3098265.stl`, 4,113,820 triangles, sha256 `e54e2eaa…`.
+- **Scan units are not metres.** Each scan has its own scale. I fit the scale `s`, a rotation and a shift so that the footprint of the scan points 5 to 14 units above the ground matches the OSM outline in the frame (intersection over union, Nelder–Mead). Then `h = s · (z − z_ground)`.
+  - Petru și Pavel: `s` = 0.745, IoU 0.865. Check: the nave length is 30.2 m in the scan and 30.5 m in OSM; the nave roof width is 19.0 m in the scan and 18.8 m in OSM. After the fit I moved the scan +1.6 m along `u`, so that its west end lies on the OSM west end.
+  - Adormirea: `s` = 0.941, IoU 0.885. Check: the length at the cornice is 32.3 m in the scan and 32.5 m in OSM.
+  - Calibration check: the Poarta Ecaterinei scan (Commons, same series), scaled to the published plan of 9.2 m (§11.1), gives a top of about 25 m. The photo value of §11 is 25.0 m.
+- Error of a scan value: about ±3 % (the scale fit), so ±1.2 m on the Petru și Pavel cross. This is better than the ±10 % of the photo values in Part 2.
+- Label in the tables: **measured (scan)**. Positions in plan follow the OSM outline where the scan and OSM differ, because every part must stay inside the outline.
+- Photos for colours: listed in each section, licences in `research/landmarks-17/photos/LICENCES.txt`.
+- Scripts (not in git): `/private/tmp/claude-501/s/422993064509/scratchpad/lm17/` (`stl17.py`, `scanfit17.py`, `prof17.py`, `ground17.py`, `verify17.py`, `relief17.py`). Data: `/Volumes/geana/NAS-devbox/3d-cities/research/landmarks-17/`.
+
+### 18.2 Frames and guards
+
+Frame rule of §1.1. The frame part is the outline way itself.
+
+| Landmark (YAML key) | Outline way | Measured area | `a` (u from east, CCW) | `u` points to | `v` points to | Centroid (east, north) from origin | Rectangle sides, ratio | `axis_fold` |
+|---|---|---|---|---|---|---|---|---|
+| Biserica Sf. Petru și Pavel (`biserica_petru_pavel`) | way/271476824 | 898.4 m² | −12.52° | bearing 102.5° (ESE, the street front) | bearing 12.5° (NNE) | (+0.44, +284.70) m | 46.45 × 24.76 m, 1.88 | no |
+| Biserica Adormirea Maicii Domnului (`biserica_adormirea`) | way/314375354 | 376.4 m² | +56.41° | bearing 33.6° (NE, the altar) | bearing 303.6° (NW) | (+46.45, +115.55) m | 32.49 × 12.49 m, 2.60 | no |
+
+Guard: as §1.1 (area 2 %, angle 1°).
+
+Suppressed objects: only the outline way itself. Measured: no other building or `building:part` has its representative point inside either outline buffered 1 m. Neighbours that touch stay generated buildings: way/315261378 and relation 13474961 (touch Petru și Pavel); way/314375353 (the parish house on the square) and way/270786599 (touch Adormirea).
+
+### 18.3 Terrain
+
+GEDTM30 window `sources/gedtm30_brasov_window_ec679d54.tif`, bilinear, samples every 2 m on the outline (measured):
+
+| Landmark | `z_base` | Highest sample | Relief |
+|---|---|---|---|
+| Petru și Pavel | 585.5 m | 587.1 m | 1.5 m |
+| Adormirea | 590.2 m | 592.8 m | 2.7 m |
+
+Both reliefs are below 3 m. No vertex needs an eave rise. The scan agrees: the ground beside Petru și Pavel is 0.9 to 1.1 m above the street at its front.
+
+## 19. Biserica Romano-Catolică Sfinții Petru și Pavel
+
+### 19.1 Facts
+
+| Item | Value | Label | Source |
+|---|---|---|---|
+| Plan | 16-vertex outline: west choir end `u −23.0 … −17.7`, `v −7.2 … 5.7`; wide part (sacristy N, oratory S) `u −17.7 … −7.05`, `v −12.5 … 12.2`; nave `u −7.05 … 23.4`, `v −9.3 … 9.5`; street front at `u` 23.1 … 23.4 | measured | OSM |
+| Layout | baroque, 1776–1782, architect K. J. Lamasch; one tower; the altar faces west; gothicising choir with a 5/8 closure; a two-storey sacristy and an oratory flank the choir; the tribune is on the street side | published | `https://ro.wikipedia.org/wiki/Biserica_Sfinții_Petru_și_Pavel_din_Brașov` (CC BY-SA 4.0) |
+| Height, published | none found (ro Wikipedia, Wikidata) | — | — |
+| Nave | eave 13.0 m, ridge 24.0 m at `v` 0.1; walls 17.9 m apart, roof 19.0 m wide | measured (scan) | §18.1 |
+| Choir and apse | walls `v ±5.7`, eave 13.0 m, ridge 19.8 m; the ridge ends at `u` −19.8; polygonal closure to `u` −22.9 | measured (scan) | §18.1 |
+| Wide part | annexes `v` 6.5 … 11.4 on both sides with lean-to roofs: 9.3 m at the outer wall, about 12.6 m at the choir wall | measured (scan) | §18.1 |
+| Tower | 5.5 × 5.5 m, centred on the axis, flush with the street front; cornice 27.2 … 27.8 m (6.6 m wide); concave cap to 3.4 m at 29.9 m; neck to 30.6 m; bulb 4.3 m wide at 31.9 m; 2.5 m at 34.0 m; lantern to 34.8 m; ball 37.2 … 37.8 m; cross top 39.8 m | measured (scan) | §18.1 |
+| Front blocks | two blocks on the street gable, `v` ±7.5 … ±9.3, 13.0 … 16.6 m | measured (scan) | §18.1 |
+| Colours | ochre walls with white trim, red-brown tiles, silver-grey metal cap | measured (photo) | photo PP1 |
+| Scan vs OSM | the scan is 1.4 m shorter than OSM at wall level; at the cornice and the front steps it fills the outline within 0.5 m. OSM traced the roof outline. I keep the OSM outline for the walls. | measured | §18.1 |
+
+Photo PP1: `https://commons.wikimedia.org/wiki/File:MuresenilorCatholicChurch.jpg` (Whitepixels, CC0), view from Tâmpa. Photo PP2: `https://commons.wikimedia.org/wiki/File:BV_StrMuresenilor_church.jpg` (Whitepixels, CC0), street front.
+
+### 19.2 Decomposition (frame of §18.2; `u` ESE to the street, `v` NNE; the altar is at −u)
+
+| # | Part | Primitive and dimensions | Colour (assumed) |
+|---|---|---|---|
+| PP1 | Lower body | `prism` of the whole outline, `h 0 … 9.3` | ochre `#DCC08A` |
+| PP2 | Nave walls | `box u −7.05 … 23.08`, `v −9.27 … 9.53`, `h 9.3 … 13.0` | ochre `#DCC08A` |
+| PP3 | Choir walls | `prism` of (−7.05, −5.6), (−20.7, −5.6), (−23.0, −2.3), (−23.0, 2.3), (−20.7, 5.6), (−7.05, 5.6), `h 9.3 … 13.0` | ochre `#DCC08A` |
+| PP4 | Nave roof | `gable_roof` on `u −7.05 … 23.08`, `v −9.27 … 9.53`, ridge along `u`, eave 13.0, ridge 24.0. Its east gable triangle is the street gable. | tiles `#A0563A` |
+| PP5 | Choir roof | `gable_roof` on `u −19.8 … −7.05`, `v −5.6 … 5.6`, ridge along `u`, eave 13.0, ridge 19.8 | tiles `#A0563A` |
+| PP6 | Apse roof | `cone`: base (−19.8, −5.6), (−20.7, −5.6), (−23.0, −2.3), (−23.0, 2.3), (−20.7, 5.6), (−19.8, 5.6) at 13.0; apex (−19.8, 0.0) at 19.8 | tiles `#A0563A` |
+| PP7 | North lean-to | `frustum`: bottom ring (−17.7, 12.24), (−7.55, 12.24), (−7.55, 5.6), (−17.7, 5.6) at 9.3 → top ring (−17.7, 5.6), (−7.55, 5.6), (−7.55, 5.6), (−17.7, 5.6) at 12.6 (a wedge; repeated vertices allowed) | tiles `#A0563A` |
+| PP8 | South lean-to | as PP7: bottom ring (−17.27, −12.52), (−7.05, −12.52), (−7.05, −5.6), (−17.27, −5.6) at 9.3 → top ring on the `v −5.6` edge at 12.6 | tiles `#A0563A` |
+| PP9 | Tower | `box u 17.55 … 23.05`, `v −2.77 … 2.73`, `h 0 … 27.2` | ochre `#DCC08A` |
+| PP10 | Tower cornice | the PP9 rectangle grown 0.55 m, `h 27.2 … 27.8` | white `#EEE8DA` |
+| PP11 | Tower cap | `frustum` (squinch, as NI6): the PP9 rectangle grown 0.10 m at 27.8 → `octagon` r 1.84 centred (20.30, −0.02) at 29.9; `prism` `octagon` r 1.84, `h 29.9 … 30.6`; `frustum` `octagon` r 1.84 at 30.6 → r 2.33 at 31.9; `frustum` r 2.33 at 31.9 → r 1.35 at 34.0; `frustum` r 1.35 at 34.0 → r 0.42 at 34.8; `cone` `octagon` r 0.42 at 34.8 → apex 37.2 | metal `#BFC3C6` |
+| PP12 | Finial | as `_finial`: ball `octagon` r 0.30, `h 37.2 … 37.8`; cross post `box` 0.12 m, `h 37.8 … 39.8`; bar 1.1 m along `v` at 39.1 | gold `#C9A645` |
+| PP13 | Front blocks (2) | `box u 21.9 … 23.0`, `v −9.2 … −7.5` and `box u 21.9 … 23.3`, `v 7.6 … 9.3`, both `h 13.0 … 16.6` | white `#EEE8DA` |
+
+Highest point: 39.8 m. Eave: 13.0 m. About 400 triangles.
+Checks (script `verify17.py`, measured): every part footprint lies inside the outline; the largest distance outside is 0.00 m. The tower stands 0.14 … 0.24 m inside the street edge. PP13 rises 1.5 … 3.6 m above the PP4 slope, so it does not drown in the roof.
+Assumed: the octagonal plan of the cap (the scan gives equal widths along `u` and `v`; I did not test the diagonals), one eave for the nave and the choir, the colours.
+
+### 19.3 What a visitor must recognise
+
+- **From Str. Mureșenilor (ESE):** an ochre baroque front with a tower in its centre; the tower carries a silver bell-shaped cap, a bulb and a cross. Two white blocks stand at the ends of the gable.
+- **From Tâmpa and the citadel hill (above):** a long red roof; a lower roof over the west part, with lean-to roofs on both sides; the polygonal end of the choir; the tower at the street end.
+- **From 300 m:** a silver cap above the roofs of Str. Mureșenilor.
+
+### 19.4 Omit
+
+Windows, pilasters and the volutes of the front, the clock dials, the small cross on the choir end (scan: 21.9 m), the ground-floor annexes outside the outline (north and south), the front steps, the hip of the nave roof at its west end (a 1.3 m run; the model has a gable there).
+
+## 20. Biserica Adormirea Maicii Domnului (Piața Sfatului)
+
+### 20.1 Facts
+
+| Item | Value | Label | Source |
+|---|---|---|---|
+| Plan | 9-vertex outline: nave `u −16.05 … 12.4`, `v −5.4 … 6.0` (the south edge widens to −6.5 at the east end); polygonal apse to `u` 16.4 | measured | OSM |
+| Layout | Orthodox church, 1895–1896, architect G. Bruss, neo-Byzantine; built in the courtyard behind the houses of the square; floor area 27 × 12.5 m; three bells | published | `https://ro.wikipedia.org/wiki/Biserica_„Adormirea_Maicii_Domnului_(Cetate)”_din_Brașov`; `https://hu.wikipedia.org/wiki/Főtéri_ortodox_templom_(Brassó)` (CC BY-SA 4.0) |
+| Height, published | none found | — | — |
+| Nave | eave 6.8 m (cornice 6.8 … 7.2 m), ridge 13.9 m; roof width 12.0 m | measured (scan) | §18.1 |
+| Transept | arms at `u` 4.05 … 8.95 (4.9 m), walls at `v ±8.05`; hipped roofs, ridge 12.1 m along `v`, crosses on the hips | measured (scan) | §18.1 |
+| Transept vs OSM | the arms stand 2.1 … 2.6 m beyond the OSM outline on each side. OSM does not map them. | measured | §18.1, OSM |
+| Apse roof | half-cone from the ridge end at `u` ≈ 10.5 to the apse eave | measured (scan) | §18.1 |
+| Tower | square 4.25 m, centred (−12.70, 0.19), 1.2 m behind the west front; body to 17.1 m; flared cornice 6.4 m wide at 17.1 … 17.6 m; concave transition to an octagon 4.2 m across at 19.4 m; octagonal belfry to 22.4 m; cornice 4.75 m to 22.8 m; dome 3.9 m at 22.8 m, 3.3 m at 24.5 m, 2.3 m at 25.6 m, top 26.9 m; knob and ball to 28.6 m; cross 2.2 m wide at 32.0 m; top 33.6 m | measured (scan) | §18.1 |
+| Central dome | none on the outside (the scan shows no dome over the crossing; the "central cupola" of ro Wikipedia is an inner vault) | measured (scan) | §18.1 |
+| Colours | apricot walls, cream trim, silver-grey dome | measured (photo) | photo AD1 |
+
+Photo AD1: `https://commons.wikimedia.org/wiki/File:RO_BV_Council_Square_church_1.jpg` (Whitepixels, CC0), the west front from the courtyard.
+
+### 20.2 Decomposition (frame of §18.2; `u` NE to the altar, `v` NW)
+
+| # | Part | Primitive and dimensions | Colour (assumed) |
+|---|---|---|---|
+| AD1 | Body | `prism` of the whole outline, `h 0 … 6.8` | apricot `#EFC793` |
+| AD2 | Nave roof | `gable_roof` on `u −16.05 … 10.5`, `v −5.36 … 5.94`, ridge along `u`, eave 6.8, ridge 13.9 | tiles `#A85A3E` |
+| AD3 | Apse roof | `cone`: base (10.5, −5.36), (12.47, −6.46), (15.27, −4.84), (16.33, −2.41), (16.44, 1.50), (15.26, 4.17), (12.37, 6.02), (10.5, 5.94) at 6.8; apex (10.5, 0.29) at 13.9 | tiles `#A85A3E` |
+| AD4 | Transept roof | `hip_roof` on `u 4.05 … 8.95`, `v −5.3 … 5.9` (ridge along `v`), eave 6.8, ridge 12.1 | tiles `#A85A3E` |
+| AD5 | Tower | `box u −14.82 … −10.57`, `v −1.96 … 2.35`, `h 0 … 17.1` | apricot `#EFC793` |
+| AD6 | Tower cornice | the AD5 rectangle grown 1.07 m, `h 17.1 … 17.6` | cream `#F3EAD6` |
+| AD7 | Transition | `frustum` (squinch): the AD6 rectangle at 17.6 → `octagon` r 2.27 centred (−12.70, 0.19) at 19.4 | metal `#A3A9AE` |
+| AD8 | Belfry | `prism` `octagon` r 2.27, `h 19.4 … 22.4`; cornice `prism` `octagon` r 2.57, `h 22.4 … 22.8` | apricot `#EFC793`; cornice cream `#F3EAD6` |
+| AD9 | Dome | `frustum` `octagon` r 2.11 at 22.8 → r 1.79 at 24.5; `frustum` r 1.79 at 24.5 → r 1.24 at 25.6; `cone` r 1.24 at 25.6 → apex 26.9 | metal `#A3A9AE` |
+| AD10 | Finial | as `_finial`: ball `octagon` r 0.45, `h 27.6 … 28.6`; cross post `box` 0.15 m, `h 26.9 … 33.6`; bar 2.2 m along `v` at 32.0 | gold `#C9A645` |
+
+Highest point: 33.6 m. Eave: 6.8 m. About 300 triangles.
+Checks (`verify17.py`, measured): every part footprint lies inside the outline. The AD2 rectangle leaves a sliver of flat roof, 0 … 1.1 m wide, along the south edge, because the outline widens to the east. The AD4 hip roof rises above the AD2 slopes (its end faces are steeper: 65° against 49°), so the transept reads from the long sides.
+Assumed: the roof colour (no photo of the roof in this session), the octagonal plan of the belfry and the dome (the photo shows an octagonal belfry), the transept inside the outline.
+
+### 20.3 What a visitor must recognise
+
+- **From the courtyard (the passage from Piața Sfatului):** an apricot front with a square tower; on it an octagonal belfry and a silver dome with a cross.
+- **From Tâmpa:** a short church with a cross roof at its east third, the tower at the SW end and a polygonal apse at the NE end.
+- **From the square:** only the dome and the cross above the parish house (way/314375353).
+
+### 20.4 Omit
+
+The transept arms beyond the outline, the crosses on the transept, windows, the arcaded frieze, the porch canopy, the inner vault, the octagonal tower of the parish house (a separate building; see §21).
+
+## 21. Budget and open points of Part 3
+
+| Landmark | Triangles (estimate) | Raw bytes (estimate) |
+|---|---|---|
+| Biserica Sf. Petru și Pavel | 400 | 41 kB |
+| Biserica Adormirea | 300 | 31 kB |
+| Brașov landmarks with these two | 4,536 measured (brief 12) + 700 = about 5,240 | about 0.53 MB |
+
+The ten Brașov landmarks stay under the 6,000 limit of §7.5. Budget per landmark: 600 (Petru și Pavel) and 450 (Adormirea).
+
+Open points:
+
+- **OSM omits the transept of Adormirea** (2.1 … 2.6 m on each side, measured from the scan). An OSM edit would let a later spec draw the arms. This spec keeps them inside the outline.
+- **The parish house tower** (way/314375353, on the square, octagonal tower rebuilt in 1973, published on ro Wikipedia) is a generated block now. It is the tower that visitors on the square see. It is a candidate for a small model; the owner decides.
+- **The scans can check Part 2.** The Commons files of §18.1 need no login. One afternoon per landmark can check the photo heights of §9–§14 against the scans, with the method of §18.1.
