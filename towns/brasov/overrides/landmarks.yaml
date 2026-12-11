@@ -51,16 +51,16 @@ casa_sfatului:
       h_spring: 6.60        # assumed: the crown (7.875) stays 0.125 m under the panel top
       top: 8.0
       offset: 0.05          # spandrel front = offset + 0.10 = 0.15 m, flush with the piers
-  T1: {u: [-2.36, 7.51], v: [3.29, 12.62], h: [0, 39.0], color: "#E6D3A3"}
-  T2: {grow: 0.6, h: [39.0, 39.5], color: "#3E3A30"}
-  T3: {square: 4.2, h: [39.5, 41.5], color: "#4F5238"}      # brief 20: roof, lantern, onion and spire rescaled above the cornice, the scan proportions
-  T4: {enabled: true, base: 0.4, h: [39.5, 40.5], color: "#3E3A30"}
-  T5: {size: 4.2, h: [41.5, 43.9], color: "#33332B"}
+  T1: {u: [-2.36, 7.51], v: [3.29, 12.62], h: [0, 36.5], color: "#E6D3A3"}     # brief 20: was 39.0; the scan puts the roof eave at 36.2 m (38.85 m is the lantern ledge)
+  T2: {grow: 0.6, h: [36.5, 37.0], color: "#3E3A30"}     # was 39.0 to 39.5
+  T3: {square: 4.2, h: [37.0, 39.5], color: "#4F5238"}      # brief 20: roof, lantern, onion and spire rescaled above the cornice, the scan proportions
+  T4: {enabled: true, base: 0.4, h: [37.0, 38.0], color: "#3E3A30"}
+  T5: {size: 4.2, h: [39.5, 42.5], color: "#33332B"}
   T6:
     # stacked frustums of octagons on the tower axis: (radius, h)
-    stack: [[1.80, 43.9], [1.90, 44.5], [1.75, 45.1], [0.80, 45.8], [0.28, 46.5]]     # brief 20: radii of 8.1, heights rescaled
+    stack: [[1.80, 42.5], [1.90, 43.2], [1.75, 43.9], [0.80, 44.8], [0.28, 45.5]]     # brief 20: radii of 8.1, heights rescaled
     color: "#4E5A4C"        # 8.1: lighter than the lantern, so that the cap separates from it
-  T7: {size: 0.2, h: [46.5, 49.0], ball_r: 0.45, ball_h: [47.4, 48.1], color: "#C9A645"}
+  T7: {size: 0.2, h: [45.5, 49.0], ball_r: 0.45, ball_h: [47.0, 47.8], color: "#C9A645"}
   T8: {size: 2.9, centre_h: 34.5, color: "#EDE8DA"}
   panel_thickness: 0.05
 

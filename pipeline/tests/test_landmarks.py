@@ -556,10 +556,10 @@ def test_the_bastion_towers_stand_inside_the_outline_on_the_ring():
 
 
 def test_casa_sfatului_top_is_49_m_and_the_tower_head_keeps_its_order():
-    """Brief 20: the scan gives 48.65 m +-1.6, Wikidata 49 m. Cornice (T1, T2) as before; above it: roof, lantern, onion, spire."""
+    """Brief 20: the scan gives 48.65 m +-1.6, Wikidata 49 m. Cornice (T1, T2) at 36.5 m, where the scan puts the roof eave; above it: roof, lantern, onion, spire."""
     P = CFG["casa_sfatului"]
-    assert P["height_m"] == 49.0 and P["T1"]["h"][1] == 39.0 and P["T2"]["h"] == [39.0, 39.5]
-    assert P["T3"]["h"][0] == 39.5 and P["T3"]["h"][1] == P["T5"]["h"][0] and P["T5"]["h"][1] == P["T6"]["stack"][0][1]
+    assert P["height_m"] == 49.0 and P["T1"]["h"][1] == 36.5 and P["T2"]["h"] == [36.5, 37.0]
+    assert P["T3"]["h"][0] == 37.0 and P["T3"]["h"][1] == P["T5"]["h"][0] and P["T5"]["h"][1] == P["T6"]["stack"][0][1]
     assert P["T6"]["stack"][-1][1] == P["T7"]["h"][0] and P["T7"]["h"][1] == 49.0
     assert P["T4"]["h"][1] <= P["T3"]["h"][1]
 
