@@ -25,6 +25,7 @@ OVERVIEW_MIN_AREA_M2 = 40.0  # smaller buildings stay out of the overview
 OVERVIEW_ROOF_SHARE = 0.4    # the flat top stands at the eave plus this part of the roof rise
 OVERVIEW_BASE_DROP_M = 2.5   # a volume reaches this far below its lowest outline sample: the coarse terrain can lie lower
 OVERVIEW_ROAD_MIN_WIDTH_M = 6.6   # a road stays in the overview where a circle of this width fits: tertiary and wider
+OVERVIEW_PLAZA_OPEN_M = 3.0       # pedestrian areas narrower than twice this drop out: paths and trails
 OVERVIEW_PLAZA_MIN_M2 = 600.0     # a pedestrian area stays in the overview from this size
 OVERVIEW_SURFACE_SIMPLIFY_M = 1.0
 OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
@@ -135,7 +136,8 @@ def overview_surfaces(surfaces):
     if "road" in by_key:
         out.append(("road", by_key["road"].buffer(-r).buffer(r).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "plaza" in by_key:
-        big = [g for g in shapely.get_parts(by_key["plaza"]) if g.area >= OVERVIEW_PLAZA_MIN_M2]
+        opened = by_key["plaza"].buffer(-OVERVIEW_PLAZA_OPEN_M).buffer(OVERVIEW_PLAZA_OPEN_M)    # squares, not paths
+        big = [g for g in shapely.get_parts(opened) if g.area >= OVERVIEW_PLAZA_MIN_M2]
         if big:
             out.append(("plaza", shapely.unary_union(big).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "water" in by_key:

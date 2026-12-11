@@ -21,6 +21,9 @@ const farHash = 'b=30&p=50&z=0.3&c=0,0';
 async function snapshot(page) {
   await page.evaluate(() => window.__town.tilesIdle());
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // One more frame without a shadow pass: the first frame after a tile change also draws the shadow map, which doubles the count.
+  await page.evaluate(() => { const h = new URLSearchParams(location.hash.slice(1)); h.set('b', String((Number(h.get('b')) + 1) % 360)); location.hash = h.toString(); });
+  await page.evaluate(() => window.__town.tilesIdle());
   await page.evaluate(() => window.gc?.());
   return page.evaluate(() => ({ ...window.__town.info(), tiles: window.__town.tiles(), mem: window.__town.memory(), bytes: window.__town.glbBytes, sceneTriangles: window.__town.sceneTriangles }));
 }
