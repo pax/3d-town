@@ -1,0 +1,1172 @@
+{
+ "casa_sfatului": {
+  "landmark": "casa_sfatului",
+  "scale": 1.013,
+  "scale_range": [
+   0.979,
+   1.046
+  ],
+  "scale_note": "both fits good",
+  "fit_method": "chamfer",
+  "fit_cost": 0.8127278902864781,
+  "rotation_deg": 90.3466563459295,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 0.52,
+   "p25": 0.2,
+   "share_within_1m": 0.731
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 0.09,
+   "p95": 0.17,
+   "n": 227760
+  },
+  "top_overall_m": 48.65,
+  "rows": [
+   {
+    "item": "top",
+    "spec_m": 58.0,
+    "scan_m": 48.65,
+    "diff_m": -9.35,
+    "diff_pct": -16.1,
+    "scale_uncertainty_m": 1.63
+   },
+   {
+    "item": "tower shaft top T1 (cornice)",
+    "spec_m": 39.5,
+    "scan_m": 38.85,
+    "how": "most populated 0.1 m level in the band",
+    "diff_m": -0.65,
+    "diff_pct": -1.6,
+    "scale_uncertainty_m": 1.3
+   },
+   {
+    "item": "main eave C1 (wall top)",
+    "spec_m": 9.0,
+    "scan_m": 11.26,
+    "scan_each_edge_m": [
+     10.31,
+     12.21
+    ],
+    "diff_m": 2.26,
+    "diff_pct": 25.1,
+    "scale_uncertainty_m": 0.38
+   },
+   {
+    "item": "main roof ridge C3",
+    "spec_m": 21.0,
+    "scan_m": 20.64,
+    "diff_m": -0.36,
+    "diff_pct": -1.7,
+    "scale_uncertainty_m": 0.69
+   },
+   {
+    "item": "wing ridge C7",
+    "spec_m": 14.1,
+    "scan_m": 15.29,
+    "diff_m": 1.19,
+    "diff_pct": 8.4,
+    "scale_uncertainty_m": 0.51
+   }
+  ]
+ },
+ "biserica_neagra": {
+  "landmark": "biserica_neagra",
+  "scale": 10.2,
+  "scale_range": [
+   10.0,
+   10.35
+  ],
+  "scale_note": "silhouette fit failed (trees, ground slab); range from the wall fit: proper 10.35, mirror twin 10.01",
+  "fit_method": "chamfer",
+  "fit_cost": 1.109361898023896,
+  "rotation_deg": 359.56924168803766,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 1.17,
+   "p25": 0.51,
+   "share_within_1m": 0.456
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 11.89,
+   "p95": 17.5,
+   "n": 270514
+  },
+  "top_overall_m": 64.45,
+  "rows": [
+   {
+    "item": "top (tower apex/cross)",
+    "spec_m": 65.0,
+    "scan_m": 64.45,
+    "diff_m": -0.55,
+    "diff_pct": -0.8,
+    "scale_uncertainty_m": 1.26
+   },
+   {
+    "item": "nave eave B1",
+    "spec_m": 21.0,
+    "scan_m": 23.48,
+    "scan_each_edge_m": [
+     23.68,
+     23.27
+    ],
+    "diff_m": 2.48,
+    "diff_pct": 11.8,
+    "scale_uncertainty_m": 0.46
+   },
+   {
+    "item": "nave ridge B3",
+    "spec_m": 42.0,
+    "scan_m": 40.04,
+    "diff_m": -1.96,
+    "diff_pct": -4.7,
+    "scale_uncertainty_m": 0.79
+   },
+   {
+    "item": "choir ridge B4",
+    "spec_m": 38.0,
+    "scan_m": 35.75,
+    "diff_m": -2.25,
+    "diff_pct": -5.9,
+    "scale_uncertainty_m": 0.7
+   }
+  ]
+ },
+ "turnul_alb": {
+  "landmark": "turnul_alb",
+  "scale": 1.0,
+  "scale_range": [
+   0.85,
+   1.1
+  ],
+  "scale_note": "area fits fail (0.59 silhouette, 0.76 walls): the OSM D shape is 8.9 m deep, the scan 12 units; scale from two lengths: flat side 16.05 m (OSM) = 16.5 units, largest width 19.2 m (published) = 18.7 units",
+  "fit_method": "chamfer",
+  "fit_cost": 2.1330082219688404,
+  "rotation_deg": 270.0,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 1.42,
+   "p25": 0.5,
+   "share_within_1m": 0.393
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 2.57,
+   "p95": 14.11,
+   "n": 239943
+  },
+  "top_overall_m": 21.59,
+  "rows": [
+   {
+    "item": "top",
+    "spec_m": 17.0,
+    "scan_m": 20.19,
+    "diff_m": 3.19,
+    "diff_pct": 18.8,
+    "scale_uncertainty_m": 3.03
+   },
+   {
+    "item": "front wall top (town side)",
+    "spec_m": 16.0,
+    "scan_m": 15.9,
+    "scan_each_edge_m": [
+     15.9
+    ],
+    "diff_m": -0.1,
+    "diff_pct": -0.6,
+    "scale_uncertainty_m": 2.39
+   }
+  ]
+ },
+ "turnul_negru": {
+  "landmark": "turnul_negru",
+  "scale": 0.92,
+  "scale_range": [
+   0.88,
+   0.96
+  ],
+  "scale_note": "tower on a rock: both area fits poor (0.77, 0.89). Scale from the shaft width: OSM ring 6.45 x 5.86 m = 6.7 units across the shaft in the side views; ground level = the foot of the shaft (y 0.0), not the rock",
+  "fit_method": "chamfer",
+  "fit_cost": 0.35541700297565965,
+  "rotation_deg": 89.18728993734027,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 0.15,
+   "p25": 0.06,
+   "share_within_1m": 0.879
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 3.09,
+   "p95": 6.05,
+   "n": 431376
+  },
+  "top_overall_m": 16.61,
+  "rows": [
+   {
+    "item": "apex",
+    "spec_m": 13.9,
+    "scan_m": 16.61,
+    "diff_m": 2.71,
+    "diff_pct": 19.5,
+    "scale_uncertainty_m": 0.72
+   },
+   {
+    "item": "shaft top / eave",
+    "spec_m": 12.6,
+    "scan_m": 14.3,
+    "scan_each_edge_m": [
+     14.24,
+     14.36
+    ],
+    "diff_m": 1.7,
+    "diff_pct": 13.5,
+    "scale_uncertainty_m": 0.62
+   }
+  ]
+ },
+ "poarta_ecaterinei": {
+  "landmark": "poarta_ecaterinei",
+  "scale": 0.94,
+  "scale_range": [
+   0.9,
+   0.98
+  ],
+  "scale_note": "square plan, 180 degree ambiguity",
+  "fit_method": "chamfer",
+  "fit_cost": 0.5860625618162408,
+  "rotation_deg": 179.67883451303953,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 0.41,
+   "p25": 0.12,
+   "share_within_1m": 0.797
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 0.22,
+   "p95": 8.3,
+   "n": 70100
+  },
+  "top_overall_m": 27.49,
+  "rows": [
+   {
+    "item": "top (spike)",
+    "spec_m": 25.0,
+    "scan_m": 27.49,
+    "diff_m": 2.49,
+    "diff_pct": 10.0,
+    "scale_uncertainty_m": 1.17
+   },
+   {
+    "item": "main roof apex EC6",
+    "spec_m": 22.2,
+    "scan_m": 27.43,
+    "diff_m": 5.23,
+    "diff_pct": 23.6,
+    "scale_uncertainty_m": 1.17
+   },
+   {
+    "item": "main eave EC1",
+    "spec_m": 10.7,
+    "scan_m": 11.35,
+    "scan_each_edge_m": [
+     11.51,
+     11.19
+    ],
+    "diff_m": 0.65,
+    "diff_pct": 6.1,
+    "scale_uncertainty_m": 0.48
+   },
+   {
+    "item": "turret top (spike)",
+    "spec_m": 18.4,
+    "scan_m": 19.14,
+    "diff_m": 0.74,
+    "diff_pct": 4.0,
+    "scale_uncertainty_m": 0.81
+   }
+  ]
+ },
+ "bastionul_tesatorilor": {
+  "landmark": "bastionul_tesatorilor",
+  "scale": 1.082,
+  "scale_range": [
+   1.05,
+   1.15
+  ],
+  "scale_note": "silhouette of the roof ring (terrain removed by a grey opening); the wall fit failed",
+  "fit_method": "iou",
+  "fit_cost": -0.921631092704683,
+  "rotation_deg": 184.31132803597924,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 4.11,
+   "p25": 0.71,
+   "share_within_1m": 0.318
+  },
+  "silhouette_iou": 0.922,
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 6.16,
+   "p95": 15.07,
+   "n": 181070
+  },
+  "top_overall_m": 27.45,
+  "rows": [
+   {
+    "item": "top",
+    "spec_m": 23.0,
+    "scan_m": 27.45,
+    "diff_m": 4.45,
+    "diff_pct": 19.3,
+    "scale_uncertainty_m": 1.73
+   }
+  ],
+  "bastion": {
+   "towers": [
+    {
+     "apex_u": -20.89,
+     "apex_v": -2.66,
+     "apex_h_above_lowest_ground_m": 26.74,
+     "apex_h_above_local_ground_m": 19.8,
+     "region_u": [
+      -23.8,
+      -16.3
+     ],
+     "region_v": [
+      -8.3,
+      2.7
+     ]
+    },
+    {
+     "apex_u": 16.61,
+     "apex_v": -9.66,
+     "apex_h_above_lowest_ground_m": 27.45,
+     "apex_h_above_local_ground_m": 17.88,
+     "region_u": [
+      14.0,
+      19.0
+     ],
+     "region_v": [
+      -10.8,
+      -7.0
+     ]
+    },
+    {
+     "apex_u": 15.61,
+     "apex_v": 19.84,
+     "apex_h_above_lowest_ground_m": 22.59,
+     "apex_h_above_local_ground_m": 16.97,
+     "region_u": [
+      -23.8,
+      19.2
+     ],
+     "region_v": [
+      -10.8,
+      23.7
+     ]
+    },
+    {
+     "apex_u": 5.36,
+     "apex_v": 13.09,
+     "apex_h_above_lowest_ground_m": 19.47,
+     "apex_h_above_local_ground_m": 12.63,
+     "region_u": [
+      -24.3,
+      25.0
+     ],
+     "region_v": [
+      -19.0,
+      25.0
+     ]
+    },
+    {
+     "apex_u": -8.89,
+     "apex_v": 11.84,
+     "apex_h_above_lowest_ground_m": 19.11,
+     "apex_h_above_local_ground_m": 12.22,
+     "region_u": [
+      -25.3,
+      25.0
+     ],
+     "region_v": [
+      -19.0,
+      25.0
+     ]
+    },
+    {
+     "apex_u": 15.86,
+     "apex_v": -16.41,
+     "apex_h_above_lowest_ground_m": 22.7,
+     "apex_h_above_local_ground_m": 8.31,
+     "region_u": [
+      -25.5,
+      25.0
+     ],
+     "region_v": [
+      -24.5,
+      25.0
+     ]
+    }
+   ],
+   "ring_top_along_outline": [
+    {
+     "uv": [
+      -17.0,
+      -12.0
+     ],
+     "h_lowest": 22.4,
+     "h_local": 9.1
+    },
+    {
+     "uv": [
+      -18.7,
+      -9.5
+     ],
+     "h_lowest": 23.5,
+     "h_local": 12.9
+    },
+    {
+     "uv": [
+      -20.5,
+      -7.1
+     ],
+     "h_lowest": 23.4,
+     "h_local": 15.0
+    },
+    {
+     "uv": [
+      -21.6,
+      -4.4
+     ],
+     "h_lowest": 24.9,
+     "h_local": 17.9
+    },
+    {
+     "uv": [
+      -22.4,
+      -1.5
+     ],
+     "h_lowest": 25.4,
+     "h_local": 18.5
+    },
+    {
+     "uv": [
+      -22.5,
+      1.4
+     ],
+     "h_lowest": 17.8,
+     "h_local": 10.8
+    },
+    {
+     "uv": [
+      -21.9,
+      4.4
+     ],
+     "h_lowest": 13.9,
+     "h_local": 7.0
+    },
+    {
+     "uv": [
+      -20.5,
+      7.0
+     ],
+     "h_lowest": 13.7,
+     "h_local": 6.8
+    },
+    {
+     "uv": [
+      -18.9,
+      9.6
+     ],
+     "h_lowest": 13.4,
+     "h_local": 6.5
+    },
+    {
+     "uv": [
+      -16.7,
+      11.5
+     ],
+     "h_lowest": 13.4,
+     "h_local": 6.5
+    },
+    {
+     "uv": [
+      -14.3,
+      13.3
+     ],
+     "h_lowest": 13.0,
+     "h_local": 6.2
+    },
+    {
+     "uv": [
+      -11.4,
+      14.0
+     ],
+     "h_lowest": 16.9,
+     "h_local": 10.0
+    },
+    {
+     "uv": [
+      -8.4,
+      14.6
+     ],
+     "h_lowest": 17.7,
+     "h_local": 10.8
+    },
+    {
+     "uv": [
+      -5.5,
+      15.3
+     ],
+     "h_lowest": 17.3,
+     "h_local": 10.4
+    },
+    {
+     "uv": [
+      -2.5,
+      15.5
+     ],
+     "h_lowest": 17.3,
+     "h_local": 10.5
+    },
+    {
+     "uv": [
+      0.5,
+      15.7
+     ],
+     "h_lowest": 17.5,
+     "h_local": 10.7
+    },
+    {
+     "uv": [
+      3.5,
+      15.8
+     ],
+     "h_lowest": 17.6,
+     "h_local": 10.8
+    },
+    {
+     "uv": [
+      6.5,
+      15.7
+     ],
+     "h_lowest": 18.1,
+     "h_local": 11.4
+    },
+    {
+     "uv": [
+      9.5,
+      15.5
+     ],
+     "h_lowest": 19.8,
+     "h_local": 13.3
+    },
+    {
+     "uv": [
+      12.4,
+      15.6
+     ],
+     "h_lowest": 20.4,
+     "h_local": 14.4
+    },
+    {
+     "uv": [
+      13.8,
+      17.6
+     ],
+     "h_lowest": 20.6,
+     "h_local": 14.9
+    },
+    {
+     "uv": [
+      16.8,
+      17.6
+     ],
+     "h_lowest": 21.3,
+     "h_local": 15.4
+    },
+    {
+     "uv": [
+      17.7,
+      15.5
+     ],
+     "h_lowest": 21.1,
+     "h_local": 15.3
+    },
+    {
+     "uv": [
+      17.7,
+      12.5
+     ],
+     "h_lowest": 18.8,
+     "h_local": 12.9
+    },
+    {
+     "uv": [
+      17.7,
+      9.5
+     ],
+     "h_lowest": 18.8,
+     "h_local": 12.8
+    },
+    {
+     "uv": [
+      17.7,
+      6.5
+     ],
+     "h_lowest": 18.8,
+     "h_local": 12.6
+    },
+    {
+     "uv": [
+      17.7,
+      3.5
+     ],
+     "h_lowest": 18.9,
+     "h_local": 12.3
+    },
+    {
+     "uv": [
+      17.7,
+      0.5
+     ],
+     "h_lowest": 18.9,
+     "h_local": 12.3
+    },
+    {
+     "uv": [
+      17.7,
+      -2.5
+     ],
+     "h_lowest": 19.0,
+     "h_local": 12.3
+    },
+    {
+     "uv": [
+      17.7,
+      -5.5
+     ],
+     "h_lowest": 19.0,
+     "h_local": 12.1
+    },
+    {
+     "uv": [
+      17.7,
+      -8.5
+     ],
+     "h_lowest": 26.0,
+     "h_local": 17.0
+    },
+    {
+     "uv": [
+      17.7,
+      -11.5
+     ],
+     "h_lowest": 25.4,
+     "h_local": 12.2
+    },
+    {
+     "uv": [
+      17.7,
+      -14.5
+     ],
+     "h_lowest": 22.7,
+     "h_local": 8.3
+    },
+    {
+     "uv": [
+      17.7,
+      -17.5
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.1
+    },
+    {
+     "uv": [
+      15.8,
+      -18.2
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.1
+    },
+    {
+     "uv": [
+      12.8,
+      -17.7
+     ],
+     "h_lowest": 22.6,
+     "h_local": 8.2
+    },
+    {
+     "uv": [
+      9.9,
+      -17.1
+     ],
+     "h_lowest": 22.5,
+     "h_local": 8.2
+    },
+    {
+     "uv": [
+      7.0,
+      -16.5
+     ],
+     "h_lowest": 22.5,
+     "h_local": 8.2
+    },
+    {
+     "uv": [
+      4.0,
+      -16.0
+     ],
+     "h_lowest": 22.5,
+     "h_local": 8.2
+    },
+    {
+     "uv": [
+      1.1,
+      -15.4
+     ],
+     "h_lowest": 22.5,
+     "h_local": 8.3
+    },
+    {
+     "uv": [
+      -1.9,
+      -14.8
+     ],
+     "h_lowest": 22.5,
+     "h_local": 8.3
+    },
+    {
+     "uv": [
+      -4.8,
+      -14.3
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.3
+    },
+    {
+     "uv": [
+      -7.8,
+      -13.7
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.3
+    },
+    {
+     "uv": [
+      -10.7,
+      -13.2
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.4
+    },
+    {
+     "uv": [
+      -13.7,
+      -12.6
+     ],
+     "h_lowest": 22.4,
+     "h_local": 8.5
+    },
+    {
+     "uv": [
+      -16.6,
+      -12.0
+     ],
+     "h_lowest": 22.5,
+     "h_local": 9.1
+    }
+   ],
+   "osm_vertices": [
+    {
+     "osm_vertex_uv": [
+      -17.66,
+      -13.05
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 21.4,
+     "max_local_h_within_1.5m": 8.4
+    },
+    {
+     "osm_vertex_uv": [
+      -22.22,
+      -6.75
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 23.4,
+     "max_local_h_within_1.5m": 15.5
+    },
+    {
+     "osm_vertex_uv": [
+      -24.02,
+      0.18
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 23.4,
+     "max_local_h_within_1.5m": 16.5
+    },
+    {
+     "osm_vertex_uv": [
+      -22.82,
+      5.59
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 12.9,
+     "max_local_h_within_1.5m": 6.1
+    },
+    {
+     "osm_vertex_uv": [
+      -19.68,
+      10.65
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 13.0,
+     "max_local_h_within_1.5m": 6.1
+    },
+    {
+     "osm_vertex_uv": [
+      -14.99,
+      14.4
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 12.8,
+     "max_local_h_within_1.5m": 5.9
+    },
+    {
+     "osm_vertex_uv": [
+      -5.84,
+      16.44
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 13.6,
+     "max_local_h_within_1.5m": 6.8
+    },
+    {
+     "osm_vertex_uv": [
+      2.59,
+      17.06
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 13.5,
+     "max_local_h_within_1.5m": 6.7
+    },
+    {
+     "osm_vertex_uv": [
+      8.77,
+      16.77
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 20.4,
+     "max_local_h_within_1.5m": 13.8
+    },
+    {
+     "osm_vertex_uv": [
+      11.76,
+      16.63
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 20.5,
+     "max_local_h_within_1.5m": 14.4
+    },
+    {
+     "osm_vertex_uv": [
+      11.83,
+      18.84
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 18.9,
+     "max_local_h_within_1.5m": 12.9
+    },
+    {
+     "osm_vertex_uv": [
+      18.94,
+      18.77
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 21.3,
+     "max_local_h_within_1.5m": 15.5
+    },
+    {
+     "osm_vertex_uv": [
+      18.93,
+      16.57
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 21.3,
+     "max_local_h_within_1.5m": 15.5
+    },
+    {
+     "osm_vertex_uv": [
+      18.94,
+      -10.22
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 26.0,
+     "max_local_h_within_1.5m": 16.6
+    },
+    {
+     "osm_vertex_uv": [
+      18.86,
+      -20.03
+     ],
+     "max_h_within_1.5m_above_lowest_ground": 21.6,
+     "max_local_h_within_1.5m": 7.2
+    }
+   ]
+  }
+ },
+ "biserica_sf_nicolae": {
+  "landmark": "biserica_sf_nicolae",
+  "scale": 0.888,
+  "scale_range": [
+   0.876,
+   0.9
+  ],
+  "scale_note": "both fits good",
+  "fit_method": "chamfer",
+  "fit_cost": 0.8134909546359939,
+  "rotation_deg": 3.5358458203309,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 0.51,
+   "p25": 0.19,
+   "share_within_1m": 0.688
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 0.96,
+   "p95": 3.78,
+   "n": 319301
+  },
+  "top_overall_m": 48.38,
+  "rows": [
+   {
+    "item": "top (clock tower cross)",
+    "spec_m": 46.5,
+    "scan_m": 47.86,
+    "diff_m": 1.36,
+    "diff_pct": 2.9,
+    "scale_uncertainty_m": 0.65
+   },
+   {
+    "item": "nave eave NI1",
+    "spec_m": 8.0,
+    "scan_m": 11.4,
+    "scan_each_edge_m": [
+     11.59,
+     11.22
+    ],
+    "diff_m": 3.4,
+    "diff_pct": 42.5,
+    "scale_uncertainty_m": 0.15
+   },
+   {
+    "item": "nave ridge NI2",
+    "spec_m": 15.5,
+    "scan_m": 18.35,
+    "diff_m": 2.85,
+    "diff_pct": 18.4,
+    "scale_uncertainty_m": 0.25
+   },
+   {
+    "item": "west tower NI6 top",
+    "spec_m": 31.2,
+    "scan_m": 35.33,
+    "diff_m": 4.13,
+    "diff_pct": 13.2,
+    "scale_uncertainty_m": 0.48
+   },
+   {
+    "item": "apse tower NI13 apex",
+    "spec_m": 22.0,
+    "scan_m": 32.43,
+    "diff_m": 10.43,
+    "diff_pct": 47.4,
+    "scale_uncertainty_m": 0.44
+   }
+  ]
+ },
+ "poarta_schei": {
+  "landmark": "poarta_schei",
+  "scale": 1.04,
+  "scale_range": [
+   0.95,
+   1.1
+  ],
+  "scale_note": "area fits fail (neighbour house attached, thin wall points); scale from the length of the main block: OSM 14.24 m = 13.7 units",
+  "fit_method": "chamfer",
+  "fit_cost": 1.2648456092525457,
+  "rotation_deg": 186.14543827795976,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 2.39,
+   "p25": 0.87,
+   "share_within_1m": 0.271
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 0.8,
+   "p95": 12.58,
+   "n": 270067
+  },
+  "top_overall_m": 13.75,
+  "rows": [
+   {
+    "item": "top SC3",
+    "spec_m": 12.0,
+    "scan_m": 12.85,
+    "diff_m": 0.85,
+    "diff_pct": 7.1,
+    "scale_uncertainty_m": 1.11
+   },
+   {
+    "item": "eave SC1",
+    "spec_m": 9.4,
+    "scan_m": 12.59,
+    "scan_each_edge_m": [
+     12.56,
+     12.62
+    ],
+    "diff_m": 3.19,
+    "diff_pct": 33.9,
+    "scale_uncertainty_m": 1.09
+   }
+  ]
+ },
+ "biserica_petru_pavel": {
+  "landmark": "biserica_petru_pavel",
+  "scale": 0.715,
+  "scale_range": [
+   0.635,
+   0.795
+  ],
+  "scale_note": "bracket 0.635 (silhouette) to 0.795 (walls); the earlier hand fit of brief 17 gave 0.745",
+  "fit_method": "chamfer",
+  "fit_cost": 1.6900459230997693,
+  "rotation_deg": 90.11088355749322,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 1.24,
+   "p25": 0.64,
+   "share_within_1m": 0.348
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 1.28,
+   "p95": 7.27,
+   "n": 156223
+  },
+  "top_overall_m": 37.95,
+  "rows": [
+   {
+    "item": "top (cross)",
+    "spec_m": 39.8,
+    "scan_m": 36.22,
+    "diff_m": -3.58,
+    "diff_pct": -9.0,
+    "scale_uncertainty_m": 4.05
+   },
+   {
+    "item": "nave eave",
+    "spec_m": 13.0,
+    "scan_m": 12.59,
+    "scan_each_edge_m": [
+     12.91,
+     12.27
+    ],
+    "diff_m": -0.41,
+    "diff_pct": -3.2,
+    "scale_uncertainty_m": 1.41
+   },
+   {
+    "item": "nave ridge",
+    "spec_m": 24.0,
+    "scan_m": 22.86,
+    "diff_m": -1.14,
+    "diff_pct": -4.8,
+    "scale_uncertainty_m": 2.56
+   },
+   {
+    "item": "choir ridge",
+    "spec_m": 19.8,
+    "scan_m": 18.95,
+    "diff_m": -0.85,
+    "diff_pct": -4.3,
+    "scale_uncertainty_m": 2.12
+   },
+   {
+    "item": "tower cornice level",
+    "spec_m": 27.5,
+    "scan_m": 26.35,
+    "how": "most populated 0.1 m level in the band",
+    "diff_m": -1.15,
+    "diff_pct": -4.2,
+    "scale_uncertainty_m": 2.95
+   }
+  ]
+ },
+ "biserica_adormirea": {
+  "landmark": "biserica_adormirea",
+  "scale": 0.985,
+  "scale_range": [
+   0.935,
+   1.035
+  ],
+  "scale_note": "bracket 0.935 (silhouette) to 1.035 (walls); brief 17 gave 0.941",
+  "fit_method": "chamfer",
+  "fit_cost": 0.8372652829942764,
+  "rotation_deg": 0.5081055540447892,
+  "wall_points_to_outline_m": {
+   "n": 6000,
+   "median": 0.61,
+   "p25": 0.23,
+   "share_within_1m": 0.712
+  },
+  "ground_ring_m_above_p5": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 1.05,
+   "n": 378114
+  },
+  "top_overall_m": 35.49,
+  "rows": [
+   {
+    "item": "top (cross)",
+    "spec_m": 33.6,
+    "scan_m": 35.49,
+    "diff_m": 1.89,
+    "diff_pct": 5.6,
+    "scale_uncertainty_m": 1.8
+   },
+   {
+    "item": "nave eave",
+    "spec_m": 6.8,
+    "scan_m": 10.89,
+    "scan_each_edge_m": [
+     8.67,
+     13.11
+    ],
+    "diff_m": 4.09,
+    "diff_pct": 60.1,
+    "scale_uncertainty_m": 0.55
+   },
+   {
+    "item": "nave ridge",
+    "spec_m": 13.9,
+    "scan_m": 14.92,
+    "diff_m": 1.02,
+    "diff_pct": 7.3,
+    "scale_uncertainty_m": 0.76
+   },
+   {
+    "item": "tower body top",
+    "spec_m": 17.1,
+    "scan_m": 18.35,
+    "how": "most populated 0.1 m level in the band",
+    "diff_m": 1.25,
+    "diff_pct": 7.3,
+    "scale_uncertainty_m": 0.93
+   },
+   {
+    "item": "dome top",
+    "spec_m": 26.9,
+    "scan_m": 24.65,
+    "how": "most populated 0.1 m level in the band",
+    "diff_m": -2.25,
+    "diff_pct": -8.4,
+    "scale_uncertainty_m": 1.25
+   }
+  ]
+ }
+}

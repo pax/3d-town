@@ -1,0 +1,2256 @@
+{
+ "cover": 0.5,
+ "min_pixels": 3,
+ "size_classes_m2": [
+  [
+   0,
+   100
+  ],
+  [
+   100,
+   200
+  ],
+  [
+   200,
+   400
+  ],
+  [
+   400,
+   800
+  ],
+  [
+   800,
+   null
+  ]
+ ],
+ "towns": {
+  "brasov": {
+   "town": "brasov",
+   "release_manifest_sha256": "e054c3a5620a86fa29a6386ccbef9169f6d8adfe5bdf296f21f4c5a80e0463a4",
+   "release_buildings_sha256": "cd033dd994b04b1714970aa947b8575e23cff20f34343ae77300653b3f05ab2d",
+   "crop": "crop-09719ad0-d70a24.osm",
+   "raster": "CLMS_UA_BBH_S2021_R10m_RO504L1_BRASOV_03035_V02_R03_20260226.tif",
+   "n_release": 5710,
+   "skipped": {
+    "no_osm": 0,
+    "no_footprint": 0,
+    "landmark": 9,
+    "no_pixels": 1950,
+    "few_pixels": 3144
+   },
+   "n_compared": 607,
+   "by_method": {
+    "default": {
+     "raster_minus_height": {
+      "n": 3,
+      "median": -2.7,
+      "mad": 2.7,
+      "p90_abs": 5.1,
+      "mean": -2.7,
+      "p10": -5.1,
+      "p90": -0.3
+     },
+     "raster_median_of_raster": 6.0,
+     "median_height_m": 8.7
+    },
+    "eubucco_estimate": {
+     "raster_minus_height": {
+      "n": 523,
+      "median": -8.8,
+      "mad": 8.8,
+      "p90_abs": 12.28,
+      "mean": -8.05,
+      "p10": -12.28,
+      "p90": -3.04
+     },
+     "raster_median_of_raster": 5.0,
+     "median_height_m": 14.3
+    },
+    "osm_height": {
+     "raster_minus_height": {
+      "n": 2,
+      "median": -2.1,
+      "mad": 4.1,
+      "p90_abs": 5.78,
+      "mean": -2.1,
+      "p10": -5.38,
+      "p90": 1.18
+     },
+     "raster_median_of_raster": 13.5,
+     "median_height_m": 15.6
+    },
+    "osm_levels": {
+     "raster_minus_height": {
+      "n": 79,
+      "median": -5.0,
+      "mad": 5.0,
+      "p90_abs": 14.2,
+      "mean": -5.84,
+      "p10": -14.2,
+      "p90": 0.0
+     },
+     "raster_median_of_raster": 11.0,
+     "median_height_m": 15.0
+    }
+   },
+   "all": {
+    "n": 607,
+    "median": -8.2,
+    "mad": 8.2,
+    "p90_abs": 12.3,
+    "mean": -7.71,
+    "p10": -12.3,
+    "p90": -2.1
+   },
+   "by_size": {
+    "100-200": {
+     "raster_minus_height": {
+      "n": 1,
+      "median": -8.0,
+      "mad": 8.0,
+      "p90_abs": 8.0,
+      "mean": -8.0,
+      "p10": -8.0,
+      "p90": -8.0
+     },
+     "raster_median_of_raster": 3.0,
+     "median_height_m": 11.0
+    },
+    "200-400": {
+     "raster_minus_height": {
+      "n": 246,
+      "median": -7.6,
+      "mad": 7.6,
+      "p90_abs": 10.6,
+      "mean": -6.98,
+      "p10": -10.6,
+      "p90": -2.25
+     },
+     "raster_median_of_raster": 5.0,
+     "median_height_m": 13.1
+    },
+    "400-800": {
+     "raster_minus_height": {
+      "n": 250,
+      "median": -9.05,
+      "mad": 9.05,
+      "p90_abs": 12.9,
+      "mean": -8.66,
+      "p10": -12.9,
+      "p90": -3.38
+     },
+     "raster_median_of_raster": 5.0,
+     "median_height_m": 15.0
+    },
+    "800-inf": {
+     "raster_minus_height": {
+      "n": 110,
+      "median": -7.85,
+      "mad": 7.95,
+      "p90_abs": 13.21,
+      "mean": -7.2,
+      "p10": -13.21,
+      "p90": 1.82
+     },
+     "raster_median_of_raster": 8.0,
+     "median_height_m": 16.75
+    }
+   },
+   "by_method_size": {
+    "default": {
+     "200-400": {
+      "n": 3,
+      "median": -2.7,
+      "mad": 2.7,
+      "p90_abs": 5.1,
+      "mean": -2.7,
+      "p10": -5.1,
+      "p90": -0.3
+     }
+    },
+    "eubucco_estimate": {
+     "100-200": {
+      "n": 1,
+      "median": -8.0,
+      "mad": 8.0,
+      "p90_abs": 8.0,
+      "mean": -8.0,
+      "p10": -8.0,
+      "p90": -8.0
+     },
+     "200-400": {
+      "n": 223,
+      "median": -7.8,
+      "mad": 7.8,
+      "p90_abs": 10.6,
+      "mean": -7.25,
+      "p10": -10.6,
+      "p90": -2.84
+     },
+     "400-800": {
+      "n": 211,
+      "median": -9.7,
+      "mad": 9.7,
+      "p90_abs": 12.6,
+      "mean": -8.81,
+      "p10": -12.6,
+      "p90": -4.1
+     },
+     "800-inf": {
+      "n": 88,
+      "median": -9.35,
+      "mad": 9.35,
+      "p90_abs": 13.33,
+      "mean": -8.24,
+      "p10": -13.33,
+      "p90": -2.01
+     }
+    },
+    "osm_height": {
+     "400-800": {
+      "n": 1,
+      "median": -6.2,
+      "mad": 6.2,
+      "p90_abs": 6.2,
+      "mean": -6.2,
+      "p10": -6.2,
+      "p90": -6.2
+     },
+     "800-inf": {
+      "n": 1,
+      "median": 2.0,
+      "mad": 2.0,
+      "p90_abs": 2.0,
+      "mean": 2.0,
+      "p10": 2.0,
+      "p90": 2.0
+     }
+    },
+    "osm_levels": {
+     "200-400": {
+      "n": 20,
+      "median": -3.5,
+      "mad": 3.5,
+      "p90_abs": 8.5,
+      "mean": -4.58,
+      "p10": -8.5,
+      "p90": -1.0
+     },
+     "400-800": {
+      "n": 38,
+      "median": -6.0,
+      "mad": 6.0,
+      "p90_abs": 17.3,
+      "mean": -7.92,
+      "p10": -17.3,
+      "p90": -1.7
+     },
+     "800-inf": {
+      "n": 21,
+      "median": -3.0,
+      "mad": 3.0,
+      "p90_abs": 6.0,
+      "mean": -3.29,
+      "p10": -6.0,
+      "p90": 2.0
+     }
+    }
+   },
+   "stat_test_osm_height": {
+    "r_med": {
+     "n": 2,
+     "median": -2.1,
+     "mad": 4.1,
+     "p90_abs": 5.78,
+     "mean": -2.1,
+     "p10": -5.38,
+     "p90": 1.18
+    },
+    "r_p75": {
+     "n": 2,
+     "median": -1.85,
+     "mad": 3.85,
+     "p90_abs": 5.33,
+     "mean": -1.85,
+     "p10": -4.93,
+     "p90": 1.23
+    },
+    "r_max": {
+     "n": 2,
+     "median": -0.6,
+     "mad": 3.6,
+     "p90_abs": 4.08,
+     "mean": -0.6,
+     "p10": -3.48,
+     "p90": 2.28
+    },
+    "r_mean": {
+     "n": 2,
+     "median": -2.12,
+     "mad": 3.83,
+     "p90_abs": 5.53,
+     "mean": -2.12,
+     "p10": -5.18,
+     "p90": 0.95
+    }
+   },
+   "stat_test_osm_height_inner3": {
+    "r_inner_med": {
+     "n": 1,
+     "median": 1.0,
+     "mad": 1.0,
+     "p90_abs": 1.0,
+     "mean": 1.0,
+     "p10": 1.0,
+     "p90": 1.0
+    }
+   },
+   "head_to_head": {
+    "osm_height": {
+     "n_buildings": 2,
+     "n_eubucco_matched": 2,
+     "eubucco_minus_release_height_all_sizes": {
+      "n": 2,
+      "median": 0.0,
+      "mad": 0.0,
+      "p90_abs": 0.0,
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "eubucco_minus_release_eave_all_sizes": {
+      "n": 2,
+      "median": 2.7,
+      "mad": 2.7,
+      "p90_abs": 4.62,
+      "mean": 2.7,
+      "p10": 0.78,
+      "p90": 4.62
+     },
+     "n_with_raster": 2,
+     "same_buildings_eubucco_minus_ref": {
+      "n": 2,
+      "median": 0.0,
+      "mad": 0.0,
+      "p90_abs": 0.0,
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "same_buildings_raster_minus_ref": {
+      "n": 2,
+      "median": -2.1,
+      "mad": 4.1,
+      "p90_abs": 5.78,
+      "mean": -2.1,
+      "p10": -5.38,
+      "p90": 1.18
+     },
+     "same_buildings_raster_p75_minus_ref": {
+      "n": 2,
+      "median": -1.85,
+      "mad": 3.85,
+      "p90_abs": 5.33,
+      "mean": -1.85,
+      "p10": -4.93,
+      "p90": 1.23
+     },
+     "same_buildings_raster_max_minus_ref": {
+      "n": 2,
+      "median": -0.6,
+      "mad": 3.6,
+      "p90_abs": 4.08,
+      "mean": -0.6,
+      "p10": -3.48,
+      "p90": 2.28
+     },
+     "same_buildings_raster_minus_eubucco": {
+      "n": 2,
+      "median": -2.1,
+      "mad": 4.1,
+      "p90_abs": 5.78,
+      "mean": -2.1,
+      "p10": -5.38,
+      "p90": 1.18
+     }
+    },
+    "osm_levels": {
+     "n_buildings": 174,
+     "n_eubucco_matched": 174,
+     "eubucco_minus_release_height_all_sizes": {
+      "n": 174,
+      "median": 1.3,
+      "mad": 1.6,
+      "p90_abs": 4.7,
+      "mean": 1.48,
+      "p10": -1.57,
+      "p90": 4.58
+     },
+     "eubucco_minus_release_eave_all_sizes": {
+      "n": 174,
+      "median": 3.2,
+      "mad": 3.25,
+      "p90_abs": 6.94,
+      "mean": 3.39,
+      "p10": 0.1,
+      "p90": 6.77
+     },
+     "n_with_raster": 79,
+     "same_buildings_eubucco_minus_ref": {
+      "n": 79,
+      "median": 1.5,
+      "mad": 1.9,
+      "p90_abs": 6.16,
+      "mean": 1.76,
+      "p10": -1.62,
+      "p90": 5.46
+     },
+     "same_buildings_raster_minus_ref": {
+      "n": 79,
+      "median": -5.0,
+      "mad": 5.0,
+      "p90_abs": 14.2,
+      "mean": -5.84,
+      "p10": -14.2,
+      "p90": 0.0
+     },
+     "same_buildings_raster_p75_minus_ref": {
+      "n": 79,
+      "median": -3.5,
+      "mad": 3.5,
+      "p90_abs": 12.6,
+      "mean": -4.31,
+      "p10": -12.6,
+      "p90": 1.0
+     },
+     "same_buildings_raster_max_minus_ref": {
+      "n": 79,
+      "median": -2.0,
+      "mad": 3.0,
+      "p90_abs": 8.4,
+      "mean": -2.76,
+      "p10": -8.0,
+      "p90": 2.0
+     },
+     "same_buildings_raster_minus_eubucco": {
+      "n": 79,
+      "median": -6.5,
+      "mad": 6.5,
+      "p90_abs": 13.66,
+      "mean": -7.6,
+      "p10": -13.66,
+      "p90": -2.16
+     }
+    }
+   },
+   "stat_test_all_known": {
+    "r_med": {
+     "n": 604,
+     "median": -8.2,
+     "mad": 8.3,
+     "p90_abs": 12.3,
+     "mean": -7.74,
+     "p10": -12.3,
+     "p90": -2.13
+    },
+    "r_p75": {
+     "n": 604,
+     "median": -7.4,
+     "mad": 7.4,
+     "p90_abs": 11.7,
+     "mean": -6.79,
+     "p10": -11.7,
+     "p90": -1.0
+    },
+    "r_max": {
+     "n": 604,
+     "median": -6.4,
+     "mad": 6.7,
+     "p90_abs": 11.07,
+     "mean": -5.63,
+     "p10": -10.97,
+     "p90": 0.27
+    },
+    "r_mean": {
+     "n": 604,
+     "median": -8.13,
+     "mad": 8.16,
+     "p90_abs": 12.02,
+     "mean": -7.72,
+     "p10": -12.02,
+     "p90": -2.68
+    }
+   },
+   "ridge_eave": {
+    "n": 539,
+    "raster_minus_ridge": {
+     "n": 539,
+     "median": -8.4,
+     "mad": 8.4,
+     "p90_abs": 12.2,
+     "mean": -7.73,
+     "p10": -12.2,
+     "p90": -2.48
+    },
+    "raster_minus_eave": {
+     "n": 539,
+     "median": -2.05,
+     "mad": 2.9,
+     "p90_abs": 5.25,
+     "mean": -1.07,
+     "p10": -4.55,
+     "p90": 3.72
+    },
+    "raster_minus_mid": {
+     "n": 539,
+     "median": -5.15,
+     "mad": 5.43,
+     "p90_abs": 8.45,
+     "mean": -4.4,
+     "p10": -8.33,
+     "p90": 0.5
+    },
+    "by_method": {
+     "eubucco_estimate": {
+      "n": 507,
+      "ridge": {
+       "n": 507,
+       "median": -8.7,
+       "mad": 8.8,
+       "p90_abs": 12.2,
+       "mean": -8.0,
+       "p10": -12.2,
+       "p90": -3.0
+      },
+      "eave": {
+       "n": 507,
+       "median": -2.2,
+       "mad": 2.95,
+       "p90_abs": 5.29,
+       "mean": -1.12,
+       "p10": -4.56,
+       "p90": 3.82
+      },
+      "mid": {
+       "n": 507,
+       "median": -5.47,
+       "mad": 5.6,
+       "p90_abs": 8.5,
+       "mean": -4.56,
+       "p10": -8.4,
+       "p90": 0.43
+      }
+     },
+     "osm_height": {
+      "n": 1,
+      "ridge": {
+       "n": 1,
+       "median": -6.2,
+       "mad": 6.2,
+       "p90_abs": 6.2,
+       "mean": -6.2,
+       "p10": -6.2,
+       "p90": -6.2
+      },
+      "eave": {
+       "n": 1,
+       "median": -1.1,
+       "mad": 1.1,
+       "p90_abs": 1.1,
+       "mean": -1.1,
+       "p10": -1.1,
+       "p90": -1.1
+      },
+      "mid": {
+       "n": 1,
+       "median": -3.65,
+       "mad": 3.65,
+       "p90_abs": 3.65,
+       "mean": -3.65,
+       "p10": -3.65,
+       "p90": -3.65
+      }
+     },
+     "osm_levels": {
+      "n": 31,
+      "ridge": {
+       "n": 31,
+       "median": -4.0,
+       "mad": 4.0,
+       "p90_abs": 6.0,
+       "mean": -3.29,
+       "p10": -6.0,
+       "p90": -1.0
+      },
+      "eave": {
+       "n": 31,
+       "median": -1.0,
+       "mad": 1.5,
+       "p90_abs": 3.0,
+       "mean": -0.29,
+       "p10": -3.0,
+       "p90": 2.0
+      },
+      "mid": {
+       "n": 31,
+       "median": -2.5,
+       "mad": 2.5,
+       "p90_abs": 4.5,
+       "mean": -1.79,
+       "p10": -4.5,
+       "p90": 0.5
+      }
+     }
+    }
+   },
+   "flat_roofs": {
+    "n": 15,
+    "raster_minus_height": {
+     "n": 15,
+     "median": -9.9,
+     "mad": 9.9,
+     "p90_abs": 26.6,
+     "mean": -13.07,
+     "p10": -26.6,
+     "p90": -6.36
+    }
+   },
+   "eub_vs_raster_fit": {
+    "n": 523,
+    "slope": 0.11,
+    "intercept": 13.532,
+    "corr": 0.179
+   },
+   "spearman": {
+    "eubucco_estimate": {
+     "n": 523,
+     "rho": 0.176
+    },
+    "osm_levels": {
+     "n": 79,
+     "rho": 0.634
+    }
+   },
+   "default_rule_test": {
+    "n_reference": 5490,
+    "reference_height_median": 8.8,
+    "constant_median": {
+     "n": 5490,
+     "median": 0.0,
+     "mad": 1.7,
+     "p90_abs": 4.5,
+     "mean": -0.51,
+     "p10": -4.5,
+     "p90": 2.7
+    },
+    "log_area_fit": {
+     "n": 5490,
+     "median": 0.17,
+     "mad": 0.98,
+     "p90_abs": 2.44,
+     "mean": -0.0,
+     "p10": -2.04,
+     "p90": 1.78
+    },
+    "log_area_fit_coef": {
+     "slope_per_ln_m2": 2.996,
+     "intercept": -5.189
+    },
+    "raster_subset_r_med": {
+     "n": 523,
+     "constant": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 1.5,
+      "p90_abs": 3.6,
+      "mean": 0.09,
+      "p10": -2.8,
+      "p90": 3.0
+     },
+     "linear_in_raster": {
+      "n": 523,
+      "median": -0.1,
+      "mad": 1.44,
+      "p90_abs": 3.59,
+      "mean": 0.0,
+      "p10": -3.02,
+      "p90": 2.9
+     },
+     "offset_to_raster": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 2.3,
+      "p90_abs": 5.98,
+      "mean": 0.75,
+      "p10": -3.48,
+      "p90": 5.76
+     },
+     "log_area_plus_raster": {
+      "n": 523,
+      "median": -0.2,
+      "mad": 1.14,
+      "p90_abs": 2.76,
+      "mean": 0.0,
+      "p10": -2.05,
+      "p90": 2.5
+     }
+    },
+    "raster_subset_r_p75": {
+     "n": 523,
+     "constant": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 1.5,
+      "p90_abs": 3.6,
+      "mean": 0.09,
+      "p10": -2.8,
+      "p90": 3.0
+     },
+     "linear_in_raster": {
+      "n": 523,
+      "median": -0.08,
+      "mad": 1.46,
+      "p90_abs": 3.6,
+      "mean": 0.0,
+      "p10": -2.99,
+      "p90": 2.91
+     },
+     "offset_to_raster": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 2.5,
+      "p90_abs": 5.94,
+      "mean": 0.61,
+      "p10": -3.9,
+      "p90": 5.7
+     },
+     "log_area_plus_raster": {
+      "n": 523,
+      "median": -0.2,
+      "mad": 1.14,
+      "p90_abs": 2.77,
+      "mean": 0.0,
+      "p10": -2.05,
+      "p90": 2.5
+     }
+    },
+    "raster_subset_r_max": {
+     "n": 523,
+     "constant": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 1.5,
+      "p90_abs": 3.6,
+      "mean": 0.09,
+      "p10": -2.8,
+      "p90": 3.0
+     },
+     "linear_in_raster": {
+      "n": 523,
+      "median": -0.09,
+      "mad": 1.45,
+      "p90_abs": 3.56,
+      "mean": 0.0,
+      "p10": -2.86,
+      "p90": 2.89
+     },
+     "offset_to_raster": {
+      "n": 523,
+      "median": 0.0,
+      "mad": 2.7,
+      "p90_abs": 6.7,
+      "mean": 0.81,
+      "p10": -4.1,
+      "p90": 6.5
+     },
+     "log_area_plus_raster": {
+      "n": 523,
+      "median": -0.21,
+      "mad": 1.14,
+      "p90_abs": 2.78,
+      "mean": 0.0,
+      "p10": -2.05,
+      "p90": 2.52
+     }
+    },
+    "default_buildings": {
+     "n": 35,
+     "current_heights": [
+      8.0,
+      8.7,
+      14.2
+     ],
+     "area_m2_median": 137.0,
+     "log_area_rule_height_median": 9.55,
+     "log_area_rule_height_p10_p90": [
+      6.2,
+      12.2
+     ],
+     "reference_area_m2_median": 127.5
+    }
+   }
+  },
+  "sibiu": {
+   "town": "sibiu",
+   "release_manifest_sha256": "50085d2762febfbb366cc3ab81c0a2a1251b5fdc2dda8e29a4971a14c3bfdd75",
+   "release_buildings_sha256": "3533eed9d1b559ef11749abefb358c5fc5c4e6e0be3af277489524cfbd580663",
+   "crop": "crop-09719ad0-ce9877.osm",
+   "raster": "CLMS_UA_BBH_S2021_R10m_RO009L1_SIBIU_03035_V02_R03_20260226.tif",
+   "n_release": 1077,
+   "skipped": {
+    "no_osm": 0,
+    "no_footprint": 0,
+    "landmark": 0,
+    "no_pixels": 219,
+    "few_pixels": 519
+   },
+   "n_compared": 339,
+   "by_method": {
+    "default": {
+     "raster_minus_height": {
+      "n": 5,
+      "median": -2.4,
+      "mad": 2.4,
+      "p90_abs": 5.2,
+      "mean": -2.4,
+      "p10": -5.2,
+      "p90": 0.4
+     },
+     "raster_median_of_raster": 8.0,
+     "median_height_m": 10.4
+    },
+    "eubucco_estimate": {
+     "raster_minus_height": {
+      "n": 82,
+      "median": -5.55,
+      "mad": 5.6,
+      "p90_abs": 8.85,
+      "mean": -5.33,
+      "p10": -8.4,
+      "p90": -1.91
+     },
+     "raster_median_of_raster": 10.25,
+     "median_height_m": 16.45
+    },
+    "osm_height": {
+     "raster_minus_height": {
+      "n": 50,
+      "median": -2.15,
+      "mad": 3.5,
+      "p90_abs": 11.15,
+      "mean": -2.84,
+      "p10": -11.15,
+      "p90": 3.64
+     },
+     "raster_median_of_raster": 15.0,
+     "median_height_m": 18.5
+    },
+    "osm_levels": {
+     "raster_minus_height": {
+      "n": 202,
+      "median": 4.0,
+      "mad": 4.0,
+      "p90_abs": 7.0,
+      "mean": 3.97,
+      "p10": 1.0,
+      "p90": 7.0
+     },
+     "raster_median_of_raster": 12.0,
+     "median_height_m": 9.0
+    }
+   },
+   "all": {
+    "n": 339,
+    "median": 2.0,
+    "mad": 4.0,
+    "p90_abs": 7.84,
+    "mean": 0.62,
+    "p10": -6.76,
+    "p90": 6.5
+   },
+   "by_size": {
+    "100-200": {
+     "raster_minus_height": {
+      "n": 2,
+      "median": -1.1,
+      "mad": 2.7,
+      "p90_abs": 3.58,
+      "mean": -1.1,
+      "p10": -3.26,
+      "p90": 1.06
+     },
+     "raster_median_of_raster": 9.5,
+     "median_height_m": 10.6
+    },
+    "200-400": {
+     "raster_minus_height": {
+      "n": 115,
+      "median": 1.0,
+      "mad": 3.9,
+      "p90_abs": 7.0,
+      "mean": 0.07,
+      "p10": -6.18,
+      "p90": 5.5
+     },
+     "raster_median_of_raster": 11.0,
+     "median_height_m": 10.0
+    },
+    "400-800": {
+     "raster_minus_height": {
+      "n": 172,
+      "median": 2.0,
+      "mad": 4.45,
+      "p90_abs": 8.18,
+      "mean": 0.69,
+      "p10": -7.29,
+      "p90": 6.5
+     },
+     "raster_median_of_raster": 11.5,
+     "median_height_m": 9.0
+    },
+    "800-inf": {
+     "raster_minus_height": {
+      "n": 50,
+      "median": 3.0,
+      "mad": 5.22,
+      "p90_abs": 9.05,
+      "mean": 1.68,
+      "p10": -7.71,
+      "p90": 8.0
+     },
+     "raster_median_of_raster": 14.0,
+     "median_height_m": 12.0
+    }
+   },
+   "by_method_size": {
+    "default": {
+     "100-200": {
+      "n": 1,
+      "median": 1.6,
+      "mad": 1.6,
+      "p90_abs": 1.6,
+      "mean": 1.6,
+      "p10": 1.6,
+      "p90": 1.6
+     },
+     "200-400": {
+      "n": 4,
+      "median": -2.9,
+      "mad": 2.9,
+      "p90_abs": 5.5,
+      "mean": -3.4,
+      "p10": -5.5,
+      "p90": -1.7
+     }
+    },
+    "eubucco_estimate": {
+     "100-200": {
+      "n": 1,
+      "median": -3.8,
+      "mad": 3.8,
+      "p90_abs": 3.8,
+      "mean": -3.8,
+      "p10": -3.8,
+      "p90": -3.8
+     },
+     "200-400": {
+      "n": 31,
+      "median": -4.9,
+      "mad": 4.9,
+      "p90_abs": 7.3,
+      "mean": -4.52,
+      "p10": -7.3,
+      "p90": -1.6
+     },
+     "400-800": {
+      "n": 39,
+      "median": -6.3,
+      "mad": 6.3,
+      "p90_abs": 9.12,
+      "mean": -6.22,
+      "p10": -9.12,
+      "p90": -3.82
+     },
+     "800-inf": {
+      "n": 11,
+      "median": -6.5,
+      "mad": 7.7,
+      "p90_abs": 9.5,
+      "mean": -4.58,
+      "p10": -9.5,
+      "p90": 0.5
+     }
+    },
+    "osm_height": {
+     "200-400": {
+      "n": 20,
+      "median": -1.56,
+      "mad": 3.25,
+      "p90_abs": 7.55,
+      "mean": -2.61,
+      "p10": -7.55,
+      "p90": 3.06
+     },
+     "400-800": {
+      "n": 24,
+      "median": -2.0,
+      "mad": 2.75,
+      "p90_abs": 10.1,
+      "mean": -2.69,
+      "p10": -10.1,
+      "p90": 3.52
+     },
+     "800-inf": {
+      "n": 6,
+      "median": -5.5,
+      "mad": 5.72,
+      "p90_abs": 9.75,
+      "mean": -4.26,
+      "p10": -9.75,
+      "p90": 2.47
+     }
+    },
+    "osm_levels": {
+     "200-400": {
+      "n": 60,
+      "median": 4.0,
+      "mad": 4.0,
+      "p90_abs": 6.1,
+      "mean": 3.58,
+      "p10": 0.45,
+      "p90": 6.1
+     },
+     "400-800": {
+      "n": 109,
+      "median": 4.0,
+      "mad": 4.0,
+      "p90_abs": 7.0,
+      "mean": 3.91,
+      "p10": 0.4,
+      "p90": 7.0
+     },
+     "800-inf": {
+      "n": 33,
+      "median": 4.5,
+      "mad": 4.5,
+      "p90_abs": 8.0,
+      "mean": 4.85,
+      "p10": 1.5,
+      "p90": 8.0
+     }
+    }
+   },
+   "stat_test_osm_height": {
+    "r_med": {
+     "n": 50,
+     "median": -2.15,
+     "mad": 3.5,
+     "p90_abs": 11.15,
+     "mean": -2.84,
+     "p10": -11.15,
+     "p90": 3.64
+    },
+    "r_p75": {
+     "n": 50,
+     "median": -0.5,
+     "mad": 2.75,
+     "p90_abs": 9.33,
+     "mean": -1.06,
+     "p10": -7.97,
+     "p90": 4.64
+    },
+    "r_max": {
+     "n": 50,
+     "median": 0.5,
+     "mad": 3.5,
+     "p90_abs": 10.55,
+     "mean": 0.88,
+     "p10": -4.6,
+     "p90": 6.8
+    },
+    "r_mean": {
+     "n": 50,
+     "median": -2.16,
+     "mad": 3.47,
+     "p90_abs": 11.3,
+     "mean": -2.87,
+     "p10": -11.3,
+     "p90": 3.69
+    }
+   },
+   "stat_test_osm_height_inner3": {
+    "r_inner_med": {
+     "n": 12,
+     "median": -4.25,
+     "mad": 5.75,
+     "p90_abs": 8.35,
+     "mean": -2.26,
+     "p10": -8.35,
+     "p90": 6.4
+    }
+   },
+   "head_to_head": {
+    "osm_height": {
+     "n_buildings": 257,
+     "n_eubucco_matched": 29,
+     "eubucco_minus_release_height_all_sizes": {
+      "n": 29,
+      "median": 0.0,
+      "mad": 0.0,
+      "p90_abs": 0.42,
+      "mean": 0.27,
+      "p10": 0.0,
+      "p90": 0.42
+     },
+     "eubucco_minus_release_eave_all_sizes": {
+      "n": 29,
+      "median": 0.0,
+      "mad": 0.0,
+      "p90_abs": 0.66,
+      "mean": 0.81,
+      "p10": 0.0,
+      "p90": 0.66
+     },
+     "n_with_raster": 2,
+     "same_buildings_eubucco_minus_ref": {
+      "n": 2,
+      "median": 2.55,
+      "mad": 2.55,
+      "p90_abs": 2.91,
+      "mean": 2.55,
+      "p10": 2.19,
+      "p90": 2.91
+     },
+     "same_buildings_raster_minus_ref": {
+      "n": 2,
+      "median": -5.5,
+      "mad": 5.5,
+      "p90_abs": 5.9,
+      "mean": -5.5,
+      "p10": -5.9,
+      "p90": -5.1
+     },
+     "same_buildings_raster_p75_minus_ref": {
+      "n": 2,
+      "median": -3.38,
+      "mad": 3.38,
+      "p90_abs": 3.88,
+      "mean": -3.38,
+      "p10": -3.88,
+      "p90": -2.88
+     },
+     "same_buildings_raster_max_minus_ref": {
+      "n": 2,
+      "median": -1.5,
+      "mad": 1.5,
+      "p90_abs": 2.7,
+      "mean": -1.5,
+      "p10": -2.7,
+      "p90": -0.3
+     },
+     "same_buildings_raster_minus_eubucco": {
+      "n": 2,
+      "median": -8.05,
+      "mad": 8.05,
+      "p90_abs": 8.81,
+      "mean": -8.05,
+      "p10": -8.81,
+      "p90": -7.29
+     }
+    },
+    "osm_levels": {
+     "n_buildings": 373,
+     "n_eubucco_matched": 372,
+     "eubucco_minus_release_height_all_sizes": {
+      "n": 372,
+      "median": 7.35,
+      "mad": 7.35,
+      "p90_abs": 10.8,
+      "mean": 7.35,
+      "p10": 3.9,
+      "p90": 10.8
+     },
+     "eubucco_minus_release_eave_all_sizes": {
+      "n": 372,
+      "median": 8.8,
+      "mad": 8.8,
+      "p90_abs": 12.0,
+      "mean": 8.76,
+      "p10": 5.3,
+      "p90": 12.0
+     },
+     "n_with_raster": 202,
+     "same_buildings_eubucco_minus_ref": {
+      "n": 202,
+      "median": 8.55,
+      "mad": 8.55,
+      "p90_abs": 11.5,
+      "mean": 8.55,
+      "p10": 5.61,
+      "p90": 11.5
+     },
+     "same_buildings_raster_minus_ref": {
+      "n": 202,
+      "median": 4.0,
+      "mad": 4.0,
+      "p90_abs": 7.0,
+      "mean": 3.97,
+      "p10": 1.0,
+      "p90": 7.0
+     },
+     "same_buildings_raster_p75_minus_ref": {
+      "n": 202,
+      "median": 5.0,
+      "mad": 5.0,
+      "p90_abs": 8.0,
+      "mean": 5.14,
+      "p10": 2.0,
+      "p90": 8.0
+     },
+     "same_buildings_raster_max_minus_ref": {
+      "n": 202,
+      "median": 6.0,
+      "mad": 6.0,
+      "p90_abs": 10.0,
+      "mean": 6.48,
+      "p10": 3.0,
+      "p90": 10.0
+     },
+     "same_buildings_raster_minus_eubucco": {
+      "n": 202,
+      "median": -4.6,
+      "mad": 4.6,
+      "p90_abs": 7.78,
+      "mean": -4.59,
+      "p10": -7.78,
+      "p90": -1.6
+     }
+    }
+   },
+   "stat_test_all_known": {
+    "r_med": {
+     "n": 334,
+     "median": 2.0,
+     "mad": 4.0,
+     "p90_abs": 7.94,
+     "mean": 0.66,
+     "p10": -6.91,
+     "p90": 6.5
+    },
+    "r_p75": {
+     "n": 334,
+     "median": 3.0,
+     "mad": 4.85,
+     "p90_abs": 8.0,
+     "mean": 1.88,
+     "p10": -5.3,
+     "p90": 7.5
+    },
+    "r_max": {
+     "n": 334,
+     "median": 4.75,
+     "mad": 5.0,
+     "p90_abs": 9.76,
+     "mean": 3.22,
+     "p10": -4.74,
+     "p90": 9.0
+    },
+    "r_mean": {
+     "n": 334,
+     "median": 2.18,
+     "mad": 4.25,
+     "p90_abs": 7.53,
+     "mean": 0.59,
+     "p10": -6.97,
+     "p90": 6.55
+    }
+   },
+   "ridge_eave": {
+    "n": 162,
+    "raster_minus_ridge": {
+     "n": 162,
+     "median": 1.0,
+     "mad": 3.35,
+     "p90_abs": 7.29,
+     "mean": -0.0,
+     "p10": -7.09,
+     "p90": 5.0
+    },
+    "raster_minus_eave": {
+     "n": 162,
+     "median": 4.5,
+     "mad": 5.0,
+     "p90_abs": 8.5,
+     "mean": 4.56,
+     "p10": 0.24,
+     "p90": 8.5
+    },
+    "raster_minus_mid": {
+     "n": 162,
+     "median": 3.0,
+     "mad": 3.5,
+     "p90_abs": 7.5,
+     "mean": 2.28,
+     "p10": -3.09,
+     "p90": 6.5
+    },
+    "by_method": {
+     "eubucco_estimate": {
+      "n": 28,
+      "ridge": {
+       "n": 28,
+       "median": -6.35,
+       "mad": 6.35,
+       "p90_abs": 9.0,
+       "mean": -5.71,
+       "p10": -9.0,
+       "p90": -2.09
+      },
+      "eave": {
+       "n": 28,
+       "median": 1.33,
+       "mad": 1.33,
+       "p90_abs": 7.13,
+       "mean": 2.54,
+       "p10": -0.53,
+       "p90": 7.13
+      },
+      "mid": {
+       "n": 28,
+       "median": -2.4,
+       "mad": 3.08,
+       "p90_abs": 5.27,
+       "mean": -1.58,
+       "p10": -4.77,
+       "p90": 2.52
+      }
+     },
+     "osm_height": {
+      "n": 30,
+      "ridge": {
+       "n": 30,
+       "median": -3.5,
+       "mad": 3.5,
+       "p90_abs": 12.6,
+       "mean": -4.69,
+       "p10": -12.6,
+       "p90": 0.1
+      },
+      "eave": {
+       "n": 30,
+       "median": 3.0,
+       "mad": 4.0,
+       "p90_abs": 7.0,
+       "mean": 1.84,
+       "p10": -5.55,
+       "p90": 4.7
+      },
+      "mid": {
+       "n": 30,
+       "median": -0.38,
+       "mad": 1.64,
+       "p90_abs": 9.35,
+       "mean": -1.43,
+       "p10": -9.35,
+       "p90": 3.0
+      }
+     },
+     "osm_levels": {
+      "n": 104,
+      "ridge": {
+       "n": 104,
+       "median": 3.0,
+       "mad": 3.0,
+       "p90_abs": 6.0,
+       "mean": 2.89,
+       "p10": 0.0,
+       "p90": 6.0
+      },
+      "eave": {
+       "n": 104,
+       "median": 6.0,
+       "mad": 6.0,
+       "p90_abs": 9.0,
+       "mean": 5.89,
+       "p10": 3.0,
+       "p90": 9.0
+      },
+      "mid": {
+       "n": 104,
+       "median": 4.5,
+       "mad": 4.5,
+       "p90_abs": 7.5,
+       "mean": 4.39,
+       "p10": 1.5,
+       "p90": 7.5
+      }
+     }
+    }
+   },
+   "flat_roofs": {
+    "n": 157,
+    "raster_minus_height": {
+     "n": 157,
+     "median": 3.5,
+     "mad": 5.0,
+     "p90_abs": 8.0,
+     "mean": 1.25,
+     "p10": -6.5,
+     "p90": 7.0
+    }
+   },
+   "eub_vs_raster_fit": {
+    "n": 82,
+    "slope": 0.296,
+    "intercept": 12.932,
+    "corr": 0.415
+   },
+   "spearman": {
+    "eubucco_estimate": {
+     "n": 82,
+     "rho": 0.436
+    },
+    "osm_height": {
+     "n": 50,
+     "rho": 0.301
+    },
+    "osm_levels": {
+     "n": 202,
+     "rho": 0.511
+    }
+   },
+   "default_rule_test": {
+    "n_reference": 406,
+    "reference_height_median": 11.1,
+    "constant_median": {
+     "n": 406,
+     "median": 0.0,
+     "mad": 2.4,
+     "p90_abs": 5.6,
+     "mean": -0.61,
+     "p10": -5.5,
+     "p90": 3.25
+    },
+    "log_area_fit": {
+     "n": 406,
+     "median": -0.09,
+     "mad": 1.34,
+     "p90_abs": 3.26,
+     "mean": -0.0,
+     "p10": -2.52,
+     "p90": 2.53
+    },
+    "log_area_fit_coef": {
+     "slope_per_ln_m2": 3.862,
+     "intercept": -8.359
+    },
+    "raster_subset_r_med": {
+     "n": 82,
+     "constant": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.45,
+      "p90_abs": 3.99,
+      "mean": 0.33,
+      "p10": -2.39,
+      "p90": 3.7
+     },
+     "linear_in_raster": {
+      "n": 82,
+      "median": -0.18,
+      "mad": 1.37,
+      "p90_abs": 3.75,
+      "mean": 0.02,
+      "p10": -2.69,
+      "p90": 2.98
+     },
+     "offset_to_raster": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.8,
+      "p90_abs": 4.19,
+      "mean": 0.22,
+      "p10": -2.9,
+      "p90": 3.69
+     },
+     "log_area_plus_raster": {
+      "n": 82,
+      "median": -0.01,
+      "mad": 0.92,
+      "p90_abs": 2.75,
+      "mean": 0.02,
+      "p10": -2.39,
+      "p90": 2.02
+     }
+    },
+    "raster_subset_r_p75": {
+     "n": 82,
+     "constant": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.45,
+      "p90_abs": 3.99,
+      "mean": 0.33,
+      "p10": -2.39,
+      "p90": 3.7
+     },
+     "linear_in_raster": {
+      "n": 82,
+      "median": -0.22,
+      "mad": 1.38,
+      "p90_abs": 3.58,
+      "mean": 0.02,
+      "p10": -2.82,
+      "p90": 3.04
+     },
+     "offset_to_raster": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.75,
+      "p90_abs": 4.4,
+      "mean": 0.42,
+      "p10": -2.98,
+      "p90": 4.15
+     },
+     "log_area_plus_raster": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 0.92,
+      "p90_abs": 2.76,
+      "mean": 0.02,
+      "p10": -2.31,
+      "p90": 2.08
+     }
+    },
+    "raster_subset_r_max": {
+     "n": 82,
+     "constant": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.45,
+      "p90_abs": 3.99,
+      "mean": 0.33,
+      "p10": -2.39,
+      "p90": 3.7
+     },
+     "linear_in_raster": {
+      "n": 82,
+      "median": -0.12,
+      "mad": 1.27,
+      "p90_abs": 3.44,
+      "mean": 0.01,
+      "p10": -2.43,
+      "p90": 2.92
+     },
+     "offset_to_raster": {
+      "n": 82,
+      "median": 0.0,
+      "mad": 1.8,
+      "p90_abs": 4.97,
+      "mean": 0.25,
+      "p10": -3.19,
+      "p90": 4.2
+     },
+     "log_area_plus_raster": {
+      "n": 82,
+      "median": 0.01,
+      "mad": 0.92,
+      "p90_abs": 2.77,
+      "mean": 0.02,
+      "p10": -2.37,
+      "p90": 2.16
+     }
+    },
+    "default_buildings": {
+     "n": 41,
+     "current_heights": [
+      10.4
+     ],
+     "area_m2_median": 149.1,
+     "log_area_rule_height_median": 10.97,
+     "log_area_rule_height_p10_p90": [
+      8.3,
+      13.4
+     ],
+     "reference_area_m2_median": 174.3
+    }
+   }
+  },
+  "oradea": {
+   "town": "oradea",
+   "release_manifest_sha256": "7f857e747552262c99196d91864e022ad7cd1822c831054ebf6c1e20d964d0ab",
+   "release_buildings_sha256": "fbf6f5e922ace5f2f812764dfe527d2a03307c3d5675ee48aa4f5beada7a092a",
+   "crop": "crop-09719ad0-cd38ce.osm",
+   "raster": "CLMS_UA_BBH_S2021_R10m_RO006L1_ORADEA_03035_V02_R03_20260226.tif",
+   "n_release": 539,
+   "skipped": {
+    "no_osm": 52,
+    "no_footprint": 0,
+    "landmark": 0,
+    "no_pixels": 58,
+    "few_pixels": 184
+   },
+   "n_compared": 245,
+   "by_method": {
+    "default": {
+     "raster_minus_height": {
+      "n": 157,
+      "median": -11.0,
+      "mad": 11.0,
+      "p90_abs": 15.2,
+      "mean": -10.59,
+      "p10": -15.2,
+      "p90": -5.4
+     },
+     "raster_median_of_raster": 5.0,
+     "median_height_m": 19.0
+    },
+    "eubucco_area": {
+     "raster_minus_height": {
+      "n": 26,
+      "median": -15.88,
+      "mad": 15.88,
+      "p90_abs": 27.05,
+      "mean": -15.49,
+      "p10": -27.05,
+      "p90": -5.25
+     },
+     "raster_median_of_raster": 9.0,
+     "median_height_m": 22.81
+    },
+    "eubucco_estimate": {
+     "raster_minus_height": {
+      "n": 61,
+      "median": -16.4,
+      "mad": 16.4,
+      "p90_abs": 28.9,
+      "mean": -17.58,
+      "p10": -28.9,
+      "p90": -6.6
+     },
+     "raster_median_of_raster": 6.0,
+     "median_height_m": 23.4
+    },
+    "osm_levels": {
+     "raster_minus_height": {
+      "n": 1,
+      "median": -1.0,
+      "mad": 1.0,
+      "p90_abs": 1.0,
+      "mean": -1.0,
+      "p10": -1.0,
+      "p90": -1.0
+     },
+     "raster_median_of_raster": 8.0,
+     "median_height_m": 9.0
+    }
+   },
+   "all": {
+    "n": 245,
+    "median": -13.0,
+    "mad": 13.0,
+    "p90_abs": 21.4,
+    "mean": -12.81,
+    "p10": -21.4,
+    "p90": -5.4
+   },
+   "by_size": {
+    "100-200": {
+     "raster_minus_height": {
+      "n": 1,
+      "median": -8.4,
+      "mad": 8.4,
+      "p90_abs": 8.4,
+      "mean": -8.4,
+      "p10": -8.4,
+      "p90": -8.4
+     },
+     "raster_median_of_raster": 3.0,
+     "median_height_m": 11.4
+    },
+    "200-400": {
+     "raster_minus_height": {
+      "n": 58,
+      "median": -8.4,
+      "mad": 8.4,
+      "p90_abs": 15.79,
+      "mean": -9.61,
+      "p10": -15.79,
+      "p90": -5.1
+     },
+     "raster_median_of_raster": 4.0,
+     "median_height_m": 13.95
+    },
+    "400-800": {
+     "raster_minus_height": {
+      "n": 109,
+      "median": -12.0,
+      "mad": 12.0,
+      "p90_abs": 15.84,
+      "mean": -11.0,
+      "p10": -15.84,
+      "p90": -4.4
+     },
+     "raster_median_of_raster": 5.0,
+     "median_height_m": 19.0
+    },
+    "800-inf": {
+     "raster_minus_height": {
+      "n": 77,
+      "median": -16.0,
+      "mad": 16.0,
+      "p90_abs": 28.74,
+      "mean": -17.85,
+      "p10": -28.74,
+      "p90": -9.0
+     },
+     "raster_median_of_raster": 7.0,
+     "median_height_m": 23.4
+    }
+   },
+   "by_method_size": {
+    "default": {
+     "100-200": {
+      "n": 1,
+      "median": -8.4,
+      "mad": 8.4,
+      "p90_abs": 8.4,
+      "mean": -8.4,
+      "p10": -8.4,
+      "p90": -8.4
+     },
+     "200-400": {
+      "n": 44,
+      "median": -8.4,
+      "mad": 8.4,
+      "p90_abs": 15.7,
+      "mean": -9.67,
+      "p10": -15.7,
+      "p90": -5.4
+     },
+     "400-800": {
+      "n": 82,
+      "median": -12.0,
+      "mad": 12.0,
+      "p90_abs": 15.45,
+      "mean": -10.67,
+      "p10": -15.45,
+      "p90": -4.45
+     },
+     "800-inf": {
+      "n": 30,
+      "median": -12.0,
+      "mad": 12.0,
+      "p90_abs": 15.0,
+      "mean": -11.81,
+      "p10": -15.0,
+      "p90": -8.0
+     }
+    },
+    "eubucco_area": {
+     "200-400": {
+      "n": 5,
+      "median": -7.3,
+      "mad": 7.3,
+      "p90_abs": 15.5,
+      "mean": -7.68,
+      "p10": -15.5,
+      "p90": -0.52
+     },
+     "400-800": {
+      "n": 9,
+      "median": -13.7,
+      "mad": 13.7,
+      "p90_abs": 18.96,
+      "mean": -13.52,
+      "p10": -18.96,
+      "p90": -7.25
+     },
+     "800-inf": {
+      "n": 12,
+      "median": -17.59,
+      "mad": 17.59,
+      "p90_abs": 27.25,
+      "mean": -20.21,
+      "p10": -27.25,
+      "p90": -14.76
+     }
+    },
+    "eubucco_estimate": {
+     "200-400": {
+      "n": 9,
+      "median": -10.4,
+      "mad": 10.4,
+      "p90_abs": 15.46,
+      "mean": -10.4,
+      "p10": -15.46,
+      "p90": -6.46
+     },
+     "400-800": {
+      "n": 18,
+      "median": -11.55,
+      "mad": 11.55,
+      "p90_abs": 18.07,
+      "mean": -11.23,
+      "p10": -18.07,
+      "p90": -4.47
+     },
+     "800-inf": {
+      "n": 34,
+      "median": -23.2,
+      "mad": 23.2,
+      "p90_abs": 31.67,
+      "mean": -22.84,
+      "p10": -31.67,
+      "p90": -15.52
+     }
+    },
+    "osm_levels": {
+     "800-inf": {
+      "n": 1,
+      "median": -1.0,
+      "mad": 1.0,
+      "p90_abs": 1.0,
+      "mean": -1.0,
+      "p10": -1.0,
+      "p90": -1.0
+     }
+    }
+   },
+   "stat_test_osm_height": null,
+   "stat_test_osm_height_inner3": null,
+   "head_to_head": {
+    "osm_height": {
+     "n_buildings": 1,
+     "n_eubucco_matched": 0,
+     "eubucco_minus_release_height_all_sizes": null,
+     "eubucco_minus_release_eave_all_sizes": null,
+     "n_with_raster": 0,
+     "same_buildings_eubucco_minus_ref": null,
+     "same_buildings_raster_minus_ref": null,
+     "same_buildings_raster_p75_minus_ref": null,
+     "same_buildings_raster_max_minus_ref": null,
+     "same_buildings_raster_minus_eubucco": null
+    },
+    "osm_levels": {
+     "n_buildings": 2,
+     "n_eubucco_matched": 1,
+     "eubucco_minus_release_height_all_sizes": {
+      "n": 1,
+      "median": 16.3,
+      "mad": 16.3,
+      "p90_abs": 16.3,
+      "mean": 16.3,
+      "p10": 16.3,
+      "p90": 16.3
+     },
+     "eubucco_minus_release_eave_all_sizes": {
+      "n": 1,
+      "median": 19.3,
+      "mad": 19.3,
+      "p90_abs": 19.3,
+      "mean": 19.3,
+      "p10": 19.3,
+      "p90": 19.3
+     },
+     "n_with_raster": 1,
+     "same_buildings_eubucco_minus_ref": {
+      "n": 1,
+      "median": 16.3,
+      "mad": 16.3,
+      "p90_abs": 16.3,
+      "mean": 16.3,
+      "p10": 16.3,
+      "p90": 16.3
+     },
+     "same_buildings_raster_minus_ref": {
+      "n": 1,
+      "median": -1.0,
+      "mad": 1.0,
+      "p90_abs": 1.0,
+      "mean": -1.0,
+      "p10": -1.0,
+      "p90": -1.0
+     },
+     "same_buildings_raster_p75_minus_ref": {
+      "n": 1,
+      "median": 0.0,
+      "mad": 0.0,
+      "p90_abs": 0.0,
+      "mean": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+     },
+     "same_buildings_raster_max_minus_ref": {
+      "n": 1,
+      "median": 1.0,
+      "mad": 1.0,
+      "p90_abs": 1.0,
+      "mean": 1.0,
+      "p10": 1.0,
+      "p90": 1.0
+     },
+     "same_buildings_raster_minus_eubucco": {
+      "n": 1,
+      "median": -17.3,
+      "mad": 17.3,
+      "p90_abs": 17.3,
+      "mean": -17.3,
+      "p10": -17.3,
+      "p90": -17.3
+     }
+    }
+   },
+   "stat_test_all_known": {
+    "r_med": {
+     "n": 62,
+     "median": -16.4,
+     "mad": 16.4,
+     "p90_abs": 28.89,
+     "mean": -17.31,
+     "p10": -28.89,
+     "p90": -5.97
+    },
+    "r_p75": {
+     "n": 62,
+     "median": -15.27,
+     "mad": 15.27,
+     "p90_abs": 27.5,
+     "mean": -15.67,
+     "p10": -27.5,
+     "p90": -5.61
+    },
+    "r_max": {
+     "n": 62,
+     "median": -13.15,
+     "mad": 13.15,
+     "p90_abs": 24.29,
+     "mean": -13.13,
+     "p10": -24.29,
+     "p90": -3.41
+    },
+    "r_mean": {
+     "n": 62,
+     "median": -16.18,
+     "mad": 16.18,
+     "p90_abs": 28.58,
+     "mean": -17.03,
+     "p10": -28.58,
+     "p90": -6.42
+    }
+   },
+   "ridge_eave": {
+    "n": 27,
+    "raster_minus_ridge": {
+     "n": 27,
+     "median": -14.62,
+     "mad": 14.62,
+     "p90_abs": 19.02,
+     "mean": -13.34,
+     "p10": -19.02,
+     "p90": -3.98
+    },
+    "raster_minus_eave": {
+     "n": 27,
+     "median": -3.65,
+     "mad": 4.25,
+     "p90_abs": 9.26,
+     "mean": -3.54,
+     "p10": -9.26,
+     "p90": 2.9
+    },
+    "raster_minus_mid": {
+     "n": 27,
+     "median": -9.16,
+     "mad": 9.16,
+     "p90_abs": 14.08,
+     "mean": -8.44,
+     "p10": -14.08,
+     "p90": 0.13
+    },
+    "by_method": {
+     "eubucco_area": {
+      "n": 13,
+      "ridge": {
+       "n": 13,
+       "median": -14.62,
+       "mad": 14.62,
+       "p90_abs": 17.82,
+       "mean": -13.39,
+       "p10": -17.82,
+       "p90": -4.21
+      },
+      "eave": {
+       "n": 13,
+       "median": -3.71,
+       "mad": 5.09,
+       "p90_abs": 8.78,
+       "mean": -3.55,
+       "p10": -8.78,
+       "p90": 4.14
+      },
+      "mid": {
+       "n": 13,
+       "median": -9.16,
+       "mad": 9.16,
+       "p90_abs": 13.05,
+       "mean": -8.47,
+       "p10": -13.05,
+       "p90": -0.11
+      }
+     },
+     "eubucco_estimate": {
+      "n": 13,
+      "ridge": {
+       "n": 13,
+       "median": -15.8,
+       "mad": 15.8,
+       "p90_abs": 19.98,
+       "mean": -14.23,
+       "p10": -19.98,
+       "p90": -7.22
+      },
+      "eave": {
+       "n": 13,
+       "median": -3.65,
+       "mad": 3.9,
+       "p90_abs": 9.48,
+       "mean": -3.96,
+       "p10": -9.48,
+       "p90": 0.39
+      },
+      "mid": {
+       "n": 13,
+       "median": -9.85,
+       "mad": 9.85,
+       "p90_abs": 14.33,
+       "mean": -9.1,
+       "p10": -14.33,
+       "p90": -3.41
+      }
+     },
+     "osm_levels": {
+      "n": 1,
+      "ridge": {
+       "n": 1,
+       "median": -1.0,
+       "mad": 1.0,
+       "p90_abs": 1.0,
+       "mean": -1.0,
+       "p10": -1.0,
+       "p90": -1.0
+      },
+      "eave": {
+       "n": 1,
+       "median": 2.0,
+       "mad": 2.0,
+       "p90_abs": 2.0,
+       "mean": 2.0,
+       "p10": 2.0,
+       "p90": 2.0
+      },
+      "mid": {
+       "n": 1,
+       "median": 0.5,
+       "mad": 0.5,
+       "p90_abs": 0.5,
+       "mean": 0.5,
+       "p10": 0.5,
+       "p90": 0.5
+      }
+     }
+    }
+   },
+   "flat_roofs": {
+    "n": 57,
+    "raster_minus_height": {
+     "n": 57,
+     "median": -16.7,
+     "mad": 16.7,
+     "p90_abs": 28.84,
+     "mean": -17.7,
+     "p10": -28.84,
+     "p90": -6.5
+    }
+   },
+   "eub_vs_raster_fit": {
+    "n": 61,
+    "slope": 0.17,
+    "intercept": 23.343,
+    "corr": 0.078
+   },
+   "spearman": {
+    "default": {
+     "n": 157,
+     "rho": 0.096
+    },
+    "eubucco_area": {
+     "n": 26,
+     "rho": 0.138
+    },
+    "eubucco_estimate": {
+     "n": 61,
+     "rho": 0.174
+    }
+   },
+   "default_rule_test": {
+    "n_reference": 153,
+    "reference_height_median": 16.3,
+    "constant_median": {
+     "n": 153,
+     "median": 0.05,
+     "mad": 6.15,
+     "p90_abs": 17.94,
+     "mean": -2.28,
+     "p10": -17.94,
+     "p90": 7.97
+    },
+    "log_area_fit": {
+     "n": 153,
+     "median": 0.62,
+     "mad": 2.23,
+     "p90_abs": 5.96,
+     "mean": -0.01,
+     "p10": -4.99,
+     "p90": 3.62
+    },
+    "log_area_fit_coef": {
+     "slope_per_ln_m2": 7.385,
+     "intercept": -25.758
+    },
+    "raster_subset_r_med": {
+     "n": 87,
+     "constant": {
+      "n": 87,
+      "median": -0.09,
+      "mad": 5.7,
+      "p90_abs": 13.32,
+      "mean": -0.99,
+      "p10": -13.32,
+      "p90": 8.61
+     },
+     "linear_in_raster": {
+      "n": 87,
+      "median": 0.97,
+      "mad": 5.93,
+      "p90_abs": 12.31,
+      "mean": 0.03,
+      "p10": -12.25,
+      "p90": 9.37
+     },
+     "offset_to_raster": {
+      "n": 87,
+      "median": -0.05,
+      "mad": 5.7,
+      "p90_abs": 13.22,
+      "mean": -0.58,
+      "p10": -12.11,
+      "p90": 10.08
+     },
+     "log_area_plus_raster": {
+      "n": 87,
+      "median": 0.48,
+      "mad": 2.17,
+      "p90_abs": 6.79,
+      "mean": 0.04,
+      "p10": -5.03,
+      "p90": 3.87
+     }
+    },
+    "raster_subset_r_p75": {
+     "n": 87,
+     "constant": {
+      "n": 87,
+      "median": -0.09,
+      "mad": 5.7,
+      "p90_abs": 13.32,
+      "mean": -0.99,
+      "p10": -13.32,
+      "p90": 8.61
+     },
+     "linear_in_raster": {
+      "n": 87,
+      "median": 1.16,
+      "mad": 6.75,
+      "p90_abs": 12.2,
+      "mean": 0.03,
+      "p10": -11.99,
+      "p90": 8.92
+     },
+     "offset_to_raster": {
+      "n": 87,
+      "median": 0.07,
+      "mad": 5.73,
+      "p90_abs": 13.69,
+      "mean": -0.1,
+      "p10": -11.84,
+      "p90": 10.14
+     },
+     "log_area_plus_raster": {
+      "n": 87,
+      "median": 0.42,
+      "mad": 2.14,
+      "p90_abs": 6.77,
+      "mean": 0.04,
+      "p10": -5.01,
+      "p90": 3.9
+     }
+    },
+    "raster_subset_r_max": {
+     "n": 87,
+     "constant": {
+      "n": 87,
+      "median": -0.09,
+      "mad": 5.7,
+      "p90_abs": 13.32,
+      "mean": -0.99,
+      "p10": -13.32,
+      "p90": 8.61
+     },
+     "linear_in_raster": {
+      "n": 87,
+      "median": 0.64,
+      "mad": 6.43,
+      "p90_abs": 11.87,
+      "mean": 0.03,
+      "p10": -11.48,
+      "p90": 8.27
+     },
+     "offset_to_raster": {
+      "n": 87,
+      "median": -0.35,
+      "mad": 5.15,
+      "p90_abs": 13.35,
+      "mean": 0.96,
+      "p10": -9.97,
+      "p90": 10.98
+     },
+     "log_area_plus_raster": {
+      "n": 87,
+      "median": 0.47,
+      "mad": 2.15,
+      "p90_abs": 6.74,
+      "mean": 0.02,
+      "p10": -4.99,
+      "p90": 3.85
+     }
+    },
+    "default_buildings": {
+     "n": 331,
+     "current_heights": [
+      8.0,
+      11.4,
+      19.0
+     ],
+     "area_m2_median": 296.9,
+     "log_area_rule_height_median": 16.29,
+     "log_area_rule_height_p10_p90": [
+      8.3,
+      23.3
+     ],
+     "reference_area_m2_median": 382.4
+    }
+   }
+  }
+ }
+}
