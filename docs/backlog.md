@@ -28,7 +28,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
 - [x] Brief 09: Brașov wider area, 2.5 × 2.5 km in 25 tiles with an overview and forest (`docs/briefs/09-brasov-wide.md`).
-- [~] (agent, 2026-12-11) Brief 13: far-zoom detail levels, roads in the overview, robust viewer checks (`docs/briefs/13-wide-lod.md`).
+- [x] Brief 13: far-zoom detail levels, richer overview, robust viewer checks (`docs/briefs/13-wide-lod.md`).
+- [ ] Wide scene: a reloaded tile is fetched again (no in-memory cache); a click at far zoom loads a tile with a visible pop; no trees on the hills in the overview.
 - [x] Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea builds (`docs/briefs/14-height-transfer.md`). Oradea is only partly solved.
 - [ ] Oradea: 331 of 539 buildings have a default height. Options: a default by footprint-size class (changes the default rule of every town), the Oradea municipal layer of 275 historic buildings (no licence), or local review.
 - [ ] Oradea: the river has no bed and the bridges are flat strips on the water. Needs a bridge and embankment rule.
@@ -36,13 +37,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Viewer: a building with `osm: null` (EUBUCCO-only) must select by `fid` in the URL. Check `hash.ts` and the card's eave row on flat roofs.
 - [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
-- [ ] Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`). Starts when briefs 13 and 14 are merged.
-- [ ] Landmark models for Biserica Sf. Petru și Pavel and the Orthodox church on Piața Sfatului (plain blocks now). Needs a spec.
-- [ ] Wide scene: no level of detail at far zoom. All 25 tiles load (8.4 MB gzip, 654,000 triangles).
-- [ ] Wide scene: roads are not in the overview; the overview terrain is coarse (50 m cells).
+- [~] (agent, 2026-12-11) Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`).
+- [~] (agent, 2026-12-11) Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks (`docs/briefs/17-landmark-specs-3.md`).
+- [ ] Sighișoara as the third working town, after brief 16.
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
 - [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.
-- [ ] End-to-end checks tuned for fast frames fail on the wide scene under software GL: the glide check, and at times the compass check.
 - [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.
 - [ ] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models.
 - [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.

@@ -217,3 +217,16 @@
 - **Assumed:** that a EUBUCCO height on a polygon of the outline's size is as good as a one-to-one height. That 2.0 is a good limit: it is not tuned against ground truth. No independent check exists in Oradea.
 - **Wrong turn:** `docs/data-sources.md` gave 73% as the upper bound for Oradea after the transfer. The built rule reaches far less. The document now carries the measured result.
 - **Seen (overseer):** the overlay shows the problem plainly: the west and south-west of the Oradea scene are default heights, as blocks of equal height. The river is a flat blue band; the bridges are strips on the water.
+
+### 2026-12-11 — Brief 13: far-zoom detail levels (merged, `f433a3d`)
+
+- **Done:** the viewer loads tiles by screen scale and unloads far ones; the overview has 20 m terrain, main roads, squares and water, and the eight landmark models at full detail; viewer checks wait on a condition, not on a fixed time. Contract v2.1. Full detail: `docs/briefs/reports/13-wide-lod.md`.
+- **Hard:** the glide check failed on slow frames because Chromium merged the pointer moves of a flick into one event; the viewer now reads `getCoalescedEvents()`. A machine load average over 60 from parallel agents made two end-to-end attempts hang.
+- **Decided:** tiles load at 1.2 m of ground per pixel or finer, and all unload above 1.6 (hysteresis between). At most 12 tiles resident. The tile of the selected building always stays. "Main roads" in the overview are chosen by width, because the road class is not carried through `features.py`. No pitched roofs in the overview.
+- **Measured (headless Chromium, software GL, loaded machine: compare before with after only):**
+  - Far view: tiles loaded 25 → 0; triangles 579,420 → 117,454; draw calls 174 → 74; gzip loaded 9.39 → 1.42 MB; orbit frame median 466 → 91 ms; JS heap 55.8 → 20.1 MB.
+  - Home view: triangles 205,290 → 207,630; gzip loaded 4.13 → 4.58 MB; orbit frame median 162 → 148 ms. First view 1.43 → 1.88 MB gzip (budget 3 MB). Overview 0.714 → 1.162 MB gzip.
+  - After a pan round a 1,000 m ring and back: tiles resident 25 → 12; JS heap 55.9 → 38.8 MB.
+  - The 25 tile files and `buildings.json` are byte-identical. `TOWN=brasov pnpm e2e` passes three runs in a row; fixture, fixture-tiled and Sibiu pass. 32 viewer unit tests (33 after the merge with brief 14) and 173 pipeline tests pass.
+- **Assumed:** the thresholds 1.2 and 1.6 come from screenshots, not from a user test. GPU memory is not measured.
+- **Seen (overseer):** the far view shows the whole town with roads, the park and both wooded hills without any tile; Biserica Neagră and the Casa Sfatului tower stand out.
