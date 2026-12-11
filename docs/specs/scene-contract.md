@@ -171,6 +171,12 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - A landmark record may carry `osm: "node/<id>"`.
 - Overview road choice follows the `highway` class, not only the width.
 
+## v2.3: landmark placement extensions (accepted 2026-12-11, from brief 18)
+
+- A landmark record in `buildings.json` may carry `floor_m`: the floor level in metres above the lowest outline sample.
+- An entry of `landmarks.yaml` may use `anchor: line` (the outline names an OSM way; the frame starts at its first node), `floor_m: <number>|centroid`, `model: wall_tower` (one shared tower model with parameters) and `expect.angle_tol_deg`.
+- `height_source.dataset` of a landmark names its spec file. The viewer shows one label for each spec file.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -179,3 +185,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v1.3 (2026-12-11): `eubucco_transfer` and `eubucco_fill` in `town.yaml`, the `eubucco_area` height method, `osm: null` with a `source` field. Both switches are off by default.
 - v2.1 (2026-12-11): the overview holds terrain, main roads and water, landmark models and volumes for each tile; the viewer loads and unloads tiles by screen scale.
 - v2.2 (2026-12-11): `walls_city` layer and `ovw_` overview nodes, tile assignment by whole outline, 3 m inner skirt on tiles, `osm: "node/..."` on a landmark, overview roads by `highway` class.
+- v2.3 (2026-12-11): `floor_m`, `anchor: line`, `model: wall_tower`, `expect.angle_tol_deg` for landmarks.

@@ -41,7 +41,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Plinths of 3 to 5 m on steep slopes (Brașov 121, Sibiu 7, Oradea 9): judge on a real view whether they read as a base.
 - [ ] Landmark fixes L10 (Poarta Ecaterinei turret base) and L11 (bastion ring roof slope) were judged from screenshots only, not against photos.
 - [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
-- [~] (agent, 2026-12-11) Brief 18: build Sighișoara (tiled 1.5 km) and the two Brașov churches (`docs/briefs/18-sighisoara-and-churches.md`).
+- [x] Brief 18: Sighișoara (tiled 1.5 km, 12 landmark models), two more Brașov churches, the corrected sign (merged `c0a9377`).
+- [ ] Sighișoara: one building is 23.08 m into the slope (tile 1_1). The tiled build does not list offenders; add the list, then find the cause.
+- [ ] Sighișoara: seven wall towers have assumed heights, roofs and colours and no four-side shots. The Scara acoperită has no step detail and a non-manifold ridge edge.
+- [ ] Sign on Tâmpa: the letter fronts render light grey because the sun is behind the sign. Needs an unlit or emissive material for this model.
+- [ ] Viewer: map the dataset `docs/specs/landmarks-sighisoara.md` to its own label.
 - [~] (agent, 2026-12-11) Brief 19: check landmark heights against the ten INP scans, and all building heights against the Urban Atlas raster (`docs/briefs/19-height-checks.md`). The owner signed in to Sketchfab and Copernicus on 2026-12-11; the files are in `sources/inp-scans/` and `sources/urban-atlas-bbh-2021/`.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.

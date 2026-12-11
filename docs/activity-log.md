@@ -251,3 +251,18 @@
 - **Assumed:** wall size and colour, sign size, the Poarta Ecaterinei turret base (4.0 m), the bastion roof slope (`ridge_t` 0.4), all colour values. No test checks colours.
 - **Seen (overseer):** roofs at home zoom have visible variety; the bastion stands clear with an open courtyard and a wall joining it. The sign reads "BAASOV" in grey: the block font is wrong. Brief 18 corrects it.
 - **Not checked:** why 7 pipeline tests skip on `main`.
+
+## Fourth town: Sighișoara
+
+### 2026-12-11 — Brief 18: Sighișoara, two Brașov churches, the sign (merged, `c0a9377`)
+
+- **Done:** Sighișoara as a tiled 1.5 km town (3 × 3 tiles, forest, 868 m of walls) with Turnul cu Ceas, Biserica din Deal, Biserica Mănăstirii, Scara acoperită and eight wall towers. Brașov: Biserica Sfinții Petru și Pavel and Biserica Adormirea Maicii Domnului. The sign reads "BRAȘOV". Pipeline: `floor_m`, `anchor: line`, `model: wall_tower`. Contract v2.3. Report: `docs/briefs/reports/18-sighisoara-and-churches.md`.
+- **Hard:** near-square tower outlines turn about 4° with 3-decimal rounding, so towers use a 10° angle tolerance. One wall-tower outline is not star-shaped; its roof stands on the convex hull. One test listed the Brașov landmark names and failed the agent's single full run.
+- **Decided:** the Scara profile follows the scene terrain at 11 stations (rise 26.0 m; spec 26.9 m). Wall size as in Brașov (7.0 × 2.0 m, assumed). No viewer light change for the sign.
+- **Measured:**
+  - Sighișoara: 3,655 buildings: eubucco_estimate 3,584, default 34, osm_levels 25, landmark_model 12. Solver: 3,622 calls, 3 errors, 0 timeouts, 0 crashes. Roof fit: full 1,238, lowered 1,984, cut 397. T7 99.8% (7 buildings over 3 m, maximum 23.08 m). Plinths over 3 m: 42, maximum 6.70 m. First view 1.39 MB gzip; tiles 3,558,245 bytes gzip; build 26.0 s.
+  - Landmark triangles: Turnul cu Ceas 950, Biserica din Deal 574, Mănăstirii 150, Scara 212, eight towers 512. Brașov churches 364 and 280.
+  - Sibiu and Oradea files unchanged. In Brașov only `buildings.json`, `overview.glb` and tiles 2_1, 2_2, 3_4 changed.
+  - Agent: `1 failed, 340 passed, 29 skipped`, then the corrected test alone passed. Viewer: 37 unit tests pass; e2e passes on sighisoara, brasov, sibiu, oradea, fixture, fixture-tiled.
+- **Assumed:** the heights, roofs and colours of seven wall towers; the wall size; the cause of the 23.08 m burial.
+- **Seen (overseer):** Turnul cu Ceas reads correctly (shaft, gallery, four turrets, onion, needle) next to Biserica Mănăstirii. The sign reads BRAȘOV in light grey. The lower town sits well on the slopes.
