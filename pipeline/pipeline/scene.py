@@ -11,7 +11,8 @@ from .terrain import Terrain
 log = logging.getLogger("pipeline")
 
 PALETTE = {
-    "terrain": (178, 172, 150),
+    "terrain": (158, 162, 134),       # ground without a mapped cover: a quiet dusty green-grey (brief 16; it was beige 178, 172, 150)
+    "terrain_rock": (150, 140, 124),  # the same ground on a steep slope
     "road": (150, 148, 142),
     "plaza": (214, 205, 184),
     "green": (132, 160, 112),
@@ -21,6 +22,7 @@ PALETTE = {
     "forest": (86, 120, 76),          # wooded ground (natural=wood, landuse=forest), darker than "green"
     "landmark_wall": (222, 212, 190),
     "landmark_roof": (112, 150, 138),
+    "wall_city": (176, 166, 148),     # town walls: weathered stone (assumed colour)
 }
 PLASTER = [(228, 208, 164), (234, 218, 186), (216, 176, 138), (206, 192, 164),
            (238, 228, 204), (200, 172, 124), (222, 196, 150), (190, 180, 160)]
@@ -47,6 +49,7 @@ class Building:
     floor_m: float | None = None     # plinth: floor level above the lowest outline sample (terrain.md section 10)
     model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
     tile: str | None = None          # tile id in a tiled release (scene contract v2)
+    anchor: object = None            # the whole outline when this is one piece of it: kind and tile follow its point (L1)
     source: dict | None = None       # footprint source of a EUBUCCO-only building (brief 14)
 
 
@@ -86,12 +89,44 @@ def wall_color(fid, seed):
     return _vary(PLASTER[rng.integers(len(PLASTER))], rng, 0.04)
 
 
+# Roof tones (brief 16): clay red, dark red, light orange, brown, tan, slate grey, wine. The weights give a clay-dominated
+# town with brown and grey roofs among them. Colours are assumed (the OSM `roof:colour` tag is rare); a tile and the
+# overview use the same function of the fid, so the two always agree.
+ROOF_TONES = [((176, 82, 58), 0.30), ((150, 66, 48), 0.18), ((198, 110, 72), 0.14), ((124, 78, 60), 0.12),
+              ((172, 128, 94), 0.08), ((104, 106, 112), 0.10), ((140, 62, 56), 0.08)]
+
+
 def roof_color(fid, seed):
     rng = np.random.default_rng([seed, fid, 2])
-    r, g, b = CLAY
-    k = rng.uniform(-0.12, 0.12)
-    return (int(np.clip(r * (1 + k), 0, 255)), int(np.clip(g * (1 + 1.4 * k), 0, 255)),
-            int(np.clip(b * (1 + 1.4 * k), 0, 255)))
+    tone = ROOF_TONES[rng.choice(len(ROOF_TONES), p=[w for _, w in ROOF_TONES])][0]
+    k = rng.uniform(-0.10, 0.10)
+    return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in tone)
+
+
+def _noise(x, y, seed):
+    """Smooth value noise in [-1, 1] of the position: a few sine waves with fixed random phases and directions."""
+    rng = np.random.default_rng([seed, 31])
+    out = np.zeros_like(np.asarray(x, float))
+    for wavelength in (140.0, 60.0, 27.0):
+        a, ph = rng.uniform(0, np.pi), rng.uniform(0, 2 * np.pi, 2)
+        u = (x * np.cos(a) + y * np.sin(a)) / wavelength * 2 * np.pi
+        w = (-x * np.sin(a) + y * np.cos(a)) / wavelength * 2 * np.pi
+        out = out + np.sin(u + ph[0]) * np.cos(w + ph[1]) / 3
+    return out
+
+
+def ground_colour(terrain, x, y, seed=1):
+    """Colour of the bare ground at local points (x, y), shape (N, 3) uint8: the quiet base tone, a slow variation
+    (+-6 %) and a tint towards `terrain_rock` where the slope passes 12 degrees (full at 30). A function of the position,
+    so that the tiles and the overview agree."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    e = 5.0
+    gx = (terrain.height(x + e, y) - terrain.height(x - e, y)) / (2 * e)
+    gy = (terrain.height(x, y + e) - terrain.height(x, y - e)) / (2 * e)
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    t = np.clip((slope - 12.0) / 18.0, 0.0, 1.0)[:, None]
+    base = np.array(PALETTE["terrain"], float) * (1 - t) + np.array(PALETTE["terrain_rock"], float) * t
+    return np.clip(base * (1 + 0.06 * _noise(x, y, seed))[:, None], 0, 255).astype(np.uint8)
 
 
 def _to_scene(verts, base_y):
@@ -175,6 +210,8 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
               "green": Layer(False), "walls": Layer(), "roofs": Layer(), "context": Layer(),
               "landmarks": Layer(), "trees": Layer(False)}
     v, f, c = terrain.mesh(PALETTE["terrain"])
+    n = (terrain.n + 1) ** 2                       # the grid nodes come before the skirt
+    c[:n] = ground_colour(terrain, v[:n, 0], -v[:n, 2], seed)
     layers["terrain"].add(v, f, c)
     for layer, key, geom, dy in surfaces:
         v, f = terrain.drape(geom, dy)

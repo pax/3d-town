@@ -13,10 +13,12 @@ from shapely.ops import transform, unary_union
 import yaml
 
 from . import fetch
+from . import scene as scene_mod
+from . import walls as walls_mod
 from . import forest as forest_mod
 from .export import write_release, write_tiled_release
 from .features import read_osm, repair, split_features, to_local_transformer
-from .landmarks import apply_landmarks
+from .landmarks import add_sign, apply_landmarks
 from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
                       match_eubucco, transfer_heights)
 from .scene import Building, build_scene
@@ -210,10 +212,12 @@ def build_town(town_yaml, out_dir=None):
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name"), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
-            source=it.get("source")))
+            source=it.get("source"), anchor=it.get("anchor")))
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain)
+
+    buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
     # surfaces
     terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
@@ -222,6 +226,7 @@ def build_town(town_yaml, out_dir=None):
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
     road = road.difference(plaza)
+    main_road = merged("main_road").difference(plaza)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     wood, forest_points = None, np.zeros((0, 2))
@@ -235,8 +240,9 @@ def build_town(town_yaml, out_dir=None):
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+    walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir,
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
@@ -280,16 +286,59 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     return credit
 
 
-def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, cover,
+def wall_setup(cfg, feats, buildings, terrain_box):
+    """Town walls (`walls:` of town.yaml: height_m, thickness_m, colour). None when the key is missing or there are none.
+    The lines run clipped to the terrain and cut where they pass through a building footprint."""
+    wc = cfg.get("walls")
+    if not wc or not feats["walls"]:
+        return None
+    rgb = tuple(int(wc["colour"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if wc.get("colour") else scene_mod.PALETTE["wall_city"]
+    blockers = unary_union([b.poly for b in buildings])
+    lines = walls_mod.wall_lines(feats["walls"], terrain_box, blockers)
+    log.info("town walls: %d lines, %.0f m, height %.1f m, thickness %.1f m", len(lines), sum(l.length for l in lines),
+             wc["height_m"], wc["thickness_m"])
+    return {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb}
+
+
+def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces)
+    main_road, walls = extra
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
     print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0)
     return manifest
+
+
+T7_MIN_SHARE = 0.98
+LAST_T7 = {}        # the numbers of the last summary, for tests (M3)
+
+
+def t7_report(buildings, bases):
+    """T7 (terrain.md sections 10 and 11): the share of the detailed buildings whose highest outline sample lies at
+    most 3 m above the floor. Fills `LAST_T7`, warns in the log when the share is under 98 %, and returns the dict."""
+    det = {b.fid: b for b in buildings if b.fid in bases and b.kind != "context"}
+    ctx = {b.fid: b for b in buildings if b.fid in bases and b.kind == "context"}
+    bad = sorted(f for f in det if bases[f][1] > 3.0)
+    share = 1 - len(bad) / max(len(det), 1)
+    plinth = [b.floor_m for b in buildings if b.floor_m is not None]
+    by_tile = Counter(det[f].tile for f in bad if det[f].tile)
+    ring = Counter()
+    for t, n in by_tile.items():
+        i, j = map(int, t.split("_"))
+        ring["centre" if (i, j) == (2, 2) else "inner" if max(abs(i - 2), abs(j - 2)) == 1 else "outer"] += n
+    LAST_T7.clear()
+    LAST_T7.update(detailed=len(det), over_3m=len(bad), share=share, context_over_3m=sum(bases[f][1] > 3.0 for f in ctx),
+                   by_tile=dict(by_tile), by_ring=dict(ring), plinth_over_1m=sum(p > 1 for p in plinth),
+                   plinth_over_3m=sum(p > 3 for p in plinth), plinth_max=max(plinth, default=0.0), plinth_n=len(plinth),
+                   burial_max=max([bases[f][1] for f in det], default=0.0))
+    if share < T7_MIN_SHARE:
+        log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %% (%d over 3 m)",
+                    100 * share, len(bad))
+    return LAST_T7
 
 
 def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds):
@@ -307,10 +356,10 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
     print(f"overview: {ov_stats['buildings']} building volumes")
     print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
           f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
-    det = {b.fid: b for b in buildings if b.fid in bases}
-    bad = sorted(f for f in det if bases[f][1] > 3.0)
-    share = 1 - len(bad) / max(len(det), 1)
-    print(f"T7: {100 * share:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {len(bad)}")
+    t7 = t7_report(buildings, bases)
+    print(f"T7: {100 * t7['share']:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {t7['over_3m']} "
+          f"of {t7['detailed']}, max burial {t7['burial_max']:.2f} m; by ring {t7['by_ring']}; by tile {dict(sorted(t7['by_tile'].items()))}")
+    print(f"plinth over 1 m: {t7['plinth_over_1m']} of {t7['plinth_n']} buildings, over 3 m: {t7['plinth_over_3m']}, max {t7['plinth_max']:.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")
@@ -334,15 +383,12 @@ def print_summary(manifest, buildings, layers, seconds, bases=None):
                 if len(v):
                     print(f"{kind:9s} {label}: n {len(v)}, median {np.median(v):.2f} m, p95 {np.percentile(v, 95):.2f} m, "
                           f"max {v.max():.2f} m, over 3 m: {(v > 3).sum()}")
+        t7 = t7_report(buildings, bases)
         det = {b.fid: b for b in buildings if b.kind == "building" and b.fid in bases}
         bad = sorted(f for f in det if bases[f][1] > 3.0)
-        share = 1 - len(bad) / max(len(det), 1)
-        if share < 0.98:
-            log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %%", 100 * share)
-        print(f"T7: {100 * share:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
+        print(f"T7: {100 * t7['share']:.1f} % of the detailed buildings have a burial of at most 3 m (limit 98 %); over 3 m: "
               f"{[(f, det[f].osm, round(bases[f][1], 2)) for f in bad]}")
-        plinth = [b.floor_m for b in buildings if b.floor_m is not None]
-        print(f"plinth over 1 m: {sum(p > 1 for p in plinth)} of {len(plinth)} buildings, max {max(plinth):.2f} m")
+        print(f"plinth over 1 m: {t7['plinth_over_1m']} of {t7['plinth_n']} buildings, over 3 m: {t7['plinth_over_3m']}, max {t7['plinth_max']:.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
     print(f"built in {seconds:.1f} s")

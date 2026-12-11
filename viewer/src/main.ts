@@ -13,7 +13,7 @@ import {
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
-import { buildOsmIndex, resolveSelection } from './features';
+import { buildOsmIndex, linkReference, resolveSelection } from './features';
 import { KINDS, METHODS, creditItems, formatHeight, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { LOAD_MPP, planTiles } from './lod';
 import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
@@ -245,7 +245,7 @@ async function start(): Promise<void> {
   const currentState = (): ViewState => ({
     ...state,
     // The link names the building by its OSM reference, if that reference leads back to the same fid.
-    selectedOsm: ((o) => (o && osmIndex.get(o) === state.selected ? o : null))(state.selected === null ? undefined : town.buildings.get(state.selected)?.osm),
+    selectedOsm: linkReference(osmIndex, town.buildings, state.selected),
     bearing: wrapDeg(cam.view.bearing),
     tilt: cam.view.tilt,
     zoom: cam.view.zoom,
@@ -749,6 +749,10 @@ async function start(): Promise<void> {
     screenOf,
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
+    /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */
+    overviewShown: (id: string): boolean | null => town.tiles?.overviewShown(id) ?? null,
+    /** Layer names of the meshes that picking sees now. */
+    pickLayers: (): string[] => town.pickMeshes.map((m) => m.name || m.parent?.name || ''),
     /** True when nothing is pending: no frame, hash write, tile settle, tile load or camera animation. */
     quiet,
     /** Resolve when `quiet` holds, polling every 25 ms. */

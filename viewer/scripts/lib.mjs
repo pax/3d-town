@@ -62,7 +62,8 @@ export function chooseBuilding(town) {
     if (!b?.centroid) throw new Error(`FID ${want} has no centroid in ${town}`);
     return { fid: Number(want), centroid: b.centroid };
   }
-  const pool = entries.filter(([, b]) => b.kind === 'building');
+  const buildings = entries.filter(([, b]) => b.kind === 'building');
+  const pool = buildings.some(([, b]) => b.osm) ? buildings.filter(([, b]) => b.osm) : buildings;   // the OSM link checks need an OSM reference
   pool.sort((a, b) => Math.hypot(...a[1].centroid) - Math.hypot(...b[1].centroid));
   const [k, b] = pool[0] ?? entries[0];
   return { fid: Number(k), centroid: b.centroid };

@@ -151,13 +151,33 @@ def test_pinned_window_is_recorded_and_both_sources_give_the_origin_elevation():
 
 
 def test_floor_levels_follow_the_rule():
-    """Terrain.md section 10: z_floor = min(median, z_low + 2 m). All values are scene Y."""
+    """Terrain.md section 11: z_floor = max(min(median, z_low + 2), min(z_high - 3, z_low + 5)). All values are scene Y."""
     n, half = 20, 100.0
     ax = -half + 10.0 * np.arange(n + 1)
-    gentle = Terrain(half, 10.0, np.tile(0.1 * ax, (n + 1, 1)), 0.0)
-    low, floor, high = gentle.floor_levels(box(0, 0, 10, 10))
+    ramp = lambda k: Terrain(half, 10.0, np.tile(k * ax, (n + 1, 1)), 0.0)
+    low, floor, high = ramp(0.1).floor_levels(box(0, 0, 10, 10))
     assert (low, high) == (pytest.approx(0.0, abs=1e-9), pytest.approx(1.0, abs=1e-9))
-    assert 0.0 < floor <= 0.6                                  # the median, below the 2 m cap
-    steep = Terrain(half, 10.0, np.tile(1.0 * ax, (n + 1, 1)), 0.0)
-    low, floor, high = steep.floor_levels(box(0, 0, 10, 10))
-    assert floor == pytest.approx(low + 2.0) and high - low == pytest.approx(10.0)
+    assert 0.0 < floor <= 0.6                                  # the median, below the 2 m cap, nothing buried over 3 m
+    low, floor, high = ramp(0.6).floor_levels(box(0, 0, 10, 10))
+    assert high - low == pytest.approx(6.0) and floor == pytest.approx(high - 3.0)       # the uphill side sinks at most 3 m
+    low, floor, high = ramp(1.0).floor_levels(box(0, 0, 10, 10))
+    assert high - low == pytest.approx(10.0) and floor == pytest.approx(low + 5.0)       # the plinth cap of 5 m
+    low, floor, high = ramp(2.0).floor_levels(box(0, 0, 10, 10))
+    assert floor == pytest.approx(low + 5.0) and high - floor == pytest.approx(15.0)     # beyond the cap the burial stays
+
+
+def test_a_t7_failure_is_a_warning_with_the_count(caplog):
+    """M3: the build log says it when fewer than 98 % of the detailed buildings are within 3 m of burial."""
+    import logging
+    from pipeline.build import LAST_T7, t7_report
+    from pipeline.scene import Building
+    bs = [Building(fid=k, osm=f"way/{k}", poly=box(0, 0, 1, 1)) for k in range(1, 11)]
+    bases = {b.fid: (0.0, 4.0 if b.fid <= 2 else 1.0, 0.0) for b in bs}
+    with caplog.at_level(logging.WARNING, logger="pipeline"):
+        t7_report(bs, bases)
+    assert LAST_T7["over_3m"] == 2 and LAST_T7["share"] == pytest.approx(0.8)
+    assert any("T7 FAILED" in r.message and "2 over 3 m" in r.message for r in caplog.records)
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="pipeline"):
+        t7_report(bs, {b.fid: (0.0, 1.0, 0.0) for b in bs})
+    assert not caplog.records

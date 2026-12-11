@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOsmIndex, featureIdAtFace, groupFacesByFeature, resolveSelection } from '../src/features';
+import { buildOsmIndex, featureIdAtFace, groupFacesByFeature, linkReference, resolveSelection } from '../src/features';
 
 const attr = (a: number[]) => ({ getX: (i: number) => a[i] as number, count: a.length });
 
@@ -65,5 +65,31 @@ describe('selection by OSM reference', () => {
     expect(resolveSelection(index, buildings, { selected: 2 })).toBe(2);
     expect(resolveSelection(index, buildings, { selected: 99 })).toBeNull();
     expect(resolveSelection(index, buildings, {})).toBeNull();
+  });
+});
+
+describe('link of a building without an OSM object (EUBUCCO only)', () => {
+  const buildings = new Map<number, { osm?: string | null; kind: string }>([
+    [1, { osm: 'way/10', kind: 'building' }],
+    [2, { osm: null, kind: 'building' }],
+    [3, { osm: 'way/30', kind: 'context' }],
+    [4, { osm: 'way/30', kind: 'building' }],
+  ]);
+  const index = buildOsmIndex(buildings);
+
+  it('writes the OSM reference when it leads back to the same fid', () => {
+    expect(linkReference(index, buildings, 1)).toBe('way/10');
+    expect(linkReference(index, buildings, 4)).toBe('way/30');
+  });
+
+  it('writes no reference for osm null, so the link carries the fid, and the fid reads back', () => {
+    expect(linkReference(index, buildings, 2)).toBeNull();
+    expect(linkReference(index, buildings, 3)).toBeNull(); // the other piece of way/30
+    expect(resolveSelection(index, buildings, { selected: 2 })).toBe(2);
+    expect(index.has('null')).toBe(false);
+  });
+
+  it('has no reference when nothing is selected', () => {
+    expect(linkReference(index, buildings, null)).toBeNull();
   });
 });

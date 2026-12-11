@@ -45,9 +45,9 @@ def sizes(points, seed=1):
 
 
 def prototype():
-    """A tree of radius 1 and height 1 with its base ring at y = 0.2. Flat shaded. Return vertices, faces, colours."""
+    """A tree of radius 1 and height 1 with its base ring at y = 0 (L9: it was 0.2, which lifted the cones 1 to 2 m off the ground). Flat shaded. Return vertices, faces, colours."""
     ang = np.linspace(0, 2 * np.pi, 7)[:-1]
-    ring = [(np.cos(a), 0.2, np.sin(a)) for a in ang]
+    ring = [(np.cos(a), 0.0, np.sin(a)) for a in ang]
     tip = (0.0, 1.0, 0.0)
     verts, faces, cols = [], [], []
     for k in range(6):

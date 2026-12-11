@@ -273,3 +273,18 @@ def test_brasov_glo30_fallback_and_licence_lines(tmp_path):
     assert "GEDTM30" not in {s["name"] for s in manifest["sources"]}          # the Copernicus notice alone
     assert {"Casa Sfatului", "Biserica Neagră"} <= {t["name"] for t in table.values() if t["kind"] == "landmark"}
     assert any("COPERNICUS" in s["credit"] for s in manifest["sources"])
+
+
+def test_the_source_registry_is_written_only_when_it_changes(tmp_path, monkeypatch):
+    """L12: a build of unchanged inputs must not touch SOURCES.json or the lock copy (parallel builds, clean tree)."""
+    import os
+    from pipeline import fetch
+    monkeypatch.setattr(fetch, "LOCK", tmp_path / "lock.json")
+    reg = tmp_path / "SOURCES.json"
+    fetch._save(reg, {"a": {"sha256": "x"}})
+    for path in (reg, fetch.LOCK):
+        os.utime(path, (1_000_000, 1_000_000))
+    fetch._save(reg, {"a": {"sha256": "x"}})
+    assert reg.stat().st_mtime == 1_000_000 and fetch.LOCK.stat().st_mtime == 1_000_000
+    fetch._save(reg, {"a": {"sha256": "y"}})
+    assert reg.stat().st_mtime > 1_000_000 and "y" in fetch.LOCK.read_text()

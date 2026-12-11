@@ -1,5 +1,6 @@
 """Scene contract v2: tiles, overview, forest. Synthetic checks first, then the wide Brasov build."""
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -116,6 +117,7 @@ def test_the_forest_prototype_costs_the_stated_triangles_and_faces_outward():
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     centre = tri.mean(axis=1) - np.array([0.0, 0.5, 0.0])
     assert (n[:, 1] > 0).all() and ((n * centre).sum(axis=1) > 0).all()
+    assert v[:, 1].min() == pytest.approx(0.0)          # L9: the trunk starts at the ground point
 
 
 def test_forest_points_stay_inside_the_wood_at_a_fixed_density_and_seed():
@@ -220,7 +222,9 @@ def test_every_building_is_in_exactly_one_tile_and_keeps_its_id_in_the_overview(
     assert set(bases) == set(seen)
 
 
-def test_the_ids_of_a_tiled_scene_equal_the_ids_of_an_untiled_one():
+def test_a_tiled_scene_has_the_same_faces_for_each_building_as_an_untiled_one():
+    """The fids are set before the tiling here, so this cannot show that fids are stable: it checks that the walls
+    of each building are the same with and without tiles. Fid stability is `test_building_ids_do_not_depend_on_the_tiling`."""
     terrain, buildings, surfaces, pts = synthetic_scene()
     flat_layers, _ = build_scene([Building(**{**b.__dict__, "tile": None}) for b in buildings], terrain,
                                  [s for s in surfaces if s[0] != "forest"], [], 1)
@@ -231,12 +235,14 @@ def test_the_ids_of_a_tiled_scene_equal_the_ids_of_an_untiled_one():
         if "walls" in t["layers"]:
             tiled |= {int(x) for x in np.unique(t["layers"]["walls"][3])}
     assert tiled == untiled
-    # one building has the same faces whatever the tiling: compare the vertex count of fid 61
-    def count(layers, fid):
-        v, f, c, ids = layers["walls"]
-        return int((ids == fid).sum())
-    host = next(t for t in tiles.values() if "walls" in t["layers"] and (t["layers"]["walls"][3] == 61).any())
-    assert count(host["layers"], 61) == count(flat_layers, 61)
+    # every building has the same number of wall vertices whatever the tiling
+    per_tile = {}
+    for t in tiles.values():
+        if "walls" in t["layers"]:
+            ids, counts = np.unique(t["layers"]["walls"][3], return_counts=True)
+            per_tile.update({int(k): int(c) for k, c in zip(ids, counts)})
+    ids, counts = np.unique(flat_layers["walls"][3], return_counts=True)
+    assert per_tile == {int(k): int(c) for k, c in zip(ids, counts)}
 
 
 def test_forest_trees_are_instanced_in_the_tile_that_holds_them_and_stay_within_the_budget():
@@ -266,6 +272,7 @@ def test_a_tiled_release_writes_files_that_match_the_manifest(tmp_path):
     for ref in [m["files"]["overview"], m["files"]["buildings"], *m["tiles"]["list"]]:
         data = (tmp_path / ref["path"]).read_bytes()
         assert len(data) == ref["bytes"]
+        assert hashlib.sha256(data).hexdigest() == ref["sha256"], ref["path"]
         if "gzip_bytes" in ref:
             assert len(gzip.compress(data, 6)) == ref["gzip_bytes"]
     table = json.loads((tmp_path / "buildings.json").read_text())["buildings"]
@@ -286,6 +293,9 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     from pipeline.build import build_town
     a, b = tmp_path / "a", tmp_path / "b"
     ma = build_town(REPO / "towns/brasov/town.yaml", a)
+    from pipeline.build import LAST_T7
+    t7 = dict(LAST_T7)
+    assert t7["share"] >= 0.98, f"T7: {t7['over_3m']} of {t7['detailed']} buildings are buried over 3 m (limit 2 %)"     # M3
     build_town(REPO / "towns/brasov/town.yaml", b)
     assert ma["schema"] == 2 and len(ma["tiles"]["list"]) == 25
     for ref in [ma["files"]["overview"], ma["files"]["buildings"], *ma["tiles"]["list"]]:
@@ -304,7 +314,7 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     # the central tile of the wide scene holds the landmarks
     names = {r["name"] for r in table.values() if r["kind"] == "landmark"}
     assert {"Casa Sfatului", "Biserica Neagră", "Turnul Alb", "Turnul Negru", "Poarta Ecaterinei",
-            "Bastionul Țesătorilor", "Biserica Sfântul Nicolae", "Poarta Șchei"} == names
+            "Bastionul Țesătorilor", "Biserica Sfântul Nicolae", "Poarta Șchei", "Litere BRAȘOV pe Tâmpa"} == names
     tiles = {t["id"]: t["bounds"] for t in ma["tiles"]["list"]}
     for r in table.values():
         if r["kind"] == "landmark":        # a landmark belongs to the tile of its point (bounds are x, z)
@@ -331,3 +341,115 @@ def test_building_ids_do_not_depend_on_the_tiling(tmp_path):
     key = lambda r: (r["osm"], r["height_m"], r["eave_m"], r["roof_shape"], r["centroid"])
     assert {k: key(r) for k, r in a.items()} == {k: key(r) for k, r in b.items()}
     assert {r["tile"] for r in b.values()} == {"0_0"} and len({r["tile"] for r in a.values()}) > 10
+
+
+# ---- brief 16: walls, colours, inner skirts, anchors, overview roads ---------------------------------------------
+
+def flat_terrain(half=750.0):
+    n = int(2 * half / 10)
+    return Terrain(half, 10.0, np.full((n + 1, n + 1), 600.0), 600.0)
+
+
+def face_normals(v, f):
+    n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    return n / np.linalg.norm(n, axis=1, keepdims=True)
+
+
+def test_a_town_wall_is_a_ribbon_with_outward_faces_and_a_flat_top():
+    from shapely import LineString
+    from pipeline import walls
+    line = LineString([(0, 0), (60, 0)])                      # runs east, north is to its left
+    v, f, c = walls.wall_mesh([line], flat_terrain(), 7.0, 2.0, (170, 160, 150))
+    n = face_normals(v, f)
+    assert len(c) == len(v) and (v[:, 1].max() == pytest.approx(7.0))
+    top = n[:, 1] > 0.99
+    assert top.any() and np.allclose(v[f[top]][..., 1], 7.0)
+    north = (n[:, 2] < -0.99)                                 # left side faces north = -z in the scene
+    south = (n[:, 2] > 0.99)
+    assert np.allclose(v[f[north]][..., 2], -1.0) and np.allclose(v[f[south]][..., 2], 1.0)
+    assert (n[:, 0] > 0.99).any() and (n[:, 0] < -0.99).any()  # end caps at both true ends
+    assert v[:, 1].min() == pytest.approx(-walls.SINK_M)
+
+
+def test_a_wall_follows_the_ground_and_a_cut_end_stays_open():
+    from shapely import LineString
+    from pipeline import walls
+    t = make_terrain()
+    line = LineString([(-100, 0), (100, 0)])
+    v, f, _ = walls.wall_mesh([line], t, 6.0, 1.5, (1, 2, 3))
+    top = face_normals(v, f)[:, 1] > 0.99
+    xs, ys = v[f[top]][..., 0].ravel(), v[f[top]][..., 1].ravel()
+    assert np.allclose(ys, t.height(xs, np.zeros_like(xs)) + 6.0, atol=0.05)       # top = ground of the centre line + 6 m
+    cut = LineString([(-50, 0), (50, 0)])
+    v2, f2, _ = walls.wall_mesh([cut], t, 6.0, 1.5, (1, 2, 3), caps_of=[line])      # both ends are cuts of a longer line
+    assert not (np.abs(face_normals(v2, f2)[:, 0]) > 0.99).any()
+
+
+def test_wall_lines_skip_stretches_inside_buildings():
+    from shapely import LineString
+    from pipeline import walls
+    out = walls.wall_lines([("way/1", {}, LineString([(0, 0), (100, 0)]))], box(-10, -10, 200, 10), box(40, -5, 60, 5))
+    assert sorted(round(p.length) for p in out) == [40, 40]
+
+
+def test_overview_and_tiles_carry_the_walls_and_the_main_roads_choose_by_class():
+    from shapely import LineString
+    terrain, buildings, surfaces, pts = synthetic_scene()
+    wall = {"lines": [LineString([(-700, 100), (700, 100)])], "height_m": 7.0, "thickness_m": 2.0, "rgb": (170, 160, 150)}
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], pts, 1, TILING, wall)
+    with_wall = [ij for ij, t in tiles.items() if "walls_city" in t["layers"]]
+    assert sorted(with_wall) == [(0, 1), (1, 1), (2, 1)]                 # y = 100 lies in the middle row
+    narrow_main = box(-740, 50, 740, 53)                                   # a main road mapped 3 m wide: the width rule drops it
+    ov, _ = build_overview(buildings, terrain, TILING, {}, 1, surfaces, narrow_main, wall)
+    assert {n for n in ov["layers"] if n.startswith("ovw_")} == {"ovw_0_1", "ovw_1_1", "ovw_2_1"}
+    assert any(n.startswith("ovs_") and len(ov["layers"][n][0]) for n in ov["layers"])
+    ov2, _ = build_overview(buildings, terrain, TILING, {}, 1, [("roads", "road", box(-740, 50, 740, 53), 0.1)])
+    assert sum(len(v[0]) for n, v in ov2["layers"].items() if n.startswith("ovs_")) == 0      # without the class, the width rule drops it
+
+
+def test_the_pieces_of_one_outline_share_the_tile_of_its_anchor():
+    """L1: way/270789191 had one piece in tile 1_2 and one in 2_2."""
+    whole = box(240, -5, 260, 5)                      # the outline crosses the border x = 250
+    west, east = box(240, -5, 249, 5), box(251, -5, 260, 5)
+    a = Building(fid=1, osm="way/1", poly=west, anchor=whole)
+    b = Building(fid=2, osm="way/1", poly=east, anchor=whole)
+    c = Building(fid=3, osm="way/2", poly=west)
+    assign_tiles([a, b, c], TILING)
+    assert a.tile == b.tile and c.tile == "1_1"
+
+
+def test_the_tile_has_a_short_skirt_on_every_inner_border_and_none_where_the_scene_ends():
+    t = make_terrain()
+    plain = t.tile_mesh(*TILING.local_box(1, 1), (9, 9, 9), "")
+    v, f, _, n = t.tile_mesh(*TILING.local_box(1, 1), (9, 9, 9), "", inner="SENW")
+    assert len(plain[1]) == 2 * 50 * 50 and len(f) == 2 * 50 * 50 + 2 * 50 * 4
+    sk = v[51 * 51:]
+    assert len({tuple(np.round(x, 6)) for x in n[51 * 51:]}) == 4          # one outward normal for each side
+    drops = [min(abs(sk[k, 1] - e[1]) for e in v[:51 * 51] if abs(e[0] - sk[k, 0]) < 1e-6 and abs(e[2] - sk[k, 2]) < 1e-6) for k in range(0, len(sk), 7)]
+    assert min(drops) < 1e-6 and 2.99 < max(drops) < 5.0                   # 3 m under the lower node of each edge quad
+
+
+def test_the_roof_colours_vary_between_buildings_and_do_not_depend_on_the_tile():
+    from pipeline.scene import roof_color
+    cols = {roof_color(k, 1) for k in range(1, 400)}
+    assert len(cols) > 200
+    assert roof_color(17, 1) == roof_color(17, 1) and roof_color(17, 1) != roof_color(17, 2)
+    arr = np.array([roof_color(k, 1) for k in range(1, 2000)], float)
+    assert arr[:, 0].std() > 15 and arr[:, 2].std() > 10                  # a range wide enough to see
+    grey = ((np.abs(arr[:, 0] - arr[:, 2]) < 25)).mean()
+    assert 0.03 < grey < 0.25                                             # some grey and slate roofs, clay still the most
+
+
+def test_bare_ground_is_a_quiet_tone_that_varies_and_turns_rocky_on_steep_ground():
+    from pipeline.scene import PALETTE, ground_colour
+    flat = flat_terrain(200.0)
+    x = np.linspace(-150, 150, 400)
+    c = ground_colour(flat, x, np.zeros_like(x), 1).astype(float)
+    base = np.array(PALETTE["terrain"], float)
+    assert np.abs(c / base - 1).max() < 0.065 and c.std(axis=0).min() > 0.5       # varies by position, by +-6 % at most
+    n = int(2 * 200 / 10)
+    ax = -200 + 10.0 * np.arange(n + 1)
+    steep = Terrain(200.0, 10.0, np.tile(0.7 * ax, (n + 1, 1)), 0.0)               # 35 degrees
+    s = ground_colour(steep, np.array([0.0]), np.array([0.0]), 1).astype(float)[0]
+    assert np.allclose(s / np.array(PALETTE["terrain_rock"], float), 1, atol=0.07)
+    assert base.max() - base.min() < 30 and PALETTE["terrain"] != (178, 172, 150)  # quieter than the old beige

@@ -53,7 +53,8 @@ export interface HeightSource {
 }
 
 export interface Building {
-  osm?: string;
+  /** OSM reference; null for a building that comes from EUBUCCO only (v1.3). */
+  osm?: string | null;
   name?: string;
   kind: 'building' | 'landmark' | 'context';
   height_m: number;

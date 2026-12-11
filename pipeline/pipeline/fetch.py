@@ -33,8 +33,9 @@ LOCK = Path(__file__).resolve().parents[1] / "sources.lock.json"     # a copy of
 def _save(registry_path, registry):
     """Write SOURCES.json on the NAS and its copy in the repository (the NAS file is not in git)."""
     text = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
-    registry_path.write_text(text)
-    LOCK.write_text(text)
+    for path in (registry_path, LOCK):        # write only when the content changes: a build of unchanged inputs leaves both files alone (L12)
+        if not path.exists() or path.read_text() != text:
+            path.write_text(text)
 
 
 def sha256(path):

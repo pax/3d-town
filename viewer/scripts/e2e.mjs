@@ -418,6 +418,43 @@ try {
       await link.context.close();
     }
   }
+
+  // 11. Tile streaming and the overview swap (schema 2), M2 of the review of 2026-12-11. Zoomed in on the centre tile,
+  //     so the detail rule loads it on any scene: the checks are about the swap, not about the far-zoom rule.
+  const mfAll = await (await fetch(`${url}towns/${town}/manifest.json`)).json();
+  if (!mfAll.tiles) console.log(`SKIP tile streaming: ${town} is a single file`);
+  else {
+    const tileOf = (b) => b.tile;
+    const centreTile = mfAll.tiles.list.find((t) => t.bounds[0] <= 0 && t.bounds[2] > 0 && t.bounds[1] <= 0 && t.bounds[3] > 0).id;
+    const { context, page, errors } = await openView(browser, url, `#t=${town}&b=30&p=50&z=3&c=0,0`);
+    await page.evaluate(() => window.__town.settle());
+    await page.waitForFunction((id) => window.__town.tiles()[id] === 'ready', centreTile, { timeout: 60000 });
+    await settle(page);
+    check('streaming: the centre tile is ready', (await page.evaluate(() => window.__town.tiles()))[centreTile] === 'ready');
+    check('streaming: the overview of a ready tile is hidden', (await page.evaluate((id) => window.__town.overviewShown(id), centreTile)) === false);
+    const layers = await page.evaluate(() => window.__town.pickLayers());
+    check('streaming: picking moves to the tile (walls and roofs, no overview volumes of that tile)',
+      layers.includes('walls') && !layers.includes(`ov_${centreTile}`) && !layers.includes(`ovl_${centreTile}`), JSON.stringify([...new Set(layers)]));
+    // a tile that is not ready keeps its overview
+    const others = Object.entries(await page.evaluate(() => window.__town.tiles())).filter(([, v]) => v !== 'ready').map(([k]) => k);
+    if (others.length) check('streaming: a tile that is not ready keeps its overview', (await page.evaluate((id) => window.__town.overviewShown(id), others[0])) === true, others[0]);
+    check('streaming: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
+    // a link to a building in another tile: that tile loads first, the building is selected, its overview is hidden
+    const far = Object.entries(buildingsFile).filter(([, b]) => b.kind === 'building' && b.tile && b.tile !== centreTile && b.osm).sort((a, b) => Math.hypot(...b[1].centroid) - Math.hypot(...a[1].centroid))[0];
+    if (!far) console.log('SKIP streaming: no building with an OSM reference outside the centre tile');
+    else {
+      const rec = far[1];
+      const link = await openView(browser, url, `#t=${town}&b=30&p=50&z=1&c=0,0&s=${rec.osm}`);
+      await link.page.waitForFunction((id) => window.__town.tiles()[id] === 'ready', tileOf(rec), { timeout: 60000 });
+      await settle(link.page);
+      const st = await link.page.evaluate(() => window.__town.state());
+      check('streaming: a link to a building in another tile selects it after the tile has loaded', st.selected === Number(far[0]), `selected ${st.selected}, want ${far[0]} in tile ${tileOf(rec)}`);
+      check('streaming: the overview of that tile is hidden', (await link.page.evaluate((id) => window.__town.overviewShown(id), tileOf(rec))) === false);
+      check('streaming: no console errors on the link', link.errors.length === 0, link.errors.join(' | '));
+      await link.context.close();
+    }
+  }
 } finally {
   await browser.close();
   await server.close();

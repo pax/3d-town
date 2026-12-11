@@ -84,3 +84,12 @@ describe('credits', () => {
     expect(releaseNotice({ sources })).toBeNull();
   });
 });
+
+describe('eave row', () => {
+  const rows = (x: Building) => sourceRows(x).map((r) => r.label);
+  it('is shown for a pitched roof and hidden for a flat roof, also when the parapet makes the numbers differ', () => {
+    expect(rows(b({ roof_shape: 'skeleton', height_m: 12, eave_m: 9 }))).toContain('Până la streașină');
+    expect(rows(b({ roof_shape: 'flat', height_m: 6.5, eave_m: 6.2 }))).not.toContain('Până la streașină');
+    expect(rows(b({ roof_shape: 'flat', height_m: 6.5, eave_m: 6.5 }))).not.toContain('Până la streașină');
+  });
+});

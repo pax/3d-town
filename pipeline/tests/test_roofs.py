@@ -364,8 +364,8 @@ def test_plinth_band_under_the_floor_on_a_slope():
     assert w[:, 2].min() == pytest.approx(-(res.z_floor - res.z_low) - roofs.WALL_DROP_M)
     band = [f for v, f in res.walls if len(f) == 4]               # plinth and wall quads: two quads per edge
     assert band, "a plinth over PLINTH_BAND_MIN_M gets a band"
-    steep = Terrain(half, 10.0, np.tile(1.0 * ax, (n + 1, 1)), 0.0)  # 10 m of relief: the plinth stops at 2 m
+    steep = Terrain(half, 10.0, np.tile(1.0 * ax, (n + 1, 1)), 0.0)  # 10 m of relief: the floor rule (terrain.md 11) lifts it to the cap of 5 m
     res = build([house(1, box(0, 0, 10, 10), 9.0)], steep)[0]
-    assert res.z_floor - res.z_low == pytest.approx(2.0)
+    assert res.z_floor - res.z_low == pytest.approx(5.0)
     flat = build([house(1, box(0, 0, 10, 10), 9.0)], Terrain(half, 10.0, np.zeros((n + 1, n + 1)), 0.0))[0]
     assert flat.z_floor == flat.z_low
