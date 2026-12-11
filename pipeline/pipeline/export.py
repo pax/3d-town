@@ -41,7 +41,7 @@ def _glb_v2(layers, normals=None, instances=None):
     tile border needs the normals of the whole surface). `instances`: {layer: (verts, faces, colours, translations,
     scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing."""
     normals, instances = normals or {}, instances or {}
-    no_normals = {n for n in layers if n.startswith("ov_")}      # overview volumes: the viewer flat-shades them
+    no_normals = {n for n in layers if n.startswith(("ov_", "ovs_"))}      # overview volumes and surfaces: the viewer flat-shades them
     scene = trimesh.Scene()
     for name, (v, f, c, fid) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
