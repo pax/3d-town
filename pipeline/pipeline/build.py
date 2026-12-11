@@ -17,7 +17,8 @@ from . import forest as forest_mod
 from .export import write_release, write_tiled_release
 from .features import read_osm, repair, split_features, to_local_transformer
 from .landmarks import apply_landmarks
-from .heights import assign_heights, load_eubucco, load_overrides, match_eubucco
+from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
+                      match_eubucco, transfer_heights)
 from .scene import Building, build_scene
 from .terrain import Terrain, load_terrain
 from .tiled import assign_tiles, build_overview, build_tiles
@@ -30,7 +31,9 @@ TERRAIN_EXTRA_M = 20.0     # terrain reaches this far beyond the context ring
 MIN_PIECE_M2 = 8.0
 
 
-def _osm_sort_key(osm, seq):
+def _osm_sort_key(osm, seq, eub_id=""):
+    if osm is None:     # a EUBUCCO-only building comes after all OSM objects, in the order of its EUBUCCO id
+        return (2, 0, seq, str(eub_id))
     kind, num = osm.split("/")
     return (0 if kind == "way" else 1, int(num), seq)
 
@@ -64,6 +67,32 @@ def _make_items(feats, half_ctx):
                 best, best_cover = j, cover
         (attached if best is not None else orphans).append((best, part))
     return outlines, attached, [p for _, p in orphans]
+
+
+def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx):
+    """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
+    machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
+    back = Transformer.from_crs(3035, 3844, always_xy=True)
+    clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
+    items = []
+    for j in eubucco_only(osm_polys_3035, rows):
+        r = rows[j]
+        g = shapely.transform(r["geom"], lambda c: np.column_stack(back.transform(c[:, 0], c[:, 1])) - [e0, n0])
+        g = shapely.make_valid(g.simplify(FILL_SIMPLIFY_M, preserve_topology=True))
+        for q in repair(g):
+            rp = q.representative_point()
+            if abs(rp.x) > half_ctx or abs(rp.y) > half_ctx:
+                continue
+            for k, piece in enumerate(repair(q.intersection(clip), MIN_PIECE_M2)):
+                items.append({
+                    "osm": None, "eub_id": r["id"], "tags": {"building": "yes", "roof:shape": "flat"}, "poly": piece,
+                    "levels": None, "eave_hint": None, "height_m": float(np.clip(r["height"], MIN_H, MAX_H)),
+                    "height_method": "eubucco_estimate",
+                    "height_source": {"dataset": "EUBUCCO v0.2", "id": r["id"], "interval_m": r["interval"],
+                                      "source": r["source"], "footprint": "EUBUCCO, no OSM building"},
+                    "source": {"dataset": "EUBUCCO v0.2", "id": r["id"]}})
+    log.info("EUBUCCO fill: %d footprints added", len(items))
+    return items
 
 
 def build_town(town_yaml, out_dir=None):
@@ -110,10 +139,15 @@ def build_town(town_yaml, out_dir=None):
     corners35 = [to3035.transform(e0 + sx * (half_ctx + 100), n0 + sy * (half_ctx + 100)) for sx in (-1, 1) for sy in (-1, 1)]
     box35 = (min(c[0] for c in corners35), min(c[1] for c in corners35), max(c[0] for c in corners35), max(c[1] for c in corners35))
     rows = load_eubucco(eub, box35)
-    matches = match_eubucco([p3035(o["poly"]) for o in outlines], rows)
+    polys35 = [p3035(o["poly"]) for o in outlines]
+    matches = match_eubucco(polys35, rows)
     log.info("EUBUCCO matches: %d of %d outlines; F11 check: %s", len(matches), len(outlines), match_eubucco.stats)
+    # eubucco_transfer: area-weighted height from the overlapping EUBUCCO polygons (brief 14). Off by default.
+    transfers = transfer_heights(polys35, rows) if cfg.get("eubucco_transfer") else None
+    if transfers is not None:
+        log.info("EUBUCCO area transfer: %d outlines can take a height", sum(i not in matches for i in transfers))
     overrides = load_overrides(town_dir / "overrides")
-    assign_heights(outlines, matches, overrides, half_det=half_det)
+    assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers)
     by_idx = {id(o): o for o in outlines}
     # parts: own tags first, else inherit from the parent outline
     part_items = []
@@ -142,6 +176,9 @@ def build_town(town_yaml, out_dir=None):
             # listed as context and as building). A single piece keeps its own point, as before.
             final.append({**o, "poly": q, **({"anchor": o["poly"]} if len(pieces) > 1 else {})})
     final += part_items
+    # eubucco_fill: EUBUCCO footprints that overlap no OSM building enter the scene (brief 14). Off by default.
+    if cfg.get("eubucco_fill"):
+        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx)
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
@@ -164,7 +201,7 @@ def build_town(town_yaml, out_dir=None):
     terrain = Terrain(half_ter, CELL_M, elev, elevation0)
 
     # buildings -> contract records
-    final.sort(key=lambda it: _osm_sort_key(it["osm"], 0))
+    final.sort(key=lambda it: _osm_sort_key(it["osm"], 0, it.get("eub_id", "")))
     buildings = []
     for k, it in enumerate(final, start=1):
         c = it.get("anchor", it["poly"]).representative_point()
@@ -172,7 +209,8 @@ def build_town(town_yaml, out_dir=None):
         buildings.append(Building(
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name"), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
-            eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"]))
+            eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
+            source=it.get("source")))
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain)
@@ -221,7 +259,9 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
          "changes": "Cropped to the town, footprints clipped and simplified (0.1 m), buildings extruded"},
         {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
          "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-         "changes": "Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"},
+         "changes": ("Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"
+                     + ("; heights transferred by overlap area where the match fails" if cfg.get("eubucco_transfer") else "")
+                     + ("; footprints without an OSM building added" if cfg.get("eubucco_fill") else ""))},
     ]
     copernicus = {"name": "Copernicus DEM GLO-30", "release": f"{dem.name}, sha256 {dem_src['sha256'][:12]}",
                   "licence": "Copernicus DEM licence",

@@ -117,6 +117,8 @@ def _building_table(buildings):
             table[str(b.fid)]["roof_pitch_deg"] = b.roof_pitch_deg
         if b.floor_m is not None:
             table[str(b.fid)]["floor_m"] = b.floor_m
+        if b.source is not None:
+            table[str(b.fid)]["source"] = b.source
     return table
 
 

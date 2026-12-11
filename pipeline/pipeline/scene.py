@@ -31,7 +31,7 @@ PLINTH_SHADE = 0.8
 @dataclass
 class Building:
     fid: int
-    osm: str
+    osm: str | None                  # None for a EUBUCCO-only building
     poly: object                     # shapely Polygon, local metres (x east, y north)
     kind: str = "building"           # building | landmark | context
     name: str | None = None
@@ -47,6 +47,7 @@ class Building:
     floor_m: float | None = None     # plinth: floor level above the lowest outline sample (terrain.md section 10)
     model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
     tile: str | None = None          # tile id in a tiled release (scene contract v2)
+    source: dict | None = None       # footprint source of a EUBUCCO-only building (brief 14)
 
 
 class Layer:
