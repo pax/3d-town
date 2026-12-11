@@ -266,3 +266,16 @@
   - Agent: `1 failed, 340 passed, 29 skipped`, then the corrected test alone passed. Viewer: 37 unit tests pass; e2e passes on sighisoara, brasov, sibiu, oradea, fixture, fixture-tiled.
 - **Assumed:** the heights, roofs and colours of seven wall towers; the wall size; the cause of the 23.08 m burial.
 - **Seen (overseer):** Turnul cu Ceas reads correctly (shaft, gallery, four turrets, onion, needle) next to Biserica Mănăstirii. The sign reads BRAȘOV in light grey. The lower town sits well on the slopes.
+
+## Independent height checks
+
+### 2026-12-11 — Brief 19: scans and the Urban Atlas raster against our heights (merged, `8db0ae6`)
+
+- **Done:** the owner signed in to Sketchfab and Copernicus Data Space; the overseer downloaded ten INP scans (717 MB, CC BY 4.0, `sources/inp-scans/`) and three Urban Atlas Building Block Height 2021 rasters (`sources/urban-atlas-bbh-2021/`) through that browser session. A Sonnet agent compared both with our heights. Report: `docs/briefs/reports/19-height-checks.md`; evidence: `docs/evidence/landmark-scan-check.json`, `urban-atlas-check.json`; scripts in `scripts/`.
+- **Hard:** a scan has no scale. The scale is a fit to the OSM outline. The fit is good for Casa Sfatului, Biserica Neagră, Sfântul Nicolae and Poarta Ecaterinei; weak for Turnul Alb, Poarta Șchei, Turnul Negru, Petru și Pavel and the bastion. The raster compares only buildings over about 200 m² (Brașov 607 of 5,710).
+- **Measured, landmarks (scan / spec):** Casa Sfatului top 48.65 / 58.0 m (±1.6), tower cornice 38.85 / 39.5. Biserica Neagră top 64.45 / 65, nave ridge 40.04 / 42. Turnul Negru apex 16.61 / 13.9. Poarta Ecaterinei top 27.49 / 25. Sfântul Nicolae top 47.86 / 46.5, west tower 35.33 / 31.2. Bastion: the tall tower stands on the W/SW arc, about 8 m west and 5 m north of the spec position; the E tower about 5 m north.
+- **Measured, raster minus our height (median):** EUBUCCO estimates: Brașov −8.8 m (n 523), Sibiu −5.55 m (n 82), Oradea −16.4 m (n 61). Sibiu `osm_height` −2.15 m (n 50), so the raster itself reads about 2 m low. Rank correlation of EUBUCCO height with footprint area: 0.65, 0.76, 0.91; with the raster: 0.18, 0.44, 0.14.
+- **Decided (overseer):** Casa Sfatului top becomes 49.0 m: the scan, with a good fit and a matching cornice, agrees with the 49 m of Wikidata against the 58 m used so far. Corrections from good-fit scans go in (brief 20); weak-fit scans change nothing. No change to the building height rule yet: see below.
+- **Finding to keep:** EUBUCCO heights in these towns behave mostly as a function of footprint area and are probably too high: by an inferred 3 to 4 m in Sibiu, more in Oradea. This is an inference from a raster that is not validated and reads low; no ground truth exists. The raster does not beat the default height and cannot settle ridge against eave.
+- **Assumed:** scan ground level (5th percentile of terrain near the outline); that the raster and EUBUCCO are independent (the documentation does not say).
+- **Wrong turn:** an early `uv run` in the agent's worktree re-pointed the shared environment's editable install. It points at the main checkout again (checked).

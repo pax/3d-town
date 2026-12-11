@@ -46,7 +46,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Sighișoara: seven wall towers have assumed heights, roofs and colours and no four-side shots. The Scara acoperită has no step detail and a non-manifold ridge edge.
 - [ ] Sign on Tâmpa: the letter fronts render light grey because the sun is behind the sign. Needs an unlit or emissive material for this model.
 - [ ] Viewer: map the dataset `docs/specs/landmarks-sighisoara.md` to its own label.
-- [~] (agent, 2026-12-11) Brief 19: check landmark heights against the ten INP scans, and all building heights against the Urban Atlas raster (`docs/briefs/19-height-checks.md`). The owner signed in to Sketchfab and Copernicus on 2026-12-11; the files are in `sources/inp-scans/` and `sources/urban-atlas-bbh-2021/`.
+- [x] Brief 19: landmark heights against ten INP scans, building heights against the Urban Atlas raster (`docs/briefs/reports/19-height-checks.md`).
+- [~] (agent, 2026-12-11) Brief 20: landmark corrections from the scans (Casa Sfatului top 49 m), white sign, the Sighișoara buried building (`docs/briefs/20-scan-corrections.md`).
+- [ ] Waits for owner: EUBUCCO heights are probably too high (inferred 3 to 4 m in Sibiu, more in Oradea) and follow footprint area more than real height. Options: keep them; subtract a per-town offset; or collect about 30 real heights per town (floor counts from street photos that the owner takes, or cadastre data) to calibrate. No open source settles it.
+- [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied.
+- [ ] Scans with a weak scale fit (Turnul Alb, Poarta Șchei, Petru și Pavel, the bastion walls): fit by hand with one measured length each. Town wall height and thickness near the bastion are not measured.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
@@ -79,6 +83,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Verified limits
 
+- [-] Urban Atlas Building Block Height 2021 as a height source or as a check of single buildings (2026-12-11): 10 m pixels compare only buildings over about 200 m², the raster reads about 2 m low against mapped heights in Sibiu, it has no skill against EUBUCCO in Oradea (rank correlation 0.14), and it cannot tell ridge from eave. Use it only as a hint of bias for each town.
 - [-] Area-weighted EUBUCCO transfer as the fix for Oradea: it lifts only 51 of 382 default heights (2026-12-11). 169 outlines sit under merged EUBUCCO blocks whose heights are inflated (median 34 m against 17 m). Do not raise the block-size limit of 2.0 to get more coverage.
 - [-] Validation of the transfer against one-to-one matches: circular. The matched polygon dominates the weighted mean, and no leave-one-out case exists (0 of 829 in Sibiu, 0 of 5,665 in Brașov).
 - [-] ANCPI terrain for the pilot: `geoportal.ancpi.ro` does not resolve and the tile download links fail (2026-12-10). The product is a 5 m grid from contour lines, not LiDAR. No LiDAR covers Brașov or Sibiu.
