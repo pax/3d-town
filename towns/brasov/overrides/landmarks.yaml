@@ -308,6 +308,62 @@ poarta_schei:
     arches: [[-1.50, 1.90, 4.1], [-6.40, -4.80, 2.5], [4.90, 6.50, 2.5]]       # (a0, a1, h_spring): central, then the side arches
   panel_thickness: 0.05
 
+# Part 3 of the landmark spec (brief 17, docs/specs/landmarks.md sections 18 to 20). Values are from INP scans (measured, +-3 %).
+biserica_petru_pavel:
+  name: Biserica Romano-Catolică Sfinții Petru și Pavel
+  outline: way/271476824
+  frame_part: way/271476824
+  suppress: [way/271476824]
+  expect: {area_m2: 898.4, angle_deg: -12.52, centroid: [0.44, 284.70]}
+  height_m: 39.8
+  eave_m: 13.0
+  PP1: {h: [0, 9.3], color: "#DCC08A"}
+  PP2: {u: [-7.05, 23.08], v: [-9.27, 9.53], h: [9.3, 13.0], color: "#DCC08A"}
+  PP3: {ring: [[-7.05, -5.6], [-20.7, -5.6], [-23.0, -2.3], [-23.0, 2.3], [-20.7, 5.6], [-7.05, 5.6]], h: [9.3, 13.0], color: "#DCC08A"}
+  PP4: {u: [-7.05, 23.08], v: [-9.27, 9.53], eave: 13.0, ridge: 24.0, color: "#A0563A"}
+  PP5: {u: [-19.8, -7.05], v: [-5.6, 5.6], eave: 13.0, ridge: 19.8, color: "#A0563A"}
+  PP6: {base: [[-19.8, -5.6], [-20.7, -5.6], [-23.0, -2.3], [-23.0, 2.3], [-20.7, 5.6], [-19.8, 5.6]], eave: 13.0, apex: [-19.8, 0.0], apex_h: 19.8, color: "#A0563A"}
+  PP7: {u: [-17.7, -7.55], v: [5.6, 12.24], h: [9.3, 12.6], high_side: "-v", color: "#A0563A"}      # north lean-to: high edge on the choir wall
+  PP8: {u: [-17.27, -7.05], v: [-12.52, -5.6], h: [9.3, 12.6], high_side: "+v", color: "#A0563A"}    # south lean-to
+  PP9: {u: [17.55, 23.05], v: [-2.77, 2.73], h: [0, 27.2], color: "#DCC08A"}
+  PP10: {grow: 0.55, h: [27.2, 27.8], color: "#EEE8DA"}
+  PP11:
+    grow: 0.10
+    centre: [20.30, -0.02]
+    r: 1.84                 # the octagon on top of the squinch, at neck_h[0]
+    neck_h: [29.9, 30.6]
+    stack: [[1.84, 30.6], [2.33, 31.9], [1.35, 34.0], [0.42, 34.8]]     # (radius, h); the cone stands on the last ring
+    apex_h: 37.2
+    color: "#BFC3C6"
+  PP12: {ball_r: 0.30, ball_h: [37.2, 37.8], post: 0.12, post_h: [37.8, 39.8], bar_len: 1.1, bar_h: 39.1, color: "#C9A645"}
+  PP13:
+    h: [13.0, 16.6]
+    boxes: [{u: [21.9, 23.0], v: [-9.2, -7.5]}, {u: [21.9, 23.3], v: [7.6, 9.3]}]
+    color: "#EEE8DA"
+  panel_thickness: 0.05
+
+biserica_adormirea:
+  name: Biserica Adormirea Maicii Domnului
+  outline: way/314375354
+  frame_part: way/314375354
+  suppress: [way/314375354]
+  expect: {area_m2: 376.4, angle_deg: 56.41, centroid: [46.45, 115.55]}
+  height_m: 33.6
+  eave_m: 6.8
+  AD1: {h: [0, 6.8], color: "#EFC793"}
+  AD2: {u: [-16.05, 10.5], v: [-5.36, 5.94], eave: 6.8, ridge: 13.9, color: "#A85A3E"}
+  AD3: {base: [[10.5, -5.36], [12.47, -6.46], [15.27, -4.84], [16.33, -2.41], [16.44, 1.50], [15.26, 4.17], [12.37, 6.02], [10.5, 5.94]],
+        eave: 6.8, apex: [10.5, 0.29], apex_h: 13.9, color: "#A85A3E"}
+  AD4: {u: [4.05, 8.95], v: [-5.3, 5.9], eave: 6.8, ridge: 12.1, color: "#A85A3E"}
+  tower_centre: [-12.70, 0.19]
+  AD5: {u: [-14.82, -10.57], v: [-1.96, 2.35], h: [0, 17.1], color: "#EFC793"}
+  AD6: {grow: 1.07, h: [17.1, 17.6], color: "#F3EAD6"}
+  AD7: {r: 2.27, h: 19.4, color: "#A3A9AE"}
+  AD8: {r: 2.27, h: [19.4, 22.4], cornice_r: 2.57, cornice_h: [22.4, 22.8], color: "#EFC793", cornice_color: "#F3EAD6"}
+  AD9: {stack: [[2.11, 22.8], [1.79, 24.5], [1.24, 25.6]], apex_h: 26.9, color: "#A3A9AE"}
+  AD10: {ball_r: 0.45, ball_h: [27.6, 28.6], post: 0.15, post_h: [26.9, 33.6], bar_len: 2.2, bar_h: 32.0, color: "#C9A645"}
+  panel_thickness: 0.05
+
 # The "BRAȘOV" sign on Tâmpa (brief 16; no spec section yet). OSM holds a point only (node/11151033893, tourism=attraction).
 # Measured: the position (OSM). Published: letter height 5 m (one tourism page, 7toucans.com, "giant 5-meter letters": weak,
 # no second source; Wikipedia and Commons give none). Assumed: all other numbers (letter width, gap, stroke, depth, posts,
@@ -318,11 +374,12 @@ brasov_sign:
   text: BRAȘOV
   facing: [0, 0]          # local metres: the sign faces this point (Piața Sfatului)
   letter_h: 5.0
-  letter_w: 0.7           # of the letter height
+  letter_w: 0.78          # of the letter height (brief 18: wider and thinner, so that R, A and Ș read)
   gap: 0.35               # of the letter height
-  stroke: 0.2             # of the letter height
+  stroke: 0.17            # of the letter height
   letter_depth: 0.6       # metres
   lift: 1.2               # the letters start this far above the highest ground under the sign
   post: 0.3
-  colour: "#F4F2EC"
+  lean_deg: 30            # brief 18: the letters lean back; a vertical front stays in shade (the sun stands behind the sign) and reads grey
+  colour: "#FFFFFF"
   frame_colour: "#55575A"

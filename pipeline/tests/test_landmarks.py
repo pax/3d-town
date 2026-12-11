@@ -16,14 +16,16 @@ HERE = Path(__file__).parent
 YAML = HERE.parents[1] / "towns/brasov/overrides/landmarks.yaml"
 OUTLINES = json.loads((HERE / "landmark_outlines.json").read_text())
 CFG = lm.load_landmarks(YAML)
-KEYS = list(lm.MODELS)
+KEYS = [k for k in lm.MODELS if k in CFG]       # the Brasov landmarks (the Sighisoara ones have their own file)
 NEW = KEYS[2:]
 BUDGET = 5000                  # one landmark (spec 1.3)
 BUDGET_NEW = 1500              # one new landmark (brief 12)
-BUDGET_ALL = 6000              # the eight together
+BUDGET_PART3 = {"biserica_petru_pavel": 600, "biserica_adormirea": 450}      # spec 21
+BUDGET_ALL = 6000              # the Brasov landmarks together (spec 7.5, spec 21)
 BUDGET_LAYER = 10000
 WALL = {"casa_sfatului": "C1", "biserica_neagra": "B1", "turnul_alb": "AL1", "turnul_negru": "NG1",
-        "poarta_ecaterinei": "EC1", "bastionul_tesatorilor": "TS1", "biserica_sf_nicolae": "NI1", "poarta_schei": "SC1"}
+        "poarta_ecaterinei": "EC1", "bastionul_tesatorilor": "TS1", "biserica_sf_nicolae": "NI1", "poarta_schei": "SC1",
+        "biserica_petru_pavel": "PP1", "biserica_adormirea": "AD1"}
 
 
 def poly(osm):
@@ -111,7 +113,7 @@ def test_models_are_closed_in_the_scene_frame(built):
 
 def test_triangle_budget(built):
     key, P, model = built
-    assert 0 < model.triangles <= (BUDGET_NEW if key in NEW else BUDGET)
+    assert 0 < model.triangles <= BUDGET_PART3.get(key, BUDGET_NEW if key in NEW else BUDGET)
 
 
 def test_triangle_budget_of_the_eight_and_of_the_layer():
@@ -354,6 +356,8 @@ PLACED = {
     "bastionul_tesatorilor": [("TS.S.roof", -12.70, -8.40), ("TS.E.roof", 16.1, -14.9)],
     "biserica_sf_nicolae": [("NI10.cone", -15.6, 2.5), ("NI13.roof", 20.2, 0.05)],     # the main spire north of the axis; the apse east
     "poarta_schei": [("SC4.0.0.dark", 0.2, -4.5), ("SC4.1.0.dark", 0.2, 4.55)],
+    "biserica_petru_pavel": [("PP9", 20.30, -0.02), ("PP7", -12.625, 8.92), ("PP8", -12.16, -9.06)],   # tower at the street end; lean-tos N and S
+    "biserica_adormirea": [("AD5", -12.695, 0.195), ("AD4", 6.5, 0.3)],                              # tower at the SW end; the transept roof
 }
 
 
@@ -493,3 +497,46 @@ def test_a_town_without_the_sign_key_builds_as_before(tmp_path):
     f = tmp_path / "l.yaml"
     f.write_text("{}\n")
     assert lm.add_sign(f, [], {}, terrain()) == []
+
+
+# ---- Part 3 (brief 18): the wedge roof of the lean-tos
+
+@pytest.mark.parametrize("side", ["-v", "+v", "-u", "+u"])
+def test_wedge_is_closed_and_ends_in_a_wall_over_the_chosen_edge(side):
+    m = lm._wedge((0, 10, 0, 6), 9.3, 12.6, side)
+    assert_closed_outward(m, side)
+    high = m[..., 2] > 12.5
+    axis, coord = {"-v": (1, 0.0), "+v": (1, 6.0), "-u": (0, 0.0), "+u": (0, 10.0)}[side]
+    assert high.any() and np.allclose(m[high][:, axis], coord)
+
+
+# ---- the sign letters (brief 18): six distinct shapes
+
+def _glyph(ch):
+    return sorted(shapely.Polygon(s if not isinstance(s, Polygon) else s.exterior).wkt for s in lm._letter_shapes(ch, 0.78, 0.17))
+
+
+def test_the_six_letters_have_six_different_shapes_and_the_marks_are_there():
+    glyphs = {ch: _glyph(ch) for ch in "BRAȘOV"}
+    assert len({tuple(g) for g in glyphs.values()}) == 6
+    assert _glyph("Ș") != _glyph("S")
+    below = [s for s in lm._letter_shapes("Ș", 0.78, 0.17) if shapely.Polygon(s).bounds[1] < -0.05]
+    assert len(below) == 1                                         # the cedilla stands under the baseline
+    leg = lm._letter_shapes("R", 0.78, 0.17)[2]                    # the diagonal leg: a parallelogram, not a rectangle
+    assert len({round(x, 3) for x, _ in leg}) == 4
+    a = lm._letter_shapes("A", 0.78, 0.17)
+    assert len(a) == 3 and min(p[1] for p in a[2]) > 0.1           # two legs meeting at the top, and a crossbar above the feet
+    with pytest.raises(ValueError):
+        lm._letter_shapes("X", 0.78, 0.17)
+
+
+def test_the_letters_lean_back_and_stay_closed():
+    base = lm.sign_model(SIGN, terrain(), (0.0, 600.0))[0]
+    lean = lm.sign_model({**SIGN, "lean_deg": 30}, terrain(), (0.0, 600.0))[0]
+    assert lean.max_h == pytest.approx(base.max_h)                  # a shear keeps every height
+    for name, tris, _ in lean.parts:
+        assert_closed_outward(tris, name)
+    b = [m for n, m, _ in base.parts if n == "L0.B.0"][0]
+    l = [m for n, m, _ in lean.parts if n == "L0.B.0"][0]
+    # the sign faces south (the reader looks north): scene z = -north, so the top moves to smaller z by 5 m * tan 30 = 2.9 m
+    assert (b[..., 2].mean() - l[..., 2].mean()) == pytest.approx(2.9 / 2, abs=0.3)

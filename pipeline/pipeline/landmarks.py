@@ -99,7 +99,9 @@ def frustum(poly_bottom, h0, poly_top, h1):
     for i in range(n):
         j = (i + 1) % n
         out += _quad((*b[i], h0), (*b[j], h0), (*t[j], h1), (*t[i], h1))
-    out += _cap(_dedupe(t), h1, True) + _cap(_dedupe(b), h0, False)
+    for ring, h, up in ((t, h1, True), (b, h0, False)):
+        if len(_ring(ring)) >= 3 and abs(_area(_ring(ring))) > 1e-9:        # a collapsed ring (a wedge edge) has no cap
+            out += _cap(_dedupe(ring), h, up)
     return _fix(out)
 
 
@@ -652,10 +654,83 @@ def poarta_schei(P, outline_uv):
     return parts
 
 
+def _wedge(rect, h0, h1, side):
+    """A lean-to wedge on a rectangle: it rises from h0 at the far edge to h1 over the edge `side` ("+u", "-u", "+v", "-v"),
+    where it ends in a vertical wall. A `frustum` whose top ring has repeated vertices (spec 19.2 PP7)."""
+    u0, u1, v0, v1 = rect
+    bottom = np.array([(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    a, b = {"-v": (0, 1), "+u": (1, 2), "+v": (2, 3), "-u": (3, 0)}[side]
+    top = bottom.copy()
+    top[(a - 1) % 4], top[(b + 1) % 4] = bottom[a], bottom[b]
+    return frustum(bottom, h0, top, h1)
+
+
+def biserica_petru_pavel(P, outline_uv):
+    """Part 3 section 19.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    pp1, pp2, pp3 = P["PP1"], P["PP2"], P["PP3"]
+    parts.add("PP1", prism(outline_uv, foot, pp1["h"][1]), pp1["color"])
+    parts.add("PP2", box(*pp2["u"], *pp2["v"], *pp2["h"]), pp2["color"])
+    parts.add("PP3", prism(pp3["ring"], *pp3["h"]), pp3["color"])
+    pp4, pp5, pp6 = P["PP4"], P["PP5"], P["PP6"]
+    parts.add("PP4", gable_roof((*pp4["u"], *pp4["v"]), pp4["eave"], pp4["ridge"], "u"), pp4["color"])
+    parts.add("PP5", gable_roof((*pp5["u"], *pp5["v"]), pp5["eave"], pp5["ridge"], "u"), pp5["color"])
+    parts.add("PP6", cone(pp6["base"], pp6["eave"], pp6["apex"], pp6["apex_h"]), pp6["color"])
+    for key in ("PP7", "PP8"):
+        w = P[key]
+        parts.add(key, _wedge((*w["u"], *w["v"]), w["h"][0], w["h"][1], w["high_side"]), w["color"])
+    pp9, pp10, pp11, pp12 = P["PP9"], P["PP10"], P["PP11"], P["PP12"]
+    rect9 = (*pp9["u"], *pp9["v"])
+    parts.add("PP9", box(*rect9, foot, pp9["h"][1]), pp9["color"])
+    parts.add("PP10", box(*_grow(rect9, pp10["grow"]), *pp10["h"]), pp10["color"])
+    c = pp11["centre"]
+    bottom, top = _rect_to_octagon(_grow(rect9, pp11["grow"]), c, pp11["r"])
+    parts.add("PP11.squinch", frustum(bottom, pp10["h"][1], top, pp11["neck_h"][0]), pp11["color"])
+    n0, n1 = pp11["neck_h"]
+    parts.add("PP11.neck", prism(octagon(*c, pp11["r"]), n0, n1), pp11["color"])
+    stack = pp11["stack"]                              # (radius, h) from the neck top to the cone base
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"PP11.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), pp11["color"])
+    parts.add("PP11.cone", cone(octagon(*c, stack[-1][0]), stack[-1][1], c, pp11["apex_h"]), pp11["color"])
+    _finial(parts, "PP12", c, pp12, pp12["color"])
+    for i, r in enumerate(P["PP13"]["boxes"]):
+        parts.add(f"PP13.{i}", box(*r["u"], *r["v"], *P["PP13"]["h"]), P["PP13"]["color"])
+    return parts
+
+
+def biserica_adormirea(P, outline_uv):
+    """Part 3 section 20.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    ad1, ad2, ad3, ad4 = P["AD1"], P["AD2"], P["AD3"], P["AD4"]
+    parts.add("AD1", prism(outline_uv, foot, ad1["h"][1]), ad1["color"])
+    parts.add("AD2", gable_roof((*ad2["u"], *ad2["v"]), ad2["eave"], ad2["ridge"], "u"), ad2["color"])
+    parts.add("AD3", cone(ad3["base"], ad3["eave"], ad3["apex"], ad3["apex_h"]), ad3["color"])
+    parts.add("AD4", hip_roof((*ad4["u"], *ad4["v"]), ad4["eave"], ad4["ridge"]), ad4["color"])
+    ad5, ad6, ad7, ad8, ad9, ad10 = (P[k] for k in ("AD5", "AD6", "AD7", "AD8", "AD9", "AD10"))
+    rect5 = (*ad5["u"], *ad5["v"])
+    c = P["tower_centre"]
+    parts.add("AD5", box(*rect5, foot, ad5["h"][1]), ad5["color"])
+    rect6 = _grow(rect5, ad6["grow"])
+    parts.add("AD6", box(*rect6, *ad6["h"]), ad6["color"])
+    bottom, top = _rect_to_octagon(rect6, c, ad7["r"])
+    parts.add("AD7", frustum(bottom, ad6["h"][1], top, ad7["h"]), ad7["color"])
+    parts.add("AD8.belfry", prism(octagon(*c, ad8["r"]), *ad8["h"]), ad8["color"])
+    parts.add("AD8.cornice", prism(octagon(*c, ad8["cornice_r"]), *ad8["cornice_h"]), ad8["cornice_color"])
+    stack = ad9["stack"]
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"AD9.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), ad9["color"])
+    parts.add("AD9.cone", cone(octagon(*c, stack[-1][0]), stack[-1][1], c, ad9["apex_h"]), ad9["color"])
+    _finial(parts, "AD10", c, ad10, ad10["color"])
+    return parts
+
+
 MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
           "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
           "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
-          "poarta_schei": poarta_schei}
+          "poarta_schei": poarta_schei, "biserica_petru_pavel": biserica_petru_pavel,
+          "biserica_adormirea": biserica_adormirea}
 
 
 # ---------------------------------------------------------------- scene hook
@@ -750,25 +825,51 @@ def apply_landmarks(path, buildings, items, terrain):
 
 # ---------------------------------------------------------------- the BRASOV sign on Tampa (brief 16)
 
-def _letter_boxes(ch, w, t):
-    """Strokes of one block letter in unit coordinates (x 0 .. w, y 0 .. 1) as rectangles (x0, x1, y0, y1) and
-    parallelograms ([(x, y), ...]). `t` is the stroke width. The comma of the S-cedilla is omitted."""
-    top, mid, bot = (0, w, 1 - t, 1), (0, w, 0.5 - t / 2, 0.5 + t / 2), (0, w, 0, t)
-    left, right = (0, t, 0, 1), (w - t, w, 0, 1)
-    rect = {"B": [left, top, mid, bot, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
-            "R": [left, top, mid, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
-            "A": [left, right, top, mid],
-            "S": [top, mid, bot, (0, t, 0.5, 1), (w - t, w, 0, 0.5)],
-            "O": [left, right, top, bot], "V": []}
-    k = 1.3 * t
-    poly = {"V": [[(0, 1), (k, 1), (w / 2 + k / 2, 0), (w / 2 - k / 2, 0)], [(w, 1), (w - k, 1), (w / 2 - k / 2, 0), (w / 2 + k / 2, 0)]]}
-    return rect[ch], poly.get(ch, [])
+def _chamfer_ring(x0, x1, y0, y1, t, c):
+    """A rectangular ring with chamfered corners: outer chamfer c, inner chamfer c / 2 (a rounded O, B, R and so on)."""
+    def octa(a0, a1, b0, b1, k):
+        return [(a0 + k, b0), (a1 - k, b0), (a1, b0 + k), (a1, b1 - k), (a1 - k, b1), (a0 + k, b1), (a0, b1 - k), (a0, b0 + k)]
+    return Polygon(octa(x0, x1, y0, y1, c), [octa(x0 + t, x1 - t, y0 + t, y1 - t, c / 2)])
+
+
+def _rect_poly(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def _letter_shapes(ch, w, t):
+    """The strokes of one letter in unit coordinates (x 0 .. w, y 0 .. 1; the cedilla goes below y 0) as polygons (a point
+    list or a shapely Polygon with a hole). `t` is the stroke width. Each letter has its own shape: the bowls of B and R are
+    rings, the R has a diagonal leg, the A has a pointed top and a crossbar, the S has a cedilla, the O is a rounded ring, the
+    V is two slanted strokes (brief 18)."""
+    k, c = 1.3 * t, 0.9 * t
+    stem = _rect_poly(0, t, 0, 1)
+    if ch == "B":
+        return [stem, _chamfer_ring(0, w - 0.02, 0.5 - t / 2, 1, t, c), _chamfer_ring(0, w, 0, 0.5 + t / 2, t, c)]
+    if ch == "R":
+        return [stem, _chamfer_ring(0, w, 0.46, 1, t, c),
+                [(0.3 * w, 0.5), (0.3 * w + k, 0.5), (w, 0), (w - k, 0)]]
+    if ch == "A":
+        return [[(0, 0), (k, 0), (w / 2 + k / 2, 1), (w / 2 - k / 2, 1)],
+                [(w, 0), (w - k, 0), (w / 2 - k / 2, 1), (w / 2 + k / 2, 1)],
+                _rect_poly(0.2 * w, 0.8 * w, 0.2, 0.2 + 0.8 * t)]
+    if ch in ("S", "Ș"):
+        out = [_rect_poly(0, w, 1 - t, 1), _rect_poly(0, w, 0.5 - t / 2, 0.5 + t / 2), _rect_poly(0, w, 0, t),
+               _rect_poly(0, t, 0.5, 1), _rect_poly(w - t, w, 0, 0.5)]
+        if ch == "Ș":      # the comma under the letter
+            out.append([(0.42 * w, 0.0), (0.42 * w + 0.7 * t, 0.0), (0.42 * w + 0.35 * t, -0.2), (0.42 * w - 0.35 * t, -0.2)])
+        return out
+    if ch == "O":
+        return [_chamfer_ring(0, w, 0, 1, t, 0.3 * w)]
+    if ch == "V":
+        return [[(0, 1), (k, 1), (w / 2 + k / 2, 0), (w / 2 - k / 2, 0)], [(w, 1), (w - k, 1), (w / 2 - k / 2, 0), (w / 2 + k / 2, 0)]]
+    raise ValueError(f"no shape for the letter {ch!r}")
 
 
 def sign_model(P, terrain, node_xy):
     """The letters of `P["text"]` on posts, facing the point `P["facing"]`. Return (Model, footprint polygon in scene
     metres). Local frame: u along the sign (reading to the right as seen from the town), v away from the town, h up."""
     h, depth, lift = P["letter_h"], P["letter_depth"], P["lift"]
+    lean = float(np.tan(np.radians(P.get("lean_deg", 0.0))))      # the letters lean back, like a sign laid on a slope (brief 18)
     w, gap, t = P["letter_w"] * h, P["gap"] * h, P["stroke"] * h
     text = P["text"]
     fx, fy = P["facing"]
@@ -786,11 +887,15 @@ def sign_model(P, terrain, node_xy):
     parts = Parts()
     for i, ch in enumerate(text):
         x0 = u0 + i * (w + gap)
-        rects, polys = _letter_boxes("S" if ch == "Ș" else ch, w / h, t / h)
-        for k, (a0, a1, b0, b1) in enumerate(rects):
-            parts.add(f"L{i}.{ch}.{k}", box(x0 + a0 * h, x0 + a1 * h, 0.0, depth, h0 + b0 * h, h0 + b1 * h), P["colour"])
-        for k, pts in enumerate(polys):
-            parts.add(f"L{i}.{ch}.p{k}", slab([(x0 + x * h, h0 + y * h) for x, y in pts], 0.0, depth), P["colour"])
+        for k, shape in enumerate(_letter_shapes(ch, w / h, t / h)):
+            if isinstance(shape, Polygon):
+                shape = Polygon([(x0 + x * h, h0 + y * h) for x, y in shape.exterior.coords],
+                                [[(x0 + x * h, h0 + y * h) for x, y in r.coords] for r in shape.interiors])
+            else:
+                shape = [(x0 + x * h, h0 + y * h) for x, y in shape]
+            m = slab(shape, 0.0, depth)
+            m[..., 1] += (m[..., 2] - h0) * lean        # lean back: a shear keeps the heights and the closed volume
+            parts.add(f"L{i}.{ch}.{k}", m, P["colour"])
         post = P["post"]
         for j, fu in enumerate((0.2, 0.8)):
             u = x0 + fu * w
@@ -798,7 +903,7 @@ def sign_model(P, terrain, node_xy):
                                           float(ground[i] - base_y) - 0.5, h0 - 0.3), P["frame_colour"])
     parts.add("beam", box(u0, -u0, depth * 0.3 - 0.05, depth * 0.3 + P["post"] + 0.05, h0 - 0.3, h0), P["frame_colour"])
     model = Model(parts, (node_xy[0], node_xy[1], ang), base_y)
-    ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]
+    ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]       # the footprint ignores the lean: its centroid stays on the beam
     return model, Polygon(ring)
 
 
