@@ -38,8 +38,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
 - [~] (agent, 2026-12-11) Brief 16: fixes from that review, floor rule for steep ground, town walls, roof and ground variety, the sign on Tâmpa (`docs/briefs/16-review-fixes-wide.md`).
-- [~] (agent, 2026-12-11) Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks (`docs/briefs/17-landmark-specs-3.md`).
-- [ ] Sighișoara as the third working town, after brief 16.
+- [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
+- [ ] Brief 18: build Sighișoara (tiled 1.5 km) and the two Brașov churches (`docs/briefs/18-sighisoara-and-churches.md`). Starts when brief 16 is merged.
+- [ ] Check the Part 2 landmark heights of Brașov against the INP scans on Wikimedia Commons (STL, CC BY 4.0, no login). This replaces the Sketchfab login request.
+- [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
+- [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
 - [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.
 - [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.

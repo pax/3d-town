@@ -230,3 +230,11 @@
   - The 25 tile files and `buildings.json` are byte-identical. `TOWN=brasov pnpm e2e` passes three runs in a row; fixture, fixture-tiled and Sibiu pass. 32 viewer unit tests (33 after the merge with brief 14) and 173 pipeline tests pass.
 - **Assumed:** the thresholds 1.2 and 1.6 come from screenshots, not from a user test. GPU memory is not measured.
 - **Seen (overseer):** the far view shows the whole town with roads, the park and both wooded hills without any tile; Biserica Neagră and the Casa Sfatului tower stand out.
+
+### 2026-12-11 — Brief 17: landmark specs, round three (Opus, merged)
+
+- **Done:** `docs/specs/landmarks.md` Part 3 (§18–§21: Biserica Sfinții Petru și Pavel, Biserica Adormirea Maicii Domnului) and `docs/specs/landmarks-sighisoara.md` (scene, Turnul cu Ceas, Biserica din Deal, Biserica Mănăstirii, Scara acoperită, eight wall towers). Report: `docs/briefs/reports/17-landmark-specs-3.md`.
+- **Hard:** no published height exists for three of the six landmarks. The heritage institute (INP) scans are on Wikimedia Commons as STL files, CC BY 4.0, without a login; the agent scaled two of them to the OSM outlines (±3%).
+- **Decided (overseer):** a level floor (`floor_m`) on sloping ground, not an eave rise for each vertex: the rise would tilt church roofs by 8 to 9 m. Sighișoara is a tiled 1.5 km scene (3 × 3 tiles), because the 500 m square cuts the slopes and drops the lower town. Pipeline extensions `floor_m`, a line anchor and `model: wall_tower` are allowed.
+- **Measured:** Sighișoara 500 m: 556 buildings, 90 m relief. 1.5 km: 3,745 buildings, 136 m relief, 26 tagged heights. Tops: Petru și Pavel 39.8 m and Adormirea 33.6 m (scans); Turnul cu Ceas 64.0 m and Biserica din Deal 42.0 m (published); Mănăstirii 29.6 m (one photo, ±15%). All parts stay inside their outlines (script).
+- **Assumed:** all colours, roof pitches without a scan, the Mănăstirii tower position (±2 m), the Scara cross-section, the clock tower box (12.0 × 8.2 m from a 55-vertex outline).
