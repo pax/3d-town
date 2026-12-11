@@ -61,7 +61,7 @@ try {
       return best;
     }, ids);
     await page.touchscreen.tap(low[0], low[1]);
-    await page.waitForTimeout(700);
+    await settle(page);
   });
   await shot('link-unknown', `#t=${town}&b=30&p=50&z=1&c=0,0&s=way/1`);
   writeFileSync(join(out, 'metrics.json'), JSON.stringify(metrics, null, 1));

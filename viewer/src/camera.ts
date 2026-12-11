@@ -159,7 +159,7 @@ export class TabletopCamera {
       else this.rotateByPixels(vx * dist, vy * dist);
       vx *= decay;
       vy *= decay;
-      if (Math.hypot(vx, vy) >= minSpeed) this.fling = requestAnimationFrame(step);
+      this.fling = Math.hypot(vx, vy) >= minSpeed ? requestAnimationFrame(step) : 0;
     };
     this.fling = requestAnimationFrame(step);
   }
@@ -214,7 +214,7 @@ export class TabletopCamera {
         cx: from.cx + (to.cx - from.cx) * e,
         cz: from.cz + (to.cz - from.cz) * e,
       });
-      if (k < 1) this.anim = requestAnimationFrame(step);
+      this.anim = k < 1 ? requestAnimationFrame(step) : 0;
     };
     this.anim = requestAnimationFrame(step);
   }
@@ -222,5 +222,12 @@ export class TabletopCamera {
   stopAnimation(): void {
     cancelAnimationFrame(this.anim);
     cancelAnimationFrame(this.fling);
+    this.anim = 0;
+    this.fling = 0;
+  }
+
+  /** An animation or a glide is running: the next frame will move the view. */
+  get moving(): boolean {
+    return this.anim !== 0 || this.fling !== 0;
   }
 }

@@ -15,6 +15,7 @@ import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, resolveSelection } from './features';
 import { KINDS, METHODS, creditItems, formatHeight, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
+import { LOAD_MPP, planTiles } from './lod';
 import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
 import type { Overlay, ViewState } from './types';
 import './style.css';
@@ -253,6 +254,7 @@ async function start(): Promise<void> {
   });
   const writeHash = (): void => {
     clearTimeout(hashTimer);
+    hashTimer = 0;
     history.replaceState(null, '', `#${encodeHash(currentState())}`);
   };
   const scheduleHash = (): void => {
@@ -280,12 +282,17 @@ async function start(): Promise<void> {
     const radius = Math.max(...corners.map((p) => Math.hypot(p[0] - cam.view.cx, p[1] - cam.view.cz)));
     return { x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), radius };
   }
+  /** The tile of the selected building: it loads and stays, so that the selection has its detailed faces. */
+  const selectedTile = (): string | null => (state.selected === null ? null : (town.buildings.get(state.selected)?.tile ?? null));
   function settleView(): void {
+    settleTimer = 0;
     const tiles = town.tiles;
     if (!tiles) return;
     const g = viewGround();
-    const margin = 120; // metres: the next tile starts to load before the edge of the screen reaches it
-    tiles.request(tiles.intersecting(g.x0 - margin, g.z0 - margin, g.x1 + margin, g.z1 + margin, cam.view.cx, cam.view.cz));
+    const mpp = cam.metresPerPixel();
+    const plan = planTiles(tiles.boxes, { x0: g.x0, z0: g.z0, x1: g.x1, z1: g.z1, cx: cam.view.cx, cz: cam.view.cz, mpp }, selectedTile());
+    log('settle', { mpp: +mpp.toFixed(2), load: plan.load.length, keep: plan.keep.size, ready: tiles.resident });
+    tiles.update(plan, cam.view.cx, cam.view.cz);
     const half = Math.min(1300, Math.max(420, g.radius * 1.1 + 100));
     const moved = Math.hypot(cam.view.cx - shadowFit.cx, cam.view.cz - shadowFit.cz) > 0.2 * shadowFit.half;
     if (moved || half > shadowFit.half * 1.05 || half < shadowFit.half * 0.7) {
@@ -293,8 +300,8 @@ async function start(): Promise<void> {
       requestRender();
     }
   }
-  /** A tile has joined the scene: draw it, light it, and show the selection on the detailed faces. */
-  function onTileLoaded(): void {
+  /** A tile has joined or left the scene: draw it, light it, and show the selection on the faces that are visible now. */
+  function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
     if (state.selected !== null) setHighlight(state.selected);
     requestRender();
@@ -318,6 +325,7 @@ async function start(): Promise<void> {
     if (!setHighlight(fid)) fid = null;
     state.selected = fid;
     renderCard(fid);
+    scheduleSettle(); // the tile of the selected building must be loaded
     if (reveal && fid !== null) revealAboveCard(fid);
     requestRender();
     scheduleHash();
@@ -684,12 +692,13 @@ async function start(): Promise<void> {
     // building; the other tiles stream in afterwards.
     const need = new Set<string>();
     const here = town.tiles.tileAt(state.cx, state.cz);
-    if (here) need.add(here);
+    if (here && cam.metresPerPixel() <= LOAD_MPP) need.add(here); // from afar the overview is the first view
     const linked = resolveSelection(osmIndex, town.buildings, initial);
     const linkedTile = linked === null ? null : town.buildings.get(linked)?.tile;
     if (linkedTile) need.add(linkedTile);
     await town.tiles.ensure([...need]);
-    town.tiles.onLoad = onTileLoaded;
+    town.tiles.onLoad = onTilesChanged;
+    town.tiles.onUnload = onTilesChanged;
     fitShadow(state.cx, state.cz, 520);
   }
   setOverlayState(state.overlay);
@@ -704,6 +713,7 @@ async function start(): Promise<void> {
   $('loading').hidden = true;
   if (notice) toast(notice, 4500);
 
+  const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle);
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
@@ -737,10 +747,11 @@ async function start(): Promise<void> {
     screenOf,
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
-    /** Resolve when no tile is loading or waiting (schema 2). */
+    /** True when nothing is pending: no frame, hash write, tile settle, tile load or camera animation. */
+    quiet,
+    /** Resolve when `quiet` holds, polling every 25 ms. */
     async tilesIdle(): Promise<void> {
-      while (town.tiles && !town.tiles.idle) await new Promise((r) => setTimeout(r, 50));
-      await new Promise((r) => setTimeout(r, 50));
+      while (!quiet()) await new Promise((r) => setTimeout(r, 25));
     },
     /** Renderer memory counters and the JS heap (bytes, Chromium only), for the measuring scripts. */
     memory: (): { geometries: number; textures: number; heap: number | null } => ({

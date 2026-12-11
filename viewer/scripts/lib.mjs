@@ -42,10 +42,14 @@ export async function openView(browser, url, hash, contextOptions = {}) {
   return { context, page, errors, wallMs };
 }
 
-/** Wait for two animation frames so that on-demand renders and the hash debounce have finished. */
+/** True when the viewer has nothing pending: no frame, hash write, tile settle or load, or camera animation. */
+export const waitQuiet = (page, timeout = 120000) => page.waitForFunction(() => window.__town.quiet(), null, { timeout, polling: 25 });
+
+/** Wait until the viewer is quiet, then for two animation frames, then quiet again (a condition, not a fixed time). */
 export async function settle(page) {
+  await waitQuiet(page);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  await page.waitForTimeout(350);
+  await waitQuiet(page);
 }
 
 /** A building to click in a release: env FID, else the building closest to the origin that has a centroid. */
