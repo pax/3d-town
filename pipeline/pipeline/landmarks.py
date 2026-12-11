@@ -155,14 +155,16 @@ def cone(poly_base, h0, apex_uv, h_apex):
 
 def loft(rings):
     """Tube through K >= 3 rings [(poly_uv, h)]: same vertex count and order, quads between consecutive rings and
-    from the last back to the first, no caps (the courtyard stays open). Spec 7.4."""
+    from the last back to the first, no caps (the courtyard stays open). Spec 7.4. `h` is a number or a list with
+    one height for each vertex of the ring (spec 17.1)."""
     out = []
     for (pa, ha), (pb, hb) in zip(rings, rings[1:] + rings[:1]):
         pa, pb = np.asarray(pa, float), np.asarray(pb, float)
         assert len(pa) == len(pb)
+        ha, hb = (np.broadcast_to(np.asarray(h, float), (len(pa),)) for h in (ha, hb))
         for i in range(len(pa)):
             j = (i + 1) % len(pa)
-            out += _quad((*pa[i], ha), (*pa[j], ha), (*pb[j], hb), (*pb[i], hb))
+            out += _quad((*pa[i], ha[i]), (*pa[j], ha[j]), (*pb[j], hb[j]), (*pb[i], hb[i]))
     return _fix(out)
 
 
@@ -533,7 +535,12 @@ def poarta_ecaterinei(P, outline_uv):
     cu, cv = ec5["centre"]
     s = ec5["square"] / 2
     sq = _rect_ring((cu - s, cu + s, cv - s, cv + s))
-    parts.add("EC5", frustum(_rect_ring(_grow(rect1, ec5["grow"])), ec5["h"][0], sq, ec5["h"][1]), ec5["color"])
+    if "base" in ec5:      # spec 17 (L10): a square between the turrets, so that the turret bodies stand free
+        b = ec5["base"] / 2
+        bottom = _rect_ring((cu - b, cu + b, cv - b, cv + b))
+    else:
+        bottom = _rect_ring(_grow(rect1, ec5["grow"]))
+    parts.add("EC5", frustum(bottom, ec5["h"][0], sq, ec5["h"][1]), ec5["color"])
     parts.add("EC6", cone(sq, ec5["h"][1], (cu, cv), ec6["apex_h"]), ec6["color"])
     s = ec7["size"] / 2
     parts.add("EC7.spike", box(cu - s, cu + s, cv - s, cv + s, ec6["apex_h"], ec7["top"]), ec7["color"])
@@ -558,9 +565,21 @@ def bastionul_tesatorilor(P, outline_uv):
     else:
         parts.add("TS1", prism(S, foot, ts1["h"][1]), ts1["color"])
         parts.add("TS2", frustum(S, ts2["h"][0], M, ts2["h"][1]), ts2["color"])
-    parts.add("TS3", prism(Polygon(M, [C77]), foot, ts3["h"][1]), ts3["color"])
-    parts.add("TS4", prism(Polygon(C77, [C]), foot, ts4["h"][1]), ts4["color"])
-    parts.add("TS5", loft([(M, ts5["h_outer"]), (C, ts5["h_inner"]), (M, ts5["h_inner"])]), ts5["color"])
+    # spec 17.1: an eave level for each vertex. rise[i] lifts vertex i of M, C77, C and the ridge ring alike.
+    rise = np.asarray(P.get("rise") or np.zeros(len(M)), float)
+    assert len(rise) == len(M), "rise needs one value for each vertex of the ring"
+    top = ts3["h"][1] + rise
+    parts.add("TS3", loft([(M, foot), (M, top), (C77, top), (C77, foot)]), ts3["color"])
+    top4 = ts4["h"][1] + rise
+    parts.add("TS4", loft([(C77, foot), (C77, top4), (C, top4), (C, foot)]), ts4["color"])
+    # spec 17 (L11): the ring roof has an outer slope. Wall top (M) -> ridge ring R, `ridge_t` of the way to C -> courtyard
+    # edge C; the underside lies flat on TS3 and TS4. With ridge_t 0 the roof is the spec 12.3 loft with its vertical band.
+    t = ts5.get("ridge_t", 0.0)
+    if t > 0:
+        R = np.asarray(M, float) + t * (np.asarray(C, float) - np.asarray(M, float))
+        parts.add("TS5", loft([(M, top), (R, ts5["h_outer"] + rise), (C, top)]), ts5["color"])
+    else:
+        parts.add("TS5", loft([(M, ts5["h_outer"] + rise), (C, top), (M, top)]), ts5["color"])
     for name, T in P["towers"].items():
         rect = (*T["d"], *T["s"])
         args = (*T["corner"], *_unit(T["n"]))

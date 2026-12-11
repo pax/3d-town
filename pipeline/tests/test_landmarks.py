@@ -135,9 +135,9 @@ def test_footprint_stays_in_outline_buffer(built):
     near, wide = out.buffer(1.5), out.buffer(2.5)        # buttresses stand 1.8 to 2.0 m outside the wall
     for name, tris, _ in model.parts:
         v = tris.reshape(-1, 3)
-        # buttresses and bartizans stand 1.2 to 2.0 m out; the clock tower and the E and N parts of Sf. Nicolae
-        # reach 1.0 to 1.6 m past the rounded OSM outline (spec 13.2 as written)
-        zone = wide if name.startswith(("B6", "B8", "AL4", "AL5", "NI3", "NI4", "NI5", "NI6", "NI7")) else near
+        # buttresses and bartizans stand 1.2 to 2.0 m out; the E and N parts of Sf. Nicolae reach 1.0 to 1.6 m past the
+        # rounded OSM outline (spec 13.2 as written). The clock tower stands inside the 1.5 m zone since spec 17.2.
+        zone = wide if name.startswith(("B6", "B8", "AL4", "AL5", "NI3", "NI4")) else near
         assert shapely.contains_xy(zone, v[:, 0], -v[:, 2]).all(), name
 
 
@@ -389,3 +389,76 @@ def test_the_black_tower_keeps_the_corner_of_its_measured_ring(built):
     uv = np.column_stack([e * ca + n * sa, -e * sa + n * ca])
     for corner in P["ring"]:                      # the ring is not symmetric: a mirrored or turned model misses a corner
         assert np.min(np.hypot(*(uv - corner).T)) < 0.2, corner
+
+
+# ---- amendments of spec 17 (review of 2026-12-11)
+
+def bastion(**over):
+    P = {**CFG["bastionul_tesatorilor"], **over}
+    cfg = {**CFG, "bastionul_tesatorilor": P}
+    return lm.build_model("bastionul_tesatorilor", cfg, poly(P["outline"]), poly(P["frame_part"]), terrain())
+
+
+def part(model, name):
+    return next(m for n, m, _ in model.parts if n == name)
+
+
+def test_bastion_rise_zero_equals_no_rise_key():
+    P = CFG["bastionul_tesatorilor"]
+    a, b = bastion(rise=[0] * 11), bastion(rise=None)
+    assert [n for n, _, _ in a.parts] == [n for n, _, _ in b.parts]
+    for (n, ma, _), (_, mb, _) in zip(a.parts, b.parts):
+        assert np.array_equal(ma, mb), n
+    assert len(P["rise"]) == 11 and P["rise"][0] == 4.0 and sum(P["rise"][1:]) == 0
+
+
+def test_bastion_rise_lifts_the_walls_and_the_ring_roof_at_the_east_corner_and_stays_open():
+    P = CFG["bastionul_tesatorilor"]
+    flat, risen = bastion(rise=[0] * 11), bastion()
+    base = risen.base_y
+    assert part(risen, "TS3")[..., 1].max() - base == pytest.approx(9.5 + 4.0)
+    assert part(risen, "TS5")[..., 1].max() - base == pytest.approx(P["TS5"]["h_outer"] + 4.0)
+    assert part(flat, "TS5")[..., 1].max() - base == pytest.approx(P["TS5"]["h_outer"])
+    assert courtyard_cover(CFG) == []                       # the courtyard stays open with the rise
+    # the E tower stands above the raised eave (17.0 m at its corner); the highest point stays 23.0 m
+    assert P["towers"]["E"]["h"] > P["TS5"]["h_outer"] + P["rise"][0] and risen.max_h == pytest.approx(23.0)
+
+
+def test_bastion_ring_roof_has_an_outer_slope_and_no_vertical_band():
+    risen = bastion()
+    roof = part(risen, "TS5")
+    n = np.cross(roof[:, 1] - roof[:, 0], roof[:, 2] - roof[:, 0])
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    vertical = np.abs(n[:, 1]) < 1e-6
+    # every sloped face of the roof leans: the only vertical faces would be a band, and there are none
+    assert not vertical.any()
+    flat = bastion(TS5={**CFG["bastionul_tesatorilor"]["TS5"], "ridge_t": 0.0}, rise=[0] * 11)
+    assert (np.abs(np.cross(part(flat, "TS5")[:, 1] - part(flat, "TS5")[:, 0], part(flat, "TS5")[:, 2] - part(flat, "TS5")[:, 0])[:, 1]) < 1e-9).any()
+
+
+def test_the_towers_stand_proud_of_the_walls_and_the_clock_tower_of_casa_sfatului_clears_the_main_wall():
+    T = CFG["bastionul_tesatorilor"]["towers"]
+    # N tower face 0.1 m in front of the OSM projection (u 18.94): d reaches 7.28 from 11.76 (L4)
+    assert T["N"]["corner"][0] + T["N"]["d"][1] == pytest.approx(19.04)
+    c = CFG["casa_sfatului"]
+    assert c["T1"]["v"][1] - c["C1"]["v"][1] >= 0.03 - 1e-9          # L3: the tower face 3 cm in front of the wall
+
+
+def test_the_catherine_gate_turrets_stand_free_of_the_main_roof():
+    """L10: no triangle of the main roof (EC5) lies inside a turret body: the roof is narrower than the inner turret edge."""
+    P = CFG["poarta_ecaterinei"]
+    inner = min(abs(c[0]) for c in P["EC8"]["centres"]) - P["EC8"]["r"]
+    model = lm.build_model("poarta_ecaterinei", CFG, poly(P["outline"]), poly(P["frame_part"]), terrain())
+    top = max(m[..., 2].max() for n, m, _ in model.local.items if n == "EC5")
+    assert P["EC5"]["base"] / 2 <= inner + 0.25 and top >= P["EC8"]["h"][1]
+    for n, m, _ in model.local.items:
+        if n == "EC5":
+            r = np.abs(m[..., :2]).max()                          # half the widest square of the main roof stage
+            assert r <= P["EC5"]["base"] / 2 + 0.02            # the centre is (0, -0.01)
+
+
+def test_the_clock_tower_of_sf_nicolae_stands_inside_the_outline():
+    """17.2: NI5 to NI7 moved 1.2 m east, so that the box lies inside the 1.5 m zone of the outline."""
+    P = CFG["biserica_sf_nicolae"]
+    assert P["NI5"]["u"] == [-23.1, -18.1] and P["NI6"]["centre"] == [-20.6, 0.0]
+    assert P["NI7"]["faces"][0]["coord"] == -23.1 and P["NI7"]["faces"][1]["along"] == -20.6
