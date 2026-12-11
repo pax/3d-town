@@ -106,5 +106,28 @@
     "sha256": "ba60e9112b5604d6f72b4bde30b7ceb746b1a94b16336382fa938161bf80ecff",
     "bytes": 3775,
     "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  },
+  "Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E024_00_DEM/Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif",
+    "date": "2026-12-11",
+    "last_modified": "Mon, 09 May 2022 14:25:50 GMT",
+    "sha256": "af5f5c81342bccd361cfa7bbd286f5577359fa97a13c5f55eb958827fcfc0141",
+    "bytes": 43110114,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+  },
+  "gedtm30_sighisoara_window.tif": {
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "date": "2026-12-11",
+    "window_bounds_lonlat": [
+      24.7802,
+      46.211179,
+      24.803596,
+      46.227419
+    ],
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "sha256": "20f24f097eedcd16a2ad03d2a66aa1a736f7d69f56941465f8c6ac01412dcb9c",
+    "bytes": 9570,
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
   }
 }

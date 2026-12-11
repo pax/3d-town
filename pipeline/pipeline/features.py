@@ -142,7 +142,7 @@ def split_features(raw, half, forest=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
-           "walls": [], "points": {}}
+           "walls": [], "points": {}, "lines": {}}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -164,6 +164,10 @@ def split_features(raw, half, forest=False):
     line = raw["line"]
     for wid, (refs, tg) in raw["ways"].items():
         hw = tg.get("highway")
+        if hw == "steps":       # a landmark can stand on a line (brief 18: the covered stairs of Sighisoara)
+            ln = line(refs)
+            if ln is not None:
+                out["lines"][f"way/{wid}"] = ln
         if hw in ROAD_WIDTH and not (tg.get("area") == "yes") and tg.get("tunnel") not in ("yes", "building_passage", "culvert") \
                 and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0:
             ln = line(refs)

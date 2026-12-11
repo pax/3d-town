@@ -9,7 +9,7 @@ from pathlib import Path
 
 import mapbox_earcut
 import numpy as np
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box as shapely_box
 from shapely.geometry.polygon import orient
 import yaml
 
@@ -99,7 +99,9 @@ def frustum(poly_bottom, h0, poly_top, h1):
     for i in range(n):
         j = (i + 1) % n
         out += _quad((*b[i], h0), (*b[j], h0), (*t[j], h1), (*t[i], h1))
-    out += _cap(_dedupe(t), h1, True) + _cap(_dedupe(b), h0, False)
+    for ring, h, up in ((t, h1, True), (b, h0, False)):
+        if len(_ring(ring)) >= 3 and abs(_area(_ring(ring))) > 1e-9:        # a collapsed ring (a wedge edge) has no cap
+            out += _cap(_dedupe(ring), h, up)
     return _fix(out)
 
 
@@ -248,7 +250,7 @@ def check_guard(name, outline, frame_part, expect, guard):
     err = []
     if abs(area / expect["area_m2"] - 1) > guard["area_tol"]:
         err.append(f"outline area {area:.1f} m2, spec {expect['area_m2']} m2")
-    if abs(d_ang) > guard["angle_tol_deg"]:
+    if abs(d_ang) > expect.get("angle_tol_deg", guard["angle_tol_deg"]):       # a small, almost square tower may carry its own tolerance
         err.append(f"frame angle {ang:.2f} deg, spec {expect['angle_deg']} deg")
     if err:
         raise LandmarkError(f"{name}: OSM changed, review docs/specs/landmarks.md section 1.1 ({'; '.join(err)})")
@@ -652,10 +654,257 @@ def poarta_schei(P, outline_uv):
     return parts
 
 
+def _wedge(rect, h0, h1, side):
+    """A lean-to wedge on a rectangle: it rises from h0 at the far edge to h1 over the edge `side` ("+u", "-u", "+v", "-v"),
+    where it ends in a vertical wall. A `frustum` whose top ring has repeated vertices (spec 19.2 PP7)."""
+    u0, u1, v0, v1 = rect
+    bottom = np.array([(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    a, b = {"-v": (0, 1), "+u": (1, 2), "+v": (2, 3), "-u": (3, 0)}[side]
+    top = bottom.copy()
+    top[(a - 1) % 4], top[(b + 1) % 4] = bottom[a], bottom[b]
+    return frustum(bottom, h0, top, h1)
+
+
+def biserica_petru_pavel(P, outline_uv):
+    """Part 3 section 19.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    pp1, pp2, pp3 = P["PP1"], P["PP2"], P["PP3"]
+    parts.add("PP1", prism(outline_uv, foot, pp1["h"][1]), pp1["color"])
+    parts.add("PP2", box(*pp2["u"], *pp2["v"], *pp2["h"]), pp2["color"])
+    parts.add("PP3", prism(pp3["ring"], *pp3["h"]), pp3["color"])
+    pp4, pp5, pp6 = P["PP4"], P["PP5"], P["PP6"]
+    parts.add("PP4", gable_roof((*pp4["u"], *pp4["v"]), pp4["eave"], pp4["ridge"], "u"), pp4["color"])
+    parts.add("PP5", gable_roof((*pp5["u"], *pp5["v"]), pp5["eave"], pp5["ridge"], "u"), pp5["color"])
+    parts.add("PP6", cone(pp6["base"], pp6["eave"], pp6["apex"], pp6["apex_h"]), pp6["color"])
+    for key in ("PP7", "PP8"):
+        w = P[key]
+        parts.add(key, _wedge((*w["u"], *w["v"]), w["h"][0], w["h"][1], w["high_side"]), w["color"])
+    pp9, pp10, pp11, pp12 = P["PP9"], P["PP10"], P["PP11"], P["PP12"]
+    rect9 = (*pp9["u"], *pp9["v"])
+    parts.add("PP9", box(*rect9, foot, pp9["h"][1]), pp9["color"])
+    parts.add("PP10", box(*_grow(rect9, pp10["grow"]), *pp10["h"]), pp10["color"])
+    c = pp11["centre"]
+    bottom, top = _rect_to_octagon(_grow(rect9, pp11["grow"]), c, pp11["r"])
+    parts.add("PP11.squinch", frustum(bottom, pp10["h"][1], top, pp11["neck_h"][0]), pp11["color"])
+    n0, n1 = pp11["neck_h"]
+    parts.add("PP11.neck", prism(octagon(*c, pp11["r"]), n0, n1), pp11["color"])
+    stack = pp11["stack"]                              # (radius, h) from the neck top to the cone base
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"PP11.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), pp11["color"])
+    parts.add("PP11.cone", cone(octagon(*c, stack[-1][0]), stack[-1][1], c, pp11["apex_h"]), pp11["color"])
+    _finial(parts, "PP12", c, pp12, pp12["color"])
+    for i, r in enumerate(P["PP13"]["boxes"]):
+        parts.add(f"PP13.{i}", box(*r["u"], *r["v"], *P["PP13"]["h"]), P["PP13"]["color"])
+    return parts
+
+
+def biserica_adormirea(P, outline_uv):
+    """Part 3 section 20.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    ad1, ad2, ad3, ad4 = P["AD1"], P["AD2"], P["AD3"], P["AD4"]
+    parts.add("AD1", prism(outline_uv, foot, ad1["h"][1]), ad1["color"])
+    parts.add("AD2", gable_roof((*ad2["u"], *ad2["v"]), ad2["eave"], ad2["ridge"], "u"), ad2["color"])
+    parts.add("AD3", cone(ad3["base"], ad3["eave"], ad3["apex"], ad3["apex_h"]), ad3["color"])
+    parts.add("AD4", hip_roof((*ad4["u"], *ad4["v"]), ad4["eave"], ad4["ridge"]), ad4["color"])
+    ad5, ad6, ad7, ad8, ad9, ad10 = (P[k] for k in ("AD5", "AD6", "AD7", "AD8", "AD9", "AD10"))
+    rect5 = (*ad5["u"], *ad5["v"])
+    c = P["tower_centre"]
+    parts.add("AD5", box(*rect5, foot, ad5["h"][1]), ad5["color"])
+    rect6 = _grow(rect5, ad6["grow"])
+    parts.add("AD6", box(*rect6, *ad6["h"]), ad6["color"])
+    bottom, top = _rect_to_octagon(rect6, c, ad7["r"])
+    parts.add("AD7", frustum(bottom, ad6["h"][1], top, ad7["h"]), ad7["color"])
+    parts.add("AD8.belfry", prism(octagon(*c, ad8["r"]), *ad8["h"]), ad8["color"])
+    parts.add("AD8.cornice", prism(octagon(*c, ad8["cornice_r"]), *ad8["cornice_h"]), ad8["cornice_color"])
+    stack = ad9["stack"]
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"AD9.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), ad9["color"])
+    parts.add("AD9.cone", cone(octagon(*c, stack[-1][0]), stack[-1][1], c, ad9["apex_h"]), ad9["color"])
+    _finial(parts, "AD10", c, ad10, ad10["color"])
+    return parts
+
+
+def _stack(parts, name, c, stack, color):
+    """Frustums of octagons on the axis `c`: `stack` is a list of (radius, h) pairs from bottom to top."""
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(stack[:-1], stack[1:])):
+        parts.add(f"{name}.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), color)
+
+
+def turnul_cu_ceas(P, outline_uv):
+    """Sighisoara spec 3.2. The tower box stands on a level floor (`floor_m`); the gate buildings are the outline minus the box."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    th = P["panel_thickness"]
+    ct1 = P["CT1"]
+    rect = (*ct1["u"], *ct1["v"])
+    c = P["tower_centre"]
+    parts.add("CT1", box(*rect, g0(ct1["h"][0]), ct1["h"][1]), ct1["color"])
+    parts.add("CT2", box(*rect, *P["CT2"]["h"]), P["CT2"]["color"])
+    parts.add("CT3", box(*rect, *P["CT3"]["h"]), P["CT3"]["color"])
+    ct4 = P["CT4"]
+    s = ct4["size"] / 2
+    hh = (ct4["centre_h"] - s, ct4["centre_h"] + s)
+    for i, f in enumerate(ct4["faces"]):
+        parts.add(f"CT4.{i}", panel((f["axis"], f["coord"], f["sign"]), (ct4["along"] - s, ct4["along"] + s, *hh), 0.0, th), ct4["color"])
+    parts.add("CT5", box(*rect, *P["CT5"]["h"]), P["CT5"]["color"])
+    ct6 = P["CT6"]
+    parts.add("CT6", box(*_grow(rect, -ct6["inset"]), *ct6["h"]), ct6["color"])
+    ct7, ct8 = P["CT7"], P["CT8"]
+    parts.add("CT7", frustum(_rect_ring(rect), ct7["h"][0], _rect_ring(ct7["top"]), ct7["h"][1]), ct7["color"])
+    parts.add("CT8", frustum(_rect_ring(ct7["top"]), ct8["h"][0], _rect_ring(ct8["top"]), ct8["h"][1]), ct8["color"])
+    ct9 = P["CT9"]
+    parts.add("CT9", prism(octagon(*c, ct9["r"]), *ct9["h"]), ct9["color"])
+    _stack(parts, "CT10", c, P["CT10"]["stack"], P["CT10"]["color"])
+    ct11 = P["CT11"]
+    parts.add("CT11", prism(octagon(*c, ct11["r"]), *ct11["h"]), ct11["color"])
+    _stack(parts, "CT12", c, P["CT12"]["stack"], P["CT12"]["color"])
+    ct13 = P["CT13"]
+    parts.add("CT13.shaft", prism(octagon(*c, ct13["r"]), *ct13["h"]), ct13["color"])
+    parts.add("CT13.cone", cone(octagon(*c, ct13["cone_r"]), ct13["h"][1], c, ct13["apex_h"]), ct13["color"])
+    ct14 = P["CT14"]
+    _finial(parts, "CT14", c, ct14, ct14["color"])
+    ct15 = P["CT15"]
+    for i, tc in enumerate(ct15["centres"]):
+        s = ct15["base"] / 2
+        t = ct15["top"] / 2
+        parts.add(f"CT15.{i}.pyramid", frustum(_rect_ring((tc[0] - s, tc[0] + s, tc[1] - s, tc[1] + s)), ct15["h"][0],
+                                               _rect_ring((tc[0] - t, tc[0] + t, tc[1] - t, tc[1] + t)), ct15["h"][1]), ct15["pyramid_color"])
+        parts.add(f"CT15.{i}.drum", prism(octagon(*tc, ct15["r"]), *ct15["drum_h"]), ct15["metal_color"])
+        parts.add(f"CT15.{i}.onion", frustum(octagon(*tc, ct15["r"]), ct15["drum_h"][1], octagon(*tc, ct15["onion_r"]), ct15["onion_h"]), ct15["metal_color"])
+        parts.add(f"CT15.{i}.cone", cone(octagon(*tc, ct15["onion_r"]), ct15["onion_h"], tc, ct15["apex_h"]), ct15["pyramid_color"])
+        sp = ct15["spike"] / 2
+        parts.add(f"CT15.{i}.spike", box(tc[0] - sp, tc[0] + sp, tc[1] - sp, tc[1] + sp, ct15["apex_h"], ct15["spike_top"]), ct15["spike_color"])
+    ct16 = P["CT16"]
+    rest = outline_uv.difference(shapely_box(*rect))
+    for k, piece in enumerate(getattr(rest, "geoms", [rest])):
+        if piece.geom_type == "Polygon" and piece.area > 1.0:
+            parts.add(f"CT16.{k}", prism(piece, foot, ct16["h"][1]), ct16["color"])
+    for k, r in enumerate(P["CT17"]["roofs"]):
+        parts.add(f"CT17.{k}", hip_roof((*r["u"], *r["v"]), P["CT17"]["eave"], P["CT17"]["ridge"]), P["CT17"]["color"])
+    return parts
+
+
+def biserica_din_deal(P, outline_uv):
+    """Sighisoara spec 4.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    de1, de2, de3, de4, de5 = (P[k] for k in ("DE1", "DE2", "DE3", "DE4", "DE5"))
+    parts.add("DE1", prism(outline_uv, foot, de1["h"][1]), de1["color"])
+    parts.add("DE2", prism(de2["ring"], *de2["h"]), de2["color"])
+    parts.add("DE3", gable_roof((*de3["u"], *de3["v"]), de3["eave"], de3["ridge"], "u"), de3["color"])
+    parts.add("DE4", gable_roof((*de4["u"], *de4["v"]), de4["eave"], de4["ridge"], "u"), de4["color"])
+    parts.add("DE5", cone(de5["base"], de5["eave"], de5["apex"], de5["apex_h"]), de5["color"])
+    de6, de7, de8, de9, de10, de11 = (P[k] for k in ("DE6", "DE7", "DE8", "DE9", "DE10", "DE11"))
+    rect6 = (*de6["u"], *de6["v"])
+    c = P["tower_centre"]
+    parts.add("DE6", box(*rect6, foot, de6["h"][1]), de6["color"])
+    parts.add("DE7", frustum(_rect_ring(rect6), de7["h"][0], _rect_ring(de7["top"]), de7["h"][1]), de7["color"])
+    parts.add("DE8", box(*de7["top"], *de8["h"]), de8["color"])
+    bottom, top = _rect_to_octagon(_grow(de7["top"], de9["grow"]), c, de9["r"])
+    parts.add("DE9.squinch", frustum(bottom, de8["h"][1], top, de9["h"]), de9["color"])
+    parts.add("DE9.cone", cone(octagon(*c, de9["r"]), de9["h"], c, de9["apex_h"]), de9["color"])
+    parts.add("DE10.ball", prism(octagon(*c, de10["ball_r"]), *de10["ball_h"]), de10["color"])
+    s = de10["spike"] / 2
+    parts.add("DE10.spike", box(c[0] - s, c[0] + s, c[1] - s, c[1] + s, *de10["spike_h"]), de10["color"])
+    parts.add("DE11", _wedge((*de11["u"], *de11["v"]), *de11["h"], de11["high_side"]), de11["color"])
+    return parts
+
+
+def biserica_manastirii(P, outline_uv):
+    """Sighisoara spec 5.2."""
+    parts = Parts()
+    foot = -P["foot"]
+    ma1, ma2, ma3, ma4, ma5, ma6 = (P[k] for k in ("MA1", "MA2", "MA3", "MA4", "MA5", "MA6"))
+    parts.add("MA1", prism(outline_uv, foot, ma1["h"][1]), ma1["color"])
+    parts.add("MA2", gable_roof((*ma2["u"], *ma2["v"]), ma2["eave"], ma2["ridge"], "u"), ma2["color"])
+    parts.add("MA3", cone(ma3["base"], ma3["eave"], ma3["apex"], ma3["apex_h"]), ma3["color"])
+    parts.add("MA4", gable_roof((*ma4["u"], *ma4["v"]), ma4["eave"], ma4["ridge"], "u"), ma4["color"])
+    parts.add("MA5", cone(ma5["base"], ma5["eave"], ma5["apex"], ma5["apex_h"]), ma5["color"])
+    parts.add("MA6", hip_roof((*ma6["u"], *ma6["v"]), ma6["eave"], ma6["ridge"]), ma6["color"])
+    ma7, ma8, ma9 = P["MA7"], P["MA8"], P["MA9"]
+    rect7 = (*ma7["u"], *ma7["v"])
+    c = P["tower_centre"]
+    parts.add("MA7", box(*rect7, foot, ma7["h"][1]), ma7["color"])
+    bottom, top = _rect_to_octagon(_grow(rect7, ma8["grow"]), c, ma8["r"])
+    parts.add("MA8.squinch", frustum(bottom, ma7["h"][1], top, ma8["h"]), ma8["color"])
+    parts.add("MA8.cone", cone(octagon(*c, ma8["r"]), ma8["h"], c, ma8["apex_h"]), ma8["color"])
+    parts.add("MA9.ball", prism(octagon(*c, ma9["ball_r"]), *ma9["ball_h"]), ma9["color"])
+    s = ma9["spike"] / 2
+    parts.add("MA9.spike", box(c[0] - s, c[0] + s, c[1] - s, c[1] + s, *ma9["spike_h"]), ma9["color"])
+    return parts
+
+
+def scara_acoperita(P, outline_uv):
+    """Sighisoara spec 6.3: a covered timber gallery along a line. The frame is the line frame (`u` up the stairs). `profile`:
+    the terrain above z_base at `stations` along `u` (set by build_line_model)."""
+    parts = Parts()
+    z, us = P["profile"], P["stations"]
+    sa1, sa2 = P["SA1"], P["SA2"]
+    low = [(u, h - sa1["foot"]) for u, h in zip(us, z)]
+    high = [(u, h + sa1["eave"]) for u, h in zip(us, z)]
+    parts.add("SA1", slab(low + high[::-1], -sa1["half_width"], sa1["half_width"]), sa1["color"])
+    w = sa2["half_width"]
+    ring = [(u, -w) for u in us] + [(u, w) for u in us[::-1]]
+    zz = list(z) + list(z[::-1])
+    eave = [h + sa1["eave"] for h in zz]
+    ridge = [h + sa2["ridge"] for h in zz]
+    soffit = [h + sa2["soffit"] for h in zz]
+    ridge_ring = [(u, 0.0) for u, _ in ring]
+    parts.add("SA2", loft([(ring, eave), (ridge_ring, ridge), (ring, soffit)]), sa2["color"])
+    return parts
+
+
+def wall_tower(P, outline_uv):
+    """One shared model for the towers of the citadel wall (spec landmarks-sighisoara.md 7, brief 18). A prism of the outline
+    (`body`), an optional wider top (`corbel`), a roof (`roof.kind`: hip, pyramid, cone, cone_hull, mono) or an octagonal top
+    storey (`top`), optional turrets and round arches. All heights are above the floor (`floor_m`)."""
+    parts = Parts()
+    foot = -P["foot"]
+    b = P["body"]
+    parts.add("body", prism(outline_uv, foot, b["h"]), b["color"])
+    u0, v0, u1, v1 = outline_uv.bounds
+    rect = (u0, u1, v0, v1)
+    if "corbel" in P:
+        c = P["corbel"]
+        parts.add("corbel", box(*_grow(rect, c["grow"]), *c["h"]), c["color"])
+    r = P["roof"]
+    g = r.get("grow", 0.0)
+    rect = tuple(r["rect"]) if "rect" in r else rect          # an outline with a tab: the roof stands on the main block
+    if "top" in P:                                           # an octagonal storey and a cone roof (Turnul Cositorarilor)
+        t = P["top"]
+        c = t["centre"]
+        parts.add("top", prism(octagon(*c, t["r"]), *t["h"]), t["color"])
+        parts.add("top.roof", cone(octagon(*c, t["roof_r"]), t["h"][1], c, r["apex_h"]), r["color"])
+    elif r["kind"] == "hip":
+        parts.add("roof", hip_roof(_grow(rect, g), r["eave"], r["ridge"]), r["color"])
+    elif r["kind"] == "pyramid":
+        parts.add("roof", cone(_rect_ring(_grow(rect, g)), r["eave"], r.get("apex", [(u0 + u1) / 2, (v0 + v1) / 2]), r["apex_h"]), r["color"])
+    elif r["kind"] in ("cone", "cone_hull"):
+        poly = outline_uv.convex_hull if r["kind"] == "cone_hull" else outline_uv
+        poly = poly.buffer(g, join_style="mitre") if g else poly
+        ring = _ring(orient(poly, 1.0).exterior.coords)
+        parts.add("roof", cone(ring, r["eave"], r.get("apex", [poly.centroid.x, poly.centroid.y]), r["apex_h"]), r["color"])
+    elif r["kind"] == "mono":
+        parts.add("roof", _wedge(_grow(rect, g), r["eave"], r["ridge"], r["high_side"]), r["color"])
+    for i, tc in enumerate(P.get("turrets", {}).get("centres", [])):
+        _turret(parts, f"turret{i}", P["turrets"], tc)
+    for i, a in enumerate(P.get("arches", [])):
+        arch(parts, f"arch{i}", tuple(a["face"]), a["span"][0], a["span"][1], a["h_spring"], a["dark"], b["color"], top=a.get("top"),
+             thickness=P.get("panel_thickness", 0.05), foot=foot)
+    return parts
+
+
 MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
           "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
           "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
-          "poarta_schei": poarta_schei}
+          "poarta_schei": poarta_schei, "biserica_petru_pavel": biserica_petru_pavel,
+          "biserica_adormirea": biserica_adormirea,
+          # Sighisoara (brief 18, docs/specs/landmarks-sighisoara.md)
+          "turnul_cu_ceas": turnul_cu_ceas, "biserica_din_deal": biserica_din_deal, "biserica_manastirii": biserica_manastirii,
+          "scara_acoperita": scara_acoperita, "wall_tower": wall_tower}
 
 
 # ---------------------------------------------------------------- scene hook
@@ -668,14 +917,16 @@ def load_landmarks(path):
 class Model:
     """A built landmark in scene coordinates."""
 
-    def __init__(self, parts, frame, base_y):
+    def __init__(self, parts, frame, base_y, floor=0.0):
+        """`floor`: the level floor above `base_y` (spec landmarks-sighisoara.md 2.2). Heights `h` of the parts are above the
+        floor, so a part that starts at the foot has a negative `h`; `max_h` is above the floor too."""
         cx, cy, a = frame
         ca, sa = np.cos(np.radians(a)), np.sin(np.radians(a))
-        self.parts, self.base_y = [], base_y
+        self.parts, self.base_y, self.floor = [], base_y, floor
         for name, m, col in parts.items:
             u, v, h = m[..., 0], m[..., 1], m[..., 2]
             east, north = cx + u * ca - v * sa, cy + u * sa + v * ca
-            self.parts.append((name, np.stack([east, base_y + h, -north], axis=-1), col))
+            self.parts.append((name, np.stack([east, base_y + floor + h, -north], axis=-1), col))
         self.local = parts
         self.max_h = max(m[..., 2].max() for _, m, _ in parts.items)
 
@@ -690,27 +941,83 @@ class Model:
         return sum(len(m) for _, m, _ in self.parts)
 
 
+def floor_of(P, outline, terrain, low):
+    """`floor_m` of a landmark (spec landmarks-sighisoara.md 2.2): a number, or "centroid" for the terrain at the outline
+    centroid minus the lowest outline sample. Default 0."""
+    f = P.get("floor_m", 0.0)
+    if f == "centroid":
+        c = outline.centroid
+        f = round(max(float(terrain.height(c.x, c.y)) - low, 0.0), 1)
+    return float(f)
+
+
 def build_model(key, cfg, outline, frame_part, terrain):
-    """Build one landmark. `outline`, `frame_part`: shapely polygons in scene metres (x east, y north)."""
+    """Build one landmark. `outline`, `frame_part`: shapely polygons in scene metres (x east, y north). `key` names the
+    YAML entry; `model:` in the entry names the function (several entries can share one, like `wall_tower`)."""
     P = cfg[key]
     ang = check_guard(P["name"], outline, frame_part, P["expect"], cfg["guard"])
     c = outline.centroid
     ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
     uv = Polygon([((x - c.x) * ca + (y - c.y) * sa, -(x - c.x) * sa + (y - c.y) * ca) for x, y in outline.exterior.coords])
     low, high = building_base(outline, terrain)
-    parts = MODELS[key]({**P, "foot": cfg["foot_m"]}, uv)
-    model = Model(parts, (c.x, c.y, ang), low)
+    floor = floor_of(P, outline, terrain, low)
+    # the walls go down to z_base - foot_m: above the floor that is a foot of foot_m + floor_m
+    parts = MODELS[P.get("model", key)]({**P, "foot": cfg["foot_m"] + floor}, uv)
+    model = Model(parts, (c.x, c.y, ang), low, floor)
     if abs(model.max_h - P["height_m"]) > 0.01:
         raise LandmarkError(f"{P['name']}: highest point {model.max_h:.2f} m, spec {P['height_m']} m")
-    log.info("landmark %s: %d triangles, frame (%.2f, %.2f) a=%.2f, base %.2f m, terrain relief under the outline %.2f m",
-             key, model.triangles, c.x, c.y, ang, low, high - low)
+    log.info("landmark %s: %d triangles, frame (%.2f, %.2f) a=%.2f, base %.2f m, floor %.1f m, terrain relief under the outline %.2f m",
+             key, model.triangles, c.x, c.y, ang, low, floor, high - low)
     return model
 
 
-def apply_landmarks(path, buildings, items, terrain):
+def check_line_guard(name, line, expect, tol=0.02, angle_tol=1.0):
+    """Guard of a line anchor: length (2 percent), bearing from north (1 degree, not folded) and the first node (1 m)."""
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    bearing = float(np.degrees(np.arctan2(x1 - x0, y1 - y0)) % 360)
+    err = []
+    if abs(line.length / expect["length_m"] - 1) > tol:
+        err.append(f"length {line.length:.1f} m, spec {expect['length_m']} m")
+    if abs(_wrap180(bearing - expect["bearing_deg"])) > angle_tol:
+        err.append(f"bearing {bearing:.2f} deg, spec {expect['bearing_deg']} deg")
+    if "start" in expect and np.hypot(x0 - expect["start"][0], y0 - expect["start"][1]) > 1.0:
+        err.append(f"first node ({x0:.1f}, {y0:.1f}), spec {tuple(expect['start'])}")
+    if err:
+        raise LandmarkError(f"{name}: OSM changed, review docs/specs/landmarks-sighisoara.md section 6.1 ({'; '.join(err)})")
+    return bearing
+
+
+STATIONS = 10        # the profile of a line landmark has STATIONS + 1 points (spec landmarks-sighisoara.md 6.2)
+
+
+def build_line_model(key, cfg, line, terrain):
+    """A landmark on a line (spec landmarks-sighisoara.md 6.1). Frame: origin at the first node, `u` towards the last node,
+    `v` = `u` turned 90 degrees counter-clockwise, `z_base` = terrain at the first node. The profile is the terrain at
+    STATIONS + 1 equal steps along the line, above `z_base`. The model gets `profile` and `stations` in its parameters."""
+    P = cfg[key]
+    bearing = check_line_guard(P["name"], line, P["expect"])
+    (x0, y0), (x1, y1) = line.coords[0], line.coords[-1]
+    L = line.length
+    ang = 90.0 - bearing                                  # angle of `u` from east, counter-clockwise
+    ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
+    stations = [L * i / STATIONS for i in range(STATIONS + 1)]
+    ground = np.array([float(terrain.height(x0 + u * ca, y0 + u * sa)) for u in stations])
+    base = float(ground[0])
+    profile = [round(float(g) - base, 2) for g in ground]
+    parts = MODELS[P.get("model", key)]({**P, "foot": cfg["foot_m"], "profile": profile, "stations": stations, "length": L}, None)
+    model = Model(parts, (x0, y0, ang), base)
+    if abs(model.max_h - max(profile) - P["height_m"]) > 0.01:
+        raise LandmarkError(f"{P['name']}: highest point {model.max_h - max(profile):.2f} m above the stairs, spec {P['height_m']} m")
+    log.info("landmark %s: %d triangles, line %.1f m, bearing %.1f, base %.2f m, rise %.1f m, profile %s",
+             key, model.triangles, L, bearing, base, max(profile), profile)
+    return model
+
+
+def apply_landmarks(path, buildings, items, terrain, lines=None):
     """Replace the generated volumes of the landmarks by their models.
 
-    `items`: list of (osm id, polygon) for outlines and parts, local metres. Return the new building list.
+    `items`: list of (osm id, polygon) for outlines and parts, local metres. `lines`: {osm id: LineString} for landmarks
+    with `anchor: line` (they replace nothing). Return the new building list.
     A town without a landmarks file builds as before.
     """
     cfg = load_landmarks(path)
@@ -721,10 +1028,21 @@ def apply_landmarks(path, buildings, items, terrain):
         if osm not in polys or p.area > polys[osm].area:
             polys[osm] = p
     out, models = list(buildings), []
-    for key in MODELS:
-        if key not in cfg:
-            continue
+    keys = [k for k in cfg if isinstance(cfg[k], dict) and "outline" in cfg[k]]
+    for key in keys:
         P = cfg[key]
+        if P.get("anchor") == "line":
+            line = (lines or {}).get(P["outline"])
+            if line is None:
+                continue                               # the line lies outside this scene
+            model = build_line_model(key, cfg, line, terrain)
+            fid = max([b.fid for b in out], default=0) + 1
+            out.append(Building(
+                fid=fid, osm=P["outline"], poly=line.buffer(P["footprint_m"] / 2, cap_style="flat"), kind="landmark", name=P["name"],
+                height_m=P["height_m"], eave_m=P["eave_m"], roof_shape="landmark", height_method="landmark_model",
+                height_source={"dataset": "docs/specs/landmarks.md", "id": key}, model=model))
+            log.info("landmark %s: fid %d, a line, nothing suppressed", key, fid)
+            continue
         outline = polys.get(P["outline"])
         if outline is None:
             continue                                   # the landmark lies outside this scene
@@ -743,32 +1061,58 @@ def apply_landmarks(path, buildings, items, terrain):
             fid=fid, osm=P["outline"], poly=outline, kind="landmark", name=P["name"],
             height_m=round(model.max_h, 2), eave_m=P["eave_m"], roof_shape="landmark",
             height_method="landmark_model", height_source={"dataset": "docs/specs/landmarks.md", "id": key},
-            model=model))
+            floor_m=round(model.floor, 2) if model.floor else None, model=model))
     out.sort(key=lambda b: b.fid)
     return out
 
 
 # ---------------------------------------------------------------- the BRASOV sign on Tampa (brief 16)
 
-def _letter_boxes(ch, w, t):
-    """Strokes of one block letter in unit coordinates (x 0 .. w, y 0 .. 1) as rectangles (x0, x1, y0, y1) and
-    parallelograms ([(x, y), ...]). `t` is the stroke width. The comma of the S-cedilla is omitted."""
-    top, mid, bot = (0, w, 1 - t, 1), (0, w, 0.5 - t / 2, 0.5 + t / 2), (0, w, 0, t)
-    left, right = (0, t, 0, 1), (w - t, w, 0, 1)
-    rect = {"B": [left, top, mid, bot, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
-            "R": [left, top, mid, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
-            "A": [left, right, top, mid],
-            "S": [top, mid, bot, (0, t, 0.5, 1), (w - t, w, 0, 0.5)],
-            "O": [left, right, top, bot], "V": []}
-    k = 1.3 * t
-    poly = {"V": [[(0, 1), (k, 1), (w / 2 + k / 2, 0), (w / 2 - k / 2, 0)], [(w, 1), (w - k, 1), (w / 2 - k / 2, 0), (w / 2 + k / 2, 0)]]}
-    return rect[ch], poly.get(ch, [])
+def _chamfer_ring(x0, x1, y0, y1, t, c):
+    """A rectangular ring with chamfered corners: outer chamfer c, inner chamfer c / 2 (a rounded O, B, R and so on)."""
+    def octa(a0, a1, b0, b1, k):
+        return [(a0 + k, b0), (a1 - k, b0), (a1, b0 + k), (a1, b1 - k), (a1 - k, b1), (a0 + k, b1), (a0, b1 - k), (a0, b0 + k)]
+    return Polygon(octa(x0, x1, y0, y1, c), [octa(x0 + t, x1 - t, y0 + t, y1 - t, c / 2)])
+
+
+def _rect_poly(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def _letter_shapes(ch, w, t):
+    """The strokes of one letter in unit coordinates (x 0 .. w, y 0 .. 1; the cedilla goes below y 0) as polygons (a point
+    list or a shapely Polygon with a hole). `t` is the stroke width. Each letter has its own shape: the bowls of B and R are
+    rings, the R has a diagonal leg, the A has a pointed top and a crossbar, the S has a cedilla, the O is a rounded ring, the
+    V is two slanted strokes (brief 18)."""
+    k, c = 1.3 * t, 0.9 * t
+    stem = _rect_poly(0, t, 0, 1)
+    if ch == "B":
+        return [stem, _chamfer_ring(0, w - 0.02, 0.5 - t / 2, 1, t, c), _chamfer_ring(0, w, 0, 0.5 + t / 2, t, c)]
+    if ch == "R":
+        return [stem, _chamfer_ring(0, w, 0.46, 1, t, c),
+                [(0.3 * w, 0.5), (0.3 * w + k, 0.5), (w, 0), (w - k, 0)]]
+    if ch == "A":
+        return [[(0, 0), (k, 0), (w / 2 + k / 2, 1), (w / 2 - k / 2, 1)],
+                [(w, 0), (w - k, 0), (w / 2 - k / 2, 1), (w / 2 + k / 2, 1)],
+                _rect_poly(0.2 * w, 0.8 * w, 0.2, 0.2 + 0.8 * t)]
+    if ch in ("S", "Ș"):
+        out = [_rect_poly(0, w, 1 - t, 1), _rect_poly(0, w, 0.5 - t / 2, 0.5 + t / 2), _rect_poly(0, w, 0, t),
+               _rect_poly(0, t, 0.5, 1), _rect_poly(w - t, w, 0, 0.5)]
+        if ch == "Ș":      # the comma under the letter
+            out.append([(0.42 * w, 0.0), (0.42 * w + 0.7 * t, 0.0), (0.42 * w + 0.35 * t, -0.2), (0.42 * w - 0.35 * t, -0.2)])
+        return out
+    if ch == "O":
+        return [_chamfer_ring(0, w, 0, 1, t, 0.3 * w)]
+    if ch == "V":
+        return [[(0, 1), (k, 1), (w / 2 + k / 2, 0), (w / 2 - k / 2, 0)], [(w, 1), (w - k, 1), (w / 2 - k / 2, 0), (w / 2 + k / 2, 0)]]
+    raise ValueError(f"no shape for the letter {ch!r}")
 
 
 def sign_model(P, terrain, node_xy):
     """The letters of `P["text"]` on posts, facing the point `P["facing"]`. Return (Model, footprint polygon in scene
     metres). Local frame: u along the sign (reading to the right as seen from the town), v away from the town, h up."""
     h, depth, lift = P["letter_h"], P["letter_depth"], P["lift"]
+    lean = float(np.tan(np.radians(P.get("lean_deg", 0.0))))      # the letters lean back, like a sign laid on a slope (brief 18)
     w, gap, t = P["letter_w"] * h, P["gap"] * h, P["stroke"] * h
     text = P["text"]
     fx, fy = P["facing"]
@@ -786,11 +1130,15 @@ def sign_model(P, terrain, node_xy):
     parts = Parts()
     for i, ch in enumerate(text):
         x0 = u0 + i * (w + gap)
-        rects, polys = _letter_boxes("S" if ch == "Ș" else ch, w / h, t / h)
-        for k, (a0, a1, b0, b1) in enumerate(rects):
-            parts.add(f"L{i}.{ch}.{k}", box(x0 + a0 * h, x0 + a1 * h, 0.0, depth, h0 + b0 * h, h0 + b1 * h), P["colour"])
-        for k, pts in enumerate(polys):
-            parts.add(f"L{i}.{ch}.p{k}", slab([(x0 + x * h, h0 + y * h) for x, y in pts], 0.0, depth), P["colour"])
+        for k, shape in enumerate(_letter_shapes(ch, w / h, t / h)):
+            if isinstance(shape, Polygon):
+                shape = Polygon([(x0 + x * h, h0 + y * h) for x, y in shape.exterior.coords],
+                                [[(x0 + x * h, h0 + y * h) for x, y in r.coords] for r in shape.interiors])
+            else:
+                shape = [(x0 + x * h, h0 + y * h) for x, y in shape]
+            m = slab(shape, 0.0, depth)
+            m[..., 1] += (m[..., 2] - h0) * lean        # lean back: a shear keeps the heights and the closed volume
+            parts.add(f"L{i}.{ch}.{k}", m, P["colour"])
         post = P["post"]
         for j, fu in enumerate((0.2, 0.8)):
             u = x0 + fu * w
@@ -798,7 +1146,7 @@ def sign_model(P, terrain, node_xy):
                                           float(ground[i] - base_y) - 0.5, h0 - 0.3), P["frame_colour"])
     parts.add("beam", box(u0, -u0, depth * 0.3 - 0.05, depth * 0.3 + P["post"] + 0.05, h0 - 0.3, h0), P["frame_colour"])
     model = Model(parts, (node_xy[0], node_xy[1], ang), base_y)
-    ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]
+    ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]       # the footprint ignores the lean: its centroid stays on the beam
     return model, Polygon(ring)
 
 
