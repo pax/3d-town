@@ -1,4 +1,4 @@
-"""Height chain: override, OSM height, OSM levels, EUBUCCO match, local type median, default.
+"""Height chain: override, OSM height, OSM levels, EUBUCCO match, EUBUCCO area transfer, local type median, default.
 
 The match rule comes from scripts/audit_heights.py: IoU >= 0.65 in EPSG:3035, unique in both directions.
 """
@@ -27,7 +27,17 @@ ROOF_ALLOWANCE = 3.0   # most that a pitched roof from floor counts rises above 
 DEFAULT_M = 8.0
 MIN_TYPE_SAMPLE = 5
 MIN_H, MAX_H = 3.0, 150.0
-METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "default"]
+METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "eubucco_area", "default"]
+# area-weighted transfer (brief 14)
+TRANSFER_MIN_COVER = 0.5     # EUBUCCO polygons must cover at least this share of the outline
+TRANSFER_MIN_PIECE_M2 = 1.0  # an overlap smaller than this is a sliver and gives no height
+# A EUBUCCO polygon much larger than the outline is a merged block. Its height belongs to the whole block:
+# the model's heights grow with the footprint (Brasov: 7 m below 100 m2, 17 m above 1500 m2). Such a polygon gives nothing.
+TRANSFER_MAX_ROW_RATIO = 2.0
+# EUBUCCO-only footprints (brief 14)
+FILL_MAX_OVERLAP = 0.10      # a row that overlaps OSM buildings by more than this share of its area is not new
+FILL_MIN_AREA_M2 = 15.0      # smaller machine outlines are sheds and noise
+FILL_SIMPLIFY_M = 0.5        # machine outlines are jagged
 
 
 def load_eubucco(path, bbox_3035):
@@ -92,13 +102,67 @@ def match_eubucco(polys_3035, rows):
     return matches
 
 
+def transfer_heights(polys_3035, rows, max_row_ratio=TRANSFER_MAX_ROW_RATIO):
+    """Area-weighted EUBUCCO height for outlines that have no one-to-one match.
+
+    Only the overlap inside the outline counts: the EUBUCCO polygons are cut to the outline, so a
+    neighbour or a courtyard gives nothing. The outline needs EUBUCCO polygons with a height that
+    cover at least TRANSFER_MIN_COVER of its area (the union of the overlaps, so that overlapping
+    rows are not counted twice). A polygon whose whole area exceeds `max_row_ratio` times the outline area is
+    left out (merged block). The height is the mean of the row heights, weighted by the overlap area.
+    Return {index: {height, ids, covered, spread_m, interval_m}}."""
+    cands = [r for r in rows if r["height"] is not None]
+    if not cands or not polys_3035:
+        return {}
+    tree = STRtree([r["geom"] for r in cands])
+    out = {}
+    for i, p in enumerate(polys_3035):
+        if p.area <= 0:
+            continue
+        parts = []
+        for j in tree.query(p):
+            piece = p.intersection(cands[j]["geom"])
+            if piece.area >= TRANSFER_MIN_PIECE_M2 and cands[j]["geom"].area <= max_row_ratio * p.area:
+                parts.append((j, piece))
+        if not parts:
+            continue
+        covered = shapely.union_all([g for _, g in parts]).area / p.area
+        if covered < TRANSFER_MIN_COVER:
+            continue
+        w = np.array([g.area for _, g in parts])
+        h = np.array([cands[j]["height"] for j, _ in parts])
+        order = sorted(range(len(parts)), key=lambda k: str(cands[parts[k][0]]["id"]))
+        out[i] = {"height": float((w * h).sum() / w.sum()), "covered": min(covered, 1.0),
+                  "ids": [cands[parts[k][0]]["id"] for k in order],
+                  "spread_m": [float(h.min()), float(h.max())],
+                  "interval": None}
+    return out
+
+
+def eubucco_only(polys_3035, rows):
+    """Indices into `rows` of EUBUCCO polygons that give a new building: a height, an area of at
+    least FILL_MIN_AREA_M2, and an overlap with the OSM outlines of at most FILL_MAX_OVERLAP of the row area."""
+    if not rows:
+        return []
+    osm_union = shapely.union_all(polys_3035) if polys_3035 else None
+    keep = []
+    for j, r in enumerate(rows):
+        g = r["geom"]
+        if r["height"] is None or g.area < FILL_MIN_AREA_M2:
+            continue
+        if osm_union is not None and g.intersection(osm_union).area > FILL_MAX_OVERLAP * g.area:
+            continue
+        keep.append(j)
+    return keep
+
+
 def load_overrides(folder):
     path = Path(folder) / "heights.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def assign_heights(items, matches, overrides, finish=True, half_det=None):
-    """Apply the chain. `half_det`: half the side of the detailed square; an item whose representative
+def assign_heights(items, matches, overrides, finish=True, half_det=None, transfers=None):
+    """Apply the chain. `transfers`: result of transfer_heights (None: the rule is off). `half_det`: half the side of the detailed square; an item whose representative
     point lies outside it is a context volume and is always flat, so it gets no roof allowance. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
     height_m, eave_hint, levels, height_method, height_source. Items without a known height are
     returned in `pending`; with finish=True they receive the type median or the default."""
@@ -131,6 +195,13 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None):
             it.update(height_m=m["height"], height_method="eubucco_estimate",
                       height_source={"dataset": "EUBUCCO v0.2", "id": m["id"], "iou": round(m["iou"], 3),
                                      "interval_m": m["interval"], "source": m["source"]})
+        elif transfers and k in transfers:
+            t = transfers[k]
+            it.update(height_m=t["height"], height_method="eubucco_area",
+                      height_source={"dataset": "EUBUCCO v0.2", "ids": t["ids"], "covered": round(t["covered"], 3),
+                                     "spread_m": [round(v, 1) for v in t["spread_m"]],
+                                     "rule": f"mean of the overlapping heights, weighted by the overlap area; "
+                                             f"EUBUCCO covers at least {TRANSFER_MIN_COVER:.0%} of the outline"})
         else:
             pending.append(it)
             continue

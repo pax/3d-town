@@ -1,7 +1,7 @@
 from shapely import box
 
 from pipeline.features import parse_levels, parse_number
-from pipeline.heights import assign_heights, match_eubucco
+from pipeline.heights import assign_heights, eubucco_only, match_eubucco, transfer_heights
 
 
 def item(osm, tags, poly=None):
@@ -79,3 +79,73 @@ def test_context_buildings_get_no_roof_allowance():
     assign_heights([inside, outside], {}, {}, half_det=250.0)
     assert inside["height_m"] == 9.0 and inside["eave_hint"] == 6.0
     assert outside["height_m"] == 6.0 and outside["eave_hint"] is None
+
+
+def row(id_, geom, h, interval=None):
+    return {"id": id_, "geom": geom, "height": h, "source": "estimated", "interval": interval}
+
+
+def test_transfer_building_split_in_two_eubucco_polygons():
+    """One OSM outline, two EUBUCCO halves of 10 and 20 m (areas 60 and 40): the weighted mean is 14 m."""
+    outline = box(0, 0, 10, 10)
+    rows = [row("A", box(0, 0, 6, 10), 10.0), row("B", box(6, 0, 10, 10), 20.0)]
+    assert match_eubucco([outline], rows) == {}                        # no one-to-one match: IoU 0.6 and 0.4
+    t = transfer_heights([outline], rows)[0]
+    assert abs(t["height"] - 14.0) < 1e-9 and t["ids"] == ["A", "B"]
+    assert t["covered"] == 1.0 and t["spread_m"] == [10.0, 20.0]
+
+
+def test_transfer_takes_nothing_across_a_courtyard_or_from_a_neighbour():
+    """The outline is a ring around a courtyard. A tall EUBUCCO polygon fills the courtyard and one stands next door."""
+    ring = box(0, 0, 20, 20).difference(box(6, 6, 14, 14))
+    rows = [row("court", box(6, 6, 14, 14), 40.0), row("next", box(20, 0, 40, 20), 30.0)]
+    assert transfer_heights([ring], rows) == {}                        # nothing overlaps the ring
+    rows.append(row("own", box(0, 0, 20, 20), 9.0))                   # a polygon over the whole block
+    t = transfer_heights([ring], rows)[0]
+    assert t["ids"] == ["own"] and t["height"] == 9.0                 # courtyard and neighbour do not count
+
+
+def test_transfer_needs_half_of_the_outline_covered():
+    outline = box(0, 0, 10, 10)
+    assert transfer_heights([outline], [row("A", box(0, 0, 4, 10), 12.0)]) == {}          # 40 %
+    t = transfer_heights([outline], [row("A", box(0, 0, 5, 10), 12.0)])[0]                # 50 %
+    assert t["height"] == 12.0 and abs(t["covered"] - 0.5) < 1e-9
+    # overlapping rows count once in the covered share
+    assert transfer_heights([outline], [row("A", box(0, 0, 4, 10), 12.0), row("B", box(0, 0, 4, 10), 14.0)]) == {}
+    # a row without a height gives nothing
+    assert transfer_heights([outline], [row("A", outline, None)]) == {}
+
+
+def test_transfer_ignores_a_merged_block_polygon():
+    """A EUBUCCO polygon over a whole block (here 10 times the outline) gives its height to no single building."""
+    outline = box(0, 0, 10, 10)
+    block = row("block", box(0, 0, 100, 10), 30.0)                      # outline area 100, block area 1000
+    assert transfer_heights([outline], [block]) == {}
+    assert transfer_heights([outline], [block], max_row_ratio=20)[0]["height"] == 30.0
+    near = row("near", box(0, 0, 14, 14), 12.0)                         # 1.96 times: still a match of sizes
+    assert transfer_heights([outline], [near])[0]["height"] == 12.0
+
+
+def test_chain_puts_area_transfer_between_match_and_default():
+    transfers = {0: {"height": 11.0, "ids": ["A"], "covered": 0.8, "spread_m": [10.0, 12.0], "interval": None},
+                 1: {"height": 11.0, "ids": ["A"], "covered": 0.8, "spread_m": [10.0, 12.0], "interval": None},
+                 2: {"height": 11.0, "ids": ["A"], "covered": 0.8, "spread_m": [10.0, 12.0], "interval": None}}
+    match = {"height": 14.0, "id": "X", "iou": 0.9, "interval": None, "source": "estimated"}
+    items = [item("way/1", {}), item("way/2", {}), item("way/3", {"height": "20"}), item("way/4", {})]
+    assign_heights(items, {1: match}, {}, transfers=transfers)
+    assert [i["height_method"] for i in items] == ["eubucco_area", "eubucco_estimate", "osm_height", "default"]
+    src = items[0]["height_source"]
+    assert items[0]["height_m"] == 11.0 and src["ids"] == ["A"] and src["covered"] == 0.8 and src["spread_m"] == [10.0, 12.0]
+    plain = [item("way/1", {})]
+    assign_heights(plain, {}, {}, transfers=None)                      # the rule is off: the default stays
+    assert plain[0]["height_method"] == "default"
+
+
+def test_eubucco_only_rows():
+    osm = [box(0, 0, 10, 10)]
+    rows = [row("same", box(0, 0, 10, 10), 9.0),                       # an OSM building is there
+            row("edge", box(9.5, 0, 19.5, 10), 9.0),                   # 5 % overlap: new
+            row("new", box(50, 0, 60, 10), 12.0),
+            row("nohgt", box(70, 0, 80, 10), None),
+            row("tiny", box(90, 0, 93, 3), 5.0)]                       # 9 m2: noise
+    assert [rows[j]["id"] for j in eubucco_only(osm, rows)] == ["edge", "new"]

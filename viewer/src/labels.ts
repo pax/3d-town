@@ -1,4 +1,4 @@
-import type { Building } from './types';
+import type { Building, HeightSource } from './types';
 
 export interface MethodInfo {
   key: string;
@@ -13,6 +13,7 @@ export const METHODS: MethodInfo[] = [
   { key: 'osm_height', label: 'Înălțime cartografiată', colour: '#2d7fd1' },
   { key: 'osm_levels', label: 'Din numărul de etaje', colour: '#26a6b8' },
   { key: 'eubucco_estimate', label: 'Estimată', colour: '#e8962b' },
+  { key: 'eubucco_area', label: 'Estimată pe suprafață', colour: '#9aa52f' },
   { key: 'default', label: 'Implicită', colour: '#c9473d' },
 ];
 
@@ -80,9 +81,16 @@ const fmt = (v: number, d = 1): string => String(Number(v.toFixed(d))).replace('
 /** Rows of the building card below the height line. */
 export function sourceRows(b: Building): CardRow[] {
   const rows: CardRow[] = [];
-  const s = b.height_source;
+  // `eubucco_area` (scene contract, brief 14) adds ids, covered and spread_m; a EUBUCCO-only building adds footprint
+  const s = b.height_source as (HeightSource & { ids?: string[]; covered?: number; spread_m?: [number, number]; footprint?: string }) | undefined;
   if (s?.dataset) rows.push({ label: 'Sursă', value: datasetLabel(s.dataset) });
   if (s?.id && s.dataset?.startsWith('EUBUCCO')) rows.push({ label: 'Identificator', value: s.id });
+  if (s?.ids?.length) rows.push({ label: 'Identificatori', value: s.ids.length <= 3 ? s.ids.join(', ') : `${s.ids.length} poligoane` });
+  if (typeof s?.covered === 'number') rows.push({ label: 'Acoperire', value: `${Math.round(s.covered * 100)} %`, hint: 'Partea din conturul clădirii acoperită de poligoanele EUBUCCO.' });
+  if (s?.spread_m) {
+    rows.push({ label: 'Înălțimi folosite', value: `${Math.round(s.spread_m[0])}–${Math.round(s.spread_m[1])} m`, hint: 'Cea mai mică și cea mai mare înălțime dintre poligoanele care se suprapun.' });
+  }
+  if (s?.footprint) rows.push({ label: 'Contur', value: 'EUBUCCO, fără clădire în OSM' });
   if (typeof s?.iou === 'number') rows.push({ label: 'Potrivire (IoU)', value: fmt(s.iou, 3) });
   if (s?.interval_m) {
     // EUBUCCO bounds are the spread of 10 model runs. They are not the error of the height.
@@ -143,4 +151,4 @@ export function releaseNotice(m: { licence?: string; sources: { name: string; li
 }
 
 /** True when the height is an estimate that the visitor must see labelled as such. */
-export const isEstimate = (b: Building): boolean => b.height_method === 'eubucco_estimate' || b.height_method === 'default' || b.height_method === 'landmark_model';
+export const isEstimate = (b: Building): boolean => b.height_method === 'eubucco_estimate' || b.height_method === 'eubucco_area' || b.height_method === 'default' || b.height_method === 'landmark_model';
