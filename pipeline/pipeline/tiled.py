@@ -18,8 +18,8 @@ from .scene import PALETTE, Layer, _to_scene, add_building, ground_colour, roof_
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city")
-FID_LAYERS = ("walls", "roofs", "landmarks")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit")
+FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
 OVERVIEW_MIN_AREA_M2 = 40.0  # smaller buildings stay out of the overview
@@ -78,7 +78,11 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             layers["walls_city"].add(v, f, c)
     for b in buildings:
         if b.model is not None:
-            by_id[b.tile]["landmarks"].add(*b.model.arrays(), fid=b.fid)
+            if b.model.has_unlit:       # contract v2.4: the faces that the viewer draws without lighting
+                by_id[b.tile]["landmarks_unlit"].add(*b.model.arrays(unlit=True), fid=b.fid)
+            lit = b.model.arrays(unlit=False)
+            if lit is not None:
+                by_id[b.tile]["landmarks"].add(*lit, fid=b.fid)
     streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     generated = [b for b in buildings if b.model is None]
     landmark_outlines = [b.poly for b in buildings if b.model is not None]
@@ -204,7 +208,11 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     kept = 0
     for b in buildings:
         if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar
-            layers.setdefault(f"ovl_{b.tile}", Layer()).add(*b.model.arrays(), fid=b.fid)
+            if b.model.has_unlit:
+                layers.setdefault(f"ovu_{b.tile}", Layer()).add(*b.model.arrays(unlit=True), fid=b.fid)
+            lit = b.model.arrays(unlit=False)
+            if lit is not None:
+                layers.setdefault(f"ovl_{b.tile}", Layer()).add(*lit, fid=b.fid)
             kept += 1
             continue
         ring = Polygon(b.poly.exterior).simplify(OVERVIEW_SIMPLIFY_M, preserve_topology=True)

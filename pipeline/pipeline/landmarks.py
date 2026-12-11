@@ -923,6 +923,7 @@ class Model:
         cx, cy, a = frame
         ca, sa = np.cos(np.radians(a)), np.sin(np.radians(a))
         self.parts, self.base_y, self.floor = [], base_y, floor
+        self.unlit_prefix = ()          # names of the parts that go to the unlit layer (brief 20: the letters of the sign)
         for name, m, col in parts.items:
             u, v, h = m[..., 0], m[..., 1], m[..., 2]
             east, north = cx + u * ca - v * sa, cy + u * sa + v * ca
@@ -930,11 +931,19 @@ class Model:
         self.local = parts
         self.max_h = max(m[..., 2].max() for _, m, _ in parts.items)
 
-    def arrays(self):
-        """Scene vertices (3M, 3), faces (M, 3) and colours (3M, 3), flat shaded."""
-        v = np.concatenate([m.reshape(-1, 3) for _, m, _ in self.parts])
-        c = np.concatenate([np.tile(col, (len(m) * 3, 1)) for _, m, col in self.parts]).astype(np.uint8)
+    def arrays(self, unlit=None):
+        """Scene vertices (3M, 3), faces (M, 3) and colours (3M, 3), flat shaded. `unlit`: None for every part, True for
+        the parts that the viewer draws without lighting (names that start with one of `unlit_prefix`), False for the rest."""
+        parts = [p for p in self.parts if unlit is None or p[0].startswith(self.unlit_prefix) == unlit]
+        if not parts:
+            return None
+        v = np.concatenate([m.reshape(-1, 3) for _, m, _ in parts])
+        c = np.concatenate([np.tile(col, (len(m) * 3, 1)) for _, m, col in parts]).astype(np.uint8)
         return v, np.arange(len(v)).reshape(-1, 3), c
+
+    @property
+    def has_unlit(self):
+        return bool(self.unlit_prefix) and any(n.startswith(self.unlit_prefix) for n, _, _ in self.parts)
 
     @property
     def triangles(self):
@@ -1146,6 +1155,7 @@ def sign_model(P, terrain, node_xy):
                                           float(ground[i] - base_y) - 0.5, h0 - 0.3), P["frame_colour"])
     parts.add("beam", box(u0, -u0, depth * 0.3 - 0.05, depth * 0.3 + P["post"] + 0.05, h0 - 0.3, h0), P["frame_colour"])
     model = Model(parts, (node_xy[0], node_xy[1], ang), base_y)
+    model.unlit_prefix = ("L",)          # the letters L<i>.<char>.<k>; the posts and the beam stay lit
     ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]       # the footprint ignores the lean: its centroid stays on the beam
     return model, Polygon(ring)
 

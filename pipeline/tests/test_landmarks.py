@@ -562,3 +562,14 @@ def test_casa_sfatului_top_is_49_m_and_the_tower_head_keeps_its_order():
     assert P["T3"]["h"][0] == 39.5 and P["T3"]["h"][1] == P["T5"]["h"][0] and P["T5"]["h"][1] == P["T6"]["stack"][0][1]
     assert P["T6"]["stack"][-1][1] == P["T7"]["h"][0] and P["T7"]["h"][1] == 49.0
     assert P["T4"]["h"][1] <= P["T3"]["h"][1]
+
+
+def test_the_letters_of_the_sign_go_to_the_unlit_layer_and_the_rest_stays_lit():
+    """Contract v2.4: `Model.arrays(unlit=True)` holds the letters, `unlit=False` the posts and the beam; no other landmark has unlit parts."""
+    model, _ = lm.sign_model(SIGN, terrain(), (0.0, 600.0))
+    lit, unlit, everything = model.arrays(unlit=False), model.arrays(unlit=True), model.arrays()
+    assert model.has_unlit and len(lit[1]) + len(unlit[1]) == len(everything[1])
+    assert len(unlit[1]) == sum(len(m) for n, m, _ in model.parts if n.startswith("L"))
+    assert (unlit[2] == (0xF4, 0xF2, 0xEC)).all() and not (lit[2] == (0xF4, 0xF2, 0xEC)).all()      # letter colour; grey posts
+    other = lm.build_model("turnul_negru", CFG, poly(CFG["turnul_negru"]["outline"]), poly(CFG["turnul_negru"]["frame_part"]), terrain())
+    assert not other.has_unlit and len(other.arrays(unlit=False)[1]) == len(other.arrays()[1]) and other.arrays(unlit=True) is None
