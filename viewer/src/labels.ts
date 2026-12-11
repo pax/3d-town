@@ -101,7 +101,7 @@ export function sourceRows(b: Building): CardRow[] {
     });
   }
   if (typeof s?.n === 'number' && s.dataset === 'local type median') rows.push({ label: 'Eșantion', value: `${s.n} clădiri` });
-  if (typeof b.eave_m === 'number' && b.eave_m !== b.height_m) rows.push({ label: 'Până la streașină', value: formatHeight(b.eave_m) });
+  if (typeof b.eave_m === 'number' && b.roof_shape !== 'flat' && b.eave_m !== b.height_m) rows.push({ label: 'Până la streașină', value: formatHeight(b.eave_m) });
   if (typeof b.levels === 'number') rows.push({ label: 'Etaje', value: String(b.levels) });
   const roof = roofLabel(b.roof_shape);
   if (roof) rows.push({ label: 'Acoperiș', value: roof });

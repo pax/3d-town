@@ -397,6 +397,12 @@ export class TileLoader {
     return true;
   }
 
+  /** True when the overview pieces of tile `id` (`ov_`, `ovt_`, `ovs_`, `ovl_`) are all visible. Tests read it. */
+  overviewShown(id: string): boolean {
+    const meshes = OVERVIEW_PREFIXES.flatMap((p) => this.overview.get(`${p}${id}`) ?? []);
+    return meshes.length > 0 && meshes.every((m) => m.visible);
+  }
+
   private setOverview(id: string, visible: boolean): void {
     for (const p of OVERVIEW_PREFIXES) for (const m of this.overview.get(`${p}${id}`) ?? []) m.visible = visible;
   }

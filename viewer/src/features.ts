@@ -33,7 +33,7 @@ export function groupFacesByFeature(feature: AttrLike, index: AttrLike | null): 
 }
 
 export interface OsmEntry {
-  osm?: string;
+  osm?: string | null;
   kind: string;
 }
 
@@ -64,4 +64,14 @@ export function resolveSelection(
   if (link.selectedOsm) return index.get(link.selectedOsm) ?? null;
   if (link.selected !== undefined && link.selected !== null) return buildings.has(link.selected) ? link.selected : null;
   return null;
+}
+
+/**
+ * The OSM reference that a link writes for building `fid`, or null. Null when the building has no OSM object (EUBUCCO only,
+ * `osm: null` in `buildings.json`) or when the reference leads to another `fid` (one way, two pieces): the link then carries the `fid`.
+ */
+export function linkReference(index: Map<string, number>, buildings: Map<number, OsmEntry>, fid: number | null): string | null {
+  if (fid === null) return null;
+  const osm = buildings.get(fid)?.osm;
+  return osm && index.get(osm) === fid ? osm : null;
 }
