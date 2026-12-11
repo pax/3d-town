@@ -31,6 +31,9 @@ METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_es
 # area-weighted transfer (brief 14)
 TRANSFER_MIN_COVER = 0.5     # EUBUCCO polygons must cover at least this share of the outline
 TRANSFER_MIN_PIECE_M2 = 1.0  # an overlap smaller than this is a sliver and gives no height
+# A EUBUCCO polygon much larger than the outline is a merged block. Its height belongs to the whole block:
+# the model's heights grow with the footprint (Brasov: 7 m below 100 m2, 17 m above 1500 m2). Such a polygon gives nothing.
+TRANSFER_MAX_ROW_RATIO = 2.0
 # EUBUCCO-only footprints (brief 14)
 FILL_MAX_OVERLAP = 0.10      # a row that overlaps OSM buildings by more than this share of its area is not new
 FILL_MIN_AREA_M2 = 15.0      # smaller machine outlines are sheds and noise
@@ -99,13 +102,14 @@ def match_eubucco(polys_3035, rows):
     return matches
 
 
-def transfer_heights(polys_3035, rows):
+def transfer_heights(polys_3035, rows, max_row_ratio=TRANSFER_MAX_ROW_RATIO):
     """Area-weighted EUBUCCO height for outlines that have no one-to-one match.
 
     Only the overlap inside the outline counts: the EUBUCCO polygons are cut to the outline, so a
     neighbour or a courtyard gives nothing. The outline needs EUBUCCO polygons with a height that
     cover at least TRANSFER_MIN_COVER of its area (the union of the overlaps, so that overlapping
-    rows are not counted twice). The height is the mean of the row heights, weighted by the overlap area.
+    rows are not counted twice). A polygon whose whole area exceeds `max_row_ratio` times the outline area is
+    left out (merged block). The height is the mean of the row heights, weighted by the overlap area.
     Return {index: {height, ids, covered, spread_m, interval_m}}."""
     cands = [r for r in rows if r["height"] is not None]
     if not cands or not polys_3035:
@@ -118,7 +122,7 @@ def transfer_heights(polys_3035, rows):
         parts = []
         for j in tree.query(p):
             piece = p.intersection(cands[j]["geom"])
-            if piece.area >= TRANSFER_MIN_PIECE_M2:
+            if piece.area >= TRANSFER_MIN_PIECE_M2 and cands[j]["geom"].area <= max_row_ratio * p.area:
                 parts.append((j, piece))
         if not parts:
             continue

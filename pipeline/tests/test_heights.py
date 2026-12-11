@@ -116,6 +116,16 @@ def test_transfer_needs_half_of_the_outline_covered():
     assert transfer_heights([outline], [row("A", outline, None)]) == {}
 
 
+def test_transfer_ignores_a_merged_block_polygon():
+    """A EUBUCCO polygon over a whole block (here 10 times the outline) gives its height to no single building."""
+    outline = box(0, 0, 10, 10)
+    block = row("block", box(0, 0, 100, 10), 30.0)                      # outline area 100, block area 1000
+    assert transfer_heights([outline], [block]) == {}
+    assert transfer_heights([outline], [block], max_row_ratio=20)[0]["height"] == 30.0
+    near = row("near", box(0, 0, 14, 14), 12.0)                         # 1.96 times: still a match of sizes
+    assert transfer_heights([outline], [near])[0]["height"] == 12.0
+
+
 def test_chain_puts_area_transfer_between_match_and_default():
     transfers = {0: {"height": 11.0, "ids": ["A"], "covered": 0.8, "spread_m": [10.0, 12.0], "interval": None},
                  1: {"height": 11.0, "ids": ["A"], "covered": 0.8, "spread_m": [10.0, 12.0], "interval": None},
