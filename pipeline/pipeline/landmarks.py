@@ -746,3 +746,76 @@ def apply_landmarks(path, buildings, items, terrain):
             model=model))
     out.sort(key=lambda b: b.fid)
     return out
+
+
+# ---------------------------------------------------------------- the BRASOV sign on Tampa (brief 16)
+
+def _letter_boxes(ch, w, t):
+    """Strokes of one block letter in unit coordinates (x 0 .. w, y 0 .. 1) as rectangles (x0, x1, y0, y1) and
+    parallelograms ([(x, y), ...]). `t` is the stroke width. The comma of the S-cedilla is omitted."""
+    top, mid, bot = (0, w, 1 - t, 1), (0, w, 0.5 - t / 2, 0.5 + t / 2), (0, w, 0, t)
+    left, right = (0, t, 0, 1), (w - t, w, 0, 1)
+    rect = {"B": [left, top, mid, bot, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
+            "R": [left, top, mid, (w - t, w, 0.5, 1), (w - t, w, 0, 0.5)],
+            "A": [left, right, top, mid],
+            "S": [top, mid, bot, (0, t, 0.5, 1), (w - t, w, 0, 0.5)],
+            "O": [left, right, top, bot], "V": []}
+    k = 1.3 * t
+    poly = {"V": [[(0, 1), (k, 1), (w / 2 + k / 2, 0), (w / 2 - k / 2, 0)], [(w, 1), (w - k, 1), (w / 2 - k / 2, 0), (w / 2 + k / 2, 0)]]}
+    return rect[ch], poly.get(ch, [])
+
+
+def sign_model(P, terrain, node_xy):
+    """The letters of `P["text"]` on posts, facing the point `P["facing"]`. Return (Model, footprint polygon in scene
+    metres). Local frame: u along the sign (reading to the right as seen from the town), v away from the town, h up."""
+    h, depth, lift = P["letter_h"], P["letter_depth"], P["lift"]
+    w, gap, t = P["letter_w"] * h, P["gap"] * h, P["stroke"] * h
+    text = P["text"]
+    fx, fy = P["facing"]
+    dx, dy = node_xy[0] - fx, node_xy[1] - fy
+    n = np.hypot(dx, dy)
+    dx, dy = dx / n, dy / n                          # from the town to the sign: the way the reader looks
+    ang = float(np.degrees(np.arctan2(-dx, dy)))     # u = (dy, -dx): to the right of the reader
+    ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
+    total = len(text) * w + (len(text) - 1) * gap
+    u0 = -total / 2
+    centres = [u0 + i * (w + gap) + w / 2 for i in range(len(text))]
+    ground = np.array([float(terrain.height(node_xy[0] + u * ca, node_xy[1] + u * sa)) for u in centres])
+    base_y = float(ground.min())
+    h0 = float(ground.max() - base_y) + lift
+    parts = Parts()
+    for i, ch in enumerate(text):
+        x0 = u0 + i * (w + gap)
+        rects, polys = _letter_boxes("S" if ch == "Ș" else ch, w / h, t / h)
+        for k, (a0, a1, b0, b1) in enumerate(rects):
+            parts.add(f"L{i}.{ch}.{k}", box(x0 + a0 * h, x0 + a1 * h, 0.0, depth, h0 + b0 * h, h0 + b1 * h), P["colour"])
+        for k, pts in enumerate(polys):
+            parts.add(f"L{i}.{ch}.p{k}", slab([(x0 + x * h, h0 + y * h) for x, y in pts], 0.0, depth), P["colour"])
+        post = P["post"]
+        for j, fu in enumerate((0.2, 0.8)):
+            u = x0 + fu * w
+            parts.add(f"post{i}.{j}", box(u - post / 2, u + post / 2, depth * 0.3, depth * 0.3 + post,
+                                          float(ground[i] - base_y) - 0.5, h0 - 0.3), P["frame_colour"])
+    parts.add("beam", box(u0, -u0, depth * 0.3 - 0.05, depth * 0.3 + P["post"] + 0.05, h0 - 0.3, h0), P["frame_colour"])
+    model = Model(parts, (node_xy[0], node_xy[1], ang), base_y)
+    ring = [(node_xy[0] + u * ca - v * sa, node_xy[1] + u * sa + v * ca) for u, v in ((u0, 0.0), (-u0, 0.0), (-u0, depth), (u0, depth))]
+    return model, Polygon(ring)
+
+
+def add_sign(path, buildings, points, terrain):
+    """Add the BRASOV sign as one landmark record (the OSM node of the sign). `points`: {"node/<id>": ((x, y), tags)} from
+    features.split_features. A town without a `brasov_sign` key, or without that node in its data, builds as before."""
+    cfg = load_landmarks(path)
+    P = (cfg or {}).get("brasov_sign")
+    if not P or P["node"] not in points:
+        return buildings
+    (x, y), _tags = points[P["node"]]
+    if abs(x) > terrain.half - 1 or abs(y) > terrain.half - 1:
+        return buildings
+    model, foot = sign_model(P, terrain, (x, y))
+    fid = max((b.fid for b in buildings), default=0) + 1
+    log.info("sign %s: %d triangles, highest point %.1f m, fid %d", P["node"], model.triangles, model.max_h, fid)
+    return buildings + [Building(
+        fid=fid, osm=P["node"], poly=foot, kind="landmark", name=P["name"], height_m=round(model.max_h, 2),
+        eave_m=round(model.max_h, 2), roof_shape="landmark", height_method="landmark_model",
+        height_source={"dataset": "docs/specs/landmarks.md", "id": "brasov_sign"}, model=model)]

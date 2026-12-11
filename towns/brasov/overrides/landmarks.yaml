@@ -307,3 +307,22 @@ poarta_schei:
     dark: "#2E2A26"
     arches: [[-1.50, 1.90, 4.1], [-6.40, -4.80, 2.5], [4.90, 6.50, 2.5]]       # (a0, a1, h_spring): central, then the side arches
   panel_thickness: 0.05
+
+# The "BRAȘOV" sign on Tâmpa (brief 16; no spec section yet). OSM holds a point only (node/11151033893, tourism=attraction).
+# Measured: the position (OSM). Published: letter height 5 m (one tourism page, 7toucans.com, "giant 5-meter letters": weak,
+# no second source; Wikipedia and Commons give none). Assumed: all other numbers (letter width, gap, stroke, depth, posts,
+# colours) and the bearing: the letters face the town centre, because the data holds no bearing.
+brasov_sign:
+  name: Litere BRAȘOV pe Tâmpa
+  node: node/11151033893
+  text: BRAȘOV
+  facing: [0, 0]          # local metres: the sign faces this point (Piața Sfatului)
+  letter_h: 5.0
+  letter_w: 0.7           # of the letter height
+  gap: 0.35               # of the letter height
+  stroke: 0.2             # of the letter height
+  letter_depth: 0.6       # metres
+  lift: 1.2               # the letters start this far above the highest ground under the sign
+  post: 0.3
+  colour: "#F4F2EC"
+  frame_colour: "#55575A"

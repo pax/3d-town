@@ -13,11 +13,12 @@ from shapely import Polygon
 
 from . import forest as forest_mod
 from . import roofs
-from .scene import PALETTE, Layer, _to_scene, add_building, roof_color, tree_mesh, wall_color
+from . import walls as walls_mod
+from .scene import PALETTE, Layer, _to_scene, add_building, ground_colour, roof_color, tree_mesh, wall_color
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city")
 FID_LAYERS = ("walls", "roofs", "landmarks")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -36,24 +37,28 @@ def _new_layers():
 
 
 def assign_tiles(buildings, tiling: Tiling):
-    """Set `Building.tile` from the representative point of the footprint. Return {tile id: count}."""
+    """Set `Building.tile` from the representative point of the outline anchor (`Building.anchor`: the whole outline of
+    a building cut into pieces) or, without an anchor, of the footprint. All pieces of one OSM way then share a tile
+    (L1). Return {tile id: count}."""
     counts = {}
     for b in buildings:
-        p = b.poly.representative_point()
+        p = (b.anchor if b.anchor is not None else b.poly).representative_point()
         b.tile = tiling.id(*tiling.index(p.x, p.y))
         counts[b.tile] = counts.get(b.tile, 0) + 1
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
-    ({(i, j): {"layers", "normals", "instances"}}, bases)."""
+    ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`."""
     grid = {ij: _new_layers() for ij in tiling.all()}
     normals = {ij: {} for ij in tiling.all()}
     for (i, j), layers in grid.items():
         x0, y0, x1, y1 = tiling.local_box(i, j)
-        v, f, c, n = terrain.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], tiling.outer_sides(i, j))
+        outer = tiling.outer_sides(i, j)
+        v, f, c, n = terrain.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], outer, lambda x, y: ground_colour(terrain, x, y, seed),
+                                       inner="".join(sd for sd in "SENW" if sd not in outer))
         layers["terrain"].add(v, f, c)
         normals[(i, j)]["terrain"] = n
         for layer, key, geom, dy in surfaces:
@@ -65,6 +70,12 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
                 layers[layer].add(v, f, PALETTE[key])
     assign_tiles(buildings, tiling)
     by_id = {tiling.id(*ij): grid[ij] for ij in grid}
+    if walls and walls["lines"]:
+        for (i, j), layers in grid.items():
+            x0, y0, x1, y1 = tiling.local_box(i, j)
+            pieces = walls_mod.wall_lines([(None, None, ln) for ln in walls["lines"]], shapely.box(x0, y0, x1, y1))
+            v, f, c = walls_mod.wall_mesh(pieces, terrain, walls["height_m"], walls["thickness_m"], walls["rgb"], walls["lines"])
+            layers["walls_city"].add(v, f, c)
     for b in buildings:
         if b.model is not None:
             by_id[b.tile]["landmarks"].add(*b.model.arrays(), fid=b.fid)
@@ -123,7 +134,7 @@ def extrude(ring, z_bottom, z_top, wall_rgb, roof_rgb):
     return verts, np.array(faces), cols
 
 
-def overview_surfaces(surfaces):
+def overview_surfaces(surfaces, main_roads=None):
     """The surfaces that the overview draws: main roads (opened by half the minimum width, so that narrow streets
     drop out), large pedestrian areas and all water. `surfaces`: (layer, colour key, geometry, dy) as in
     `build_tiles`. Return [(colour key, geometry)]."""
@@ -133,7 +144,10 @@ def overview_surfaces(surfaces):
             by_key[key] = geom
     out = []
     r = OVERVIEW_ROAD_MIN_WIDTH_M / 2
-    if "road" in by_key:
+    if main_roads is not None:      # by class (brief 16): a main road stays whatever its mapped width
+        if not main_roads.is_empty:
+            out.append(("road", main_roads.simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+    elif "road" in by_key:
         out.append(("road", by_key["road"].buffer(-r).buffer(r).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "plaza" in by_key:
         opened = by_key["plaza"].buffer(-OVERVIEW_PLAZA_OPEN_M).buffer(OVERVIEW_PLAZA_OPEN_M)    # squares, not paths
@@ -145,18 +159,19 @@ def overview_surfaces(surfaces):
     return [(k, g) for k, g in out if not g.is_empty]
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=()):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
-    `ov_<tile>` with plain volumes of the other buildings. The viewer hides all four when the tile itself has
-    loaded. Return ({"layers", "normals"}, stats)."""
+    `ov_<tile>` with plain volumes of the other buildings, and, with `walls`, a node `ovw_<tile>` with the town walls.
+    The viewer hides all of them when the tile itself has loaded. `main_roads`: the geometry of the roads of the main
+    classes (`features.MAIN_ROADS`); without it the width rule applies. Return ({"layers", "normals"}, stats)."""
     from .terrain import Terrain
     sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
     coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
 
     def colour_at(x, y):
-        cols = np.tile(np.array(PALETTE["terrain"], np.uint8), (len(x), 1))
+        cols = ground_colour(terrain, x, y, seed)
         for key in ("green", "forest", "water"):
             g = cover.get(key)
             if g is not None and not g.is_empty:
@@ -164,7 +179,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=())
         return cols
 
     layers, normals = {}, {}
-    flat = overview_surfaces(surfaces)
+    flat = overview_surfaces(surfaces, main_roads)
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)
@@ -180,6 +195,12 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=())
                 dv, df = coarse.drape(part, OVERVIEW_SURFACE_DY_M)
                 roads.add(dv, df, PALETTE[key])
         layers[f"ovs_{tid}"] = roads
+        if walls and walls["lines"]:
+            pieces = walls_mod.wall_lines([(None, None, ln) for ln in walls["lines"]], shapely.box(x0, y0, x1, y1))
+            v, f, c = walls_mod.wall_mesh(pieces, terrain, walls["height_m"], walls["thickness_m"], walls["rgb"], walls["lines"])
+            wl = Layer(False)
+            wl.add(v, f, c)
+            layers[f"ovw_{tid}"] = wl
     kept = 0
     for b in buildings:
         if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar

@@ -16,6 +16,7 @@ SKIRT_DROP_M = 10.0
 SKIRT_SHADE = 0.8
 PLINTH_MAX_M = 2.0     # docs/specs/terrain.md section 10: the floor lies at most this far above the lowest outline sample
 BURIAL_MAX_M = 3.0     # section 11: the highest outline sample lies at most this far above the floor (T7)
+INNER_SKIRT_DROP_M = 3.0   # a tile border towards a tile that is not loaded: a short skirt closes the gap under it (L2)
 PLINTH_CAP_M = 5.0     # section 11: the floor of a steep plot rises at most this far above the lowest outline sample
 
 
@@ -98,26 +99,29 @@ class Terrain:
             self._grid_cache = (verts, faces, normals)
         return self._grid_cache
 
-    def _skirt(self, nodes, bottom, normal, color):
-        """Vertical skirt quads along consecutive border nodes (j, i), facing `normal`."""
+    def _skirt(self, nodes, bottom, normal, color, drop=0.0):
+        """Vertical skirt quads along consecutive border nodes (j, i), facing `normal`. `bottom` None: each quad reaches
+        `drop` metres under the lower of its two border nodes."""
         verts = self._grid()[0]
         n = self.n
         sv, sf = [], []
         for (j0, i0), (j1, i1) in nodes:
             k = len(sv)
             p, q = verts[j0 * (n + 1) + i0], verts[j1 * (n + 1) + i1]
-            sv += [(p[0], bottom, p[2]), (q[0], bottom, q[2]), tuple(q), tuple(p)]
+            b = bottom if bottom is not None else min(p[1], q[1]) - drop
+            sv += [(p[0], b, p[2]), (q[0], b, q[2]), tuple(q), tuple(p)]
             sf += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
         sv, sf = np.array(sv).reshape(-1, 3), np.array(sf).reshape(-1, 3)
         shade = np.tile((np.array(color, np.uint8) * SKIRT_SHADE).astype(np.uint8), (len(sv), 1))
         return sv, sf, shade, np.tile(np.array(normal, float), (len(sv), 1))
 
-    def tile_mesh(self, x0, y0, x1, y1, color, skirt="", colour_at=None):
+    def tile_mesh(self, x0, y0, x1, y1, color, skirt="", colour_at=None, inner="", inner_drop=INNER_SKIRT_DROP_M):
         """The part of the grid mesh in the local box [x0, x1] x [y0, y1] (grid lines, y north), with the vertex
         normals of the whole surface, so that neighbouring tiles light the shared border alike. `skirt`: any of
         "S", "E", "N", "W": the box sides that get a vertical skirt (the outer edge of the scene). `colour_at(x, y)`
-        gives an (N, 3) colour array for local points instead of the plain colour. Return scene vertices, faces,
-        colours and normals."""
+        gives an (N, 3) colour array for local points instead of the plain colour. `inner`: sides that get a short
+        skirt of `inner_drop` metres, for the border to a neighbour that is not loaded (it can lie lower, L2). Return
+        scene vertices, faces, colours and normals."""
         n, cell, half = self.n, self.cell, self.half
         i0, i1 = int(round((x0 + half) / cell)), int(round((x1 + half) / cell))
         j0, j1 = int(round((y0 + half) / cell)), int(round((y1 + half) / cell))
@@ -139,9 +143,9 @@ class Terrain:
                  "W": ([((j, i0), (j - 1, i0)) for j in range(j1, j0, -1)], (-1, 0, 0))}
         vs, fs, cs, ns = [v], [faces], [cols], [nr]
         count = len(v)
-        for side in skirt:
+        for side in dict.fromkeys(list(inner) + list(skirt)):
             nodes, normal = sides[side]
-            sv, sf, sc, sn = self._skirt(nodes, bottom, normal, color)
+            sv, sf, sc, sn = self._skirt(nodes, bottom if side in skirt else None, normal, color, inner_drop)
             vs.append(sv)
             fs.append(sf + count)
             cs.append(sc)

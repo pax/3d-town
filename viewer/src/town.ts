@@ -24,21 +24,21 @@ import type { Building, BuildingsFile, Manifest } from './types';
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks'];
 const isPickLayer = (name: string): boolean => PICK_LAYERS.includes(name) || name.startsWith('ov_') || name.startsWith('ovl_');
-/** Overview node prefixes of one tile: terrain, roads and water, landmark models, building volumes. All four give way to the loaded tile. */
-const OVERVIEW_PREFIXES = ['ovt_', 'ovs_', 'ovl_', 'ov_'];
+/** Overview node prefixes of one tile: terrain, roads and water, landmark models, town walls, building volumes. All give way to the loaded tile. */
+const OVERVIEW_PREFIXES = ['ovt_', 'ovs_', 'ovl_', 'ovw_', 'ov_'];
 /** The kind of a layer: tile layers are their own kind; the overview pieces map to the material they share. */
 function layerKind(name: string): string {
   if (name.startsWith('ovt_')) return 'terrain';
   if (name.startsWith('ovs_')) return 'ovs';
   if (name.startsWith('ovl_')) return 'landmarks';
-  if (name.startsWith('ov_')) return 'ov';
+  if (name.startsWith('ov_') || name.startsWith('ovw_')) return 'ov';
   return name;
 }
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
 const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, ovs: -2 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
-const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide };
-const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'trees', 'forest_trees', 'ov'];
+const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, walls_city: FrontSide };
+const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'walls_city', 'trees', 'forest_trees', 'ov'];
 /** Maximum number of tiles that load at the same time. */
 const TILE_CONCURRENCY = 3;
 

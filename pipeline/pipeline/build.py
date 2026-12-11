@@ -13,10 +13,12 @@ from shapely.ops import transform, unary_union
 import yaml
 
 from . import fetch
+from . import scene as scene_mod
+from . import walls as walls_mod
 from . import forest as forest_mod
 from .export import write_release, write_tiled_release
 from .features import read_osm, repair, split_features, to_local_transformer
-from .landmarks import apply_landmarks
+from .landmarks import add_sign, apply_landmarks
 from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
                       match_eubucco, transfer_heights)
 from .scene import Building, build_scene
@@ -210,10 +212,12 @@ def build_town(town_yaml, out_dir=None):
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name"), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
-            source=it.get("source")))
+            source=it.get("source"), anchor=it.get("anchor")))
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain)
+
+    buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
     # surfaces
     terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
@@ -222,6 +226,7 @@ def build_town(town_yaml, out_dir=None):
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
     road = road.difference(plaza)
+    main_road = merged("main_road").difference(plaza)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     wood, forest_points = None, np.zeros((0, 2))
@@ -235,8 +240,9 @@ def build_town(town_yaml, out_dir=None):
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+    walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir,
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
@@ -280,11 +286,26 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     return credit
 
 
-def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, cover,
+def wall_setup(cfg, feats, buildings, terrain_box):
+    """Town walls (`walls:` of town.yaml: height_m, thickness_m, colour). None when the key is missing or there are none.
+    The lines run clipped to the terrain and cut where they pass through a building footprint."""
+    wc = cfg.get("walls")
+    if not wc or not feats["walls"]:
+        return None
+    rgb = tuple(int(wc["colour"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if wc.get("colour") else scene_mod.PALETTE["wall_city"]
+    blockers = unary_union([b.poly for b in buildings])
+    lines = walls_mod.wall_lines(feats["walls"], terrain_box, blockers)
+    log.info("town walls: %d lines, %.0f m, height %.1f m, thickness %.1f m", len(lines), sum(l.length for l in lines),
+             wc["height_m"], wc["thickness_m"])
+    return {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb}
+
+
+def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces)
+    main_road, walls = extra
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)

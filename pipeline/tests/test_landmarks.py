@@ -462,3 +462,34 @@ def test_the_clock_tower_of_sf_nicolae_stands_inside_the_outline():
     P = CFG["biserica_sf_nicolae"]
     assert P["NI5"]["u"] == [-23.1, -18.1] and P["NI6"]["centre"] == [-20.6, 0.0]
     assert P["NI7"]["faces"][0]["coord"] == -23.1 and P["NI7"]["faces"][1]["along"] == -20.6
+
+
+# ---- the BRASOV sign (brief 16) ----------------------------------------------------------------------------------
+
+SIGN = {"node": "node/1", "name": "Litere", "text": "BRAȘOV", "facing": [0.0, 0.0], "letter_h": 5.0, "letter_w": 0.7,
+        "gap": 0.35, "stroke": 0.2, "letter_depth": 0.6, "lift": 1.2, "post": 0.3, "colour": "#F4F2EC",
+        "frame_colour": "#55575A"}
+
+
+def test_the_sign_is_closed_faces_the_town_and_stands_on_its_node():
+    t = terrain()
+    model, foot = lm.sign_model(SIGN, t, (0.0, 600.0))        # the town is at the origin, south of the sign
+    for name, tris, _ in model.parts:
+        assert_closed_outward(tris, name)
+    assert 6.0 < model.max_h < 7.5                            # lift + letter height + a little for the ground slope
+    assert foot.distance(shapely.Point(0.0, 600.0)) < 0.5
+    assert foot.bounds[2] - foot.bounds[0] > 25 and foot.bounds[3] - foot.bounds[1] < 1.0   # a long thin row along x
+    names = {n.split(".")[0] for n, _, _ in model.parts}
+    assert {"L0", "L5", "beam", "post0"} <= names
+
+
+def test_the_reader_of_the_sign_reads_from_west_to_east_when_the_sign_faces_south():
+    model, _ = lm.sign_model(SIGN, terrain(), (0.0, 600.0))
+    mean_east = lambda p: np.mean([m[..., 0].mean() for n, m, _ in model.parts if n.startswith(p + ".")])
+    assert mean_east("L0") < mean_east("L5")                  # B is west of V for a reader in the south, who looks north
+
+
+def test_a_town_without_the_sign_key_builds_as_before(tmp_path):
+    f = tmp_path / "l.yaml"
+    f.write_text("{}\n")
+    assert lm.add_sign(f, [], {}, terrain()) == []

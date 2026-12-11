@@ -15,6 +15,9 @@ ROAD_WIDTH = {"motorway": 12, "trunk": 10, "primary": 9, "secondary": 8, "tertia
               "residential": 6, "living_street": 5, "service": 3.5, "pedestrian": 5, "footway": 2,
               "path": 2, "cycleway": 2.5, "steps": 2, "track": 3, "motorway_link": 6, "trunk_link": 6,
               "primary_link": 6, "secondary_link": 5, "tertiary_link": 5}
+MAIN_ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link",
+              "secondary_link", "tertiary_link"}      # the overview draws these (brief 16: by class, not by width)
+WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
 GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
@@ -138,7 +141,8 @@ def read_osm(path, centre_lon, centre_lat):
 def split_features(raw, half, forest=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
-    out = {"buildings": [], "parts": [], "plaza": [], "road": [], "water": [], "green": [], "forest": [], "trees": []}
+    out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
+           "walls": [], "points": {}}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -167,11 +171,19 @@ def split_features(raw, half, forest=False):
                 continue
             width = parse_number(tg.get("width")) or (
                 ROAD_WIDTH[hw] if not tg.get("lanes") or hw in PLAZA_ROADS else max(ROAD_WIDTH[hw], 3.0 * (parse_levels(tg["lanes"]) or 2)))
-            (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(ln.buffer(width / 2, cap_style="flat", join_style="round"))
+            area = ln.buffer(width / 2, cap_style="flat", join_style="round")
+            (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
+            if hw in MAIN_ROADS:
+                out["main_road"].append(area)
+        elif not tg.get("building") and not tg.get("building:part") and any(tg.get(k) in v for k, v in WALL_TAGS.items()):
+            ln = line(refs)
+            if ln is not None:
+                out["walls"].append((f"way/{wid}", tg, ln))
         elif tg.get("waterway") in WATER_LINE and tg.get("tunnel") not in ("yes", "culvert"):
             ln = line(refs)
             if ln is not None:
                 out["water"].append(ln.buffer(WATER_LINE[tg["waterway"]] / 2, cap_style="flat"))
+    out["points"] = {f"node/{nid}": (raw["xy"][nid], tg) for nid, tg in raw["node_tags"].items() if nid in raw["xy"]}
     for nid, tg in raw["node_tags"].items():
         if tg.get("natural") == "tree":
             x, y = raw["xy"][nid]
