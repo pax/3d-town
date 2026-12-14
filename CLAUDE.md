@@ -4,11 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State of the project
 
-A working pilot exists. A Python pipeline builds a town centre into a static release. A Three.js viewer displays it. Two towns build: Brașov (2.5 × 2.5 km around Piața Sfatului, in 25 tiles, with eight landmark models) and Sibiu (500 × 500 m around Piața Mare, one file).
+A working pilot exists. A Python pipeline builds a town centre into a static release. A Three.js viewer displays it. Nine towns build:
+
+- Brașov: 2.5 × 2.5 km around Piața Sfatului, 25 tiles, eleven landmark models, town walls and the sign on Tâmpa.
+- Sighișoara: 1.5 km, 9 tiles, twelve landmark models.
+- Sibiu and Oradea: 500 × 500 m, one file each. Oradea has default heights for 61% of its buildings.
+- Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești: 1.5 km, 9 tiles each, no landmark models yet.
 
 `docs/data-sources.md` lists all data sources and a measured readiness ranking of 66 towns.
 
-Project memory: `docs/backlog.md` (tasks, owner decisions, verified limits) and `docs/activity-log.md` (decisions with measured numbers). Read both first. Briefs for agents are in `docs/briefs/`, their reports in `docs/briefs/reports/`.
+Project memory: `docs/backlog.md` (tasks, owner decisions, verified limits) and `docs/activity-log.md` (decisions with measured numbers). Read both first. Independent reviews are in `docs/reviews/`. Briefs for agents are in `docs/briefs/`, their reports in `docs/briefs/reports/`.
 
 ## Architecture
 
@@ -22,7 +27,7 @@ towns/<id>/town.yaml  ──►  pipeline/  ──►  viewer/public/towns/<id>/
 - `docs/specs/roofs.md`, `landmarks.md`, `terrain.md` define the algorithms. The code follows them; a deviation is recorded in the spec.
 - Pipeline stages (`pipeline/pipeline/`): `fetch` (pinned sources) → `features` (OSM to local metric coordinates) → `heights` (priority chain with provenance) → `terrain` → `roofs` (CGAL straight skeleton in a worker process) → `landmarks` (parametric models from `overrides/landmarks.yaml`) → `scene` → `export`.
 - A building is picked in the viewer through the `_FEATURE_ID` vertex attribute, which GLTFLoader exposes as `_feature_id`.
-- The contract has two release shapes. Schema 1 is one `scene.glb` (Sibiu, fixtures). Schema 2 is an `overview.glb` plus 500 m tiles (`tile_m` in `town.yaml`; Brașov, `fixture-tiled`). The viewer loads both.
+- The contract has two release shapes. Schema 1 is one `scene.glb` (Sibiu, fixtures). Schema 2 is an `overview.glb` plus 500 m tiles (`tile_m` in `town.yaml`; all 1.5 km and larger towns, `fixture-tiled`). The viewer loads both.
 - A new town needs only `towns/<id>/town.yaml` and an entry in `viewer/public/towns/index.json`.
 - Releases in `viewer/public/towns/<id>/` are build output and git ignores them. `fixture/` (viewer tests) and `fixture-py/` (pipeline writer) are committed.
 
@@ -49,6 +54,7 @@ TOWN=sibiu pnpm shots    # screenshots to viewer/shots/
 ```
 
 - Sources (Romania OSM PBF, EUBUCCO RO12, terrain windows) are pinned in `/Volumes/geana/NAS-devbox/3d-cities/sources/`; `pipeline/sources.lock.json` is the copy in git.
+- Several sessions share one Python environment. Set `PYTHONPATH` to the `pipeline/` folder of your own worktree and `UV_NO_SYNC=1`, or `uv run` imports another worktree's code.
 - Python is 3.12 through `uv`. The system Python has no wheels for the dependencies.
 - The roof solver (`compas_cgal`) can kill its process on rare polygons. It runs in a worker with a timeout. Do not call it in the main process.
 - Two builds of the same pinned inputs give identical bytes. Check this after an engine change.
@@ -59,6 +65,7 @@ TOWN=sibiu pnpm shots    # screenshots to viewer/shots/
 - **Town order:** Brașov first, Sibiu second, Oradea as the hard case (split footprints, missing geometry).
 - **Renderer:** Three.js displays a prebuilt GLB. Keep the projected footprints and the building IDs, so that MapLibre and PMTiles stay possible for the later atlas.
 - **Height priority:** reviewed local model → surveyed or tagged height → verified floor count with an explicit conversion → matched EUBUCCO estimate → local type median or documented default (3 m per level, 8 m when levels are unknown). The EUBUCCO value is the total height (ridge), not the eave.
+- **Height evidence:** EUBUCCO is not shown to be too high, and no correction rule is justified (`docs/briefs/reports/21-height-evidence.md`, review three). The test is the floor-count sheet in `docs/calibration/`. Do not add a correction without it.
 - **Provenance:** store the source of each height (source polygon ID, match score, interval, release, method). The viewer shows an "estimated" label and a source-colour toggle.
 - **Google:** do not copy Google-derived geometry or measurements into the scene. The EEA terms restrict extraction, and no private-demo exception exists.
 - **Licences:** OSM and EUBUCCO v0.2 are ODbL. Keep the attribution and the release identifiers in each output.
