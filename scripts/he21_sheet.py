@@ -1,4 +1,4 @@
-"""Brief 21, task 5: choose 40 Brasov buildings for a floor-count check and write docs/calibration/brasov-floor-counts.csv.
+"""Brief 21, task 5 (columns changed in brief 26): choose 40 Brasov buildings for a floor-count check and write docs/calibration/brasov-floor-counts.csv.
 
 Inputs: work/evidence-21/out/brasov-osm.pkl and -table.pkl, work/evidence-21/osm/brasov-hw.geojsonseq (named streets),
 work/evidence-21/rel/brasov/buildings.json (release; fid, height, method, scene position).
@@ -7,6 +7,8 @@ Selection (seed 21, repeatable):
             building type in a residential or commercial list, footprint 80..1500 m2, an edge within 10 m of a named street
             (so that a person sees the front from the pavement), at least 45 m from every landmark, in a district.
   quota   = old town 16, Schei 8, new centre 16 (scene coordinates, see DISTRICTS).
+  Brief 26: python3 scripts/he21_sheet.py --refresh <release>/buildings.json keeps the 40 rows and rewrites the "our_*" columns
+  from the current release. Run it again after each town rebuild. The selection above is not repeated.
   balance = inside each district take the candidate that fills the least-used footprint class and height class;
             prefer a house number; at most 3 per street; at least 50 m between picks.
 """
@@ -114,19 +116,58 @@ def main():
         picked += mine
         print(d, len(mine), "area classes", use_a.astype(int).tolist(), "height classes", use_h.astype(int).tolist())
     picked.sort(key=lambda p: (p["district"], p["street"], p["num"]))
+    rows = []
+    for p in picked:
+        way = p["osm"].split("/")[1]
+        addr = f"{p['street']} {p['num']}".strip() + ("" if p["num"] else " (nearest street)")
+        rows.append({"fid": p["fid"], "osm_id": p["osm"], "district": p["district"], "street_address": addr, "lon": f"{p['lon']:.6f}",
+                     "lat": f"{p['lat']:.6f}", "footprint_m2": round(p["area"])})
+    write_sheet(rows, rel)
+
+
+COLS = ["fid", "osm_id", "district", "street_address", "lon", "lat", "footprint_m2", "geo_link", "osm_link", "viewer_link",
+        "floors_full", "ground_floor_tall_yes_no", "roof_type", "roof_floors", "photo", "note",
+        "our_height_m", "our_eave_m", "our_roof_rise_m", "our_roof_type", "our_roof_pitch_deg", "height_method"]
+# The owner columns come first, the "our_*" columns last, so that the printout can hide them (the counter must not see our numbers).
+
+
+def our_roof_type(b):
+    """Our roof class in the owner's words: flat, low (pitch under 30 degrees) or steep."""
+    if b.get("roof_shape") == "flat":
+        return "flat"
+    return "low" if (b.get("roof_pitch_deg") or 45) < 30 else "steep"
+
+
+def write_sheet(rows, rel):
+    """rows: dicts with fid, osm_id, district, street_address, lon, lat, footprint_m2 (+ the owner columns, kept if present).
+    rel: release buildings dict (fid -> record). The "our_*" values come from the release, found by OSM id."""
+    by_osm = {b["osm"]: (k, b) for k, b in rel.items() if b.get("osm")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["fid", "osm_id", "district", "street_address", "lon", "lat", "footprint_m2", "our_height_m", "height_method",
-            "viewer_link", "osm_link", "floors_full", "attic_yes_no", "ground_floor_tall_yes_no", "note"]
     with open(OUT, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(cols)
-        for p in picked:
-            way = p["osm"].split("/")[1]
-            addr = f"{p['street']} {p['num']}".strip() + ("" if p["num"] else " (nearest street)")
-            w.writerow([p["fid"], p["osm"], p["district"], addr, f"{p['lon']:.6f}", f"{p['lat']:.6f}", round(p["area"]), p["h"],
-                        p["method"], f"http://localhost:5173/#t=brasov&s=way/{way}", f"https://www.openstreetmap.org/way/{way}", "", "", "", ""])
-    print("wrote", OUT, len(picked))
+        w = csv.DictWriter(f, fieldnames=COLS)
+        w.writeheader()
+        for r in rows:
+            fid, b = by_osm[r["osm_id"]]  # KeyError: this OSM way is not in the release any more
+            way = r["osm_id"].split("/")[1]
+            out = {c: r.get(c, "") for c in COLS}
+            out.update(fid=fid, geo_link=f"geo:{r['lat']},{r['lon']}", osm_link=f"https://www.openstreetmap.org/way/{way}",
+                       viewer_link=f"http://localhost:5173/#t=brasov&s=way/{way}", our_height_m=b["height_m"],
+                       our_eave_m=b["eave_m"], our_roof_rise_m=round(b["height_m"] - b["eave_m"], 2), our_roof_type=our_roof_type(b),
+                       our_roof_pitch_deg=b.get("roof_pitch_deg", ""), height_method=b["height_method"])
+            w.writerow(out)
+    print("wrote", OUT, len(rows))
+
+
+def refresh(release_json):
+    """Brief 26: keep the 40 chosen buildings, rewrite the sheet from the current release (new columns, moved values)."""
+    rel = json.loads(Path(release_json).read_text())["buildings"]
+    with open(OUT, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    write_sheet(rows, rel)
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--refresh":
+        refresh(sys.argv[2])
+    else:
+        main()
