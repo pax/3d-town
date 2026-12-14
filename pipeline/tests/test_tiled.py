@@ -315,7 +315,8 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     names = {r["name"] for r in table.values() if r["kind"] == "landmark"}
     assert {"Casa Sfatului", "Biserica Neagră", "Turnul Alb", "Turnul Negru", "Poarta Ecaterinei",
             "Bastionul Țesătorilor", "Biserica Sfântul Nicolae", "Poarta Șchei", "Litere BRAȘOV pe Tâmpa",
-            "Biserica Romano-Catolică Sfinții Petru și Pavel", "Biserica Adormirea Maicii Domnului"} == names
+            "Biserica Romano-Catolică Sfinții Petru și Pavel", "Biserica Adormirea Maicii Domnului",
+                "Casa parohială (turnul bisericii din Piața Sfatului)"} == names
     tiles = {t["id"]: t["bounds"] for t in ma["tiles"]["list"]}
     for r in table.values():
         if r["kind"] == "landmark":        # a landmark belongs to the tile of its point (bounds are x, z)
