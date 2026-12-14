@@ -22,23 +22,24 @@ import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import type { Building, BuildingsFile, Manifest } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
-export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks'];
-const isPickLayer = (name: string): boolean => PICK_LAYERS.includes(name) || name.startsWith('ov_') || name.startsWith('ovl_');
+export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit'];
+const isPickLayer = (name: string): boolean => PICK_LAYERS.includes(name) || name.startsWith('ov_') || name.startsWith('ovl_') || name.startsWith('ovu_');
 /** Overview node prefixes of one tile: terrain, roads and water, landmark models, town walls, building volumes. All give way to the loaded tile. */
-const OVERVIEW_PREFIXES = ['ovt_', 'ovs_', 'ovl_', 'ovw_', 'ov_'];
+const OVERVIEW_PREFIXES = ['ovt_', 'ovs_', 'ovl_', 'ovu_', 'ovw_', 'ov_'];
 /** The kind of a layer: tile layers are their own kind; the overview pieces map to the material they share. */
 function layerKind(name: string): string {
   if (name.startsWith('ovt_')) return 'terrain';
   if (name.startsWith('ovs_')) return 'ovs';
   if (name.startsWith('ovl_')) return 'landmarks';
+  if (name.startsWith('ovu_')) return 'landmarks_unlit';
   if (name.startsWith('ov_') || name.startsWith('ovw_')) return 'ov';
   return name;
 }
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
 const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, ovs: -2 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
-const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, walls_city: FrontSide };
-const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'walls_city', 'trees', 'forest_trees', 'ov'];
+const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, landmarks_unlit: FrontSide, walls_city: FrontSide };
+const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'trees', 'forest_trees', 'ov'];
 /** Maximum number of tiles that load at the same time. */
 const TILE_CONCURRENCY = 3;
 
@@ -119,8 +120,10 @@ function materialFor(name: string, hasColour: boolean): Material {
   const key = `${kind}:${hasColour}`;
   let mat = materials.get(key);
   if (mat) return mat;
-  let m: MeshLambertMaterial;
-  if (kind === 'terrain') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide });
+  let m: MeshLambertMaterial | MeshBasicMaterial;
+  // Contract v2.4: `landmarks_unlit` is drawn without lighting, so that the white letters of the sign read white from afar.
+  if (kind === 'landmarks_unlit') m = new MeshBasicMaterial({ vertexColors: hasColour, side: FrontSide });
+  else if (kind === 'terrain') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide });
   // The overview volumes have no normals: the shader derives flat normals.
   else if (kind === 'ov' || kind === 'ovs') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true });
   else m = new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[kind] ?? DoubleSide });

@@ -11,7 +11,7 @@ casa_sfatului:
   frame_part: way/865772451
   suppress: [way/287371398, way/865772449, way/865772450, way/865772451]
   expect: {area_m2: 755.1, angle_deg: -65.43, centroid: [-4.67, 41.33]}
-  height_m: 58.0          # highest point of the model, checked by the generator
+  height_m: 49.0          # highest point of the model, checked by the generator. Brief 20: was 58.0; scan 48.65 +-1.6 m, Wikidata 49 m
   eave_m: 9.0
   C1: {u: [-15.07, 15.07], v: [-11.09, 12.59], h: [0, 9.0], color: "#E6D3A3"}
   C2: {inset: 3.18, h: [9.0, 14.5], color: "#B4532E"}
@@ -51,16 +51,16 @@ casa_sfatului:
       h_spring: 6.60        # assumed: the crown (7.875) stays 0.125 m under the panel top
       top: 8.0
       offset: 0.05          # spandrel front = offset + 0.10 = 0.15 m, flush with the piers
-  T1: {u: [-2.36, 7.51], v: [3.29, 12.62], h: [0, 39.0], color: "#E6D3A3"}
-  T2: {grow: 0.6, h: [39.0, 39.5], color: "#3E3A30"}
-  T3: {square: 4.2, h: [39.5, 47.6], color: "#4F5238"}
-  T4: {enabled: true, base: 0.4, h: [39.5, 42.5], color: "#3E3A30"}
-  T5: {size: 4.2, h: [47.6, 51.0], color: "#33332B"}      # 8.1: 0.5 m higher at the top
+  T1: {u: [-2.36, 7.51], v: [3.29, 12.62], h: [0, 36.5], color: "#E6D3A3"}     # brief 20: was 39.0; the scan puts the roof eave at 36.2 m (38.85 m is the lantern ledge)
+  T2: {grow: 0.6, h: [36.5, 37.0], color: "#3E3A30"}     # was 39.0 to 39.5
+  T3: {square: 4.2, h: [37.0, 39.5], color: "#4F5238"}      # brief 20: roof, lantern, onion and spire rescaled above the cornice, the scan proportions
+  T4: {enabled: true, base: 0.4, h: [37.0, 38.0], color: "#3E3A30"}
+  T5: {size: 4.2, h: [39.5, 42.5], color: "#33332B"}
   T6:
     # stacked frustums of octagons on the tower axis: (radius, h)
-    stack: [[1.80, 51.0], [1.90, 51.7], [1.75, 52.4], [0.80, 53.3], [0.28, 54.0]]     # 8.1 (photo 1)
+    stack: [[1.80, 42.5], [1.90, 43.2], [1.75, 43.9], [0.80, 44.8], [0.28, 45.5]]     # brief 20: radii of 8.1, heights rescaled
     color: "#4E5A4C"        # 8.1: lighter than the lantern, so that the cap separates from it
-  T7: {size: 0.2, h: [54.0, 58.0], ball_r: 0.45, ball_h: [55.2, 55.9], color: "#C9A645"}
+  T7: {size: 0.2, h: [45.5, 49.0], ball_r: 0.45, ball_h: [47.0, 47.8], color: "#C9A645"}
   T8: {size: 2.9, centre_h: 34.5, color: "#EDE8DA"}
   panel_thickness: 0.05
 
@@ -71,19 +71,19 @@ biserica_neagra:
   suppress: [way/866090450, way/866090446, way/866090447, way/866090448, way/1552524394]   # the last: bell tower way, no building tag (8.2)
   expect: {area_m2: 1803.4, angle_deg: 18.64, centroid: [-64.94, -110.47]}
   height_m: 65.0
-  eave_m: 21.0
-  B1: {h: [0, 21.0], color: "#8A8172"}
-  B2: {grow: 0.4, h: [20.4, 21.6], color: "#B7AC96"}
-  B3: {u: [-36.41, 14.89], v: [-12.70, 12.97], eave: 21.0, ridge: 42.0, color: "#6B4E3E"}
-  B4: {u: [4.00, 36.43], v: [-9.02, 8.30], eave: 21.0, ridge: 38.0, ridge_axis: u, color: "#6B4E3E"}
+  eave_m: 22.5            # brief 20: was 21.0 (scan 23.5 minus the eave bias of 1 m)
+  B1: {h: [0, 22.5], color: "#8A8172"}
+  B2: {grow: 0.4, h: [21.9, 23.1], color: "#B7AC96"}
+  B3: {u: [-36.41, 14.89], v: [-12.70, 12.97], eave: 22.5, ridge: 40.0, color: "#6B4E3E"}     # brief 20: eave 21.0, ridge 42.0
+  B4: {u: [4.00, 36.43], v: [-9.02, 8.30], eave: 22.5, ridge: 35.8, ridge_axis: u, color: "#6B4E3E"}     # brief 20: eave 21.0, ridge 38.0
   B5:
     # spec 8.2: 17 points = 8 OSM vertices and the 7 midpoints on the fitted circle (r 8.67 m), closed by the chord at u 36.43
     base: [[36.43, -9.02], [36.81, -9.02], [38.67, -8.74], [40.42, -8.06], [41.98, -7.02], [43.29, -5.67], [44.27, -4.07],
            [44.89, -2.30], [45.10, -0.44], [44.91, 1.42], [44.33, 3.21], [43.38, 4.83], [42.09, 6.21], [40.54, 7.27],
            [38.80, 7.98], [36.95, 8.30], [36.43, 8.30]]
-    eave: 21.0
+    eave: 22.5              # brief 20: was 21.0
     apex: [36.43, -0.36]
-    apex_h: 38.0
+    apex_h: 35.8            # brief 20: was 38.0
     color: "#6B4E3E"
   B6:
     width: 1.2
@@ -162,12 +162,12 @@ turnul_negru:
   frame_part: way/270789259
   suppress: [way/270789259]
   expect: {area_m2: 37.2, angle_deg: 37.84, centroid: [-261.29, -81.74], axis_fold: 90}
-  height_m: 13.9
-  eave_m: 12.6
+  height_m: 16.0          # brief 20: was 13.9 (scan 16.6 +-0.7, rounded down)
+  eave_m: 14.0            # brief 20: was 12.6 (scan shaft top 14.3)
   ring: [[-3.25, -2.97], [3.20, -2.81], [3.26, 2.89], [-3.16, 2.89]]       # the OSM ring; the shaft starts here at the foot
-  NG1: {h: 11.0, top_ring: [[-2.89, -2.61], [2.85, -2.47], [2.91, 2.54], [-2.82, 2.54]], color: "#A9A293"}
-  NG2: {h: [11.0, 12.6], color: "#6F8A93"}
-  NG3: {base: [[-3.81, -3.53], [3.74, -3.35], [3.82, 3.44], [-3.70, 3.44]], h: 12.6, apex: [0.01, 0.00], apex_h: 13.9, color: "#A9BCC2"}
+  NG1: {h: 12.4, top_ring: [[-2.89, -2.61], [2.85, -2.47], [2.91, 2.54], [-2.82, 2.54]], color: "#A9A293"}
+  NG2: {h: [12.4, 14.0], color: "#6F8A93"}
+  NG3: {base: [[-3.81, -3.53], [3.74, -3.35], [3.82, 3.44], [-3.70, 3.44]], h: 14.0, apex: [0.01, 0.00], apex_h: 16.0, color: "#A9BCC2"}
 
 poarta_ecaterinei:
   name: Poarta Ecaterinei
@@ -175,7 +175,7 @@ poarta_ecaterinei:
   frame_part: way/39201232
   suppress: [way/39201232]
   expect: {area_m2: 87.5, angle_deg: -66.03, centroid: [-224.16, -277.66], axis_fold: 90}
-  height_m: 25.0
+  height_m: 26.5          # brief 20: was 25.0 (scan 27.5 +-1.2, rounded down)
   eave_m: 10.7
   EC1: {u: [-4.77, 4.77], v: [-4.62, 4.60], h: [0, 10.7], color: "#E9E5D8"}
   EC2: {u: [-4.77, 4.77], h: [0, 6.3], offset: 0.10, color: "#8C7D69"}        # rusticated base, west face
@@ -185,7 +185,7 @@ poarta_ecaterinei:
   # so that the turret bodies (centres 3.37 m, r 1.55 m) stand free. The 4.0 m is assumed; photo E1 shows white wall between the turrets.
   EC5: {base: 4.0, h: [10.7, 14.7], square: 3.66, centre: [0.00, -0.01], color: "#8E4B33"}
   EC6: {apex_h: 22.2, color: "#8E4B33"}
-  EC7: {size: 0.15, top: 25.0, ball_r: 0.25, ball_h: [23.0, 23.5], color: "#3B3B3B"}
+  EC7: {size: 0.15, top: 26.5, ball_r: 0.25, ball_h: [23.0, 23.5], color: "#3B3B3B"}
   EC8:
     centres: [[3.37, -3.22], [-3.37, -3.22], [3.37, 3.20], [-3.37, 3.20]]
     corbel: [[0.60, 8.8], [1.55, 10.4]]       # (radius, h) bottom and top of the corbel
@@ -223,13 +223,14 @@ bastionul_tesatorilor:
   # Spec 17 (L11): ridge_t is the share of the way from M to C where the ring roof has its ridge. 0 = the vertical band of 12.3.
   # Assumed (no photo measurement): 0.4, a 3.2 m run up 3.5 m, about 47 degrees, like a tiled roof.
   TS5: {h_outer: 13.0, h_inner: 9.5, ridge_t: 0.4, color: "#A4563B"}
-  # The three towers. UNVERIFIED layout (section 12.1): tall tower at the S corner, small ones at the E and N corners.
+  # The three towers. Brief 20: layout checked against the scan (report 19: apexes at (-20.9, -2.7), (16.6, -9.7), (15.6, 19.8), +-1.5 m).
+  # The tall tower stands on the W/SW arc (key S kept), the E tower 5.2 m further N than the spec, the N tower as in the spec.
   # Each tower: a square in a frame (d, s) that starts at `corner` in the local frame; d runs along `n`, s turns
   # 90 degrees counter-clockwise from it. Change a corner here when the layout is checked against a scan.
   # S: s starts at -0.1 and E: d ends at 5.1, so that the outer face stands 0.1 m proud of the ring wall (no z-fighting).
   towers:
-    S: {corner: [-16.22, -10.78], n: [0.9822, -0.1878], d: [0, 6.0], s: [-0.1, 6.0], h: 18.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
-    E: {corner: [13.56, -17.43], n: [1, 0], d: [0, 5.1], s: [0, 5.0], h: 20.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
+    S: {corner: [-23.29, -0.46], n: [0.2514, -0.9679], d: [0, 6.0], s: [-0.1, 6.0], h: 18.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
+    E: {corner: [13.56, -12.20], n: [1, 0], d: [0, 5.1], s: [0, 5.0], h: 20.0, apex_h: 23.0, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
     N: {corner: [11.76, 11.66], n: [1, 0], d: [0, 7.28], s: [0, 7.18], h: 14.5, apex_h: 17.5, grow: 0.3, wall_color: "#E4DFD3", roof_color: "#A4563B"}
 
 biserica_sf_nicolae:
@@ -238,18 +239,18 @@ biserica_sf_nicolae:
   frame_part: way/272882595
   suppress: [way/272882595]
   expect: {area_m2: 837.0, angle_deg: 13.20, centroid: [-573.82, -707.71]}
-  height_m: 46.5
+  height_m: 47.5          # brief 20: was 46.5 (scan 47.9 +-0.7)
   eave_m: 8.0
   NI1: {h: [0, 8.0], color: "#E3DCCB"}
-  NI2: {u: [-12.8, 23.6], v: [-6.0, 6.1], eave: 8.0, ridge: 15.5, color: "#A85A3E"}
-  NI3: {base: [[23.60, -6.00], [27.88, -4.23], [29.65, 0.05], [27.88, 4.33], [23.60, 6.10]], eave: 8.0, apex: [23.60, 0.05], apex_h: 15.5, color: "#A85A3E"}
+  NI2: {u: [-12.8, 23.6], v: [-6.0, 6.1], eave: 8.0, ridge: 17.8, color: "#A85A3E"}     # brief 20: ridge 15.5 (scan 18.35)
+  NI3: {base: [[23.60, -6.00], [27.88, -4.23], [29.65, 0.05], [27.88, 4.33], [23.60, 6.10]], eave: 8.0, apex: [23.60, 0.05], apex_h: 17.8, color: "#A85A3E"}
   NI4:
     roofs:
       - {u: [-18.7, -7.4], v: [-13.8, -6.0], eave: 8.0, ridge: 11.5}
       - {u: [-19.9, -4.6], v: [6.1, 10.9], eave: 8.0, ridge: 11.0}
     color: "#A85A3E"
   NI5: {u: [-23.1, -18.1], v: [-2.4, 2.4], h: [0, 19.8], color: "#E8E2D2"}
-  NI6: {grow: 0.3, centre: [-20.6, 0.0], r: 1.0, h1: 24.6, apex_h: 29.4, ball_r: 0.3, ball_h: [29.3, 29.9], post: 0.12, post_h: [29.9, 31.2], bar_len: 0.8, bar_h: 30.7, color: "#3E4744", color_gold: "#C9A645"}
+  NI6: {grow: 0.3, centre: [-20.6, 0.0], r: 1.0, h1: 24.6, apex_h: 32.2, ball_r: 0.3, ball_h: [32.1, 32.7], post: 0.12, post_h: [32.7, 34.0], bar_len: 0.8, bar_h: 33.5, color: "#3E4744", color_gold: "#C9A645"}
   NI7:
     size: 1.9
     centre_h: 16.0
@@ -265,7 +266,7 @@ biserica_sf_nicolae:
     body_color: "#E3DCCB"
     roof_color: "#3E4744"
   NI9: {u: [-18.6, -12.6], v: [-0.5, 5.5], h: [0, 23.2], grow: 0.3, cornice_h: [23.2, 23.6], cornice_color: "#CFC6B0", color: "#E8E2D2"}
-  NI10: {centre: [-15.6, 2.5], r0: 2.2, h0: 27.0, r1: 1.1, h1: 32.6, apex_h: 43.0, ball_r: 0.4, ball_h: [43.0, 43.8], post: 0.15, post_h: [43.8, 46.5], bar_len: 1.2, bar_h: 45.6, color: "#3E4744", color_gold: "#C9A645"}
+  NI10: {centre: [-15.6, 2.5], r0: 2.2, h0: 27.0, r1: 1.1, h1: 32.6, apex_h: 44.0, ball_r: 0.4, ball_h: [44.0, 44.8], post: 0.15, post_h: [44.8, 47.5], bar_len: 1.2, bar_h: 46.6, color: "#3E4744", color_gold: "#C9A645"}
   NI11:
     centres: [[-18.2, -0.1], [-13.0, -0.1], [-13.0, 5.1], [-18.2, 5.1]]
     r: 0.6

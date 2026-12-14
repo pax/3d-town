@@ -24,6 +24,7 @@ describe('card rows', () => {
       expect(datasetLabel(d)).not.toMatch(/\.md|docs\/|towns\/|local type|_/);
     }
     expect(datasetLabel('docs/specs/landmarks.md')).toBe('Model ilustrativ de reper');
+    expect(datasetLabel('docs/specs/landmarks-sighisoara.md')).toBe('Model ilustrativ de reper');
     expect(datasetLabel('local type median')).toBe('Mediana clădirilor de același tip din zonă');
   });
 

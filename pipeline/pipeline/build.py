@@ -359,6 +359,9 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
     t7 = t7_report(buildings, bases)
     print(f"T7: {100 * t7['share']:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {t7['over_3m']} "
           f"of {t7['detailed']}, max burial {t7['burial_max']:.2f} m; by ring {t7['by_ring']}; by tile {dict(sorted(t7['by_tile'].items()))}")
+    for b in sorted((b for b in buildings if b.fid in bases and b.kind != "context" and bases[b.fid][1] > 3.0),
+                    key=lambda b: -bases[b.fid][1]):
+        print(f"  burial over 3 m: fid {b.fid}, OSM {b.osm}, tile {b.tile}, burial {bases[b.fid][1]:.2f} m")
     print(f"plinth over 1 m: {t7['plinth_over_1m']} of {t7['plinth_n']} buildings, over 3 m: {t7['plinth_over_3m']}, max {t7['plinth_max']:.2f} m")
     from .roofs import LAST_STATS
     print("roof solver:", {k: v for k, v in LAST_STATS.items() if k != "fit"}, "fit:", LAST_STATS.get("fit"))
