@@ -837,23 +837,52 @@ def biserica_manastirii(P, outline_uv):
     return parts
 
 
+def _section_loft(us, sections):
+    """A closed solid along `u`: `sections[k]` is a convex polygon [(v, h)] at `us[k]`, the same vertex count and order for all.
+    Quads between the sections, a flat cap at each end. The triangles face outwards (brief 22)."""
+    out = []
+    n = len(sections[0])
+    tri = lambda a, b, c, ref: (a, b, c) if np.dot(np.cross(np.subtract(b, a), np.subtract(c, a)), np.subtract(np.mean([a, b, c], 0), ref)) > 0 else (a, c, b)
+    for k in range(len(us) - 1):
+        pa = [(us[k], v, h) for v, h in sections[k]]
+        pb = [(us[k + 1], v, h) for v, h in sections[k + 1]]
+        ref = np.mean(pa + pb, axis=0)
+        for i in range(n):
+            j = (i + 1) % n
+            out += [tri(pa[i], pa[j], pb[j], ref), tri(pa[i], pb[j], pb[i], ref)]
+    for k, sgn in ((0, -1), (len(us) - 1, 1)):
+        pts = [(us[k], v, h) for v, h in sections[k]]
+        ref = np.mean(pts, axis=0) - np.array([sgn, 0.0, 0.0])      # a point behind the cap: the normal points away from it
+        out += [tri(pts[0], pts[i], pts[i + 1], ref) for i in range(1, n - 1)]
+    return np.array(out, float)
+
+
 def scara_acoperita(P, outline_uv):
-    """Sighisoara spec 6.3: a covered timber gallery along a line. The frame is the line frame (`u` up the stairs). `profile`:
-    the terrain above z_base at `stations` along `u` (set by build_line_model)."""
+    """Sighisoara spec 6.3, brief 22: a covered timber gallery along a line. The frame is the line frame (`u` up the stairs).
+    `profile`: the terrain above z_base at `stations` along `u` (set by build_line_model). The parts use every `step`-th station
+    (the gallery is a chain of straight pieces): two low board walls (SA1), the roof (SA2, a closed gable solid) and posts
+    (SA3) at each used station, both sides. Every part is a closed solid. The ends of the roof are the gable fronts."""
     parts = Parts()
     z, us = P["profile"], P["stations"]
-    sa1, sa2 = P["SA1"], P["SA2"]
-    low = [(u, h - sa1["foot"]) for u, h in zip(us, z)]
-    high = [(u, h + sa1["eave"]) for u, h in zip(us, z)]
-    parts.add("SA1", slab(low + high[::-1], -sa1["half_width"], sa1["half_width"]), sa1["color"])
+    sa1, sa2, sa3 = P["SA1"], P["SA2"], P["SA3"]
+    k = P.get("step", 2)
+    idx = list(range(0, len(us), k))
+    if idx[-1] != len(us) - 1:
+        idx.append(len(us) - 1)
+    U, Z = [us[i] for i in idx], [z[i] for i in idx]
+    wx, t = sa1["half_width"], sa1["thickness"]
+    for side, name in ((-1, "SA1.right"), (1, "SA1.left")):
+        v0, v1 = sorted((side * (wx - t), side * wx))
+        sec = [[(v0, g - sa1["foot"]), (v1, g - sa1["foot"]), (v1, g + sa1["wall_h"]), (v0, g + sa1["wall_h"])] for g in Z]
+        parts.add(name, _section_loft(U, sec), sa1["color"])
     w = sa2["half_width"]
-    ring = [(u, -w) for u in us] + [(u, w) for u in us[::-1]]
-    zz = list(z) + list(z[::-1])
-    eave = [h + sa1["eave"] for h in zz]
-    ridge = [h + sa2["ridge"] for h in zz]
-    soffit = [h + sa2["soffit"] for h in zz]
-    ridge_ring = [(u, 0.0) for u, _ in ring]
-    parts.add("SA2", loft([(ring, eave), (ridge_ring, ridge), (ring, soffit)]), sa2["color"])
+    sec = [[(-w, g + sa2["eave"]), (0.0, g + sa2["ridge"]), (w, g + sa2["eave"]), (w, g + sa2["soffit"]), (-w, g + sa2["soffit"])] for g in Z]
+    parts.add("SA2", _section_loft(U, sec), sa2["color"])
+    p = sa3["size"] / 2
+    for i, (u, g) in enumerate(zip(U, Z)):
+        for side in (-1, 1):
+            c = side * (wx - t / 2)
+            parts.add(f"SA3.{i}.{side}", box(u - p, u + p, c - p, c + p, g + sa1["wall_h"] - 0.2, g + sa3["top"]), sa3["color"])
     return parts
 
 
@@ -897,11 +926,35 @@ def wall_tower(P, outline_uv):
     return parts
 
 
+def casa_parohiala(P, outline_uv):
+    """Brief 22: the church house on Piata Sfatului (way/314375353). A facade block on the outline, a low gable roof behind
+    the facade, a cornice band on the facade (the end of the outline at the lowest `u`), and an octagonal bell tower with a
+    dark belfry band, a silver dome and a cross. Heights are above the floor."""
+    parts = Parts()
+    foot = -P["foot"]
+    b, r, c = P["body"], P["roof"], P["cornice"]
+    parts.add("body", prism(outline_uv, foot, b["h"]), b["color"])
+    parts.add("roof", gable_roof(tuple(r["rect"]), r["eave"], r["ridge"], "u"), r["color"])
+    parts.add("cornice", box(*c["u"], *c["v"], *c["h"]), c["color"])
+    t = P["tower"]
+    ctr = t["centre"]
+    parts.add("tower", prism(octagon(*ctr, t["r"]), *t["h"]), t["color"])
+    parts.add("tower.belfry", prism(octagon(*ctr, t["r"] + 0.05), *t["belfry_h"]), t["belfry_color"])
+    stack = t["dome"]
+    _stack(parts, "dome", ctr, stack, t["dome_color"])
+    parts.add("dome.cone", cone(octagon(*ctr, stack[-1][0]), stack[-1][1], ctr, t["apex_h"]), t["dome_color"])
+    x = t["cross"]
+    s = x["post"] / 2
+    parts.add("cross.post", box(ctr[0] - s, ctr[0] + s, ctr[1] - s, ctr[1] + s, *x["post_h"]), x["color"])
+    parts.add("cross.bar", box(ctr[0] - s, ctr[0] + s, ctr[1] - x["bar_len"] / 2, ctr[1] + x["bar_len"] / 2, x["bar_h"] - s, x["bar_h"] + s), x["color"])
+    return parts
+
+
 MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
           "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
           "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
           "poarta_schei": poarta_schei, "biserica_petru_pavel": biserica_petru_pavel,
-          "biserica_adormirea": biserica_adormirea,
+          "biserica_adormirea": biserica_adormirea, "casa_parohiala": casa_parohiala,
           # Sighisoara (brief 18, docs/specs/landmarks-sighisoara.md)
           "turnul_cu_ceas": turnul_cu_ceas, "biserica_din_deal": biserica_din_deal, "biserica_manastirii": biserica_manastirii,
           "scara_acoperita": scara_acoperita, "wall_tower": wall_tower}

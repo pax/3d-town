@@ -121,10 +121,17 @@ scara_acoperita:
   expect: {length_m: 104.45, bearing_deg: 204.29, start: [-22.00, -39.49]}
   height_m: 4.0           # above the stairs
   eave_m: 2.4
-  SA1: {foot: 1.0, eave: 2.4, half_width: 1.6, color: "#5E4632"}
-  SA2: {half_width: 1.75, ridge: 4.0, soffit: 2.15, color: "#5A4C40"}
+  # Brief 22 (look from Commons photos "Escalera cubierta de Sighisoara 02.jpg" CC BY-SA 4.0, "Scara Acoperita - panoramio.jpg" CC BY 3.0:
+  # dark timber, low board walls, open sides between vertical posts, a gable roof with a pediment at each end). Measured: the line
+  # and the ground. Assumed: all sizes below, photo estimates (about 20 %). Parts use every second profile station (step: 2).
+  step: 2
+  SA1: {foot: 1.0, wall_h: 1.1, half_width: 1.6, thickness: 0.2, color: "#4A382A"}      # the two low board walls
+  SA2: {half_width: 1.75, eave: 2.4, ridge: 4.0, soffit: 2.15, color: "#3F3A36"}         # the roof, a closed gable solid
+  SA3: {size: 0.3, top: 2.4, color: "#3A2E24"}                                            # posts: up to the eave
 
-# The towers of the citadel wall (spec 7; shared model `wall_tower`, brief 18). Heights, roofs and colours are ASSUMED: the
+# The towers of the citadel wall (spec 7; shared model `wall_tower`, brief 18). Brief 22: roof shapes, eave heights and colours of
+# six towers checked against Commons photos (CC BY or CC BY-SA, listed per tower, +-15 %); no height is published except
+# Cositorarilor (25 m). The brief 18 note follows: heights, roofs and colours were ASSUMED: the
 # spec lists the shapes only, and no height is published except Cositorarilor (25 m). The guard accepts 10 degrees on the frame
 # angle: the outlines are small and almost square, so the long side of the minimum rectangle is not well defined.
 turnul_croitorilor:
@@ -135,9 +142,9 @@ turnul_croitorilor:
   suppress: [way/264045160]
   expect: {area_m2: 123.7, angle_deg: 87.64, angle_tol_deg: 10, axis_fold: 90, centroid: [-54.98, 99.22]}
   height_m: 13.0
-  eave_m: 9.0
-  body: {h: 9.0, color: "#CBBF9E"}
-  roof: {kind: hip, eave: 9.0, ridge: 13.0, rect: [-7.4, 7.2, -4.6, 4.8], color: "#8E4C34"}     # the main block: the outline has a small tab in the NE
+  eave_m: 11.0            # brief 22 (was 9.0): photo "RO MS Sighisoara Turnul croitorilor (2).jpg" (CC BY-SA 4.0): the facade is about 1.1 times as high as it is wide
+  body: {h: 11.0, color: "#A89E8C"}        # grey plaster over stone (was ochre #CBBF9E)
+  roof: {kind: hip, eave: 11.0, ridge: 13.0, rect: [-7.4, 7.2, -4.6, 4.8], color: "#A5603F"}     # a low roof, about 1/7 of the height in the photo (was a ridge 4 m over the eave); the main block: the outline has a small tab in the NE
   arches:
     - {face: [v, -4.55, -1], span: [-3.8, -1.2], h_spring: 2.2, dark: "#2E2A26"}
     - {face: [v, -4.55, -1], span: [0.6, 3.4], h_spring: 2.2, dark: "#2E2A26"}
@@ -153,9 +160,9 @@ turnul_cositorarilor:
   floor_m: centroid
   height_m: 25.0          # published (en Wikipedia)
   eave_m: 17.0
-  body: {h: 17.0, color: "#B07A5A"}
-  top: {centre: [0.09, -0.02], r: 3.4, h: [17.0, 21.0], roof_r: 3.7, color: "#C9B999"}      # the octagonal top storey
-  roof: {kind: cone, apex_h: 25.0, color: "#6E5446"}
+  body: {h: 17.0, color: "#C4BDAB"}         # brief 22 (was brick #B07A5A): pale grey plaster in "Turnul Cositorarilor, Sighisoara, 2024 (1).jpg" (CC BY-SA 4.0)
+  corbel: {grow: 0.45, h: [17.0, 21.0], color: "#C4BDAB"}     # brief 22: the square corbelled top storey (was an octagon: the photo shows a square plan with a four-sided roof)
+  roof: {kind: pyramid, grow: 0.45, eave: 21.0, apex_h: 25.0, color: "#6E4A3C"}
 
 turnul_cizmarilor:
   name: Turnul Cizmarilor
@@ -164,16 +171,16 @@ turnul_cizmarilor:
   frame_part: way/223840501
   suppress: [way/223840501]
   expect: {area_m2: 102.1, angle_deg: -4.47, angle_tol_deg: 10, axis_fold: 90, centroid: [4.68, 217.80]}
-  height_m: 13.5
+  height_m: 15.5          # brief 22 (was 13.5): the roof is as high as the walls in "RO MS Sighisoara Turnul Cizmarilor (1).jpg" (CC BY-SA 4.0)
   eave_m: 8.0
-  body: {h: 8.0, color: "#CBBF9E"}
-  roof: {kind: cone, eave: 8.0, apex: [0.0, 0.0], apex_h: 12.5, color: "#8E4C34"}
+  body: {h: 8.0, color: "#D4C4A0"}
+  roof: {kind: cone, eave: 8.0, apex: [0.0, 0.0], apex_h: 15.5, color: "#8E4C34"}     # was apex 12.5
   turrets:               # the two small lookout turrets, SE and NW
     centres: [[3.8, -3.6], [-3.2, 3.2]]
     r: 0.9
-    h: [8.0, 11.0]
+    h: [8.0, 10.0]        # brief 22 (was 8 to 11): the bay of the photo is about 2 m high, with a small spire over it
     roof_r: 1.0
-    apex_h: 13.5
+    apex_h: 13.0
     body_color: "#CBBF9E"
     roof_color: "#8E4C34"
 
@@ -186,9 +193,9 @@ turnul_fierarilor:
   expect: {area_m2: 142.9, angle_deg: 63.85, angle_tol_deg: 10, centroid: [158.19, 27.90]}
   floor_m: centroid
   height_m: 14.0
-  eave_m: 10.0
-  body: {h: 10.0, color: "#CBBF9E"}
-  roof: {kind: hip, eave: 10.0, ridge: 14.0, color: "#8E4C34"}
+  eave_m: 7.5             # brief 22 (was 10.0): "Blacksmiths' tower, Sighișoara 01.jpg" (CC BY 4.0): the roof is as high as the walls; the plaque says built 1631, burnt 1676, repaired
+  body: {h: 7.5, color: "#D2C29A"}
+  roof: {kind: hip, eave: 7.5, ridge: 14.0, color: "#8A4A38"}
 
 turnul_macelarilor:
   name: Turnul Măcelarilor
@@ -209,11 +216,11 @@ turnul_cojocarilor:
   frame_part: way/264048661
   suppress: [way/264048661]
   expect: {area_m2: 16.4, angle_deg: -35.69, angle_tol_deg: 10, axis_fold: 90, centroid: [-130.00, -31.20]}
-  height_m: 15.5
+  height_m: 17.0          # brief 22 (was 15.5): "Turnul Cojocarilor din Sighisoara.JPG" (CC BY-SA 4.0): a steep pyramid, about 5 m high
   eave_m: 12.0
-  body: {h: 12.0, color: "#CBBF9E"}
+  body: {h: 12.0, color: "#CDBB98"}
   corbel: {grow: 0.4, h: [10.5, 12.0], color: "#B8AD90"}                  # the wider top level with machicolations
-  roof: {kind: pyramid, grow: 0.4, eave: 12.0, apex_h: 15.5, color: "#8E4C34"}
+  roof: {kind: pyramid, grow: 0.4, eave: 12.0, apex_h: 17.0, color: "#A2563C"}
 
 turnul_tabacarilor:
   name: Turnul Tăbăcarilor
@@ -235,7 +242,7 @@ turnul_franghierilor:
   frame_part: way/264050905
   suppress: [way/264050905]
   expect: {area_m2: 49.5, angle_deg: -2.22, angle_tol_deg: 10, centroid: [-148.51, -174.89]}
-  height_m: 10.5
-  eave_m: 7.0
-  body: {h: 7.0, color: "#CBBF9E"}
-  roof: {kind: hip, eave: 7.0, ridge: 10.5, color: "#8E4C34"}
+  height_m: 14.0          # brief 22 (was 10.5): "Turnul Frânghierilor, Sighișoara, 2017.jpg" (CC0): a steep pyramid about 5.5 m high on rubble stone walls
+  eave_m: 8.5
+  body: {h: 8.5, color: "#B49F80"}
+  roof: {kind: hip, eave: 8.5, ridge: 14.0, color: "#A5593D"}

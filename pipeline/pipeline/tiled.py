@@ -73,8 +73,7 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
     if walls and walls["lines"]:
         for (i, j), layers in grid.items():
             x0, y0, x1, y1 = tiling.local_box(i, j)
-            pieces = walls_mod.wall_lines([(None, None, ln) for ln in walls["lines"]], shapely.box(x0, y0, x1, y1))
-            v, f, c = walls_mod.wall_mesh(pieces, terrain, walls["height_m"], walls["thickness_m"], walls["rgb"], walls["lines"])
+            v, f, c = walls_mod.tile_mesh(walls, terrain, shapely.box(x0, y0, x1, y1))
             layers["walls_city"].add(v, f, c)
     for b in buildings:
         if b.model is not None:
@@ -200,8 +199,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
                 roads.add(dv, df, PALETTE[key])
         layers[f"ovs_{tid}"] = roads
         if walls and walls["lines"]:
-            pieces = walls_mod.wall_lines([(None, None, ln) for ln in walls["lines"]], shapely.box(x0, y0, x1, y1))
-            v, f, c = walls_mod.wall_mesh(pieces, terrain, walls["height_m"], walls["thickness_m"], walls["rgb"], walls["lines"])
+            v, f, c = walls_mod.tile_mesh(walls, terrain, shapely.box(x0, y0, x1, y1))
             wl = Layer(False)
             wl.add(v, f, c)
             layers[f"ovw_{tid}"] = wl

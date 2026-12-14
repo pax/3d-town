@@ -315,7 +315,8 @@ def test_wide_brasov_is_tiled_stable_and_within_the_forest_budget(tmp_path):
     names = {r["name"] for r in table.values() if r["kind"] == "landmark"}
     assert {"Casa Sfatului", "Biserica Neagră", "Turnul Alb", "Turnul Negru", "Poarta Ecaterinei",
             "Bastionul Țesătorilor", "Biserica Sfântul Nicolae", "Poarta Șchei", "Litere BRAȘOV pe Tâmpa",
-            "Biserica Romano-Catolică Sfinții Petru și Pavel", "Biserica Adormirea Maicii Domnului"} == names
+            "Biserica Romano-Catolică Sfinții Petru și Pavel", "Biserica Adormirea Maicii Domnului",
+                "Casa parohială (turnul bisericii din Piața Sfatului)"} == names
     tiles = {t["id"]: t["bounds"] for t in ma["tiles"]["list"]}
     for r in table.values():
         if r["kind"] == "landmark":        # a landmark belongs to the tile of its point (bounds are x, z)
@@ -391,6 +392,30 @@ def test_wall_lines_skip_stretches_inside_buildings():
     from pipeline import walls
     out = walls.wall_lines([("way/1", {}, LineString([(0, 0), (100, 0)]))], box(-10, -10, 200, 10), box(40, -5, 60, 5))
     assert sorted(round(p.length) for p in out) == [40, 40]
+
+
+def test_a_thin_closed_ring_becomes_one_wall_along_its_middle():
+    from shapely import LineString
+    from pipeline import walls
+    ring = LineString([(0, -1), (100, -1), (100, 1), (0, 1), (0, -1)])        # a wall mapped as two lines and two caps, 2 m wide
+    mid = walls.centreline(ring)
+    assert mid.length == pytest.approx(100, abs=1.0)
+    assert np.allclose(np.asarray(mid.coords)[:, 1], 0.0, atol=0.01)
+    wide = LineString([(0, 0), (100, 0), (100, 30), (0, 30), (0, 0)])         # a fortress outline stays as it is
+    assert walls.centreline(wide).equals(wide)
+    assert walls.centreline(LineString([(0, 0), (50, 0)])).length == 50      # an open line stays as it is
+
+
+def test_the_walls_have_one_mesh_for_each_pair_of_height_and_thickness():
+    from shapely import LineString
+    from pipeline import walls
+    a, b = LineString([(0, 0), (60, 0)]), LineString([(0, 20), (60, 20)])
+    two = {"rgb": (1, 2, 3), "groups": [([a], 9.0, 3.0), ([b], 4.0, 1.0)]}
+    v, f, _ = walls.tile_mesh(two, flat_terrain(), box(-10, -10, 100, 30))
+    assert f.max() < len(v)
+    za = v[np.abs(v[:, 2]) < 2][:, 1].max()
+    zb = v[np.abs(v[:, 2] + 20) < 2][:, 1].max()
+    assert za == pytest.approx(9.0) and zb == pytest.approx(4.0)
 
 
 def test_overview_and_tiles_carry_the_walls_and_the_main_roads_choose_by_class():
