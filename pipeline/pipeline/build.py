@@ -317,7 +317,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
-    print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0)
+    print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0, origin)
     return manifest
 
 
@@ -349,9 +349,21 @@ def t7_report(buildings, bases):
     return LAST_T7
 
 
-def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds):
+def frame_note(origin):
+    """The centre in the two frames that a reader meets, and the rule that links them (brief 24, rule 8). The scene frame
+    (x east, z south) is the one of `buildings.json` `centroid` and of the viewer `c=` link parameter. The local frame
+    (x east, y north) is the one of the pipeline and of Stereo 70 offsets: z = -y."""
+    return (f"centre: lon {origin['lon']}, lat {origin['lat']}; Stereo 70 (EPSG:3844) east {origin['east']}, north {origin['north']}, "
+            f"elevation {origin['elevation']} m\n"
+            "frames: scene (x east, z south) = `centroid` of buildings.json = viewer `c=x,z`; local (x east, y north) = Stereo 70 offset "
+            "from the centre; z = -y. The centre is x 0, z 0 in both. A point 100 m north of the centre is c=0,-100.")
+
+
+def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds, origin=None):
     s = manifest["stats"]
     print("\n== build summary (tiled) ==")
+    if origin:
+        print(frame_note(origin))
     print(f"buildings: {s['buildings']}; by height_method: {dict(sorted(s['by_height_method'].items()))}")
     print("by roof_shape:", dict(sorted(s["by_roof_shape"].items())))
     t = manifest["tiles"]["list"]
