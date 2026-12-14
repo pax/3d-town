@@ -185,31 +185,31 @@ def test_the_towers_carry_their_own_angle_tolerance():
 # ---- the line anchor (the covered stairs)
 
 def test_the_scara_follows_the_terrain_profile_and_stays_closed(scara):
+    """Brief 22: every part is a closed, manifold solid (no zero-thickness ridge edge); the gallery is two low walls, a gable roof
+    and posts, built on every second profile station."""
     P, model, t = scara
-    assert_closed_outward(next(m for n, m, _c in model.parts if n == "SA1"), "SA1")
-    roof = next(m for n, m, _c in model.parts if n == "SA2")
-    # SA2 is a zero-thickness wedge (spec 6.3): the ridge edge is shared by four faces, so it is not manifold, but it has no open edge
-    flat = roof.reshape(-1, 3)
-    mesh = trimesh.Trimesh(vertices=flat, faces=np.arange(len(flat)).reshape(-1, 3), process=False)
-    mesh.merge_vertices()
-    counts = np.unique(mesh.edges_sorted, axis=0, return_counts=True)[1]
-    assert set(counts) <= {2, 4} and 4 in counts
-    assert mesh.volume > 0
-    assert {n for n, _, _c in model.parts} == {"SA1", "SA2"}
-    # the body foot lies 1.0 m under the ground at every station, the eave 2.4 m over it, the roof ridge 4.0 m over it
+    for name, tris, _c in model.parts:
+        assert_closed_outward(tris, f"scara/{name}")
+    names = {n.split(".")[0] for n, _, _c in model.parts}
+    assert names == {"SA1", "SA2", "SA3"}
+    assert sum(1 for n, _, _c in model.parts if n.startswith("SA3")) == 12      # six stations, two sides
+    assert model.triangles <= 300
+    # the wall foot lies 1.0 m under the ground, the roof ridge 4.0 m over it, the posts reach the eave (2.4 m), at stations 0, 2, ... 10
     (x0, y0), (x1, y1) = line().coords[0], line().coords[-1]
     d = np.array([x1 - x0, y1 - y0]) / line().length
-    body = next(m for n, m, _c in model.parts if n == "SA1")
+    wall = next(m for n, m, _c in model.parts if n == "SA1.left")
     roof = next(m for n, m, _c in model.parts if n == "SA2")
+    post = np.concatenate([m for n, m, _c in model.parts if n.startswith("SA3")])
     along = lambda m: (m[..., 0] - x0) * d[0] + (-m[..., 2] - y0) * d[1]
-    for i in range(11):
+    for i in range(0, 11, 2):
         u = line().length * i / 10
         ground = float(t.height(x0 + u * d[0], y0 + u * d[1]))
-        near = body[np.abs(along(body) - u) < 0.01]
+        near = wall[np.abs(along(wall) - u) < 0.01]
         assert near[:, 1].min() == pytest.approx(ground - 1.0, abs=0.01)
-        assert near[:, 1].max() == pytest.approx(ground + 2.4, abs=0.01)
         near = roof[np.abs(along(roof) - u) < 0.01]
         assert near[:, 1].max() == pytest.approx(ground + 4.0, abs=0.01)
+        near = post[np.abs(along(post) - u) < 0.2]
+        assert near[:, 1].max() == pytest.approx(ground + 2.4, abs=0.01)
 
 
 def test_the_scara_frame_starts_at_the_first_node_and_climbs(scara):
@@ -353,9 +353,9 @@ def test_the_mono_pitch_roof_is_high_over_the_chosen_edge():
     assert v(hi).mean() < v(lo).mean()
 
 
-def test_the_octagonal_top_and_the_turrets_and_arches():
-    cos = built_tower("turnul_cositorarilor")
-    assert {n for n, _, _c in cos.parts} == {"body", "top", "top.roof"} and cos.max_h == 25.0
+def test_the_corbelled_top_and_the_turrets_and_arches():
+    cos = built_tower("turnul_cositorarilor")           # brief 22: a square corbelled top storey and a four-sided roof (was an octagon)
+    assert {n for n, _, _c in cos.parts} == {"body", "corbel", "roof"} and cos.max_h == 25.0
     ciz = built_tower("turnul_cizmarilor")
     assert len([n for n, _, _c in ciz.parts if n.startswith("turret") and n.endswith(".roof")]) == 2
     cro = built_tower("turnul_croitorilor")

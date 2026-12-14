@@ -876,7 +876,7 @@ def scara_acoperita(P, outline_uv):
         sec = [[(v0, g - sa1["foot"]), (v1, g - sa1["foot"]), (v1, g + sa1["wall_h"]), (v0, g + sa1["wall_h"])] for g in Z]
         parts.add(name, _section_loft(U, sec), sa1["color"])
     w = sa2["half_width"]
-    sec = [[(-w, g + sa1["eave"]), (0.0, g + sa2["ridge"]), (w, g + sa1["eave"]), (w, g + sa2["soffit"]), (-w, g + sa2["soffit"])] for g in Z]
+    sec = [[(-w, g + sa2["eave"]), (0.0, g + sa2["ridge"]), (w, g + sa2["eave"]), (w, g + sa2["soffit"]), (-w, g + sa2["soffit"])] for g in Z]
     parts.add("SA2", _section_loft(U, sec), sa2["color"])
     p = sa3["size"] / 2
     for i, (u, g) in enumerate(zip(U, Z)):
@@ -940,11 +940,13 @@ def casa_parohiala(P, outline_uv):
     ctr = t["centre"]
     parts.add("tower", prism(octagon(*ctr, t["r"]), *t["h"]), t["color"])
     parts.add("tower.belfry", prism(octagon(*ctr, t["r"] + 0.05), *t["belfry_h"]), t["belfry_color"])
-    parts.add("tower.cornice", prism(octagon(*ctr, t["cornice_r"]), *t["cornice_h"]), t["cornice_color"])
     stack = t["dome"]
     _stack(parts, "dome", ctr, stack, t["dome_color"])
     parts.add("dome.cone", cone(octagon(*ctr, stack[-1][0]), stack[-1][1], ctr, t["apex_h"]), t["dome_color"])
-    _finial(parts, "cross", ctr, t["cross"], t["cross"]["color"])
+    x = t["cross"]
+    s = x["post"] / 2
+    parts.add("cross.post", box(ctr[0] - s, ctr[0] + s, ctr[1] - s, ctr[1] + s, *x["post_h"]), x["color"])
+    parts.add("cross.bar", box(ctr[0] - s, ctr[0] + s, ctr[1] - x["bar_len"] / 2, ctr[1] + x["bar_len"] / 2, x["bar_h"] - s, x["bar_h"] + s), x["color"])
     return parts
 
 

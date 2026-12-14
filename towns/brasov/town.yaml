@@ -26,3 +26,7 @@ walls:
     way/480832288: {height_m: 7.0, thickness_m: 2.0}   # historic=castle_wall (assumed)
     way/480832290: {height_m: 7.0, thickness_m: 2.0}
     way/480832291: {height_m: 7.0, thickness_m: 2.0}
+    # Two walls are mapped as thin closed rings (mean width 2.1 and 2.3 m, measured on the OSM outline). The pipeline draws one wall
+    # along the middle of each ring. 2.5 m: the OSM width and the 2.4 m stub of the scan agree.
+    way/29600249: {thickness_m: 2.5}
+    way/29600254: {thickness_m: 2.5}

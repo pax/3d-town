@@ -20,12 +20,12 @@ KEYS = [k for k in lm.MODELS if k in CFG]       # the Brasov landmarks (the Sigh
 NEW = KEYS[2:]
 BUDGET = 5000                  # one landmark (spec 1.3)
 BUDGET_NEW = 1500              # one new landmark (brief 12)
-BUDGET_PART3 = {"biserica_petru_pavel": 600, "biserica_adormirea": 450}      # spec 21
+BUDGET_PART3 = {"biserica_petru_pavel": 600, "biserica_adormirea": 450, "casa_parohiala": 200}      # spec 21, brief 22
 BUDGET_ALL = 6000              # the Brasov landmarks together (spec 7.5, spec 21)
 BUDGET_LAYER = 10000
 WALL = {"casa_sfatului": "C1", "biserica_neagra": "B1", "turnul_alb": "AL1", "turnul_negru": "NG1",
         "poarta_ecaterinei": "EC1", "bastionul_tesatorilor": "TS1", "biserica_sf_nicolae": "NI1", "poarta_schei": "SC1",
-        "biserica_petru_pavel": "PP1", "biserica_adormirea": "AD1"}
+        "biserica_petru_pavel": "PP1", "biserica_adormirea": "AD1", "casa_parohiala": "body"}
 
 
 def poly(osm):

@@ -9,6 +9,8 @@ import shapely
 from shapely import LineString, MultiPolygon, Polygon, Point
 from shapely.ops import polygonize, unary_union
 
+from . import walls as walls_mod
+
 log = logging.getLogger("pipeline")
 
 ROAD_WIDTH = {"motorway": 12, "trunk": 10, "primary": 9, "secondary": 8, "tertiary": 7, "unclassified": 6,
@@ -150,7 +152,7 @@ def split_features(raw, half, forest=False):
         elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon":
             # a wall drawn as a thin closed polygon with building=yes (Sighisoara way/264049593, 63 m long on a 28 m slope):
             # a building floor cannot follow the slope (burial 23 m), so it is a wall along its outline (brief 20)
-            out["walls"].append((oid, tg, LineString(geom.exterior.coords)))
+            out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords))))
         elif b and b not in ("no", "roof", "disused"):
             out["buildings"].append((oid, tg, geom))
         elif tg.get("place") == "square" or tg.get("area:highway") or (
@@ -186,7 +188,7 @@ def split_features(raw, half, forest=False):
         elif not tg.get("building") and not tg.get("building:part") and any(tg.get(k) in v for k, v in WALL_TAGS.items()):
             ln = line(refs)
             if ln is not None:
-                out["walls"].append((f"way/{wid}", tg, ln))
+                out["walls"].append((f"way/{wid}", tg, walls_mod.centreline(ln)))
         elif tg.get("waterway") in WATER_LINE and tg.get("tunnel") not in ("yes", "culvert"):
             ln = line(refs)
             if ln is not None:

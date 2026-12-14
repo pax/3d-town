@@ -393,6 +393,30 @@ def test_wall_lines_skip_stretches_inside_buildings():
     assert sorted(round(p.length) for p in out) == [40, 40]
 
 
+def test_a_thin_closed_ring_becomes_one_wall_along_its_middle():
+    from shapely import LineString
+    from pipeline import walls
+    ring = LineString([(0, -1), (100, -1), (100, 1), (0, 1), (0, -1)])        # a wall mapped as two lines and two caps, 2 m wide
+    mid = walls.centreline(ring)
+    assert mid.length == pytest.approx(100, abs=1.0)
+    assert np.allclose(np.asarray(mid.coords)[:, 1], 0.0, atol=0.01)
+    wide = LineString([(0, 0), (100, 0), (100, 30), (0, 30), (0, 0)])         # a fortress outline stays as it is
+    assert walls.centreline(wide).equals(wide)
+    assert walls.centreline(LineString([(0, 0), (50, 0)])).length == 50      # an open line stays as it is
+
+
+def test_the_walls_have_one_mesh_for_each_pair_of_height_and_thickness():
+    from shapely import LineString
+    from pipeline import walls
+    a, b = LineString([(0, 0), (60, 0)]), LineString([(0, 20), (60, 20)])
+    two = {"rgb": (1, 2, 3), "groups": [([a], 9.0, 3.0), ([b], 4.0, 1.0)]}
+    v, f, _ = walls.tile_mesh(two, flat_terrain(), box(-10, -10, 100, 30))
+    assert f.max() < len(v)
+    za = v[np.abs(v[:, 2]) < 2][:, 1].max()
+    zb = v[np.abs(v[:, 2] + 20) < 2][:, 1].max()
+    assert za == pytest.approx(9.0) and zb == pytest.approx(4.0)
+
+
 def test_overview_and_tiles_carry_the_walls_and_the_main_roads_choose_by_class():
     from shapely import LineString
     terrain, buildings, surfaces, pts = synthetic_scene()

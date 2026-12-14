@@ -7,12 +7,41 @@ a line, open where a tile cuts it. Numbers come from the `walls:` key of `town.y
 """
 import numpy as np
 import shapely
+import shapely.geometry
 from shapely.geometry import LineString
 
 STEP_M = 6.0        # distance between stations along the wall
 SINK_M = 0.6        # the bottom lies this far under the lower side, so that no gap opens on a slope
 MITRE_MAX = 2.0     # limit for the stretch of the offset at a bend
 MIN_PIECE_M = 1.0
+
+
+def centreline(ring_line, max_width_m=4.0):
+    """A wall mapped as a thin closed ring (two parallel lines and two end caps) becomes one line along its middle, so that the
+    wall is not drawn twice (brief 22). `ring_line`: a closed LineString. Return it unchanged when it is not a thin ring."""
+    c = np.asarray(ring_line.coords)
+    if len(c) < 5 or not np.allclose(c[0], c[-1]):
+        return ring_line
+    pts = c[:-1]
+    n = len(pts)
+    width = 2 * shapely.geometry.Polygon(pts).area / ring_line.length
+    if not 0 < width <= max_width_m:
+        return ring_line
+    seg = np.linalg.norm(np.roll(pts, -1, axis=0) - pts, axis=1)               # edge k joins pts[k] and pts[k + 1]
+    mid = (pts + np.roll(pts, -1, axis=0)) / 2
+    cand = [k for k in range(n) if seg[k] <= 2.5 * width]
+    pairs = [(np.linalg.norm(mid[a] - mid[b]), a, b) for i, a in enumerate(cand) for b in cand[i + 1:]]
+    if not pairs:
+        return ring_line
+    _d, a, b = max(pairs)
+    chain_a = pts[a + 1:b + 1]
+    chain_b = np.concatenate([pts[b + 1:], pts[:a + 1]])[::-1]
+    def resample(ch, m):
+        ln = LineString(ch)
+        return np.array([ln.interpolate(f, normalized=True).coords[0] for f in np.linspace(0, 1, m)])
+    m = 3 * max(len(chain_a), len(chain_b))
+    mid_pts = (resample(chain_a, m) + resample(chain_b, m)) / 2
+    return LineString(mid_pts).simplify(0.2)
 
 
 def wall_lines(items, clip_box, blockers=None):
@@ -88,7 +117,7 @@ def tile_mesh(walls, terrain, clip_box):
     """Wall mesh of one tile or overview cell. `walls`: the dict of `build.wall_setup`; its `groups` are
     [(lines, height_m, thickness_m)], one for each pair of values (a way can have its own, brief 22)."""
     vs, fs, cs, k = [], [], [], 0
-    for lines, h, t in walls["groups"]:
+    for lines, h, t in walls.get("groups") or [(walls["lines"], walls["height_m"], walls["thickness_m"])]:
         pieces = wall_lines([(None, None, ln) for ln in lines], clip_box)
         v, f, c = wall_mesh(pieces, terrain, h, t, walls["rgb"], lines)
         vs.append(v), fs.append(f + k), cs.append(c)
