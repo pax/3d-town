@@ -129,5 +129,60 @@
     "sha256": "20f24f097eedcd16a2ad03d2a66aa1a736f7d69f56941465f8c6ac01412dcb9c",
     "bytes": 9570,
     "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  },
+  "RO22.parquet": {
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO22/RO22.parquet",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "8adde6c6dff1ff0a2c7399bd145db21dfaca6ee8f9d27395ac8c259ab1efc078",
+    "bytes": 196608408,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+  },
+  "RO21.parquet": {
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO21/RO21.parquet",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "0f8b10e2401734b540ffa99da93e899086c4934ea6c5aedcd10da9362a864ad7",
+    "bytes": 309886909,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+  },
+  "RO42.parquet": {
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO42/RO42.parquet",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "b6e36904d4c86c9cfeb1b531629ec9f2c5f7ee1d9ad68059ec3886c80ca8f551",
+    "bytes": 136567845,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+  },
+  "RO31.parquet": {
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO31/RO31.parquet",
+    "date": "2026-12-10",
+    "last_modified": null,
+    "sha256": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
+    "bytes": 288312900,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+  },
+  "Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E023_00_DEM/Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif",
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:25:49 GMT",
+    "sha256": "34afd209f6390857117a63821ce22ed5200f7490d7d733f5d41abe414ba68389",
+    "bytes": 43015030,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+  },
+  "gedtm30_cluj_window.tif": {
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "date": "2026-12-14",
+    "window_bounds_lonlat": [
+      23.577806,
+      46.761549,
+      23.601791,
+      46.778029
+    ],
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "sha256": "6ce67e2a0f29504aff46d7dc284f60ddac91538268c712621a2f6e0a415cecb4",
+    "bytes": 9211,
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
   }
 }
