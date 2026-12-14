@@ -36,27 +36,25 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
 - [x] Brief 16: review fixes, floor rule for steep ground, town walls, roof tones, ground colour, the sign on Tâmpa (merged `0f1f640`).
-- [ ] Town walls of Brașov: height 7.0 m and thickness 2.0 m are assumed; published values near Tâmpa are about 12 m and 4.3 m. Decide per wall section from photos or scans.
-- [ ] Sign on Tâmpa: the letter height of 5 m has one weak source. Scale it from a photo.
 - [x] Plinths of 3 to 5 m on steep slopes stay (owner accepted the floor rule of `terrain.md` §11, 2026-12-15).
 - [ ] Landmark fixes L10 (Poarta Ecaterinei turret base) and L11 (bastion ring roof slope) were judged from screenshots only, not against photos.
 - [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
 - [x] Brief 18: Sighișoara (tiled 1.5 km, 12 landmark models), two more Brașov churches, the corrected sign (merged `c0a9377`).
-- [ ] Sighișoara: seven wall towers have assumed heights, roofs and colours and no four-side shots. The Scara acoperită has no step detail and a non-manifold ridge edge.
 - [x] Brief 19: landmark heights against ten INP scans, building heights against the Urban Atlas raster (`docs/briefs/reports/19-height-checks.md`).
 - [x] Brief 20: landmark corrections from the scans (Casa Sfatului top 49 m), white sign, the Sighișoara buried wall polygon (merged `7a2a05b`; the agent died with the session, the overseer verified).
 - [x] Brief 21: height evidence (`docs/briefs/reports/21-height-evidence.md`). EUBUCCO is not shown to be too high overall; it is compressed (low houses a little high, tall blocks too low).
-- [~] (agent, 2026-12-15) Brief 22: polish of Brașov and Sighișoara (`docs/briefs/22-polish-brasov-sighisoara.md`).
+- [x] Brief 22: polish of Brașov and Sighișoara (merged `ac3bd38`).
+- [ ] Parish house on Piața Sfatului: the roof behind the facade is a flat grey assumption. Model it from a Commons aerial photo.
+- [ ] Brașov walls: 9.0 × 3.5 m from scan stubs; published values near Tâmpa are 12 × 4.3 m. The Graft bastion scan (not downloaded) could settle the north side. Cetățuia walls are assumed.
 - [x] Brief 23: bare builds of Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești (`docs/briefs/reports/23-five-towns-bare.md`). Nine towns build.
-- [ ] Brief 24: engine: sea from coastlines, rails and trams, bridges, parent buildings with parts, small towers, squared EUBUCCO-only footprints (`docs/briefs/24-engine-sea-rail-bridges.md`). Starts when brief 22 is merged (same files).
+- [~] (agent, 2026-12-15) Brief 24: engine: sea from coastlines, rails and trams, bridges, parent buildings with parts, small towers, squared EUBUCCO-only footprints (`docs/briefs/24-engine-sea-rail-bridges.md`).
 - [~] (agent, 2026-12-15) Brief 25: third Opus review (`docs/briefs/25-review-three.md`).
 - [ ] Landmark specs for the five new towns: ten candidates each are in report 23. Start with St Michael (Cluj), the Casino (Constanța), the Metropolitan Cathedral and the National Theatre (Iași), the Dom and the Serbian Cathedral (Timișoara), the Palace of Culture (Ploiești). Waits until Brașov is convincing.
 - [ ] Iași: check whether the Palace of Culture lies inside the 1.5 km scene; move or widen the scene if not.
 - [ ] Waits for owner: count floors for the 40 buildings in `docs/calibration/brasov-floor-counts.csv` (about 2 hours on foot; instructions in `docs/calibration/README.md`). Then run `scripts/fit_calibration.py`. This is the only independent test of the EUBUCCO estimate on untagged buildings. Note: the viewer links in the sheet point to `localhost`; in the field use the OSM link or the coordinates.
 - [ ] Tall blocks: EUBUCCO gives nothing above about 30 m, and 8 to 11 level blocks come out 4 to 13 m low. Candidate rule: where a building has many levels in OSM the tag already wins; for untagged tall blocks there is no source. Test the EUBUCCO `floors` field as a second source for untagged buildings.
 - [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied. Related (brief 21): Oradea outlines of 800 m² or more read about 5 m too high in three sources; not applied without field counts.
-- [ ] Scans with a weak scale fit (Turnul Alb, Poarta Șchei, Petru și Pavel, the bastion walls): fit by hand with one measured length each. Town wall height and thickness near the bastion are not measured.
-- [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
+- [ ] Turnul Alb: the scan top (20.7 ± 0.7 m) is 3.7 m above the model, but the ground level under the tower is uncertain by about 3 m with 30 m terrain. Needs a ground reference.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
 - [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
 - [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.

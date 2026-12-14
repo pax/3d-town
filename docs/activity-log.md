@@ -313,3 +313,12 @@
 - **Seen (overseer):** Timișoara reads well at home zoom (345 OSM heights, rich roof tags). Constanța is a town on a bare slab: the sea is missing.
 - **Assumed:** the agent did not open all bearing shots; review three does.
 - **Process:** `pipeline/sources.lock.json` took pins in two commits and may hold pins written by other agents through the shared `SOURCES.json`.
+
+### 2026-12-15 — Brief 22: polish of Brașov and Sighișoara (merged `ac3bd38`)
+
+- **Done:** Brașov wall sizes from the bastion scan, with overrides for each OSM way; a thin closed wall ring is drawn as one wall along its middle; Poarta Șchei corrected from its scan; a model of the parish house tower on Piața Sfatului (way/314375353); six Sighișoara wall towers corrected from Commons photos; the Scara acoperită as three closed parts with posts; sign letter proportions from a Commons photo. Report: `docs/briefs/reports/22-polish-brasov-sighisoara.md`.
+- **Hard:** thin wall rings were drawn as two overlapping ribbons; the centreline rule cut the Brașov wall length from 3,075 to 2,205 m. The scans of Turnul Alb and Turnul Negru hold no wall stub. One test listed the Brașov landmark names and failed the first full run.
+- **Decided:** Brașov walls 9.0 m high and 3.5 m thick by default (were 7.0 × 2.0, assumed): the scan stubs give 9.0 m and 7.7 to 9.6 m high, 2.4 and 4.2 m thick, ± 0.6 m. The published 12 m and 4.3 m are not seen in the stubs, which may be ruins. Turnul Alb and Sfinții Petru și Pavel stay unchanged: their differences lie inside the fit uncertainty. Sign height stays 5.0 m (a photo gives 5.8 ± 1.4 m).
+- **Measured:** Poarta Șchei deck 11.9 ± 0.4 m against 10.4 m in the model: raised by 1.5 m. Brașov landmark triangles 5,942 of 6,500. First view: Brașov 1.93 MB gzip, Sighișoara 1.39 MB. Sibiu and Oradea files unchanged. Agent: `354 passed, 30 skipped` in the last full run; viewer 37 unit tests; e2e passes on brasov and sighisoara.
+- **Assumed:** all photo-based tower heights (± 15%); the parish house roof behind its facade; the walls of Cetățuia (7.0 × 2.0); two Sighișoara towers unchanged for lack of evidence.
+- **Seen (overseer):** the wall meets the bastion tower without a gap. The covered stairs read as a dark roofed gallery with posts on the slope. The parish house shows a large flat grey roof behind its tower: the weakest part of this brief.
