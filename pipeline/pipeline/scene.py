@@ -6,6 +6,7 @@ import numpy as np
 import shapely
 
 from . import roofs
+from . import sea as sea_mod
 from .terrain import Terrain
 
 log = logging.getLogger("pipeline")
@@ -200,7 +201,7 @@ def tree_mesh(x, north, ground_y, h=6.5, r=2.4):
     return np.array(verts), np.array(f)
 
 
-def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
+def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None):
     """Return {layer name: (verts, faces, colors, fid or None)}.
 
     `surfaces`: list of (layer, colour key, geometry, dy) draped on the terrain.
@@ -208,7 +209,7 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
     """
     layers = {"terrain": Layer(False), "roads": Layer(False), "water": Layer(False),
               "green": Layer(False), "walls": Layer(), "roofs": Layer(), "context": Layer(),
-              "landmarks": Layer(), "trees": Layer(False)}
+              "landmarks": Layer(), "trees": Layer(False), "piers": Layer(False)}
     v, f, c = terrain.mesh(PALETTE["terrain"])
     n = (terrain.n + 1) ** 2                       # the grid nodes come before the skirt
     c[:n] = ground_colour(terrain, v[:n, 0], -v[:n, 2], seed)
@@ -216,6 +217,10 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
     for layer, key, geom, dy in surfaces:
         v, f = terrain.drape(geom, dy)
         layers[layer].add(v, f, PALETTE[key])
+    if sea:
+        layers["water"].add(*sea_mod.sea_surface(sea["geom"], sea["y"], sea["half"]), PALETTE["water"])
+        for h, poly in sea["piers"]:
+            layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
     bases = {}
     streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     for b in buildings:

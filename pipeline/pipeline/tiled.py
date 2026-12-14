@@ -13,12 +13,13 @@ from shapely import Polygon
 
 from . import forest as forest_mod
 from . import roofs
+from . import sea as sea_mod
 from . import walls as walls_mod
 from .scene import PALETTE, Layer, _to_scene, add_building, ground_colour, roof_color, tree_mesh, wall_color
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -48,10 +49,11 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
-    ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`."""
+    ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
+    `water` layer, pier prisms in `piers`)."""
     grid = {ij: _new_layers() for ij in tiling.all()}
     normals = {ij: {} for ij in tiling.all()}
     for (i, j), layers in grid.items():
@@ -70,6 +72,16 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
                 layers[layer].add(v, f, PALETTE[key])
     assign_tiles(buildings, tiling)
     by_id = {tiling.id(*ij): grid[ij] for ij in grid}
+    if sea:
+        for (i, j), layers in grid.items():
+            x0, y0, x1, y1 = tiling.local_box(i, j)
+            part = shapely.clip_by_rect(sea["geom"], x0, y0, x1, y1)
+            if not part.is_empty:
+                layers["water"].add(*sea_mod.sea_surface(part, sea["y"], sea["half"]), PALETTE["water"])
+        for h, poly in sea["piers"]:
+            p = poly.representative_point()
+            layers = by_id[tiling.id(*tiling.index(p.x, p.y))]
+            layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
     if walls and walls["lines"]:
         for (i, j), layers in grid.items():
             x0, y0, x1, y1 = tiling.local_box(i, j)
@@ -162,7 +174,7 @@ def overview_surfaces(surfaces, main_roads=None):
     return [(k, g) for k, g in out if not g.is_empty]
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -197,6 +209,10 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
             if not part.is_empty:
                 dv, df = coarse.drape(part, OVERVIEW_SURFACE_DY_M)
                 roads.add(dv, df, PALETTE[key])
+        if sea:     # the sea at its own level, not draped: the coarse terrain under it lies below
+            part = shapely.clip_by_rect(sea["geom"], x0, y0, x1, y1)
+            if not part.is_empty:
+                roads.add(*sea_mod.sea_surface(part, sea["y"], sea["half"]), PALETTE["water"])
         layers[f"ovs_{tid}"] = roads
         if walls and walls["lines"]:
             v, f, c = walls_mod.tile_mesh(walls, terrain, shapely.box(x0, y0, x1, y1))
@@ -204,6 +220,11 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
             wl.add(v, f, c)
             layers[f"ovw_{tid}"] = wl
     kept = 0
+    if sea:
+        for h, poly in sea["piers"]:
+            p = poly.representative_point()
+            layers.setdefault(f"ovb_{tiling.id(*tiling.index(p.x, p.y))}", Layer(False)).add(
+                *sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
     for b in buildings:
         if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar
             if b.model.has_unlit:
