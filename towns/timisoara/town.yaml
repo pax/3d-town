@@ -1,0 +1,11 @@
+id: timisoara
+name: Timișoara
+centre: {lon: 21.22918, lat: 45.75797}   # Piața Unirii: mean of the 176 vertices of the OSM pedestrian area named Piața Unirii
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m, no landmark models (brief 23)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
+eubucco_region: RO42
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
