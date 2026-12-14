@@ -294,10 +294,18 @@ def wall_setup(cfg, feats, buildings, terrain_box):
         return None
     rgb = tuple(int(wc["colour"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if wc.get("colour") else scene_mod.PALETTE["wall_city"]
     blockers = unary_union([b.poly for b in buildings])
-    lines = walls_mod.wall_lines(feats["walls"], terrain_box, blockers)
-    log.info("town walls: %d lines, %.0f m, height %.1f m, thickness %.1f m", len(lines), sum(l.length for l in lines),
-             wc["height_m"], wc["thickness_m"])
-    return {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb}
+    lines, groups = [], {}
+    overrides = wc.get("ways") or {}
+    for item in feats["walls"]:
+        ov = overrides.get(item[0], {})
+        key = (float(ov.get("height_m", wc["height_m"])), float(ov.get("thickness_m", wc["thickness_m"])))
+        parts = walls_mod.wall_lines([item], terrain_box, blockers)
+        lines += parts
+        groups.setdefault(key, []).extend(parts)
+    log.info("town walls: %d lines, %.0f m, default height %.1f m, thickness %.1f m; groups (height, thickness): %s", len(lines),
+             sum(l.length for l in lines), wc["height_m"], wc["thickness_m"], {k: len(v) for k, v in sorted(groups.items())})
+    return {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb,
+            "groups": [(v, h, t) for (h, t), v in sorted(groups.items())]}
 
 
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,

@@ -82,3 +82,15 @@ def wall_mesh(lines, terrain, height_m, thickness_m, rgb, caps_of=None):
         return np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros((0, 3), np.uint8)
     verts = np.array(verts, float)
     return verts, np.array(faces, np.int64), np.tile(np.array(rgb, np.uint8), (len(verts), 1))
+
+
+def tile_mesh(walls, terrain, clip_box):
+    """Wall mesh of one tile or overview cell. `walls`: the dict of `build.wall_setup`; its `groups` are
+    [(lines, height_m, thickness_m)], one for each pair of values (a way can have its own, brief 22)."""
+    vs, fs, cs, k = [], [], [], 0
+    for lines, h, t in walls["groups"]:
+        pieces = wall_lines([(None, None, ln) for ln in lines], clip_box)
+        v, f, c = wall_mesh(pieces, terrain, h, t, walls["rgb"], lines)
+        vs.append(v), fs.append(f + k), cs.append(c)
+        k += len(v)
+    return np.concatenate(vs), np.concatenate(fs), np.concatenate(cs)

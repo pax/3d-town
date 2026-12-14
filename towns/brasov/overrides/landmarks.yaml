@@ -365,6 +365,39 @@ biserica_adormirea:
   AD10: {ball_r: 0.45, ball_h: [27.6, 28.6], post: 0.15, post_h: [26.9, 33.6], bar_len: 2.2, bar_h: 32.0, color: "#C9A645"}
   panel_thickness: 0.05
 
+# The church house on Piata Sfatului (brief 22; way/314375353, 3 levels, 322 m2): the striped neo-Byzantine facade with the octagonal
+# bell tower that visitors see from the square (the Adormirea church stands behind it). Labels: measured = OSM outline and the
+# ratios in Commons photos (CC BY-SA 3.0 "Braşov - church in the town square.jpg" and CC BY 3.0 "BrasovPiataSfatului2.JPG";
+# scale from the portal door 3.5 m and people 1.7 m; about +-15 %); published = the spire fell in 1940 and was rebuilt in 1973
+# (en Wikipedia, Piata Sfatului Orthodox Church); assumed = colours, the low roof behind the facade, the belfry band.
+casa_parohiala:
+  name: Casa parohială (turnul bisericii din Piața Sfatului)
+  model: casa_parohiala
+  outline: way/314375353
+  frame_part: way/314375353
+  suppress: [way/314375353]
+  expect: {area_m2: 322.4, angle_deg: 56.06, centroid: [29.47, 92.93]}
+  height_m: 26.0
+  eave_m: 14.5
+  body: {h: 14.5, color: "#DCCFAE"}                                  # facade to the cornice: about 14.5 m (photo); striped cream and brown brick, averaged
+  roof: {rect: [-11.5, 12.2, -6.1, 6.4], eave: 14.5, ridge: 16.5, color: "#9A9690"}   # assumed: the roof behind the facade is not seen from the square
+  cornice: {u: [-12.9, -11.7], v: [-6.1, 6.4], h: [14.5, 15.0], color: "#B58A4A"}     # the crenellated ochre top band of the facade
+  tower:
+    centre: [-9.4, 0.2]
+    r: 2.2                    # circumradius; flat to flat 4.1 m (photo 3.7 to 4.2 m)
+    h: [14.5, 21.0]           # drum about 6.5 m (photo)
+    color: "#D8C79B"
+    belfry_h: [17.4, 19.6]    # the arched openings, drawn as one dark band (assumed)
+    belfry_color: "#5D4C3C"
+    cornice_r: 2.5
+    cornice_h: [21.0, 21.4]
+    cornice_color: "#B58A4A"
+    dome: [[2.3, 21.4], [2.1, 22.2], [1.4, 23.2], [0.6, 23.9]]   # silver dome, drawn as an octagonal stack (photo)
+    apex_h: 24.3
+    dome_color: "#B9BEC2"
+    cross: {ball_r: 0.2, ball_h: [24.3, 24.6], post: 0.12, post_h: [24.3, 26.0], bar_len: 0.8, bar_h: 25.4, color: "#C9A645"}
+  panel_thickness: 0.05
+
 # The "BRAȘOV" sign on Tâmpa (brief 16; no spec section yet). OSM holds a point only (node/11151033893, tourism=attraction).
 # Measured: the position (OSM). Published: letter height 5 m (one tourism page, 7toucans.com, "giant 5-meter letters": weak,
 # no second source; Wikipedia and Commons give none). Assumed: all other numbers (letter width, gap, stroke, depth, posts,
@@ -375,9 +408,13 @@ brasov_sign:
   text: BRAȘOV
   facing: [0, 0]          # local metres: the sign faces this point (Piața Sfatului)
   letter_h: 5.0
-  letter_w: 0.78          # of the letter height (brief 18: wider and thinner, so that R, A and Ș read)
-  gap: 0.35               # of the letter height
-  stroke: 0.17            # of the letter height
+  # Brief 22: proportions measured on Commons "Braşov lettering.jpg" (CC BY-SA 4.0, seen from the town): the six letters are 68 px
+  # wide and 112 px high, the gaps are 10 to 14 px, the whole sign is 4.2 letter heights long; the stem of the B in "Letter B at Mount
+  # Tampa.jpg" (CC BY-SA 4.0, scale from the 0.75 m ladder cage) is about 0.24 of the letter height. Each +-10 %. The height itself
+  # stays 5.0 m: the ladder scale gives 5.8 +-1.4 m, which does not differ clearly from the published 5 m.
+  letter_w: 0.61          # of the letter height (was 0.78)
+  gap: 0.10               # of the letter height (was 0.35)
+  stroke: 0.21            # of the letter height (was 0.17)
   letter_depth: 0.6       # metres
   lift: 1.2               # the letters start this far above the highest ground under the sign
   post: 0.3

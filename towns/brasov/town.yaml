@@ -11,6 +11,18 @@ home_camera: {bearing: 30, tilt: 50, zoom: 1.0}   # zoom 1 frames one tile (tile
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
 
 # Town walls: the OSM lines barrier=city_wall and historic=citywalls|castle_wall (brief 16). Published: the walls stood about
-# 12 m high and 4.3 m thick at the base (Lonely Planet; turism.brasovcity.ro). OSM tags most remains historic=ruins, so the drawn
-# wall is lower and thinner. The numbers are assumed, one choice for all lines.
-walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
+# 12 m high and 4.3 m thick at the base (Lonely Planet; turism.brasovcity.ro). OSM tags most remains historic=ruins.
+# Brief 22: the scan of Bastionul Tesatorilor (work/polish-22/scan/stub*.py) shows two wall stubs: one 4.2 m thick, 7.7 m to the
+# eave and 9.6 m to the top of a lean-to roof, one 2.4 m thick and 9.0 m high (scale of the scan 1.082, range 1.05 to 1.15; +-0.6 m).
+# The scans of Turnul Alb and Turnul Negru hold no wall stub. Default: 9.0 m high, 3.5 m thick (mean of the two stubs, rounded to
+# 0.5 m). The two ways of Cetatuia (a fortress on a hill, no scan, no source read) and the three castle_wall ways keep the
+# value of brief 16: 7.0 m by 2.0 m, assumed.
+walls:
+  height_m: 9.0
+  thickness_m: 3.5
+  colour: "#968C7C"
+  ways:
+    way/29603043: {height_m: 7.0, thickness_m: 2.0}    # Cetatuia de pe Straja (assumed)
+    way/480832288: {height_m: 7.0, thickness_m: 2.0}   # historic=castle_wall (assumed)
+    way/480832290: {height_m: 7.0, thickness_m: 2.0}
+    way/480832291: {height_m: 7.0, thickness_m: 2.0}
