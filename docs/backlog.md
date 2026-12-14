@@ -45,11 +45,12 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Sighișoara: seven wall towers have assumed heights, roofs and colours and no four-side shots. The Scara acoperită has no step detail and a non-manifold ridge edge.
 - [x] Brief 19: landmark heights against ten INP scans, building heights against the Urban Atlas raster (`docs/briefs/reports/19-height-checks.md`).
 - [x] Brief 20: landmark corrections from the scans (Casa Sfatului top 49 m), white sign, the Sighișoara buried wall polygon (merged `7a2a05b`; the agent died with the session, the overseer verified).
-- [~] (agent, 2026-12-15) Brief 21: height evidence: 3D-GloBFP, OSM floor counts, calibration sheet for Brașov (`docs/briefs/21-height-evidence.md`).
+- [x] Brief 21: height evidence (`docs/briefs/reports/21-height-evidence.md`). EUBUCCO is not shown to be too high overall; it is compressed (low houses a little high, tall blocks too low).
 - [~] (agent, 2026-12-15) Brief 22: polish of Brașov and Sighișoara (`docs/briefs/22-polish-brasov-sighisoara.md`).
 - [~] (agent, 2026-12-15) Brief 23: bare builds of Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești (`docs/briefs/23-five-towns-bare.md`).
-- [ ] EUBUCCO heights are probably too high. Owner decision (2026-12-15): keep them, gather evidence (brief 21), calibrate Brașov on real floor counts. Waits for owner: fill `docs/calibration/brasov-floor-counts.csv` when brief 21 delivers it.
-- [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied.
+- [ ] Waits for owner: count floors for the 40 buildings in `docs/calibration/brasov-floor-counts.csv` (about 2 hours on foot; instructions in `docs/calibration/README.md`). Then run `scripts/fit_calibration.py`. This is the only independent test of the EUBUCCO estimate on untagged buildings. Note: the viewer links in the sheet point to `localhost`; in the field use the OSM link or the coordinates.
+- [ ] Tall blocks: EUBUCCO gives nothing above about 30 m, and 8 to 11 level blocks come out 4 to 13 m low. Candidate rule: where a building has many levels in OSM the tag already wins; for untagged tall blocks there is no source. Test the EUBUCCO `floors` field as a second source for untagged buildings.
+- [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied. Related (brief 21): Oradea outlines of 800 m² or more read about 5 m too high in three sources; not applied without field counts.
 - [ ] Scans with a weak scale fit (Turnul Alb, Poarta Șchei, Petru și Pavel, the bastion walls): fit by hand with one measured length each. Town wall height and thickness near the bastion are not measured.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
@@ -83,6 +84,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Verified limits
 
+- [-] 3D-GloBFP as a height source (2026-12-15): its polygons are not OSM outlines (1.2 to 1.8 times larger, many merged), a one-to-one match covers 12 to 45% of outlines, and it overestimates 1 to 3 level buildings by 5 to 9 m. Use it only as a second opinion on tall buildings.
+- [-] A single linear correction of EUBUCCO heights for all towns (2026-12-15): fitted on two towns, it makes the third worse (Oradea). The sources do not agree on one slope.
 - [-] Urban Atlas Building Block Height 2021 as a height source or as a check of single buildings (2026-12-11): 10 m pixels compare only buildings over about 200 m², the raster reads about 2 m low against mapped heights in Sibiu, it has no skill against EUBUCCO in Oradea (rank correlation 0.14), and it cannot tell ridge from eave. Use it only as a hint of bias for each town.
 - [-] Area-weighted EUBUCCO transfer as the fix for Oradea: it lifts only 51 of 382 default heights (2026-12-11). 169 outlines sit under merged EUBUCCO blocks whose heights are inflated (median 34 m against 17 m). Do not raise the block-size limit of 2.0 to get more coverage.
 - [-] Validation of the transfer against one-to-one matches: circular. The matched polygon dominates the weighted mean, and no leave-one-out case exists (0 of 829 in Sibiu, 0 of 5,665 in Brașov).
