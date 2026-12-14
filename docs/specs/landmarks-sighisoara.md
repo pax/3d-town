@@ -343,3 +343,9 @@ The layer limit of 10,000 triangles per town (`landmarks.md` §7.5) leaves room 
 - Commons photos, licences as listed in §3 … §6. I read proportions only; I copied no geometry. Copies and `LICENCES.txt`: `research/landmarks-17/photos/`.
 - No INP scan of Sighișoara exists on Commons or Sketchfab (searched 2026-12-11).
 - Scripts (not in git): `/private/tmp/claude-501/s/422993064509/scratchpad/lm17/` (`osm17.py`, `scene17.py`, `relief17.py`, `gedtm17.py`, `verify17.py`, `towers17.py`, `inside17.py`, `commons17.py`). `research/` means `/Volumes/geana/NAS-devbox/3d-cities/research/`.
+
+
+## Amendments
+
+- 2026-12-15, brief 22: the Scara acoperită is three closed parts (SA1 board walls, SA2 gabled roof, SA3 posts); six wall towers have new values from Commons photos; `wall_tower` may combine `corbel` and `roof: pyramid`. The text is in `docs/specs/landmarks.md` §24; the values are in `towns/sighisoara/overrides/landmarks.yaml`.
+- 2026-12-11, brief 18: deviations as built are in `docs/briefs/reports/18-sighisoara-and-churches.md`.

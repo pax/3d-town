@@ -877,3 +877,13 @@ Source: `docs/briefs/reports/19-height-checks.md` and `towns/brasov/overrides/la
 | Bastionul Țesătorilor | E tower | corner v −17.43 | corner v −12.20 | scan apex (16.6, −9.7) ± 1.5 m |
 
 Unchanged for lack of a good fit: Turnul Alb, Poarta Șchei, Sfinții Petru și Pavel, Adormirea. The bastion tower layout of §12.1 is no longer "unverified".
+
+
+## 24. As built in brief 22 (accepted 2026-12-15)
+
+Source: `docs/briefs/reports/22-polish-brasov-sighisoara.md`. The values live in `towns/brasov/overrides/landmarks.yaml`, `towns/sighisoara/overrides/landmarks.yaml` and `towns/brasov/town.yaml` (`walls`). The Sighișoara items below also amend `docs/specs/landmarks-sighisoara.md`.
+
+- `docs/specs/landmarks.md`: add `casa_parohiala` (parts body, roof, cornice, tower, tower.belfry, dome stack, dome.cone, cross.post, cross.bar; parameters as in `towns/brasov/overrides/landmarks.yaml`). Change the Șchei heights (SC1 10.0, SC2 10.0-11.5) and the sign proportions.
+- `docs/specs/landmarks-sighisoara.md`: `scara_acoperita` is three closed parts (`SA1` board walls with `foot`, `wall_h`, `half_width`, `thickness`; `SA2` gable with `eave`, `ridge`, `soffit`, `half_width`; `SA3` posts with `size`, `top`), `step` parameter, 288 triangles. `wall_tower` may combine `corbel` and `roof: pyramid` (Cositorarilor). Update the eight tower values.
+- Walls spec / `town.yaml` schema: `walls.ways` per-way `height_m` and `thickness_m`; thin-ring centreline rule (mean width 2A/P at most 4 m).
+- Scene contract: no change.
