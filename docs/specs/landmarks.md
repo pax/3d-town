@@ -857,3 +857,23 @@ Open points:
 
 - `landmarks.md`: section "BRAȘOV sign": letters from boxes and slabs on posts, `brasov_sign` key in the overrides YAML (node, text, facing, letter_h 5.0 assumed, letter_w, gap, stroke, depth, lift, post, colours). Ring roof option `ridge_t`. EC5 option `base` (square side, 4.0 m).
 - `terrain.md` and a new "walls" section: wall = ribbon along the OSM line, station every 6 m, top at ground + height, bottom 0.6 m under the lower side, end caps only at true ends, stretches inside building footprints are cut.
+
+
+## 23. Corrections from the INP scans (brief 20, accepted 2026-12-15)
+
+Source: `docs/briefs/reports/19-height-checks.md` and `towns/brasov/overrides/landmarks.yaml` (each changed line carries a "brief 20" comment). These values replace the ones in the sections named. A scan value has the uncertainty of its scale fit; values are rounded to 0.5 m.
+
+| Landmark | Part | Before | Now | Evidence |
+|---|---|---|---|---|
+| Casa Sfatului (§2) | top | 58.0 | 49.0 | scan 48.65 ± 1.6 m; Wikidata 49 m |
+| Casa Sfatului | tower shaft top (T1) | 39.0 | 36.5 | scan roof eave 36.2 m; 38.85 m is the lantern ledge |
+| Casa Sfatului | roof, lantern, onion, spire | 39.5 … 58.0 | 37.0 … 49.0 | rescaled to the scan proportions |
+| Biserica Neagră (§3) | eave | 21.0 | 22.5 | scan 23.5 minus an eave bias of 1 m |
+| Biserica Neagră | nave ridge / choir ridge | 42.0 / 38.0 | 40.0 / 35.8 | scan 40.04 / 35.75 |
+| Turnul Negru | shaft top / apex | 12.6 / 13.9 | 14.0 / 16.0 | scan 14.3 / 16.6 ± 0.7 |
+| Poarta Ecaterinei | top | 25.0 | 26.5 | scan 27.5 ± 1.2 |
+| Biserica Sfântul Nicolae | top / nave ridge / clock tower apex | 46.5 / 15.5 / 29.4 | 47.5 / 17.8 / 32.2 | scan 47.9 / 18.35 / west tower 35.3 |
+| Bastionul Țesătorilor (§12) | tall tower | S corner (−16.22, −10.78) | W/SW arc, corner (−23.29, −0.46) | scan apex (−20.9, −2.7) ± 1.5 m |
+| Bastionul Țesătorilor | E tower | corner v −17.43 | corner v −12.20 | scan apex (16.6, −9.7) ± 1.5 m |
+
+Unchanged for lack of a good fit: Turnul Alb, Poarta Șchei, Sfinții Petru și Pavel, Adormirea. The bastion tower layout of §12.1 is no longer "unverified".

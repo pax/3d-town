@@ -38,17 +38,17 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 16: review fixes, floor rule for steep ground, town walls, roof tones, ground colour, the sign on Tâmpa (merged `0f1f640`).
 - [ ] Town walls of Brașov: height 7.0 m and thickness 2.0 m are assumed; published values near Tâmpa are about 12 m and 4.3 m. Decide per wall section from photos or scans.
 - [ ] Sign on Tâmpa: the letter height of 5 m has one weak source. Scale it from a photo.
-- [ ] Plinths of 3 to 5 m on steep slopes (Brașov 121, Sibiu 7, Oradea 9): judge on a real view whether they read as a base.
+- [x] Plinths of 3 to 5 m on steep slopes stay (owner accepted the floor rule of `terrain.md` §11, 2026-12-15).
 - [ ] Landmark fixes L10 (Poarta Ecaterinei turret base) and L11 (bastion ring roof slope) were judged from screenshots only, not against photos.
 - [x] Brief 17: Opus specs for two Brașov churches and the Sighișoara landmarks.
 - [x] Brief 18: Sighișoara (tiled 1.5 km, 12 landmark models), two more Brașov churches, the corrected sign (merged `c0a9377`).
-- [ ] Sighișoara: one building is 23.08 m into the slope (tile 1_1). The tiled build does not list offenders; add the list, then find the cause.
 - [ ] Sighișoara: seven wall towers have assumed heights, roofs and colours and no four-side shots. The Scara acoperită has no step detail and a non-manifold ridge edge.
-- [ ] Sign on Tâmpa: the letter fronts render light grey because the sun is behind the sign. Needs an unlit or emissive material for this model.
-- [ ] Viewer: map the dataset `docs/specs/landmarks-sighisoara.md` to its own label.
 - [x] Brief 19: landmark heights against ten INP scans, building heights against the Urban Atlas raster (`docs/briefs/reports/19-height-checks.md`).
-- [~] (agent, 2026-12-11) Brief 20: landmark corrections from the scans (Casa Sfatului top 49 m), white sign, the Sighișoara buried building (`docs/briefs/20-scan-corrections.md`).
-- [ ] Waits for owner: EUBUCCO heights are probably too high (inferred 3 to 4 m in Sibiu, more in Oradea) and follow footprint area more than real height. Options: keep them; subtract a per-town offset; or collect about 30 real heights per town (floor counts from street photos that the owner takes, or cadastre data) to calibrate. No open source settles it.
+- [x] Brief 20: landmark corrections from the scans (Casa Sfatului top 49 m), white sign, the Sighișoara buried wall polygon (merged `7a2a05b`; the agent died with the session, the overseer verified).
+- [~] (agent, 2026-12-15) Brief 21: height evidence: 3D-GloBFP, OSM floor counts, calibration sheet for Brașov (`docs/briefs/21-height-evidence.md`).
+- [~] (agent, 2026-12-15) Brief 22: polish of Brașov and Sighișoara (`docs/briefs/22-polish-brasov-sighisoara.md`).
+- [~] (agent, 2026-12-15) Brief 23: bare builds of Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești (`docs/briefs/23-five-towns-bare.md`).
+- [ ] EUBUCCO heights are probably too high. Owner decision (2026-12-15): keep them, gather evidence (brief 21), calibrate Brașov on real floor counts. Waits for owner: fill `docs/calibration/brasov-floor-counts.csv` when brief 21 delivers it.
 - [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied.
 - [ ] Scans with a weak scale fit (Turnul Alb, Poarta Șchei, Petru și Pavel, the bastion walls): fit by hand with one measured length each. Town wall height and thickness near the bastion are not measured.
 - [ ] Parish house tower on Piața Sfatului (way/314375353): candidate for a small model; visitors see it, not the Adormirea tower behind it.
@@ -67,16 +67,16 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 ## Needs a person
 
 
-- [ ] Waits for owner: allow or drop a 1.47 GB download of 3D-GloBFP, a second height estimate.
-- [ ] Waits for owner: confirm with INP that CC BY 4.0 covers a simplified public copy of its Brașov scans.
+- [x] 3D-GloBFP download allowed (owner, 2026-12-15); brief 21 uses it.
+- [x] INP licence: no action now (owner, 2026-12-15). The scene holds no scan geometry; the scans were only measured. Ask INP only before shipping simplified copies of the scans.
 
 - [x] Sibiu floor cap stays 2.0 m for now (owner, 2026-12-11).
 - [ ] Publication, later (owner, 2026-12-11): use ODbL for the release. A public page needs gzip on the host and the share-alike offer.
 
 - [ ] Recognition test: four of five local reviewers identify the square from two opposite views.
 - [ ] Phone timing trace on a named mid-range Android phone.
-- [ ] Waits for owner: terrain source. GEDTM30 (bare earth, CC BY 4.0) is in use, but its record says "use for testing purposes only". The fallback is GLO-30, a surface model that is 7.7 m too high on the forested hill.
-- [ ] Waits for owner: Casa Sfatului tower height. 58 m is in use (ro.wikipedia, and about 57 m from a photo). Wikidata says 49 m, the OSM tag says 40 m.
+- [x] Terrain source: GEDTM30 stays for the private pilot (owner, 2026-12-15). Look again before a publication: its record says "use for testing purposes only".
+- [x] Casa Sfatului tower height: 49 m (scan 48.65 ± 1.6 m and Wikidata; owner accepted the recommendation, 2026-12-15).
 - [ ] Local review of roof pitches and ridge directions on about ten houses.
 - [ ] Write to ANCPI for the download address of terrain tiles G12 (Brașov) and G09 (Sibiu), and for LiDAR plans.
 - [ ] Partner requests (city floor counts, digital twin geometry, heritage surveys). See `docs/height-sources.md`.

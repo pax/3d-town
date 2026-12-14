@@ -177,6 +177,13 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - An entry of `landmarks.yaml` may use `anchor: line` (the outline names an OSM way; the frame starts at its first node), `floor_m: <number>|centroid`, `model: wall_tower` (one shared tower model with parameters) and `expect.angle_tol_deg`.
 - `height_source.dataset` of a landmark names its spec file. The viewer shows one label for each spec file.
 
+## v2.4: unlit landmark faces (accepted 2026-12-15, from brief 20)
+
+- A tile may hold a layer `landmarks_unlit`, and the overview a node `ovu_<tile>`. They carry `_FEATURE_ID` like `landmarks` and `ovl_<tile>`.
+- The viewer draws them without lighting (a basic material with vertex colours). They can be picked and they cast shadows.
+- Use: faces that must keep their colour from every direction, such as the white letters of the Tâmpa sign.
+- A thin closed polygon tagged `barrier=city_wall` with `building=*` is a wall, not a building: the pipeline draws it in `walls_city` along its outline.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -186,3 +193,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.1 (2026-12-11): the overview holds terrain, main roads and water, landmark models and volumes for each tile; the viewer loads and unloads tiles by screen scale.
 - v2.2 (2026-12-11): `walls_city` layer and `ovw_` overview nodes, tile assignment by whole outline, 3 m inner skirt on tiles, `osm: "node/..."` on a landmark, overview roads by `highway` class.
 - v2.3 (2026-12-11): `floor_m`, `anchor: line`, `model: wall_tower`, `expect.angle_tol_deg` for landmarks.
+- v2.4 (2026-12-15): `landmarks_unlit` layer and `ovu_<tile>` nodes; wall polygons become walls.
