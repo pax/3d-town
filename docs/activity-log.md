@@ -300,3 +300,16 @@
 - **Decided:** no correction rule. A linear rule fitted on two towns and tested on the third changes the median absolute error by 1.40 → 1.32 m (Brașov), 3.00 → 2.08 (Sibiu), 1.70 → 1.90 (Oradea, worse). The sources do not agree on one slope. One weak candidate, not applied: Oradea outlines of 800 m² or more are too high by about 5 m (three sources agree, weak tags).
 - **Finding to keep:** EUBUCCO is compressed, not shifted: low houses come out a little high, tall blocks too low, and nothing exceeds about 30 m. The field sheet is the only independent test of untagged buildings.
 - **Assumed:** the 3D-GloBFP height datum (the paper does not say ridge or eave); the district borders of the sheet.
+
+## Nine towns
+
+### 2026-12-15 — Brief 23: bare builds of five large towns (merged `d90a393`)
+
+- **Done:** Cluj-Napoca, Constanța, Iași, Timișoara and Ploiești build as tiled 1.5 km scenes (3 × 3 tiles) without landmark models, from a `town.yaml` each. No pipeline or viewer code changed. Report: `docs/briefs/reports/23-five-towns-bare.md`, with ten missed landmarks for each town.
+- **Hard:** the first join of landmark ids used osmium area ids and gave wrong ids (redone). The `centroid` y in `buildings.json` has the opposite sign to the northing offset, so two Constanța shots missed their target.
+- **Decided (agent):** switches by measurement: `eubucco_transfer` under a 90% match rate, `eubucco_fill` over 10% missing area. Ploiești centre is the city hall, because Piața Victoriei is not an area in OSM.
+- **Measured:** buildings: Cluj 1,795, Constanța 789, Iași 2,255, Timișoara 1,189, Ploiești 3,071. Default heights: 75, 25, 157, 59, 309. Solver: 7,382 calls in total, 4 errors, 0 timeouts, 0 crashes. T7 99.0 to 99.9%. First view 0.61 to 1.12 MB gzip; whole scene 2.21 to 4.20 MB gzip; build 32 to 40 s. e2e passes on four towns; Timișoara failed the click check on a building with a neighbour 7 m away and passed with another building.
+- **Faults found, ranked (none fixed here):** no sea from `natural=coastline` (more than a third of the Constanța scene is bare ground); rails and trams not drawn; bridges are flat ribbons; a parent building vanishes from `buildings.json` when its parts cover it; features under 8 m² are dropped (the Genoese Lighthouse); EUBUCCO-only footprints are rough boxes; churches and civic buildings are plain blocks.
+- **Seen (overseer):** Timișoara reads well at home zoom (345 OSM heights, rich roof tags). Constanța is a town on a bare slab: the sea is missing.
+- **Assumed:** the agent did not open all bearing shots; review three does.
+- **Process:** `pipeline/sources.lock.json` took pins in two commits and may hold pins written by other agents through the shared `SOURCES.json`.
