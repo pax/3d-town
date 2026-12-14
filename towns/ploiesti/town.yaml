@@ -1,0 +1,13 @@
+id: ploiesti
+name: Ploiești
+centre: {lon: 26.01824, lat: 44.9424}   # Primăria Ploiești (building centroid): Piața Victoriei is not mapped as an area in OSM, and the city hall stands on it
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m, no landmark models (brief 23)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
+eubucco_region: RO31
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines under 90 % (measured, brief 23 report)
+eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 23 report)
