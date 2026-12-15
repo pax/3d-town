@@ -80,7 +80,7 @@ const FRAG_BODY = `
       float wwR = shopRow ? min(ww * 1.5, stepB - 0.7) : ww;
       float fwu = max(fwidth(u), 1e-4), fwh = max(fwidth(h), 1e-4);
       float ppx = max(fwu / pitch, fwh / uH);          // periods per pixel
-      float fade = 1.0 - smoothstep(0.10, 0.28, ppx);  // on above 10 px per period, off below 3.6 px
+      float fade = 1.0 - smoothstep(0.09, 0.20, ppx);  // on above 11 px per period, off below 5 px (a finer pattern reads as dots)
       float mu = smoothstep(-0.7 * fwu, 0.7 * fwu, 0.5 * wwR - du);
       float mv = smoothstep(-0.7 * fwh, 0.7 * fwh, min(hr - s0, s1 - hr));
       float fits = step(y0 + s1, eave - 0.3);          // the row stays under the eave
@@ -100,7 +100,7 @@ const FRAG_BODY = `
 /** Add the window shader to a wall material. */
 export function patchWallMaterial(m: Material): void {
   const mat = m as MeshLambertMaterial;
-  mat.customProgramCacheKey = () => 'fx-win-2';
+  mat.customProgramCacheKey = () => 'fx-win-3';
   mat.onBeforeCompile = (s) => {
     s.uniforms.uFxOn = fxWindows;
     s.vertexShader = s.vertexShader.replace('void main() {', `${VERT_DECL}void main() {`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
