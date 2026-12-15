@@ -90,6 +90,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - [ ] Waits for owner: building surfaces. Proposal (overseer, 2026-12-16): no photo textures (no open facade data, size, mixed look). Step 1: procedural windows and a ground-floor band in the viewer shader, from wall height and a 3 m floor (zero bytes). Step 2: roof material by roof type in the shader. Step 3: a facade class per building as a vertex attribute (old-town house, interwar block, later block, hall, church) from tags, height, footprint and the old core. First a spike of step 1 on Brașov and Cluj with shots at three zooms and a frame-time measurement; the credits must say that facades are illustrative. After the first-view fix and brief 29.
 
+- [ ] Waits for owner: roof and ground colour from the MApN orthophoto (1.5 m, CC BY 4.0, data.gov.ro): one sampled colour for each roof and a ground tint, in place of the random roof palette. How the references got their surfaces: Bielsko-Biała and Warsaw drape a fine open aerial photo (Poland has one); Small SF, Seattle, Mini World and Tiny Rio repaint Google 3D renders with an image model (banned here, fixed view); London uses procedural windows; Prague hand-crafts exceptions. Measure the download size first and ask the owner before the fetch (two national zip files). Spike: Brașov centre only, real against random roof colours in shots. The 20 cm ANCPI orthophoto (no public download) would allow draped roof texture: add it to the partner requests.
+
 ## Owner direction, 2026-12-16
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
