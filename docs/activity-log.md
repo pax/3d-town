@@ -473,3 +473,13 @@
 - **Decided (overseer):** merge with the switch on in the two towns, on the local viewer only; no upload of it without the owner's look. No further town until the tuning and an audit by eye.
 - **Overseer's checks on merged `main`:** both towns rebuilt (Timișoara with the brief 32 centre and the Dom); `test_aerial.py` and `test_landmarks_new_towns.py`: 47 passed. Viewer tests and e2e: see the next entry. Agent: `446 passed, 30 skipped` before the merge with brief 32; the full suite was not run on the merged code.
 - **Overseer's checks on merged `main` (brief 36, with briefs 32 and 37):** 55 viewer unit tests; build ok; e2e ALL PASSED on brasov and timisoara (roof colours on, first-view check included).
+
+### 2026-12-16 — Brief 39: clean windows (two Sonnet runs; merged; contract v2.11). Work without `geana`
+
+- **Context:** the owner unmounted `/Volumes/geana` (Zeus relay). I stopped the agents of briefs 38 and 39, committed their state on their branches, and continued brief 39 on the nine releases already built in its worktree. Temporary files: `tmp/local-39/` (465 MB: a local venv and shots), `tmp/local-38/shots/`.
+- **Done:** the pipeline writes `_WALL` (wall run coordinate and length, height above the floor, eave, class, shop level, party wall); the shader centres whole bays on each run; classes none, house, old core, grid, hall; no windows on party walls; a stone tone on the plinth; fade ends at 5 px per period.
+- **Hard:** a new field in the middle of the `RoofResult` dataclass shifted `level` and `reason` in positional calls: 7 pipeline tests failed; the second agent moved the field to the end. The releases were built before that fix: their geometry and `buildings.json` are right, the build report is not.
+- **Measured:** gzip of tiles +2.5% to +5.9% (budget +8%). Every primitive of 57 files in five towns compared with `main`: only `_WALL` differs. First view: Brașov 2.71 MB, Cluj 2.59, Timișoara 2.89, Sighișoara 2.68. Rotation of 12 frames at three zooms: no flicker. Pipeline suite in a local venv: `483 passed, 37 skipped` (7 skips need the pinned sources). Class shares of wall vertices, Brașov: 11% none, 77% house, 9% old core, 3% grid.
+- **Seen (overseer):** Piața Sfatului at street zoom: whole, centred windows, a calm shop band, no cut windows at corners.
+- **Overseer's checks on merged `main`:** 55 viewer unit tests; build ok; e2e ALL PASSED on fixture-tiled, brasov, sibiu.
+- **Not done (needs geana):** town rebuilds, the two-build byte check, 7 source-bound tests.

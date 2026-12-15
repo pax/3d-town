@@ -114,7 +114,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.
 - [ ] `docs/data-sources.md`: apply the remaining corrections of report 35 (§5.5 Panoramax count 92 against 188, KartaView restricted; §5.8 new Google clauses; rows for APIA, Copernicus VHR, OpenAerialMap).
 - [x] Windows on by default; `?fx=off` turns them off; credits line added.
-- [~] (agent, 2026-12-16) Brief 39 (`docs/briefs/39-windows-clean.md`). Windows, clean version: wall origin per face, building class, pattern off under the source overlay, "fațade ilustrative" in the credits.
+- [x] Brief 39: clean windows merged (contract v2.11): bays centred on wall runs, classes, no windows on party walls, sheds or churches; stone plinth.
+- [ ] Needs geana (brief 39): rebuild the nine towns (the releases carry a wrong `level` and `reason` in the build report only); the two-build byte check; the 7 pipeline tests that need the pinned sources.
+- [ ] Windows, left: old-core bays in Brașov are less dense than planned (class 2 needs the pitched-roof flag); landmark models look bare beside windowed neighbours (Casa Sfatului, Sf. Mihail, the Sighișoara clock tower, the parish house): add painted openings to the models; windows are flat, not recessed.
 - [ ] Waits for owner: Google imagery as an extractor input. The overseer does not let agents fetch it: the terms forbid automated extraction, whatever the copyright status of facts. Brief 35 quotes the current clauses; a written licence or permission would change this.
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
