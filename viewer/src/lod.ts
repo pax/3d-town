@@ -8,6 +8,9 @@
  * - A loaded tile stays while the scale is up to `KEEP_MPP` and it meets the screen box plus `KEEP_MARGIN_M`.
  * - At most `MAX_RESIDENT` tiles stay in memory: the farthest go first.
  * - The tile of the selected building always loads and stays.
+ * - First view (brief 37): while the visitor has not touched the view, only the tiles that meet the screen box load, nearest
+ *   first, while their estimated transfer fits the budget `FIRST_VIEW_BYTES`. The rest load at the first interaction or after
+ *   `FIRST_VIEW_IDLE_MS`.
  * `LOAD_MPP` < `KEEP_MPP` and `LOAD_MARGIN_M` < `KEEP_MARGIN_M` give a hysteresis: a tile does not flip at the edge.
  */
 export const LOAD_MPP = 1.2;
@@ -16,6 +19,16 @@ export const LOAD_MARGIN_M = 120;
 export const KEEP_MARGIN_M = 200;
 export const MAX_DETAIL = 12;
 export const MAX_RESIDENT = 12;
+/** Contract budget for the first view: compressed transfer in bytes, the viewer shell included. */
+export const FIRST_VIEW_BYTES = 3_000_000;
+/** Without an interaction, the tiles that the budget held back load this long after the first frame. */
+export const FIRST_VIEW_IDLE_MS = 3000;
+/** Gzip of the viewer shell (html, script, css), measured 171 KB, with a margin. */
+const SHELL_BYTES = 190_000;
+/** The manifest `gzip_bytes` come from a higher gzip level than a web server uses (measured 6 % smaller): add this margin. */
+const GZIP_MARGIN = 1.08;
+/** `buildings.json` has no `gzip_bytes`: measured 0.12 of its size, with a margin. */
+const BUILDINGS_GZIP_RATIO = 0.15;
 
 export interface TileBox {
   id: string;
@@ -36,6 +49,24 @@ export interface ViewBox {
   mpp: number;
 }
 
+/** What is left of the first-view budget for tiles, and the estimated transfer of each tile. */
+export interface FirstViewBudget {
+  bytes: number;
+  cost: ReadonlyMap<string, number>;
+}
+
+/** Budget for the tiles of a schema 2 manifest, after the overview and `buildings.json`. Estimates, in bytes. */
+export function firstViewBudget(m: {
+  files: { overview?: { bytes?: number; gzip_bytes?: number }; buildings: { bytes?: number } };
+  tiles?: { list: { id: string; bytes: number; gzip_bytes?: number }[] };
+}, limit = FIRST_VIEW_BYTES): FirstViewBudget {
+  const gz = (f: { bytes?: number; gzip_bytes?: number }): number => Math.ceil((f.gzip_bytes ?? (f.bytes ?? 0) * 0.4) * GZIP_MARGIN);
+  const spent = SHELL_BYTES + (m.files.overview ? gz(m.files.overview) : 0) + Math.ceil((m.files.buildings.bytes ?? 0) * BUILDINGS_GZIP_RATIO);
+  const cost = new Map<string, number>();
+  for (const t of m.tiles?.list ?? []) cost.set(t.id, gz(t));
+  return { bytes: limit - spent, cost };
+}
+
 export interface TilePlan {
   /** Tiles to load, most urgent first. */
   load: string[];
@@ -54,10 +85,21 @@ function near(tiles: readonly TileBox[], v: ViewBox, margin: number): TileBox[] 
 }
 
 /** Decide which tiles load and which may stay. `pinned`: the tile of the selected building, or null. */
-export function planTiles(tiles: readonly TileBox[], v: ViewBox, pinned: string | null): TilePlan {
+export function planTiles(tiles: readonly TileBox[], v: ViewBox, pinned: string | null, budget?: FirstViewBudget): TilePlan {
   const load: string[] = [];
   const keep = new Set<string>();
-  if (v.mpp <= LOAD_MPP) for (const t of near(tiles, v, LOAD_MARGIN_M).slice(0, MAX_DETAIL)) load.push(t.id);
+  if (v.mpp <= LOAD_MPP && !budget) for (const t of near(tiles, v, LOAD_MARGIN_M).slice(0, MAX_DETAIL)) load.push(t.id);
+  else if (v.mpp <= LOAD_MPP && budget) {
+    // First view: the tiles that the screen shows (no margin), nearest first, while they fit. The pinned tile loads anyway and is paid first.
+    let left = budget.bytes - (pinned ? (budget.cost.get(pinned) ?? 0) : 0);
+    for (const t of near(tiles, v, 0).slice(0, MAX_DETAIL)) {
+      if (t.id === pinned) continue;
+      const c = budget.cost.get(t.id) ?? 0;
+      if (c > left) break;
+      left -= c;
+      load.push(t.id);
+    }
+  }
   if (v.mpp <= KEEP_MPP) for (const t of near(tiles, v, KEEP_MARGIN_M)) keep.add(t.id);
   for (const id of load) keep.add(id);
   if (pinned) {

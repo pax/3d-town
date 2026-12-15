@@ -1,7 +1,7 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chooseBuilding, launch, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
+import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
@@ -516,6 +516,53 @@ try {
       check('parts: a reload keeps the group', (await state(b.page)).group === pid && decodeURIComponent(b.page.url()).includes(`s=${pid}`));
       await b.context.close();
     }
+  }
+
+  // 13. First-view budget (brief 37): from the load to the first idle, the town data is at most 3 MB compressed (gzip level 6 of each
+  //     response body), the shell included. The dev server serves a larger shell than the built one, so the shell counts as 190 KB
+  //     there; PROD=1 counts every response. A link with `s=` still selects its building, and its tile counts in the budget.
+  //     Applies to every release (a schema 1 release is the file and `buildings.json`).
+  {
+    const SHELL = 190_000;
+    const spent = (tr) => (process.env.PROD ? wireSum(tr.entries) : SHELL + wireSum(tr.entries, (e) => e.path.includes(`/towns/${town}/`)));
+    let tr;
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`, {}, (p) => { tr = trackTransfer(p); });
+    await tr.done();
+    const used = spent(tr);
+    check('first view: at most 3 MB compressed', used <= FIRST_VIEW_BUDGET, `${(used / 1e6).toFixed(2)} MB`);
+    const byFile = tr.entries.filter((e) => e.path.includes(`/towns/${town}/`)).map((e) => `${e.path.split(`/towns/${town}/`)[1]} ${(e.wire / 1e3).toFixed(0)}k`);
+    console.log(`     first view files: ${byFile.join(', ')}`);
+    check('first view: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
+    const far13 = Object.entries(buildingsFile).filter(([, b]) => b.kind === 'building' && b.tile && b.osm).sort((a, b) => Math.hypot(...b[1].centroid) - Math.hypot(...a[1].centroid))[0];
+    if (!far13) console.log('SKIP first view link: no building with an OSM reference and a tile');
+    else {
+      let tl;
+      const link = await openView(browser, url, `#t=${town}&s=${far13[1].osm}`, {}, (p) => { tl = trackTransfer(p); });
+      await link.page.waitForFunction((f) => window.__town.state().selected === f, Number(far13[0]), { timeout: 60000 });
+      await settle(link.page);
+      await tl.done();
+      const st = await state(link.page);
+      const tiles = await link.page.evaluate(() => window.__town.tiles());
+      check('first view link: s= selects a building whose tile is not at home', st.selected === Number(far13[0]) && (!tiles || tiles[far13[1].tile] === 'ready'), `selected ${st.selected}, tile ${far13[1].tile} ${tiles?.[far13[1].tile]}`);
+      check('first view link: no console errors', link.errors.length === 0, link.errors.join(' | '));
+      await link.context.close();
+    }
+  }
+
+  // 14. Windows under the source overlay (brief 37): the window pattern is on by default, off while the overlay is on, on again after.
+  {
+    const { context, page } = await openView(browser, url, `#t=${town}`);
+    const fx = () => page.evaluate(() => window.__town.fxWindows());
+    check('windows: on by default', (await fx()) === 1);
+    await page.click('#btn-overlay');
+    check('windows: off under the source overlay', (await fx()) === 0);
+    await page.click('#btn-overlay');
+    check('windows: on again when the overlay goes off', (await fx()) === 1);
+    await context.close();
+    const o = await openView(browser, url, `#t=${town}&o=method`);
+    check('windows: off when the link opens with the overlay', (await o.page.evaluate(() => window.__town.fxWindows())) === 0);
+    await o.context.close();
   }
 } finally {
   await browser.close();

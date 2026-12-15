@@ -1,5 +1,6 @@
 // Shared helpers for the Playwright scripts: a Vite dev server and a headless Chromium with software GL.
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -28,13 +29,14 @@ export async function launch() {
 }
 
 /** Open the viewer at `hash`, wait until the scene has rendered, and collect console errors. */
-export async function openView(browser, url, hash, contextOptions = {}) {
+export async function openView(browser, url, hash, contextOptions = {}, beforeGoto = () => {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...contextOptions });
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
   const t0 = Date.now();
+  beforeGoto(page);
   await page.goto(`${url}${hash}`);
   await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
   const wallMs = Date.now() - t0; // navigation start to first rendered frame
@@ -77,3 +79,30 @@ export function chooseBuilding(town) {
   const [k, b] = alone ?? pool[0] ?? entries[0];
   return { fid: Number(k), centroid: b.centroid };
 }
+
+/** The first-view budget of the contract: compressed transfer in bytes (brief 37). */
+export const FIRST_VIEW_BUDGET = 3_000_000;
+
+/**
+ * Count the bytes of every response of a page as a web server would send them with gzip (zlib level 6; the
+ * Vite server itself sends them raw). Call before `goto`. `entries` grows while the page loads.
+ * Entry: { url, path, t (ms since the call), raw, wire }.
+ */
+export function trackTransfer(page) {
+  const entries = [];
+  const t0 = Date.now();
+  const pending = [];
+  page.on('response', (res) => {
+    const url = res.url();
+    if (url.startsWith('data:')) return;
+    pending.push(
+      res.body().then((buf) => {
+        entries.push({ url, path: new URL(url).pathname, t: Date.now() - t0, raw: buf.length, wire: gzipSync(buf, { level: 6 }).length });
+      }, () => {}),
+    );
+  });
+  return { entries, done: () => Promise.all(pending) };
+}
+
+/** Sum of `wire` for the entries under `/towns/<town>/` (the data of the release) or all entries. */
+export const wireSum = (entries, filter = () => true) => entries.filter(filter).reduce((a, e) => a + e.wire, 0);

@@ -16,7 +16,8 @@ import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
-import { LOAD_MPP, planTiles } from './lod';
+import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
+import { fxWindows } from './fx';
 import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
 import type { Overlay, ViewState } from './types';
 import './style.css';
@@ -285,6 +286,21 @@ async function start(): Promise<void> {
     const radius = Math.max(...corners.map((p) => Math.hypot(p[0] - cam.view.cx, p[1] - cam.view.cz)));
     return { x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), radius };
   }
+  /**
+   * First view (brief 37): until the visitor touches the view, or `FIRST_VIEW_IDLE_MS` after the first frame, only the tiles
+   * that the screen shows load, while they fit the 3 MB budget. `?fvb=<bytes>` sets the budget (debug; 0 = overview only).
+   */
+  const fvLimit = Number(new URLSearchParams(location.search).get('fvb') ?? FIRST_VIEW_BYTES);
+  let firstView = true;
+  let firstViewTimer = 0;
+  const endFirstView = (): void => {
+    if (!firstView) return;
+    firstView = false;
+    clearTimeout(firstViewTimer);
+    log('first view over');
+    scheduleSettle(); // the tiles that the budget held back load now
+  };
+  for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
   /** The tile of the selected building: it loads and stays, so that the selection has its detailed faces. */
   const selectedTile = (): string | null => (state.selected === null ? null : (town.buildings.get(state.selected)?.tile ?? null));
   function settleView(): void {
@@ -293,7 +309,7 @@ async function start(): Promise<void> {
     if (!tiles) return;
     const g = viewGround();
     const mpp = cam.metresPerPixel();
-    const plan = planTiles(tiles.boxes, { x0: g.x0, z0: g.z0, x1: g.x1, z1: g.z1, cx: cam.view.cx, cz: cam.view.cz, mpp }, selectedTile());
+    const plan = planTiles(tiles.boxes, { x0: g.x0, z0: g.z0, x1: g.x1, z1: g.z1, cx: cam.view.cx, cz: cam.view.cz, mpp }, selectedTile(), firstView && fvLimit >= 0 ? firstViewBudget(m, fvLimit) : undefined);
     log('settle', { mpp: +mpp.toFixed(2), load: plan.load.length, keep: plan.keep.size, ready: tiles.resident });
     tiles.update(plan, cam.view.cx, cam.view.cz);
     const half = Math.min(1300, Math.max(420, g.radius * 1.1 + 100));
@@ -711,6 +727,7 @@ async function start(): Promise<void> {
       location.reload();
       return;
     }
+    endFirstView();
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
@@ -735,7 +752,10 @@ async function start(): Promise<void> {
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
   loadMs = performance.now() - t0;
-  if (town.tiles) scheduleSettle(); // the tiles that the first screen shows load now
+  if (town.tiles) {
+    scheduleSettle(); // the tiles that the first screen shows load now (within the first-view budget)
+    firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS);
+  }
   // The first render also draws the shadow map once. Later renders reuse it.
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
@@ -780,6 +800,8 @@ async function start(): Promise<void> {
       const expected = (fids ?? []).reduce((n, f) => n + town.pick.filter((p) => town.pickMeshes.includes(p.mesh)).reduce((m, p) => m + (p.faces.get(f)?.length ?? 0), 0), 0);
       return { fids, faces, expected };
     },
+    /** 1 while the wall shader draws the windows, 0 under the source overlay (tests). */
+    fxWindows: (): number => fxWindows.value,
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
     /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */

@@ -16,7 +16,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Material } from 'three';
-import { FX_WIN, addFloorAttribute, patchWallMaterial } from './fx';
+import { FX_WIN, addFloorAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
@@ -477,6 +477,7 @@ function makePick(mesh: Mesh, feature: BufferAttribute, colour: BufferAttribute,
 
 export function setOverlay(town: Town, on: boolean): void {
   town.overlay = on;
+  fxWindows.value = on ? 0 : 1; // the window pattern tints the source colours: off under the overlay
   for (const p of town.pick) {
     p.mesh.geometry.setAttribute('color', on ? p.colourOverlay : p.colourDefault);
   }
