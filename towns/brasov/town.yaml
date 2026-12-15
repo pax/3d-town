@@ -36,3 +36,6 @@ walls:
 roofs:
   old_core_radius_m: 400
   keep_pitched: []
+
+# Aerial stage (brief 36): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true}
