@@ -17,7 +17,9 @@ from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
 from .export import write_release, write_tiled_release
-from .features import read_osm, repair, split_features, to_local_transformer
+from . import bridges as bridges_mod
+from . import sea as sea_mod
+from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
 from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
                       match_eubucco, transfer_heights)
@@ -31,6 +33,8 @@ REPO = Path(__file__).resolve().parents[2]
 CELL_M = 10.0
 TERRAIN_EXTRA_M = 20.0     # terrain reaches this far beyond the context ring
 MIN_PIECE_M2 = 8.0
+MIN_TOWER_M2 = 2.0         # a small tower outline stays from this area (brief 24, rule 5)
+TOWER_OVERLAP_MAX = 0.3   # a tower outline that lies more than this share inside a building is a part of that building: left out
 
 
 def _osm_sort_key(osm, seq, eub_id=""):
@@ -45,19 +49,25 @@ def _make_items(feats, half_ctx):
     and part items (each a dict with osm, tags, poly)."""
     clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
 
-    def pieces(raw):
+    def pieces(raw, small_tower=False):
         out = []
         for oid, tags, geom in raw:
-            for k, p in enumerate(repair(geom)):
+            for k, p in enumerate(repair(geom, MIN_TOWER_M2 if small_tower else 1.0)):
                 p = shapely.make_valid(p.simplify(0.1, preserve_topology=True))
                 for q in repair(p):
                     rp = q.representative_point()
                     if abs(rp.x) <= half_ctx and abs(rp.y) <= half_ctx:
                         # keep the footprint inside the terrain: no volumes beyond the apron
-                        for r in repair(q.intersection(clip), MIN_PIECE_M2):
-                            out.append({"osm": oid, "tags": tags, "poly": r})
+                        for r in repair(q.intersection(clip), MIN_TOWER_M2 if small_tower else MIN_PIECE_M2):
+                            out.append({"osm": oid, "tags": {**tags, "building": "tower"} if small_tower else tags, "poly": r,
+                                        **({"small_tower": True} if small_tower else {})})
         return out
     outlines, parts = pieces(feats["buildings"]), pieces(feats["parts"])
+    towers = pieces(feats.get("towers", []), small_tower=True)
+    if towers:
+        solid = unary_union([o["poly"] for o in outlines + parts])
+        towers = [t for t in towers if t["poly"].intersection(solid).area <= TOWER_OVERLAP_MAX * t["poly"].area]
+        outlines += towers
     # a part belongs to the outline that holds at least half of its area
     tree = STRtree([o["poly"] for o in outlines])
     attached, orphans = [], []
@@ -201,6 +211,8 @@ def build_town(town_yaml, out_dir=None):
     probe = Terrain(half_ter, CELL_M, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
     terrain = Terrain(half_ter, CELL_M, elev, elevation0)
+    terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
+    sea = sea_setup(raw, feats, terrain, terrain_box, elevation0)
 
     # buildings -> contract records
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0, it.get("eub_id", "")))
@@ -220,15 +232,41 @@ def build_town(town_yaml, out_dir=None):
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
     # surfaces
-    terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
     def merged(key):
         g = unary_union([x for x in feats[key] if x is not None and not x.is_empty])
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
+    # bridges (brief 24): a way with a deck draws no ground surface under it. The decks come first: they need the water. A bridge
+    # without a deck (shorter than 4 m inside the terrain box) stays a road on the ground.
+    decks = bridges_mod.build_decks(feats["bridges"], terrain, water, feats["under"], terrain_box)
+    deck_area = shapely.unary_union([d["footprint"] for d in decks]) if decks else shapely.Polygon()
+    if not deck_area.is_empty:
+        plaza, road = plaza.difference(deck_area), road.difference(deck_area)
+    if sea:     # a road or a path drawn over the sea (a pier mapped as a highway) lies under the sea surface: it leaves the ground layers
+        plaza, road, green = (g.difference(sea["geom"]) for g in (plaza, road, green))
     road = road.difference(plaza)
     main_road = merged("main_road").difference(plaza)
+    if not deck_area.is_empty:
+        main_road = main_road.difference(deck_area)
+    if sea:
+        main_road = main_road.difference(sea["geom"])
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    # rails (brief 24): railway land under everything, then the tracks on top of the roads (a level crossing: the strip lies over the
+    # road, offsets 0.14 and 0.16 m against 0.10 m, and the viewer pulls the layer towards the camera as it does for roads)
+    rail_land = merged("rail_land").difference(green)
+    if not rail_land.is_empty:
+        surfaces.append(("green", "rail_land", rail_land, 0.03))
+    for key, dy in (("rails", 0.14), ("trams", 0.16)):
+        strips = merged(key)
+        if not strips.is_empty:
+            surfaces.append(("rails", "tram" if key == "trams" else "rail", strips, dy))
+    if decks:
+        log.info("bridges: %d decks, kinds %s, largest deck grade %.0f %%, ramps %d (longest %.0f m), %d with water below, %d over a road or rail", len(decks),
+                 dict(Counter(d["kind"] for d in decks)), 100 * max(d["plan"]["grade"] for d in decks),
+                 sum(r > 0 for d in decks for r in d["plan"]["ramp_m"]), max(r for d in decks for r in d["plan"]["ramp_m"]),
+                 sum(any(c[3] == "water" for c in d["plan"]["clear"]) for d in decks),
+                 sum(any(c[3] in ("road", "rail") for c in d["plan"]["clear"]) for d in decks))
     wood, forest_points = None, np.zeros((0, 2))
     if use_forest:
         wood = merged("forest")
@@ -242,10 +280,10 @@ def build_town(town_yaml, out_dir=None):
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls),
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
-    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed)
+    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks)
 
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
@@ -286,6 +324,21 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     return credit
 
 
+def sea_setup(raw, feats, terrain, terrain_box, elevation0):
+    """The sea of the scene (rule 1 of brief 24): None without a coastline that reaches the terrain box. Otherwise a dict with
+    the polygon `geom`, the scene height `y` of the surface, `half` of the box and the pier prisms `piers`. Pushes the terrain
+    under the sea below the surface (in place)."""
+    geom = sea_polygon(raw, terrain_box)
+    if geom is None:
+        return None
+    y = sea_mod.sea_y(elevation0)
+    n = sea_mod.lower_under(terrain, geom, y)
+    piers = sea_mod.pier_pieces(feats["piers"], geom, terrain_box)
+    log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d pier pieces",
+             geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, len(piers))
+    return {"geom": geom, "y": y, "half": terrain.half, "piers": piers}
+
+
 def wall_setup(cfg, feats, buildings, terrain_box):
     """Town walls (`walls:` of town.yaml: height_m, thickness_m, colour). None when the key is missing or there are none.
     The lines run clipped to the terrain and cut where they pass through a building footprint."""
@@ -311,13 +364,13 @@ def wall_setup(cfg, feats, buildings, terrain_box):
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    main_road, walls = extra
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls)
+    main_road, walls, sea, decks = extra
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
-    print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0)
+    print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0, origin)
     return manifest
 
 
@@ -349,9 +402,21 @@ def t7_report(buildings, bases):
     return LAST_T7
 
 
-def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds):
+def frame_note(origin):
+    """The centre in the two frames that a reader meets, and the rule that links them (brief 24, rule 8). The scene frame
+    (x east, z south) is the one of `buildings.json` `centroid` and of the viewer `c=` link parameter. The local frame
+    (x east, y north) is the one of the pipeline and of Stereo 70 offsets: z = -y."""
+    return (f"centre: lon {origin['lon']}, lat {origin['lat']}; Stereo 70 (EPSG:3844) east {origin['east']}, north {origin['north']}, "
+            f"elevation {origin['elevation']} m\n"
+            "frames: scene (x east, z south) = `centroid` of buildings.json = viewer `c=x,z`; local (x east, y north) = Stereo 70 offset "
+            "from the centre; z = -y. The centre is x 0, z 0 in both. A point 100 m north of the centre is c=0,-100.")
+
+
+def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, seconds, origin=None):
     s = manifest["stats"]
     print("\n== build summary (tiled) ==")
+    if origin:
+        print(frame_note(origin))
     print(f"buildings: {s['buildings']}; by height_method: {dict(sorted(s['by_height_method'].items()))}")
     print("by roof_shape:", dict(sorted(s["by_roof_shape"].items())))
     t = manifest["tiles"]["list"]

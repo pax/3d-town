@@ -6,6 +6,7 @@ import numpy as np
 import shapely
 
 from . import roofs
+from . import sea as sea_mod
 from .terrain import Terrain
 
 log = logging.getLogger("pipeline")
@@ -22,6 +23,9 @@ PALETTE = {
     "forest": (86, 120, 76),          # wooded ground (natural=wood, landuse=forest), darker than "green"
     "landmark_wall": (222, 212, 190),
     "landmark_roof": (112, 150, 138),
+    "rail": (128, 122, 112),          # ballast of a railway track (brief 24)
+    "tram": (96, 94, 96),             # a tram strip on the road: darker than the road, thin
+    "rail_land": (150, 148, 132),     # landuse=railway: a quiet ground tone
     "wall_city": (176, 166, 148),     # town walls: weathered stone (assumed colour)
 }
 PLASTER = [(228, 208, 164), (234, 218, 186), (216, 176, 138), (206, 192, 164),
@@ -200,7 +204,7 @@ def tree_mesh(x, north, ground_y, h=6.5, r=2.4):
     return np.array(verts), np.array(f)
 
 
-def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
+def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, decks=()):
     """Return {layer name: (verts, faces, colors, fid or None)}.
 
     `surfaces`: list of (layer, colour key, geometry, dy) draped on the terrain.
@@ -208,7 +212,8 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
     """
     layers = {"terrain": Layer(False), "roads": Layer(False), "water": Layer(False),
               "green": Layer(False), "walls": Layer(), "roofs": Layer(), "context": Layer(),
-              "landmarks": Layer(), "trees": Layer(False)}
+              "landmarks": Layer(), "trees": Layer(False), "piers": Layer(False),
+              "rails": Layer(False), "bridges": Layer(False)}
     v, f, c = terrain.mesh(PALETTE["terrain"])
     n = (terrain.n + 1) ** 2                       # the grid nodes come before the skirt
     c[:n] = ground_colour(terrain, v[:n, 0], -v[:n, 2], seed)
@@ -216,6 +221,12 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed):
     for layer, key, geom, dy in surfaces:
         v, f = terrain.drape(geom, dy)
         layers[layer].add(v, f, PALETTE[key])
+    if sea:
+        layers["water"].add(*sea_mod.sea_surface(sea["geom"], sea["y"], sea["half"]), PALETTE["water"])
+        for h, poly in sea["piers"]:
+            layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
+    for d in decks:
+        layers["bridges"].add(*d["mesh"])
     bases = {}
     streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     for b in buildings:

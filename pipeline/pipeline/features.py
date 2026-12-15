@@ -19,12 +19,21 @@ ROAD_WIDTH = {"motorway": 12, "trunk": 10, "primary": 9, "secondary": 8, "tertia
               "primary_link": 6, "secondary_link": 5, "tertiary_link": 5}
 MAIN_ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "motorway_link", "trunk_link", "primary_link",
               "secondary_link", "tertiary_link"}      # the overview draws these (brief 16: by class, not by width)
+PIER_KINDS = ("pier", "breakwater", "groyne", "quay")     # man_made values drawn on the sea (brief 24)
+PIER_WIDTH = {"pier": 4.0, "breakwater": 8.0, "groyne": 3.0, "quay": 2.5}     # metres, a way without a width tag (assumed)
+RAIL_WIDTH = {"rail": 3.0, "light_rail": 3.0, "narrow_gauge": 3.0, "tram": 1.4}    # one ballast strip per track; a tram is one thin strip (brief 24)
+BRIDGE_WIDTH = {"rail": 4.5, "light_rail": 4.5, "narrow_gauge": 4.5, "tram": 4.5}   # a rail deck carries the track and a margin
+SMALL_TOWER_VALUES = ("lighthouse", "tower", "chimney")      # man_made values of a free-standing tower outline (brief 24, rule 5)
 WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
 GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
          "landuse": {"grass", "forest", "meadow", "village_green", "recreation_ground", "orchard", "cemetery"},
          "natural": {"wood", "scrub", "grassland", "heath"}}
+
+
+def _is_bridge(tg):
+    return tg.get("bridge") not in (None, "no")
 
 
 def to_local_transformer(centre_lon, centre_lat):
@@ -144,7 +153,8 @@ def split_features(raw, half, forest=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
-           "walls": [], "points": {}, "lines": {}}
+           "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
+           "bridges": [], "under": [], "towers": []}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -155,11 +165,18 @@ def split_features(raw, half, forest=False):
             out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords))))
         elif b and b not in ("no", "roof", "disused"):
             out["buildings"].append((oid, tg, geom))
+        elif (tg.get("man_made") in SMALL_TOWER_VALUES or tg.get("tower:type")) and geom.geom_type in ("Polygon", "MultiPolygon") \
+                and not tg.get("barrier") and tg.get("tunnel") is None:
+            out["towers"].append((oid, tg, geom))       # a lighthouse, tower or chimney drawn as an outline without a building tag
         elif tg.get("place") == "square" or tg.get("area:highway") or (
                 tg.get("highway") in PLAZA_ROADS | {"pedestrian"} and tg.get("area") == "yes"):
             kind = tg.get("area:highway")
             street = kind is not None and kind not in PLAZA_ROADS | {"pedestrian"}
             out["road" if street else "plaza"].append(geom)
+        elif tg.get("landuse") == "railway":
+            out["rail_land"].append(geom)
+        elif tg.get("man_made") in PIER_KINDS and geom.geom_type in ("Polygon", "MultiPolygon"):
+            out["piers"].append((tg["man_made"], geom))
         elif tg.get("natural") == "water" or tg.get("waterway") == "riverbank" or tg.get("landuse") == "reservoir":
             out["water"].append(geom)
         elif forest and (tg.get("natural") == "wood" or tg.get("landuse") == "forest"):
@@ -170,6 +187,11 @@ def split_features(raw, half, forest=False):
     line = raw["line"]
     for wid, (refs, tg) in raw["ways"].items():
         hw = tg.get("highway")
+        if tg.get("man_made") in PIER_KINDS and refs[0] != refs[-1]:       # an open way: a strip along it (a ring is a polygon, above)
+            ln = line(refs)
+            if ln is not None:
+                width = parse_number(tg.get("width")) or PIER_WIDTH[tg["man_made"]]
+                out["piers"].append((tg["man_made"], ln.buffer(width / 2, cap_style="flat", join_style="round")))
         if hw == "steps":       # a landmark can stand on a line (brief 18: the covered stairs of Sighisoara)
             ln = line(refs)
             if ln is not None:
@@ -181,10 +203,28 @@ def split_features(raw, half, forest=False):
                 continue
             width = parse_number(tg.get("width")) or (
                 ROAD_WIDTH[hw] if not tg.get("lanes") or hw in PLAZA_ROADS else max(ROAD_WIDTH[hw], 3.0 * (parse_levels(tg["lanes"]) or 2)))
+            if _is_bridge(tg):      # a deck (bridges.py), not a surface on the ground
+                out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": width, "kind": "road", "main": hw in MAIN_ROADS,
+                                       "layer": int(tg.get("layer") or 1)})
+                # the ground surface under a deck is cut out in build.py, after the merge: the surfaces elsewhere stay as they were
+            else:
+                out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
             if hw in MAIN_ROADS:
                 out["main_road"].append(area)
+        elif tg.get("railway") in RAIL_WIDTH and tg.get("tunnel") not in ("yes", "culvert", "building_passage") \
+                and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0:
+            ln = line(refs)
+            if ln is None:
+                continue
+            rk = tg["railway"]
+            if _is_bridge(tg):
+                out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": BRIDGE_WIDTH[rk], "kind": "tram" if rk == "tram" else "rail",
+                                       "main": rk != "tram", "layer": int(tg.get("layer") or 1)})
+                continue
+            out["under"].append(("rail", ln, RAIL_WIDTH[rk], int(tg.get("layer") or 0)))
+            out["trams" if rk == "tram" else "rails"].append(ln.buffer(RAIL_WIDTH[rk] / 2, cap_style="flat", join_style="round"))
         elif not tg.get("building") and not tg.get("building:part") and any(tg.get(k) in v for k, v in WALL_TAGS.items()):
             ln = line(refs)
             if ln is not None:
@@ -200,3 +240,42 @@ def split_features(raw, half, forest=False):
             if abs(x) <= half and abs(y) <= half:
                 out["trees"].append((x, y))
     return out
+
+
+def sea_polygon(raw, region, offset_m=0.5):
+    """Sea inside `region` (a shapely box, local metres) from the `natural=coastline` ways of the crop (brief 24, rule 1).
+    OSM keeps land on the left of a coastline way, so the sea lies on its right. The coastline pieces and the box edge cut the
+    box into faces; a face is sea when more coastline length has it on the right than on the left (a probe point `offset_m`
+    to each side of every segment). A face with no coastline segment on its border is land. Return a (Multi)Polygon, or
+    None when the crop holds no coastline way that reaches the box."""
+    lines = [ln for refs, tg in raw["ways"].values() if tg.get("natural") == "coastline" for ln in [raw["line"](refs)] if ln is not None]
+    if not lines:
+        return None
+    big = region.buffer(100)
+    pieces = [p for ln in lines for p in shapely.get_parts(ln.intersection(big)) if p.geom_type == "LineString" and p.length > 0]
+    if not pieces:
+        return None
+    faces = [f for f in polygonize(unary_union([region.boundary, *pieces])) if region.contains(f.representative_point())]
+    if not faces:
+        return None
+    tree = shapely.STRtree(faces)
+    sea, land = np.zeros(len(faces)), np.zeros(len(faces))
+    for p in pieces:
+        c = np.array(p.coords)
+        for a, b in zip(c[:-1], c[1:]):
+            d = b - a
+            n = np.hypot(*d)
+            if n < 1e-6:
+                continue
+            m = (a + b) / 2
+            if not region.contains(shapely.Point(m)):
+                continue
+            right = np.array([d[1], -d[0]]) / n
+            for sign, acc in ((1, sea), (-1, land)):
+                q = shapely.Point(m + sign * offset_m * right)
+                for j in tree.query(q, predicate="intersects"):
+                    acc[j] += n
+    keep = [f for f, s, l in zip(faces, sea, land) if s > l]
+    if not keep:
+        return None
+    return unary_union(keep).intersection(region)

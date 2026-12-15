@@ -52,7 +52,11 @@ export async function settle(page) {
   await waitQuiet(page);
 }
 
-/** A building to click in a release: env FID, else the building closest to the origin that has a centroid. */
+export const ISOLATION_M = 10;
+export const SHADOW_M = 30;
+
+/** A building to click in a release: env FID, else the building closest to the origin that has a centroid and no neighbour
+ *  within ISOLATION_M of its centroid (brief 24: Timisoara failed on two adjoining houses). Falls back to the closest one. */
 export function chooseBuilding(town) {
   const file = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8'));
   const entries = Object.entries(file.buildings).filter(([, b]) => b.centroid);
@@ -65,6 +69,11 @@ export function chooseBuilding(town) {
   const buildings = entries.filter(([, b]) => b.kind === 'building');
   const pool = buildings.some(([, b]) => b.osm) ? buildings.filter(([, b]) => b.osm) : buildings;   // the OSM link checks need an OSM reference
   pool.sort((a, b) => Math.hypot(...a[1].centroid) - Math.hypot(...b[1].centroid));
-  const [k, b] = pool[0] ?? entries[0];
+  // a stable click: no other building (of any kind) within ISOLATION_M of the centroid, and no taller one within SHADOW_M that could
+  // stand in front of it (Sibiu failed on a 19 m building in the line of sight of a lower one 25 m away)
+  const clear = ([k, b]) => !entries.some(([k2, b2]) => k2 !== k && (Math.hypot(b2.centroid[0] - b.centroid[0], b2.centroid[1] - b.centroid[1]) < ISOLATION_M
+    || (b2.height_m > b.height_m && Math.hypot(b2.centroid[0] - b.centroid[0], b2.centroid[1] - b.centroid[1]) < SHADOW_M)));
+  const alone = pool.find(clear);
+  const [k, b] = alone ?? pool[0] ?? entries[0];
   return { fid: Number(k), centroid: b.centroid };
 }
