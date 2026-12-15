@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEEP_MARGIN_M, KEEP_MPP, LOAD_MPP, MAX_DETAIL, planTiles, type TileBox, type ViewBox } from '../src/lod';
+import { FIRST_VIEW_BYTES, KEEP_MARGIN_M, KEEP_MPP, LOAD_MPP, MAX_DETAIL, firstViewBudget, planTiles, type TileBox, type ViewBox } from '../src/lod';
 
 // 5 x 5 tiles of 500 m, ids "i_j", scene bounds from -1250 to 1250
 const tiles: TileBox[] = [];
@@ -39,5 +39,31 @@ describe('tile plan', () => {
     const p = planTiles(tiles, view({ x0: -1300, z0: -1300, x1: 1300, z1: 1300, mpp: 2.5 }), '4_4');
     expect(p.load).toEqual(['4_4']);
     expect(p.keep.has('4_4')).toBe(true);
+  });
+});
+
+describe('first view budget (brief 37)', () => {
+  const cost = new Map(tiles.map((t) => [t.id, 400_000]));
+  it('loads only the tiles of the screen box that fit, the centre tile first', () => {
+    const p = planTiles(tiles, view(), null, { bytes: 1_000_000, cost });
+    expect(p.load).toEqual(['2_2', expect.any(String)]); // 2 x 400 kB fit, the third does not
+    expect(p.load.every((id) => p.keep.has(id))).toBe(true);
+  });
+  it('uses no margin: a tile outside the screen box does not load', () => {
+    const p = planTiles(tiles, view({ x0: -100, z0: -100, x1: 100, z1: 100 }), null, { bytes: 10_000_000, cost });
+    expect(p.load).toEqual(['2_2']);
+  });
+  it('pays the pinned tile first and loads it anyway', () => {
+    const p = planTiles(tiles, view(), '4_4', { bytes: 500_000, cost });
+    expect(p.load).toEqual(['4_4']); // 100 kB are left: no other tile fits
+    expect(p.keep.has('4_4')).toBe(true);
+  });
+  it('loads nothing from afar, as without a budget', () => {
+    expect(planTiles(tiles, view({ x0: -1300, z0: -1300, x1: 1300, z1: 1300, mpp: 2.5 }), null, { bytes: 9e9, cost }).load).toEqual([]);
+  });
+  it('computes what is left after the shell, the overview and buildings.json', () => {
+    const b = firstViewBudget({ files: { overview: { bytes: 5e6, gzip_bytes: 1_000_000 }, buildings: { bytes: 1_000_000 } }, tiles: { list: [{ id: 'a', bytes: 1e6, gzip_bytes: 300_000 }] } });
+    expect(b.bytes).toBe(FIRST_VIEW_BYTES - 190_000 - 1_080_000 - 150_000);
+    expect(b.cost.get('a')).toBe(324_000);
   });
 });
