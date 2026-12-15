@@ -23,6 +23,8 @@ PALETTE = {
     "forest": (86, 120, 76),          # wooded ground (natural=wood, landuse=forest), darker than "green"
     "landmark_wall": (222, 212, 190),
     "landmark_roof": (112, 150, 138),
+    "trail_forest": (126, 110, 84),   # a narrow path in a wood: dark earth, near the forest tone (brief 29)
+    "trail_green": (166, 152, 120),   # a narrow path in a meadow or park: dry earth
     "rail": (128, 122, 112),          # ballast of a railway track (brief 24)
     "tram": (96, 94, 96),             # a tram strip on the road: darker than the road, thin
     "rail_land": (150, 148, 132),     # landuse=railway: a quiet ground tone

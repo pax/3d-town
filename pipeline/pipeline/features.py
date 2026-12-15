@@ -26,6 +26,11 @@ BRIDGE_WIDTH = {"rail": 4.5, "light_rail": 4.5, "narrow_gauge": 4.5, "tram": 4.5
 SMALL_TOWER_VALUES = ("lighthouse", "tower", "chimney")      # man_made values of a free-standing tower outline (brief 24, rule 5)
 WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
+# Trails (brief 29): a path, footway, track or steps line that runs through wooded or green ground is drawn narrow, in an earth tone.
+TRAIL_KINDS = {"path", "footway", "steps", "track"}
+TRAIL_WIDTH_M = {"path": 1.2, "footway": 1.2, "steps": 1.2, "track": 2.0}     # a track keeps a wider strip: a vehicle uses it (assumed)
+TRAIL_SHARE = 0.5               # a line is a trail when at least this share of its length lies inside the wooded (or green) ground
+UNPAVED = {"ground", "dirt", "earth", "grass", "gravel", "fine_gravel", "compacted", "unpaved", "mud", "sand", "woodchips", "pebblestone", "grass_paver"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
 GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
          "landuse": {"grass", "forest", "meadow", "village_green", "recreation_ground", "orchard", "cemetery"},
@@ -156,7 +161,8 @@ def split_features(raw, half, forest=False, wall_polygons=False):
     only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "towers": []}
+           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": []}
+    cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -212,7 +218,10 @@ def split_features(raw, half, forest=False, wall_polygons=False):
             else:
                 out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
-            (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
+            if hw in TRAIL_KINDS and not _is_bridge(tg):
+                cands.append((ln, hw, tg.get("surface"), area))
+            else:
+                (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
             if hw in MAIN_ROADS:
                 out["main_road"].append(area)
         elif tg.get("railway") in RAIL_WIDTH and tg.get("tunnel") not in ("yes", "culvert", "building_passage") \
@@ -235,6 +244,7 @@ def split_features(raw, half, forest=False, wall_polygons=False):
             ln = line(refs)
             if ln is not None:
                 out["water"].append(ln.buffer(WATER_LINE[tg["waterway"]] / 2, cap_style="flat"))
+    sort_trails(out, cands)
     out["points"] = {f"node/{nid}": (raw["xy"][nid], tg) for nid, tg in raw["node_tags"].items() if nid in raw["xy"]}
     for nid, tg in raw["node_tags"].items():
         if tg.get("natural") == "tree":
@@ -242,6 +252,31 @@ def split_features(raw, half, forest=False, wall_polygons=False):
             if abs(x) <= half and abs(y) <= half:
                 out["trees"].append((x, y))
     return out
+
+
+def sort_trails(out, cands):
+    """Brief 29, rule T. A line of `cands` (line, highway, surface, plain strip) is a forest trail when at least TRAIL_SHARE of its
+    length lies in `out["forest"]`, whatever its surface. It is a green trail when that share lies in `out["green"]` and the way is
+    not paved: a surface of `UNPAVED`, or no surface tag on a path, steps or track (a footway without a surface tag stays plain: it is paved by default in a park). A paved
+    footway in a park, and every way outside wooded or green ground, keep the plain strip (plaza or road list). The trail strip
+    is TRAIL_WIDTH_M wide and goes to `trail_forest` or `trail_green`; the tone is set in the scene (`scene.PALETTE`)."""
+    forest = shapely.unary_union(out["forest"]) if out["forest"] else None
+    green = shapely.unary_union(out["green"]) if out["green"] else None
+    for g in (forest, green):
+        if g is not None:
+            shapely.prepare(g)
+
+    def share(g, ln):
+        return 0.0 if g is None or ln.length <= 0 else g.intersection(ln).length / ln.length
+    for ln, hw, surface, area in cands:
+        width = TRAIL_WIDTH_M[hw]
+        strip = ln.buffer(width / 2, cap_style="flat", join_style="round")
+        if share(forest, ln) >= TRAIL_SHARE:
+            out["trail_forest"].append(strip)
+        elif share(green, ln) >= TRAIL_SHARE and (surface in UNPAVED or (surface is None and hw != "footway")):
+            out["trail_green"].append(strip)
+        else:
+            (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
 
 
 def sea_polygon(raw, region, offset_m=0.5):

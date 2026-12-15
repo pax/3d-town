@@ -289,6 +289,18 @@ def build_town(town_yaml, out_dir=None):
         main_road = main_road.difference(sea["geom"])
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
+    trails_drawn = []
+    for key, colour in (("trail_forest", "trail_forest"), ("trail_green", "trail_green")):
+        trail = merged(key)
+        if trail.is_empty:
+            continue
+        cut = [g for g in (road, plaza, water, deck_area, sea["geom"] if sea else None) if g is not None and not g.is_empty]
+        if cut:
+            trail = trail.difference(unary_union(cut))
+        if not trail.is_empty:
+            surfaces.append(("roads", colour, trail, 0.09))
+            trails_drawn.append(trail)
     # rails (brief 24): railway land under everything, then the tracks on top of the roads (a level crossing: the strip lies over the
     # road, offsets 0.14 and 0.16 m against 0.10 m, and the viewer pulls the layer towards the camera as it does for roads)
     rail_land = merged("rail_land").difference(green)
@@ -313,7 +325,7 @@ def build_town(town_yaml, out_dir=None):
             surfaces.insert(1, ("forest", "forest", wood, 0.05))
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
-            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built])))
+            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
