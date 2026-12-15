@@ -2,9 +2,9 @@
 // The query string is used because the viewer rewrites the hash.
 //
 // The pipeline writes the vertex attribute `_WALL` (contract v2.11), four unsigned 16-bit integers:
-//   x  distance along the wall run from its start, 1/32 m      y  length of the wall run, 1/32 m
-//   z  (height above the floor + 32 m) in 1/256 m              w  bits 0-8 eave height in 1/4 m, bits 9-11 class,
-//                                                              bit 12 shop level, bit 13 party wall
+//   x  offset c of the wall coordinate, (c + 2048 m) in 1/16 m: u = X tx + Z tz + c, (tx, tz) = (nz, -nx) / |(nx, nz)| of the face normal
+//   y  length of the wall run, 1/16 m                          z  (height above the floor + 32 m) in 1/64 m
+//   w  bits 0-8 eave height in 1/4 m, bits 9-11 class, bit 12 shop level, bit 13 party wall
 // The shader centres whole window bays on each wall run. A release without `_WALL` gets zeros: no pattern.
 import { BufferAttribute, type BufferGeometry, type Material, type MeshLambertMaterial } from 'three';
 
@@ -24,8 +24,9 @@ attribute float _feature_id;
 varying vec2 vWuh; flat varying vec3 vWf;
 `;
 const VERT_BODY = `
-  vWuh = vec2(_wall.x / 32.0, _wall.z / 256.0 - 32.0);
-  vWf = vec3(_wall.y / 32.0, _wall.w, _feature_id);
+  vec2 fxT = vec2(objectNormal.z, -objectNormal.x) / max(length(objectNormal.xz), 1e-4);
+  vWuh = vec2(dot(transformed.xz, fxT) + _wall.x / 16.0 - 2048.0, _wall.z / 64.0 - 32.0);
+  vWf = vec3(_wall.y / 16.0, _wall.w, _feature_id);
 `;
 const FRAG_DECL = `uniform float uFxOn;
 varying vec2 vWuh; flat varying vec3 vWf;
