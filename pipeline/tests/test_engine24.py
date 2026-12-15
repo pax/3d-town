@@ -181,8 +181,8 @@ def test_split_features_turns_bridge_ways_into_decks_and_draws_no_road_under_the
     assert kinds == {"way/1": "road", "way/3": "rail"}
     road = shapely.unary_union(f["road"])
     assert road.contains(shapely.Point(-50, 0))
-    assert not shapely.unary_union(f["road"]).contains(shapely.Point(10, 0))    # nothing is drawn under the deck of way 1
-    assert {u[0] for u in f["under"]} == {"road"} and len(f["under"]) == 2
+    assert shapely.unary_union(f["deck_area"]).contains(shapely.Point(10, 0))    # the ground surface under the deck of way 1 is cut out (build.py)
+    assert {u[0] for u in f["under"]} == {"road"} and len(f["under"]) == 2      # the bridge ways pass over: they are not "under" anything
 
 
 def test_a_bridge_over_water_stands_clear_of_the_water_and_meets_the_ground_at_both_ends():
@@ -307,3 +307,97 @@ def test_the_overview_keeps_railways_wider_and_drops_trams():
     out = dict(overview_surfaces([("rails", "rail", rail, 0.14), ("rails", "tram", tram, 0.16)], shapely.Polygon()))
     assert set(out) == {"rail"}
     assert out["rail"].area == pytest.approx(200 * (3.0 + 2 * OVERVIEW_RAIL_WIDEN_M), rel=0.05)
+
+
+# ---- rule 6: squared footprints -----------------------------------------------------------------
+
+from pipeline.build import SQUARE_GROW_M, square_outline   # noqa: E402
+
+
+def jagged_l():
+    """An L-shaped building of 20 x 12 m with a notch of 8 x 6 m, turned by 17 degrees and with 0.6 m of noise on every vertex."""
+    base = Polygon([(0, 0), (20, 0), (20, 6), (12, 6), (12, 12), (0, 12)])
+    rng = np.random.default_rng(3)
+    pts = []
+    ring = list(base.exterior.coords)[:-1]
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        for f in (0.0, 0.5):                 # add a midpoint on each edge, then jitter everything
+            pts.append((x0 + (x1 - x0) * f, y0 + (y1 - y0) * f))
+    pts = [(x + rng.uniform(-0.3, 0.3), y + rng.uniform(-0.3, 0.3)) for x, y in pts]
+    return shapely.affinity.rotate(Polygon(pts), 17, origin=(10, 6))
+
+
+def test_a_squared_outline_has_right_angles_and_stays_near_the_machine_outline():
+    g = jagged_l()
+    sq = square_outline(g)
+    assert sq.is_valid and sq.geom_type == "Polygon"
+    assert len(sq.exterior.coords) - 1 <= 8 and len(sq.exterior.coords) < len(g.exterior.coords)
+    c = np.array(sq.exterior.coords)
+    d = np.diff(c, axis=0)
+    ang = np.degrees(np.arctan2(d[:, 1], d[:, 0])) % 90
+    ang = np.minimum(ang, 90 - ang)
+    dominant = np.degrees(np.arctan2(*(c[1] - c[0])[::-1])) % 90
+    rel = (np.degrees(np.arctan2(d[:, 1], d[:, 0])) - dominant) % 90
+    assert (np.minimum(rel, 90 - rel) < 1.0).all()               # every edge is parallel or at right angles to the first
+    assert sq.symmetric_difference(g).area / g.area < 0.15      # the area stays close
+    assert sq.hausdorff_distance(g) < 1.5
+
+
+def test_a_shape_without_an_axis_edge_is_only_simplified_and_squaring_is_stable():
+    hexagon = shapely.affinity.rotate(Polygon([(10 * np.cos(a), 10 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 7)[:-1] + 0.52]), 5)
+    out = square_outline(hexagon)
+    assert out.is_valid and out.area == pytest.approx(hexagon.area, rel=0.1)
+    again = square_outline(square_outline(jagged_l()))
+    assert again.symmetric_difference(square_outline(jagged_l())).area < 2.0
+
+
+def test_the_fill_keeps_to_its_original_outline_and_does_not_enter_an_osm_building():
+    from pipeline.build import _eubucco_fill
+    import pipeline.build as B
+    g = jagged_l()
+    neighbour = box(g.bounds[2] - 4, g.bounds[1] - 5, g.bounds[2] + 10, g.bounds[3] + 5)     # an OSM building that overlaps the right end
+    rows = [{"id": "x1", "geom": g, "height": 12.0, "interval": [10, 14], "source": "t"}]
+    # patch the helpers: the rows are already local, so use an identity transform via the module function
+    orig_only, orig_t = B.eubucco_only, B.shapely.transform
+    B.eubucco_only = lambda polys, rows: [0]
+    B.shapely.transform = lambda geom, f: geom
+    try:
+        items = _eubucco_fill(rows, [], 0.0, 0.0, 500.0, [neighbour])
+    finally:
+        B.eubucco_only, B.shapely.transform = orig_only, orig_t
+    assert items
+    for it in items:
+        p = it["poly"]
+        assert p.within(g.buffer(SQUARE_GROW_M + 1e-6)) and p.intersection(neighbour).area < 1e-6
+        assert it["tags"]["roof:shape"] == "flat"
+
+
+# ---- rule 5: small towers ---------------------------------------------------------------------------
+
+def test_a_five_square_metre_lighthouse_stays_with_a_tower_roof_and_the_default_height():
+    from pipeline.build import _make_items
+    from pipeline.heights import TOWER_DEFAULT_M, assign_heights
+    from pipeline.roofs import _classify
+    ring = [(100, 100), (102.3, 100), (102.3, 102.3), (100, 102.3), (100, 100)]       # 5.3 m2
+    raw = make_raw({1: (ring, {"man_made": "lighthouse", "name": "Farul"}),
+                    2: ([(200, 200), (202.3, 200), (202.3, 202.3), (200, 202.3), (200, 200)], {"building": "yes"}),      # a shed of the same size: still dropped
+                    3: ([(300, 300), (330, 300), (330, 330), (300, 330), (300, 300)], {"building": "yes"}),
+                    4: ([(310, 310), (312.3, 310), (312.3, 312.3), (310, 312.3), (310, 310)], {"man_made": "tower", "tower:type": "bell_tower"})})   # inside building 3
+    raw["polys"] = [(f"way/{w}", tg, Polygon([raw["xy"][r] for r in refs]), "way") for w, (refs, tg) in raw["ways"].items()]
+    feats = split_features(raw, HALF)
+    assert [o for o, _, _ in feats["towers"]] == ["way/1", "way/4"] and [o for o, _, _ in feats["buildings"]] == ["way/2", "way/3"]
+    outlines, attached, orphans = _make_items(feats, HALF)
+    assert sorted(o["osm"] for o in outlines) == ["way/1", "way/3"]      # way/2 (a 5 m2 shed) dropped, way/4 inside way/3 left out
+    tower = next(o for o in outlines if o["osm"] == "way/1")
+    assert tower["small_tower"] and tower["tags"]["building"] == "tower"
+    assign_heights(outlines, {}, {})
+    assert tower["height_m"] == TOWER_DEFAULT_M and tower["height_method"] == "default"
+    assert "small tower" in tower["height_source"]["rule"]
+    assert _classify(tower["poly"], tower["tags"], "building")["type"] == "tower"
+
+
+def test_a_tagged_height_wins_over_the_tower_default():
+    from pipeline.heights import assign_heights
+    item = {"osm": "way/1", "tags": {"man_made": "chimney", "building": "tower", "height": "42"}, "poly": box(0, 0, 3, 3), "small_tower": True}
+    assign_heights([item], {}, {})
+    assert item["height_m"] == 42.0 and item["height_method"] == "osm_height"

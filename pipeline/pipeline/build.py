@@ -8,7 +8,7 @@ import time
 import numpy as np
 from pyproj import Transformer
 import shapely
-from shapely import STRtree, box
+from shapely import Polygon, STRtree, box
 from shapely.ops import transform, unary_union
 import yaml
 
@@ -33,6 +33,12 @@ REPO = Path(__file__).resolve().parents[2]
 CELL_M = 10.0
 TERRAIN_EXTRA_M = 20.0     # terrain reaches this far beyond the context ring
 MIN_PIECE_M2 = 8.0
+SQUARE_FILL = True        # square the EUBUCCO-only outlines (brief 24, rule 6)
+SQUARE_SIMPLIFY_M = 1.5   # simplify tolerance before squaring
+SQUARE_ANGLE_TOL_DEG = 20.0   # an edge within this angle of the dominant axes snaps onto it
+SQUARE_GROW_M = 0.5       # a squared outline stays within its original outline grown by this much
+MIN_TOWER_M2 = 2.0         # a small tower outline stays from this area (brief 24, rule 5)
+TOWER_OVERLAP_MAX = 0.3   # a tower outline that lies more than this share inside a building is a part of that building: left out
 
 
 def _osm_sort_key(osm, seq, eub_id=""):
@@ -47,19 +53,25 @@ def _make_items(feats, half_ctx):
     and part items (each a dict with osm, tags, poly)."""
     clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
 
-    def pieces(raw):
+    def pieces(raw, small_tower=False):
         out = []
         for oid, tags, geom in raw:
-            for k, p in enumerate(repair(geom)):
+            for k, p in enumerate(repair(geom, MIN_TOWER_M2 if small_tower else 1.0)):
                 p = shapely.make_valid(p.simplify(0.1, preserve_topology=True))
                 for q in repair(p):
                     rp = q.representative_point()
                     if abs(rp.x) <= half_ctx and abs(rp.y) <= half_ctx:
                         # keep the footprint inside the terrain: no volumes beyond the apron
-                        for r in repair(q.intersection(clip), MIN_PIECE_M2):
-                            out.append({"osm": oid, "tags": tags, "poly": r})
+                        for r in repair(q.intersection(clip), MIN_TOWER_M2 if small_tower else MIN_PIECE_M2):
+                            out.append({"osm": oid, "tags": {**tags, "building": "tower"} if small_tower else tags, "poly": r,
+                                        **({"small_tower": True} if small_tower else {})})
         return out
     outlines, parts = pieces(feats["buildings"]), pieces(feats["parts"])
+    towers = pieces(feats.get("towers", []), small_tower=True)
+    if towers:
+        solid = unary_union([o["poly"] for o in outlines + parts])
+        towers = [t for t in towers if t["poly"].intersection(solid).area <= TOWER_OVERLAP_MAX * t["poly"].area]
+        outlines += towers
     # a part belongs to the outline that holds at least half of its area
     tree = STRtree([o["poly"] for o in outlines])
     attached, orphans = [], []
@@ -73,17 +85,66 @@ def _make_items(feats, half_ctx):
     return outlines, attached, [p for _, p in orphans]
 
 
-def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx):
-    """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
-    machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
+def square_outline(poly, tol=SQUARE_SIMPLIFY_M, axis_tol_deg=SQUARE_ANGLE_TOL_DEG):
+    """Square a jagged machine outline (brief 24, rule 6). Simplify with `tol`, find the dominant direction of the edges
+    (length-weighted, modulo 90 degrees), and in that frame snap every edge within `axis_tol_deg` of an axis onto the axis, so that
+    two such edges meet at a right angle. A shape that this does not suit (no axis edge, or an invalid or empty result) comes back
+    simplified only. A hole is left as it was. Return a valid Polygon (or the input when it is not a simple Polygon)."""
+    simple = shapely.make_valid(poly.simplify(tol, preserve_topology=True))
+    if simple.geom_type != "Polygon" or simple.is_empty:
+        return simple
+    c = np.array(simple.exterior.coords)[:-1]
+    if len(c) < 4:
+        return simple
+    d = np.roll(c, -1, axis=0) - c
+    length = np.hypot(d[:, 0], d[:, 1])
+    ang = np.arctan2(d[:, 1], d[:, 0])
+    theta = np.arctan2((length * np.sin(4 * ang)).sum(), (length * np.cos(4 * ang)).sum()) / 4       # dominant direction, modulo 90 degrees
+    o = np.array(simple.centroid.coords[0])
+    rot = np.array([[np.cos(-theta), -np.sin(-theta)], [np.sin(-theta), np.cos(-theta)]])
+    q = (c - o) @ rot.T
+    e = np.roll(q, -1, axis=0) - q
+    a = np.degrees(np.arctan2(e[:, 1], e[:, 0])) % 180
+    kind = np.where((a < axis_tol_deg) | (a > 180 - axis_tol_deg), "H", np.where(np.abs(a - 90) < axis_tol_deg, "V", "F"))
+    if (kind == "F").all():
+        return simple
+    n = len(q)
+    line = np.zeros(n)           # the fixed coordinate of an axis edge: y for H, x for V (mean of its end points)
+    for i in range(n):
+        line[i] = (q[i, 1] + q[(i + 1) % n, 1]) / 2 if kind[i] == "H" else (q[i, 0] + q[(i + 1) % n, 0]) / 2
+    out = q.copy()
+    for i in range(n):           # vertex i lies between edge i-1 and edge i: an H edge fixes y, a V edge fixes x
+        pair = ((i - 1, kind[i - 1]), (i, kind[i]))
+        ys = [line[j] for j, k in pair if k == "H"]
+        xs = [line[j] for j, k in pair if k == "V"]
+        out[i] = (np.mean(xs) if xs else q[i, 0], np.mean(ys) if ys else q[i, 1])
+    back = out @ rot + o
+    sq = shapely.make_valid(Polygon(back))
+    if sq.is_empty or sq.geom_type not in ("Polygon", "MultiPolygon") or not (0.7 < sq.area / simple.area < 1.4):
+        return simple
+    if sq.geom_type == "MultiPolygon":
+        sq = max(sq.geoms, key=lambda g: g.area)
+    return Polygon(sq.exterior, [r for r in simple.interiors])
+
+
+def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, osm_local=()):
+    """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the machine outline, squared
+    (`square_outline`), clipped to the original outline grown by SQUARE_GROW_M and cut by the OSM buildings (`osm_local`, local
+    metres), so that a squared shape neither grows into an OSM building nor across a road; the roof is flat (rough outlines do
+    not carry a roof model)."""
     back = Transformer.from_crs(3035, 3844, always_xy=True)
     clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
+    osm_local = list(osm_local)
+    osm_tree = STRtree(osm_local) if osm_local else None
     items = []
     for j in eubucco_only(osm_polys_3035, rows):
         r = rows[j]
         g = shapely.transform(r["geom"], lambda c: np.column_stack(back.transform(c[:, 0], c[:, 1])) - [e0, n0])
-        g = shapely.make_valid(g.simplify(FILL_SIMPLIFY_M, preserve_topology=True))
-        for q in repair(g):
+        sq = [square_outline(p) for p in repair(g)] if SQUARE_FILL else [shapely.make_valid(g.simplify(FILL_SIMPLIFY_M, preserve_topology=True))]
+        orig = g.buffer(SQUARE_GROW_M)
+        near = unary_union([osm_local[k] for k in osm_tree.query(orig)]) if osm_tree is not None else None
+        sq = [x.intersection(orig) if near is None or near.is_empty else x.intersection(orig).difference(near) for x in sq]
+        for q in (r for x in sq for r in repair(x)):
             rp = q.representative_point()
             if abs(rp.x) > half_ctx or abs(rp.y) > half_ctx:
                 continue
@@ -182,7 +243,8 @@ def build_town(town_yaml, out_dir=None):
     final += part_items
     # eubucco_fill: EUBUCCO footprints that overlap no OSM building enter the scene (brief 14). Off by default.
     if cfg.get("eubucco_fill"):
-        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx)
+        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx,
+                               [o["poly"] for o in outlines] + [p["poly"] for p in part_items])
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
@@ -228,10 +290,15 @@ def build_town(town_yaml, out_dir=None):
         g = unary_union([x for x in feats[key] if x is not None and not x.is_empty])
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
+    deck_area = merged("deck_area")      # the ground surface of a bridge way lies under its deck: cut out, so that it is not drawn twice
+    if not deck_area.is_empty:
+        plaza, road = plaza.difference(deck_area), road.difference(deck_area)
     if sea:     # a road or a path drawn over the sea (a pier mapped as a highway) lies under the sea surface: it leaves the ground layers
         plaza, road, green = (g.difference(sea["geom"]) for g in (plaza, road, green))
     road = road.difference(plaza)
     main_road = merged("main_road").difference(plaza)
+    if not deck_area.is_empty:
+        main_road = main_road.difference(deck_area)
     if sea:
         main_road = main_road.difference(sea["geom"])
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),

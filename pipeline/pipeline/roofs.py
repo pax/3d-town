@@ -94,7 +94,7 @@ def _classify(poly, tags, kind):
         out["type"] = "flat"
         return out
     name = tags.get("name") or ""
-    if b == "tower" or tags.get("man_made") == "tower" or tags.get("castle_type") in TOWER_CASTLE or \
+    if b == "tower" or tags.get("man_made") in ("tower", "lighthouse", "chimney") or tags.get("tower:type") or tags.get("castle_type") in TOWER_CASTLE or \
             (name.startswith("Turnul ") and area < 200.0):
         out.update(type="tower", theta=60.0)
         return out

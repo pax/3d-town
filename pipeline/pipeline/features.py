@@ -23,6 +23,7 @@ PIER_KINDS = ("pier", "breakwater", "groyne", "quay")     # man_made values draw
 PIER_WIDTH = {"pier": 4.0, "breakwater": 8.0, "groyne": 3.0, "quay": 2.5}     # metres, a way without a width tag (assumed)
 RAIL_WIDTH = {"rail": 3.0, "light_rail": 3.0, "narrow_gauge": 3.0, "tram": 1.4}    # one ballast strip per track; a tram is one thin strip (brief 24)
 BRIDGE_WIDTH = {"rail": 4.5, "light_rail": 4.5, "narrow_gauge": 4.5, "tram": 4.5}   # a rail deck carries the track and a margin
+SMALL_TOWER_VALUES = ("lighthouse", "tower", "chimney")      # man_made values of a free-standing tower outline (brief 24, rule 5)
 WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
@@ -153,7 +154,7 @@ def split_features(raw, half, forest=False):
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": []}
+           "bridges": [], "under": [], "deck_area": [], "towers": []}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -164,6 +165,9 @@ def split_features(raw, half, forest=False):
             out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords))))
         elif b and b not in ("no", "roof", "disused"):
             out["buildings"].append((oid, tg, geom))
+        elif (tg.get("man_made") in SMALL_TOWER_VALUES or tg.get("tower:type")) and geom.geom_type in ("Polygon", "MultiPolygon") \
+                and not tg.get("barrier") and tg.get("tunnel") is None:
+            out["towers"].append((oid, tg, geom))       # a lighthouse, tower or chimney drawn as an outline without a building tag
         elif tg.get("place") == "square" or tg.get("area:highway") or (
                 tg.get("highway") in PLAZA_ROADS | {"pedestrian"} and tg.get("area") == "yes"):
             kind = tg.get("area:highway")
@@ -202,8 +206,10 @@ def split_features(raw, half, forest=False):
             if _is_bridge(tg):      # a deck (bridges.py), not a surface on the ground
                 out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": width, "kind": "road", "main": hw in MAIN_ROADS,
                                        "layer": int(tg.get("layer") or 1)})
-                continue
-            out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
+                # the ground surface under the deck is cut out in build.py (`deck_area`), after the merge: the surfaces elsewhere stay as they were
+                out["deck_area"].append(ln.buffer(width / 2 + 0.3, cap_style="flat", join_style="round"))
+            else:
+                out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
             if hw in MAIN_ROADS:

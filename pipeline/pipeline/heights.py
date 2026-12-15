@@ -25,6 +25,7 @@ IOU_MIN = 0.65
 LEVEL_M = 3.0          # metres per level (Brasov noise study, docs/height-sources.md)
 ROOF_ALLOWANCE = 3.0   # most that a pitched roof from floor counts rises above its eave (levels x 3 m)
 DEFAULT_M = 8.0
+TOWER_DEFAULT_M = 15.0     # a small tower outline (lighthouse, tower, chimney) without a height tag (brief 24, rule 5; assumed)
 MIN_TYPE_SAMPLE = 5
 MIN_H, MAX_H = 3.0, 150.0
 METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "eubucco_area", "default"]
@@ -210,6 +211,10 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
     if not finish:
         return pending
     for it in pending:
+        if it.get("small_tower"):
+            it.update(height_m=TOWER_DEFAULT_M, height_method="default",
+                      height_source={"dataset": "default", "rule": f"{TOWER_DEFAULT_M:g} m, small tower without a height tag"})
+            continue
         kind = it["tags"].get("building", "yes")
         sample = known_by_type.get(kind, [])
         if len(sample) >= MIN_TYPE_SAMPLE:
