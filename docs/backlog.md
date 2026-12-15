@@ -88,6 +88,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Waits for owner: the first upload. Needs `~/.3d-town-deploy.env` with a dedicated DreamHost folder, and a yes for `scripts/deploy.sh --go`. A password on the folder is one commented block in `scripts/htaccess.template`.
 - [ ] Deploy: prune backup folders on the host; close the update gap with a release-named folder; check the DreamHost Apache modules after the first upload (`curl -I` commands in `docs/deploy.md`).
 
+- [ ] Waits for owner: building surfaces. Proposal (overseer, 2026-12-16): no photo textures (no open facade data, size, mixed look). Step 1: procedural windows and a ground-floor band in the viewer shader, from wall height and a 3 m floor (zero bytes). Step 2: roof material by roof type in the shader. Step 3: a facade class per building as a vertex attribute (old-town house, interwar block, later block, hall, church) from tags, height, footprint and the old core. First a spike of step 1 on Brașov and Cluj with shots at three zooms and a frame-time measurement; the credits must say that facades are illustrative. After the first-view fix and brief 29.
+
 ## Owner direction, 2026-12-16
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
