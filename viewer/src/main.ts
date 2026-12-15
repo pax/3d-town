@@ -4,6 +4,7 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  Mesh,
   PCFShadowMap,
   Raycaster,
   Scene,
@@ -13,8 +14,8 @@ import {
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
-import { buildOsmIndex, linkReference, resolveSelection } from './features';
-import { KINDS, METHODS, creditItems, formatHeight, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
+import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
+import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { LOAD_MPP, planTiles } from './lod';
 import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
 import type { Overlay, ViewState } from './types';
@@ -205,6 +206,7 @@ async function start(): Promise<void> {
 
   // ---- state ----
   const osmIndex = buildOsmIndex(town.buildings);
+  const groups = town.groups;
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -213,6 +215,7 @@ async function start(): Promise<void> {
     cx: initial.cx ?? 0,
     cz: initial.cz ?? 0,
     selected: null,
+    group: null,
     overlay: initial.overlay ?? 'none',
   };
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
@@ -245,7 +248,7 @@ async function start(): Promise<void> {
   const currentState = (): ViewState => ({
     ...state,
     // The link names the building by its OSM reference, if that reference leads back to the same fid.
-    selectedOsm: linkReference(osmIndex, town.buildings, state.selected),
+    selectedOsm: state.group ?? linkReference(osmIndex, town.buildings, state.selected, groups),
     bearing: wrapDeg(cam.view.bearing),
     tilt: cam.view.tilt,
     zoom: cam.view.zoom,
@@ -303,14 +306,16 @@ async function start(): Promise<void> {
   /** A tile has joined or left the scene: draw it, light it, and show the selection on the faces that are visible now. */
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
-    if (state.selected !== null) setHighlight(state.selected);
+    if (state.selected !== null) setHighlight(selectionFids());
     requestRender();
   }
 
   // ---- selection and card ----
   let highlight: Group | null = null;
-  /** Draw the highlight of `fid` on the faces that are visible now. Return false when the building has none. */
-  function setHighlight(fid: number | null): boolean {
+  /** The pieces of the selection: every piece of the selected group, or the one selected building. */
+  const selectionFids = (): number[] | null => (state.group ? (groups.get(state.group)?.fids ?? null) : state.selected === null ? null : [state.selected]);
+  /** Draw the highlight of the pieces `fid` (a list for a group) on the faces that are visible now. Return false when the building has none. */
+  function setHighlight(fid: number | number[] | null): boolean {
     if (highlight) {
       scene.remove(highlight);
       highlight.children.forEach((ch) => (ch as unknown as { geometry: { dispose(): void } }).geometry.dispose());
@@ -321,10 +326,13 @@ async function start(): Promise<void> {
     if (highlight) scene.add(highlight);
     return highlight !== null;
   }
-  function select(fid: number | null, reveal = false): void {
-    if (!setHighlight(fid)) fid = null;
+  /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
+  function select(fid: number | null, reveal = false, group: string | null = null): void {
+    if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
+    if (fid === null) group = null;
     state.selected = fid;
-    renderCard(fid);
+    state.group = group;
+    renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
     if (reveal && fid !== null) revealAboveCard(fid);
     requestRender();
@@ -360,7 +368,7 @@ async function start(): Promise<void> {
     cam.animateTo(to, 250);
   }
 
-  function renderCard(fid: number | null): void {
+  function renderCard(fid: number | null, group: string | null = null): void {
     const card = $('card');
     if (fid === null) {
       card.hidden = true;
@@ -377,18 +385,21 @@ async function start(): Promise<void> {
       $('card-rows').replaceChildren();
       return;
     }
-    const mi = methodInfo(b.height_method);
-    $('card-title').textContent = b.name ?? 'Clădire fără nume';
-    $('card-kind').textContent = KINDS[b.kind] ?? b.kind;
-    $('card-height').textContent = formatHeight(b.height_m);
+    const g = group ? groups.get(group) : undefined;
+    const gc = g && group ? groupCard(group, g, town.buildings.get(g.top)) : null;
+    const hb = g ? (town.buildings.get(g.top) ?? b) : b; // the building whose height the card shows
+    const mi = methodInfo(hb.height_method);
+    $('card-title').textContent = gc ? gc.title : (b.name ?? 'Clădire fără nume');
+    $('card-kind').textContent = gc ? gc.kind : b.parent && groups.has(b.parent) ? PART_KIND : (KINDS[b.kind] ?? b.kind);
+    $('card-height').textContent = gc ? gc.height : formatHeight(b.height_m);
     const badge = $('card-method');
     badge.hidden = false;
     badge.textContent = mi.label;
     badge.style.background = mi.colour;
-    $('card-note').textContent = isEstimate(b) ? 'Înălțimea este o estimare, nu o măsurătoare.' : 'Înălțime din sursa indicată mai jos.';
+    $('card-note').textContent = isEstimate(hb) ? 'Înălțimea este o estimare, nu o măsurătoare.' : 'Înălțime din sursa indicată mai jos.';
     const dl = $('card-rows');
     dl.replaceChildren();
-    for (const r of sourceRows(b)) {
+    for (const r of gc ? gc.rows : sourceRows(b)) {
       const dt = document.createElement('dt');
       dt.textContent = r.label;
       const dd = document.createElement('dd');
@@ -406,9 +417,9 @@ async function start(): Promise<void> {
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
   function selectFromLink(h: Partial<ViewState>): boolean {
     const asked = !!h.selectedOsm || (h.selected !== undefined && h.selected !== null);
-    const fid = resolveSelection(osmIndex, town.buildings, h);
-    select(fid, true);
-    return asked && fid === null;
+    const sel = resolveLink(osmIndex, town.buildings, groups, h);
+    select(sel?.fid ?? null, true, sel?.group ?? null);
+    return asked && sel === null;
   }
   const NOT_FOUND = 'Clădirea din link nu există în această ediție.';
 
@@ -673,7 +684,8 @@ async function start(): Promise<void> {
     const t = performance.now();
     const fid = fidAt(clientX, clientY);
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
-    select(fid, true);
+    const sel = fid === null ? null : pickSelection(town.buildings, groups, state.selected === null ? null : { fid: state.selected, group: state.group ?? null }, fid);
+    select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
   // ---- go ----
@@ -695,8 +707,8 @@ async function start(): Promise<void> {
     const need = new Set<string>();
     const here = town.tiles.tileAt(state.cx, state.cz);
     if (here && cam.metresPerPixel() <= LOAD_MPP) need.add(here); // from afar the overview is the first view
-    const linked = resolveSelection(osmIndex, town.buildings, initial);
-    const linkedTile = linked === null ? null : town.buildings.get(linked)?.tile;
+    const linked = resolveLink(osmIndex, town.buildings, groups, initial);
+    const linkedTile = linked === null ? null : town.buildings.get(linked.fid)?.tile;
     if (linkedTile) need.add(linkedTile);
     await town.tiles.ensure([...need]);
     town.tiles.onLoad = onTilesChanged;
@@ -747,6 +759,13 @@ async function start(): Promise<void> {
       return town.stats.bytes;
     },
     screenOf,
+    /** The selected pieces, the triangles of the highlight, and the triangles that those pieces have on the meshes shown now (tests: they must be equal). */
+    highlight: (): { fids: number[] | null; faces: number; expected: number } => {
+      const fids = selectionFids();
+      const faces = highlight ? highlight.children.reduce((n, ch) => n + ((ch as Mesh).geometry.getAttribute('position').count / 3), 0) : 0;
+      const expected = (fids ?? []).reduce((n, f) => n + town.pick.filter((p) => town.pickMeshes.includes(p.mesh)).reduce((m, p) => m + (p.faces.get(f)?.length ?? 0), 0), 0);
+      return { fids, faces, expected };
+    },
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
     /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */

@@ -35,6 +35,41 @@ export function groupFacesByFeature(feature: AttrLike, index: AttrLike | null): 
 export interface OsmEntry {
   osm?: string | null;
   kind: string;
+  parent?: string;
+}
+
+/** What a link or a click selects: one piece (`group` null), or a whole group of pieces. `fid` is a piece of it: the tallest one for a group link. */
+export interface Selection {
+  fid: number;
+  group: string | null;
+}
+
+/** A click on piece `fid`. A piece of a group selects the whole group, unless the current selection is already that group or one of its pieces:
+ *  then it selects the single piece. A group of one piece is a plain building. */
+export function pickSelection(
+  buildings: Map<number, OsmEntry>,
+  groups: Map<string, { fids: number[] }>,
+  current: Selection | null,
+  fid: number,
+): Selection {
+  const parent = buildings.get(fid)?.parent;
+  const g = parent ? groups.get(parent) : undefined;
+  if (!parent || !g || g.fids.length < 2) return { fid, group: null };
+  const here = current && (current.group === parent || buildings.get(current.fid)?.parent === parent);
+  return here ? { fid, group: null } : { fid, group: parent };
+}
+
+/** A link: the group first (`s=` names the OSM id of an outline with parts), then one building by OSM reference, then the plain `fid`. */
+export function resolveLink(
+  index: Map<string, number>,
+  buildings: Map<number, unknown>,
+  groups: Map<string, { top: number; fids: number[] }>,
+  link: { selectedOsm?: string | null; selected?: number | null },
+): Selection | null {
+  const g = link.selectedOsm ? groups.get(link.selectedOsm) : undefined;
+  if (g && link.selectedOsm) return g.fids.length > 1 ? { fid: g.top, group: link.selectedOsm } : { fid: g.top, group: null };
+  const fid = resolveSelection(index, buildings, link);
+  return fid === null ? null : { fid, group: null };
 }
 
 const KIND_RANK: Record<string, number> = { landmark: 0, building: 1, context: 2 };
@@ -70,8 +105,14 @@ export function resolveSelection(
  * The OSM reference that a link writes for building `fid`, or null. Null when the building has no OSM object (EUBUCCO only,
  * `osm: null` in `buildings.json`) or when the reference leads to another `fid` (one way, two pieces): the link then carries the `fid`.
  */
-export function linkReference(index: Map<string, number>, buildings: Map<number, OsmEntry>, fid: number | null): string | null {
+export function linkReference(
+  index: Map<string, number>,
+  buildings: Map<number, OsmEntry>,
+  fid: number | null,
+  groups?: Map<string, unknown>,
+): string | null {
   if (fid === null) return null;
   const osm = buildings.get(fid)?.osm;
-  return osm && index.get(osm) === fid ? osm : null;
+  // an id that names a group is the link of the whole group: a single piece with that id (the remainder of the outline) links by `fid`
+  return osm && index.get(osm) === fid && !groups?.has(osm) ? osm : null;
 }

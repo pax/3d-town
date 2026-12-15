@@ -66,7 +66,7 @@ export function chooseBuilding(town) {
     if (!b?.centroid) throw new Error(`FID ${want} has no centroid in ${town}`);
     return { fid: Number(want), centroid: b.centroid };
   }
-  const buildings = entries.filter(([, b]) => b.kind === 'building');
+  const buildings = entries.filter(([, b]) => b.kind === 'building' && !b.parent);   // a piece of a group has its own checks (brief 28)
   const pool = buildings.some(([, b]) => b.osm) ? buildings.filter(([, b]) => b.osm) : buildings;   // the OSM link checks need an OSM reference
   pool.sort((a, b) => Math.hypot(...a[1].centroid) - Math.hypot(...b[1].centroid));
   // a stable click: no other building (of any kind) within ISOLATION_M of the centroid, and no taller one within SHADOW_M that could

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOsmIndex, featureIdAtFace, groupFacesByFeature, linkReference, resolveSelection } from '../src/features';
+import { buildOsmIndex, featureIdAtFace, groupFacesByFeature, linkReference, pickSelection, resolveLink, resolveSelection } from '../src/features';
 
 const attr = (a: number[]) => ({ getX: (i: number) => a[i] as number, count: a.length });
 
@@ -91,5 +91,71 @@ describe('link of a building without an OSM object (EUBUCCO only)', () => {
 
   it('has no reference when nothing is selected', () => {
     expect(linkReference(index, buildings, null)).toBeNull();
+  });
+});
+
+describe('a building with parts is one group (brief 28)', () => {
+  // way/10: the theatre, covered by parts 1 and 2 (no record of its own). way/20: a building with a remainder (3) and one part (4).
+  // way/30: a plain building. 5: a group of one piece.
+  const buildings = new Map<number, { osm?: string | null; kind: string; parent?: string }>([
+    [1, { osm: 'way/11', kind: 'building', parent: 'way/10' }],
+    [2, { osm: 'way/12', kind: 'building', parent: 'way/10' }],
+    [3, { osm: 'way/20', kind: 'building', parent: 'way/20' }],
+    [4, { osm: 'way/21', kind: 'building', parent: 'way/20' }],
+    [5, { osm: 'way/30', kind: 'building' }],
+    [6, { osm: 'way/41', kind: 'building', parent: 'way/40' }],
+  ]);
+  const groups = new Map([
+    ['way/10', { fids: [1, 2], top: 2 }],
+    ['way/20', { fids: [3, 4], top: 4 }],
+    ['way/40', { fids: [6], top: 6 }],
+  ]);
+  const index = buildOsmIndex(buildings);
+
+  it('a link to the outline id selects the group, with the tallest piece as its fid', () => {
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/10' })).toEqual({ fid: 2, group: 'way/10' });
+    // way/20 is also the osm of a remainder piece: the group wins
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/20' })).toEqual({ fid: 4, group: 'way/20' });
+  });
+
+  it('a link to a part, a plain building or a fid selects one piece; an unknown id selects nothing', () => {
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/12' })).toEqual({ fid: 2, group: null });
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/30' })).toEqual({ fid: 5, group: null });
+    expect(resolveLink(index, buildings, groups, { selected: 1 })).toEqual({ fid: 1, group: null });
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/999' })).toBeNull();
+    expect(resolveLink(index, buildings, groups, {})).toBeNull();
+  });
+
+  it('a group of one piece is a plain building', () => {
+    expect(resolveLink(index, buildings, groups, { selectedOsm: 'way/40' })).toEqual({ fid: 6, group: null });
+    expect(pickSelection(buildings, groups, null, 6)).toEqual({ fid: 6, group: null });
+  });
+
+  it('a release without groups and parents behaves as before', () => {
+    const old = new Map([[1, { osm: 'way/10', kind: 'building' }]]);
+    const none = new Map<string, { top: number; fids: number[] }>();
+    expect(resolveLink(buildOsmIndex(old), old, none, { selectedOsm: 'way/10' })).toEqual({ fid: 1, group: null });
+    expect(pickSelection(old, none, null, 1)).toEqual({ fid: 1, group: null });
+  });
+
+  it('the first click on a piece selects the group; the next click on a piece of it selects that piece', () => {
+    const first = pickSelection(buildings, groups, null, 1);
+    expect(first).toEqual({ fid: 1, group: 'way/10' });
+    const second = pickSelection(buildings, groups, first, 2);
+    expect(second).toEqual({ fid: 2, group: null });
+    expect(pickSelection(buildings, groups, second, 1)).toEqual({ fid: 1, group: null }); // stays on pieces until the selection leaves the group
+  });
+
+  it('a click on another building or group leaves the group', () => {
+    const first = pickSelection(buildings, groups, null, 1);
+    expect(pickSelection(buildings, groups, first, 5)).toEqual({ fid: 5, group: null });
+    expect(pickSelection(buildings, groups, first, 3)).toEqual({ fid: 3, group: 'way/20' });
+    expect(pickSelection(buildings, groups, { fid: 5, group: null }, 4)).toEqual({ fid: 4, group: 'way/20' });
+  });
+
+  it('the link of a group is its outline id; the remainder piece with that id links by fid', () => {
+    expect(linkReference(index, buildings, 3, groups)).toBeNull(); // way/20 names the group: the single remainder piece uses the fid
+    expect(linkReference(index, buildings, 4, groups)).toBe('way/21');
+    expect(linkReference(index, buildings, 5, groups)).toBe('way/30');
   });
 });
