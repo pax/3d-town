@@ -371,3 +371,14 @@
 - **Verified (overseer, merged `main`):** `423 passed, 30 skipped in 356.96s`; viewer 47 unit tests; `pnpm build` ok; e2e ALL PASSED on nine towns and two fixtures. Sighișoara failed the check "view glides on after the flick" once, then passed twice: the check is flaky under load.
 - **Seen (overseer):** a click on the Timișoara theatre highlights all 13 pieces; the card reads "Teatrul Național Timișoara", "Clădire · 13 părți", "≈ 34 m".
 - **Open:** 126 raw parts in Sibiu and 77 in Timișoara are not drawn (outside the scene or too small: assumed, not traced). No group click test on Brașov, Cluj, Ploiești (no clear named group of three pieces). Not checked on a phone.
+
+## Deploy
+
+### 2026-12-16 — Brief 31: deploy script (merged; nothing uploaded)
+
+- **Done:** `scripts/deploy.sh` (dry run by default, `--go` uploads, `--towns`, `--viewer-only`, `--towns-only`; target in `~/.3d-town-deploy.env`), `scripts/htaccess.template` (gzip for `.glb` and text, MIME type, cache rules, optional basic auth), `docs/deploy.md`, `viewer/scripts/deploy-smoke.mjs`. The pattern is the gov2.ro deploy script. No viewer source changed. Report: `docs/briefs/reports/31-deploy-script.md`.
+- **Decided:** DreamHost first, not GitHub Pages: a private preview needs a password (Pages needs Enterprise for that), `.glb` compression is under our control, an update is one rsync. Upload order: data files, then manifests, then the index, then the page; nothing is deleted on the host; replaced files go to a backup folder next to the site.
+- **Measured:** nine towns 110.7 MB raw, 34.4 MB gzip; viewer build 667 kB raw, 171 kB gzip. **First view in a real browser at the home camera, compressed: Brașov 4.85 MB, Sighișoara 4.44, Cluj 4.44, Iași 3.97, Timișoara 3.85, Ploiești 3.82, Constanța 2.40, Sibiu 1.09, Oradea 0.80.** Without compression about 3.1 times more. Local Apache test: full upload, no-change rerun, one-tile update, smoke test of nine towns under a base path, all passed.
+- **Wrong assumption found:** the "first view at most 3 MB gzip" budget was reported as met by every brief since 13 (for example 1.95 MB for Brașov). Those numbers counted the overview, `buildings.json` and one tile. The browser at the home camera loads more tiles: in the 1.5 km towns it loads all nine. Six of nine towns are over the budget.
+- **Verified from the GitHub documentation (agent):** Pages site limit 1 GB, file limit 100 MiB, soft bandwidth limit 100 GB per month, private sites need Enterprise Cloud. **Not verified:** `.glb` compression on Pages; DreamHost's Apache modules and quota.
+- **Open:** a visitor who loads between the data step and the manifest step can see mixed files; backup folders grow; `.htaccess` replaces an existing one, so the target must be a dedicated folder; the dry run opens an SSH connection to list the host.

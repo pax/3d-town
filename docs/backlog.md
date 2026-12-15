@@ -81,6 +81,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - [ ] Viewer e2e: the check "view glides on after the flick" failed once on Sighișoara and passed on two reruns. Make it independent of frame timing.
 
+- [x] Brief 31: deploy script for a static host (`scripts/deploy.sh`, `docs/deploy.md`). Nothing uploaded.
+- [ ] **First view is over budget in six towns** (browser, home camera, compressed: Brașov 4.85 MB, Sighișoara 4.44, Cluj 4.44, Iași 3.97, Timișoara 3.85, Ploiești 3.82; limit 3 MB). Earlier reports counted one tile only. Fix: load at the home camera only the tiles in view and at their needed detail (the home view of a 1.5 km town loads all nine tiles), or raise the home zoom threshold; add an e2e check that measures the real first-view transfer.
+- [ ] Waits for owner: the first upload. Needs `~/.3d-town-deploy.env` with a dedicated DreamHost folder, and a yes for `scripts/deploy.sh --go`. A password on the folder is one commented block in `scripts/htaccess.template`.
+- [ ] Deploy: prune backup folders on the host; close the update gap with a release-named folder; check the DreamHost Apache modules after the first upload (`curl -I` commands in `docs/deploy.md`).
+
 ## Owner direction, 2026-12-16
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
