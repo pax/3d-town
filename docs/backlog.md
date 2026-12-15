@@ -106,7 +106,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - Owner, 2026-12-16 (later the same day): windows on by default "until a better solution". The project will get as much as possible from aerial imagery and other usable data, with an automated detail extractor. Iași scene change: later.
 - [x] Brief 35: aerial sources and extractor design (`docs/specs/aerial-extractor.md`, `docs/briefs/reports/35-aerial-sources.md`). Found: MApN `Ortofoto/RGBS42S70`, about 0.5 m, all nine towns.
-- [~] (agent, 2026-12-16) Brief 36: `aerial-1`, the aerial stage and roof colour, on for Brașov and Timișoara (`docs/briefs/36-aerial-1-roof-colour.md`).
+- [x] Brief 36: `aerial-1` merged; roof colour from the 0.5 m photo, on for Brașov and Timișoara (contract v2.10). Trusted 59% and 54% (target 70% missed).
+- [ ] Waits for owner (look at http://localhost:5173/ and at `work/aerial-36/shots/*-trip.png`): keep the aerial roof colours on? Overseer's reading: Timișoara is closer to the photo; the west side of the Brașov centre came out pale peach where the photo is dark brown-orange.
+- [ ] Aerial roof colour, tuning before more towns: the pale tones in the Brașov centre; the brown/red boundary; shaded roofs (22% and 38% still take the palette); an audit of about 100 roofs by eye on image crops.
 - [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
 - [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
 - [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.

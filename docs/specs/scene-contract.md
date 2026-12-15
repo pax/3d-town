@@ -221,6 +221,15 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - **Windows:** while the source-colour overlay is on, the window pattern is off.
 - The 3 s idle time is an assumption. The record fields for aerial roof colour (brief 36) will take the next version number.
 
+## v2.10: roof colour from aerial imagery (accepted 2026-12-16, from briefs 35 and 36)
+
+- **`town.yaml`:** `aerial: {roof_colour: true}`; off by default. With the switch off the release is unchanged. A build never fetches: `python -m pipeline aerial-fetch <town.yaml>` pins the image first.
+- **`buildings.json` record, optional:** `roof_colour` (`#rrggbb`, the colour the scene used), `roof_family` (`red`, `brown`, `grey`, `light`), `roof_source` = `{method: "roof_colour/1:trusted" | "roof_colour/1:neighbour", px?, score?}`. Absent = palette colour. Landmark models keep their specified colours.
+- **`manifest.sources[]`:** one entry for the image source, with `credit`, `licence`, `licence_url`, `release`, `url`, `changes` and `caveat` (the service states no licence of its own).
+- **`manifest.stats.aerial`:** `dataset`, `service`, `image_date`, `fetched`, `method`, `pinned`, `shift_m`, `fit`, `buildings`, `by_result`, `trusted_by_family`.
+- **Viewer:** the card row "Culoarea acoperișului" says "din ortofoto 2017–2020", or "după acoperișurile vecine, din ortofoto 2017–2020". It never says "real colour".
+- **Scene colour:** a palette tone of the family, moved halfway toward the sample in lightness and hue; the chroma is the palette's. Deviations from `docs/specs/aerial-extractor.md` §4.1 are listed in `docs/briefs/reports/36-aerial-1.md`.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -236,3 +245,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.7 (2026-12-15): `parent` on a record and the `groups` table; group selection in the viewer; `s=` accepts an outline id.
 - v2.8 (2026-12-16): `main` and `main_height_m` on a group; forest cones in `ovb_<tile>`; trails in `roads`; rail lines in `rails`.
 - v2.9 (2026-12-16): viewer rule for the first view; windows off under the source overlay.
+- v2.10 (2026-12-16): `aerial.roof_colour`; `roof_colour`, `roof_family`, `roof_source` on a record; `stats.aerial`; `caveat` on a source.
