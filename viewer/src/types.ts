@@ -78,10 +78,14 @@ export interface Building {
 export interface Group {
   name: string | null;
   kind: string;
-  /** Height of the tallest piece. */
+  /** Height of the tallest piece (the top of the building). */
   height_m: number;
-  /** `fid` of the tallest piece: the card shows its height and source. */
+  /** `fid` of the tallest piece: a link to the group opens at this piece. */
   top: number;
+  /** `fid` of the piece with the largest footprint (v2.8, optional): the card shows its height and source. Absent: `top`. */
+  main?: number;
+  /** Height of that piece (v2.8, optional). Absent: `height_m`. */
+  main_height_m?: number;
   /** Every piece, by `fid`. */
   fids: number[];
 }

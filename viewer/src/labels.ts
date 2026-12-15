@@ -125,12 +125,15 @@ export const PART_KIND = 'Parte a clădirii';
 /** Rows that describe one piece (roof, floors, plinth). The card of a whole group leaves them out. */
 const PIECE_ROWS = new Set(['Până la streașină', 'Etaje', 'Acoperiș', 'Panta acoperișului', 'Soclu', 'OSM']);
 
-/** The card of a group: the name of the outline, its height (the tallest piece, with the source of that height) and the count of pieces. */
-export function groupCard(parent: string, g: Group, top: Building | undefined): { title: string; kind: string; height: string; rows: CardRow[] } {
-  const rows = top ? sourceRows(top).filter((r) => !PIECE_ROWS.has(r.label)) : [];
-  rows.push({ label: 'Înălțimea', value: 'a celei mai înalte părți', hint: 'Apasă încă o dată pe o parte pentru a o vedea singură.' });
+/** The card of a group: the name of the outline, the height of its main piece (the largest footprint, with the source of that
+ *  height), the top height as a second line when it differs, and the count of pieces. `shown`: the main piece (the tallest one in a release before v2.8). */
+export function groupCard(parent: string, g: Group, shown: Building | undefined): { title: string; kind: string; height: string; peak: string | null; rows: CardRow[] } {
+  const rows = shown ? sourceRows(shown).filter((r) => !PIECE_ROWS.has(r.label)) : [];
+  rows.push({ label: 'Înălțimea', value: 'a părții celei mai mari', hint: 'Apasă încă o dată pe o parte pentru a o vedea singură.' });
   rows.push({ label: 'OSM', value: parent });
-  return { title: g.name ?? 'Clădire fără nume', kind: `${KINDS[g.kind] ?? g.kind} · ${partsLabel(g.fids.length)}`, height: formatHeight(g.height_m), rows };
+  const main = formatHeight(g.main_height_m ?? g.height_m);
+  const top = formatHeight(g.height_m);
+  return { title: g.name ?? 'Clădire fără nume', kind: `${KINDS[g.kind] ?? g.kind} · ${partsLabel(g.fids.length)}`, height: main, peak: top === main ? null : `vârf ${top}`, rows };
 }
 
 export interface CreditItem {

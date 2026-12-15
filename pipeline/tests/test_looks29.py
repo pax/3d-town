@@ -113,3 +113,21 @@ def test_shore_clamp_with_no_sea_changes_nothing():
     before = t.h.copy()
     assert sea_mod.shore_clamp(t, None, 0.0) == 0
     assert (t.h == before).all()
+
+
+def test_a_group_names_the_piece_with_the_largest_footprint_as_main():
+    from pipeline.export import _group_table
+    from pipeline.scene import Building
+    big = Building(fid=7, osm="way/1", poly=box(0, 0, 20, 10), height_m=21.0, parent="way/9", parent_name="Teatrul")
+    tower = Building(fid=3, osm="way/2", poly=box(20, 0, 24, 4), height_m=34.0, parent="way/9", parent_name="Teatrul")
+    g = _group_table([big, tower])["way/9"]
+    assert g["top"] == 3 and g["height_m"] == 34.0           # the tallest piece, as before
+    assert g["main"] == 7 and g["main_height_m"] == 21.0     # the largest footprint
+
+
+def test_main_ties_go_to_the_lowest_fid():
+    from pipeline.export import _group_table
+    from pipeline.scene import Building
+    a = Building(fid=5, osm="way/1", poly=box(0, 0, 10, 10), height_m=9.0, parent="way/9")
+    b = Building(fid=2, osm="way/2", poly=box(10, 0, 20, 10), height_m=12.0, parent="way/9")
+    assert _group_table([a, b])["way/9"]["main"] == 2
