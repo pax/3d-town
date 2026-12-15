@@ -306,10 +306,11 @@ def build_town(town_yaml, out_dir=None):
     rail_land = merged("rail_land").difference(green)
     if not rail_land.is_empty:
         surfaces.append(("green", "rail_land", rail_land, 0.03))
-    for key, dy in (("rails", 0.14), ("trams", 0.16)):
-        strips = merged(key)
+    for key, dy in (("rails", 0.14), ("trams", 0.16), ("rail_lines", 0.17)):
+        strips = merged(key) if key != "rail_lines" else (        # a band 0.3 m wide: a finer simplification than the 0.2 m of `merged`
+            shapely.make_valid(unary_union(feats[key])).intersection(terrain_box).simplify(0.03) if feats[key] else shapely.Polygon())
         if not strips.is_empty:
-            surfaces.append(("rails", "tram" if key == "trams" else "rail", strips, dy))
+            surfaces.append(("rails", {"trams": "tram", "rail_lines": "rail_line"}.get(key, "rail"), strips, dy))
     if decks:
         log.info("bridges: %d decks, kinds %s, largest deck grade %.0f %%, ramps %d (longest %.0f m), %d with water below, %d over a road or rail", len(decks),
                  dict(Counter(d["kind"] for d in decks)), 100 * max(d["plan"]["grade"] for d in decks),

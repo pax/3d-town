@@ -58,3 +58,20 @@ def test_a_bridge_path_is_not_a_trail():
     raw = raw_with({1: ([(-50, 0), (50, 0)], {"highway": "footway", "bridge": "yes"})}, [POLY_WOOD])
     f = split_features(raw, HALF, forest=True)
     assert not f["trail_forest"] and len(f["bridges"]) == 1
+
+
+def test_a_rail_track_has_two_thin_lines_and_a_tram_has_none():
+    raw = raw_with({1: ([(0, 0), (100, 0)], {"railway": "rail"}),
+                    2: ([(0, 50), (100, 50)], {"railway": "tram"})})
+    f = split_features(raw, HALF)
+    assert len(f["rail_lines"]) == 1 and len(f["rails"]) == 1 and len(f["trams"]) == 1
+    lines = f["rail_lines"][0]
+    assert abs(lines.area - 2 * 0.3 * 100) < 1.0                      # two bands 0.3 m wide, 100 m long
+    assert lines.bounds[1] < -0.8 and lines.bounds[3] > 0.8           # at 0.75 m on each side of the centreline
+    assert not lines.intersects(shapely.LineString([(0, 0), (100, 0)]))
+    assert f["rails"][0].contains(lines.buffer(-0.01))                # the lines lie on the 3 m ballast strip
+
+
+def test_a_rail_bridge_has_no_rail_lines_on_the_ground():
+    f = split_features(raw_with({1: ([(0, 0), (100, 0)], {"railway": "rail", "bridge": "yes"})}), HALF)
+    assert not f["rail_lines"] and len(f["bridges"]) == 1

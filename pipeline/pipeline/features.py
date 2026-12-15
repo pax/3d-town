@@ -21,6 +21,7 @@ MAIN_ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "motorway
               "secondary_link", "tertiary_link"}      # the overview draws these (brief 16: by class, not by width)
 PIER_KINDS = ("pier", "breakwater", "groyne", "quay")     # man_made values drawn on the sea (brief 24)
 PIER_WIDTH = {"pier": 4.0, "breakwater": 8.0, "groyne": 3.0, "quay": 2.5}     # metres, a way without a width tag (assumed)
+RAIL_GAUGE_M, RAIL_LINE_W_M = 1.5, 0.3     # two rail lines at 1.5 m centre to centre, 0.3 m wide each (brief 29; the real gauge is 1.435 m, widened to show from above)
 RAIL_WIDTH = {"rail": 3.0, "light_rail": 3.0, "narrow_gauge": 3.0, "tram": 1.4}    # one ballast strip per track; a tram is one thin strip (brief 24)
 BRIDGE_WIDTH = {"rail": 4.5, "light_rail": 4.5, "narrow_gauge": 4.5, "tram": 4.5}   # a rail deck carries the track and a margin
 SMALL_TOWER_VALUES = ("lighthouse", "tower", "chimney")      # man_made values of a free-standing tower outline (brief 24, rule 5)
@@ -160,7 +161,7 @@ def split_features(raw, half, forest=False, wall_polygons=False):
     polygon with `barrier=city_wall` and a building tag (mean width 2 A / P of 4 m or less) becomes a wall; the caller sets it
     only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
-           "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
+           "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
            "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": []}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     for oid, tg, geom, src in raw["polys"]:
@@ -236,6 +237,8 @@ def split_features(raw, half, forest=False, wall_polygons=False):
                 continue
             out["under"].append(("rail", ln, RAIL_WIDTH[rk], int(tg.get("layer") or 0)))
             out["trams" if rk == "tram" else "rails"].append(ln.buffer(RAIL_WIDTH[rk] / 2, cap_style="flat", join_style="round"))
+            if rk != "tram":        # two thin rail lines on the ballast strip (brief 29): the band between two buffers of the centreline
+                out["rail_lines"].append(rail_lines(ln))
         elif not tg.get("building") and not tg.get("building:part") and any(tg.get(k) in v for k, v in WALL_TAGS.items()):
             ln = line(refs)
             if ln is not None:
@@ -252,6 +255,12 @@ def split_features(raw, half, forest=False, wall_polygons=False):
             if abs(x) <= half and abs(y) <= half:
                 out["trees"].append((x, y))
     return out
+
+
+def rail_lines(ln):
+    """The two rail lines of a track along `ln`: a band RAIL_LINE_W_M wide at RAIL_GAUGE_M / 2 on each side of the centreline."""
+    r = RAIL_GAUGE_M / 2
+    return ln.buffer(r + RAIL_LINE_W_M / 2, cap_style="flat", join_style="round").difference(ln.buffer(r - RAIL_LINE_W_M / 2, cap_style="flat", join_style="round"))
 
 
 def sort_trails(out, cands):
