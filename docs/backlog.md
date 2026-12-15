@@ -22,7 +22,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 06: viewer polish for real towns (`docs/briefs/06-viewer-polish.md`).
 - [x] Opus review of pipeline and viewer (`docs/reviews/2026-12-10-opus-review.md`).
 - [x] Brief 07: pipeline fixes from the review, floor rule on slopes (`docs/briefs/07-review-fixes-pipeline.md`).
-- [ ] Sibiu fails the new burial check T7: 97.8% of detailed buildings at most 3 m into the slope, limit 98% (10 of 452 over). A floor cap of 3.0 m gives 99.1%.
+- [x] Sibiu fails the new burial check T7: 97.8% of detailed buildings at most 3 m into the slope, limit 98% (10 of 452 over). A floor cap of 3.0 m gives 99.1%. Fixed by the steep-ground floor rule in brief 16 (99.8%).
 - [ ] Review F15: the pipeline report said 588 EUBUCCO matches, the current code gives 585 of 595. Cause not found.
 - [ ] The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
 - [x] Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
@@ -32,8 +32,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Wide scene: a reloaded tile is fetched again (no in-memory cache); a click at far zoom loads a tile with a visible pop; no trees on the hills in the overview.
 - [x] Brief 14: height transfer by area, EUBUCCO-only footprints, Oradea builds (`docs/briefs/14-height-transfer.md`). Oradea is only partly solved.
 - [ ] Oradea: 331 of 539 buildings have a default height. Options: a default by footprint-size class (changes the default rule of every town), the Oradea municipal layer of 275 historic buildings (no licence), or local review.
-- [ ] Oradea: the river has no bed and the bridges are flat strips on the water. Needs a bridge and embankment rule.
-- [ ] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings.
+- [x] Oradea: the river has no bed and the bridges are flat strips on the water. Needs a bridge and embankment rule. Done in brief 24 (bridge decks).
+- [-] Test the EUBUCCO fill on a town where OSM lacks outlines (for example Mediaș). Oradea had only 52 fill buildings. Dropped: no new towns for now (owner, 2026-12-16).
 - [x] Brief 15: Opus review of the wide scene (`docs/reviews/2026-12-11-opus-review-wide.md`): 0 high, 5 medium, 12 low.
 - [x] Brief 16: review fixes, floor rule for steep ground, town walls, roof tones, ground colour, the sign on Tâmpa (merged `0f1f640`).
 - [x] Plinths of 3 to 5 m on steep slopes stay (owner accepted the floor rule of `terrain.md` §11, 2026-12-15).
@@ -60,23 +60,29 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 28: a building with parts is one group: `parent` and `groups` in `buildings.json`, group selection in the viewer (merged `e4e994b`, contract v2.7). No `fid` changed.
 - [ ] Groups: the card height is the tallest piece, which can be a small roof tower (Timișoara theatre 34 m); show the height of the largest piece too. No direct way back from a piece to its group. 126 raw parts in Sibiu and 77 in Timișoara are not drawn: trace why.
 - [ ] Sighișoara looks: footpaths on wooded slopes are too loud (colour and width); steeper Saxon roofs for citadel houses; gate buildings under the clock tower; the hill reads as a plateau with 30 m terrain (needs a finer terrain source or an exaggeration rule; do not exaggerate without the owner).
-- [ ] Landmark specs for the five new towns: ten candidates each are in report 23. Start with St Michael (Cluj), the Casino (Constanța), the Metropolitan Cathedral and the National Theatre (Iași), the Dom and the Serbian Cathedral (Timișoara), the Palace of Culture (Ploiești). Waits until Brașov is convincing.
+- [~] (agent, 2026-12-16) Brief 30: landmark specs for the new towns and for Bastionul Graft and Cetățuia, only where the evidence is adequate (`docs/briefs/30-landmark-specs-4.md`).
+- [~] (agent, 2026-12-16) Brief 29: looks batch (`docs/briefs/29-looks-batch.md`).
 - [ ] Iași: check whether the Palace of Culture lies inside the 1.5 km scene; move or widen the scene if not.
 - [ ] Waits for owner: fill `docs/calibration/brasov-floor-counts.csv` for 40 Brașov buildings (floors to the eave, roof type, floors in the roof, one photo each; about 2 hours on foot; steps in `docs/calibration/README.md`). Then run `python3 scripts/fit_calibration.py docs/calibration/brasov-floor-counts.csv`. It is the only independent test of the untagged building heights.
 - [ ] Tall blocks: EUBUCCO gives nothing above about 30 m. Oradea blocks of 8 to 11 levels may read 4 to 8 m low (weak tags). Test the EUBUCCO `floors` field as a second source for untagged buildings.
 - [ ] Oradea default heights: a rule by footprint area (`h = -25.76 + 7.385 ln(area)`, 6 to 30 m) agrees with EUBUCCO matches better than the constant default (median 2.23 m against 6.15 m), but it copies the EUBUCCO bias. Not applied. Related (brief 21): Oradea outlines of 800 m² or more read about 5 m too high in three sources; not applied without field counts.
 - [ ] Turnul Alb: the scan top (20.7 ± 0.7 m) is 3.7 m above the model, but the ground level under the tower is uncertain by about 3 m with 30 m terrain. Needs a ground reference.
 - [ ] OSM omits the Adormirea transept (2.1 to 2.6 m each side). An upstream OSM edit is the owner's choice.
-- [ ] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain.
+- [x] Wide scene: burial check T7 passes 95.4% of buildings (limit 98%); 261 buildings over 3 m. Steep ground on 30 m terrain. Fixed in brief 16 (99.5%, 30 buildings over 3 m).
 - [ ] Wide scene: the forest cap of 10,000 trees is hit, so trees are thinned.
 - [x] Brief 10: `docs/data-sources.md`, 49 sources, matrix of 66 towns.
-- [ ] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models.
-- [ ] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu.
-- [ ] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%).
+- [x] Test the INP scans of Brașov monuments (Sketchfab, CC BY 4.0, 35 models) against the parametric landmark models. Done in briefs 19, 20 and 22.
+- [x] Compare EUBUCCO heights with Urban Atlas Building Block Height 2021 for Brașov and Sibiu. Done in brief 19; the raster is a verified limit.
+- [x] Next town candidates by measured readiness: Sighișoara (100%), Cluj-Napoca (93%). Done: both build. No further towns for now (owner, 2026-12-16).
 - [x] Brief 11: landmark specs for the wider Brașov (`docs/specs/landmarks.md` Part 2).
 - [x] Brief 12: eight landmark models in the wider Brașov (`docs/briefs/12-landmarks-wide.md`).
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
+
+## Owner direction, 2026-12-16
+
+- No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
+- Brașov is convincing ("as much as I can tell"). The viewer looks good on the owner's phone.
 
 ## Needs a person
 
@@ -88,7 +94,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Publication, later (owner, 2026-12-11): use ODbL for the release. A public page needs gzip on the host and the share-alike offer.
 
 - [ ] Recognition test: four of five local reviewers identify the square from two opposite views.
-- [ ] Phone timing trace on a named mid-range Android phone.
+- [x] Phone timing trace on a named mid-range Android phone. Owner opened the viewer on a phone on 2026-12-16: "looks nice". No timing trace was taken.
 - [x] Terrain source: GEDTM30 stays for the private pilot (owner, 2026-12-15). Look again before a publication: its record says "use for testing purposes only".
 - [x] Casa Sfatului tower height: 49 m (scan 48.65 ± 1.6 m and Wikidata; owner accepted the recommendation, 2026-12-15).
 - [ ] Local review of roof pitches and ridge directions on about ten houses.
