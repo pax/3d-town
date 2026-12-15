@@ -79,6 +79,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
+- [ ] Viewer e2e: the check "view glides on after the flick" failed once on Sighișoara and passed on two reruns. Make it independent of frame timing.
+
 ## Owner direction, 2026-12-16
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
