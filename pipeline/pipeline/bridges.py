@@ -22,6 +22,7 @@ TOP_RGB = {"road": (150, 148, 142), "rail": (128, 122, 112), "tram": (96, 94, 96
 SIDE_RGB = (176, 172, 164)
 UNDER_RGB = (140, 136, 130)
 MITRE_MAX = 2.0
+FOOTPRINT_GROW_M = 0.3    # the ground surface under a deck is cut out this much wider than the deck
 DECK_GRADE = 0.08         # the deck climbs at most this steeply between the end of the way and the clear stretch
 RAMP_GRADE = 0.08         # approach ramp: slope of the extension of the deck beyond the end of the way
 RAMP_MAX_M = 60.0
@@ -171,5 +172,6 @@ def build_decks(bridges, terrain, water, under, region=None):
         pl = plan_deck(br, terrain, water, under, region)
         mid = br["line"].interpolate(0.5, normalized=True)
         out.append({"id": br["id"], "kind": br["kind"], "main": br["main"], "mid": (mid.x, mid.y), "plan": pl,
+                    "footprint": br["line"].buffer(br["width"] / 2 + FOOTPRINT_GROW_M, cap_style="flat", join_style="round"),
                     "mesh": deck_mesh(pl, br["width"], br["kind"])})
     return out

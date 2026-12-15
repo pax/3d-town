@@ -154,7 +154,7 @@ def split_features(raw, half, forest=False):
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "deck_area": [], "towers": []}
+           "bridges": [], "under": [], "towers": []}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -206,8 +206,7 @@ def split_features(raw, half, forest=False):
             if _is_bridge(tg):      # a deck (bridges.py), not a surface on the ground
                 out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": width, "kind": "road", "main": hw in MAIN_ROADS,
                                        "layer": int(tg.get("layer") or 1)})
-                # the ground surface under the deck is cut out in build.py (`deck_area`), after the merge: the surfaces elsewhere stay as they were
-                out["deck_area"].append(ln.buffer(width / 2 + 0.3, cap_style="flat", join_style="round"))
+                # the ground surface under a deck is cut out in build.py, after the merge: the surfaces elsewhere stay as they were
             else:
                 out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")

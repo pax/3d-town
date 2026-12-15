@@ -236,7 +236,10 @@ def build_town(town_yaml, out_dir=None):
         g = unary_union([x for x in feats[key] if x is not None and not x.is_empty])
         return shapely.make_valid(g).intersection(terrain_box).simplify(0.2) if not g.is_empty else g
     plaza, road, water, green = (merged(k) for k in ("plaza", "road", "water", "green"))
-    deck_area = merged("deck_area")      # the ground surface of a bridge way lies under its deck: cut out, so that it is not drawn twice
+    # bridges (brief 24): a way with a deck draws no ground surface under it. The decks come first: they need the water. A bridge
+    # without a deck (shorter than 4 m inside the terrain box) stays a road on the ground.
+    decks = bridges_mod.build_decks(feats["bridges"], terrain, water, feats["under"], terrain_box)
+    deck_area = shapely.unary_union([d["footprint"] for d in decks]) if decks else shapely.Polygon()
     if not deck_area.is_empty:
         plaza, road = plaza.difference(deck_area), road.difference(deck_area)
     if sea:     # a road or a path drawn over the sea (a pier mapped as a highway) lies under the sea surface: it leaves the ground layers
@@ -258,7 +261,6 @@ def build_town(town_yaml, out_dir=None):
         strips = merged(key)
         if not strips.is_empty:
             surfaces.append(("rails", "tram" if key == "trams" else "rail", strips, dy))
-    decks = bridges_mod.build_decks(feats["bridges"], terrain, water, feats["under"], terrain_box)
     if decks:
         log.info("bridges: %d decks, kinds %s, largest deck grade %.0f %%, ramps %d (longest %.0f m), %d with water below, %d over a road or rail", len(decks),
                  dict(Counter(d["kind"] for d in decks)), 100 * max(d["plan"]["grade"] for d in decks),

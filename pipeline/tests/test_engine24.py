@@ -181,7 +181,8 @@ def test_split_features_turns_bridge_ways_into_decks_and_draws_no_road_under_the
     assert kinds == {"way/1": "road", "way/3": "rail"}
     road = shapely.unary_union(f["road"])
     assert road.contains(shapely.Point(-50, 0))
-    assert shapely.unary_union(f["deck_area"]).contains(shapely.Point(10, 0))    # the ground surface under the deck of way 1 is cut out (build.py)
+    decks = bridges_mod.build_decks(f["bridges"], flat_terrain(), None, f["under"], REGION)
+    assert shapely.unary_union([d["footprint"] for d in decks]).contains(shapely.Point(10, 0))    # build.py cuts the ground surface under the deck of way 1
     assert {u[0] for u in f["under"]} == {"road"} and len(f["under"]) == 2      # the bridge ways pass over: they are not "under" anything
 
 
@@ -348,3 +349,8 @@ def test_a_bridge_that_crosses_the_terrain_border_is_cut_there_and_its_ramp_stop
     v = decks[0]["mesh"][0]
     assert v[:, 0].max() <= HALF + 1e-6
     assert bridges_mod.build_decks([bridge([(800, 0), (900, 0)])], t, None, (), REGION) == []
+
+
+def test_a_bridge_shorter_than_4_m_gets_no_deck_and_so_no_cut_in_the_ground_road():
+    t = flat_terrain()
+    assert bridges_mod.build_decks([bridge([(0, 0), (3, 0)])], t, None, (), REGION) == []
