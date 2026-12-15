@@ -492,3 +492,12 @@
 - **Decided:** upload now with two known limits, because a rebuild needs the external disk. (1) The build reports of the nine releases carry wrong roof `level` and `reason` fields; geometry and `buildings.json` are correct. (2) Brașov and Timișoara carry the first roof colour version, not the brief 38 tuning.
 - **Checked with the login (owner's request):** start page 200 with brotli; `towns/index.json` and the Brașov manifest 200, gzip, `no-cache`; `overview.glb` and the viewer script 200, gzip, `immutable` for one year (the viewer adds `?v=<build time>` to data files). A headless browser loaded the Brașov scene: 11 requests, all 200, 0 page errors; the screenshot shows the scene with the aerial roof colours and the new credit line.
 - **First assumed, not checked:** compression and cache headers. They need the login. Correction: the password file exists on the host (one entry, dated 15 Dec 02:02); the overseer assumed that it did not, without a check.
+
+### 2026-12-15 — Reproduction guide, first version (brief 40, Opus; overseer merged)
+
+- **Done:** `docs/guide/README.md` (clean machine to a built town), `sources-worldwide.md` (replacements for each source in the EU and outside Europe, each licence claim marked checked or not checked), `porting-gaps.md` (13 gaps with file and function). No code changes. Report: `docs/briefs/reports/40-reproduction-guide.md`.
+- **Measured (agent):** pipeline suite in a scratch environment 483 passed, 37 skipped; fixture build twice, 13 files identical; viewer 55 unit tests, build ok. Projection distortion of EPSG:3844 outside Romania: scale 1.016 and rotation −15° at Amsterdam, 1.44 and −78° at New York.
+- **Hard:** no real town build and no build outside Romania was possible (data disk away, no downloads). The guide marks each such step "not run".
+- **Found:** the tag key `ref:RO:LMI` in `roofs.HERITAGE_KEYS` does not exist in OSM (`ref:RO:lmi` does); `TOWN=fixture pnpm e2e` fails when no town is built; `load_eubucco` has no licence filter. All three are in the backlog.
+- **Decided:** merge as a first version, not as done: a guide that nobody ran end to end is a draft. Each proposed `town.yaml` key defaults to the value of today, so that the nine towns keep their bytes; the alternative (a new default projection) would change every release.
+- **Overseer's check:** the diff is documentation only; no host name, user name or local path of the owner in `docs/guide/`. The licence claims were not checked a second time.
