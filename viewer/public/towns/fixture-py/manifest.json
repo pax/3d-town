@@ -11,6 +11,8 @@
     "elevation": 600.0,
     "crs": "EPSG:3844"
   },
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
   "size_m": 120,
   "buffer_m": 30,
   "home_camera": {
@@ -21,13 +23,13 @@
   "files": {
     "scene": {
       "path": "scene.glb",
-      "sha256": "8d863a6ad013618ef70fed297ad04560797de9631ac1548cf0ec12f6fd798148",
-      "bytes": 269032
+      "sha256": "25d6abd71276b16ab760cc108716c53bdca2aa001df21553cf307ac4bf71635b",
+      "bytes": 273372
     },
     "buildings": {
       "path": "buildings.json",
-      "sha256": "54ba24097599600067853cd27f10ac15191fc0b5e47a9573be767d736320427f",
-      "bytes": 2319
+      "sha256": "4573ca947f4fe61e501c882f72f05b4dd7ed7c34b4f2a2602db49a85ae8e9110",
+      "bytes": 2584
     }
   },
   "sources": [
