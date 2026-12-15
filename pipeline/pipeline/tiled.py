@@ -19,7 +19,7 @@ from .scene import PALETTE, Layer, _to_scene, add_building, ground_colour, roof_
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -30,6 +30,7 @@ OVERVIEW_ROAD_MIN_WIDTH_M = 6.6   # a road stays in the overview where a circle 
 OVERVIEW_PLAZA_OPEN_M = 3.0       # pedestrian areas narrower than twice this drop out: paths and trails
 OVERVIEW_PLAZA_MIN_M2 = 600.0     # a pedestrian area stays in the overview from this size
 OVERVIEW_SURFACE_SIMPLIFY_M = 1.0
+OVERVIEW_RAIL_WIDEN_M = 1.5       # a track strip grows by this on each side in the overview (3 m to 6 m)
 OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
 
 
@@ -49,7 +50,7 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=()):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
     ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
@@ -82,6 +83,8 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             p = poly.representative_point()
             layers = by_id[tiling.id(*tiling.index(p.x, p.y))]
             layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
+    for d in decks:       # a deck belongs to the tile of its middle point, whole
+        by_id[tiling.id(*tiling.index(*d["mid"]))]["bridges"].add(*d["mesh"])
     if walls and walls["lines"]:
         for (i, j), layers in grid.items():
             x0, y0, x1, y1 = tiling.local_box(i, j)
@@ -169,12 +172,14 @@ def overview_surfaces(surfaces, main_roads=None):
         big = [g for g in shapely.get_parts(opened) if g.area >= OVERVIEW_PLAZA_MIN_M2]
         if big:
             out.append(("plaza", shapely.unary_union(big).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+    if "rail" in by_key:      # railways stay at far zoom, drawn wider than the 3 m of a track
+        out.append(("rail", by_key["rail"].buffer(OVERVIEW_RAIL_WIDEN_M, cap_style="flat").simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "water" in by_key:
         out.append(("water", by_key["water"].simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     return [(k, g) for k, g in out if not g.is_empty]
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=()):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -225,6 +230,9 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
             p = poly.representative_point()
             layers.setdefault(f"ovb_{tiling.id(*tiling.index(p.x, p.y))}", Layer(False)).add(
                 *sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
+    for d in decks:
+        if d["main"]:          # the overview draws the decks of main roads and railways only
+            layers.setdefault(f"ovb_{tiling.id(*tiling.index(*d['mid']))}", Layer(False)).add(*d["mesh"])
     for b in buildings:
         if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar
             if b.model.has_unlit:

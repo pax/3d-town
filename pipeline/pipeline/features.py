@@ -21,12 +21,18 @@ MAIN_ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary", "motorway
               "secondary_link", "tertiary_link"}      # the overview draws these (brief 16: by class, not by width)
 PIER_KINDS = ("pier", "breakwater", "groyne", "quay")     # man_made values drawn on the sea (brief 24)
 PIER_WIDTH = {"pier": 4.0, "breakwater": 8.0, "groyne": 3.0, "quay": 2.5}     # metres, a way without a width tag (assumed)
+RAIL_WIDTH = {"rail": 3.0, "light_rail": 3.0, "narrow_gauge": 3.0, "tram": 1.4}    # one ballast strip per track; a tram is one thin strip (brief 24)
+BRIDGE_WIDTH = {"rail": 4.5, "light_rail": 4.5, "narrow_gauge": 4.5, "tram": 4.5}   # a rail deck carries the track and a margin
 WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
 GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
          "landuse": {"grass", "forest", "meadow", "village_green", "recreation_ground", "orchard", "cemetery"},
          "natural": {"wood", "scrub", "grassland", "heath"}}
+
+
+def _is_bridge(tg):
+    return tg.get("bridge") not in (None, "no")
 
 
 def to_local_transformer(centre_lon, centre_lat):
@@ -146,7 +152,8 @@ def split_features(raw, half, forest=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
-           "walls": [], "points": {}, "lines": {}, "piers": []}
+           "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "trams": [], "rail_land": [],
+           "bridges": [], "under": []}
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("building:part") and tg["building:part"] != "no":
@@ -162,6 +169,8 @@ def split_features(raw, half, forest=False):
             kind = tg.get("area:highway")
             street = kind is not None and kind not in PLAZA_ROADS | {"pedestrian"}
             out["road" if street else "plaza"].append(geom)
+        elif tg.get("landuse") == "railway":
+            out["rail_land"].append(geom)
         elif tg.get("man_made") in PIER_KINDS and geom.geom_type in ("Polygon", "MultiPolygon"):
             out["piers"].append((tg["man_made"], geom))
         elif tg.get("natural") == "water" or tg.get("waterway") == "riverbank" or tg.get("landuse") == "reservoir":
@@ -190,10 +199,27 @@ def split_features(raw, half, forest=False):
                 continue
             width = parse_number(tg.get("width")) or (
                 ROAD_WIDTH[hw] if not tg.get("lanes") or hw in PLAZA_ROADS else max(ROAD_WIDTH[hw], 3.0 * (parse_levels(tg["lanes"]) or 2)))
+            if _is_bridge(tg):      # a deck (bridges.py), not a surface on the ground
+                out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": width, "kind": "road", "main": hw in MAIN_ROADS,
+                                       "layer": int(tg.get("layer") or 1)})
+                continue
+            out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
             if hw in MAIN_ROADS:
                 out["main_road"].append(area)
+        elif tg.get("railway") in RAIL_WIDTH and tg.get("tunnel") not in ("yes", "culvert", "building_passage") \
+                and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0:
+            ln = line(refs)
+            if ln is None:
+                continue
+            rk = tg["railway"]
+            if _is_bridge(tg):
+                out["bridges"].append({"id": f"way/{wid}", "line": ln, "width": BRIDGE_WIDTH[rk], "kind": "tram" if rk == "tram" else "rail",
+                                       "main": rk != "tram", "layer": int(tg.get("layer") or 1)})
+                continue
+            out["under"].append(("rail", ln, RAIL_WIDTH[rk], int(tg.get("layer") or 0)))
+            out["trams" if rk == "tram" else "rails"].append(ln.buffer(RAIL_WIDTH[rk] / 2, cap_style="flat", join_style="round"))
         elif not tg.get("building") and not tg.get("building:part") and any(tg.get(k) in v for k, v in WALL_TAGS.items()):
             ln = line(refs)
             if ln is not None:

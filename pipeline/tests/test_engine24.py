@@ -159,3 +159,151 @@ def test_tiles_and_overview_carry_the_sea_and_the_piers_and_a_scene_without_sea_
     assert "ovb_1_1" in ov["layers"] and "ovs_2_1" in ov["layers"] and "ovs_0_1" not in ov["layers"]
     plain, _ = build_tiles([], t, [], [], np.zeros((0, 2)), 1, TILING)
     assert "piers" not in plain[(2, 1)]["layers"] and "water" not in plain[(2, 1)]["layers"]
+
+
+# ---- rule 3: bridges -----------------------------------------------------------------------------
+
+from pipeline import bridges as bridges_mod   # noqa: E402
+
+
+def bridge(pts, kind="road", layer=1, width=8.0, main=True):
+    return {"id": "way/1", "line": LineString(pts), "width": width, "kind": kind, "main": main, "layer": layer}
+
+
+def test_split_features_turns_bridge_ways_into_decks_and_draws_no_road_under_them():
+    raw = make_raw({1: ([(0, 0), (40, 0)], {"highway": "primary", "bridge": "yes", "layer": "1"}),
+                    2: ([(-100, 0), (0, 0)], {"highway": "primary"}),
+                    3: ([(0, 10), (40, 10)], {"railway": "rail", "bridge": "viaduct", "layer": "1"}),
+                    4: ([(20, -50), (20, 50)], {"highway": "residential"})})
+    f = split_features(raw, HALF)
+    assert {b["id"] for b in f["bridges"]} == {"way/1", "way/3"}
+    kinds = {b["id"]: b["kind"] for b in f["bridges"]}
+    assert kinds == {"way/1": "road", "way/3": "rail"}
+    road = shapely.unary_union(f["road"])
+    assert road.contains(shapely.Point(-50, 0))
+    assert not shapely.unary_union(f["road"]).contains(shapely.Point(10, 0))    # nothing is drawn under the deck of way 1
+    assert {u[0] for u in f["under"]} == {"road"} and len(f["under"]) == 2
+
+
+def test_a_bridge_over_water_stands_clear_of_the_water_and_meets_the_ground_at_both_ends():
+    t = flat_terrain(level=10.0)
+    water = box(-10, -50, 10, 50)
+    plan = bridges_mod.plan_deck(bridge([(-60, 0), (60, 0)]), t, water, ())
+    dy = bridges_mod.DECK_DY["road"]
+    top = plan["top"]
+    mid = np.abs(plan["pts"][:, 0]) <= 10
+    ground = plan["ground"]            # relative to the origin elevation 10 m: 0
+    assert (top[mid] >= ground[mid] + bridges_mod.CLEAR_WATER_M + dy - 1e-6).all()
+    assert top[0] == pytest.approx(ground[0] + dy) and top[-1] == pytest.approx(ground[-1] + dy)
+    assert plan["grade"] <= bridges_mod.DECK_GRADE + 1e-9
+    assert plan["ramp_m"] == [0.0, 0.0]
+
+
+def test_an_overpass_clears_a_road_by_4_5_m_with_ramps_that_end_on_the_ground():
+    t = flat_terrain()
+    under = [("road", LineString([(0, -50), (0, 50)]), 8.0, 0)]
+    br = bridge([(-30, 0), (30, 0)])
+    plan = bridges_mod.plan_deck(br, t, None, under)
+    dy = bridges_mod.DECK_DY["road"]
+    s = np.hypot(*(plan["pts"] - [0, 0]).T)
+    assert plan["top"][s < 5].min() >= bridges_mod.CLEAR_ROAD_M + dy - 1e-6
+    assert plan["grade"] <= bridges_mod.DECK_GRADE + 1e-9
+    r0, r1 = plan["ramps"]
+    for r in (r0, r1):
+        assert r is not None and len(r[0]) * bridges_mod.STEP_M <= bridges_mod.RAMP_MAX_M
+        assert r[1][-1] == pytest.approx(r[2][-1] + dy)            # the far end of a ramp lies on the ground
+        assert (np.diff(np.concatenate([[plan["top"][0]], r[1]])) <= 1e-9).all()   # it falls away from the deck
+    # the ramp continues along the way: the first ramp point lies west of the west end, the last east of the east end
+    assert r0[0][0, 0] < -30 and r1[0][0, 0] > 30
+
+
+def test_a_road_that_joins_the_end_of_a_bridge_or_runs_on_a_higher_layer_is_not_a_crossing():
+    t = flat_terrain()
+    br = bridge([(-30, 0), (30, 0)])
+    joins = [("road", LineString([(-30, 0), (-30, 60)]), 8.0, 0), ("road", LineString([(-80, 0), (-30, 0)]), 8.0, 0)]
+    plan = bridges_mod.plan_deck(br, t, None, joins)
+    assert [c[3] for c in plan["clear"]] == ["ground"]             # only the default clearance at mid-span
+    over = [("road", LineString([(0, -50), (0, 50)]), 8.0, 2)]      # a road on layer 2 crosses over, not under
+    assert [c[3] for c in bridges_mod.plan_deck(br, t, None, over)["clear"]] == ["ground"]
+
+
+def test_the_deck_has_a_top_an_underside_and_side_faces_that_point_outward():
+    t = flat_terrain()
+    plan = bridges_mod.plan_deck(bridge([(-30, 0), (30, 0)]), t, box(-8, -20, 8, 20), ())
+    v, f, c = bridges_mod.deck_mesh(plan, 8.0, "road")
+    a, b, d = (v[f[:, k]] for k in range(3))
+    n = np.cross(b - a, d - a)
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    up = n[:, 1] > 0.99
+    down = n[:, 1] < -0.99
+    side = np.abs(n[:, 1]) < 0.2
+    assert up.sum() > 0 and down.sum() == up.sum() and side.sum() > 0
+    # the top faces carry the road colour, the sides the concrete colour
+    assert (c[f[up][:, 0]] == bridges_mod.TOP_RGB["road"]).all() and (c[f[side][:, 0]] == bridges_mod.SIDE_RGB).all()
+    # a side face points away from the axis of the deck: the north side faces north (scene -z)
+    mid = (a + b + d)[side] / 3
+    long_sides = np.abs(n[side][:, 2]) > 0.9
+    assert long_sides.sum() > 0 and (np.sign(n[side][:, 2]) == np.sign(mid[:, 2]))[long_sides].all()
+    # the end caps face along the axis, away from the deck
+    caps = np.abs(n[side][:, 0]) > 0.9
+    assert caps.sum() == 4 and (np.sign(n[side][:, 0]) == np.sign(mid[:, 0]))[caps].all()
+    # over the water the underside lies 0.6 m under the top
+    k = int(np.argmin(np.abs(plan["pts"][:, 0])))
+    under = v[(np.abs(v[:, 0] - plan["pts"][k, 0]) < 1e-6) & (v[:, 1] < plan["top"][k] - 0.1)][:, 1]
+    assert under.max() == pytest.approx(plan["top"][k] - bridges_mod.THICKNESS_M)
+
+
+def test_decks_sit_in_the_tile_of_their_middle_and_the_overview_keeps_main_ones_only():
+    t = flat_terrain()
+    decks = bridges_mod.build_decks([bridge([(-30, 0), (30, 0)]), bridge([(100, 100), (140, 100)], main=False)], t, None, (), REGION)
+    tiles, _ = build_tiles([], t, [], [], np.zeros((0, 2)), 1, TILING, None, None, decks)
+    assert "bridges" in tiles[(1, 1)]["layers"] and "bridges" not in tiles[(0, 0)]["layers"]
+    ov, _ = build_overview([], t, TILING, {}, 1, (), None, None, None, decks)
+    assert "ovb_1_1" in ov["layers"]
+    n_ov = len(ov["layers"]["ovb_1_1"][0])
+    n_tile = len(tiles[(1, 1)]["layers"]["bridges"][0])
+    assert 0 < n_ov < n_tile            # the footbridge-like deck of `main=False` is left out of the overview
+
+
+# ---- rule 2: rails ---------------------------------------------------------------------------------
+
+def test_rail_is_a_3_m_strip_a_tram_a_1_4_m_strip_and_tunnels_and_abandoned_lines_are_left_out():
+    raw = make_raw({1: ([(0, 0), (100, 0)], {"railway": "rail"}),
+                    2: ([(0, 20), (100, 20)], {"railway": "tram"}),
+                    3: ([(0, 40), (100, 40)], {"railway": "rail", "tunnel": "yes"}),
+                    4: ([(0, 60), (100, 60)], {"railway": "abandoned"}),
+                    5: ([(0, 80), (100, 80)], {"railway": "light_rail"}),
+                    6: ([(0, 100), (100, 100)], {"railway": "narrow_gauge", "service": "siding"})})
+    raw["polys"] = [("way/9", {"landuse": "railway"}, box(0, 200, 50, 250), "way")]
+    f = split_features(raw, HALF)
+    assert len(f["rails"]) == 3 and len(f["trams"]) == 1
+    assert all(g.area / 100 == pytest.approx(3.0, rel=0.02) for g in f["rails"])
+    assert f["trams"][0].area / 100 == pytest.approx(1.4, rel=0.02)
+    assert len(f["rail_land"]) == 1 and f["rail_land"][0].area == 2500
+    assert not f["road"] and not f["plaza"]
+
+
+def test_a_rail_strip_lies_over_the_road_it_crosses_and_a_tram_over_the_rail():
+    t = flat_terrain()
+    road = box(-50, -4, 50, 4)
+    rail = box(-1.5, -50, 1.5, 50)
+    tram = box(-10, -0.7, 10, 0.7)
+    surfaces = [("roads", "road", road, 0.10), ("rails", "rail", rail, 0.14), ("rails", "tram", tram, 0.16)]
+    tiles, _ = build_tiles([], t, surfaces, [], np.zeros((0, 2)), 1, TILING)
+    L = tiles[(1, 1)]["layers"]
+    ry, ay = L["roads"][0][:, 1], L["rails"][0][:, 1]
+    assert ry.max() == pytest.approx(0.10, abs=1e-6)
+    assert np.isclose(ay, 0.14).any() and np.isclose(ay, 0.16).any() and ay.min() > ry.max()
+    from pipeline.scene import PALETTE
+    cols = L["rails"][2][:, :3]
+    assert (cols == PALETTE["tram"]).all(axis=1).any() and (cols == PALETTE["rail"]).all(axis=1).any()
+    assert PALETTE["tram"] != PALETTE["road"] and PALETTE["rail"] != PALETTE["road"]
+
+
+def test_the_overview_keeps_railways_wider_and_drops_trams():
+    from pipeline.tiled import overview_surfaces, OVERVIEW_RAIL_WIDEN_M
+    rail = LineString([(0, 0), (200, 0)]).buffer(1.5, cap_style="flat")
+    tram = LineString([(0, 30), (200, 30)]).buffer(0.7, cap_style="flat")
+    out = dict(overview_surfaces([("rails", "rail", rail, 0.14), ("rails", "tram", tram, 0.16)], shapely.Polygon()))
+    assert set(out) == {"rail"}
+    assert out["rail"].area == pytest.approx(200 * (3.0 + 2 * OVERVIEW_RAIL_WIDEN_M), rel=0.05)

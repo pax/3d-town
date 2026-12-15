@@ -17,6 +17,7 @@ from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
 from .export import write_release, write_tiled_release
+from . import bridges as bridges_mod
 from . import sea as sea_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
@@ -235,6 +236,22 @@ def build_town(town_yaml, out_dir=None):
         main_road = main_road.difference(sea["geom"])
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    # rails (brief 24): railway land under everything, then the tracks on top of the roads (a level crossing: the strip lies over the
+    # road, offsets 0.14 and 0.16 m against 0.10 m, and the viewer pulls the layer towards the camera as it does for roads)
+    rail_land = merged("rail_land").difference(green)
+    if not rail_land.is_empty:
+        surfaces.append(("green", "rail_land", rail_land, 0.03))
+    for key, dy in (("rails", 0.14), ("trams", 0.16)):
+        strips = merged(key)
+        if not strips.is_empty:
+            surfaces.append(("rails", "tram" if key == "trams" else "rail", strips, dy))
+    decks = bridges_mod.build_decks(feats["bridges"], terrain, water, feats["under"], terrain_box)
+    if decks:
+        log.info("bridges: %d decks, kinds %s, largest deck grade %.0f %%, ramps %d (longest %.0f m), %d with water below, %d over a road or rail", len(decks),
+                 dict(Counter(d["kind"] for d in decks)), 100 * max(d["plan"]["grade"] for d in decks),
+                 sum(r > 0 for d in decks for r in d["plan"]["ramp_m"]), max(r for d in decks for r in d["plan"]["ramp_m"]),
+                 sum(any(c[3] == "water" for c in d["plan"]["clear"]) for d in decks),
+                 sum(any(c[3] in ("road", "rail") for c in d["plan"]["clear"]) for d in decks))
     wood, forest_points = None, np.zeros((0, 2))
     if use_forest:
         wood = merged("forest")
@@ -248,10 +265,10 @@ def build_town(town_yaml, out_dir=None):
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea),
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
-    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea)
+    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks)
 
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
@@ -332,9 +349,9 @@ def wall_setup(cfg, feats, buildings, terrain_box):
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    main_road, walls, sea = extra
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea)
+    main_road, walls, sea, decks = extra
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
