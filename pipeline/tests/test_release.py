@@ -282,10 +282,98 @@ def test_the_source_registry_is_written_only_when_it_changes(tmp_path, monkeypat
     from pipeline import fetch
     monkeypatch.setattr(fetch, "LOCK", tmp_path / "lock.json")
     reg = tmp_path / "SOURCES.json"
-    fetch._save(reg, {"a": {"sha256": "x"}})
+    fetch.pin(reg, "a", {"sha256": "x"})
     for path in (reg, fetch.LOCK):
         os.utime(path, (1_000_000, 1_000_000))
-    fetch._save(reg, {"a": {"sha256": "x"}})
+    fetch.pin(reg, "a", {"sha256": "x"})
     assert reg.stat().st_mtime == 1_000_000 and fetch.LOCK.stat().st_mtime == 1_000_000
-    fetch._save(reg, {"a": {"sha256": "y"}})
-    assert reg.stat().st_mtime > 1_000_000 and "y" in fetch.LOCK.read_text()
+    with pytest.raises(RuntimeError, match="pinned with sha256 x"):         # a pin never changes
+        fetch.pin(reg, "a", {"sha256": "y"})
+    assert reg.stat().st_mtime == 1_000_000 and "y" not in reg.read_text() and "y" not in fetch.LOCK.read_text()
+
+
+def test_a_pin_merges_into_what_the_registry_holds_and_writes_sorted_keys(tmp_path, monkeypatch):
+    """Brief 27 (review M3): the registry is read again under the lock, so a pin that another build added is kept; the lock copy
+    holds only the entries that this build pinned."""
+    import json
+    from pipeline import fetch
+    monkeypatch.setattr(fetch, "LOCK", tmp_path / "lock.json")
+    reg = tmp_path / "SOURCES.json"
+    reg.write_text(json.dumps({"zz": {"sha256": "1"}, "mm": {"sha256": "2"}}))        # pins of other work, unsorted
+    entry = fetch.pin(reg, "aa", {"sha256": "3"})
+    assert entry == {"sha256": "3"}
+    assert list(json.loads(reg.read_text())) == ["aa", "mm", "zz"]                         # merged, sorted
+    assert reg.read_text().endswith("}\n") and list(json.loads(reg.read_text())["aa"]) == ["sha256"]
+    assert json.loads(fetch.LOCK.read_text()) == {"aa": {"sha256": "3"}}                   # not the pins of other work
+    assert fetch.pin(reg, "mm", {"sha256": "2"}) == {"sha256": "2"}                        # a used entry that exists is copied to the lock
+    assert list(json.loads(fetch.LOCK.read_text())) == ["aa", "mm"]
+
+
+def test_two_processes_that_pin_at_the_same_time_lose_no_entry(tmp_path):
+    """The race of review M3: each process reads, then writes. A write is slowed down on purpose, so that a missing lock loses entries."""
+    import subprocess
+    import sys
+    code = (
+        "import sys, time\n"
+        "from pathlib import Path\n"
+        "from pipeline import fetch\n"
+        "tmp, who = Path(sys.argv[1]), sys.argv[2]\n"
+        "fetch.LOCK = tmp / 'lock.json'\n"
+        "write = fetch._write_atomic\n"
+        "fetch._write_atomic = lambda p, t: (time.sleep(0.01), write(p, t))[1]\n"
+        "for k in range(25):\n"
+        "    fetch.pin(tmp / 'SOURCES.json', f'{who}{k:02d}', {'sha256': f'{who}{k}'})\n")
+    root = Path(__file__).resolve().parents[1]
+    procs = [subprocess.Popen([sys.executable, "-c", code, str(tmp_path), who], cwd=root) for who in ("a", "b")]
+    assert [p.wait(timeout=120) for p in procs] == [0, 0]
+    import json
+    expected = sorted(f"{w}{k:02d}" for w in "ab" for k in range(25))
+    assert list(json.loads((tmp_path / "SOURCES.json").read_text())) == expected
+    assert list(json.loads((tmp_path / "lock.json").read_text())) == expected
+    assert not [p for p in tmp_path.iterdir() if p.name.endswith(".tmp")]                   # no temporary file stays
+
+
+def test_ensure_pins_an_existing_file_once_and_refuses_a_changed_one(tmp_path, monkeypatch):
+    import json
+    from pipeline import fetch
+    monkeypatch.setattr(fetch, "SOURCES", tmp_path / "sources")
+    monkeypatch.setattr(fetch, "LOCK", tmp_path / "lock.json")
+    (tmp_path / "sources").mkdir()
+    (tmp_path / "sources" / "x.bin").write_bytes(b"data")
+    path, entry = fetch.ensure("https://example.invalid/x.bin", "licence")
+    assert path.name == "x.bin" and entry["sha256"] == fetch.sha256(path) and entry["bytes"] == 4
+    assert json.loads(fetch.LOCK.read_text()) == {"x.bin": entry}
+    assert fetch.ensure("https://example.invalid/x.bin", "licence")[1] == entry
+    path.write_bytes(b"other")
+    with pytest.raises(RuntimeError, match="changed on disk"):
+        fetch.ensure("https://example.invalid/x.bin", "licence")
+
+
+def test_the_osmium_crop_is_written_beside_the_target_and_renamed(tmp_path, monkeypatch):
+    """Brief 27 (review L8): a build that starts during the extract never finds a half file at the crop path."""
+    import subprocess
+    from pipeline import fetch
+    pbf = tmp_path / "in.pbf"
+    pbf.write_bytes(b"x")
+    out = tmp_path / "work" / "crop.osm"
+    seen = []
+
+    def fake_run(cmd, check):
+        target = Path(cmd[cmd.index("-o") + 1])
+        seen.append(target)
+        assert target != out and "-f" in cmd and cmd[cmd.index("-f") + 1] == "osm"      # the format cannot come from the .part name
+        target.write_text("<osm/>")
+        assert not out.exists()
+    monkeypatch.setattr(fetch.subprocess, "run", fake_run)
+    assert fetch.crop_osm(pbf, (1, 2, 3, 4), out) == out
+    assert out.read_text() == "<osm/>" and not seen[0].exists()
+    out.unlink()
+
+    def failing_run(cmd, check):
+        Path(cmd[cmd.index("-o") + 1]).write_text("half")
+        raise subprocess.CalledProcessError(1, cmd)
+    monkeypatch.setattr(fetch.subprocess, "run", failing_run)
+    with pytest.raises(subprocess.CalledProcessError):
+        fetch.crop_osm(pbf, (1, 2, 3, 4), out)
+    assert not out.exists() and not list(out.parent.glob("*.part"))
+
