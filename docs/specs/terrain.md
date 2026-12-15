@@ -161,3 +161,11 @@ The rule of §10 caps the plinth at 2 m. On the hillsides of the wide Brașov sc
 - The plinth band of §10 stays (drawn from 1.0 m).
 - T7 failure is a warning in the build log with the count and the share, not a silent print. A test asserts T7 on the wide Brașov build.
 - The rule applies to all towns. Sibiu and the centre tile of Brașov change little (few buildings there have more than 5 m of relief); report the changed counts.
+
+## 12. Amendment (overseer, 2026-12-15): sea and bridges (as built in brief 24)
+
+**Sea.** Sea level is 0.0 m absolute: GEDTM30 holds a median of 0.00 m over the Black Sea at Constanța (p95 0.86 m, max 3.25 m on the harbour edge). The sea polygon comes from `natural=coastline` ways (land on the left of the way): the clipped coastline is noded with the scene border and polygonized, and each face is sea or land by the length of coastline that has it on its right or left side. The terrain nodes inside the sea polygon are set to at most sea level minus 1 m. The sea surface lies at sea level. The waterline therefore lies where the mesh crosses the surface, at most about half a cell (5 m) from the OSM coastline. A scene wholly at sea gets no sea (open).
+
+**Bridges.** A way with `bridge=*` that is at least 4 m long inside the scene gets a deck 0.6 m thick. The deck clears water and mid-span ground by 1.5 m, and a road or rail on a lower `layer` by 4.5 m. The deck grade is at most 8%. Approach ramps are solid embankments at 8%, at most 60 m long. The draped surface of the bridge way itself is removed under the deck. No piers. Open: ramps ignore buildings; a separate road under a ramp is hidden; a quay road under a river bridge raises the deck to 4.5 m.
+
+**Draped order.** Road +0.10 m, rail +0.14 m, tram +0.16 m above the terrain.

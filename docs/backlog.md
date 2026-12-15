@@ -47,10 +47,13 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Parish house on Piața Sfatului: the roof behind the facade is a flat grey assumption. Model it from a Commons aerial photo.
 - [ ] Brașov walls: 9.0 × 3.5 m from scan stubs; published values near Tâmpa are 12 × 4.3 m. The Graft bastion scan (not downloaded) could settle the north side. Cetățuia walls are assumed.
 - [x] Brief 23: bare builds of Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești (`docs/briefs/reports/23-five-towns-bare.md`). Nine towns build.
-- [~] (agent, 2026-12-15) Brief 24: engine: sea from coastlines, rails and trams, bridges, parent buildings with parts, small towers, squared EUBUCCO-only footprints (`docs/briefs/24-engine-sea-rail-bridges.md`).
+- [x] Brief 24: sea, bridges, rails and trams, small towers (merged `ed31df7`, contract v2.5). Rule 6 (squared outlines) measured and dropped; rule 4 moved to brief 28.
+- [ ] Bridges: ramps ignore buildings (Cluj, Strada Horea); a separate road under a ramp is hidden; a quay road under a river bridge raises the deck to 4.5 m; Ploiești has a 17% deck grade.
+- [ ] Sea: the waterline is jagged in harbours (10 m terrain mesh): cut the terrain mesh along the coastline. A scene wholly at sea gets no sea.
+- [ ] Rails read like roads at mid zoom (Sighișoara): darker ballast or sleepers. Timișoara: the Bega is outside the 1.5 km box; consider a wider or shifted scene.
 - [x] Brief 25: third Opus review (`docs/reviews/2026-12-15-opus-review-three.md`): 1 high, 5 medium, 9 low.
 - [x] Brief 26: calibration sheet records the roof; the script compares floors with the eave (`docs/briefs/reports/26-calibration-sheet-roof.md`).
-- [ ] Brief 27: roof cap for tall untagged buildings, large churches, round outlines, wall-polygon thinness, unlit parts in single-file towns, missing tests, safe `SOURCES.json` (`docs/briefs/27-roof-cap-and-review-fixes.md`). Starts when brief 24 is merged (same files).
+- [~] (agent, 2026-12-15) Brief 27: roof cap for tall untagged buildings, large churches, round outlines, wall-polygon thinness, unlit parts in single-file towns, missing tests, safe `SOURCES.json` (`docs/briefs/27-roof-cap-and-review-fixes.md`).
 - [ ] Brief 28 (to write, after brief 27): one record for a building with parts (was rule 4 of brief 24). It changes `fid` values: check every landmark key and the calibration sheet ids.
 - [ ] Sighișoara looks: footpaths on wooded slopes are too loud (colour and width); steeper Saxon roofs for citadel houses; gate buildings under the clock tower; the hill reads as a plateau with 30 m terrain (needs a finer terrain source or an exaggeration rule; do not exaggerate without the owner).
 - [ ] Landmark specs for the five new towns: ten candidates each are in report 23. Start with St Michael (Cluj), the Casino (Constanța), the Metropolitan Cathedral and the National Theatre (Iași), the Dom and the Serbian Cathedral (Timișoara), the Palace of Culture (Ploiești). Waits until Brașov is convincing.

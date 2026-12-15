@@ -184,6 +184,14 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - Use: faces that must keep their colour from every direction, such as the white letters of the Tâmpa sign.
 - A thin closed polygon tagged `barrier=city_wall` with `building=*` is a wall, not a building: the pipeline draws it in `walls_city` along its outline.
 
+## v2.5: sea, rails, bridges, piers (accepted 2026-12-15, from brief 24)
+
+- Tile layers (schema 2) and `scene.glb` (schema 1) may carry: `rails` (draped strips: ballast of rail, light rail and narrow gauge 3.0 m, tram 1.4 m; offsets +0.14 and +0.16 m above the terrain; vertex colours; no `_FEATURE_ID`; the viewer draws it over `roads` by polygon offset), `bridges` (deck ribbons and approach ramps of ways with `bridge=*`; closed solids; vertex colours; not pickable), `piers` (grey prisms of `man_made=pier|breakwater|groyne|quay` on the sea; not pickable).
+- `water` may hold the sea: a flat surface at sea level, plus a wall 2.5 m deep under its edges on the outer border of the scene. The sea is built from `natural=coastline` (land on the left of the way).
+- Overview: `ovs_<tile>` also holds the sea and rails (6 m wide); new node `ovb_<tile>`: decks of main roads and rails, and piers (flat shaded, no NORMAL, not pickable). The viewer hides `ovb_<tile>` when tile `<tile>` is loaded, as for the other overview nodes.
+- `centroid` is `[x, z]` in the scene frame (x east, z south = minus the Stereo 70 northing offset). It is the frame of the viewer `c=x,z` parameter. (Already stated; add the second sentence.)
+- A closed outline with `man_made=lighthouse|tower|chimney` or `tower:type` and no `building` tag is a building with `roof_shape: tower`; without a `height` tag its height is 15 m with `height_method: default`.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -194,3 +202,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.2 (2026-12-11): `walls_city` layer and `ovw_` overview nodes, tile assignment by whole outline, 3 m inner skirt on tiles, `osm: "node/..."` on a landmark, overview roads by `highway` class.
 - v2.3 (2026-12-11): `floor_m`, `anchor: line`, `model: wall_tower`, `expect.angle_tol_deg` for landmarks.
 - v2.4 (2026-12-15): `landmarks_unlit` layer and `ovu_<tile>` nodes; wall polygons become walls.
+- v2.5 (2026-12-15): layers `rails`, `bridges`, `piers`; sea in `water`; node `ovb_<tile>`; small tower outlines.
