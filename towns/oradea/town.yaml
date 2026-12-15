@@ -16,3 +16,6 @@ eubucco_fill: true       # EUBUCCO footprints that overlap no OSM building enter
 roofs:
   old_core_radius_m: 300
   keep_pitched: []
+
+# Aerial stage (brief 36, tuned in brief 38): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true}

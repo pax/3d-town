@@ -1,281 +1,288 @@
 {
-  "romania-latest.osm.pbf": {
-    "url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "09719ad0524e494a502b5318285adbc360a69b5ac48315e5cb436d0ebbe3478b",
-    "bytes": 335114886,
-    "licence": "ODbL 1.0, © OpenStreetMap contributors"
+  "Copernicus_DSM_COG_10_N44_00_E026_00_DEM.tif": {
+    "bytes": 44026841,
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:24:14 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "253432107566bc47c8c69bd175fd0bed32320514583017df8d3b40154e0913f8",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E026_00_DEM/Copernicus_DSM_COG_10_N44_00_E026_00_DEM.tif"
   },
-  "RO12.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO12/RO12.parquet",
+  "Copernicus_DSM_COG_10_N44_00_E028_00_DEM.tif": {
+    "bytes": 35265620,
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:24:15 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "bd73304edfa40c74e4799ea81aacb53b1906d26aab4bd820b7d316e6c8fcda3a",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E028_00_DEM/Copernicus_DSM_COG_10_N44_00_E028_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N45_00_E021_00_DEM.tif": {
+    "bytes": 43812652,
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:24:58 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "1311edec3b97f147082f5cc404a86b522cc8f29591c74a3f15365b8e3355517c",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E021_00_DEM/Copernicus_DSM_COG_10_N45_00_E021_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif": {
+    "bytes": 43180219,
     "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5",
-    "bytes": 190013908,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
+    "last_modified": "Mon, 09 May 2022 14:24:58 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "3674b7bfdd9df159d12f34dd013b932c61ee829df5ed08621e4d43375489cd8a",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E024_00_DEM/Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif"
   },
   "Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif",
+    "bytes": 42545531,
     "date": "2026-12-10",
     "last_modified": null,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
     "sha256": "24b51fbeb6bfa747e7c8438a58d60e6af891218fdc1e15829c93c85a2251b026",
-    "bytes": 42545531,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif": {
+    "bytes": 43015030,
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:25:49 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "34afd209f6390857117a63821ce22ed5200f7490d7d733f5d41abe414ba68389",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E023_00_DEM/Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif": {
+    "bytes": 43110114,
+    "date": "2026-12-11",
+    "last_modified": "Mon, 09 May 2022 14:25:50 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "af5f5c81342bccd361cfa7bbd286f5577359fa97a13c5f55eb958827fcfc0141",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E024_00_DEM/Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif": {
+    "bytes": 43167837,
+    "date": "2026-12-11",
+    "last_modified": "Mon, 09 May 2022 14:26:40 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "471043c517b46d5f01d8eee06df0e04e61b535145721ea920a365c30bddc8a73",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E021_00_DEM/Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif": {
+    "bytes": 45057261,
+    "date": "2026-12-14",
+    "last_modified": "Mon, 09 May 2022 14:26:41 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "59fe8b19fa3a3b1d74ae72e8e906516b853d56f87f53888c669d1ef4df7f2268",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E027_00_DEM/Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif"
+  },
+  "RO11.parquet": {
+    "bytes": 222843746,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "678c5675a93e2112e050d4b7f8c809a5b15bf2ae030f40b7b70c6ff422ca5049",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO11/RO11.parquet"
+  },
+  "RO12.parquet": {
+    "bytes": 190013908,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "056dc64e8e5a2fabdd7d100a3feba6af4d7bbd7e8598dc8cb428ebf054d9a6c5",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO12/RO12.parquet"
+  },
+  "RO21.parquet": {
+    "bytes": 309886909,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "0f8b10e2401734b540ffa99da93e899086c4934ea6c5aedcd10da9362a864ad7",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO21/RO21.parquet"
+  },
+  "RO22.parquet": {
+    "bytes": 196608408,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "8adde6c6dff1ff0a2c7399bd145db21dfaca6ee8f9d27395ac8c259ab1efc078",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO22/RO22.parquet"
+  },
+  "RO31.parquet": {
+    "bytes": 288312900,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO31/RO31.parquet"
+  },
+  "RO42.parquet": {
+    "bytes": 136567845,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "b6e36904d4c86c9cfeb1b531629ec9f2c5f7ee1d9ad68059ec3886c80ca8f551",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO42/RO42.parquet"
   },
   "gedtm30_brasov_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 4294,
     "date": "2026-12-10",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "c8a0dfa9f2323e424bfe4937e4c30123dd5ee34c6938e1cc2bd17494d2637d5f",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       25.581634,
       45.636832,
       25.596367,
       45.647167
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "c8a0dfa9f2323e424bfe4937e4c30123dd5ee34c6938e1cc2bd17494d2637d5f",
-    "bytes": 4294,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E024_00_DEM/Copernicus_DSM_COG_10_N45_00_E024_00_DEM.tif",
-    "date": "2026-12-10",
-    "last_modified": "Mon, 09 May 2022 14:24:58 GMT",
-    "sha256": "3674b7bfdd9df159d12f34dd013b932c61ee829df5ed08621e4d43375489cd8a",
-    "bytes": 43180219,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
-  },
-  "gedtm30_sibiu_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
-    "date": "2026-12-10",
-    "window_bounds_lonlat": [
-      24.144367,
-      45.791506,
-      24.159188,
-      45.801873
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "368d4c6e24df234441b2361417701c153d9d9d8430a5c6ee954f53bae554123f",
-    "bytes": 3600,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+    ]
   },
   "gedtm30_brasov_window_ec679d54.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 26554,
     "date": "2026-12-10",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "c57bd4151cd429156973e554c68070781242a6018a2729684f04915a2da97c25",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       25.57091,
       45.629307,
       25.607098,
       45.65469
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "c57bd4151cd429156973e554c68070781242a6018a2729684f04915a2da97c25",
-    "bytes": 26554,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "RO11.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO11/RO11.parquet",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "678c5675a93e2112e050d4b7f8c809a5b15bf2ae030f40b7b70c6ff422ca5049",
-    "bytes": 222843746,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
-  },
-  "Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E021_00_DEM/Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif",
-    "date": "2026-12-11",
-    "last_modified": "Mon, 09 May 2022 14:26:40 GMT",
-    "sha256": "471043c517b46d5f01d8eee06df0e04e61b535145721ea920a365c30bddc8a73",
-    "bytes": 43167837,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
-  },
-  "gedtm30_oradea_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
-    "date": "2026-12-11",
-    "window_bounds_lonlat": [
-      21.921153,
-      47.04941,
-      21.936727,
-      47.060054
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "ba60e9112b5604d6f72b4bde30b7ceb746b1a94b16336382fa938161bf80ecff",
-    "bytes": 3775,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E024_00_DEM/Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif",
-    "date": "2026-12-11",
-    "last_modified": "Mon, 09 May 2022 14:25:50 GMT",
-    "sha256": "af5f5c81342bccd361cfa7bbd286f5577359fa97a13c5f55eb958827fcfc0141",
-    "bytes": 43110114,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
-  },
-  "gedtm30_sighisoara_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
-    "date": "2026-12-11",
-    "window_bounds_lonlat": [
-      24.7802,
-      46.211179,
-      24.803596,
-      46.227419
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "20f24f097eedcd16a2ad03d2a66aa1a736f7d69f56941465f8c6ac01412dcb9c",
-    "bytes": 9570,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "RO22.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO22/RO22.parquet",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "8adde6c6dff1ff0a2c7399bd145db21dfaca6ee8f9d27395ac8c259ab1efc078",
-    "bytes": 196608408,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
-  },
-  "RO21.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO21/RO21.parquet",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "0f8b10e2401734b540ffa99da93e899086c4934ea6c5aedcd10da9362a864ad7",
-    "bytes": 309886909,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
-  },
-  "RO42.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO42/RO42.parquet",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "b6e36904d4c86c9cfeb1b531629ec9f2c5f7ee1d9ad68059ec3886c80ca8f551",
-    "bytes": 136567845,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
-  },
-  "RO31.parquet": {
-    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO31/RO31.parquet",
-    "date": "2026-12-10",
-    "last_modified": null,
-    "sha256": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
-    "bytes": 288312900,
-    "licence": "ODbL 1.0 (EUBUCCO v0.2)"
-  },
-  "Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E023_00_DEM/Copernicus_DSM_COG_10_N46_00_E023_00_DEM.tif",
-    "date": "2026-12-14",
-    "last_modified": "Mon, 09 May 2022 14:25:49 GMT",
-    "sha256": "34afd209f6390857117a63821ce22ed5200f7490d7d733f5d41abe414ba68389",
-    "bytes": 43015030,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+    ]
   },
   "gedtm30_cluj_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 9211,
     "date": "2026-12-14",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "6ce67e2a0f29504aff46d7dc284f60ddac91538268c712621a2f6e0a415cecb4",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       23.577806,
       46.761549,
       23.601791,
       46.778029
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "6ce67e2a0f29504aff46d7dc284f60ddac91538268c712621a2f6e0a415cecb4",
-    "bytes": 9211,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N44_00_E028_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E028_00_DEM/Copernicus_DSM_COG_10_N44_00_E028_00_DEM.tif",
-    "date": "2026-12-14",
-    "last_modified": "Mon, 09 May 2022 14:24:15 GMT",
-    "sha256": "bd73304edfa40c74e4799ea81aacb53b1906d26aab4bd820b7d316e6c8fcda3a",
-    "bytes": 35265620,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+    ]
   },
   "gedtm30_constanta_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 5856,
     "date": "2026-12-14",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "18b1ee5653f06f8be267731b00d610242189ae9d3bcf078956bb50d0f8eb775a",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       28.646786,
       44.165686,
       28.670277,
       44.182593
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "18b1ee5653f06f8be267731b00d610242189ae9d3bcf078956bb50d0f8eb775a",
-    "bytes": 5856,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E027_00_DEM/Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif",
-    "date": "2026-12-14",
-    "last_modified": "Mon, 09 May 2022 14:26:41 GMT",
-    "sha256": "59fe8b19fa3a3b1d74ae72e8e906516b853d56f87f53888c669d1ef4df7f2268",
-    "bytes": 45057261,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+    ]
   },
   "gedtm30_iasi_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 10845,
     "date": "2026-12-14",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "d1e32800fe4b0222d3490a465f9399e231f59864458540bf14f06d7b8cc17148",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       27.568041,
       47.158094,
       27.592543,
       47.174805
-    ],
+    ]
+  },
+  "gedtm30_oradea_window.tif": {
+    "bytes": 3775,
+    "date": "2026-12-11",
     "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
     "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "d1e32800fe4b0222d3490a465f9399e231f59864458540bf14f06d7b8cc17148",
-    "bytes": 10845,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N45_00_E021_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E021_00_DEM/Copernicus_DSM_COG_10_N45_00_E021_00_DEM.tif",
-    "date": "2026-12-14",
-    "last_modified": "Mon, 09 May 2022 14:24:58 GMT",
-    "sha256": "1311edec3b97f147082f5cc404a86b522cc8f29591c74a3f15365b8e3355517c",
-    "bytes": 43812652,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
-  },
-  "gedtm30_timisoara_window.tif": {
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "ba60e9112b5604d6f72b4bde30b7ceb746b1a94b16336382fa938161bf80ecff",
     "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
-    "date": "2026-12-14",
     "window_bounds_lonlat": [
-      21.21708,
-      45.749501,
-      21.241277,
-      45.766438
-    ],
-    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
-    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "aedb48edec6649307e87380a416bac8dd51d5c2e03052e369527eee9c5313b77",
-    "bytes": 8380,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
-  },
-  "Copernicus_DSM_COG_10_N44_00_E026_00_DEM.tif": {
-    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E026_00_DEM/Copernicus_DSM_COG_10_N44_00_E026_00_DEM.tif",
-    "date": "2026-12-14",
-    "last_modified": "Mon, 09 May 2022 14:24:14 GMT",
-    "sha256": "253432107566bc47c8c69bd175fd0bed32320514583017df8d3b40154e0913f8",
-    "bytes": 44026841,
-    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"
+      21.921153,
+      47.04941,
+      21.936727,
+      47.060054
+    ]
   },
   "gedtm30_ploiesti_window.tif": {
-    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "bytes": 7690,
     "date": "2026-12-14",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "e2890fdf99bc6da8f6376c5758e381b5984c173acc2592a35b1cd86f06fbadca",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
     "window_bounds_lonlat": [
       26.006694,
       44.934198,
       26.02979,
       44.950601
-    ],
+    ]
+  },
+  "gedtm30_sibiu_window.tif": {
+    "bytes": 3600,
+    "date": "2026-12-10",
     "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
     "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
-    "sha256": "e2890fdf99bc6da8f6376c5758e381b5984c173acc2592a35b1cd86f06fbadca",
-    "bytes": 7690,
-    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "368d4c6e24df234441b2361417701c153d9d9d8430a5c6ee954f53bae554123f",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.144367,
+      45.791506,
+      24.159188,
+      45.801873
+    ]
+  },
+  "gedtm30_sighisoara_window.tif": {
+    "bytes": 9570,
+    "date": "2026-12-11",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "20f24f097eedcd16a2ad03d2a66aa1a736f7d69f56941465f8c6ac01412dcb9c",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.7802,
+      46.211179,
+      24.803596,
+      46.227419
+    ]
+  },
+  "gedtm30_timisoara_window.tif": {
+    "bytes": 8380,
+    "date": "2026-12-14",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "aedb48edec6649307e87380a416bac8dd51d5c2e03052e369527eee9c5313b77",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      21.21708,
+      45.749501,
+      21.241277,
+      45.766438
+    ]
+  },
+  "gedtm30_timisoara_window_fda33c97.tif": {
+    "bytes": 8350,
+    "date": "2026-12-15",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "140ddeb91ddbe4657bd60894148d05e52a9014ffbe006d8084a2b41fb1284782",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      21.21714,
+      45.748601,
+      21.241336,
+      45.765538
+    ]
   },
   "mapn-rgbs42s70-brasov-p0_0.png": {
     "bbox_epsg3844": [
@@ -349,6 +356,132 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=546028.50,459119.50,547328.50,460419.50&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
   },
+  "mapn-rgbs42s70-cluj-p0_0.png": {
+    "bbox_epsg3844": [
+      391631.5,
+      585740.0,
+      393231.5,
+      587340.0
+    ],
+    "bytes": 17874552,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "fbad5e669c207c2b26cd9e658c001e59532f229a4a65ca8da3ab0d2bd619245b",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=391631.50,585740.00,393231.50,587340.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-p0_0.png": {
+    "bbox_epsg3844": [
+      791848.0,
+      302967.5,
+      793448.0,
+      304567.5
+    ],
+    "bytes": 13899101,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "efaaab2116cc966006d0e6d47e9059b75cd55b5f8a409355bbfadeeaa6b03aa3",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791848.00,302967.50,793448.00,304567.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-iasi-p0_0.png": {
+    "bbox_epsg3844": [
+      694909.0,
+      632068.5,
+      696509.0,
+      633668.5
+    ],
+    "bytes": 20234812,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d757eb968413fd0d9b46eb359383c39e295c95a68d76c4831dda1d87008d60fe",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=694909.00,632068.50,696509.00,633668.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-oradea-p0_0.png": {
+    "bbox_epsg3844": [
+      266407.5,
+      621339.5,
+      267307.5,
+      622239.5
+    ],
+    "bytes": 5492313,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "bb7b55f60842700aa738f40d75b1b343fc8c5ba41e9cd726c139ad83d0105f2b",
+    "size_px": [
+      1800,
+      1800
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=266407.50,621339.50,267307.50,622239.50&bboxSR=3844&imageSR=3844&size=1800,1800&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-ploiesti-p0_0.png": {
+    "bbox_epsg3844": [
+      579671.5,
+      382223.5,
+      581271.5,
+      383823.5
+    ],
+    "bytes": 15890443,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e558b84d9f6c9160752b44e623357858b2fef49444b695db9e10a7264e68730b",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=579671.50,382223.50,581271.50,383823.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sibiu-p0_0.png": {
+    "bbox_epsg3844": [
+      433741.0,
+      477339.5,
+      434641.0,
+      478239.5
+    ],
+    "bytes": 6051967,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8241cabae1851a8cc031d17854a51f069e3eb54cde38b31162eb09ab75f35481",
+    "size_px": [
+      1800,
+      1800
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=433741.00,477339.50,434641.00,478239.50&bboxSR=3844&imageSR=3844&size=1800,1800&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sighisoara-p0_0.png": {
+    "bbox_epsg3844": [
+      483268.0,
+      523622.0,
+      484868.0,
+      525222.0
+    ],
+    "bytes": 17917042,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "208398eeacc66be9c1240fbdf9e0c992aba040ebdf9a97b92f7b0a9470b8d3f5",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=483268.00,523622.00,484868.00,525222.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-timisoara-p0_0.png": {
     "bbox_epsg3844": [
       205979.0,
@@ -366,5 +499,13 @@
       3600
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=205979.00,479166.50,207779.00,480966.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
+  "romania-latest.osm.pbf": {
+    "bytes": 335114886,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0, © OpenStreetMap contributors",
+    "sha256": "09719ad0524e494a502b5318285adbc360a69b5ac48315e5cb436d0ebbe3478b",
+    "url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf"
   }
 }
