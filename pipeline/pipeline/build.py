@@ -139,7 +139,8 @@ def build_town(town_yaml, out_dir=None):
 
     # 3. features
     raw = read_osm(crop, lon0, lat0)
-    feats = split_features(raw, half_ctx, forest=use_forest)
+    # a thin city_wall polygon becomes a wall only when this town draws walls (tiled scene with `walls:`); otherwise it stays a building
+    feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")))
     outlines, attached, orphans = _make_items(feats, half_ctx)
     outlines += orphans
     log.info("buildings: %d outlines (%d orphan parts), %d attached parts", len(outlines), len(orphans), len(attached))

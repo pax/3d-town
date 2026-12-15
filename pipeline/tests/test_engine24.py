@@ -354,3 +354,42 @@ def test_a_bridge_that_crosses_the_terrain_border_is_cut_there_and_its_ramp_stop
 def test_a_bridge_shorter_than_4_m_gets_no_deck_and_so_no_cut_in_the_ground_road():
     t = flat_terrain()
     assert bridges_mod.build_decks([bridge([(0, 0), (3, 0)])], t, None, (), REGION) == []
+
+
+# ---- brief 27: a thin city_wall polygon becomes a wall only where walls are drawn -----------------
+
+def polygon_raw(tags, geom):
+    raw = make_raw({})
+    raw["polys"] = [("way/1", tags, geom, "way")]
+    return raw
+
+
+WALL_TAGS = {"building": "yes", "barrier": "city_wall"}
+
+
+def test_a_thin_city_wall_polygon_becomes_a_wall_when_the_town_draws_walls():
+    thin = box(0, 0, 60, 2)                                     # mean width 2 A / P = 1.9 m
+    feats = split_features(polygon_raw(WALL_TAGS, thin), HALF, wall_polygons=True)
+    assert [o for o, _, _ in feats["walls"]] == ["way/1"] and feats["buildings"] == []
+    assert feats["walls"][0][2].length == pytest.approx(60, abs=1.0)        # one line along the middle
+
+
+def test_a_city_wall_polygon_stays_a_building_without_walls_or_when_it_is_wide():
+    thin = box(0, 0, 60, 2)
+    off = split_features(polygon_raw(WALL_TAGS, thin), HALF)                  # a schema-1 town, or a town without `walls:`
+    assert off["walls"] == [] and [o for o, _, _ in off["buildings"]] == ["way/1"]
+    fort = box(0, 0, 30, 30)                                      # mean width 7.5 m: a gate house or a bastion, not a wall
+    wide = split_features(polygon_raw(WALL_TAGS, fort), HALF, wall_polygons=True)
+    assert wide["walls"] == [] and [o for o, _, _ in wide["buildings"]] == ["way/1"]
+    edge = split_features(polygon_raw(WALL_TAGS, box(0, 0, 100, 4.1)), HALF, wall_polygons=True)      # 2 A / P = 3.94 m: still thin
+    assert len(edge["walls"]) == 1
+    over = split_features(polygon_raw(WALL_TAGS, box(0, 0, 100, 4.3)), HALF, wall_polygons=True)      # 4.12 m
+    assert over["walls"] == [] and len(over["buildings"]) == 1
+
+
+def test_the_thinness_test_is_the_one_of_the_wall_centreline():
+    from pipeline import walls
+    assert walls.THIN_MAX_M == 4.0 and walls.is_thin(box(0, 0, 100, 4.0)) and not walls.is_thin(box(0, 0, 10, 10))
+    ring = LineString([(0, -1), (100, -1), (100, 1), (0, 1), (0, -1)])
+    assert walls.centreline(ring).length < ring.length                       # collapsed: width 1.96 m
+    assert walls.is_thin(Polygon(ring.coords))
