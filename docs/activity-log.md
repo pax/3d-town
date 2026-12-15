@@ -490,4 +490,4 @@
 - **Measured:** without a login, `/`, `index.html`, `towns/index.json` and a town manifest answer 401; `.htaccess` answers 403.
 - **Hard:** nothing. The upload needs only the internal disk: the releases are in `viewer/public/towns/` (117 MB).
 - **Decided:** upload now with two known limits, because a rebuild needs the external disk. (1) The build reports of the nine releases carry wrong roof `level` and `reason` fields; geometry and `buildings.json` are correct. (2) Brașov and Timișoara carry the first roof colour version, not the brief 38 tuning.
-- **Not checked:** compression and cache headers. They need the login, and the owner has not created the password file yet.
+- **Not checked:** compression and cache headers. They need the login. Correction: the password file exists on the host (one entry, dated 15 Dec 02:02); the overseer assumed that it did not, without a check.
