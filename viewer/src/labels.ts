@@ -107,6 +107,11 @@ export function sourceRows(b: Building): CardRow[] {
   if (typeof b.levels === 'number') rows.push({ label: 'Etaje', value: String(b.levels) });
   const roof = roofLabel(b.roof_shape);
   if (roof) rows.push({ label: 'Acoperiș', value: roof });
+  if (b.roof_source) {
+    // Never says "culoarea reală": the colour is a family tone moved toward the sample (contract v2.9).
+    const own = b.roof_source.method.endsWith(':trusted');
+    rows.push({ label: 'Culoarea acoperișului', value: own ? 'din ortofoto 2017–2020' : 'după acoperișurile vecine, din ortofoto 2017–2020', hint: 'Nuanța este aproximativă: familia de culoare citită din imagine, nu culoarea reală.' });
+  }
   if (typeof b.roof_pitch_deg === 'number' && b.roof_pitch_deg > 0) rows.push({ label: 'Panta acoperișului', value: `≈ ${Math.round(b.roof_pitch_deg)}°` });
   if (typeof b.floor_m === 'number' && b.floor_m > 0.5) rows.push({ label: 'Soclu', value: `≈ ${fmt(b.floor_m)} m` });
   if (b.osm) rows.push({ label: 'OSM', value: b.osm });
@@ -123,7 +128,7 @@ export function partsLabel(n: number): string {
 export const PART_KIND = 'Parte a clădirii';
 
 /** Rows that describe one piece (roof, floors, plinth). The card of a whole group leaves them out. */
-const PIECE_ROWS = new Set(['Până la streașină', 'Etaje', 'Acoperiș', 'Panta acoperișului', 'Soclu', 'OSM']);
+const PIECE_ROWS = new Set(['Până la streașină', 'Etaje', 'Acoperiș', 'Culoarea acoperișului', 'Panta acoperișului', 'Soclu', 'OSM']);
 
 /** The card of a group: the name of the outline, the height of its main piece (the largest footprint, with the source of that
  *  height), the top height as a second line when it differs, and the count of pieces. `shown`: the main piece (the tallest one in a release before v2.8). */

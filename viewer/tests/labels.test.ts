@@ -56,6 +56,17 @@ describe('card rows', () => {
   });
 });
 
+describe('aerial roof colour (v2.9)', () => {
+  it('labels a roof colour that came from the image, and says so for the neighbour fallback', () => {
+    const own = sourceRows(b({ roof_colour: '#b0523a', roof_family: 'red', roof_source: { method: 'roof_colour/1:trusted', px: 200, score: 0.8 } }));
+    expect(own.find((x) => x.label === 'Culoarea acoperișului')?.value).toBe('din ortofoto 2017–2020');
+    const nb = sourceRows(b({ roof_colour: '#b0523a', roof_family: 'red', roof_source: { method: 'roof_colour/1:neighbour' } }));
+    expect(nb.find((x) => x.label === 'Culoarea acoperișului')?.value).toContain('vecine');
+    expect(JSON.stringify(own)).not.toMatch(/reală"/);
+    expect(sourceRows(b({})).some((x) => x.label === 'Culoarea acoperișului')).toBe(false);
+  });
+});
+
 describe('credits', () => {
   const sources = [
     { name: 'OpenStreetMap', url: 'https://download.geofabrik.de/europe/romania-latest.osm.pbf', licence: 'ODbL 1.0' },

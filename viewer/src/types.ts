@@ -67,6 +67,10 @@ export interface Building {
   roof_shape?: string;
   height_method: HeightMethod | string;
   height_source?: HeightSource;
+  /** Roof colour taken from the aerial image (v2.9, optional): `#rrggbb` of the scene, its family and the method. Absent: palette colour. */
+  roof_colour?: string;
+  roof_family?: string;
+  roof_source?: { method: string; px?: number; score?: number };
   centroid?: [number, number];
   /** Schema 2: the tile that holds the building. */
   tile?: string | null;
