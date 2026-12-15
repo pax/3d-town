@@ -84,6 +84,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
 - Brașov is convincing ("as much as I can tell"). The viewer looks good on the owner's phone.
 
+- [ ] Reproduction guide for other people, worldwide (owner, 2026-12-16): `docs/guide/` or a README section that takes a reader from a clean machine to a built town. Contents: the requirements; how to add a town (`town.yaml`, `index.json`); where each source comes from and what replaces it outside Romania and outside Europe (OSM extract from Geofabrik; EUBUCCO covers the EU only, so name the alternatives such as 3D-GloBFP, Overture or the Microsoft and Google open building heights, with their licences and limits; GEDTM30 and Copernicus GLO-30 are global); the projection (the code uses Stereo 70, EPSG:3844: a town elsewhere needs a local metric CRS, so the CRS must become a `town.yaml` setting first); what is Romania-specific in the code (Romanian UI copy, name tests such as "Turnul" and "Bastionul", heritage tag `ref:RO:LMI`); how to write a landmark spec; the licences and attribution of a release. Before writing: run the guide once on a town outside Romania as the test, and list every step that fails. Write it when the look work settles; the data sources document (`docs/data-sources.md`) is the base.
+
 ## Needs a person
 
 
