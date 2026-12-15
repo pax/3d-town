@@ -383,9 +383,10 @@ def sea_setup(raw, feats, terrain, terrain_box, elevation0):
         return None
     y = sea_mod.sea_y(elevation0)
     n = sea_mod.lower_under(terrain, geom, y)
+    shore = sea_mod.shore_clamp(terrain, geom, y)
     piers = sea_mod.pier_pieces(feats["piers"], geom, terrain_box)
-    log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d pier pieces",
-             geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, len(piers))
+    log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d shore nodes clamped, %d pier pieces",
+             geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, shore, len(piers))
     return {"geom": geom, "y": y, "half": terrain.half, "piers": piers}
 
 

@@ -75,3 +75,41 @@ def test_a_rail_track_has_two_thin_lines_and_a_tram_has_none():
 def test_a_rail_bridge_has_no_rail_lines_on_the_ground():
     f = split_features(raw_with({1: ([(0, 0), (100, 0)], {"railway": "rail", "bridge": "yes"})}), HALF)
     assert not f["rail_lines"] and len(f["bridges"]) == 1
+
+
+def test_shore_clamp_keeps_the_land_near_the_coast_low_and_leaves_the_rest():
+    from pipeline import sea as sea_mod
+    t = flat_terrain(level=17.0)
+    t.h[:] = 3.0                                        # land 3 m above the origin everywhere
+    sea = box(-HALF, -HALF, 0.0, HALF)                  # the west half is sea, the coastline runs along x = 0
+    y = 0.0
+    sea_mod.lower_under(t, sea, y)
+    n = sea_mod.shore_clamp(t, sea, y)
+    X, _ = np.meshgrid(t.axis, t.axis)
+    assert n > 0
+    assert (t.h[X < 0] < 0).all()                       # the sea nodes stay under the surface
+    d = X                                               # distance of a land node from the coastline
+    near = (X > 0) & (X <= sea_mod.SHORE_BAND_M)
+    assert (t.h[near] <= y + sea_mod.SHORE_LIFT_M + sea_mod.SHORE_SLOPE * d[near] + 1e-9).all()
+    assert (t.h[near] >= y + sea_mod.SHORE_LIFT_M - 1e-9).all()
+    assert (t.h[X > sea_mod.SHORE_BAND_M] == 3.0).all()     # further inland nothing changes
+
+
+def test_shore_clamp_raises_a_land_node_that_lies_below_the_sea():
+    from pipeline import sea as sea_mod
+    t = flat_terrain(level=17.0)
+    t.h[:] = -2.0
+    sea = box(-HALF, -HALF, 0.0, HALF)
+    sea_mod.lower_under(t, sea, 0.0)
+    sea_mod.shore_clamp(t, sea, 0.0)
+    X, _ = np.meshgrid(t.axis, t.axis)
+    assert (t.h[(X > 0) & (X <= 15)] >= 0.05 - 1e-9).all()
+    assert (t.h[X > 15] == -2.0).all()
+
+
+def test_shore_clamp_with_no_sea_changes_nothing():
+    from pipeline import sea as sea_mod
+    t = flat_terrain(level=17.0)
+    before = t.h.copy()
+    assert sea_mod.shore_clamp(t, None, 0.0) == 0
+    assert (t.h == before).all()
