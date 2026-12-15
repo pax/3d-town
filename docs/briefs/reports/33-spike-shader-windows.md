@@ -29,7 +29,7 @@ Frame time (software renderer, `perf.mjs` orbit adapted to `?fx=win`, 216 steps,
 
 No difference can be told from the noise. Draw calls and triangles are identical (56 calls, 333 187 triangles, Brașov). Load time (`loadMs`) about 2.0 s in both. The extra vertex pass was not timed alone; it is one linear loop over the wall positions of each tile.
 
-Unit tests: 5 files, 47 tests passed. Build: `tsc --noEmit` and `vite build` ok. E2E: see the end of this file.
+Unit tests: 5 files, 47 tests passed. Build: `tsc --noEmit` and `vite build` ok. E2E (switch off): `TOWN=fixture pnpm e2e` ALL PASSED; `TOWN=brasov pnpm e2e` ALL PASSED (parts check skipped: no group of three pieces).
 
 Selection and overlay (`check.mjs`, `?fx=win`, Brașov `o=method`, click at the screen position of fid 242): `selected: 242`, `overlay: method`, `highlight {faces: 63, expected: 63}`, no console error. The picture `shots/check-select-overlay-win.png` shows the highlight and the source colours. The windows still show on top of the overlay colours (a darker bluish tint); for a clean overlay the shader should be off while it is on.
 
