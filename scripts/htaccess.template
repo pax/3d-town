@@ -1,0 +1,54 @@
+# .htaccess for the 3D town viewer on Apache 2.4 (DreamHost shared host).
+# scripts/deploy.sh uploads this file as .htaccess in the site folder.
+# The site folder must hold only this viewer: the upload replaces an existing .htaccess
+# (the old one goes to the backup folder).
+# Every block sits in <IfModule>: a module that is missing switches its block off and does not give HTTP 500.
+
+Options -Indexes
+
+# ---- MIME types ------------------------------------------------------------
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+  AddType application/json .json
+  AddType text/javascript .js .mjs
+</IfModule>
+
+# ---- Compression -----------------------------------------------------------
+# The browser sends "Accept-Encoding: gzip, br". Apache compresses the types below on the fly.
+# AddOutputFilterByType belongs to mod_filter, so the block needs both modules.
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE model/gltf-binary application/json text/javascript application/javascript text/css text/html image/svg+xml
+  </IfModule>
+</IfModule>
+# Brotli is smaller than gzip. Remove the "#" signs only when "curl -sI -H 'Accept-Encoding: br'" shows that mod_brotli is on.
+# <IfModule mod_brotli.c>
+#   <IfModule mod_filter.c>
+#     AddOutputFilterByType BROTLI_COMPRESS model/gltf-binary application/json text/javascript application/javascript text/css text/html image/svg+xml
+#   </IfModule>
+# </IfModule>
+
+# ---- Caching ---------------------------------------------------------------
+# Town data files (towns/<id>/*.glb and buildings.json): the viewer asks for them with ?v=<built time of the release>.
+# A new release has a new URL, so the browser keeps the old file for the old URL and fetches the new file for the new URL.
+# Vite assets (assets/index-<hash>.js and .css): the file name carries a content hash.
+# The files that name other files (index.html, towns/index.json, manifest.json) are checked again on each visit.
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  <FilesMatch "\.(glb|js|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "^buildings\.json$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+# no-cache means "ask the server before you use the copy". An unchanged file costs one 304 answer without a body.
+
+# ---- Private preview (HTTP basic auth). Off by default. -----------------------
+# 1. On the host, run: htpasswd -c /home/USER/.htpasswd-3d-town visitor
+# 2. Replace the path below with the real path of that file (an absolute path, outside the web folder).
+# 3. Remove the "#" signs.
+# AuthType Basic
+# AuthName "Private preview"
+# AuthUserFile /home/USER/.htpasswd-3d-town
+# Require valid-user
