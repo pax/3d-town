@@ -15,7 +15,7 @@ from . import forest as forest_mod
 from . import roofs
 from . import sea as sea_mod
 from . import walls as walls_mod
-from .scene import PALETTE, Layer, _to_scene, add_building, ground_colour, roof_color, tree_mesh, wall_color
+from .scene import PALETTE, Layer, _to_scene, add_building, building_roof_color, ground_colour, roof_color, tree_mesh, wall_color
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
@@ -288,7 +288,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         eave = b.eave_m if b.eave_m is not None else b.height_m
         h = max(eave + OVERVIEW_ROOF_SHARE * (b.height_m - eave), 2.5)
         low, floor, _ = terrain.floor_levels(ring)
-        v, f, c = extrude(ring, floor - (floor - low) - OVERVIEW_BASE_DROP_M, floor + h, wall_color(b.fid, seed), roof_color(b.fid, seed, b.roof_shape))
+        v, f, c = extrude(ring, floor - (floor - low) - OVERVIEW_BASE_DROP_M, floor + h, wall_color(b.fid, seed), building_roof_color(b, seed, b.roof_shape))
         layer = layers.setdefault(f"ov_{b.tile}", Layer())
         layer.add(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]), f, c, b.fid)
         kept += 1

@@ -1,0 +1,146 @@
+"""Aerial stage (brief 36): alignment, masks, trust rule, fallbacks, colour range, window pieces. No network, no pinned files."""
+from types import SimpleNamespace
+
+import numpy as np
+from shapely.geometry import Polygon, box
+
+from pipeline import aerial
+from pipeline.scene import Building, building_roof_color, roof_color
+
+
+class FakeOrtho:
+    """Same interface as aerial.Ortho: a 0.5 m image whose north-west corner is (xmin, ymax) in EPSG:3844."""
+    px = 0.5
+
+    def __init__(self, rgb, xmin=0.0, ymax=None):
+        self.rgb, self.xmin = rgb, xmin
+        self.ymax = ymax if ymax is not None else rgb.shape[0] * self.px
+        self.xmax, self.ymin = xmin + rgb.shape[1] * self.px, self.ymax - rgb.shape[0] * self.px
+        self.files = ["fake"]
+        self.date = "2026-01-01"
+
+    to_px = aerial.Ortho.to_px
+
+
+def paint(img, ortho, poly, rgb):
+    """Fill `poly` (EPSG:3844) in the image."""
+    x0, y0, x1, y1 = poly.bounds
+    c0, r0 = ortho.to_px(x0, y1)
+    c1, r1 = ortho.to_px(x1, y0)
+    img[int(r0):int(r1), int(c0):int(c1)] = rgb
+
+
+def town(n=12, size=14.0, gap=10.0, rng=None):
+    """A grid of square buildings (local coordinates, origin at EPSG:3844 (500, 500))."""
+    out = []
+    for i in range(n):
+        for j in range(n):
+            x, y = -100 + i * (size + gap), -100 + j * (size + gap)
+            out.append(box(x, y, x + size, y + size))
+    return out
+
+
+def test_fit_finds_a_known_shift_and_refuses_a_flat_image():
+    e0 = n0 = 500.0
+    img = np.full((1000, 1000, 3), 110, np.uint8)
+    o = FakeOrtho(img)
+    polys = town()
+    for k, p in enumerate(polys):          # roofs in varied tones, drawn 1.5 m east and 1.0 m south of their outlines
+        s = Polygon([(x + 1.5, y - 1.0) for x, y in p.exterior.coords])
+        paint(img, o, Polygon([(x + e0, y + n0) for x, y in s.exterior.coords]), (170 + (k % 3) * 20, 90 + (k % 5) * 10, 60))
+    fit = aerial.fit_shift(o, [p.exterior for p in polys], e0, n0)
+    assert fit["trusted"], fit
+    assert abs(fit["dx"] - 1.5) <= 0.5 and abs(fit["dy"] + 1.0) <= 0.5, fit
+    flat = FakeOrtho(np.full((1000, 1000, 3), 120, np.uint8))
+    refused = aerial.fit_shift(flat, [p.exterior for p in polys], e0, n0)
+    assert not refused["trusted"]
+
+
+def test_sampler_masks_vegetation_and_shadow():
+    clay = np.tile(np.array([190, 110, 80], np.uint8), (200, 1))
+    s = aerial.sample_pixels(clay)
+    assert s["clean"] == 200 and s["veg"] == 0 and s["shadow"] == 0
+    tree = np.tile(np.array([60, 100, 50], np.uint8), (100, 1))
+    s = aerial.sample_pixels(np.vstack([clay, tree]))
+    assert abs(s["veg"] - 1 / 3) < 0.01 and s["clean"] == 200
+    assert abs(s["rgb"][0] - 190) < 1            # the tree does not pull the colour
+    dark = np.tile(np.array([40, 30, 30], np.uint8), (100, 1))
+    s = aerial.sample_pixels(np.vstack([clay, dark]))
+    assert s["shadow"] > 0.3 and s["clean"] == 200
+
+
+def test_family_never_dark_and_never_a_cast():
+    assert aerial.family(srgb := aerial.srgb_to_lab(np.array([190, 100, 70.0]))) == "red"
+    assert aerial.family(aerial.srgb_to_lab(np.array([35, 33, 36.0]))) is None          # dark neutral: never a family
+    assert aerial.family(aerial.srgb_to_lab(np.array([90, 120, 70.0]))) is None          # green cast
+    assert aerial.family(aerial.srgb_to_lab(np.array([150, 120, 170.0]))) is None        # violet cast
+    assert aerial.family(aerial.srgb_to_lab(np.array([130, 132, 140.0]))) == "grey"
+
+
+def test_scene_colour_stays_in_the_family_for_any_sample():
+    """The failure of brief 34: pink, purple and olive roofs. Whatever the sample, the scene colour keeps the hue and lightness band of the tone."""
+    rng = np.random.default_rng(3)
+    for fam in aerial.FAMILY_TONES:
+        for fid in range(60):
+            tone = aerial.srgb_to_lab(np.array(aerial.family_tone(fid, 1, fam), float))
+            sample = (rng.uniform(20, 95), rng.uniform(-40, 40), rng.uniform(-40, 40))
+            c = aerial.srgb_to_lab(np.array(aerial.scene_colour(fid, 1, fam, sample), float))
+            assert abs(c[0] - tone[0]) <= 0.5 * aerial.MAX_DL + 1.5
+            hue = lambda v: np.degrees(np.arctan2(v[2], v[1]))
+            if fam in ("red", "brown"):
+                assert abs((hue(c) - hue(tone) + 180) % 360 - 180) <= 0.5 * aerial.MAX_DH + 2
+            assert abs(np.hypot(c[1], c[2]) - np.hypot(tone[1], tone[2])) < 3
+
+
+def b_(fid, poly, h=9.0):
+    return Building(fid=fid, osm=f"way/{fid}", poly=poly, height_m=h)
+
+
+def test_trust_rule_neighbour_fallback_and_palette():
+    e0 = n0 = 300.0
+    img = np.full((1000, 1000, 3), 110, np.uint8)
+    o = FakeOrtho(img)
+    polys = town(n=4, size=14.0, gap=6.0)
+    # three clay roofs, one roof of trees, one roof far away that is red but alone
+    for p in (polys[0], polys[2], polys[3]):
+        paint(img, o, Polygon([(x + e0, y + n0) for x, y in p.exterior.coords]), (190, 105, 75))
+    tree = polys[1]
+    paint(img, o, Polygon([(x + e0, y + n0) for x, y in tree.exterior.coords]), (50, 95, 45))
+    far = box(60, 60, 74, 74)
+    bs = [b_(i + 1, p) for i, p in enumerate(polys[:4])] + [b_(99, far)]
+    paint(img, o, Polygon([(x + e0, y + n0) for x, y in far.exterior.coords]), (190, 105, 75))
+    # the loose fit sees no edges to measure here: force zero shift by a flat-gradient image outside the roofs (the fit may refuse)
+    stats = aerial.apply_roof_colour(bs, e0, n0, "fake", ortho=o)
+    by = {b.fid: b.aerial for b in bs}
+    assert {by[1].method, by[3].method, by[4].method} == {"trusted"} and by[1].family == "red"
+    assert by[2].method == "fallback_neighbour" and by[2].family == "red"        # the tree roof takes the family of its trusted neighbours
+    assert by[99].method == "trusted"
+    assert stats["by_result"]["trusted"] == 4 and stats["by_result"]["fallback_neighbour"] == 1
+
+
+def test_palette_when_alone_and_flat_roof_keeps_grey_rule():
+    e0 = n0 = 500.0
+    o = FakeOrtho(np.full((600, 600, 3), 110, np.uint8))
+    b = b_(1, box(0, 0, 14, 14))
+    aerial.apply_roof_colour([b], e0, n0, "fake", ortho=o)
+    assert b.aerial.method == "fallback_palette" and b.aerial.rgb(1, 1, "gabled") is None
+    nb = aerial.RoofColour("fallback_neighbour", "red")
+    assert nb.rgb(5, 1, "flat") is None and nb.rgb(5, 1, "gabled") is not None
+
+
+def test_switch_off_is_the_palette():
+    b = b_(7, box(0, 0, 10, 10))
+    assert b.aerial is None and building_roof_color(b, 1, "gabled") == roof_color(7, 1, "gabled") and b.roof_rgb is None
+    b.aerial = aerial.RoofColour("trusted", "red", (60.0, 20.0, 20.0), 100, 0.8)
+    assert building_roof_color(b, 1, "gabled") == b.roof_rgb != roof_color(7, 1, "gabled")
+
+
+def test_window_pieces_cover_the_window_within_the_service_limit():
+    cfg = {"size_m": 2500, "buffer_m": 0, "aerial": {}}
+    bb = aerial.window_bbox(cfg, 546028.3, 460419.4)
+    ps = aerial.pieces(bb)
+    assert len(ps) == 4 and all(w <= aerial.MAX_PX and h <= aerial.MAX_PX for _, _, _, w, h in ps)
+    assert sum(w * h for _, _, _, w, h in ps) == round((bb[2] - bb[0]) / aerial.PX_M) * round((bb[3] - bb[1]) / aerial.PX_M)
+    assert bb[2] - bb[0] >= 2500 + 2 * 50 - 1
+    cfg["aerial"]["margin_m"] = 150
+    assert len(aerial.pieces(aerial.window_bbox({**cfg, "size_m": 1500}, 0.0, 0.0))) == 1
