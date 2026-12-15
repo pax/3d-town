@@ -77,19 +77,43 @@ def test_family_never_dark_and_never_a_cast():
     assert aerial.family(aerial.srgb_to_lab(np.array([130, 132, 140.0]))) == "grey"
 
 
-def test_scene_colour_stays_in_the_family_for_any_sample():
-    """The failure of brief 34: pink, purple and olive roofs. Whatever the sample, the scene colour keeps the hue and lightness band of the tone."""
+def test_scene_colour_stays_in_the_family_for_any_rank():
+    """The failure of brief 34: pink, purple and olive roofs. Whatever the rank, the colour is a mix of two tones of the family: its lightness,
+    hue and chroma stay inside the range of the family tones (4 % brightness variation allowed)."""
     rng = np.random.default_rng(3)
-    for fam in aerial.FAMILY_TONES:
+    hue = lambda v: np.degrees(np.arctan2(v[2], v[1]))
+    for fam, tones in aerial.FAMILY_TONES.items():
+        labs = [aerial.srgb_to_lab(np.array(t, float)) for t, _ in tones]
         for fid in range(60):
-            tone = aerial.srgb_to_lab(np.array(aerial.family_tone(fid, 1, fam), float))
-            sample = (rng.uniform(20, 95), rng.uniform(-40, 40), rng.uniform(-40, 40))
-            c = aerial.srgb_to_lab(np.array(aerial.scene_colour(fid, 1, fam, sample), float))
-            assert abs(c[0] - tone[0]) <= 0.5 * aerial.MAX_DL + 1.5
-            hue = lambda v: np.degrees(np.arctan2(v[2], v[1]))
-            if fam in ("red", "brown"):
-                assert abs((hue(c) - hue(tone) + 180) % 360 - 180) <= 0.5 * aerial.MAX_DH + 2
-            assert abs(np.hypot(c[1], c[2]) - np.hypot(tone[1], tone[2])) < 3
+            rank = [-0.5, 0.0, 1.0, 1.7, rng.uniform(0, 1), rng.uniform(0, 1)][fid % 6]
+            c = aerial.srgb_to_lab(np.array(aerial.scene_colour(fid, 1, fam, rank), float))
+            assert min(l[0] for l in labs) - 4 <= c[0] <= max(l[0] for l in labs) + 4, (fam, rank, c)
+            if min(np.hypot(l[1], l[2]) for l in labs) > 8:          # the hue of a grey is not defined
+                assert min(hue(l) for l in labs) - 4 <= hue(c) <= max(hue(l) for l in labs) + 4, (fam, rank, c)
+            assert min(np.hypot(l[1], l[2]) for l in labs) - 4 <= np.hypot(c[1], c[2]) <= max(np.hypot(l[1], l[2]) for l in labs) + 4, (fam, rank, c)
+    # a lighter roof of the photo is never a darker scene colour
+    for fam in aerial.FAMILY_TONES:
+        ls = [aerial.srgb_to_lab(np.array(aerial.ramp_colour(fam, r), float))[0] for r in np.linspace(0, 1, 21)]
+        assert all(b >= a - 0.6 for a, b in zip(ls, ls[1:])), (fam, ls)
+
+
+def test_rank_is_the_share_of_darker_roofs():
+    v = np.array([10.0, 20.0, 30.0, 40.0])
+    assert aerial._rank(v, 5.0) == 0.0 and aerial._rank(v, 100.0) == 1.0 and aerial._rank(v, 20.0) == 0.375
+    assert aerial._rank(np.array([]), 3.0) == 0.5
+
+
+def test_warm_roof_of_low_chroma_is_brown_not_grey():
+    """Brief 38 audit: a roof in half shade has a low chroma but a warm cast (a >= 1, b >= 3.4). Slate has b under 3. A pale warm roof stays 'light'."""
+    assert aerial.family((52.0, 2.0, 5.0)) == "brown"
+    assert aerial.family((52.0, -1.0, 1.0)) == "grey"
+    assert aerial.family((52.0, 1.9, 2.9)) == "grey"
+    assert aerial.family((73.0, 1.8, 6.4)) == "light"
+    assert aerial.family((45.0, 2.0, 5.0)) is None           # dark and neutral: judged by its lit slope (see `judge`)
+    s = {"clean": 200, "rgb": [1, 1, 1], "veg": 0.0, "shadow": 0.0, "lum_iqr": 20.0, "lab_hi": (45.0, 2.0, 1.0), "lab_lit": (55.0, 3.0, 6.0)}
+    assert aerial.judge(s)[0] == "brown"
+    s["lab_lit"] = (55.0, -1.0, 1.0)
+    assert aerial.judge(s)[0] is None
 
 
 def b_(fid, poly, h=9.0):
@@ -131,7 +155,7 @@ def test_palette_when_alone_and_flat_roof_keeps_grey_rule():
 def test_switch_off_is_the_palette():
     b = b_(7, box(0, 0, 10, 10))
     assert b.aerial is None and building_roof_color(b, 1, "gabled") == roof_color(7, 1, "gabled") and b.roof_rgb is None
-    b.aerial = aerial.RoofColour("trusted", "red", (60.0, 20.0, 20.0), 100, 0.8)
+    b.aerial = aerial.RoofColour("trusted", "red", 0.5, 100, 0.8)
     assert building_roof_color(b, 1, "gabled") == b.roof_rgb != roof_color(7, 1, "gabled")
 
 

@@ -293,6 +293,8 @@ def sample_pixels(px):
     hi = lab[:, 1] >= np.percentile(lab[:, 1], 65)          # the most reddish third: tile pixels in a roof of tile and shade
     out["lab_med"] = [float(v) for v in np.median(srgb_to_lab(q[sun]), axis=0)]
     out["lab_hi"] = [float(v) for v in np.median(lab[hi], axis=0)]
+    lit = lq >= np.percentile(lq, 66)                        # the brightest third: the lit slope of a roof that is half in shade
+    out["lab_lit"] = [float(v) for v in np.median(lab[lit], axis=0)]
     return out
 
 
@@ -301,6 +303,7 @@ def sample_pixels(px):
 RED_A, BROWN_A = 8.0, 3.0
 GREY_C = 7.0
 LIGHT_L = 68.0
+WARM_A, WARM_B = 1.0, 3.4     # below GREY_C a colour with a >= 1 and b >= 3.4 is brown: in the audit the seen-grey roofs all have b < 3, four seen-brown roofs have b >= 3.5
 DARK_L = 50.0         # a neutral colour darker than this is shade (a roof in the shade of a tree or a wall reads blue-grey), not a grey roof
 
 
@@ -315,6 +318,8 @@ def family(lab_hi, rgb_unused=None):
     if C < GREY_C or b < 1.0:
         if L >= LIGHT_L and C < 10.0:
             return "light"
+        if a >= WARM_A and b >= WARM_B:
+            return "brown"              # a warm cast on a pale-chroma roof: a brown roof in half shade, not slate (audit, brief 38)
         return "grey" if (a > -3.0 and C < 10.0) else None
     if a >= RED_A and 25 <= h <= 68:
         return "red"
@@ -331,17 +336,14 @@ NEIGHBOUR_M = 30.0
 NEIGHBOUR_MIN = 2           # trusted neighbours needed for a family vote
 METHOD = "roof_colour/1"
 
-# Family tones: the palette of scene.py, grouped. The scene colour is one of these, shifted toward the sample (50 % of the gap in
-# lightness and hue, clamped), so that it stays inside the family: no pink, purple or olive roof can come out.
+# Family tones: the palette of scene.py, grouped. The scene colour is a mix of two neighbouring tones of the family (`ramp_colour`), chosen by the
+# lightness of the roof in the photo, so that it stays inside the family: no pink, purple or olive roof can come out.
 FAMILY_TONES = {
     "red": [((176, 82, 58), 0.30), ((150, 66, 48), 0.18), ((198, 110, 72), 0.14), ((140, 62, 56), 0.08)],
-    "brown": [((124, 78, 60), 0.35), ((148, 94, 68), 0.40), ((172, 128, 94), 0.25)],     # the middle tone is new: the photo shows aged, darker clay
+    "brown": [((100, 64, 50), 0.15), ((124, 78, 60), 0.30), ((148, 94, 68), 0.35), ((172, 128, 94), 0.20)],     # two tones are new: the photo shows aged, darker clay
     "grey": [((104, 106, 112), 0.50), ((126, 128, 131), 0.35), ((152, 151, 146), 0.15)],
     "light": [((174, 168, 156), 0.20), ((196, 190, 178), 0.20)],
 }
-FAMILY_REF = {"red": (63.0, 52.0), "brown": (59.0, 62.0), "grey": (47.0, 80.0), "light": (74.0, 75.0)}    # measured medians (Brașov, Timișoara) of (L, hue) of a typical sample of the family
-SHIFT_SHARE = 0.5
-MAX_DL, MAX_DH = 10.0, 6.0
 
 
 def lab_to_srgb(lab):
@@ -365,28 +367,42 @@ def family_tone(fid, seed, fam):
     return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in tone)
 
 
-def scene_colour(fid, seed, fam, lab_sample=None):
-    """The family tone, moved 50 % toward the lightness and hue of the sample. The chroma stays the one of the tone. Inside the family by
-    construction: lightness within 5 of the tone, hue within 3 degrees."""
-    tone = family_tone(fid, seed, fam)
-    if lab_sample is None:
-        return tone
-    L, a, b = srgb_to_lab(np.array(tone, float))
-    C, h = float(np.hypot(a, b)), float(np.degrees(np.arctan2(b, a)))
-    Ls, hs = FAMILY_REF[fam][0], FAMILY_REF[fam][1]
-    sL, sa, sb = lab_sample
-    dL = float(np.clip(sL - Ls, -MAX_DL, MAX_DL))
-    dh = float(np.clip(((np.degrees(np.arctan2(sb, sa)) - hs + 180) % 360 - 180), -MAX_DH, MAX_DH)) if np.hypot(sa, sb) >= GREY_C and fam in ("red", "brown") else 0.0
-    L2, h2 = L + SHIFT_SHARE * dL, np.radians(h + SHIFT_SHARE * dh)
-    return lab_to_srgb((L2, C * np.cos(h2), C * np.sin(h2)))
+def tone_ramp(fam):
+    """The tones of the family sorted by lightness, with the centre of each tone's share of the pool: [(position 0..1, Lab)]."""
+    tones = sorted(FAMILY_TONES[fam], key=lambda t: srgb_to_lab(np.array(t[0], float))[0])
+    total, acc, out = sum(w for _, w in tones), 0.0, []
+    for t, w in tones:
+        out.append(((acc + w / 2) / total, srgb_to_lab(np.array(t, float))))
+        acc += w
+    return out
+
+
+def ramp_colour(fam, rank):
+    """The colour on the lightness ramp of the family at `rank` (0 darkest .. 1 lightest roof of the family in the photo): a mix of two
+    neighbouring tones of the family in Lab. A mix of two in-family tones is in the family: no pink, purple or olive roof can come out."""
+    ramp = tone_ramp(fam)
+    r = float(np.clip(rank, ramp[0][0], ramp[-1][0]))
+    for (p0, l0), (p1, l1) in zip(ramp, ramp[1:]):
+        if r <= p1:
+            return lab_to_srgb(l0 + (l1 - l0) * ((r - p0) / (p1 - p0)))
+    return lab_to_srgb(ramp[-1][1])
+
+
+def scene_colour(fid, seed, fam, rank=None):
+    """No `rank`: a random tone of the family (as the palette). With `rank` (the lightness of the roof in the photo, as the share of the
+    roofs of its family that are darker): the colour at that place on the ramp of the family, with a small brightness variation per fid."""
+    if rank is None:
+        return family_tone(fid, seed, fam)
+    k = np.random.default_rng([seed, fid, 4]).uniform(-0.04, 0.04)
+    return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in ramp_colour(fam, rank))
 
 
 @dataclass
 class RoofColour:
-    """The aerial result of one building. `method`: trusted | fallback_neighbour | fallback_palette."""
+    """The aerial result of one building. `method`: trusted | fallback_neighbour | fallback_palette. `rank`: lightness rank in its family."""
     method: str
     family: str | None = None
-    lab: tuple | None = None
+    rank: float | None = None
     px: int = 0
     score: float = 0.0
 
@@ -396,7 +412,7 @@ class RoofColour:
             return None
         if self.method == "fallback_neighbour" and shape == "flat":
             return None             # a flat roof keeps the grey palette rule where the photo gives no sample of its own
-        return scene_colour(fid, seed, self.family, self.lab if self.method == "trusted" else None)
+        return scene_colour(fid, seed, self.family, self.rank)
 
     def source(self):
         if self.method == "fallback_palette":
@@ -412,10 +428,19 @@ def judge(s):
     if s["clean"] < MIN_PX or s["rgb"] is None or s["veg"] >= MAX_VEG_SHARE or s["shadow"] >= MAX_SHADOW_SHARE or s["lum_iqr"] > LUM_IQR_CAP:
         return None, 0.0
     fam = family(s["lab_hi"])
+    if fam is None and s["lab_hi"][0] < DARK_L and family(s["lab_lit"]) == "brown":
+        fam = "brown"       # a dark neutral roof whose lit slope is warm and not dark: a brown roof in half shade (audit, brief 38)
     if fam is None:
         return None, 0.0
     score = min(1.0, s["clean"] / (5 * MIN_PX)) * (1 - 0.5 * max(s["veg"] / MAX_VEG_SHARE, s["shadow"] / MAX_SHADOW_SHARE, s["lum_iqr"] / LUM_IQR_CAP))
     return fam, round(float(max(score, 0.0)), 2)
+
+
+def _rank(sorted_values, v):
+    """Share of the values that are darker than v (ties count half): 0 darkest .. 1 lightest."""
+    if len(sorted_values) == 0:
+        return 0.5
+    return float((np.searchsorted(sorted_values, v, "left") + np.searchsorted(sorted_values, v, "right")) / 2 / len(sorted_values))
 
 
 def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
@@ -437,8 +462,11 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
         fam, score = judge(s)
         rows[b.fid] = s
         if fam is not None:
-            b.aerial = RoofColour("trusted", fam, tuple(s["lab_hi"]), s["clean"], score)
+            b.aerial = RoofColour("trusted", fam, None, s["clean"], score)
             trusted[b.fid] = b
+    Ls = {f: np.sort([rows[fid]["lab_med"][0] for fid, b in trusted.items() if b.aerial.family == f]) for f in FAMILY_TONES}
+    for fid, b in trusted.items():
+        b.aerial.rank = _rank(Ls[b.aerial.family], rows[fid]["lab_med"][0])
     # neighbours: the plurality family of the trusted roofs within 30 m (at least two), else the palette
     tb = list(trusted.values())
     tree = STRtree([b.poly.representative_point() for b in tb]) if tb else None
@@ -453,7 +481,12 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
                 top, n = max(((f, votes.count(f)) for f in sorted(set(votes))), key=lambda t: t[1])
                 if n * 2 > len(votes):
                     fam = top
-        b.aerial = RoofColour("fallback_neighbour", fam) if fam else RoofColour("fallback_palette")
+        if not fam:
+            b.aerial = RoofColour("fallback_palette")
+            continue
+        own = rows[b.fid].get("lab_med")        # the family comes from the neighbours, the lightness from the roof's own pixels when it has any
+        rank = _rank(Ls[fam], own[0]) if own is not None and rows[b.fid]["clean"] >= MIN_PX // 2 else float(np.median([tb[i].aerial.rank for i in sorted(idx) if tb[i].aerial.family == fam]))
+        b.aerial = RoofColour("fallback_neighbour", fam, rank)
     n = max(len(cand), 1)
     by = {k: sum(b.aerial.method == k for b in cand) for k in ("trusted", "fallback_neighbour", "fallback_palette")}
     fams = {f: sum(b.aerial.family == f for b in cand if b.aerial.method == "trusted") for f in FAMILY_TONES}
