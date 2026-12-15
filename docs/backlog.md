@@ -99,7 +99,12 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 ## Owner direction, 2026-12-16
 
 - Owner, 2026-12-16 (later the same day): windows on by default "until a better solution". The project will get as much as possible from aerial imagery and other usable data, with an automated detail extractor. Iași scene change: later.
-- [~] (agent, 2026-12-16) Brief 35 (Opus): aerial imagery sources for Romania with measured samples, and the extractor design (`docs/briefs/35-aerial-sources-and-extractor.md`).
+- [x] Brief 35: aerial sources and extractor design (`docs/specs/aerial-extractor.md`, `docs/briefs/reports/35-aerial-sources.md`). Found: MApN `Ortofoto/RGBS42S70`, about 0.5 m, all nine towns.
+- [~] (agent, 2026-12-16) Brief 36: `aerial-1`, the aerial stage and roof colour, on for Brașov and Timișoara (`docs/briefs/36-aerial-1-roof-colour.md`).
+- [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
+- [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
+- [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.
+- [ ] `docs/data-sources.md`: apply the remaining corrections of report 35 (§5.5 Panoramax count 92 against 188, KartaView restricted; §5.8 new Google clauses; rows for APIA, Copernicus VHR, OpenAerialMap).
 - [x] Windows on by default; `?fx=off` turns them off; credits line added.
 - [ ] Windows, clean version (after brief 32): wall origin per face, building class, pattern off under the source overlay, "fațade ilustrative" in the credits.
 - [ ] Waits for owner: Google imagery as an extractor input. The overseer does not let agents fetch it: the terms forbid automated extraction, whatever the copyright status of facts. Brief 35 quotes the current clauses; a written licence or permission would change this.

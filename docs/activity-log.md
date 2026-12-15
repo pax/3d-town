@@ -427,3 +427,12 @@
 - **Done:** windows on by default (owner: "yes, until a better solution"). `viewer/src/fx.ts`: `fx !== 'off'`; `?fx=off` turns them off. Credits panel: "Ferestrele și fațadele sunt ilustrative."
 - **Measured with windows on:** 49 unit tests; build ok; e2e ALL PASSED on fixture, fixture-tiled, brasov. Cluj was still running at the commit.
 - **Not done:** the pattern still tints the height-source overlay; windows are cut at corners; sheds get windows. Not checked on a phone.
+
+### 2026-12-16 — Brief 35: aerial sources and the extractor design (Opus; merged)
+
+- **Done:** survey of 15 sources with samples (22 MB, `sources/aerial-samples/`); `docs/specs/aerial-extractor.md`; Google terms quoted with dates.
+- **Measured:** MApN `Ortofoto/RGBS42S70` shows about 0.5 m of real detail (down-and-up-sampling loss: RMS 2.2 at 0.5 m, 5.0 at 1.0 m, 7.6 at 1.5 m); all nine towns covered; reddest 5% of pixels RGB (191,157,134) against (166,153,162) in the 1.5 m image; shift to OSM in Brașov +1.75 m east, −0.75 m north; no clear fit in Cluj. Ridge probe: edge within 15° of the long axis for 76% (Brașov, n=67) and 60% (Cluj, n=87).
+- **Seen (overseer):** the Brașov sample is clear and warm: single roofs, ridges, the paving of the square, cars and tree crowns are visible. This reverses my "no" to roof colours, which held for the 1.5 m image only.
+- **Hard:** a range request on the 10 GB zip started a full download; 1.26 GB landed in the work folder before the timeout and was deleted. The 200 MB sample budget was broken once. `data-sources.md` said the server accepts range requests: corrected.
+- **Decided (overseer):** use the service under the CC BY 4.0 of the dataset page that lists it, for the private pilot; confirm with AIGA before publication. Accept contract v2.9 as proposed. Start `aerial-1` (brief 36) on Brașov and Timișoara, off elsewhere. Google stays out: the Map Tiles policy forbids "Image analysis; Machine interpretation; Object detection; Geodata extraction", and an exception needs an amendment signed by both parties.
+- **Not reached:** ANCPI geoportal (DNS), EEA image services, Mapillary (token), municipal portals one by one.
