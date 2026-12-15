@@ -417,7 +417,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks = extra
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)

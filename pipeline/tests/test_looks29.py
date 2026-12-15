@@ -131,3 +131,29 @@ def test_main_ties_go_to_the_lowest_fid():
     a = Building(fid=5, osm="way/1", poly=box(0, 0, 10, 10), height_m=9.0, parent="way/9")
     b = Building(fid=2, osm="way/2", poly=box(10, 0, 20, 10), height_m=12.0, parent="way/9")
     assert _group_table([a, b])["way/9"]["main"] == 2
+
+
+def test_overview_forest_tone_is_darker_mottled_and_a_function_of_the_position():
+    from pipeline import tiled
+    x, y = np.meshgrid(np.arange(0, 600, 20.0), np.arange(0, 600, 20.0))
+    k = tiled.forest_tone(x.ravel(), y.ravel(), 1)
+    assert (k < 1.0).mean() > 0.9 and k.min() > 0.75 and k.max() < 1.05
+    assert k.std() > 0.02                                                   # mottled, not flat
+    assert (tiled.forest_tone(x.ravel(), y.ravel(), 1) == k).all()          # same input, same tone
+
+
+def test_overview_trees_take_every_nth_forest_point_and_stay_in_their_tile():
+    from pipeline import tiled
+    from pipeline.tiles import Tiling
+    til = Tiling(1500, 500)
+    rng = np.random.default_rng(3)
+    pts = rng.uniform(-700, 700, size=(400, 2))
+    coarse = flat_terrain(level=5.0)
+    out = tiled.overview_trees(pts, coarse, 1, til)
+    n = sum(len(v[1]) // 6 for v in out.values())
+    assert n == len(range(0, 400, tiled.OVERVIEW_TREE_EVERY))                # 6 triangles each
+    for (i, j), (v, f, c) in out.items():
+        assert len(c) == len(v) and f.max() < len(v)
+        x0, y0, x1, y1 = til.local_box(i, j)
+        assert (v[:, 0] > x0 - 6).all() and (v[:, 0] < x1 + 6).all()         # a cone may reach over the edge by its radius
+    assert tiled.overview_trees(None, coarse, 1, til) == {} and tiled.overview_trees(np.zeros((0, 2)), coarse, 1, til) == {}

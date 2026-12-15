@@ -31,6 +31,10 @@ OVERVIEW_PLAZA_OPEN_M = 3.0       # pedestrian areas narrower than twice this dr
 OVERVIEW_PLAZA_MIN_M2 = 600.0     # a pedestrian area stays in the overview from this size
 OVERVIEW_SURFACE_SIMPLIFY_M = 1.0
 OVERVIEW_RAIL_WIDEN_M = 1.5       # a track strip grows by this on each side in the overview (3 m to 6 m)
+OVERVIEW_TREE_EVERY = 4           # the overview draws one forest tree out of this many (brief 29), static cones, bigger than the tile trees
+OVERVIEW_TREE_SCALE = 1.5
+OVERVIEW_FOREST_DARK = 0.90       # the forest tone in the overview is this much darker, with a noise of +-OVERVIEW_FOREST_NOISE (brief 29)
+OVERVIEW_FOREST_NOISE = 0.10
 OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
 
 
@@ -179,7 +183,37 @@ def overview_surfaces(surfaces, main_roads=None):
     return [(k, g) for k, g in out if not g.is_empty]
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=()):
+def forest_tone(x, y, seed=1):
+    """Brief 29: a factor for the forest colour at local points: darker than the plain tone and mottled, so that a wooded hill reads as canopy
+    from far. A function of the position (a hash of the cell and a smooth wave), so that it does not depend on the tiling."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    h = np.sin(np.floor(x / 20.0) * 12.9898 + np.floor(y / 20.0) * 78.233 + seed) * 43758.5453
+    h = h - np.floor(h)                                   # per-cell value in [0, 1)
+    wave = np.sin(x / 55.0 + seed) * np.cos(y / 70.0 - seed)
+    return OVERVIEW_FOREST_DARK * (1 + OVERVIEW_FOREST_NOISE * (0.7 * (2 * h - 1) + 0.3 * wave))
+
+
+def overview_trees(forest_points, coarse, seed, tiling):
+    """Static cones for the overview: every OVERVIEW_TREE_EVERY-th forest point, OVERVIEW_TREE_SCALE times the tile size. Return {(i, j): (vertices,
+    faces, colours)} in scene axes."""
+    if forest_points is None or not len(forest_points):
+        return {}
+    sz = forest_mod.sizes(forest_points, seed)
+    keep = np.arange(0, len(forest_points), OVERVIEW_TREE_EVERY)
+    pv, pf, pc = forest_mod.prototype()
+    out = {}
+    owner = np.array([tiling.index(x, y) for x, y in forest_points[keep]])
+    for ij in {tuple(o) for o in owner}:
+        sel = keep[(owner[:, 0] == ij[0]) & (owner[:, 1] == ij[1])]
+        p, r = forest_points[sel], sz[sel] * OVERVIEW_TREE_SCALE
+        ground = coarse.height(p[:, 0], p[:, 1]) - forest_mod.GROUND_DROP_M
+        v = (pv[None] * np.stack([r[:, 0], r[:, 1], r[:, 0]], 1)[:, None] + np.column_stack([p[:, 0], ground, -p[:, 1]])[:, None]).reshape(-1, 3)
+        f = (pf[None] + (np.arange(len(sel)) * len(pv))[:, None, None]).reshape(-1, 3)
+        out[ij] = (v, f, np.tile(pc, (len(sel), 1)))
+    return out
+
+
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -195,10 +229,14 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         for key in ("green", "forest", "water"):
             g = cover.get(key)
             if g is not None and not g.is_empty:
-                cols[shapely.contains_xy(g, x, y)] = PALETTE[key]
+                inside = shapely.contains_xy(g, x, y)
+                cols[inside] = PALETTE[key]
+                if key == "forest" and inside.any():
+                    cols[inside] = np.clip(cols[inside] * forest_tone(x[inside], y[inside], seed)[:, None], 0, 255).astype(np.uint8)
         return cols
 
     layers, normals = {}, {}
+    trees = overview_trees(forest_points, coarse, seed, tiling)
     flat = overview_surfaces(surfaces, main_roads)
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
@@ -206,6 +244,8 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], "SENW", colour_at)
         layer = Layer(False)
         layer.add(v, f, c)
+        if (i, j) in trees:       # static forest cones in the `ovb_` node (flat shaded, no NORMAL, gives way to the loaded tile)
+            layers.setdefault(f"ovb_{tid}", Layer(False)).add(*trees[(i, j)])
         layers[f"ovt_{tid}"] = layer
         normals[f"ovt_{tid}"] = n
         roads = Layer(False)
