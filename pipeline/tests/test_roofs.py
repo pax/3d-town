@@ -369,3 +369,117 @@ def test_plinth_band_under_the_floor_on_a_slope():
     assert res.z_floor - res.z_low == pytest.approx(5.0)
     flat = build([house(1, box(0, 0, 10, 10), 9.0)], Terrain(half, 10.0, np.zeros((n + 1, n + 1)), 0.0))[0]
     assert flat.z_floor == flat.z_low
+
+
+# ---- brief 27: roof cap for tall buildings -----------------------------------------------------
+
+BLOCK = box(0, 0, 40, 14)
+
+
+def rise(res):
+    return res.height_m - res.eave_m
+
+
+@pytest.mark.parametrize("tags, flat", [
+    ({"building": "apartments"}, True),
+    ({"building": "yes"}, True),
+    ({}, True),                                                    # no building value counts as "yes"
+    ({"building": "office"}, True),
+    ({"building": "house"}, False),                                # a house is not in the list
+    ({"building": "apartments", "building:levels": "4"}, False),   # a level tag: the floor-count rule decides
+    ({"building": "apartments", "roof:shape": "hipped"}, False),   # a roof tag wins
+    ({"building": "apartments", "roof:angle": "30"}, False),       # any roof:* tag
+    ({"building": "yes", "historic": "building"}, False),          # a heritage building keeps the old rule
+    ({"building": "yes", "wikidata": "Q1"}, False),
+    ({"building": "church"}, False),
+])
+def test_a_tall_untagged_block_is_flat_and_keeps_its_total_height(tags, flat):
+    h = roofs.TALL_BLOCK_MIN_H + 2.0
+    res = build([house(1, BLOCK, h, tags)])[0]
+    assert (res.shape == "flat") == flat, (tags, res.shape)
+    if flat:
+        assert res.height_m == h and res.reason == "tall block without roof or level tag"      # the walls rise to the total height
+        assert check_result(res, h) is None
+
+
+def test_the_tall_block_rule_starts_at_the_stated_height_and_skips_floor_count_walls():
+    just_under = build([house(1, BLOCK, roofs.TALL_BLOCK_MIN_H - 0.1, {"building": "yes"})])[0]
+    assert just_under.shape != "flat"
+    hinted = build([house(1, BLOCK, 20.0, {"building": "yes"}, eave_hint=14.0)])[0]      # a reviewed eave: the roof stays
+    assert hinted.shape != "flat" and hinted.eave_m == 14.0
+
+
+def test_every_pitched_roof_rise_is_capped_but_a_church_a_tower_and_a_roof_height_tag_keep_the_old_limit():
+    h = 24.0                                  # old budget min(12, 21.5) = 12 m
+    cap = roofs.RISE_CAP_M
+    house_ = build([house(1, BLOCK, h, {"building": "house"})])[0]
+    assert rise(house_) == pytest.approx(cap, abs=0.01) and house_.eave_m == pytest.approx(h - cap, abs=0.01)
+    assert check_result(house_, h) is None
+    tagged = build([house(2, BLOCK, h, {"building": "apartments", "roof:shape": "hipped"})])[0]
+    assert rise(tagged) <= cap + 0.01
+    church = build([house(3, box(0, 0, 14, 40), h, {"building": "church"})])[0]
+    assert rise(church) > cap + 1.0           # 55 degrees on a 7 m half width: about 10 m
+    tower = build([house(4, box(0, 0, 14, 14), h, {"building": "tower"})])[0]
+    assert tower.shape == "tower" and rise(tower) > cap + 1.0
+    heritage = build([house(5, BLOCK, h, {"building": "house", "historic": "building"})])[0]
+    assert rise(heritage) > cap + 1.0
+    mapped = build([house(6, BLOCK, h, {"building": "house", "roof:shape": "gabled", "roof:height": "9"})])[0]
+    assert rise(mapped) == pytest.approx(9.0, abs=0.01)       # a roof height from a mapper is a measurement
+
+
+def test_the_rise_cap_does_not_change_a_roof_under_it():
+    for h in (6.0, 9.0, 12.0):            # min(0.5 h, h - 2.5) is at most 6 m here: the old budget, unchanged
+        res = build([house(1, BLOCK, h, {"building": "house"})])[0]
+        assert rise(res) == pytest.approx(min(0.5 * h, h - 2.5), abs=0.01)
+
+
+# ---- brief 27: large churches, round outlines ----------------------------------------------------
+
+@pytest.mark.parametrize("kind", ["church", "cathedral", "chapel", "monastery", "synagogue", "mosque", "temple"])
+def test_a_large_place_of_worship_is_not_flat(kind):
+    big = box(0, 0, 60, 30)               # 1,800 m2
+    assert _classify(big, {"building": kind}, "building")["type"] == "row"
+    assert _classify(big, {"building": "yes"}, "building")["type"] == "flat"           # the area rule stays for other types
+    assert _classify(big, {"building": "retail", "building:levels": "2"}, "building")["type"] == "flat"
+    assert not is_flat(big, {"building": kind})
+
+
+def regular_polygon(n, radius, cx=0.0, cy=0.0):
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return Polygon([(cx + radius * np.cos(a), cy + radius * np.sin(a)) for a in ang])
+
+
+def test_a_small_round_outline_gets_a_cone_and_a_large_one_a_flat_roof():
+    small = regular_polygon(24, 6.0)                              # 108 m2
+    res = build([house(1, small, 11.0, {"building": "yes"})])[0]
+    assert res.shape == "cone" and res.level == 0
+    assert check_result(res, 11.0) is None                        # closed, up-facing, ridge at the height
+    apex = max(v[:, 2].max() for v, _ in res.roofs)
+    assert apex == pytest.approx(res.height_m, abs=0.01)
+    pts = np.concatenate([v for v, _ in res.roofs])
+    top = pts[pts[:, 2] > apex - 1e-6][:, :2]
+    assert len(np.unique(top.round(4), axis=0)) == 1              # one apex: no starburst
+    assert len(res.roofs) == 24
+    large = regular_polygon(24, 15.0)                             # 700 m2
+    res = build([house(2, large, 11.0, {"building": "yes"})])[0]
+    assert res.shape == "flat" and res.reason == "large round outline"
+    assert check_result(res, 11.0) is None
+
+
+@pytest.mark.parametrize("poly", [regular_polygon(7, 6.0), box(0, 0, 12, 12), box(0, 0, 40, 6), L_SHAPE])
+def test_other_outlines_are_not_round(poly):
+    assert not roofs.round_outline(poly)
+
+
+def test_a_round_outline_needs_eight_vertices_and_a_high_isoperimetric_ratio():
+    assert roofs.round_outline(regular_polygon(8, 6.0))           # ratio 0.95
+    assert not roofs.round_outline(regular_polygon(6, 6.0))       # ratio 0.91 but six vertices
+    ellipse = Polygon([(10 * np.cos(a), 3 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 32, endpoint=False)])
+    assert not roofs.round_outline(ellipse)                       # ratio 0.66: a long oval keeps the skeleton
+    assert not roofs.round_outline(regular_polygon(24, 6.0).difference(regular_polygon(12, 2.0)))      # a ring has a hole
+
+
+def test_a_round_tower_gets_a_cone_with_the_tower_pitch():
+    res = build([house(1, regular_polygon(16, 3.0), 18.0, {"building": "tower"})])[0]
+    assert res.shape == "cone" and check_result(res, 18.0) is None
+    assert rise(res) == pytest.approx(np.sqrt(res.poly.area / np.pi) * np.tan(np.radians(60.0)), abs=0.01)      # pitch 60 on the mean radius, no cap

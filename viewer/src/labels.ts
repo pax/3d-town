@@ -39,6 +39,7 @@ export const ROOFS: Record<string, string> = {
   gambrel: 'mansardă în două ape',
   dome: 'cupolă',
   round: 'rotundă',
+  cone: 'conică',
   onion: 'în formă de bulb',
   saltbox: 'asimetrică',
   double_saltbox: 'asimetrică, dublă',

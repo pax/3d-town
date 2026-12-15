@@ -23,6 +23,7 @@ dev = ["pytest"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: builds a whole town twice (about a minute); skip with -m \"not slow\""]
 
 [build-system]
 requires = ["hatchling"]

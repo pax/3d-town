@@ -212,7 +212,7 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     """
     layers = {"terrain": Layer(False), "roads": Layer(False), "water": Layer(False),
               "green": Layer(False), "walls": Layer(), "roofs": Layer(), "context": Layer(),
-              "landmarks": Layer(), "trees": Layer(False), "piers": Layer(False),
+              "landmarks": Layer(), "landmarks_unlit": Layer(), "trees": Layer(False), "piers": Layer(False),
               "rails": Layer(False), "bridges": Layer(False)}
     v, f, c = terrain.mesh(PALETTE["terrain"])
     n = (terrain.n + 1) ** 2                       # the grid nodes come before the skirt
@@ -231,7 +231,11 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     for b in buildings:
         if b.model is not None:
-            layers["landmarks"].add(*b.model.arrays(), fid=b.fid)
+            if b.model.has_unlit:       # contract v2.4: the faces that the viewer draws without lighting, in one file as in a tile
+                layers["landmarks_unlit"].add(*b.model.arrays(unlit=True), fid=b.fid)
+            lit = b.model.arrays(unlit=False)
+            if lit is not None:
+                layers["landmarks"].add(*lit, fid=b.fid)
     generated = [b for b in buildings if b.model is None]
     landmark_outlines = [b.poly for b in buildings if b.model is not None]
     results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})

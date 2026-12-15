@@ -1,5 +1,7 @@
 """Download and pin the source files. Everything goes to the sources folder on the NAS."""
+from contextlib import contextmanager
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import logging
@@ -27,15 +29,61 @@ LICENCES = {"osm": "ODbL 1.0, © OpenStreetMap contributors",
             "dem": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)"}
 
 
-LOCK = Path(__file__).resolve().parents[1] / "sources.lock.json"     # a copy of SOURCES.json that git tracks
+LOCK = Path(__file__).resolve().parents[1] / "sources.lock.json"     # a copy of the pins that builds of this repository use; git tracks it
 
 
-def _save(registry_path, registry):
-    """Write SOURCES.json on the NAS and its copy in the repository (the NAS file is not in git)."""
-    text = json.dumps(registry, indent=2, ensure_ascii=False) + "\n"
-    for path in (registry_path, LOCK):        # write only when the content changes: a build of unchanged inputs leaves both files alone (L12)
-        if not path.exists() or path.read_text() != text:
-            path.write_text(text)
+def _dump(registry):
+    return json.dumps(registry, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def _read(path):
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def _write_atomic(path, text):
+    """Write `text` to a temporary file in the same folder and rename it: a reader sees the old or the new file, never half of one."""
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+@contextmanager
+def registry_lock(registry_path):
+    """An exclusive lock on `<registry>.lock` (flock): two builds on the same machine pin one after the other."""
+    registry_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(registry_path.with_name(registry_path.name + ".lock"), "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _merge(registry_path, name, entry):
+    """The body of `pin`; the caller holds `registry_lock` (the lock is not reentrant)."""
+    registry = _read(registry_path)
+    old = registry.get(name)
+    if old is not None and old["sha256"] != entry["sha256"]:
+        raise RuntimeError(f"{name} is pinned with sha256 {old['sha256']}, not {entry['sha256']}")
+    if old is None:
+        registry[name] = entry
+        _write_atomic(registry_path, _dump(registry))
+    entry = registry[name]
+    copy = _read(LOCK)
+    if copy.get(name) != entry:
+        copy[name] = entry
+        _write_atomic(LOCK, _dump(copy))
+    return entry
+
+
+def pin(registry_path, name, entry):
+    """Record `entry` under `name`. Under the lock: read SOURCES.json again, merge the entry, write a temporary file and rename it,
+    keys sorted (brief 27, review M3). A name that is pinned with another sha256 is an error: a pin never changes. The copy in the
+    repository (`LOCK`) gets only the entries that this build uses, not the whole registry of the machine, so that a branch does not
+    pick up the pins of other work. Nothing is written when both files already hold the entry (a build of unchanged inputs, L12).
+    Return the entry that the registry holds."""
+    with registry_lock(registry_path):
+        return _merge(registry_path, name, entry)
 
 
 def sha256(path):
@@ -52,14 +100,14 @@ def ensure(url, licence):
     """Return the local path of `url`. Download if missing. Check the sha256 against SOURCES.json."""
     SOURCES.mkdir(parents=True, exist_ok=True)
     registry_path = SOURCES / "SOURCES.json"
-    registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
+    registry = _read(registry_path)
     name = url.rsplit("/", 1)[1]
     path = SOURCES / name
     if not path.exists() and (SOURCES / "eubucco" / name).exists():
         path = SOURCES / "eubucco" / name        # the other EUBUCCO regions are pinned in this subfolder
     if not path.exists():
         log.info("download %s", url)
-        tmp = path.with_suffix(path.suffix + ".part")
+        tmp = path.with_suffix(path.suffix + f".{os.getpid()}.part")
         with requests.get(url, stream=True, timeout=60) as r:
             r.raise_for_status()
             last_modified = r.headers.get("Last-Modified")
@@ -67,21 +115,20 @@ def ensure(url, licence):
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
         tmp.rename(path)
-        registry[name] = {"url": url, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                          "last_modified": last_modified, "sha256": sha256(path), "bytes": path.stat().st_size,
-                          "licence": licence}
+        entry = {"url": url, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                 "last_modified": last_modified, "sha256": sha256(path), "bytes": path.stat().st_size,
+                 "licence": licence}
     else:
         digest = sha256(path)
         entry = registry.get(name)
         if entry is None:
             log.info("pin existing %s", name)
             date = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
-            registry[name] = {"url": url, "date": date, "last_modified": None, "sha256": digest,
-                              "bytes": path.stat().st_size, "licence": licence}
+            entry = {"url": url, "date": date, "last_modified": None, "sha256": digest,
+                     "bytes": path.stat().st_size, "licence": licence}
         elif entry["sha256"] != digest:
             raise RuntimeError(f"{name} changed on disk: sha256 {digest} differs from SOURCES.json {entry['sha256']}")
-    _save(registry_path, registry)
-    return path, registry[name]
+    return path, pin(registry_path, name, entry)
 
 
 def crop_osm(pbf, bbox, out):
@@ -90,10 +137,15 @@ def crop_osm(pbf, bbox, out):
     if out.exists() and out.stat().st_mtime >= pbf.stat().st_mtime:
         return out
     b = ",".join(f"{v:.6f}" for v in bbox)
+    part = out.with_name(f"{out.name}.{os.getpid()}.part")      # a second build of the town never reads half a crop
     cmd = ["osmium", "extract", f"--bbox={b}", "--strategy=smart", "-S", "types=multipolygon",
-           "--overwrite", "-o", str(out), str(pbf)]
+           "--overwrite", "-f", "osm", "-o", str(part), str(pbf)]
     log.info("osmium extract (bbox %s)", b)
-    subprocess.run(cmd, check=True)
+    try:
+        subprocess.run(cmd, check=True)
+        os.replace(part, out)
+    finally:
+        part.unlink(missing_ok=True)
     return out
 
 
@@ -117,7 +169,6 @@ def ensure_gedtm30(town_id, bounds):
 
     SOURCES.mkdir(parents=True, exist_ok=True)
     registry_path = SOURCES / "SOURCES.json"
-    registry = json.loads(registry_path.read_text()) if registry_path.exists() else {}
     name = f"gedtm30_{town_id}_window.tif"
     path = SOURCES / name
     if path.exists() and not _window_covers(path, bounds):
@@ -126,10 +177,11 @@ def ensure_gedtm30(town_id, bounds):
         name = f"gedtm30_{town_id}_window_{tag}.tif"
         path = SOURCES / name
     if path.exists():
-        entry = registry.get(name)
+        with registry_lock(registry_path):      # a window that another build has just renamed is pinned before the lock opens
+            entry = _read(registry_path).get(name)
         if entry is None or entry["sha256"] != sha256(path):
             raise RuntimeError(f"{name} does not match SOURCES.json")
-        return path, entry
+        return path, pin(registry_path, name, entry)
     log.info("read the GEDTM30 window %s", bounds)
     with rasterio.Env(GDAL_HTTP_TIMEOUT=60, GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         with rasterio.open("/vsicurl/" + GEDTM_URL) as src:
@@ -139,13 +191,19 @@ def ensure_gedtm30(town_id, bounds):
             nodata = src.nodata
     if (nodata is not None and (dem == nodata).any()) or not np.isfinite(dem).all() or (dem > 1e6).any():
         raise RuntimeError("the GEDTM30 window holds NoData cells: stop")
-    with rasterio.open(path, "w", driver="GTiff", height=dem.shape[0], width=dem.shape[1], count=1,
-                       dtype="float32", crs="EPSG:4326", transform=transform, compress="lzw") as dst:
-        dst.write(dem.astype("float32"), 1)
-    head = requests.head(GEDTM_URL, timeout=60)
-    registry[name] = {"url": GEDTM_URL, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                      "window_bounds_lonlat": [round(b, 6) for b in bounds],
-                      "etag": head.headers.get("ETag"), "last_modified": head.headers.get("Last-Modified"),
-                      "sha256": sha256(path), "bytes": path.stat().st_size, "licence": LICENCES["gedtm30"]}
-    _save(registry_path, registry)
-    return path, registry[name]
+    part = path.with_name(f"{path.name}.{os.getpid()}.part")        # written beside the target, renamed when complete
+    try:
+        with rasterio.open(part, "w", driver="GTiff", height=dem.shape[0], width=dem.shape[1], count=1,
+                           dtype="float32", crs="EPSG:4326", transform=transform, compress="lzw") as dst:
+            dst.write(dem.astype("float32"), 1)
+        head = requests.head(GEDTM_URL, timeout=60)
+        entry = {"url": GEDTM_URL, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                 "window_bounds_lonlat": [round(b, 6) for b in bounds],
+                 "etag": head.headers.get("ETag"), "last_modified": head.headers.get("Last-Modified"),
+                 "sha256": sha256(part), "bytes": part.stat().st_size, "licence": LICENCES["gedtm30"]}
+        with registry_lock(registry_path):      # rename and pin in one step: a second build never sees a window without its pin
+            os.replace(part, path)
+            entry = _merge(registry_path, name, entry)
+    finally:
+        part.unlink(missing_ok=True)
+    return path, entry

@@ -42,7 +42,16 @@ DEGENERATE_M2 = 1e-6            # the spec says 1e-4: removing larger slivers op
 FLAT_BUILDINGS = {"garage", "garages", "carport", "roof", "industrial", "warehouse", "service"}
 TOWER_CASTLE = {"tower", "defensive"}
 GABLE_TAG_ONLY = {"gabled", "gable"}
+WORSHIP = {"church", "cathedral", "chapel", "monastery", "synagogue", "mosque", "temple"}     # exempt from the large-area flat rule and from the rise cap
+# Roof cap (brief 27, review M2): a tall block without roof or level tags is flat; every other pitched roof of a non-worship, non-tower building has a capped rise.
+TALL_BLOCK_MIN_H = 18.0         # total height from which an untagged residential or commercial building gets a flat roof (measured: 15 m flattens the old centres of Brasov and Sibiu)
+TALL_BLOCK_TYPES = {"apartments", "residential", "yes", "commercial", "office", "retail", "hotel", "industrial"}
+RISE_CAP_M = 6.0                # roof rise at most min(0.5 h, h - 2.5, RISE_CAP_M); it binds only above 12 m total height
+HERITAGE_KEYS = {"historic", "heritage", "wikidata", "wikipedia", "ref:RO:LMI"}     # a mapped heritage building keeps the old rules
+# Round outline (brief 27): isoperimetric ratio 4 pi A / P^2 of at least ROUND_ISO and at least ROUND_MIN_VERTICES vertices
+ROUND_ISO, ROUND_MIN_VERTICES, ROUND_CONE_MAX_M2 = 0.85, 8, 200.0
 LAST_STATS = {}
+LAST_NOTES = []                 # one dict per building that a rule of brief 27 touched (for the measurement scripts and debug logs)
 
 
 @dataclass
@@ -90,7 +99,7 @@ def _classify(poly, tags, kind):
             out["tag"] = "gabled"
         out["theta_min"] = 25.0 if area < 40 else 35.0
         return out
-    if b in FLAT_BUILDINGS or (levels is not None and levels >= 5) or area > 1500.0:
+    if b in FLAT_BUILDINGS or (levels is not None and levels >= 5) or (area > 1500.0 and b not in WORSHIP):
         out["type"] = "flat"
         return out
     name = tags.get("name") or ""
@@ -411,19 +420,86 @@ def _d_max(pieces):
     return best
 
 
-def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None):
+def tall_block(tags, h, eave_hint):
+    """Brief 27 rule 1: a building without a roof tag, a level tag or a heritage tag, of a residential or commercial type,
+    with a total height of TALL_BLOCK_MIN_H or more. Such a building is flat: the EUBUCCO ridge height of a block of flats
+    is mostly a flat roof with a lift shaft, not a hip roof of half the height."""
+    if eave_hint is not None or h < TALL_BLOCK_MIN_H or tags.get("building", "yes") not in TALL_BLOCK_TYPES or HERITAGE_KEYS & set(tags):
+        return False
+    return not tags.get("building:levels") and not any(k.startswith("roof:") for k in tags)
+
+
+def rise_cap(plan_type, tags):
+    """Brief 27 rule 2: the largest roof rise for a pitched roof, or None when the old limit holds (worship buildings,
+    towers and heritage buildings)."""
+    if plan_type == "tower" or tags.get("building") in WORSHIP or tags.get("amenity") == "place_of_worship" or HERITAGE_KEYS & set(tags):
+        return None
+    return RISE_CAP_M
+
+
+def round_outline(poly):
+    """True for a near-circular outline: no hole, at least ROUND_MIN_VERTICES vertices, isoperimetric ratio of at least ROUND_ISO."""
+    return (not poly.interiors and len(poly.exterior.coords) - 1 >= ROUND_MIN_VERTICES
+            and 4.0 * math.pi * poly.area / poly.exterior.length ** 2 >= ROUND_ISO)
+
+
+def _cone_pieces(poly):
+    """Triangles from the centroid to each edge, with their (unit-slope) apex distance. Return None when the outline is
+    not star-shaped round the centroid (the triangles must tile the outline)."""
+    c = poly.centroid
+    if not poly.contains(c):
+        return None
+    ring = list(poly.exterior.coords)
+    tris = [Polygon([a, b, (c.x, c.y)]) for a, b in zip(ring[:-1], ring[1:])]
+    if abs(sum(t.area for t in tris) - poly.area) > 0.005 * poly.area or any(not t.is_valid for t in tris):
+        return None
+    return c, tris
+
+
+def _cone_fit(poly, h, theta, eave_hint, cap):
+    """A cone on a round outline: one apex at the centroid, one planar facet per edge. Same budget as `_fit` (r_max); the
+    roof has the pitch `theta` on the mean radius and is lowered when the budget is smaller. Return the `_fit` tuple, or None."""
+    cone = _cone_pieces(poly)
+    if cone is None:
+        return None
+    c, tris = cone
+    r_max = min(0.5 * h, h - 2.5) if eave_hint is None else h - eave_hint
+    if cap is not None:
+        r_max = min(r_max, cap)
+    radius = math.sqrt(poly.area / math.pi)
+    if r_max < 0.5:
+        return None
+    roof_h = min(radius * math.tan(math.radians(theta)), r_max)
+    eave = h - roof_h if eave_hint is None else eave_hint
+    pieces = []
+    for t in tris:
+        (ax, ay), (bx, by) = list(t.exterior.coords)[0], list(t.exterior.coords)[1]
+        # plane through the edge at z = eave and the apex at z = eave + roof_h
+        n = np.array([-(by - ay), bx - ax]) / math.hypot(bx - ax, by - ay)       # left of the edge: towards the centroid
+        d = float(n @ (np.array([c.x, c.y]) - np.array([ax, ay])))
+        if d < 1e-6:
+            return None
+        g = roof_h / d
+        pieces.append((t, (g * n[0], g * n[1], eave - g * float(n @ np.array([ax, ay])))))
+    return pieces, eave, roof_h, "full" if roof_h < r_max - 1e-9 else "lowered", roof_h / radius
+
+
+def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None, cap=None):
     """Return (final pieces [(poly, (ax, ay, a0))], eave, roof_h, kind, tan) with kind in
     'full', 'lowered', 'cut', 'tag'. Return None when no pitched roof fits.
     With `eave_hint` (floor count, reviewed eave) the wall keeps that height and the roof rises
     only in the rest of `h`: eave = eave_hint, r_max = h - eave_hint (spec 5.5, step 1)."""
     d_max = _d_max(pieces)
     r_max = min(0.5 * h, h - 2.5) if eave_hint is None else h - eave_hint
+    r_old = r_max
+    if cap is not None:
+        r_max = min(r_max, cap)
     if d_max < 0.3 or r_max < 0.5:
         return None
     tan = math.tan(math.radians(theta))
     kind = "full"
     d_cut = None
-    if roof_h_tag is not None and 0.3 < roof_h_tag <= (0.6 * h if eave_hint is None else r_max):
+    if roof_h_tag is not None and 0.3 < roof_h_tag <= (0.6 * h if eave_hint is None else r_old):      # a mapped roof height keeps the old limit
         tan, roof_h, kind = roof_h_tag / d_max, roof_h_tag, "tag"
     elif d_max * tan <= r_max:
         roof_h = d_max * tan
@@ -604,6 +680,7 @@ def build(buildings, terrain=None, cfg=None):
     stats = {"solver_calls": 0, "solver_errors": 0, "timeouts": 0, "crashes": 0, "restarts": 0,
              "fallback1": 0, "fallback2": 0, "fallback3": 0, "degenerate": 0, "party_edges": 0,
              "fit": {}, "r4_violations": [], "seconds": 0.0}
+    LAST_NOTES.clear()
     cleaned = [clean_polygon(b.poly) for b in buildings]
     others = cleaned + list(cfg["extra_outlines"])      # the party-wall test sees the landmarks too (spec 5.2 step 4)
     tree = STRtree(others)
@@ -653,16 +730,40 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
     if kind == "flat":
         return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True), floor=floor)
+    if tags.get("building") in WORSHIP and poly.area > 1500.0:
+        LAST_NOTES.append({"rule": "worship_large", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area), "building": tags["building"], "name": tags.get("name")})
     theta, theta_min = plan["theta"] or cfg["pitch_deg"], plan["theta_min"]
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
     why = []
+    if kind == "row" and tall_block(tags, h, hint):
+        LAST_NOTES.append({"rule": "tall_block", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"), "method": getattr(b, "height_method", None),
+                           "area": round(poly.area, 1)})
+        log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
+        return _result(b, poly, "flat", None, 0, "tall block without roof or level tag", flat=_flat_meshes(poly, h, True), floor=floor)
+    cap = rise_cap(kind, tags)
+    if kind in ("row", "tower") and round_outline(poly):
+        note = {"rule": "round", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area, 1), "building": tags.get("building", "yes"), "kind": kind}
+        if poly.area > ROUND_CONE_MAX_M2:
+            LAST_NOTES.append({**note, "result": "flat"})
+            return _result(b, poly, "flat", None, 0, "large round outline", flat=_flat_meshes(poly, h, True), floor=floor)
+        fitted = _cone_fit(poly, h, theta, hint, cap)
+        if fitted is not None:
+            LAST_NOTES.append({**note, "result": "cone"})
+            log.debug("fid %s (%s): round outline, cone", b.fid, b.osm)
+            stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1
+            return _result(b, poly, "cone", fitted, 0, "round outline", floor=floor)
 
     def fit(pieces, shape, level, note):
-        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag, hint) if pieces else None
+        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag, hint, cap) if pieces else None
         if fitted is None:
             why.append(f"{note}: no pitched roof fits")
             return None
+        if cap is not None and hint is None and min(0.5 * h, h - 2.5) > cap:
+            old = _fit(pieces, h, theta, theta_min, roof_h_tag, hint)
+            if old is not None and old[2] > fitted[2] + 0.01:
+                LAST_NOTES.append({"rule": "rise_cap", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"),
+                                   "method": getattr(b, "height_method", None), "old_rise": round(old[2], 2), "new_rise": round(fitted[2], 2), "shape": shape})
         if fitted[3] == "cut" and shape == "skeleton":
             shape = "skeleton_cut"
         stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1

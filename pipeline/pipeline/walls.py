@@ -14,9 +14,15 @@ STEP_M = 6.0        # distance between stations along the wall
 SINK_M = 0.6        # the bottom lies this far under the lower side, so that no gap opens on a slope
 MITRE_MAX = 2.0     # limit for the stretch of the offset at a bend
 MIN_PIECE_M = 1.0
+THIN_MAX_M = 4.0    # a closed ring or polygon with a mean width (2 A / P) up to this is a wall; a wider one stays a building
 
 
-def centreline(ring_line, max_width_m=4.0):
+def is_thin(geom, max_width_m=THIN_MAX_M):
+    """True when the polygon `geom` has a mean width 2 A / P of at most `max_width_m` (and more than 0)."""
+    return geom.length > 0 and 0 < 2 * geom.area / geom.length <= max_width_m
+
+
+def centreline(ring_line, max_width_m=THIN_MAX_M):
     """A wall mapped as a thin closed ring (two parallel lines and two end caps) becomes one line along its middle, so that the
     wall is not drawn twice (brief 22). `ring_line`: a closed LineString. Return it unchanged when it is not a thin ring."""
     c = np.asarray(ring_line.coords)
