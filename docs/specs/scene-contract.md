@@ -206,6 +206,14 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - Viewer: a click on a piece selects the group (all pieces highlighted; the card shows the outline name, "Clădire · N părți" and the height of the tallest piece). A second click on a piece of the selected group selects that piece alone. The URL `s=` may hold a key of `groups`; "copy link" writes the outline id for a group.
 - A landmark `outline` in `landmarks.yaml` may be a `parent` id: the model then replaces every piece of the group.
 
+## v2.8: main piece of a group, forest in the overview, trails and rail lines (accepted 2026-12-16, from brief 29)
+
+- **`groups` entry:** optional `main` (`fid` of the piece with the largest footprint; a tie goes to the lowest `fid`) and `main_height_m` (its height). `top` and `height_m` stay the tallest piece. A release without the two fields is valid; the viewer then uses `top` and `height_m`.
+- **Viewer:** the card of a group shows `main_height_m` as the main number, with the source of the `main` piece, and a second line `vârf ≈ N m` when `height_m` is clearly higher. The card of a single piece has a link "Toată clădirea" that selects the group.
+- **Overview:** `ovb_<tile>` may also hold static forest cones (flat shaded, no NORMAL).
+- **Layers (informative):** `roads` may hold earth-toned trail strips; `rails` holds the ballast strip and two rail lines.
+- **Known limit:** the largest footprint can be a low base under a tower (Hotel Continental, Timișoara: 7 m shown, top 50 m).
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -219,3 +227,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.5 (2026-12-15): layers `rails`, `bridges`, `piers`; sea in `water`; node `ovb_<tile>`; small tower outlines.
 - v2.6 (2026-12-15): `roof_shape: cone`; `landmarks_unlit` in schema 1; the wall-polygon rule gets a thinness test and needs `walls:`.
 - v2.7 (2026-12-15): `parent` on a record and the `groups` table; group selection in the viewer; `s=` accepts an outline id.
+- v2.8 (2026-12-16): `main` and `main_height_m` on a group; forest cones in `ovb_<tile>`; trails in `roads`; rail lines in `rails`.

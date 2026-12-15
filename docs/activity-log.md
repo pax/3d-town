@@ -410,3 +410,13 @@
 - **Seen (overseer):** Cluj and Brașov at street zoom read as real streets and blocks; contrast is low and fits the miniature. Faults: windows cut at corners, landmarks stay plain next to windowed neighbours, the plinth is heavy on slopes. At district zoom the gain is small; at town zoom and on a phone-size view the pattern is nearly gone.
 - **Agent's recommendation:** change, then ship. Needed for a clean version: a wall origin and length per face (centred windows), a building class or floor count (no windows on sheds, taller floors in old houses), the shader off while the source overlay is on, and a toggle.
 - **Not measured:** a real GPU or phone; flicker during rotation (stills only).
+
+### 2026-12-16 — Brief 29: looks batch (Sonnet; merged; contract v2.8)
+
+- **Done:** trails in woods and green areas in place of cream footpaths; two rail lines on darker ballast; a shore clamp so that the sea polygon draws the waterline; a clay roof on the parish house on Piața Sfatului; `main` and `main_height_m` on a group, shown on the card; forest cones and a mottled tone in the overview. `old_core_radius_m: 250` for Sighișoara.
+- **Measured:** whole-release gzip, before to after: Brașov 9.90 to 10.21 MB, Sighișoara 4.18 to 4.28, Constanța 2.31 to 2.47, Iași 3.78 to 3.86, Timișoara 3.73 to 3.78; Ploiești, Cluj, Sibiu, Oradea unchanged. Brașov overview 1.21 to 1.53 MB (2,500 trees, 15,000 triangles). 864 shore nodes clamped at Constanța. Timișoara theatre card: 21 m, "vârf ≈ 34 m" (was 34 m). Old-core pitch numbers: `roofs.md` §10.
+- **Hard:** the proof that the rail change leaves the five towns without rails untouched is a count of rail ways, not a hash (the agent lost one snapshot to a race). Every other task has a hash comparison.
+- **Decided:** no pitch change in the old cores: the default is already 50° and the height budget, not the pitch, limits the roofs. Shore: clamp the land nodes, no extra shore mesh.
+- **Seen (overseer):** Sighișoara slope (trails read as earth paths), Constanța port (straight waterline, no zigzag), Brașov far view (hills read as forest), parish house (clay roof fits the row). All four are better.
+- **Assumed:** trail and rail tones and widths, the shore band, the parish roof pitch and colour, the tree thinning. The first view was not measured again: the overview grew by 0.3 MB in Brașov, which adds to the open first-view problem.
+- **Agent's tests:** 438 passed, 30 skipped; 49 viewer unit tests; e2e on all nine towns and both fixtures. Overseer's run on merged `main`: see the next entry.
