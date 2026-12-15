@@ -1,0 +1,52 @@
+# Parametric landmark of Timisoara (brief 32): Domul Sfantul Gheorghe. The keys mirror docs/specs/landmarks-new-towns.md section 9 (part ids DO..).
+# Lengths are metres in the local frame (u, v, h) of landmarks.md section 1.1; heights h are above the level floor (`floor_m`).
+schema: 1
+foot_m: 0.5
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+domul_timisoara:
+  name: Domul Sfântul Gheorghe
+  outline: way/191194846            # group parent with 9 parts (contract v2.7): the model replaces the whole group
+  frame_part: way/191194846
+  suppress: [way/191194846, way/1485597108, way/1485597109, way/1485597110, way/1485597111,
+             way/1485597112, way/1485597113, way/1485597114, way/1485597115, way/1487296435]
+  # The spec gives the centroid (96.50, 13.16) from the old centre. The scene centre moved 100 m south (brief 32): the north value is measured again.
+  expect: {area_m2: 1510.0, angle_deg: -7.80, centroid: [96.56, 113.33]}
+  floor_m: 0              # spec 5.2: relief 2.4 m under the outline
+  height_m: 35.5          # published 35.5 m (en, de); photo DO1 35.3 m. OSM says 40 m for the towers: not used
+  eave_m: 16.0
+  panel_thickness: 0.05
+  DO1: {u: [-26.8, 21.6], v: [-10.25, 10.3], h: [0, 16.0], eave: 16.0, ridge: 26.0, color: "#D9C08A", roof_color: "#5B4A42"}   # body heights: OSM, not checked
+  DO2: {u: [-1.55, 10.48], v: [-17.0, 17.16], h: [0, 16.0], eave: 16.0, ridge: 22.0, color: "#D9C08A", roof_color: "#5B4A42"}
+  DO3:                    # two sacristies
+    u: [[13.16, 21.64], [12.53, 21.64]]
+    v: [[-16.15, -10.25], [10.3, 15.8]]
+    h: [0, 8.5]
+    eave: 8.5
+    ridge: 12.0
+    color: "#D9C08A"
+    roof_color: "#5B4A42"
+  DO4:                    # the polygon of way/1485597110 in the frame (26 vertices; the spec says 27 with the closing point), measured
+    ring: [[13.19, 2.47], [14.54, 4.99], [16.62, 6.93], [19.21, 8.12], [21.64, 8.44], [23.31, 8.24], [24.61, 7.88], [26.13, 7.13],
+           [27.43, 6.17], [28.66, 4.8], [29.58, 3.18], [30.18, 1.23], [30.32, -0.38], [30.12, -2.2], [29.69, -3.6], [28.79, -5.26],
+           [27.79, -6.48], [26.59, -7.49], [25.3, -8.24], [23.65, -8.84], [21.63, -9.06], [19.21, -8.79], [16.61, -7.61],
+           [14.53, -5.65], [13.2, -3.15], [12.73, -0.34]]
+    h: [0, 16.0]
+    apex: [21.64, -0.31]
+    apex_h: 26.0
+    color: "#D9C08A"
+    roof_color: "#5B4A42"
+  DO5: {squares: [[-28.7, -19.75, -13.1, -5.05], [-28.55, -19.5, 5.35, 13.35]], h: [0, 26.0], color: "#D9C08A"}   # towers S and N, measured on OSM parts
+  DO6: {inset: 0.5, h: [26.0, 29.2], dial: 1.8, dial_h: 28.0, along: [-9.075, 9.35], color: "#D9C08A", dial_color: "#2F3A4A"}   # one dial per tower, assumed
+  DO7:                    # octagonal caps (the real ones are baroque bell shapes: assumed)
+    centres: [[-24.225, -9.075], [-24.025, 9.35]]
+    stack: [[3.6, 29.2], [3.3, 30.4], [1.7, 31.6], [0.45, 32.1]]
+    neck_r: 0.25
+    neck_h: [32.1, 32.5]
+    color: "#4A4E50"
+  DO8: {ball_r: 0.4, ball_h: [32.5, 33.3], post: 0.15, post_h: [33.3, 35.5], bar_len: 1.2, bar_h: 34.7, color: "#C9A645"}
+  DO9: {u: [-27.9, -24.8], v: [-5.0, 5.3], h: [0, 13.9], color: "#D9C08A"}                                         # centre bay
+  DO10: {tri: [[-5.0, 13.9], [5.3, 13.9], [0.15, 17.1]], u: [-27.9, -27.6], color: "#EDE6D6"}                    # pediment, in (v, h)
+  DO11: {poly: [[-5.0, 17.1], [5.3, 17.1], [5.3, 20.5], [3.2, 22.5], [1.5, 26.0], [0.15, 27.5], [-1.2, 26.0], [-2.9, 22.5], [-5.0, 20.5]],
+         u: [-26.8, -26.5], color: "#D9C08A"}                                                                       # curved gable, in (v, h)
+  DO12: {u: [-32.0, -27.9], v: [-3.5, 3.9], h: [0, 6.0], apex_h: 10.0, color: "#D9C08A", roof_color: "#5B4A42"}    # porch
