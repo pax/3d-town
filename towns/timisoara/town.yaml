@@ -1,7 +1,7 @@
 id: timisoara
 name: Timișoara
-centre: {lon: 21.22918, lat: 45.75797}   # Piața Unirii: mean of the 176 vertices of the OSM pedestrian area named Piața Unirii
-size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m, no landmark models (brief 23)
+centre: {lon: 21.22924, lat: 45.75707}   # 100 m south of Piața Unirii (brief 32, so that the Orthodox Cathedral way/194450516 lies in the scene). Piața Unirii: lon 21.22918, lat 45.75797, mean of the 176 vertices of the OSM pedestrian area
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
 tile_m: 500
 buffer_m: 0          # a tiled scene has no context ring
 forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
