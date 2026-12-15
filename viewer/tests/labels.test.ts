@@ -112,6 +112,19 @@ describe('card of a building with parts', () => {
     expect(c.rows.find((r) => r.label === 'OSM')?.value).toBe('way/10');
   });
 
+  it('shows the height of the main piece and the top as a second line (v2.8)', () => {
+    const main = { kind: 'building', height_m: 23, height_method: 'osm_height', height_source: { dataset: 'OpenStreetMap' } } as Building;
+    const c = groupCard('way/10', { name: 'Teatru', kind: 'building', height_m: 34, top: 2, main: 1, main_height_m: 23, fids: [1, 2] }, main);
+    expect(c.height).toBe('≈ 23 m');
+    expect(c.peak).toBe('vârf ≈ 34 m');
+  });
+
+  it('has no second line when the main piece is the top or the heights round alike', () => {
+    expect(groupCard('way/10', { name: 'A', kind: 'building', height_m: 21.3, top: 2, main: 2, main_height_m: 21.3, fids: [1, 2] }, undefined).peak).toBeNull();
+    expect(groupCard('way/10', { name: 'A', kind: 'building', height_m: 21.4, top: 2, main: 1, main_height_m: 21.0, fids: [1, 2] }, undefined).peak).toBeNull();
+    expect(groupCard('way/10', { name: 'A', kind: 'building', height_m: 21.3, top: 2, fids: [1, 2] }, undefined).peak).toBeNull(); // a release before v2.8
+  });
+
   it('has a neutral title for an outline without a name', () => {
     expect(groupCard('way/10', { name: null, kind: 'building', height_m: 9, top: 1, fids: [1, 2] }, undefined).title).toBe('Clădire fără nume');
   });

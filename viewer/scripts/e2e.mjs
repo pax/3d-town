@@ -492,6 +492,16 @@ try {
       check('parts: a second click selects one piece', s2.group === null && s2.selected === g.top && h2.fids?.length === 1 && h2.faces > 0 && h2.faces === h2.expected, JSON.stringify({ s2: s2.group, sel: s2.selected, h2 }));
       const card2 = await a.page.innerText('#card');
       check('parts: the card of a piece still shows the name', card2.includes(g.name) && !/părți/.test(card2), card2.replace(/\s+/g, ' ').slice(0, 160));
+      // brief 29: the card of a piece has a way back to the group
+      check('parts: the card of a piece has a link back to the group', await a.page.isVisible('#card-back'), card2.replace(/\s+/g, ' ').slice(0, 160));
+      await a.page.click('#card-back');
+      await settle(a.page);
+      const s3 = await state(a.page);
+      check('parts: the link in the card selects the group again', s3.group === pid, `group ${s3.group}, want ${pid}`);
+      // the main number is the height of the largest piece; "vârf" shows only when the top is higher
+      const wantPeak = g.main_height_m !== undefined && g.height_m - g.main_height_m >= 1.5;      // clearly higher: the rounded labels differ
+      const peakText = (await a.page.isVisible('#card-peak')) ? await a.page.innerText('#card-peak') : '';
+      check('parts: the second height line shows when the top is higher than the main piece', wantPeak ? /^vârf ≈ \d/.test(peakText) : true, `main ${g.main_height_m} top ${g.height_m} peak "${peakText}"`);
       check('parts: no console errors', a.errors.length === 0, a.errors.join(' | '));
       await a.context.close();
       // the link of the outline selects the group; a reload keeps it

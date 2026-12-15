@@ -126,7 +126,8 @@ def _building_table(buildings):
 
 def _group_table(buildings):
     """The `groups` table (contract v2.7): one entry for each OSM outline that has pieces in the release. `fids`: every piece, by
-    `fid`; `top`: the tallest piece (the card shows its height and source); `height_m`: its height. A group whose pieces were
+    `fid`; `top`: the tallest piece; `height_m`: its height; `main`: the piece with the largest footprint (the card shows its height and
+    source); `main_height_m`: its height (contract v2.8). A group whose pieces were
     all replaced (a landmark) has no entry. Null when no record has a parent."""
     by_parent = {}
     for b in sorted(buildings, key=lambda b: b.fid):
@@ -135,10 +136,12 @@ def _group_table(buildings):
     groups = {}
     for parent, pieces in sorted(by_parent.items()):
         top = max(pieces, key=lambda b: (b.height_m, -b.fid))
+        main = max(pieces, key=lambda b: (b.poly.area, -b.fid))      # the largest footprint: its height is the height of the building (brief 29)
         groups[parent] = {"name": pieces[0].parent_name,
                           "kind": "landmark" if any(b.kind == "landmark" for b in pieces) else
                                   "building" if any(b.kind == "building" for b in pieces) else "context",
-                          "height_m": round(top.height_m, 2), "top": top.fid, "fids": [b.fid for b in pieces]}
+                          "height_m": round(top.height_m, 2), "top": top.fid,
+                          "main": main.fid, "main_height_m": round(main.height_m, 2), "fids": [b.fid for b in pieces]}
     return groups
 
 

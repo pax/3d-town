@@ -380,18 +380,27 @@ async function start(): Promise<void> {
       $('card-title').textContent = 'Clădire fără date';
       $('card-kind').textContent = '';
       $('card-height').textContent = '';
+      $('card-peak').hidden = true;
+      $('card-back').hidden = true;
       $('card-method').hidden = true;
       $('card-note').textContent = 'Nu avem date pentru această clădire.';
       $('card-rows').replaceChildren();
       return;
     }
     const g = group ? groups.get(group) : undefined;
-    const gc = g && group ? groupCard(group, g, town.buildings.get(g.top)) : null;
-    const hb = g ? (town.buildings.get(g.top) ?? b) : b; // the building whose height the card shows
+    const gc = g && group ? groupCard(group, g, town.buildings.get(g.main ?? g.top)) : null;
+    const hb = g ? (town.buildings.get(g.main ?? g.top) ?? b) : b; // the building whose height the card shows
     const mi = methodInfo(hb.height_method);
     $('card-title').textContent = gc ? gc.title : (b.name ?? 'Clădire fără nume');
     $('card-kind').textContent = gc ? gc.kind : b.parent && groups.has(b.parent) ? PART_KIND : (KINDS[b.kind] ?? b.kind);
     $('card-height').textContent = gc ? gc.height : formatHeight(b.height_m);
+    const peak = $('card-peak');
+    peak.textContent = gc?.peak ?? '';
+    peak.hidden = !gc?.peak;
+    const back = $('card-back') as HTMLButtonElement;
+    const own = !gc && b.parent && (groups.get(b.parent)?.fids.length ?? 0) > 1 ? b.parent : null; // a single piece of a group: a way back
+    back.hidden = own === null;
+    back.dataset.group = own ?? '';
     const badge = $('card-method');
     badge.hidden = false;
     badge.textContent = mi.label;
@@ -413,6 +422,11 @@ async function start(): Promise<void> {
     }
   }
   $('card-close').addEventListener('click', () => select(null));
+  $('card-back').addEventListener('click', () => {
+    const parent = ($('card-back') as HTMLButtonElement).dataset.group;
+    const g = parent ? groups.get(parent) : undefined;
+    if (parent && g && state.selected !== null) select(state.selected, false, parent);
+  });
 
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
   function selectFromLink(h: Partial<ViewState>): boolean {

@@ -289,15 +289,28 @@ def build_town(town_yaml, out_dir=None):
         main_road = main_road.difference(sea["geom"])
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
+    trails_drawn = []
+    for key, colour in (("trail_forest", "trail_forest"), ("trail_green", "trail_green")):
+        trail = merged(key)
+        if trail.is_empty:
+            continue
+        cut = [g for g in (road, plaza, water, deck_area, sea["geom"] if sea else None) if g is not None and not g.is_empty]
+        if cut:
+            trail = trail.difference(unary_union(cut))
+        if not trail.is_empty:
+            surfaces.append(("roads", colour, trail, 0.09))
+            trails_drawn.append(trail)
     # rails (brief 24): railway land under everything, then the tracks on top of the roads (a level crossing: the strip lies over the
     # road, offsets 0.14 and 0.16 m against 0.10 m, and the viewer pulls the layer towards the camera as it does for roads)
     rail_land = merged("rail_land").difference(green)
     if not rail_land.is_empty:
         surfaces.append(("green", "rail_land", rail_land, 0.03))
-    for key, dy in (("rails", 0.14), ("trams", 0.16)):
-        strips = merged(key)
+    for key, dy in (("rails", 0.14), ("trams", 0.16), ("rail_lines", 0.17)):
+        strips = merged(key) if key != "rail_lines" else (        # a band 0.3 m wide: a finer simplification than the 0.2 m of `merged`
+            shapely.make_valid(unary_union(feats[key])).intersection(terrain_box).simplify(0.03) if feats[key] else shapely.Polygon())
         if not strips.is_empty:
-            surfaces.append(("rails", "tram" if key == "trams" else "rail", strips, dy))
+            surfaces.append(("rails", {"trams": "tram", "rail_lines": "rail_line"}.get(key, "rail"), strips, dy))
     if decks:
         log.info("bridges: %d decks, kinds %s, largest deck grade %.0f %%, ramps %d (longest %.0f m), %d with water below, %d over a road or rail", len(decks),
                  dict(Counter(d["kind"] for d in decks)), 100 * max(d["plan"]["grade"] for d in decks),
@@ -313,7 +326,7 @@ def build_town(town_yaml, out_dir=None):
             surfaces.insert(1, ("forest", "forest", wood, 0.05))
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
-            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built])))
+            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
@@ -370,9 +383,10 @@ def sea_setup(raw, feats, terrain, terrain_box, elevation0):
         return None
     y = sea_mod.sea_y(elevation0)
     n = sea_mod.lower_under(terrain, geom, y)
+    shore = sea_mod.shore_clamp(terrain, geom, y)
     piers = sea_mod.pier_pieces(feats["piers"], geom, terrain_box)
-    log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d pier pieces",
-             geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, len(piers))
+    log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d shore nodes clamped, %d pier pieces",
+             geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, shore, len(piers))
     return {"geom": geom, "y": y, "half": terrain.half, "piers": piers}
 
 
@@ -403,7 +417,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks = extra
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)

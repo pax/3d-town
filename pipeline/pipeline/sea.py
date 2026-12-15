@@ -12,6 +12,9 @@ from shapely.geometry.polygon import orient
 SEA_LEVEL_M = 0.0      # absolute elevation of the sea in the terrain model: GEDTM30 holds a median of 0.00 m over the Black Sea at Constanta
 SEA_DROP_M = 1.0       # the terrain under the sea lies this far below the sea surface
 SKIRT_DEPTH_M = 2.5    # the sea edge at the scene border gets a wall of this depth
+SHORE_BAND_M = 15.0    # land nodes within this distance of the sea polygon get a height range (brief 29): a mesh triangle that crosses the coastline reaches one cell diagonal (14 m) inland
+SHORE_LIFT_M = 0.05    # at the coastline a land node lies this far above the sea surface
+SHORE_SLOPE = 0.12     # and may rise this much for each metre of distance from the coastline (7 degrees)
 PIER_HEIGHT_M = {"pier": 1.0, "breakwater": 2.5, "groyne": 1.2, "quay": 0.8}     # top above the sea surface (assumed)
 PIER_DEPTH_M = 1.5     # a pier prism reaches this far below the sea surface
 PIER_TOP = (158, 158, 154)
@@ -34,6 +37,26 @@ def lower_under(terrain, geom, y):
     terrain._tri_index = None
     terrain._grid_cache = None
     return int(inside.sum())
+
+
+def shore_clamp(terrain, geom, y):
+    """Brief 29. A land node within SHORE_BAND_M of the sea polygon is kept in the range [y + lift, y + lift + slope * distance]
+    (scene Y). The sea nodes lie 1 m under the surface, so a mesh triangle on the coastline then crosses the sea plane inland
+    of the coastline: the sea surface (an exact polygon) draws the waterline, and no terrain pokes through it. Without this
+    clamp a land node 3 m high (a quay edge) pulled the crossing out into the sea as a zigzag of the 10 m mesh. Return the node count."""
+    if geom is None or geom.is_empty:
+        return 0
+    X, Y = np.meshgrid(terrain.axis, terrain.axis)
+    px, py = X.ravel(), Y.ravel()
+    near = shapely.dwithin(geom, shapely.points(px, py), SHORE_BAND_M) & ~shapely.intersects_xy(geom, px, py)
+    d = shapely.distance(geom, shapely.points(px[near], py[near]))
+    h = terrain.h.ravel()
+    lo = y + SHORE_LIFT_M
+    h[near] = np.clip(h[near], lo, lo + SHORE_SLOPE * d)
+    terrain.h = h.reshape(terrain.h.shape)
+    terrain._tri_index = None
+    terrain._grid_cache = None
+    return int(near.sum())
 
 
 def _ccw_triangles(geom):
