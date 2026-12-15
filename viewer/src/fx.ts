@@ -1,10 +1,10 @@
-// Spike (brief 33): windows and floor bands drawn by the wall shader. Off unless the URL has `?fx=win`.
+// Windows and floor bands drawn by the wall shader (brief 33). On by default (owner, 2026-12-16); `?fx=off` turns them off.
 // The query string is used because the viewer rewrites the hash. `fxf=face` picks the per-face floor (default: per building).
 import { BufferAttribute, type BufferGeometry, type Material, type MeshLambertMaterial } from 'three';
 import type { BuildingsFile } from './types';
 
 const q = new URLSearchParams(location.search);
-export const FX_WIN = q.get('fx') === 'win';
+export const FX_WIN = q.get('fx') !== 'off';
 const FLOOR_FACE = q.get('fxf') === 'face';
 
 /** Per vertex: x = scene Y of the ground floor, y = scene Y below which windows may stand (eave minus 0.6 m). Computed at load from the wall mesh and `buildings.json`; no pipeline change. */

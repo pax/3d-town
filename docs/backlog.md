@@ -100,7 +100,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 - Owner, 2026-12-16 (later the same day): windows on by default "until a better solution". The project will get as much as possible from aerial imagery and other usable data, with an automated detail extractor. Iași scene change: later.
 - [~] (agent, 2026-12-16) Brief 35 (Opus): aerial imagery sources for Romania with measured samples, and the extractor design (`docs/briefs/35-aerial-sources-and-extractor.md`).
-- [ ] Windows by default (overseer flips the switch after the running test pass; `?fx=off` turns them off). Then the clean version: wall origin per face, building class, pattern off under the source overlay, "fațade ilustrative" in the credits.
+- [x] Windows on by default; `?fx=off` turns them off; credits line added.
+- [ ] Windows, clean version (after brief 32): wall origin per face, building class, pattern off under the source overlay, "fațade ilustrative" in the credits.
 - [ ] Waits for owner: Google imagery as an extractor input. The overseer does not let agents fetch it: the terms forbid automated extraction, whatever the copyright status of facts. Brief 35 quotes the current clauses; a written licence or permission would change this.
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.

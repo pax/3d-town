@@ -420,3 +420,10 @@
 - **Seen (overseer):** Sighișoara slope (trails read as earth paths), Constanța port (straight waterline, no zigzag), Brașov far view (hills read as forest), parish house (clay roof fits the row). All four are better.
 - **Assumed:** trail and rail tones and widths, the shore band, the parish roof pitch and colour, the tree thinning. The first view was not measured again: the overview grew by 0.3 MB in Brașov, which adds to the open first-view problem.
 - **Agent's tests:** 438 passed, 30 skipped; 49 viewer unit tests; e2e on all nine towns and both fixtures. Overseer's run on merged `main`: see the next entry.
+
+### 2026-12-16 — Verification after brief 29; windows on by default (overseer)
+
+- **Measured on merged `main` after brief 29:** `438 passed, 30 skipped in 344.02s`; 49 viewer unit tests; build ok; e2e ALL PASSED on fixture, fixture-tiled, brasov, sighisoara, constanta, timisoara.
+- **Done:** windows on by default (owner: "yes, until a better solution"). `viewer/src/fx.ts`: `fx !== 'off'`; `?fx=off` turns them off. Credits panel: "Ferestrele și fațadele sunt ilustrative."
+- **Measured with windows on:** 49 unit tests; build ok; e2e ALL PASSED on fixture, fixture-tiled, brasov. Cluj was still running at the commit.
+- **Not done:** the pattern still tints the height-source overlay; windows are cut at corners; sheds get windows. Not checked on a phone.
