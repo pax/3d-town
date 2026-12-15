@@ -431,3 +431,14 @@ def test_the_rise_cap_does_not_change_a_roof_under_it():
     for h in (6.0, 9.0, 12.0):            # min(0.5 h, h - 2.5) is at most 6 m here: the old budget, unchanged
         res = build([house(1, BLOCK, h, {"building": "house"})])[0]
         assert rise(res) == pytest.approx(min(0.5 * h, h - 2.5), abs=0.01)
+
+
+# ---- brief 27: large churches, round outlines ----------------------------------------------------
+
+@pytest.mark.parametrize("kind", ["church", "cathedral", "chapel", "monastery", "synagogue", "mosque", "temple"])
+def test_a_large_place_of_worship_is_not_flat(kind):
+    big = box(0, 0, 60, 30)               # 1,800 m2
+    assert _classify(big, {"building": kind}, "building")["type"] == "row"
+    assert _classify(big, {"building": "yes"}, "building")["type"] == "flat"           # the area rule stays for other types
+    assert _classify(big, {"building": "retail", "building:levels": "2"}, "building")["type"] == "flat"
+    assert not is_flat(big, {"building": kind})

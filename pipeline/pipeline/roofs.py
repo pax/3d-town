@@ -97,7 +97,7 @@ def _classify(poly, tags, kind):
             out["tag"] = "gabled"
         out["theta_min"] = 25.0 if area < 40 else 35.0
         return out
-    if b in FLAT_BUILDINGS or (levels is not None and levels >= 5) or area > 1500.0:
+    if b in FLAT_BUILDINGS or (levels is not None and levels >= 5) or (area > 1500.0 and b not in WORSHIP):
         out["type"] = "flat"
         return out
     name = tags.get("name") or ""
@@ -681,6 +681,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
     if kind == "flat":
         return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True), floor=floor)
+    if tags.get("building") in WORSHIP and poly.area > 1500.0:
+        LAST_NOTES.append({"rule": "worship_large", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area), "building": tags["building"], "name": tags.get("name")})
     theta, theta_min = plan["theta"] or cfg["pitch_deg"], plan["theta_min"]
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
