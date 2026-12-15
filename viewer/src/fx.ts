@@ -43,7 +43,7 @@ const FRAG_BODY = `
     bool shop = mod(floor(wd / 4096.0), 2.0) > 0.5;
     bool party = mod(floor(wd / 8192.0), 2.0) > 0.5;
     vec3 base = diffuseColor.rgb;
-    float plinth = 1.0 - smoothstep(-0.02, 0.02, h);      // below the floor line
+    float plinth = (L > 0.0 ? 1.0 : 0.0) * (1.0 - smoothstep(-0.02, 0.02, h));      // below the floor line; no run (L = 0): a release without _WALL, no change
     if (cls > 0.5 || plinth > 0.5) {
       // stone tone under the floor: a quiet grey-brown, with a slow darkening towards the ground
       vec3 stone = vec3(0.30, 0.275, 0.24) * (1.0 - 0.12 * smoothstep(0.0, 2.0, -h));
