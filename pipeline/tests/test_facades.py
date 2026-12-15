@@ -25,9 +25,12 @@ def test_a_straight_facade_is_one_run_and_u_runs_from_zero_to_its_length():
         p, q, u0, run, party = meta
         length = float(np.hypot(q[0] - p[0], q[1] - p[1]))
         assert run == length and u0 == 0.0 and not party        # a rectangle: four corners, four runs
-        assert (a[:, 1] == round(length * 32)).all()
-        assert a[:, 0].min() == 0 and a[:, 0].max() == round(length * 32)
-        assert ((a[:, 2] / 256.0 - 32.0) == np.round(v[:, 2] * 256) / 256).all()      # z carries the height above the floor
+        assert (a[:, 1] == round(length * 16)).all()
+        d = np.array([q[0] - p[0], -(q[1] - p[1])]) / length
+        c = a[:, 0] / 16.0 - 2048.0
+        u = v[:, 0] * d[0] - v[:, 1] * d[1] + c                 # the wall coordinate of each vertex: 0 at the start of the run, its length at the end
+        assert abs(u.min()) < 0.05 and abs(u.max() - length) < 0.05
+        assert ((a[:, 2] / 64.0 - 32.0) == np.round(v[:, 2] * 64) / 64).all()      # z carries the height above the floor
 
 
 def test_edges_that_bend_little_join_into_one_run():

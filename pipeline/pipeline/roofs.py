@@ -65,7 +65,6 @@ class RoofResult:
     poly: Polygon               # cleaned outline: the walls use the same rings
     roofs: list = field(default_factory=list)    # [(verts (N,3), faces (M,3))], one entry per planar piece
     walls: list = field(default_factory=list)    # same format; z from -WALL_DROP_M
-    wall_meta: list = field(default_factory=list)    # one entry per entry of `walls`: (p, q, run offset, run length, party) of the outline edge, or None (parapet wall); see facades.py
     level: int = 0              # 0 chosen rule, 1 plain skeleton, 2 directional gable, 3 flat
     reason: str = ""
     degenerate: int = 0         # triangles removed because their area was below DEGENERATE_M2
@@ -74,6 +73,7 @@ class RoofResult:
     z_low: float = 0.0          # floor rule (terrain.md section 10): scene Y of the lowest outline sample
     z_floor: float = 0.0        # scene Y of the floor; heights and the roof are measured from it
     z_high: float = 0.0         # scene Y of the highest outline sample
+    wall_meta: list = field(default_factory=list)    # one entry per entry of `walls`: (p, q, run offset, run length, party) of the outline edge, or None (parapet wall); see facades.py
 
 
 # --------------------------------------------------------------------------------------------
