@@ -119,7 +119,35 @@ def _building_table(buildings):
             table[str(b.fid)]["floor_m"] = b.floor_m
         if b.source is not None:
             table[str(b.fid)]["source"] = b.source
+        if b.parent is not None:
+            table[str(b.fid)]["parent"] = b.parent
     return table
+
+
+def _group_table(buildings):
+    """The `groups` table (contract v2.7): one entry for each OSM outline that has pieces in the release. `fids`: every piece, by
+    `fid`; `top`: the tallest piece (the card shows its height and source); `height_m`: its height. A group whose pieces were
+    all replaced (a landmark) has no entry. Null when no record has a parent."""
+    by_parent = {}
+    for b in sorted(buildings, key=lambda b: b.fid):
+        if b.parent is not None:
+            by_parent.setdefault(b.parent, []).append(b)
+    groups = {}
+    for parent, pieces in sorted(by_parent.items()):
+        top = max(pieces, key=lambda b: (b.height_m, -b.fid))
+        groups[parent] = {"name": pieces[0].parent_name,
+                          "kind": "landmark" if any(b.kind == "landmark" for b in pieces) else
+                                  "building" if any(b.kind == "building" for b in pieces) else "context",
+                          "height_m": round(top.height_m, 2), "top": top.fid, "fids": [b.fid for b in pieces]}
+    return groups
+
+
+def _buildings_json(table, buildings):
+    out = {"schema": 1, "buildings": table}
+    groups = _group_table(buildings)
+    if groups:
+        out["groups"] = groups
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
 def write_release(out_dir, town, origin, layers, buildings, sources, built=None):
@@ -129,7 +157,7 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
     (out / "scene.glb").write_bytes(_glb(layers))
     table = _building_table(buildings)
     (out / "buildings.json").write_text(
-        json.dumps({"schema": 1, "buildings": table}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
         "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -168,7 +196,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     for b in buildings:
         table[str(b.fid)]["tile"] = getattr(b, "tile", None)
     (out / "buildings.json").write_text(
-        json.dumps({"schema": 1, "buildings": table}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 2, "id": town["id"], "name": town["name"],
         "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
