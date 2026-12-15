@@ -39,7 +39,7 @@ OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coars
 
 
 def _new_layers():
-    return {name: Layer(with_fid=name in FID_LAYERS) for name in TILE_LAYERS}
+    return {name: Layer(with_fid=name in FID_LAYERS, with_wall=name == "walls") for name in TILE_LAYERS}
 
 
 def assign_tiles(buildings, tiling: Tiling):

@@ -26,11 +26,13 @@ RELEASE_LICENCE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 
 def _glb(layers):
     scene = trimesh.Scene()
-    for name, (v, f, c, fid) in layers.items():
+    for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
         mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(c))
         if fid is not None:
             mesh.vertex_attributes["_FEATURE_ID"] = fid.astype(np.float32)
+        if extra:
+            mesh.vertex_attributes["_WALL"] = extra[0]       # facades.py: uint16 x 4
         _ = mesh.vertex_normals          # fill the cache so that the exporter writes NORMAL
         scene.add_geometry(mesh, node_name=name, geom_name=name)
     return scene.export(file_type="glb", include_normals=True)
@@ -43,11 +45,13 @@ def _glb_v2(layers, normals=None, instances=None):
     normals, instances = normals or {}, instances or {}
     no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_"))}      # overview volumes and surfaces: the viewer flat-shades them
     scene = trimesh.Scene()
-    for name, (v, f, c, fid) in layers.items():
+    for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
         mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(c))
         if fid is not None:
             mesh.vertex_attributes["_FEATURE_ID"] = fid.astype(np.float32)
+        if extra:
+            mesh.vertex_attributes["_WALL"] = extra[0]       # facades.py: uint16 x 4
         if name in normals:
             mesh.vertex_normals = normals[name]
         if name not in no_normals:
