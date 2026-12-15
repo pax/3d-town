@@ -455,6 +455,58 @@ try {
       await link.context.close();
     }
   }
+
+  // 12. A building with parts is one group (brief 28): a click selects all pieces, a second click one piece, a link names the outline.
+  {
+    const file = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8'));
+    const entries = Object.entries(file.buildings);
+    const ISO = 12;
+    // a group of three or more pieces with a name, whose tallest piece stands clear of other buildings (a stable click)
+    const clear = (g, top) => !entries.some(([k, b]) => !g.fids.includes(Number(k)) && b.centroid && (Math.hypot(b.centroid[0] - top.centroid[0], b.centroid[1] - top.centroid[1]) < ISO
+      || (b.height_m > top.height_m && Math.hypot(b.centroid[0] - top.centroid[0], b.centroid[1] - top.centroid[1]) < 30)));
+    const cands = Object.entries(file.groups ?? {}).filter(([, g]) => g.fids.length >= 3 && g.name)
+      .map(([id, g]) => [id, g, file.buildings[g.top]]).filter(([, g, t]) => t.centroid && clear(g, t))
+      .sort((a, b) => Math.hypot(...a[2].centroid) - Math.hypot(...b[2].centroid));
+    if (!cands.length) console.log(`SKIP parts: ${town} has no named group of three or more pieces that stands clear`);
+    else {
+      const [pid, g, top] = cands[0];
+      const view = `#t=${town}&b=30&p=50&z=3&c=${top.centroid[0].toFixed(1)},${top.centroid[1].toFixed(1)}`;
+      const a = await openView(browser, url, view);
+      await a.page.evaluate(() => window.__town.tilesIdle());
+      const pos = await a.page.evaluate((f) => window.__town.screenOf(f), g.top);
+      check('parts: the tallest piece is on screen', !!pos && pos[0] > 0 && pos[0] < 1280 && pos[1] > 0 && pos[1] < 800, JSON.stringify(pos));
+      if (pos) await a.page.mouse.click(pos[0], pos[1]);
+      await settle(a.page);
+      const s1 = await state(a.page);
+      const h1 = await a.page.evaluate(() => window.__town.highlight());
+      check('parts: a click selects the group', s1.group === pid, `group ${s1.group}, want ${pid}`);
+      check('parts: every piece is highlighted', h1.fids?.length === g.fids.length && h1.faces > 0 && h1.faces === h1.expected, JSON.stringify(h1));
+      const card1 = await a.page.innerText('#card');
+      check('parts: the card shows the name and the count of parts', card1.includes(g.name) && /\d+ (de )?părți/.test(card1), card1.replace(/\s+/g, ' ').slice(0, 160));
+      check('parts: the link holds the outline id', decodeURIComponent(a.page.url()).includes(`s=${pid}`), a.page.url());
+      // a second click on a piece of the group selects that piece alone
+      if (pos) await a.page.mouse.click(pos[0], pos[1]);
+      await settle(a.page);
+      const s2 = await state(a.page);
+      const h2 = await a.page.evaluate(() => window.__town.highlight());
+      check('parts: a second click selects one piece', s2.group === null && s2.selected === g.top && h2.fids?.length === 1 && h2.faces > 0 && h2.faces === h2.expected, JSON.stringify({ s2: s2.group, sel: s2.selected, h2 }));
+      const card2 = await a.page.innerText('#card');
+      check('parts: the card of a piece still shows the name', card2.includes(g.name) && !/părți/.test(card2), card2.replace(/\s+/g, ' ').slice(0, 160));
+      check('parts: no console errors', a.errors.length === 0, a.errors.join(' | '));
+      await a.context.close();
+      // the link of the outline selects the group; a reload keeps it
+      const b = await openView(browser, url, `${view}&s=${pid}`);
+      await b.page.evaluate(() => window.__town.tilesIdle());
+      const sb = await state(b.page);
+      const hb = await b.page.evaluate(() => window.__town.highlight());
+      check('parts: a link with the outline id selects the group', sb.group === pid && (await b.page.isVisible('#card')) && hb.fids?.length === g.fids.length && hb.faces === hb.expected, JSON.stringify({ sb: sb.group, hb }));
+      await b.page.reload();
+      await b.page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+      await settle(b.page);
+      check('parts: a reload keeps the group', (await state(b.page)).group === pid && decodeURIComponent(b.page.url()).includes(`s=${pid}`));
+      await b.context.close();
+    }
+  }
 } finally {
   await browser.close();
   await server.close();

@@ -56,6 +56,8 @@ class Building:
     tile: str | None = None          # tile id in a tiled release (scene contract v2)
     anchor: object = None            # the whole outline when this is one piece of it: kind and tile follow its point (L1)
     source: dict | None = None       # footprint source of a EUBUCCO-only building (brief 14)
+    parent_name: str | None = None   # name of that outline (a part without a name takes it)
+    parent: str | None = None        # OSM id of the outline when this record is one piece of a building with parts (brief 28)
 
 
 class Layer:

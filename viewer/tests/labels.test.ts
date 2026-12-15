@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { METHODS, ROOFS, creditItems, isEstimate, methodInfo, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
+import { METHODS, ROOFS, creditItems, groupCard, partsLabel, isEstimate, methodInfo, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
 import type { Building } from '../src/types';
 
 describe('roofLabel', () => {
@@ -92,5 +92,27 @@ describe('eave row', () => {
     expect(rows(b({ roof_shape: 'skeleton', height_m: 12, eave_m: 9 }))).toContain('Până la streașină');
     expect(rows(b({ roof_shape: 'flat', height_m: 6.5, eave_m: 6.2 }))).not.toContain('Până la streașină');
     expect(rows(b({ roof_shape: 'flat', height_m: 6.5, eave_m: 6.5 }))).not.toContain('Până la streașină');
+  });
+});
+
+describe('card of a building with parts', () => {
+  it('counts the parts in Romanian', () => {
+    expect([2, 5, 19, 20, 21, 101, 119, 120].map(partsLabel)).toEqual(['2 părți', '5 părți', '19 părți', '20 de părți', '21 de părți', '101 părți', '119 părți', '120 de părți']);
+  });
+
+  it('shows the name of the outline, the height of the tallest piece with its source, and the count', () => {
+    const top = { kind: 'building', height_m: 21.3, eave_m: 18, levels: 4, roof_shape: 'hipped', height_method: 'osm_height', height_source: { dataset: 'OpenStreetMap' }, osm: 'way/12' } as Building;
+    const c = groupCard('way/10', { name: 'Teatrul Național', kind: 'building', height_m: 21.3, top: 2, fids: [1, 2, 3] }, top);
+    expect(c.title).toBe('Teatrul Național');
+    expect(c.kind).toBe('Clădire · 3 părți');
+    expect(c.height).toBe('≈ 21 m');
+    const labels = c.rows.map((r) => r.label);
+    expect(labels).toContain('Sursă');
+    expect(labels).not.toContain('Acoperiș'); // roof and floors belong to one piece
+    expect(c.rows.find((r) => r.label === 'OSM')?.value).toBe('way/10');
+  });
+
+  it('has a neutral title for an outline without a name', () => {
+    expect(groupCard('way/10', { name: null, kind: 'building', height_m: 9, top: 1, fids: [1, 2] }, undefined).title).toBe('Clădire fără nume');
   });
 });

@@ -81,6 +81,38 @@ def _make_items(feats, half_ctx):
     return outlines, attached, [p for _, p in orphans]
 
 
+def _outline_pieces(outlines, part_items):
+    """The records to draw: each outline minus its parts (the remainder; nothing when the parts cover it), then the parts."""
+    covered = {}
+    for part in part_items:
+        covered.setdefault(id(part["parent"]), []).append(part["poly"])
+    final = []
+    for o in outlines:
+        polys = covered.get(id(o))
+        pieces = [o["poly"]]
+        if polys:
+            pieces = [q for q in repair(o["poly"].difference(unary_union(polys)), MIN_PIECE_M2)]
+        for q in pieces:
+            # the pieces of one outline share one kind: the outline decides, not each piece (brief 09: one way was
+            # listed as context and as building). A single piece keeps its own point, as before.
+            final.append({**o, "poly": q, **({"anchor": o["poly"]} if len(pieces) > 1 else {})})
+    return final + part_items
+
+
+def _group_pieces(final, part_items):
+    """Brief 28. Every piece of an outline that has parts (its remainder, its parts, a second item of the same OSM object) gets
+    `parent`: the OSM id of the outline. Records and fids stay as they are. A part's `parent` changes from the outline item to
+    its OSM id. Return {parent OSM id: name of the outline or None}: a part without a name takes it."""
+    parent_name = {p["parent"]["osm"]: p["parent"]["tags"].get("name") for p in part_items}
+    part_ids = {id(p) for p in part_items}
+    for it in final:
+        if id(it) in part_ids:
+            it["parent"] = it["parent"]["osm"]
+        elif it["osm"] in parent_name:
+            it["parent"] = it["osm"]
+    return parent_name
+
+
 def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx):
     """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
     machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
@@ -174,21 +206,16 @@ def build_town(town_yaml, out_dir=None):
                     height_method=par["height_method"],
                     height_source={**par["height_source"], "inherited_from": par["osm"]})
         part["tags"] = {**part["tags"]}
-    # parent remainder: the outline minus its parts
-    covered = {}
-    for part in part_items:
-        covered.setdefault(id(part["parent"]), []).append(part["poly"])
-    final = []
-    for o in outlines:
-        polys = covered.get(id(o))
-        pieces = [o["poly"]]
-        if polys:
-            pieces = [q for q in repair(o["poly"].difference(unary_union(polys)), MIN_PIECE_M2)]
-        for q in pieces:
-            # the pieces of one outline share one kind: the outline decides, not each piece (brief 09: one way was
-            # listed as context and as building). A single piece keeps its own point, as before.
-            final.append({**o, "poly": q, **({"anchor": o["poly"]} if len(pieces) > 1 else {})})
-    final += part_items
+    final = _outline_pieces(outlines, part_items)
+    # groups (brief 28): every piece of an outline that has parts (the remainder, the parts, a second item of the same way) names
+    # the outline in `parent`. Records and fids stay as they are; the viewer and `buildings.json` `groups` do the rest.
+    parent_name = _group_pieces(final, part_items)
+    bare = {o["osm"] for o in final if o.get("parent") == o["osm"]}      # outlines with a remainder piece
+    shared = Counter(it["osm"] for it in final if it["osm"])
+    log.info("groups: %d raw part features, %d part pieces, %d outlines with parts, %d fully covered (no remainder piece), %d orphan parts (%d touch an outline), "
+             "%d osm ids on more than one record (%d records)", len(feats["parts"]), len(part_items), len(parent_name), len(parent_name) - len(bare),
+             len(orphans), sum(any(o["poly"].intersection(p["poly"]).area > 0.01 for o in outlines if all(o is not q for q in orphans)) for p in orphans),
+             sum(n > 1 for n in shared.values()), sum(n for n in shared.values() if n > 1))
     # eubucco_fill: EUBUCCO footprints that overlap no OSM building enter the scene (brief 14). Off by default.
     if cfg.get("eubucco_fill"):
         final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx)
@@ -223,9 +250,10 @@ def build_town(town_yaml, out_dir=None):
         ctx = abs(c.x) > half_det or abs(c.y) > half_det
         buildings.append(Building(
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
-            name=it["tags"].get("name"), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
+            name=it["tags"].get("name") or parent_name.get(it.get("parent")), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
-            source=it.get("source"), anchor=it.get("anchor")))
+            source=it.get("source"), anchor=it.get("anchor"), parent=it.get("parent"),
+            parent_name=parent_name.get(it.get("parent"))))
 
     # town.yaml `roofs`: inside `old_core_radius_m` of the centre, and for the OSM ids in `keep_pitched`, a tall untagged
     # building keeps a pitched roof (roofs.md section 10): an old core has no flat blocks of 18 m.

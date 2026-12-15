@@ -1112,7 +1112,7 @@ def apply_landmarks(path, buildings, items, terrain, lines=None):
             raise LandmarkError(f"{P['name']}: frame part {P['frame_part']} not found in the OSM data")
         model = build_model(key, cfg, outline, polys[P["frame_part"]], terrain)
         zone = outline.buffer(1.0)
-        gone = [b for b in out if b.osm in P["suppress"]
+        gone = [b for b in out if b.osm in P["suppress"] or b.parent == P["outline"]      # brief 28: the model replaces the whole group
                 or (b.tags.get("building:part") and zone.contains(b.poly.representative_point()))]
         fids = [b.fid for b in gone if b.osm == P["outline"]] or [b.fid for b in gone]
         fid = min(fids) if fids else max([b.fid for b in out], default=0) + 1

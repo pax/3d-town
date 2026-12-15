@@ -19,7 +19,7 @@ import type { Material } from 'three';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
-import type { Building, BuildingsFile, Manifest } from './types';
+import type { Building, BuildingsFile, Group as BuildingGroup, Manifest } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit'];
@@ -54,6 +54,8 @@ interface PickMesh {
 export interface Town {
   manifest: Manifest;
   buildings: Map<number, Building>;
+  /** Buildings with parts, by the OSM id of the outline (v2.7). Empty for a release without `groups`. */
+  groups: Map<string, BuildingGroup>;
   root: Group;
   /** Terrain bounds, or the scene bounds when the terrain node is missing. */
   bounds: Box3;
@@ -209,6 +211,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
   const town: Town = {
     manifest,
     buildings,
+    groups: new Map(Object.entries(bfile.groups ?? {})),
     root,
     bounds: new Box3(),
     sphere: new Sphere(),
@@ -493,12 +496,13 @@ const highlightMaterial = new MeshBasicMaterial({
   toneMapped: false,
 });
 
-/** A group with a copy of every face of building `fid`, drawn over the original geometry. */
-export function buildHighlight(town: Town, fid: number): Group | null {
+/** A group with a copy of every face of building `fid` (or of every piece of a group: a list), drawn over the original geometry. */
+export function buildHighlight(town: Town, fid: number | number[]): Group | null {
   const group = new Group();
+  const fids = Array.isArray(fid) ? fid : [fid];
   for (const p of town.pick) {
-    const faces = p.faces.get(fid);
-    if (!faces?.length || !isShown(p.mesh)) continue;
+    const faces = fids.flatMap((f) => p.faces.get(f) ?? []);
+    if (!faces.length || !isShown(p.mesh)) continue;
     const g = p.mesh.geometry;
     const pos = g.getAttribute('position');
     const index = g.index;

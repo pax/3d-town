@@ -70,11 +70,27 @@ export interface Building {
   centroid?: [number, number];
   /** Schema 2: the tile that holds the building. */
   tile?: string | null;
+  /** OSM id of the outline when this record is one piece of a building with parts (v2.7, optional). Key of `groups`. */
+  parent?: string;
+}
+
+/** A building with parts (v2.7): the pieces of one OSM outline. The key in `groups` is the OSM id of the outline. */
+export interface Group {
+  name: string | null;
+  kind: string;
+  /** Height of the tallest piece. */
+  height_m: number;
+  /** `fid` of the tallest piece: the card shows its height and source. */
+  top: number;
+  /** Every piece, by `fid`. */
+  fids: number[];
 }
 
 export interface BuildingsFile {
   schema: number;
   buildings: Record<string, Building>;
+  /** Buildings with parts (v2.7). Old releases have none. */
+  groups?: Record<string, Group>;
 }
 
 export type Overlay = 'none' | 'method';
@@ -88,5 +104,6 @@ export interface ViewState {
   cz: number; // scene z of the view centre
   selected: number | null; // fid
   selectedOsm?: string | null; // OSM reference of the selection; written to the link instead of the fid
+  group?: string | null; // OSM id of the selected group (a building with parts), or null: `selected` is then the whole selection
   overlay: Overlay;
 }

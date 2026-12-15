@@ -1,4 +1,4 @@
-import type { Building, HeightSource } from './types';
+import type { Building, Group, HeightSource } from './types';
 
 export interface MethodInfo {
   key: string;
@@ -111,6 +111,26 @@ export function sourceRows(b: Building): CardRow[] {
   if (typeof b.floor_m === 'number' && b.floor_m > 0.5) rows.push({ label: 'Soclu', value: `≈ ${fmt(b.floor_m)} m` });
   if (b.osm) rows.push({ label: 'OSM', value: b.osm });
   return rows;
+}
+
+/** "3 părți", "20 de părți": the count of pieces of a building with parts. */
+export function partsLabel(n: number): string {
+  const r = n % 100;
+  return `${n} ${r === 0 || r >= 20 ? 'de ' : ''}părți`;
+}
+
+/** The kind line of a piece that belongs to a group (a second click on a building with parts). */
+export const PART_KIND = 'Parte a clădirii';
+
+/** Rows that describe one piece (roof, floors, plinth). The card of a whole group leaves them out. */
+const PIECE_ROWS = new Set(['Până la streașină', 'Etaje', 'Acoperiș', 'Panta acoperișului', 'Soclu', 'OSM']);
+
+/** The card of a group: the name of the outline, its height (the tallest piece, with the source of that height) and the count of pieces. */
+export function groupCard(parent: string, g: Group, top: Building | undefined): { title: string; kind: string; height: string; rows: CardRow[] } {
+  const rows = top ? sourceRows(top).filter((r) => !PIECE_ROWS.has(r.label)) : [];
+  rows.push({ label: 'Înălțimea', value: 'a celei mai înalte părți', hint: 'Apasă încă o dată pe o parte pentru a o vedea singură.' });
+  rows.push({ label: 'OSM', value: parent });
+  return { title: g.name ?? 'Clădire fără nume', kind: `${KINDS[g.kind] ?? g.kind} · ${partsLabel(g.fids.length)}`, height: formatHeight(g.height_m), rows };
 }
 
 export interface CreditItem {
