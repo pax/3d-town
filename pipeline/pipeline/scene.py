@@ -45,6 +45,7 @@ class Building:
     height_m: float = 8.0
     eave_m: float | None = None
     eave_hint: float | None = None   # wall height from floor counts; the roof adds its rise
+    keep_pitched: bool = False       # the tall-block flat rule does not apply (old core or listed in town.yaml `roofs`)
     levels: float | None = None
     roof_shape: str = "flat"
     height_method: str = "default"
@@ -100,10 +101,17 @@ ROOF_TONES = [((176, 82, 58), 0.30), ((150, 66, 48), 0.18), ((198, 110, 72), 0.1
               ((172, 128, 94), 0.08), ((104, 106, 112), 0.10), ((140, 62, 56), 0.08)]
 
 
-def roof_color(fid, seed):
+# Flat roof tones (overseer, after brief 27): gravel grey, bitumen grey, pale screed. A flat roof never takes a tile tone:
+# with the tall-block rule many blocks are flat, and a clay-red flat top reads as a wrong roof. Colours are assumed.
+FLAT_ROOF_TONES = [((152, 151, 146), 0.50), ((126, 128, 131), 0.30), ((174, 168, 156), 0.20)]
+
+
+def roof_color(fid, seed, shape=None):
+    """Roof colour of a building. `shape` is the contract `roof_shape`; a flat roof takes a grey tone."""
+    tones = FLAT_ROOF_TONES if shape == "flat" else ROOF_TONES
     rng = np.random.default_rng([seed, fid, 2])
-    tone = ROOF_TONES[rng.choice(len(ROOF_TONES), p=[w for _, w in ROOF_TONES])][0]
-    k = rng.uniform(-0.10, 0.10)
+    tone = tones[rng.choice(len(tones), p=[w for _, w in tones])][0]
+    k = rng.uniform(-0.10, 0.10) if shape != "flat" else rng.uniform(-0.06, 0.06)
     return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in tone)
 
 
@@ -176,7 +184,7 @@ def add_building(b, roof, terrain, layers, seed):
         wc, rc = PALETTE["landmark_wall"], PALETTE["landmark_roof"]
         wl = rl = layers["landmarks"]
     else:
-        wc, rc = wall_color(b.fid, seed), roof_color(b.fid, seed)
+        wc, rc = wall_color(b.fid, seed), roof_color(b.fid, seed, roof.shape)
         wl, rl = layers["walls"], layers["roofs"]
     plinth_c = tuple(int(x * PLINTH_SHADE) for x in wc)
     for v, f in roof.walls:

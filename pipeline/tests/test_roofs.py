@@ -402,6 +402,17 @@ def test_a_tall_untagged_block_is_flat_and_keeps_its_total_height(tags, flat):
         assert check_result(res, h) is None
 
 
+def test_the_tall_block_rule_skips_the_old_core_and_default_heights():
+    a, b, c = house(1, box(0, 0, 30, 14), 20.0), house(2, box(0, 0, 30, 14), 20.0), house(3, box(0, 0, 30, 14), 20.0)
+    b.keep_pitched = True                                         # town.yaml roofs: old core or listed id
+    c.height_method = "default"                                   # a default height is no evidence of a tall block
+    assert build([a])[0].shape == "flat"
+    for item in (b, c):
+        res = build([item])[0]
+        assert res.shape != "flat" and check_result(res, 20.0) is None
+        assert rise(res) <= roofs.RISE_CAP_M + 0.01                # pitched, with the capped rise
+
+
 def test_the_tall_block_rule_starts_at_the_stated_height_and_skips_floor_count_walls():
     just_under = build([house(1, BLOCK, roofs.TALL_BLOCK_MIN_H - 0.1, {"building": "yes"})])[0]
     assert just_under.shape != "flat"
@@ -464,6 +475,14 @@ def test_a_small_round_outline_gets_a_cone_and_a_large_one_a_flat_roof():
     res = build([house(2, large, 11.0, {"building": "yes"})])[0]
     assert res.shape == "flat" and res.reason == "large round outline"
     assert check_result(res, 11.0) is None
+
+
+def test_a_large_round_heritage_outline_keeps_a_low_cone():
+    large = regular_polygon(24, 15.0)                             # 700 m2
+    for tags in ({"building": "yes", "historic": "castle"}, {"building": "yes", "name": "Bastionul Funarilor"}):
+        res = build([house(3, large, 16.0, tags)])[0]
+        assert res.shape == "cone" and check_result(res, 16.0) is None
+        assert rise(res) <= roofs.RISE_CAP_M + 0.01                # a low cone, not a spire
 
 
 @pytest.mark.parametrize("poly", [regular_polygon(7, 6.0), box(0, 0, 12, 12), box(0, 0, 40, 6), L_SHAPE])

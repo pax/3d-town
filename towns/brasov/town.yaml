@@ -30,3 +30,9 @@ walls:
     # along the middle of each ring. 2.5 m: the OSM width and the 2.4 m stub of the scan agree.
     way/29600249: {thickness_m: 2.5}
     way/29600254: {thickness_m: 2.5}
+
+# Roof rules (roofs.md section 10). Inside this radius of the centre a tall untagged building keeps a pitched roof:
+# the old core has no flat blocks of 18 m. `keep_pitched` lists more OSM ids (for example [way/24830895]).
+roofs:
+  old_core_radius_m: 400
+  keep_pitched: []

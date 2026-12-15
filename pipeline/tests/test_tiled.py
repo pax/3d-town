@@ -466,6 +466,14 @@ def test_the_roof_colours_vary_between_buildings_and_do_not_depend_on_the_tile()
     assert 0.03 < grey < 0.25                                             # some grey and slate roofs, clay still the most
 
 
+def test_a_flat_roof_takes_a_grey_tone_and_a_pitched_roof_keeps_its_tile_tone():
+    from pipeline.scene import roof_color
+    for k in range(1, 300):
+        r, g, b = roof_color(k, 1, "flat")
+        assert max(r, g, b) - min(r, g, b) <= 22                   # grey: no clay red on a flat top
+        assert roof_color(k, 1, "skeleton") == roof_color(k, 1)    # pitched roofs are unchanged by the flat rule
+
+
 def test_bare_ground_is_a_quiet_tone_that_varies_and_turns_rocky_on_steep_ground():
     from pipeline.scene import PALETTE, ground_colour
     flat = flat_terrain(200.0)

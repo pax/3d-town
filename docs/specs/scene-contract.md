@@ -192,6 +192,13 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - `centroid` is `[x, z]` in the scene frame (x east, z south = minus the Stereo 70 northing offset). It is the frame of the viewer `c=x,z` parameter. (Already stated; add the second sentence.)
 - A closed outline with `man_made=lighthouse|tower|chimney` or `tower:type` and no `building` tag is a building with `roof_shape: tower`; without a `height` tag its height is 15 m with `height_method: default`.
 
+## v2.6: cone roofs, unlit parts in schema 1, wall-polygon rule (accepted 2026-12-15, from brief 27)
+
+- `roof_shape` also takes the value `cone`.
+- `scene.glb` (schema 1) may carry the layer `landmarks_unlit`, as a tile does (v2.4): the parts of a landmark model that the viewer draws without lighting. It carries `_FEATURE_ID`. A model with no such part writes `landmarks` only.
+- Replace the v2.4 wall-polygon line with: A closed polygon tagged `barrier=city_wall` with `building=*` is a wall, not a building, when its mean width `2A/P` is at most 4 m and the town is tiled with a `walls:` key. It is drawn in `walls_city` along its middle. Any other such polygon is a building.
+- **Source registry:** `SOURCES.json` is changed only through `fetch.pin`: flock on `SOURCES.json.lock`, read again, merge, write a temporary file, rename, sorted keys; a pinned name never gets another sha256. `pipeline/sources.lock.json` holds the entries that builds of this repository use. The osmium crop and the GEDTM30 window are written to `*.<pid>.part` and renamed.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -203,3 +210,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.3 (2026-12-11): `floor_m`, `anchor: line`, `model: wall_tower`, `expect.angle_tol_deg` for landmarks.
 - v2.4 (2026-12-15): `landmarks_unlit` layer and `ovu_<tile>` nodes; wall polygons become walls.
 - v2.5 (2026-12-15): layers `rails`, `bridges`, `piers`; sea in `water`; node `ovb_<tile>`; small tower outlines.
+- v2.6 (2026-12-15): `roof_shape: cone`; `landmarks_unlit` in schema 1; the wall-polygon rule gets a thinness test and needs `walls:`.

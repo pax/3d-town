@@ -7,3 +7,9 @@ eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
+
+# Roof rules (roofs.md section 10). Inside this radius of the centre a tall untagged building keeps a pitched roof:
+# the old core has no flat blocks of 18 m. `keep_pitched` lists more OSM ids (for example [way/24830895]).
+roofs:
+  old_core_radius_m: 300
+  keep_pitched: []

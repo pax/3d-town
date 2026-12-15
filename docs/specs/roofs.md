@@ -241,3 +241,21 @@ Run them in `pytest` on the Brașov build and on the fixture. Each check prints 
 - Black Church heights: `https://ro.wikipedia.org/wiki/Biserica_Neagră` (CC BY-SA 4.0).
 - Photos (evidence only, nothing copied): `https://commons.wikimedia.org/wiki/File:Biserica_Neagr%C4%83,_vedere_din_Pia%C8%9Ba_Sfatului,_Bra%C8%99ov,_Rom%C3%A2nia.jpg` (CC BY-SA 4.0), `https://commons.wikimedia.org/wiki/File:Altes_Rathaus_von_Kronstadt_von_S%C3%BCdosten.jpeg` (FAL).
 - Measurement scripts (not in git): `/Volumes/geana/NAS-devbox/3d-cities/research/scripts/` — `measure.py`, `skel.py`, `blocks.py`, `final.py`, `heights.py`.
+
+## 10. Amendment (accepted 2026-12-15, from brief 27 and review three): tall blocks, large churches, round outlines, rise cap
+
+In §5.1, after row 5 (flat type):
+
+5a. A building with `building` in {apartments, residential, yes, commercial, office, retail, hotel, industrial} (a missing tag counts as `yes`), no `roof:*` tag, no `building:levels`, no reviewed eave, no heritage tag (`historic`, `heritage`, `wikidata`, `wikipedia`, `ref:RO:LMI`) and `height_m` ≥ 18 m: flat (§5.7). The wall keeps the total height. Measured: at 15 m the old centres of Brașov and Sibiu lose their roofs; at 18 m the 147 (Cluj), 143 (Ploiești) and 69 (Oradea) blocks of review three become flat.
+
+Row 5 (area over 1,500 m2): not for `building` in {church, cathedral, chapel, monastery, synagogue, mosque, temple}.
+
+6a. Round outline (no hole, at least 8 vertices, `4πA/P²` ≥ 0.85; only for rows 6 and 7): area ≤ 200 m2: a cone, `roof_shape: cone`, one apex at the centroid, one planar facet per edge, pitch from the class on the radius `√(A/π)`, same budget as §5.5; larger: flat (§5.7).
+
+**§5.5 step 1:** `r_max = min(0.5·h, h − 2.5, 6.0 m)`. The 6.0 m cap does not apply to towers (row 6), places of worship, buildings with a heritage tag, and a mapped `roof:height`. It binds only above h = 12 m. With a reviewed eave, `r_max = h − eave_hint` as before.
+
+**Overseer additions (2026-12-15):** a round outline over 200 m² with a heritage tag, or with a name that starts with "Bastionul", keeps a low cone (pitch at most 30°, rise at most 6.0 m) and is not flat. A flat roof takes a grey tone, never a tile tone (`scene.FLAT_ROOF_TONES`; assumed colours).
+
+**Limits of row 5a (overseer, 2026-12-15, after screenshots):** row 5a does not apply (a) to a building with `height_method: default`: a default height is no evidence of a tall block; (b) inside `roofs.old_core_radius_m` of the scene centre, set in `town.yaml`; (c) to an OSM id listed in `roofs.keep_pitched` in `town.yaml`. Such a building keeps a pitched roof with the capped rise. Reason: with row 5a alone, 7 of the 11 flattened Brașov buildings stood within 365 m of Piața Sfatului and all 7 Sibiu ones within 300 m of Piața Mare, and the centre of Oradea became a field of flat blocks (46 of its 65 "tall blocks" had a default height). Radius: Brașov 400 m, Sibiu 300 m, Oradea 300 m (assumed from the extent of the old cores, not surveyed).
+
+**Known cost:** outside the old core, row 5a cannot tell an institution with a real pitched roof from a block without tags (Brașov: Cercul Militar, Capitol, Facultatea de Psihologie). Add a `roof:shape` tag in OSM, or the OSM id to `roofs.keep_pitched`, where one is wrong.

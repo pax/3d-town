@@ -248,7 +248,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         eave = b.eave_m if b.eave_m is not None else b.height_m
         h = max(eave + OVERVIEW_ROOF_SHARE * (b.height_m - eave), 2.5)
         low, floor, _ = terrain.floor_levels(ring)
-        v, f, c = extrude(ring, floor - (floor - low) - OVERVIEW_BASE_DROP_M, floor + h, wall_color(b.fid, seed), roof_color(b.fid, seed))
+        v, f, c = extrude(ring, floor - (floor - low) - OVERVIEW_BASE_DROP_M, floor + h, wall_color(b.fid, seed), roof_color(b.fid, seed, b.roof_shape))
         layer = layers.setdefault(f"ov_{b.tile}", Layer())
         layer.add(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]), f, c, b.fid)
         kept += 1

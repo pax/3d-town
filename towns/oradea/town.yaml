@@ -10,3 +10,9 @@ terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrai
 # EUBUCCO there uses machine outlines that split or merge buildings differently from OSM (docs/data-sources.md, section 2)
 eubucco_transfer: true   # area-weighted EUBUCCO height for outlines without a one-to-one match (brief 14)
 eubucco_fill: true       # EUBUCCO footprints that overlap no OSM building enter the scene (brief 14)
+
+# Roof rules (roofs.md section 10). Inside this radius of the centre a tall untagged building keeps a pitched roof:
+# the old core has no flat blocks of 18 m. `keep_pitched` lists more OSM ids (for example [way/24830895]).
+roofs:
+  old_core_radius_m: 300
+  keep_pitched: []

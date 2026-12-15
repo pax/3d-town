@@ -227,6 +227,14 @@ def build_town(town_yaml, out_dir=None):
             eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
             source=it.get("source"), anchor=it.get("anchor")))
 
+    # town.yaml `roofs`: inside `old_core_radius_m` of the centre, and for the OSM ids in `keep_pitched`, a tall untagged
+    # building keeps a pitched roof (roofs.md section 10): an old core has no flat blocks of 18 m.
+    roof_cfg = cfg.get("roofs") or {}
+    core_r, keep = roof_cfg.get("old_core_radius_m"), set(roof_cfg.get("keep_pitched") or [])
+    for b in buildings:
+        c = b.poly.representative_point()
+        b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x, c.y)) <= core_r)
+
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"])
 

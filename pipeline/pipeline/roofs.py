@@ -736,7 +736,10 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
     why = []
-    if kind == "row" and tall_block(tags, h, hint):
+    # no flat block where the town says so (old core, listed id), and none from a default height: a default is no evidence
+    # of a tall building (Oradea: 46 of 65 "tall blocks" had the type median as their height)
+    exempt = getattr(b, "keep_pitched", False) or getattr(b, "height_method", None) == "default"
+    if kind == "row" and not exempt and tall_block(tags, h, hint):
         LAST_NOTES.append({"rule": "tall_block", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"), "method": getattr(b, "height_method", None),
                            "area": round(poly.area, 1)})
         log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
@@ -744,10 +747,13 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     cap = rise_cap(kind, tags)
     if kind in ("row", "tower") and round_outline(poly):
         note = {"rule": "round", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area, 1), "building": tags.get("building", "yes"), "kind": kind}
-        if poly.area > ROUND_CONE_MAX_M2:
+        large = poly.area > ROUND_CONE_MAX_M2
+        # a large round heritage building (a bastion, a rotunda) keeps a roof: a low cone, rise at most RISE_CAP_M
+        keep_roof = large and (HERITAGE_KEYS & set(tags) or (tags.get("name") or "").startswith("Bastionul "))
+        if large and not keep_roof:
             LAST_NOTES.append({**note, "result": "flat"})
             return _result(b, poly, "flat", None, 0, "large round outline", flat=_flat_meshes(poly, h, True), floor=floor)
-        fitted = _cone_fit(poly, h, theta, hint, cap)
+        fitted = _cone_fit(poly, h, min(theta, 30.0) if large else theta, hint, RISE_CAP_M if large else cap)
         if fitted is not None:
             LAST_NOTES.append({**note, "result": "cone"})
             log.debug("fid %s (%s): round outline, cone", b.fid, b.osm)
