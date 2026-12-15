@@ -116,7 +116,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 2. With `none`, skip the EUBUCCO fetch and the match. The chain then uses OSM heights, OSM levels and the defaults (`heights.assign_heights` already handles an empty match).
 3. List in `_credits` only the sources that the build used.
 4. Later brief: an adapter for another height file. `load_eubucco` returns a list of rows `{id, geom, height, source, interval}`. A reader for 3D-GloBFP, the Microsoft heights or Overture can return the same rows. The match then works without other changes. Read `sources-worldwide.md` for the limits of each source before you write an adapter. The project measured that 3D-GloBFP does not match OSM outlines well (`docs/backlog.md`, *Verified limits*).
-5. Rename the method values only if the contract changes. A new source can use a new method value, for example `estimate_3dglobfp`. Change `docs/specs/scene-contract.md` first. The viewer `labels.ts` then needs a label.
+5. **Licence filter.** EUBUCCO has two licence exceptions: rows with `geometry_source` `gov-czechia-prague` (CC BY-SA) and `gov-italy-abruzzo` (CC BY-NC) (published, <https://docs.eubucco.com/latest/license/>, checked 2026-12-15). `load_eubucco` does not read `geometry_source`, so a town in Prague or Abruzzo takes these rows. Romania has neither source. Proposal: read the column and drop these two sources, or stop the build when they occur.
+6. Rename the method values only if the contract changes. A new source can use a new method value, for example `estimate_3dglobfp`. Change `docs/specs/scene-contract.md` first. The viewer `labels.ts` then needs a label.
 
 ## 4. Terrain: one GLO-30 tile
 
