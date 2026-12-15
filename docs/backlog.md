@@ -98,6 +98,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Waits for owner (look at `pic1_centre.png`, `pic2_district.png`, `pic3_ground.png`): overseer's reading is no roof colours from the photo. Open, narrower uses: a tile or not-tile class that picks the palette family; a low-weight ground tint for unmapped gardens. Test on a second town before either.
 - [ ] Partner request, later: the 20 cm ANCPI orthophoto, for draped roof texture.
 
+- [x] First upload: private preview at `lab.gov2.ro/ro3d` (login required; owner's request, 2026-12-16). Later public address planned: `3d.gov2.ro`. Each further upload needs the owner's yes.
+- [ ] Waits for owner: create the password file on the host (`htpasswd -c ~/.htpasswd-ro3d <user>`); then the overseer checks compression and cache headers on DreamHost.
+
 ## Owner direction, 2026-12-16
 
 - Owner, 2026-12-16 (later the same day): windows on by default "until a better solution". The project will get as much as possible from aerial imagery and other usable data, with an automated detail extractor. Iași scene change: later.

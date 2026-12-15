@@ -143,6 +143,11 @@ cleanup() { rm -rf "$STAGE"; if [ "$HAVE_LOCK" = 1 ]; then rmdir "$LOCK" 2>/dev/
 trap cleanup EXIT
 mkdir -p "$STAGE/gen/towns"
 cp "$ROOT/scripts/htaccess.template" "$STAGE/gen/.htaccess"
+# Private preview: with TOWN3D_HTPASSWD (absolute path of a password file on the host, outside the site folder) the site asks for a login.
+if [ -n "${TOWN3D_HTPASSWD:-}" ]; then
+  printf '\nAuthType Basic\nAuthName "Private preview"\nAuthUserFile %s\nRequire valid-user\n' "$TOWN3D_HTPASSWD" >> "$STAGE/gen/.htaccess"
+  echo "Private preview: login required (password file on the host: $TOWN3D_HTPASSWD)"
+fi
 python3 - "$TOWNS_DIR" $ALL_TOWNS > "$STAGE/gen/towns/index.json" <<'PY'
 import json, os, sys
 d, keep = sys.argv[1], set(sys.argv[2:])

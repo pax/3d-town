@@ -445,3 +445,11 @@
 - **Seen (overseer):** Sf. Mihail reads well (tower, buttresses, dark roof). The Cluj cathedral reads right; its drum is a plain cylinder. The Iași cathedral reads as the round building with the crown of gables. The Dom front is the weakest: a dark roof triangle between the towers and a small porch block.
 - **Assumed:** the agent fetched no Commons photos; the comparison with reality is from the spec text. Terrain relief under the outlines differs from the spec (1.4 to 3.3 m against 1.8 to 5.1 m); spec floors kept.
 - **Agent's tests:** `477 passed, 30 skipped in 274.87s`; 49 viewer unit tests; build; e2e on cluj, iasi, timisoara, both fixtures.
+
+### 2026-12-16 — First upload: private preview for peer review (overseer, on the owner's request)
+
+- **Done:** the owner asked for a work-in-progress preview at `lab.gov2.ro/ro3d`, behind a login; a later public address is planned. `scripts/deploy.sh`: with `TOWN3D_HTPASSWD` in the local settings file, the upload adds an HTTP basic auth block to `.htaccess`. Uploaded `main` at `6c530a6` plus this change: the viewer and nine towns (114 MB raw).
+- **Order:** dry run; then the viewer and `.htaccess` only; check; then the towns.
+- **Measured:** without a login the site answers 401 on `/`, `index.html`, `towns/index.json` and a tile; 403 on `.htaccess`.
+- **Not done:** the password file on the host: the owner creates it (the overseer does not handle passwords). Until then nobody can log in. Compression and cache headers on DreamHost: not checked, the check needs the login.
+- **Open:** a user name with a space and diacritics may fail in some browsers (the encoding of basic auth is not uniform). The MApN orthophoto licence confirmation matters before the public address, not for this preview: this release has no aerial-derived data yet.
