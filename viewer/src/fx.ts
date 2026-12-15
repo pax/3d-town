@@ -5,6 +5,8 @@ import type { BuildingsFile } from './types';
 
 const q = new URLSearchParams(location.search);
 export const FX_WIN = q.get('fx') !== 'off';
+/** Shared by all wall materials: 1 draws the window pattern, 0 draws the plain colour. The source overlay sets it to 0 (brief 37). */
+export const fxWindows = { value: 1 };
 const FLOOR_FACE = q.get('fxf') === 'face';
 
 /** Per vertex: x = scene Y of the ground floor, y = scene Y below which windows may stand (eave minus 0.6 m). Computed at load from the wall mesh and `buildings.json`; no pipeline change. */
@@ -51,7 +53,8 @@ const VERT_BODY = `
   vFxN = normalize(mat3(modelMatrix) * objectNormal);
   vFxF = aFx; vFxId = _feature_id;
 `;
-const FRAG_DECL = `varying vec3 vFxP; varying vec3 vFxN; varying vec2 vFxF; varying float vFxId;
+const FRAG_DECL = `uniform float uFxOn;
+varying vec3 vFxP; varying vec3 vFxN; varying vec2 vFxF; varying float vFxId;
 float fxHash(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 `;
 // Window pattern. Floor height 3.0 m. Pitch 2.5 .. 3.6 m by building. Fade by pixels per period (orthographic camera).
@@ -59,7 +62,7 @@ const FRAG_BODY = `
   {
     vec2 fn = vFxN.xz;
     float fl = length(fn);
-    if (abs(vFxN.y) < 0.3 && fl > 0.5) {
+    if (uFxOn > 0.5 && abs(vFxN.y) < 0.3 && fl > 0.5) {
       vec2 t = vec2(-fn.y, fn.x) / fl;
       if (t.x < -0.001 || (abs(t.x) <= 0.001 && t.y < 0.0)) t = -t;
       float id = floor(vFxId + 0.5);
@@ -100,6 +103,7 @@ export function patchWallMaterial(m: Material): void {
   const mat = m as MeshLambertMaterial;
   mat.customProgramCacheKey = () => 'fx-win';
   mat.onBeforeCompile = (s) => {
+    s.uniforms.uFxOn = fxWindows;
     s.vertexShader = s.vertexShader.replace('void main() {', `${VERT_DECL}void main() {`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `${FRAG_DECL}void main() {`).replace('#include <color_fragment>', `#include <color_fragment>\n${FRAG_BODY}`);
   };
