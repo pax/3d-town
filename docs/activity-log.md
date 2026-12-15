@@ -462,3 +462,4 @@
 - **Seen (overseer):** Brașov 2 s after load: the centre, the square and Biserica Neagră are detailed; the outer houses are overview volumes; acceptable.
 - **Assumed:** 3 s idle time; a real server's gzip close to level 6.
 - **Agent's tests:** 54 unit tests; build; e2e ALL PASSED on fixture, fixture-tiled, sibiu, brasov, sighisoara, cluj. Overseer's run on merged `main`: started.
+- **Overseer's run on merged `main` (brief 37):** 54 unit tests; build ok; first-view checks PASS on fixture-tiled, brasov (2.63 MB) and timisoara (2.82 MB), with the `s=` link check; no FAIL line. The run printed only the first-view lines of each town (my filter cut the rest), so the full e2e result on `main` is the agent's.
