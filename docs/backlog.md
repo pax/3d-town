@@ -62,7 +62,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Sighișoara looks: footpaths on wooded slopes are too loud (colour and width); steeper Saxon roofs for citadel houses; gate buildings under the clock tower; the hill reads as a plateau with 30 m terrain (needs a finer terrain source or an exaggeration rule; do not exaggerate without the owner).
 - [x] Brief 30: landmark specs for the new towns (`docs/specs/landmarks-new-towns.md`): 4 adequate of 55 surveyed.
 - [~] (agent, 2026-12-16) Brief 32: build the four landmarks (Sfântul Mihail and Catedrala Mitropolitană in Cluj, Sfânta Maria Regină in Iași, Domul in Timișoara) and shift the Timișoara scene 100 m south (`docs/briefs/32-landmarks-new-towns.md`). Starts when brief 29 is merged.
-- [ ] Waits for owner: Iași scene. The Palace of Culture lies 308 m outside. Option A: 2 km scene, 16 tiles, 3,211 buildings (was 2,255). Option B: keep 1.5 km, move the centre, lose 6 named buildings in the north.
+- [ ] Later (owner, 2026-12-16): Iași scene. The Palace of Culture lies 308 m outside. Option A: 2 km scene, 16 tiles, 3,211 buildings (was 2,255). Option B: keep 1.5 km, move the centre, lose 6 named buildings in the north.
 - [ ] Landmarks, next round: candidates with a published height but unviewed photos: Franciscan church (52.25 m) and Unitarian church (48.5 m) in Cluj, Hunchiar mosque (24 m) in Constanța, Palace of Culture (55 m) in Iași. Graft and Cetățuia in Brașov: INP scans exist (Commons, CC BY 4.0), not measured. Constanța Casino and Ploiești Palace of Culture have no published height: a local measurement or the institution could give one.
 - [x] Brief 29: looks batch, merged (trails, rail lines, shore clamp at Constanța, parish house roof, main height on the group card, forest cones in the overview; contract v2.8). Old-core pitch: measured, no change (verified limit in `roofs.md` §10).
 - [ ] Looks, left from brief 29: the group main height is wrong for a low base under a tower (Hotel Continental, Timișoara: 7 m shown); no sand tone on beaches; no sleepers on rails; blurry forest edge in the overview; paved stairs in a wood drawn as an earth line. The parish house roof (34°, clay) is an assumption: no photo shows it.
@@ -97,6 +97,11 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Partner request, later: the 20 cm ANCPI orthophoto, for draped roof texture.
 
 ## Owner direction, 2026-12-16
+
+- Owner, 2026-12-16 (later the same day): windows on by default "until a better solution". The project will get as much as possible from aerial imagery and other usable data, with an automated detail extractor. Iași scene change: later.
+- [~] (agent, 2026-12-16) Brief 35 (Opus): aerial imagery sources for Romania with measured samples, and the extractor design (`docs/briefs/35-aerial-sources-and-extractor.md`).
+- [ ] Windows by default (overseer flips the switch after the running test pass; `?fx=off` turns them off). Then the clean version: wall origin per face, building class, pattern off under the source overlay, "fațade ilustrative" in the credits.
+- [ ] Waits for owner: Google imagery as an extractor input. The overseer does not let agents fetch it: the terms forbid automated extraction, whatever the copyright status of facts. Brief 35 quotes the current clauses; a written licence or permission would change this.
 
 - No new towns for now. Work on the look of the nine towns. Prefer places where adequate data exists.
 - Brașov is convincing ("as much as I can tell"). The viewer looks good on the owner's phone.
