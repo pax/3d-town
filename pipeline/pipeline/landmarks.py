@@ -176,6 +176,13 @@ def octagon(cu, cv, r):
     return np.column_stack([cu + r * np.cos(a), cv + r * np.sin(a)])
 
 
+def ngon(cu, cv, r, n, start_deg=0.0):
+    """Regular polygon with n vertices and circumradius r. Vertex k lies at start_deg + k * 360 / n degrees, counter-clockwise
+    from +u. `octagon(cu, cv, r)` is the case n = 8, start_deg = 22.5 (same numbers, bit for bit). Spec landmarks-new-towns.md 5.3."""
+    a = np.radians(start_deg + 360.0 * np.arange(n) / n)
+    return np.column_stack([cu + r * np.cos(a), cv + r * np.sin(a)])
+
+
 def slab(poly_uh, v0, v1):
     """A vertical polygon in the (u, h) plane, extruded along v from v0 to v1."""
     m = prism(poly_uh, v0, v1)            # coordinates (u, h, v)
@@ -732,6 +739,16 @@ def _stack(parts, name, c, stack, color):
         parts.add(f"{name}.{i}", frustum(octagon(*c, r0), h0, octagon(*c, r1), h1), color)
 
 
+def _ngon_stack(parts, name, c, n, rings, color, start_deg=0.0):
+    """Frustums of n-gons on the axis `c`: `rings` is a list of (radius, h) pairs from bottom to top. A last radius of 0 makes
+    a cone for the last step (spec landmarks-new-towns.md 5.3)."""
+    for i, ((r0, h0), (r1, h1)) in enumerate(zip(rings[:-1], rings[1:])):
+        if r1 == 0:
+            parts.add(f"{name}.{i}", cone(ngon(*c, r0, n, start_deg), h0, c, h1), color)
+        else:
+            parts.add(f"{name}.{i}", frustum(ngon(*c, r0, n, start_deg), h0, ngon(*c, r1, n, start_deg), h1), color)
+
+
 def turnul_cu_ceas(P, outline_uv):
     """Sighisoara spec 3.2. The tower box stands on a level floor (`floor_m`); the gate buildings are the outline minus the box."""
     parts = Parts()
@@ -950,6 +967,181 @@ def casa_parohiala(P, outline_uv):
     return parts
 
 
+# ---------------------------------------------------------------- Cluj, Iasi, Timisoara (brief 32, docs/specs/landmarks-new-towns.md)
+
+def _faces(rect, c):
+    """The four faces of a rectangle as (axis, coord, sign, centre along the face). `c` = (u, v) of the middle of the faces."""
+    u0, u1, v0, v1 = rect
+    return [("u", u0, -1, c[1]), ("u", u1, 1, c[1]), ("v", v0, -1, c[0]), ("v", v1, 1, c[0])]
+
+
+def _gable_face(pts_along_h, face, thick):
+    """A vertical slab on a wall face, `thick` deep, its outer side flush with the face. `pts_along_h`: polygon in (along, h)."""
+    axis, coord, sign = face
+    m = slab(pts_along_h, *sorted([coord, coord - sign * thick]))
+    return m if axis == "v" else _swap(m)
+
+
+def sf_mihail(P, outline_uv):
+    """Cluj, spec landmarks-new-towns.md 6.2 (SM1 ... SM14). Gothic hall church with a north tower and an octagonal spire."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    sm = {k: P[k] for k in (f"SM{i}" for i in range(1, 15))}
+    parts.add("SM1", prism(outline_uv, foot, sm["SM1"]["h"][1]), sm["SM1"]["color"])
+    sm2, sm3 = sm["SM2"], sm["SM3"]
+    r2 = (*sm2["u"], *sm2["v"])
+    parts.add("SM2", box(*r2, *sm2["h"]), sm2["color"])
+    parts.add("SM3", gable_roof(r2, sm3["eave"], sm3["ridge"], "u"), sm3["color"])
+    sm4, sm5 = sm["SM4"], sm["SM5"]
+    r4 = (*sm4["u"], *sm4["v"])
+    parts.add("SM4", box(*r4, *sm4["h"]), sm4["color"])
+    parts.add("SM5", gable_roof(r4, sm5["eave"], sm5["ridge"], "u"), sm5["color"])
+    sm6 = sm["SM6"]
+    parts.add("SM6", prism(sm6["ring"], g0(sm6["h"][0]), sm6["h"][1]), sm6["color"])
+    parts.add("SM6.roof", cone(sm6["ring"], sm6["h"][1], sm6["apex"], sm6["apex_h"]), sm6["roof_color"])
+    sm7 = sm["SM7"]
+    t = (*sm7["u"], *sm7["v"])
+    c = P["tower_centre"]
+    parts.add("SM7", box(*t, g0(sm7["h"][0]), sm7["h"][1]), sm7["color"])
+    sm8, sm9, th = sm["SM8"], sm["SM9"], P["panel_thickness"]
+    parts.add("SM8", box(*t, *sm8["h"]), sm8["color"])
+    parts.add("SM9", box(*t, *sm9["h"]), sm9["color"])
+    w = sm8["width"] / 2
+    d = sm9["dial"] / 2
+    for i, (axis, coord, sign, along) in enumerate(_faces(t, c)):
+        parts.add(f"SM8.{i}", panel((axis, coord, sign), (along - w, along + w, *sm8["open_h"]), 0.0, th), sm8["open_color"])
+        parts.add(f"SM9.{i}", panel((axis, coord, sign), (along - d, along + d, sm9["dial_h"] - d, sm9["dial_h"] + d), 0.0, th), sm9["dial_color"])
+    sm10 = sm["SM10"]
+    hw = sm10["base_w"] / 2
+    for i, (axis, coord, sign, along) in enumerate(_faces(t, c)):
+        tri = [(along - hw, sm10["base_h"]), (along + hw, sm10["base_h"]), (along, sm10["apex_h"])]
+        parts.add(f"SM10.{i}", _gable_face(tri, (axis, coord, sign), sm10["thick"]), sm10["color"])
+    sm11 = sm["SM11"]
+    k = sm11["size"] / 2
+    for i, (cu, cv) in enumerate(sm11["centres"]):
+        parts.add(f"SM11.{i}.box", box(cu - k, cu + k, cv - k, cv + k, *sm11["h"]), sm11["color"])
+        parts.add(f"SM11.{i}.cone", cone(_rect_ring((cu - k, cu + k, cv - k, cv + k)), sm11["h"][1], (cu, cv), sm11["apex_h"]), sm11["cone_color"])
+    sm12 = sm["SM12"]
+    parts.add("SM12", cone(octagon(*c, sm12["r"]), sm12["h"], c, sm12["apex_h"]), sm12["color"])
+    sm13 = sm["SM13"]
+    tc = sm13["centre"]
+    parts.add("SM13", prism(octagon(*tc, sm13["r"]), *sm13["h"]), sm13["color"])
+    parts.add("SM13.roof", cone(octagon(*tc, sm13["r"]), sm13["h"][1], tc, sm13["apex_h"]), sm13["color"])
+    _finial(parts, "SM14", c, sm["SM14"], sm["SM14"]["color"])
+    return parts
+
+
+def catedrala_ortodoxa_cluj(P, outline_uv):
+    """Cluj, spec landmarks-new-towns.md 7.2 (OC1 ... OC13). Cross plan, one big dome on a drum, two small front towers."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    oc = {k: P[k] for k in (f"OC{i}" for i in range(1, 14))}
+    parts.add("OC1", prism(outline_uv, foot, oc["OC1"]["h"][1]), oc["OC1"]["color"])
+    oc2, oc3 = oc["OC2"], oc["OC3"]
+    parts.add("OC2", gable_roof((*oc2["u"], *oc2["v"]), oc2["eave"], oc2["ridge"], "u"), oc2["color"])
+    parts.add("OC3", gable_roof((*oc3["u"], *oc3["v"]), oc3["eave"], oc3["ridge"], "v"), oc3["color"])
+    oc4 = oc["OC4"]
+    for i, (arc, apex) in enumerate(zip(oc4["arcs"], oc4["apexes"])):
+        parts.add(f"OC4.{i}", cone(arc, oc4["h"], apex, oc4["apex_h"]), oc4["color"])
+    oc5 = oc["OC5"]
+    parts.add("OC5", box(*oc5["u"], *oc5["v"], *oc5["h"]), oc5["color"])
+    oc6, oc7 = oc["OC6"], oc["OC7"]
+    c = P["dome_centre"]
+    parts.add("OC6", prism(ngon(*c, oc6["r"], oc6["n"]), *oc6["h"]), oc6["color"])
+    parts.add("OC7", prism(ngon(*c, oc6["r"], oc6["n"]), *oc7["h"]), oc7["color"])
+    oc8 = oc["OC8"]
+    _ngon_stack(parts, "OC8", c, oc8["n"], oc8["rings"], oc8["color"])
+    oc9 = oc["OC9"]
+    parts.add("OC9", prism(octagon(*c, oc9["r"]), *oc9["h"]), oc9["color"])
+    _stack(parts, "OC9.cap", c, oc9["cap"], oc9["cap_color"])
+    _finial(parts, "OC10", c, oc["OC10"], oc["OC10"]["color"])
+    oc11, oc12 = oc["OC11"], oc["OC12"]
+    for i, sq in enumerate(oc11["squares"]):
+        parts.add(f"OC11.{i}", box(*sq, g0(oc11["h"][0]), oc11["h"][1]), oc11["color"])
+        tc = ((sq[0] + sq[1]) / 2, (sq[2] + sq[3]) / 2)
+        parts.add(f"OC12.{i}.drum", prism(ngon(*tc, oc12["r"], oc12["n"]), *oc12["drum_h"]), oc11["color"])
+        _ngon_stack(parts, f"OC12.{i}.dome", tc, oc12["n"], oc12["dome"], oc12["dome_color"])
+        _finial(parts, f"OC12.{i}", tc, oc12["finial"], oc12["finial"]["color"])
+    oc13 = oc["OC13"]
+    parts.add("OC13", cone(oc13["ring"], oc13["h"], oc13["apex"], oc13["apex_h"]), oc13["color"])
+    return parts
+
+
+def sf_maria_regina(P, outline_uv):
+    """Iasi, spec landmarks-new-towns.md 8.2 (MR1 ... MR8). Round church: a drum with a ring of 24 gables, a canopy, a needle."""
+    parts = Parts()
+    foot = -P["foot"]
+    mr = {k: P[k] for k in (f"MR{i}" for i in range(1, 9))}
+    o = (0.0, 0.0)
+    mr1, mr2, mr3, mr4 = mr["MR1"], mr["MR2"], mr["MR3"], mr["MR4"]
+    parts.add("MR1", prism(ngon(*o, mr1["r"], 24), foot, mr1["h"][1]), mr1["color"])
+    for k in range(12):
+        th = np.radians(mr2["phase_deg"] + mr2["step_deg"] * k)
+        parts.add(f"MR2.{k}", place(box(*mr2["d"], *mr2["s"], *mr2["h"]), 0, 0, np.cos(th), np.sin(th)), mr2["color"])
+    _ngon_stack(parts, "MR3", o, 24, mr3["rings"], mr3["color"])
+    parts.add("MR3.rim", prism(ngon(*o, mr3["rim_r"], 24), *mr3["rim_h"]), mr3["color"])
+    _ngon_stack(parts, "MR4", o, 24, mr4["rings"], mr4["color"])
+    mr5 = mr["MR5"]
+    rect = (*mr5["d"], *mr5["s"])
+    roof = gable_roof(rect, mr5["eave"], mr5["ridge"], "u")
+    face = _swap(slab(mr5["face"], *mr5["face_d"]))                # (s, d, h) -> (d, s, h)
+    for k in range(24):
+        th = np.radians(mr5["phase_deg"] + mr5["step_deg"] * k)
+        args = (0, 0, np.cos(th), np.sin(th))
+        parts.add(f"MR5.{k}.roof", place(roof, *args), mr5["roof_color"])
+        parts.add(f"MR5.{k}.face", place(face, *args), mr5["face_color"])
+    mr6, mr7, mr8 = mr["MR6"], mr["MR7"], mr["MR8"]
+    _ngon_stack(parts, "MR6", o, 12, mr6["rings"], mr6["color"])
+    parts.add("MR7", cone(ngon(*o, mr7["r"], 12), mr7["h"], o, mr7["apex_h"]), mr7["color"])
+    s = mr8["post"] / 2
+    parts.add("MR8.post", box(-s, s, -s, s, *mr8["post_h"]), mr8["color"])
+    parts.add("MR8.bar", box(-s, s, -mr8["bar_len"] / 2, mr8["bar_len"] / 2, mr8["bar_h"] - s, mr8["bar_h"] + s), mr8["color"])
+    return parts
+
+
+def domul_timisoara(P, outline_uv):
+    """Timisoara, spec landmarks-new-towns.md 9.2 (DO1 ... DO12). Baroque cathedral: nave, transept, apse, two towers with caps."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    do = {k: P[k] for k in (f"DO{i}" for i in range(1, 13))}
+    do1, do2, do3, do4 = do["DO1"], do["DO2"], do["DO3"], do["DO4"]
+    r1 = (*do1["u"], *do1["v"])
+    parts.add("DO1", box(*r1, g0(do1["h"][0]), do1["h"][1]), do1["color"])
+    parts.add("DO1.roof", gable_roof(r1, do1["eave"], do1["ridge"], "u"), do1["roof_color"])
+    r2 = (*do2["u"], *do2["v"])
+    parts.add("DO2", box(*r2, g0(do2["h"][0]), do2["h"][1]), do2["color"])
+    parts.add("DO2.roof", hip_roof(r2, do2["eave"], do2["ridge"]), do2["roof_color"])
+    for i, (u, v) in enumerate(zip(do3["u"], do3["v"])):
+        parts.add(f"DO3.{i}", box(*u, *v, g0(do3["h"][0]), do3["h"][1]), do3["color"])
+        parts.add(f"DO3.{i}.roof", hip_roof((*u, *v), do3["eave"], do3["ridge"]), do3["roof_color"])
+    parts.add("DO4", prism(do4["ring"], g0(do4["h"][0]), do4["h"][1]), do4["color"])
+    parts.add("DO4.roof", cone(do4["ring"], do4["h"][1], do4["apex"], do4["apex_h"]), do4["roof_color"])
+    do5, do6, do7, do8 = do["DO5"], do["DO6"], do["DO7"], do["DO8"]
+    for i, sq in enumerate(do5["squares"]):
+        parts.add(f"DO5.{i}", box(*sq, g0(do5["h"][0]), do5["h"][1]), do5["color"])
+        a = do6["inset"]
+        attic = _grow(sq, -a)
+        parts.add(f"DO6.{i}", box(*attic, *do6["h"]), do6["color"])
+        d = do6["dial"] / 2
+        parts.add(f"DO6.{i}.dial", panel(("u", attic[0], -1), (do6["along"][i] - d, do6["along"][i] + d, do6["dial_h"] - d, do6["dial_h"] + d),
+                                         0.0, P["panel_thickness"]), do6["dial_color"])
+        c = do7["centres"][i]
+        _stack(parts, f"DO7.{i}", c, do7["stack"], do7["color"])
+        parts.add(f"DO7.{i}.neck", prism(octagon(*c, do7["neck_r"]), *do7["neck_h"]), do7["color"])
+        _finial(parts, f"DO8.{i}", c, do8, do8["color"])
+    do9, do10, do11, do12 = do["DO9"], do["DO10"], do["DO11"], do["DO12"]
+    parts.add("DO9", box(*do9["u"], *do9["v"], g0(do9["h"][0]), do9["h"][1]), do9["color"])
+    parts.add("DO10", _swap(slab(do10["tri"], *do10["u"])), do10["color"])
+    parts.add("DO11", _swap(slab(do11["poly"], *do11["u"])), do11["color"])
+    r12 = (*do12["u"], *do12["v"])
+    parts.add("DO12", box(*r12, g0(do12["h"][0]), do12["h"][1]), do12["color"])
+    parts.add("DO12.roof", cone(_rect_ring(r12), do12["h"][1], ((r12[0] + r12[1]) / 2, (r12[2] + r12[3]) / 2), do12["apex_h"]), do12["roof_color"])
+    return parts
+
+
 MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
           "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
           "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
@@ -957,7 +1149,10 @@ MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "t
           "biserica_adormirea": biserica_adormirea, "casa_parohiala": casa_parohiala,
           # Sighisoara (brief 18, docs/specs/landmarks-sighisoara.md)
           "turnul_cu_ceas": turnul_cu_ceas, "biserica_din_deal": biserica_din_deal, "biserica_manastirii": biserica_manastirii,
-          "scara_acoperita": scara_acoperita, "wall_tower": wall_tower}
+          "scara_acoperita": scara_acoperita, "wall_tower": wall_tower,
+          # Cluj, Iasi, Timisoara (brief 32, docs/specs/landmarks-new-towns.md)
+          "sf_mihail": sf_mihail, "catedrala_ortodoxa_cluj": catedrala_ortodoxa_cluj, "sf_maria_regina": sf_maria_regina,
+          "domul_timisoara": domul_timisoara}
 
 
 # ---------------------------------------------------------------- scene hook

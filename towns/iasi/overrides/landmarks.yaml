@@ -1,0 +1,34 @@
+# Parametric landmark of Iasi (brief 32): Catedrala Sfanta Maria Regina. The keys mirror docs/specs/landmarks-new-towns.md section 8 (part ids MR..).
+# Lengths are metres in the local frame (u, v, h) of landmarks.md section 1.1; heights h are above the level floor (`floor_m`).
+# The model has 24-fold symmetry, so `axis_fold: 90` with `angle_tol_deg: 10` keeps it right when the nearly round outline turns its frame.
+schema: 1
+foot_m: 0.5
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+sf_maria_regina:
+  name: Catedrala Sfânta Maria Regină
+  outline: way/165812504
+  frame_part: way/165812504
+  suppress: [way/165812504]
+  expect: {area_m2: 1044.9, angle_deg: 25.51, angle_tol_deg: 10, axis_fold: 90, centroid: [218.71, -667.92]}
+  floor_m: 2.6            # spec 5.2: terrain at the centroid minus z_base
+  height_m: 36.0          # published 36 m (ro Wikipedia, one source); photos give 30.5 m at the front plane (a lower bound), +-3 m
+  eave_m: 12.8            # the cornice, published
+  MR1: {r: 15.5, h: [0, 14.2], color: "#E7E2D8"}                                      # drum 31.5 m wide, measured (photo IQ4)
+  MR2: {d: [15.35, 15.47], s: [-1.9, 1.9], h: [8.8, 12.2], phase_deg: 7.5, step_deg: 30, color: "#B87A68"}   # 12 brick panels; size assumed
+  MR3: {rings: [[15.4, 6.2], [17.6, 7.4]], rim_r: 17.6, rim_h: [7.4, 7.9], color: "#E7E2D8"}                # canopy, edge at 7.2 ... 7.9 m (measured)
+  MR4: {rings: [[15.2, 14.2], [9.0, 17.6], [3.0, 20.4]], color: "#4E5357"}           # roof profile assumed
+  MR5:                    # 24 gables; phase assumed, count published and measured
+    d: [9.0, 13.0]
+    s: [-1.6, 1.6]
+    eave: 14.2
+    ridge: 17.6
+    phase_deg: 7.5
+    step_deg: 15
+    face: [[-1.65, 14.1], [1.65, 14.1], [0.0, 17.75]]
+    face_d: [13.0, 13.25]
+    roof_color: "#4E5357"
+    face_color: "#EEEBE4"
+  MR6: {rings: [[2.6, 20.4], [1.0, 22.8]], color: "#EEEBE4"}
+  MR7: {r: 1.0, h: 22.8, apex_h: 32.5, color: "#D9DCDD"}
+  MR8: {post: 0.3, post_h: [30.5, 36.0], bar_len: 1.8, bar_h: 34.9, color: "#D9DCDD"}

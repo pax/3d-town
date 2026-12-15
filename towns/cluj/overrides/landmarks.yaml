@@ -1,0 +1,91 @@
+# Parametric landmarks of Cluj-Napoca (brief 32). The keys mirror docs/specs/landmarks-new-towns.md sections 6 and 7 (part ids SM.., OC..).
+# Lengths are metres in the local frame (u, v, h) of landmarks.md section 1.1; heights h are above the level floor (`floor_m`).
+# Colours are sRGB hex. Labels in the spec: published / measured / assumed. All values are used as written.
+schema: 1
+foot_m: 0.5               # walls reach down to z_base - foot_m
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+sf_mihail:
+  name: Biserica Sfântul Mihail
+  outline: relation/12141980       # a multipolygon relation with one outer ring (spec 5.1)
+  frame_part: relation/12141980
+  suppress: [relation/12141980]
+  expect: {area_m2: 1911.7, angle_deg: 12.98, centroid: [-21.38, 18.05]}
+  floor_m: 0              # spec 5.2: relief 1.8 m under the outline
+  height_m: 80.0          # published: 76 m + 4 m cross (hu, en, de, ro), +-3 m. OSM says height=25 (the nave): not used
+  eave_m: 20.0            # assumed
+  tower_centre: [4.5, 18.7]
+  panel_thickness: 0.05
+  SM1: {h: [0, 14.0], color: "#B7AA92"}                                     # walls and buttresses; the 14 m buttress tops are assumed
+  SM2: {u: [-29.2, 15.0], v: [-14.5, 12.6], h: [14.0, 20.0], color: "#B7AA92"}
+  SM3: {eave: 20.0, ridge: 36.0, color: "#5E5650"}                          # nave ridge measured (photo MI2) +-4 m; eave assumed
+  SM4: {u: [15.0, 33.0], v: [-9.9, 1.7], h: [14.0, 18.0], color: "#B7AA92"}
+  SM5: {eave: 18.0, ridge: 27.0, color: "#5E5650"}                          # choir eave and ridge assumed
+  SM6:
+    ring: [[33.0, -9.9], [34.4, -9.3], [36.0, -6.6], [37.0, -5.3], [37.3, -2.3], [36.8, -0.7], [34.7, 1.2], [33.0, 1.7]]
+    h: [0, 18.0]
+    apex: [33.0, -4.1]
+    apex_h: 27.0
+    color: "#B7AA92"
+    roof_color: "#5E5650"
+  SM7: {u: [-1.0, 10.0], v: [13.2, 24.2], h: [0, 46.0], color: "#B7AA92"}   # tower box measured on OSM (11.0 m square)
+  SM8: {h: [46.0, 52.0], width: 3.0, open_h: [46.5, 51.5], color: "#B7AA92", open_color: "#3A3632"}
+  SM9: {h: [52.0, 61.0], dial: 2.8, dial_h: 54.7, color: "#B7AA92", dial_color: "#2F3A4A"}   # tower heights measured on photo MI2 +-3 m; dial size assumed
+  SM10: {base_w: 7.0, base_h: 61.0, apex_h: 65.0, thick: 0.3, color: "#B7AA92"}   # wimpergs (assumed sizes)
+  SM11:
+    centres: [[-0.2, 14.0], [9.2, 14.0], [9.2, 23.4], [-0.2, 23.4]]
+    size: 1.2
+    h: [61.0, 63.5]
+    apex_h: 67.0
+    color: "#B7AA92"
+    cone_color: "#4C4F52"
+  SM12: {r: 4.6, h: 61.0, apex_h: 76.0, color: "#4C4F52"}                   # spire base radius assumed
+  SM13: {centre: [19.0, -4.1], r: 1.0, h: [25.0, 29.0], apex_h: 33.0, color: "#4C4F52"}   # choir ridge turret, assumed
+  SM14: {ball_r: 0.5, ball_h: [76.0, 77.0], post: 0.25, post_h: [77.0, 80.0], bar_len: 2.0, bar_h: 79.0, color: "#C9A645"}
+
+catedrala_ortodoxa_cluj:
+  name: Catedrala Mitropolitană
+  outline: way/202370084
+  frame_part: way/202370084
+  suppress: [way/202370084]
+  expect: {area_m2: 1028.6, angle_deg: -68.08, centroid: [503.24, 226.27]}
+  floor_m: 3.4            # spec 5.2: terrain at the centroid minus z_base; the cathedral stands on a raised platform
+  height_m: 64.0          # published: 64 m to the top of the big dome (ro, en, hu), +-3 m
+  eave_m: 15.5            # assumed
+  dome_centre: [-4.2, 0.0]
+  OC1: {h: [0, 15.5], color: "#E2D9C3"}
+  OC2: {u: [-12.2, 24.62], v: [-7.85, 7.8], eave: 15.5, ridge: 22.0, color: "#3E4446"}    # ridge height assumed
+  OC3: {u: [-12.2, 0.2], v: [-10.85, 10.85], eave: 15.5, ridge: 22.0, color: "#3E4446"}
+  OC4:
+    h: 15.5
+    apex_h: 22.0
+    arcs:
+      - [[-9.32, -11.58], [-9.32, -13.78], [-6.28, -16.05], [-2.34, -16.08], [0.90, -13.63], [0.21, -10.89]]
+      - [[0.88, 11.62], [0.89, 13.58], [-1.89, 15.64], [-2.34, 15.99], [-4.57, 16.00], [-6.30, 16.00], [-9.33, 13.71], [-9.32, 11.50]]
+    apexes: [[-4.2, -11.2], [-4.2, 11.2]]
+    color: "#3E4446"
+  OC5: {u: [-12.2, 3.8], v: [-8.0, 8.0], h: [15.5, 24.0], color: "#E2D9C3"}            # crossing base, assumed
+  OC6: {r: 7.8, n: 16, h: [24.0, 37.0], color: "#E2D9C3"}                              # dome widths and heights measured on photo OC5, +-1.5 m
+  OC7: {h: [37.0, 44.2], color: "#BDB4A2"}                                             # same polygon as OC6
+  OC8: {n: 16, rings: [[7.8, 44.2], [7.6, 46.5], [6.6, 49.5], [4.4, 51.8], [1.6, 52.6]], color: "#3E4446"}
+  OC9: {r: 1.4, h: [52.6, 57.1], color: "#E2D9C3", cap: [[1.6, 57.1], [1.4, 58.3], [0.4, 60.2]], cap_color: "#3E4446"}
+  OC10: {ball_r: 0.3, ball_h: [60.2, 60.8], post: 0.15, post_h: [60.8, 64.0], bar_len: 1.6, bar_h: 63.0, color: "#C9A645"}
+  OC11:
+    squares: [[18.95, 24.62, -10.28, -4.61], [18.95, 24.62, 4.55, 10.23]]
+    h: [0, 16.0]
+    color: "#E2D9C3"
+  OC12:                   # front tower drums and domes (heights +-3 m, photo OC1)
+    r: 2.3
+    n: 12
+    drum_h: [16.0, 22.2]
+    dome: [[2.6, 22.2], [2.4, 23.0], [1.3, 24.6], [0.3, 25.4]]
+    dome_color: "#3E4446"
+    finial: {ball_r: 0.2, ball_h: [25.4, 25.8], post: 0.12, post_h: [25.8, 27.0], bar_len: 1.0, bar_h: 26.5, color: "#C9A645"}
+  OC13:
+    ring: [[-16.37, -8.71], [-19.38, -8.72], [-20.42, -7.63], [-20.30, -6.36], [-19.44, -5.34], [-21.44, -5.34], [-24.67, -2.71],
+           [-24.67, 2.61], [-21.45, 5.24], [-19.44, 5.25], [-20.33, 6.41], [-20.21, 7.96], [-19.40, 8.62], [-16.38, 8.61]]
+    h: 15.5
+    apex: [-16.37, 0.0]
+    apex_h: 20.0
+    color: "#3E4446"
+  panel_thickness: 0.05

@@ -1,7 +1,7 @@
 id: iasi
 name: Iași
 centre: {lon: 27.58029, lat: 47.16645}   # Piața Unirii: mean of the 46 vertices of the OSM place=square polygon
-size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m, no landmark models (brief 23)
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
 tile_m: 500
 buffer_m: 0          # a tiled scene has no context ring
 forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
