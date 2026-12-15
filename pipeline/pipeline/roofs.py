@@ -42,7 +42,14 @@ DEGENERATE_M2 = 1e-6            # the spec says 1e-4: removing larger slivers op
 FLAT_BUILDINGS = {"garage", "garages", "carport", "roof", "industrial", "warehouse", "service"}
 TOWER_CASTLE = {"tower", "defensive"}
 GABLE_TAG_ONLY = {"gabled", "gable"}
+WORSHIP = {"church", "cathedral", "chapel", "monastery", "synagogue", "mosque", "temple"}     # exempt from the large-area flat rule and from the rise cap
+# Roof cap (brief 27, review M2): a tall block without roof or level tags is flat; every other pitched roof of a non-worship, non-tower building has a capped rise.
+TALL_BLOCK_MIN_H = 18.0         # total height from which an untagged residential or commercial building gets a flat roof (measured: 15 m flattens the old centres of Brasov and Sibiu)
+TALL_BLOCK_TYPES = {"apartments", "residential", "yes", "commercial", "office", "retail", "hotel", "industrial"}
+RISE_CAP_M = 6.0                # roof rise at most min(0.5 h, h - 2.5, RISE_CAP_M); it binds only above 12 m total height
+HERITAGE_KEYS = {"historic", "heritage", "wikidata", "wikipedia", "ref:RO:LMI"}     # a mapped heritage building keeps the old rules
 LAST_STATS = {}
+LAST_NOTES = []                 # one dict per building that a rule of brief 27 touched (for the measurement scripts and debug logs)
 
 
 @dataclass
@@ -411,19 +418,39 @@ def _d_max(pieces):
     return best
 
 
-def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None):
+def tall_block(tags, h, eave_hint):
+    """Brief 27 rule 1: a building without a roof tag, a level tag or a heritage tag, of a residential or commercial type,
+    with a total height of TALL_BLOCK_MIN_H or more. Such a building is flat: the EUBUCCO ridge height of a block of flats
+    is mostly a flat roof with a lift shaft, not a hip roof of half the height."""
+    if eave_hint is not None or h < TALL_BLOCK_MIN_H or tags.get("building", "yes") not in TALL_BLOCK_TYPES or HERITAGE_KEYS & set(tags):
+        return False
+    return not tags.get("building:levels") and not any(k.startswith("roof:") for k in tags)
+
+
+def rise_cap(plan_type, tags):
+    """Brief 27 rule 2: the largest roof rise for a pitched roof, or None when the old limit holds (worship buildings,
+    towers and heritage buildings)."""
+    if plan_type == "tower" or tags.get("building") in WORSHIP or tags.get("amenity") == "place_of_worship" or HERITAGE_KEYS & set(tags):
+        return None
+    return RISE_CAP_M
+
+
+def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None, cap=None):
     """Return (final pieces [(poly, (ax, ay, a0))], eave, roof_h, kind, tan) with kind in
     'full', 'lowered', 'cut', 'tag'. Return None when no pitched roof fits.
     With `eave_hint` (floor count, reviewed eave) the wall keeps that height and the roof rises
     only in the rest of `h`: eave = eave_hint, r_max = h - eave_hint (spec 5.5, step 1)."""
     d_max = _d_max(pieces)
     r_max = min(0.5 * h, h - 2.5) if eave_hint is None else h - eave_hint
+    r_old = r_max
+    if cap is not None:
+        r_max = min(r_max, cap)
     if d_max < 0.3 or r_max < 0.5:
         return None
     tan = math.tan(math.radians(theta))
     kind = "full"
     d_cut = None
-    if roof_h_tag is not None and 0.3 < roof_h_tag <= (0.6 * h if eave_hint is None else r_max):
+    if roof_h_tag is not None and 0.3 < roof_h_tag <= (0.6 * h if eave_hint is None else r_old):      # a mapped roof height keeps the old limit
         tan, roof_h, kind = roof_h_tag / d_max, roof_h_tag, "tag"
     elif d_max * tan <= r_max:
         roof_h = d_max * tan
@@ -604,6 +631,7 @@ def build(buildings, terrain=None, cfg=None):
     stats = {"solver_calls": 0, "solver_errors": 0, "timeouts": 0, "crashes": 0, "restarts": 0,
              "fallback1": 0, "fallback2": 0, "fallback3": 0, "degenerate": 0, "party_edges": 0,
              "fit": {}, "r4_violations": [], "seconds": 0.0}
+    LAST_NOTES.clear()
     cleaned = [clean_polygon(b.poly) for b in buildings]
     others = cleaned + list(cfg["extra_outlines"])      # the party-wall test sees the landmarks too (spec 5.2 step 4)
     tree = STRtree(others)
@@ -657,12 +685,23 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
     why = []
+    if kind == "row" and tall_block(tags, h, hint):
+        LAST_NOTES.append({"rule": "tall_block", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"), "method": getattr(b, "height_method", None),
+                           "area": round(poly.area, 1)})
+        log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
+        return _result(b, poly, "flat", None, 0, "tall block without roof or level tag", flat=_flat_meshes(poly, h, True), floor=floor)
+    cap = rise_cap(kind, tags)
 
     def fit(pieces, shape, level, note):
-        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag, hint) if pieces else None
+        fitted = _fit(pieces, h, theta, theta_min, roof_h_tag, hint, cap) if pieces else None
         if fitted is None:
             why.append(f"{note}: no pitched roof fits")
             return None
+        if cap is not None and hint is None and min(0.5 * h, h - 2.5) > cap:
+            old = _fit(pieces, h, theta, theta_min, roof_h_tag, hint)
+            if old is not None and old[2] > fitted[2] + 0.01:
+                LAST_NOTES.append({"rule": "rise_cap", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"),
+                                   "method": getattr(b, "height_method", None), "old_rise": round(old[2], 2), "new_rise": round(fitted[2], 2), "shape": shape})
         if fitted[3] == "cut" and shape == "skeleton":
             shape = "skeleton_cut"
         stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1
