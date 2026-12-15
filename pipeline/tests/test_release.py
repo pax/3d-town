@@ -12,7 +12,8 @@ from pipeline.terrain import Terrain
 from test_roofs import edge_counts, weld
 
 REPO = Path(__file__).resolve().parents[2]
-LAYERS = {"terrain", "roads", "water", "green", "walls", "roofs", "context", "landmarks", "trees"}
+LAYERS = {"terrain", "roads", "water", "green", "walls", "roofs", "context", "landmarks", "trees",
+          "rails", "bridges", "piers"}      # brief 24: rails and bridge decks on the ground, piers on the sea
 FID_LAYERS = {"walls", "roofs", "context", "landmarks"}
 METHODS = {"override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "default"}
 
