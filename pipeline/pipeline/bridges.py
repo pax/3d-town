@@ -40,9 +40,10 @@ def _intervals(line, geom):
     return out
 
 
-def plan_deck(br, terrain, water=None, under=()):
+def plan_deck(br, terrain, water=None, under=(), region=None):
     """Plan the deck of one bridge dict (`features.split_features` `bridges`). Return a dict: `pts` (N, 2) stations, `top` (N,)
-    scene Y of the deck top, `clear` (list of (start, end, height above ground, what)), `grade` (largest slope)."""
+    scene Y of the deck top, `clear` (list of (start, end, height above ground, what)), `grade` (largest slope). `region`: a
+    shapely box; an approach ramp stops at its border (the terrain ends there)."""
     line, kind = br["line"], br["kind"]
     L = line.length
     n = max(int(np.ceil(L / STEP_M)), 1)
@@ -95,6 +96,13 @@ def plan_deck(br, terrain, water=None, under=()):
         tang = tang / (np.linalg.norm(tang) + 1e-12)
         d = np.linspace(0, n_r * STEP_M, n_r + 1)[1:]
         rp = np.array(end_pt) + d[:, None] * tang
+        if region is not None:
+            inside = shapely.contains_xy(region, rp[:, 0], rp[:, 1])
+            cut = int(np.argmin(inside)) if not inside.all() else len(rp)
+            rp, d = rp[:cut], d[:cut]
+            if not len(rp):
+                ramp.append(None)
+                continue
         rg = terrain.height(rp[:, 0], rp[:, 1])
         rt = np.maximum(np.interp(d, [0, d[-1]], [rise, 0.0]) + rg + dy, rg + dy)
         ramp.append((rp, rt, rg))
@@ -151,12 +159,16 @@ def deck_mesh(pl, width, kind):
 
 def build_decks(bridges, terrain, water, under, region=None):
     """Plans and meshes of all bridges: a list of dicts (`id`, `kind`, `main`, `mid` local point, `mesh`, `plan`). A bridge
-    that lies wholly outside `region` (a shapely box) is left out."""
+    that lies wholly outside `region` (a shapely box) is left out; one that crosses its border is cut at the border."""
     out = []
     for br in bridges:
-        if region is not None and not br["line"].intersects(region):
-            continue
-        pl = plan_deck(br, terrain, water, under)
+        if region is not None:
+            part = br["line"].intersection(region)
+            parts = [g for g in shapely.get_parts(part) if g.geom_type == "LineString" and g.length >= 4.0]
+            if not parts:
+                continue
+            br = {**br, "line": max(parts, key=lambda g: g.length)}
+        pl = plan_deck(br, terrain, water, under, region)
         mid = br["line"].interpolate(0.5, normalized=True)
         out.append({"id": br["id"], "kind": br["kind"], "main": br["main"], "mid": (mid.x, mid.y), "plan": pl,
                     "mesh": deck_mesh(pl, br["width"], br["kind"])})

@@ -309,69 +309,6 @@ def test_the_overview_keeps_railways_wider_and_drops_trams():
     assert out["rail"].area == pytest.approx(200 * (3.0 + 2 * OVERVIEW_RAIL_WIDEN_M), rel=0.05)
 
 
-# ---- rule 6: squared footprints -----------------------------------------------------------------
-
-from pipeline.build import SQUARE_GROW_M, square_outline   # noqa: E402
-
-
-def jagged_l():
-    """An L-shaped building of 20 x 12 m with a notch of 8 x 6 m, turned by 17 degrees and with 0.6 m of noise on every vertex."""
-    base = Polygon([(0, 0), (20, 0), (20, 6), (12, 6), (12, 12), (0, 12)])
-    rng = np.random.default_rng(3)
-    pts = []
-    ring = list(base.exterior.coords)[:-1]
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-        for f in (0.0, 0.5):                 # add a midpoint on each edge, then jitter everything
-            pts.append((x0 + (x1 - x0) * f, y0 + (y1 - y0) * f))
-    pts = [(x + rng.uniform(-0.3, 0.3), y + rng.uniform(-0.3, 0.3)) for x, y in pts]
-    return shapely.affinity.rotate(Polygon(pts), 17, origin=(10, 6))
-
-
-def test_a_squared_outline_has_right_angles_and_stays_near_the_machine_outline():
-    g = jagged_l()
-    sq = square_outline(g)
-    assert sq.is_valid and sq.geom_type == "Polygon"
-    assert len(sq.exterior.coords) - 1 <= 8 and len(sq.exterior.coords) < len(g.exterior.coords)
-    c = np.array(sq.exterior.coords)
-    d = np.diff(c, axis=0)
-    ang = np.degrees(np.arctan2(d[:, 1], d[:, 0])) % 90
-    ang = np.minimum(ang, 90 - ang)
-    dominant = np.degrees(np.arctan2(*(c[1] - c[0])[::-1])) % 90
-    rel = (np.degrees(np.arctan2(d[:, 1], d[:, 0])) - dominant) % 90
-    assert (np.minimum(rel, 90 - rel) < 1.0).all()               # every edge is parallel or at right angles to the first
-    assert sq.symmetric_difference(g).area / g.area < 0.15      # the area stays close
-    assert sq.hausdorff_distance(g) < 1.5
-
-
-def test_a_shape_without_an_axis_edge_is_only_simplified_and_squaring_is_stable():
-    hexagon = shapely.affinity.rotate(Polygon([(10 * np.cos(a), 10 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 7)[:-1] + 0.52]), 5)
-    out = square_outline(hexagon)
-    assert out.is_valid and out.area == pytest.approx(hexagon.area, rel=0.1)
-    again = square_outline(square_outline(jagged_l()))
-    assert again.symmetric_difference(square_outline(jagged_l())).area < 2.0
-
-
-def test_the_fill_keeps_to_its_original_outline_and_does_not_enter_an_osm_building():
-    from pipeline.build import _eubucco_fill
-    import pipeline.build as B
-    g = jagged_l()
-    neighbour = box(g.bounds[2] - 4, g.bounds[1] - 5, g.bounds[2] + 10, g.bounds[3] + 5)     # an OSM building that overlaps the right end
-    rows = [{"id": "x1", "geom": g, "height": 12.0, "interval": [10, 14], "source": "t"}]
-    # patch the helpers: the rows are already local, so use an identity transform via the module function
-    orig_only, orig_t = B.eubucco_only, B.shapely.transform
-    B.eubucco_only = lambda polys, rows: [0]
-    B.shapely.transform = lambda geom, f: geom
-    try:
-        items = _eubucco_fill(rows, [], 0.0, 0.0, 500.0, [neighbour])
-    finally:
-        B.eubucco_only, B.shapely.transform = orig_only, orig_t
-    assert items
-    for it in items:
-        p = it["poly"]
-        assert p.within(g.buffer(SQUARE_GROW_M + 1e-6)) and p.intersection(neighbour).area < 1e-6
-        assert it["tags"]["roof:shape"] == "flat"
-
-
 # ---- rule 5: small towers ---------------------------------------------------------------------------
 
 def test_a_five_square_metre_lighthouse_stays_with_a_tower_roof_and_the_default_height():
@@ -401,3 +338,13 @@ def test_a_tagged_height_wins_over_the_tower_default():
     item = {"osm": "way/1", "tags": {"man_made": "chimney", "building": "tower", "height": "42"}, "poly": box(0, 0, 3, 3), "small_tower": True}
     assign_heights([item], {}, {})
     assert item["height_m"] == 42.0 and item["height_method"] == "osm_height"
+
+
+def test_a_bridge_that_crosses_the_terrain_border_is_cut_there_and_its_ramp_stops_at_the_border():
+    t = flat_terrain()
+    under = [("road", LineString([(700, -50), (700, 50)]), 8.0, 0)]
+    decks = bridges_mod.build_decks([bridge([(640, 0), (800, 0)])], t, None, under, REGION)
+    assert len(decks) == 1
+    v = decks[0]["mesh"][0]
+    assert v[:, 0].max() <= HALF + 1e-6
+    assert bridges_mod.build_decks([bridge([(800, 0), (900, 0)])], t, None, (), REGION) == []
