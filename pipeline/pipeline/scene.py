@@ -5,6 +5,7 @@ import logging
 import numpy as np
 import shapely
 
+from . import facades
 from . import roofs
 from . import sea as sea_mod
 from .terrain import Terrain
@@ -66,12 +67,13 @@ class Building:
 
 
 class Layer:
-    def __init__(self, with_fid=True):
-        self.v, self.f, self.c, self.fid = [], [], [], []
+    def __init__(self, with_fid=True, with_wall=False):
+        self.v, self.f, self.c, self.fid, self.wall = [], [], [], [], []
         self.n = 0
         self.with_fid = with_fid
+        self.with_wall = with_wall       # the `_WALL` attribute (facades.py): arrays() returns it as a fifth element
 
-    def add(self, verts, faces, color, fid=0):
+    def add(self, verts, faces, color, fid=0, wall=None):
         verts = np.asarray(verts, float)
         if len(verts) == 0 or len(faces) == 0:
             return
@@ -80,6 +82,8 @@ class Layer:
         col = np.asarray(color, np.uint8)
         self.c.append(np.tile(col, (len(verts), 1)) if col.ndim == 1 else col)
         self.fid.append(np.full(len(verts), fid, np.float32))
+        if self.with_wall:
+            self.wall.append(np.zeros((len(verts), 4), np.uint16) if wall is None else wall)
         self.n += len(verts)
 
     def arrays(self):
@@ -88,7 +92,8 @@ class Layer:
         v = np.concatenate(self.v)
         c = np.concatenate(self.c)
         c = np.column_stack([c, np.full(len(c), 255, np.uint8)]) if c.shape[1] == 3 else c
-        return v, np.concatenate(self.f), c, (np.concatenate(self.fid) if self.with_fid else None)
+        out = v, np.concatenate(self.f), c, (np.concatenate(self.fid) if self.with_fid else None)
+        return out + (np.concatenate(self.wall),) if self.with_wall else out
 
 
 def _vary(rgb, rng, amount):
@@ -204,12 +209,13 @@ def add_building(b, roof, terrain, layers, seed):
         wc, rc = wall_color(b.fid, seed), building_roof_color(b, seed, roof.shape)
         wl, rl = layers["walls"], layers["roofs"]
     plinth_c = tuple(int(x * PLINTH_SHADE) for x in wc)
-    for v, f in roof.walls:
+    wall_attr = facades.wall_attr(b, roof)[0] if wl is layers["walls"] else [None] * len(roof.walls)
+    for (v, f), wa in zip(roof.walls, wall_attr):
         # plinth band: the faces with every vertex at or below the floor (z <= 0), see roofs._wall_strip
         col = np.tile(np.array(wc, np.uint8), (len(v), 1))
         low_faces = f[(v[f, 2] <= 1e-9).all(axis=1)]
         col[np.unique(low_faces)] = plinth_c
-        wl.add(_to_scene(v, base), f, col, b.fid)
+        wl.add(_to_scene(v, base), f, col, b.fid, wall=wa)
     for v, f in roof.roofs:
         rl.add(_to_scene(v, base), f, rc, b.fid)
     # floor y, burial (highest outline sample minus the floor: check T7), burial by the first rule (lowest base)
@@ -236,7 +242,7 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     `trees`: list of (x, north).
     """
     layers = {"terrain": Layer(False), "roads": Layer(False), "water": Layer(False),
-              "green": Layer(False), "walls": Layer(), "roofs": Layer(), "context": Layer(),
+              "green": Layer(False), "walls": Layer(with_wall=True), "roofs": Layer(), "context": Layer(),
               "landmarks": Layer(), "landmarks_unlit": Layer(), "trees": Layer(False), "piers": Layer(False),
               "rails": Layer(False), "bridges": Layer(False)}
     v, f, c = terrain.mesh(PALETTE["terrain"])

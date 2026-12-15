@@ -40,9 +40,9 @@
         "buildings": 0,
         "tree_instances": 92,
         "path": "tiles/0_0.glb",
-        "sha256": "3fef9f9ca22b9aee1f7ca0628e55a6381344b7259d8b76dffffe7c69695fd5f2",
-        "bytes": 97692,
-        "gzip_bytes": 28263
+        "sha256": "7bcfbc77bd99985b592feeae9fd821f65592cac3f630973e7457dafc63b384be",
+        "bytes": 105808,
+        "gzip_bytes": 30802
       },
       {
         "id": "1_0",
@@ -57,9 +57,9 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/1_0.glb",
-        "sha256": "89cb045f7445a4ebe47367ddf553a0bf66bdc2cffc47e1bbb37492dd8aa1a784",
-        "bytes": 53736,
-        "gzip_bytes": 14220
+        "sha256": "bd63feb079c976c0f59d85abb1eb80bc684dd1fc426a9d703b25be544ac02d5e",
+        "bytes": 65924,
+        "gzip_bytes": 17522
       },
       {
         "id": "2_0",
@@ -74,9 +74,9 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/2_0.glb",
-        "sha256": "ce549d55d2c1494802741f8e591c08cb3069c93089f7c581b2bb84ad8a54155c",
-        "bytes": 57800,
-        "gzip_bytes": 14989
+        "sha256": "1bf2c0e1de58d2d314b3c961853d9b2f82979d2c397937858499e691c8eed534",
+        "bytes": 65928,
+        "gzip_bytes": 17620
       },
       {
         "id": "0_1",
@@ -91,9 +91,9 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/0_1.glb",
-        "sha256": "a50ed66b434b6a16b621c370da6b864877c7f7aa89cb8c89eeb6f62d21812161",
-        "bytes": 62108,
-        "gzip_bytes": 18258
+        "sha256": "88db5a34d3420c9bbba7c617d91848b8b3bab387204a2a3bd63a8d779faa023f",
+        "bytes": 74316,
+        "gzip_bytes": 21403
       },
       {
         "id": "1_1",
@@ -108,9 +108,9 @@
         "buildings": 5,
         "tree_instances": 0,
         "path": "tiles/1_1.glb",
-        "sha256": "55fa9eff172abaadd722f0c764c92504ef3a4b580b7e02116964a80dbf6cdc16",
-        "bytes": 67916,
-        "gzip_bytes": 18934
+        "sha256": "26d513ea2fb7b374f16d817bb1ff607e64a98109a5256b78e38611a3bd3797dc",
+        "bytes": 85380,
+        "gzip_bytes": 22981
       },
       {
         "id": "2_1",
@@ -125,9 +125,9 @@
         "buildings": 1,
         "tree_instances": 0,
         "path": "tiles/2_1.glb",
-        "sha256": "4111702776a4650ae062df8ee26329a3f77cb898b5dcec824db7c180192f2303",
-        "bytes": 63760,
-        "gzip_bytes": 18061
+        "sha256": "fd6de6f631f8c72097e5947e3ab9ad2ce623378765ac14a042f5b0816ffd6319",
+        "bytes": 76416,
+        "gzip_bytes": 21402
       },
       {
         "id": "0_2",
@@ -142,9 +142,9 @@
         "buildings": 1,
         "tree_instances": 0,
         "path": "tiles/0_2.glb",
-        "sha256": "6b6edf9380f61343571ccd3f6619647839c074ea0a9050202f19a293905e3a87",
-        "bytes": 61032,
-        "gzip_bytes": 15837
+        "sha256": "d2db50540259699411cde00978a63275f861715c6c717a844f08bcc2a0b8928b",
+        "bytes": 69500,
+        "gzip_bytes": 18381
       },
       {
         "id": "1_2",
@@ -159,9 +159,9 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/1_2.glb",
-        "sha256": "110b0e8add54d0f8a44139a0139cba529a2e415551fb0a152093e896e2d40e62",
-        "bytes": 53732,
-        "gzip_bytes": 14307
+        "sha256": "c39c91ea7ef1b52bfbf6b332f5abcd7211dde57b5ab41b427588ddd2f9fdcad5",
+        "bytes": 65924,
+        "gzip_bytes": 17538
       },
       {
         "id": "2_2",
@@ -176,22 +176,22 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/2_2.glb",
-        "sha256": "73387e7aafccc0b9bf3b84dcf7e5930be1dc6fb259a6001946d70eed850bd8cd",
-        "bytes": 57780,
-        "gzip_bytes": 15072
+        "sha256": "be791201c466029bebf12bdb06315c961b1080ffdca24baaba057728544d8278",
+        "bytes": 65924,
+        "gzip_bytes": 17652
       }
     ]
   },
   "files": {
     "overview": {
       "path": "overview.glb",
-      "sha256": "fa0d9a3e8cf4238d55e4fb8075e8fb0a00354b17a770f93be30b15c586164b93",
-      "bytes": 44552,
-      "gzip_bytes": 7540
+      "sha256": "5c224e490f3062844f41204d158730f5b49d2c1c259678ed43ec7d37f01cf460",
+      "bytes": 143836,
+      "gzip_bytes": 28359
     },
     "buildings": {
       "path": "buildings.json",
-      "sha256": "9f4f0149565cc0bdd2bd9010e1a781d2966f86aa063cc2230191e849325b42af",
+      "sha256": "16a3aca542ce267f28522a3400604b67e56f345107e3b65f839746d56c4cbb0b",
       "bytes": 2104
     }
   },

@@ -16,7 +16,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Material } from 'three';
-import { FX_WIN, addFloorAttribute, fxWindows, patchWallMaterial } from './fx';
+import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
@@ -161,10 +161,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       const g = mesh.geometry;
       const count = (mesh as Mesh & { count?: number }).count ?? 1; // an InstancedMesh draws its geometry once for each instance
       town.stats.triangles += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * count;
-      if (FX_WIN && name === 'walls') {
-        const fa = featureAttribute(g);
-        if (fa) addFloorAttribute(g, fa, bfile);
-      }
+      if (FX_WIN && name === 'walls') ensureWallAttribute(g);
       mesh.material = materialFor(name, !!g.getAttribute('color'));
       const kind = layerKind(name);
       mesh.castShadow = SHADOW_CASTERS.includes(kind);
