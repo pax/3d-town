@@ -479,3 +479,34 @@ def test_bare_ground_is_a_quiet_tone_that_varies_and_turns_rocky_on_steep_ground
     s = ground_colour(steep, np.array([0.0]), np.array([0.0]), 1).astype(float)[0]
     assert np.allclose(s / np.array(PALETTE["terrain_rock"], float), 1, atol=0.07)
     assert base.max() - base.min() < 30 and PALETTE["terrain"] != (178, 172, 150)  # quieter than the old beige
+
+
+# ---- brief 27: unlit landmark parts in every release shape ------------------------------------------------------
+
+def sign_landmark(fid, cx, cy, unlit=True):
+    """A landmark of one lit post (1 triangle) and two letters (2 triangles); the letters go to the unlit layer when `unlit`."""
+    from types import SimpleNamespace
+    from pipeline.landmarks import Model
+    tri = lambda x0, h: np.array([[[x0, 0, h], [x0 + 1, 0, h], [x0, 1, h + 1]]], float)
+    parts = SimpleNamespace(items=[("post", tri(0, 0), (90, 90, 90)), ("L0.A.0", tri(3, 2), (244, 242, 236)), ("L0.B.0", tri(6, 2), (244, 242, 236))])
+    model = Model(parts, (cx, cy, 0.0), 600.0)
+    if unlit:
+        model.unlit_prefix = ("L",)
+    return Building(fid=fid, osm=f"way/{fid}", poly=box(cx - 4, cy - 2, cx + 8, cy + 2), kind="landmark", name="Sign", model=model)
+
+
+def test_a_single_file_scene_splits_the_unlit_faces_into_their_own_layer():
+    """Brief 27 (review L2): schema 1 writes `landmarks_unlit`, as a tile does, so that the viewer draws the letters without light."""
+    import io
+    import trimesh
+    from pipeline.export import _glb
+    terrain = make_terrain()
+    layers, _ = build_scene([sign_landmark(7, 0.0, 0.0), sign_landmark(8, 100.0, 0.0, unlit=False)], terrain, [], [], 1)
+    unlit, lit = layers["landmarks_unlit"], layers["landmarks"]
+    assert len(unlit[1]) == 2 and set(unlit[3].tolist()) == {7.0}                        # the two letters of fid 7
+    assert len(lit[1]) == 1 + 3 and set(lit[3].tolist()) == {7.0, 8.0}                    # the post of fid 7, and all three parts of fid 8
+    assert (unlit[2][:, :3] == (244, 242, 236)).all()
+    names = set(trimesh.load(io.BytesIO(_glb(layers)), file_type="glb").geometry)
+    assert {"landmarks", "landmarks_unlit"} <= names
+    plain, _ = build_scene([sign_landmark(9, 0.0, 0.0, unlit=False)], terrain, [], [], 1)
+    assert "landmarks_unlit" not in plain and len(plain["landmarks"][1]) == 3            # no unlit part: one layer, as before
