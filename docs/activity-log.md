@@ -361,3 +361,12 @@
 - **Seen (overseer, `work/flat-28/shots2/`):** Cluj reads as grey flat blocks among red roofs. The Oradea centre has its red roofs back. The Brașov centre looks as before brief 27. Bastionul Funarilor is a drum with a low cone.
 - **Assumed:** the three radii; the grey tones; 18 m is right for Iași, Timișoara and Constanța (few shots); Cercul Militar, Capitol and Facultatea de Psihologie in Brașov stay flat outside the core, unverified.
 - **Not done:** e2e on the five other towns after the corrections; no phone-size shots.
+
+### 2026-12-15 — Brief 28: a building with parts is one group (merged `e4e994b`)
+
+- **Done:** each piece of an outline with parts carries `parent`; `buildings.json` has a `groups` table; the viewer selects the group on a click and on `s=<outline id>`; a landmark keyed by the outline id replaces all pieces. Contract v2.7. Report: `docs/briefs/reports/28-building-parts-group.md`.
+- **Decided (overseer, in the brief):** no merge of records and no renumbering. The alternative (one record for each building, all parts on one `fid`) would move `fid` values in every town with parts and lose the height source of each part. Cost of the chosen design: the group height is the tallest piece, which can be a small roof tower (Timișoara theatre: 34 m, main block 21 to 26 m).
+- **Decided (agent):** a second click selects one piece; the way back to the group is a click outside and a new click. A group without an outline name shows "Clădire fără nume".
+- **Measured:** pieces / outlines with parts / fully covered: Brașov 9 / 4 / 1, Sibiu 229 / 29 / 27, Constanța 44 / 12 / 11, Timișoara 194 / 57 / 33, Iași 8 / 4 / 1, Cluj 2 / 1 / 1, Ploiești 4 / 4 / 0, Oradea and Sighișoara 0. All 88 `.glb` files byte-identical (agent's hash lists; the overseer compared the 88 hashes of `main` with the branch: 0 differences). `buildings.json` grows by at most 2.9 kB gzip (Timișoara). Agent: `423 passed, 30 skipped`; viewer 47 unit tests; e2e ALL PASSED on eleven targets.
+- **Seen (overseer):** a click on the Timișoara theatre highlights all 13 pieces; the card reads "Teatrul Național Timișoara", "Clădire · 13 părți", "≈ 34 m".
+- **Open:** 126 raw parts in Sibiu and 77 in Timișoara are not drawn (outside the scene or too small: assumed, not traced). No group click test on Brașov, Cluj, Ploiești (no clear named group of three pieces). Not checked on a phone.

@@ -199,6 +199,13 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - Replace the v2.4 wall-polygon line with: A closed polygon tagged `barrier=city_wall` with `building=*` is a wall, not a building, when its mean width `2A/P` is at most 4 m and the town is tiled with a `walls:` key. It is drawn in `walls_city` along its middle. Any other such polygon is a building.
 - **Source registry:** `SOURCES.json` is changed only through `fetch.pin`: flock on `SOURCES.json.lock`, read again, merge, write a temporary file, rename, sorted keys; a pinned name never gets another sha256. `pipeline/sources.lock.json` holds the entries that builds of this repository use. The osmium crop and the GEDTM30 window are written to `*.<pid>.part` and renamed.
 
+## v2.7: buildings with parts as one group (accepted 2026-12-15, from brief 28)
+
+- A record in `buildings.json` may hold `parent`: the OSM id of the outline that the record is a piece of (a `building:part`, the remainder of the outline, or a second item of the same OSM object). A part without a name takes the name of the outline. Records, `fid` values and `_FEATURE_ID` do not change; every `.glb` is byte-identical to v2.6.
+- The top-level `groups` object has one entry for each `parent` value, keyed by the outline id: `{name|null, kind, height_m, top, fids[]}`. `height_m` is the height of the tallest piece and `top` is its `fid`. The object is absent when the town has no group. A release without `groups` is valid.
+- Viewer: a click on a piece selects the group (all pieces highlighted; the card shows the outline name, "Clădire · N părți" and the height of the tallest piece). A second click on a piece of the selected group selects that piece alone. The URL `s=` may hold a key of `groups`; "copy link" writes the outline id for a group.
+- A landmark `outline` in `landmarks.yaml` may be a `parent` id: the model then replaces every piece of the group.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -211,3 +218,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.4 (2026-12-15): `landmarks_unlit` layer and `ovu_<tile>` nodes; wall polygons become walls.
 - v2.5 (2026-12-15): layers `rails`, `bridges`, `piers`; sea in `water`; node `ovb_<tile>`; small tower outlines.
 - v2.6 (2026-12-15): `roof_shape: cone`; `landmarks_unlit` in schema 1; the wall-polygon rule gets a thinness test and needs `walls:`.
+- v2.7 (2026-12-15): `parent` on a record and the `groups` table; group selection in the viewer; `s=` accepts an outline id.
