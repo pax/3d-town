@@ -453,3 +453,12 @@
 - **Measured:** without a login the site answers 401 on `/`, `index.html`, `towns/index.json` and a tile; 403 on `.htaccess`.
 - **Not done:** the password file on the host: the owner creates it (the overseer does not handle passwords). Until then nobody can log in. Compression and cache headers on DreamHost: not checked, the check needs the login.
 - **Open:** a user name with a space and diacritics may fail in some browsers (the encoding of basic auth is not uniform). The MApN orthophoto licence confirmation matters before the public address, not for this preview: this release has no aerial-derived data yet.
+
+### 2026-12-16 — Brief 37: first view under 3 MB (Sonnet; merged; contract v2.9)
+
+- **Done:** `viewer/scripts/first-view.mjs` measures the real compressed first view; the viewer loads at home only the tiles on screen, nearest first, inside a byte budget estimated from the manifest; the rest after the first interaction or 3 s; an e2e check fails over 3.0 MB; the window pattern is off under the source overlay.
+- **Measured (MB, gzip level 6, built viewer, 1280 × 800, before to after):** Brașov 5.56 to 2.61, Sighișoara 4.91 to 2.58, Cluj 4.82 to 2.51, Iași 4.41 to 2.81, Timișoara 4.31 to 2.80, Ploiești 4.12 to 2.67; Constanța 2.80, Sibiu 1.32, Oradea 1.00 unchanged. At 390 × 844: 0.48 to 2.09, unchanged (no tile loads at home on a phone).
+- **Decided (agent):** option b (tiles on screen within a budget), not overview only: the overview shows flat boxes beyond the centre.
+- **Seen (overseer):** Brașov 2 s after load: the centre, the square and Biserica Neagră are detailed; the outer houses are overview volumes; acceptable.
+- **Assumed:** 3 s idle time; a real server's gzip close to level 6.
+- **Agent's tests:** 54 unit tests; build; e2e ALL PASSED on fixture, fixture-tiled, sibiu, brasov, sighisoara, cluj. Overseer's run on merged `main`: started.

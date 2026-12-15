@@ -214,6 +214,13 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - **Layers (informative):** `roads` may hold earth-toned trail strips; `rails` holds the ballast strip and two rail lines.
 - **Known limit:** the largest footprint can be a low base under a tower (Hotel Continental, Timișoara: 7 m shown, top 50 m).
 
+## v2.9 (viewer rule): first view inside the budget (accepted 2026-12-16, from brief 37)
+
+- **First view (schema 2):** the viewer loads the overview, `buildings.json` and, before the first interaction or at most 3 s after the first frame, only the tiles that the screen shows, nearest first, while the estimated compressed transfer stays at or under 3 MB with the viewer shell. It estimates the transfer from `gzip_bytes` in the manifest, so `gzip_bytes` is required for the overview and every tile. The tile under the view centre and the tile of a linked building always load. After the first interaction, or after 3 s, the normal detail rule applies.
+- **The budget limits the first view, not the total:** a visitor who waits downloads the rest (Brașov 5.56 MB in all).
+- **Windows:** while the source-colour overlay is on, the window pattern is off.
+- The 3 s idle time is an assumption. The record fields for aerial roof colour (brief 36) will take the next version number.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -228,3 +235,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.6 (2026-12-15): `roof_shape: cone`; `landmarks_unlit` in schema 1; the wall-polygon rule gets a thinness test and needs `walls:`.
 - v2.7 (2026-12-15): `parent` on a record and the `groups` table; group selection in the viewer; `s=` accepts an outline id.
 - v2.8 (2026-12-16): `main` and `main_height_m` on a group; forest cones in `ovb_<tile>`; trails in `roads`; rail lines in `rails`.
+- v2.9 (2026-12-16): viewer rule for the first view; windows off under the source overlay.
