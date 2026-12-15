@@ -483,3 +483,11 @@
 - **Seen (overseer):** Piața Sfatului at street zoom: whole, centred windows, a calm shop band, no cut windows at corners.
 - **Overseer's checks on merged `main`:** 55 viewer unit tests; build ok; e2e ALL PASSED on fixture-tiled, brasov, sibiu.
 - **Not done (needs geana):** town rebuilds, the two-build byte check, 7 source-bound tests.
+
+### 2026-12-15 — Preview updated to `f45a9de` (without the external disk)
+
+- **Done:** `scripts/deploy.sh --go` uploaded the viewer and the nine towns from `main` at `f45a9de` to the private preview. The owner said yes in the session. Totals: raw 120.8 MB, gzip 33.9 MB. The upload sent 1.83 MB of town data (rsync delta). The host keeps the replaced files in `3d-town-backup-20261215-1717/`.
+- **Measured:** without a login, `/`, `index.html`, `towns/index.json` and a town manifest answer 401; `.htaccess` answers 403.
+- **Hard:** nothing. The upload needs only the internal disk: the releases are in `viewer/public/towns/` (117 MB).
+- **Decided:** upload now with two known limits, because a rebuild needs the external disk. (1) The build reports of the nine releases carry wrong roof `level` and `reason` fields; geometry and `buildings.json` are correct. (2) Brașov and Timișoara carry the first roof colour version, not the brief 38 tuning.
+- **Not checked:** compression and cache headers. They need the login, and the owner has not created the password file yet.
