@@ -391,3 +391,13 @@
 - **Not specified, and why:** no published height for the Constanța Casino, the Iași Metropolitan Cathedral and the Ploiești Palace of Culture; conflicting heights for Sf. Ioan (Ploiești, 55 against 48 m), the Carol I Mosque, Petru și Pavel (Constanța), the Timișoara Orthodox Cathedral (80, 90.5 or 96 m). Constanța and Ploiești get no model. This follows the owner's direction: adequate data first.
 - **Decided (overseer):** build the four (brief 32). Shift the Timișoara scene 100 m south so that the Orthodox Cathedral enters it (2 more buildings, none lost; reversible). The Iași change (2 km scene, 16 tiles, for the Palace of Culture 308 m outside) waits for the owner: it grows the town by 78%.
 - **Not checked by the author:** whether the generator accepts a relation or a group parent as an outline; four more candidates with a published height whose photos were not viewed (Franciscan church and Unitarian church in Cluj, Hunchiar mosque, Iași Palace of Culture).
+
+## Surfaces
+
+### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
+
+- **Done:** access measured; the Brașov window fetched through the view service (8.75 MB, about 12 requests; pinned in `sources/mapn-ortho/`); georeference checked; one colour sampled for each roof; three comparison pictures in `work/spike-34/`. No pipeline or viewer change.
+- **Measured:** see the note in `docs/data-sources.md` §5.3. Colour classes of the photo after a haze balance: grey 44.2%, brown 28.6%, clay red 16.1%, tree cover 5.7%, dark 4.9%. Our random palette: clay red 79.9%, grey 11.8%, brown 8.3% (different class rules: direction only). No ground truth: the only two OSM `roof:colour=red` tags among the samples came out brown and grey.
+- **Seen (overseer):** in the old centre the photo shows almost only red tile, which the random palette already gives. The sampled roofs look muddier than the random ones, with noise colours (pink, olive, purple) from the chroma stretch, and many roofs fall to grey in shaded streets and under trees. In Șchei the sampled picture is no better than the random one.
+- **Decided (overseer, for the owner to confirm from the pictures):** do not take roof colours from this photo. Two narrower uses stay open: (1) a tile or not-tile class for each roof, which picks the palette family (red tones against grey tones) and never the colour itself; (2) a low-weight ground tint for gardens and yards that OSM does not map. Both need a second town first, because the colour cast may differ by flight.
+- **Assumed:** the chroma stretch and the class thresholds are styling choices of the agent, not measurements.
