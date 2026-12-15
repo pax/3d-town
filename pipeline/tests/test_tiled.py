@@ -510,3 +510,54 @@ def test_a_single_file_scene_splits_the_unlit_faces_into_their_own_layer():
     assert {"landmarks", "landmarks_unlit"} <= names
     plain, _ = build_scene([sign_landmark(9, 0.0, 0.0, unlit=False)], terrain, [], [], 1)
     assert "landmarks_unlit" not in plain and len(plain["landmarks"][1]) == 3            # no unlit part: one layer, as before
+
+
+def test_tiles_and_overview_split_the_unlit_faces_and_keep_the_building_id():
+    terrain = make_terrain()
+    buildings = [sign_landmark(7, 0.0, 0.0), sign_landmark(8, 600.0, 0.0, unlit=False)]
+    tiles, _ = build_tiles(buildings, terrain, [], [], np.zeros((0, 2)), 1, TILING)
+    overview, _ = build_overview(buildings, terrain, TILING, {}, 1)
+    t7, t8 = buildings[0].tile, buildings[1].tile
+    assert t7 != t8
+    tl7, tl8 = tiles[tuple(map(int, t7.split("_")))]["layers"], tiles[tuple(map(int, t8.split("_")))]["layers"]
+    assert len(tl7["landmarks_unlit"][1]) == 2 and set(tl7["landmarks_unlit"][3].tolist()) == {7.0}
+    assert len(tl7["landmarks"][1]) == 1                          # the post only
+    assert "landmarks_unlit" not in tl8 and len(tl8["landmarks"][1]) == 3
+    assert not any("landmarks_unlit" in t["layers"] for key, t in tiles.items() if key != tuple(map(int, t7.split("_"))))
+    ov = overview["layers"]
+    assert len(ov[f"ovu_{t7}"][1]) == 2 and set(ov[f"ovu_{t7}"][3].tolist()) == {7.0}
+    assert len(ov[f"ovl_{t7}"][1]) == 1 and len(ov[f"ovl_{t8}"][1]) == 3
+    assert f"ovu_{t8}" not in ov
+
+
+def test_the_tiled_summary_lists_each_building_buried_over_three_metres(capsys):
+    from pipeline.build import print_tiled_summary
+    mk = lambda fid, tile, kind="building": Building(fid=fid, osm=f"way/{fid}", poly=box(0, 0, 5, 5), kind=kind, tile=tile)
+    buildings = [mk(1, "2_2"), mk(2, "2_2"), mk(3, "1_2"), mk(4, "0_0", "landmark"), mk(5, "3_3")]
+    bases = {1: (0.0, 1.0, 1.0), 2: (0.0, 4.5, 4.5), 3: (0.0, 6.2, 6.2), 4: (0.0, 9.0, 9.0), 5: (0.0, 3.0, 3.0)}      # (floor, burial, first-rule burial)
+    manifest = {"stats": {"buildings": 5, "by_height_method": {"default": 5}, "by_roof_shape": {"flat": 5}},
+                "tiles": {"tile_m": 500, "list": []},
+                "files": {"overview": {"bytes": 10, "gzip_bytes": 5}, "buildings": {"bytes": 10}}}
+    print_tiled_summary(manifest, buildings, bases, [], {"buildings": 5}, 1.0)
+    out = capsys.readouterr().out
+    lines = [l.strip() for l in out.splitlines() if l.strip().startswith("burial over 3 m")]
+    assert lines == ["burial over 3 m: fid 4, OSM way/4, tile 0_0, burial 9.00 m",         # worst first; a landmark counts as a detailed building
+                     "burial over 3 m: fid 3, OSM way/3, tile 1_2, burial 6.20 m",
+                     "burial over 3 m: fid 2, OSM way/2, tile 2_2, burial 4.50 m"]          # 3.0 m is not over 3 m: fid 5 stays out
+    assert "over 3 m: 3 of 5" in out
+
+
+@needs_sources
+@pytest.mark.slow
+@pytest.mark.parametrize("town", ["sighisoara", "ploiesti"])
+def test_two_builds_of_the_same_pinned_inputs_give_the_same_bytes(town, tmp_path):
+    """Brief 27 (review L6): Sighisoara (walls, forest, landmarks) and Ploiesti (one of the five new towns, no overrides)."""
+    from pipeline.build import build_town
+    a, b = tmp_path / "a", tmp_path / "b"
+    ma = build_town(REPO / f"towns/{town}/town.yaml", a)
+    build_town(REPO / f"towns/{town}/town.yaml", b)
+    files = sorted(p.relative_to(a) for p in a.rglob("*") if p.is_file() and p.name != "manifest.json")
+    assert len(files) > 10 and files == sorted(p.relative_to(b) for p in b.rglob("*") if p.is_file() and p.name != "manifest.json")
+    for rel in files:
+        assert (a / rel).read_bytes() == (b / rel).read_bytes(), str(rel)
+    assert ma["schema"] == 2
