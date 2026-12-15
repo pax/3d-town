@@ -442,3 +442,44 @@ def test_a_large_place_of_worship_is_not_flat(kind):
     assert _classify(big, {"building": "yes"}, "building")["type"] == "flat"           # the area rule stays for other types
     assert _classify(big, {"building": "retail", "building:levels": "2"}, "building")["type"] == "flat"
     assert not is_flat(big, {"building": kind})
+
+
+def regular_polygon(n, radius, cx=0.0, cy=0.0):
+    ang = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    return Polygon([(cx + radius * np.cos(a), cy + radius * np.sin(a)) for a in ang])
+
+
+def test_a_small_round_outline_gets_a_cone_and_a_large_one_a_flat_roof():
+    small = regular_polygon(24, 6.0)                              # 108 m2
+    res = build([house(1, small, 11.0, {"building": "yes"})])[0]
+    assert res.shape == "cone" and res.level == 0
+    assert check_result(res, 11.0) is None                        # closed, up-facing, ridge at the height
+    apex = max(v[:, 2].max() for v, _ in res.roofs)
+    assert apex == pytest.approx(res.height_m, abs=0.01)
+    pts = np.concatenate([v for v, _ in res.roofs])
+    top = pts[pts[:, 2] > apex - 1e-6][:, :2]
+    assert len(np.unique(top.round(4), axis=0)) == 1              # one apex: no starburst
+    assert len(res.roofs) == 24
+    large = regular_polygon(24, 15.0)                             # 700 m2
+    res = build([house(2, large, 11.0, {"building": "yes"})])[0]
+    assert res.shape == "flat" and res.reason == "large round outline"
+    assert check_result(res, 11.0) is None
+
+
+@pytest.mark.parametrize("poly", [regular_polygon(7, 6.0), box(0, 0, 12, 12), box(0, 0, 40, 6), L_SHAPE])
+def test_other_outlines_are_not_round(poly):
+    assert not roofs.round_outline(poly)
+
+
+def test_a_round_outline_needs_eight_vertices_and_a_high_isoperimetric_ratio():
+    assert roofs.round_outline(regular_polygon(8, 6.0))           # ratio 0.95
+    assert not roofs.round_outline(regular_polygon(6, 6.0))       # ratio 0.91 but six vertices
+    ellipse = Polygon([(10 * np.cos(a), 3 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 32, endpoint=False)])
+    assert not roofs.round_outline(ellipse)                       # ratio 0.66: a long oval keeps the skeleton
+    assert not roofs.round_outline(regular_polygon(24, 6.0).difference(regular_polygon(12, 2.0)))      # a ring has a hole
+
+
+def test_a_round_tower_gets_a_cone_with_the_tower_pitch():
+    res = build([house(1, regular_polygon(16, 3.0), 18.0, {"building": "tower"})])[0]
+    assert res.shape == "cone" and check_result(res, 18.0) is None
+    assert rise(res) == pytest.approx(np.sqrt(res.poly.area / np.pi) * np.tan(np.radians(60.0)), abs=0.01)      # pitch 60 on the mean radius, no cap
