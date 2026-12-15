@@ -1,0 +1,474 @@
+"""Aerial stage (brief 36, docs/specs/aerial-extractor.md): pinned orthophoto windows, alignment to the OSM outlines, roof colour.
+
+Two separate steps:
+- `fetch_town` (command `python -m pipeline aerial-fetch towns/<id>/town.yaml`) asks the MApN display service for the scene window,
+  one request at a time, and pins the files. It is the only code that touches the network.
+- `apply_roof_colour` (called by the build when `aerial: {roof_colour: true}` is set) reads the pinned files only.
+With the switch off, nothing here runs and a build is byte-identical to a build without this module.
+"""
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import json
+import logging
+import math
+import os
+import time
+
+import numpy as np
+from PIL import Image
+import shapely
+from scipy import ndimage
+
+from . import fetch
+from .features import to_local_transformer
+
+log = logging.getLogger("pipeline")
+
+DATASET = "MApN AIGA Ortoimagini (RGBS42S70)"
+SERVICE = "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer"
+IMAGE_DATE = "2017-2020"
+PX_M = 0.5                  # pixel size of the pinned files; the service holds about 0.5 m of real detail (report 35)
+MAX_PX = 4096               # service limit for one export call
+DEFAULT_MARGIN_M = 50.0     # window margin beyond the scene square (the fit and the edge roofs need it)
+LICENCE = "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence"
+CREDIT = "Ortoimagini © Agenția de Informații Geospațiale a Apărării (MApN), CC BY 4.0"
+CLIENT = "town-pipeline/1.0"
+PAUSE_S = 3.0               # between two requests
+
+
+def source_dir(town_id):
+    return fetch.SOURCES / "mapn-rgbs42s70" / town_id
+
+
+def window_bbox(cfg, e0, n0):
+    """EPSG:3844 window (xmin, ymin, xmax, ymax) of the fetch: the scene square plus the margin, on a 0.5 m pixel grid."""
+    half = cfg["size_m"] / 2 + cfg["buffer_m"] + float((cfg.get("aerial") or {}).get("margin_m", DEFAULT_MARGIN_M))
+    n = 2 * math.ceil(half / PX_M)                  # pixels per side (even), from the centre outwards
+    xmin, ymin = round(e0 / PX_M) * PX_M - n / 2 * PX_M, round(n0 / PX_M) * PX_M - n / 2 * PX_M
+    return xmin, ymin, xmin + n * PX_M, ymin + n * PX_M
+
+
+def pieces(bbox):
+    """Cut the window into the fewest equal pieces of at most MAX_PX pixels a side. Return [(r, c, (xmin, ymin, xmax, ymax), w, h)]."""
+    xmin, ymin, xmax, ymax = bbox
+    n = int(round((xmax - xmin) / PX_M))
+    k = math.ceil(n / MAX_PX)
+    edges = [round(i * n / k) for i in range(k + 1)]          # pixel edges
+    out = []
+    for r in range(k):                                         # r from the north
+        for c in range(k):
+            x0, x1 = xmin + edges[c] * PX_M, xmin + edges[c + 1] * PX_M
+            y1, y0 = ymax - edges[r] * PX_M, ymax - edges[r + 1] * PX_M
+            out.append((r, c, (x0, y0, x1, y1), edges[c + 1] - edges[c], edges[r + 1] - edges[r]))
+    return out
+
+
+def _piece_url(bbox, w, h):
+    return (f"{SERVICE}/export?bbox={bbox[0]:.2f},{bbox[1]:.2f},{bbox[2]:.2f},{bbox[3]:.2f}&bboxSR=3844&imageSR=3844"
+            f"&size={w},{h}&format=png24&f=image")
+
+
+def fetch_town(town_yaml, max_bytes=300_000_000):
+    """Fetch and pin the window of one town. One request at a time, a generic client name, no data about the user.
+    Never request the national zip files: the server ignores range requests and sends 10 GB."""
+    import requests
+    import yaml
+    from pathlib import Path
+    cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
+    tid = cfg["id"]
+    _, e0, n0 = to_local_transformer(cfg["centre"]["lon"], cfg["centre"]["lat"])
+    bbox = window_bbox(cfg, e0, n0)
+    folder = source_dir(tid)
+    folder.mkdir(parents=True, exist_ok=True)
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    index, total, requests_made = [], 0, 0
+    for r, c, bb, w, h in pieces(bbox):
+        name = f"p{r}_{c}.png"
+        path = folder / name
+        url = _piece_url(bb, w, h)
+        if not path.exists():
+            if requests_made:
+                time.sleep(PAUSE_S)
+            log.info("request %s (%d x %d px)", name, w, h)
+            part = path.with_name(f".{name}.{os.getpid()}.part")
+            with requests.get(url, headers={"User-Agent": CLIENT}, timeout=300, stream=True) as resp:
+                resp.raise_for_status()
+                if not resp.headers.get("Content-Type", "").startswith("image/"):
+                    raise RuntimeError(f"the service answered {resp.headers.get('Content-Type')}, not an image: {resp.text[:200]}")
+                with open(part, "wb") as f:
+                    for chunk in resp.iter_content(1 << 20):
+                        total += len(chunk)
+                        if total > max_bytes:
+                            raise RuntimeError("fetch stopped: over the byte limit")
+                        f.write(chunk)
+            with Image.open(part) as im:
+                if im.size != (w, h):
+                    raise RuntimeError(f"{name}: size {im.size}, expected {(w, h)}")
+            part.replace(path)
+            requests_made += 1
+        entry = {"url": url, "date": date, "last_modified": None, "sha256": fetch.sha256(path), "bytes": path.stat().st_size,
+                 "licence": LICENCE, "bbox_epsg3844": list(bb), "size_px": [w, h]}
+        entry = fetch.pin(fetch.SOURCES / "SOURCES.json", f"mapn-rgbs42s70-{tid}-{name}", entry)
+        index.append({"file": name, "r": r, "c": c, "bbox": list(bb), "w": w, "h": h, "sha256": entry["sha256"], "bytes": entry["bytes"]})
+    (folder / "index.json").write_text(json.dumps({"town": tid, "px_m": PX_M, "crs": "EPSG:3844", "bbox": list(bbox), "pieces": index},
+                                                  indent=1) + "\n")
+    (folder / "SHA256SUMS").write_text("".join(f"{p['sha256']}  {p['file']}\n" for p in index))
+    (folder / "README.md").write_text(_readme(tid, bbox, index, date))
+    log.info("%s: %d pieces, %d requests, %d bytes", tid, len(index), requests_made, sum(p["bytes"] for p in index))
+    return index
+
+
+def _readme(tid, bbox, index, date):
+    return f"""# MApN / AIGA orthophoto, display service `Ortofoto/RGBS42S70`: window of {tid} (brief 36)
+
+- Fetched: {date}, one request at a time, User-Agent `{CLIENT}`, no login, no token. {len(index)} piece(s) of at most {MAX_PX} px.
+- Service: `{SERVICE}` (ArcGIS cached map service, EPSG:3844).
+- Request: `.../export?bbox=<xmin,ymin,xmax,ymax>&bboxSR=3844&imageSR=3844&size=<w>,<h>&format=png24&f=image`; the exact URL of each
+  piece is in `SOURCES.json` (`mapn-rgbs42s70-{tid}-<file>`) and in `pipeline/sources.lock.json`.
+- Window (EPSG:3844): {', '.join(f'{v:.1f}' for v in bbox)}; pixel {PX_M} m. The files tile the window; `index.json` holds the bbox of each.
+- Date of the imagery: not in the service. The web map that shows it says "Ortofotoimagini perioada {IMAGE_DATE}" (item 6ac3540f196f450d992d3afbe2373902 on gis.geomil.ro).
+- Licence: the data.gov.ro dataset "Ortoimagini scara 1:5000 pentru teritoriul Romaniei" (publisher MApN / AIGA) is CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/) and lists the web map of this service as its resource "Aplicatie de vizualizare Ortoimagini".
+  **Caveat: the service itself states no licence** (copyrightText empty, no terms page found). The link to the dataset is the only licence basis.
+- Credit: {CREDIT}
+- Detail: about 0.5 m of real detail (brief 35). Do not request the national zip files: the server ignores range requests and sends 10 GB.
+"""
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Read the pinned window
+
+
+class Ortho:
+    """The pinned window of a town as one array. `rgb[row, col]`; pixel centres at +0.5; EPSG:3844 `xmin`, `ymax` at the north-west corner."""
+
+    def __init__(self, town_id):
+        folder = source_dir(town_id)
+        idx_path = folder / "index.json"
+        if not idx_path.exists():
+            raise RuntimeError(f"no pinned orthophoto for {town_id}: run `python -m pipeline aerial-fetch towns/{town_id}/town.yaml` "
+                               f"(a build never fetches); expected {idx_path}")
+        idx = json.loads(idx_path.read_text())
+        registry = fetch._read(fetch.SOURCES / "SOURCES.json")
+        self.xmin, self.ymin, self.xmax, self.ymax = idx["bbox"]
+        self.px = idx["px_m"]
+        w, h = round((self.xmax - self.xmin) / self.px), round((self.ymax - self.ymin) / self.px)
+        self.rgb = np.zeros((h, w, 3), np.uint8)
+        self.files, self.pins = [], []
+        for p in idx["pieces"]:
+            path = folder / p["file"]
+            if not path.exists():
+                raise RuntimeError(f"pinned file missing: {path}; run `python -m pipeline aerial-fetch towns/{town_id}/town.yaml`")
+            digest = fetch.sha256(path)
+            name = f"mapn-rgbs42s70-{town_id}-{p['file']}"
+            entry = registry.get(name)
+            if digest != p["sha256"] or entry is None or entry["sha256"] != digest:
+                raise RuntimeError(f"{path}: sha256 {digest} does not match index.json / SOURCES.json")
+            fetch.pin(fetch.SOURCES / "SOURCES.json", name, entry)       # copy the pin into sources.lock.json when it is missing
+            c0, r0 = round((p["bbox"][0] - self.xmin) / self.px), round((self.ymax - p["bbox"][3]) / self.px)
+            with Image.open(path) as im:
+                self.rgb[r0:r0 + p["h"], c0:c0 + p["w"]] = np.asarray(im.convert("RGB"))
+            self.files.append(f"{town_id}/{p['file']}#sha256:{digest[:12]}")
+            self.pins.append((p["file"], digest))
+        self.date = min((registry[f"mapn-rgbs42s70-{town_id}-{p['file']}"]["date"] for p in idx["pieces"]))
+
+    def to_px(self, x, y):
+        """Local metres plus the origin offsets are the caller's: this takes EPSG:3844 east, north and gives float (col, row)."""
+        return (np.asarray(x) - self.xmin) / self.px, (self.ymax - np.asarray(y)) / self.px
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Alignment (spec section 3, point 3)
+
+FIT_RANGE_M = 5.0           # search +-5 m
+FIT_STEP_M = 0.25
+FIT_MIN_RATIO = 1.05        # trust rule: the best gradient must beat the zero shift by 5 %
+FIT_MAX_POINTS = 60000
+FIT_MAX_HEIGHT_M = 15.0     # a tall building leans in the image: its outline does not meet its roof edge (assumed)
+
+
+def _gradient(ortho):
+    gray = ortho.rgb.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    g = ndimage.gaussian_filter(gray, 0.7)
+    return np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1))
+
+
+def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
+    """Shift (east, north) in metres that the OSM outlines (local coordinates; `rings`: shapely rings) take to meet the image edges: the
+    shift with the strongest mean gradient along the outlines (method of brief 34). The result is a dict; `trusted` is False when the
+    gain over the zero shift is under 5 % or the best shift lies on the border of the search: then the caller uses zero."""
+    grad = _gradient(ortho)
+    pts = []
+    for ring in rings:
+        d = np.arange(0.0, ring.length, 1.0)
+        pts.append(shapely.get_coordinates(shapely.line_interpolate_point(ring, d)))
+    P = np.vstack(pts) + [e0, n0]
+    inside = ((P[:, 0] > ortho.xmin + 15) & (P[:, 0] < ortho.xmax - 15) & (P[:, 1] > ortho.ymin + 15) & (P[:, 1] < ortho.ymax - 15))
+    P = P[inside]
+    if len(P) > FIT_MAX_POINTS:
+        P = P[np.linspace(0, len(P) - 1, FIT_MAX_POINTS).astype(int)]
+    if len(P) < 500:
+        return {"dx": 0.0, "dy": 0.0, "ratio": 1.0, "points": int(len(P)), "trusted": False, "reason": "too few outline points"}
+
+    def score(dx, dy):
+        c, r = ortho.to_px(P[:, 0] + dx, P[:, 1] + dy)
+        return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
+
+    coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
+    best = max(((score(dx, dy), dx, dy) for dy in coarse for dx in coarse))
+    fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
+            for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
+    s, dx, dy = max(fine)
+    s0 = score(0.0, 0.0)
+    ratio = s / s0 if s0 > 0 else 1.0
+    edge = abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
+    trusted = ratio >= FIT_MIN_RATIO and not edge
+    return {"dx": round(float(dx), 2), "dy": round(float(dy), 2), "ratio": round(ratio, 3), "points": int(len(P)), "trusted": bool(trusted),
+            "reason": None if trusted else ("shift on the border of the search" if edge else f"gradient ratio {ratio:.3f} under {FIT_MIN_RATIO}")}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Sampling (spec section 4.1)
+
+SHRINK_M = 1.0              # the outline moves 1 m inward before sampling (wall faces and the eave shadow lie outside)
+TALL_M = 25.0               # a building over this height leans in the image: it samples its inner half only (assumed)
+MIN_PX = 40                 # clean roof pixels at 0.5 m (spec: 40)
+VEG_EXG = 14.0              # excess green 2G - R - B (0-255 scale) above this is a tree or a lawn
+SHADOW_REL = 0.5            # a pixel darker than this share of the roof's bright level is a cast shadow
+SHADOW_ABS = 38.0           # ... or darker than this luminance
+MAX_VEG_SHARE, MAX_SHADOW_SHARE = 0.30, 0.40
+LUM = np.array([0.299, 0.587, 0.114])
+
+
+def srgb_to_lab(rgb):
+    c = np.asarray(rgb, float) / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = (c @ np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]).T) / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def roof_pixels(ortho, poly, e0, n0, shift, height_m):
+    """RGB pixels (N, 3) of the roof of `poly` (local metres) in the image, the outline moved by `shift` and shrunk. Empty when the
+    outline is too small."""
+    from shapely import affinity
+    g = poly.buffer(-SHRINK_M)
+    if g.is_empty:
+        g = poly.buffer(-0.5)
+    if g.is_empty:
+        return np.zeros((0, 3), np.uint8)
+    if height_m > TALL_M:
+        g = affinity.scale(poly, 0.7, 0.7, origin="centroid").intersection(poly)
+    g = shapely.transform(g, lambda a: np.column_stack(ortho.to_px(a[:, 0] + e0 + shift[0], a[:, 1] + n0 + shift[1])))
+    x0, y0, x1, y1 = g.bounds
+    H, W = ortho.rgb.shape[:2]
+    c0, c1, r0, r1 = max(int(np.floor(x0)), 0), min(int(np.ceil(x1)), W), max(int(np.floor(y0)), 0), min(int(np.ceil(y1)), H)
+    if c1 <= c0 or r1 <= r0:
+        return np.zeros((0, 3), np.uint8)
+    cc, rr = np.meshgrid(np.arange(c0, c1) + 0.5, np.arange(r0, r1) + 0.5)
+    m = shapely.contains_xy(g, cc, rr)
+    return ortho.rgb[r0:r1, c0:c1][m]
+
+
+def sample_pixels(px):
+    """Statistics of a roof's pixels: the masks, the counts and the sunlit median colour. `px`: (N, 3) uint8."""
+    n = len(px)
+    out = {"n": n, "clean": 0, "veg": 0.0, "shadow": 0.0, "rgb": None, "lum_iqr": None}
+    if n == 0:
+        return out
+    p = px.astype(float)
+    veg = (2 * p[:, 1] - p[:, 0] - p[:, 2]) > VEG_EXG
+    lum = p @ LUM
+    ref = np.percentile(lum[~veg], 90) if (~veg).any() else 0.0
+    shadow = (~veg) & ((lum < SHADOW_REL * ref) | (lum < SHADOW_ABS))
+    clean = ~veg & ~shadow
+    out.update(veg=float(veg.mean()), shadow=float(shadow.mean()), clean=int(clean.sum()))
+    if clean.sum() == 0:
+        return out
+    q, lq = p[clean], lum[clean]
+    out["lum_iqr"] = float(np.subtract(*np.percentile(lq, [75, 25])))
+    sun = lq >= np.median(lq)                     # the lit half: the photo bakes the shadow of the shaded slope in; the viewer lights the roof again
+    out["rgb"] = [float(v) for v in np.median(q[sun], axis=0)]
+    lab = srgb_to_lab(q)
+    hi = lab[:, 1] >= np.percentile(lab[:, 1], 65)          # the most reddish third: tile pixels in a roof of tile and shade
+    out["lab_med"] = [float(v) for v in np.median(srgb_to_lab(q[sun]), axis=0)]
+    out["lab_hi"] = [float(v) for v in np.median(lab[hi], axis=0)]
+    return out
+
+
+# Family from the Lab colour of the reddest third of the clean roof pixels. Thresholds are set on the Brașov and Timișoara samples
+# (see report 36); the 0.5 m service is warm but of low chroma (a* 99th percentile about 12).
+RED_A, BROWN_A = 8.0, 3.0
+GREY_C = 7.0
+LIGHT_L = 68.0
+DARK_L = 50.0         # a neutral colour darker than this is shade (a roof in the shade of a tree or a wall reads blue-grey), not a grey roof
+
+
+def family(lab_hi, rgb_unused=None):
+    """'red', 'brown', 'grey', 'light', or None when the colour fits no roof family (a green or violet cast: not trusted).
+    'dark' is never set from one image: a shaded or bitumen roof cannot be told apart (spec 4.1)."""
+    L, a, b = lab_hi
+    C = float(np.hypot(a, b))
+    h = float(np.degrees(np.arctan2(b, a)) % 360)
+    if L < DARK_L and C < GREY_C:
+        return None                     # dark and neutral: shade, bitumen or a failed mask: never a family from one image. A dark WARM roof is brown.
+    if C < GREY_C or b < 1.0:
+        if L >= LIGHT_L and C < 10.0:
+            return "light"
+        return "grey" if (a > -3.0 and C < 10.0) else None
+    if a >= RED_A and 25 <= h <= 68:
+        return "red"
+    if a >= BROWN_A and 35 <= h <= 88:
+        return "brown"
+    return None
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Trust rule, scene colour, fallbacks
+
+LUM_IQR_CAP = 70.0          # luminance IQR of the clean pixels; the spec start value 25 rejected three roofs in four on Brașov (a roof has a lit and a shaded slope)
+NEIGHBOUR_M = 30.0
+NEIGHBOUR_MIN = 2           # trusted neighbours needed for a family vote
+METHOD = "roof_colour/1"
+
+# Family tones: the palette of scene.py, grouped. The scene colour is one of these, shifted toward the sample (50 % of the gap in
+# lightness and hue, clamped), so that it stays inside the family: no pink, purple or olive roof can come out.
+FAMILY_TONES = {
+    "red": [((176, 82, 58), 0.30), ((150, 66, 48), 0.18), ((198, 110, 72), 0.14), ((140, 62, 56), 0.08)],
+    "brown": [((124, 78, 60), 0.35), ((148, 94, 68), 0.40), ((172, 128, 94), 0.25)],     # the middle tone is new: the photo shows aged, darker clay
+    "grey": [((104, 106, 112), 0.50), ((126, 128, 131), 0.35), ((152, 151, 146), 0.15)],
+    "light": [((174, 168, 156), 0.20), ((196, 190, 178), 0.20)],
+}
+FAMILY_REF = {"red": (63.0, 52.0), "brown": (59.0, 62.0), "grey": (47.0, 80.0), "light": (74.0, 75.0)}    # measured medians (Brașov, Timișoara) of (L, hue) of a typical sample of the family
+SHIFT_SHARE = 0.5
+MAX_DL, MAX_DH = 10.0, 6.0
+
+
+def lab_to_srgb(lab):
+    L, a, b = [float(v) for v in lab]
+    fy = (L + 16) / 116
+    fx, fz = fy + a / 500, fy - b / 200
+    f = lambda t: t ** 3 if t ** 3 > 0.008856 else (t - 16 / 116) / 7.787
+    xyz = np.array([f(fx) * 0.95047, f(fy), f(fz) * 1.08883])
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    c = np.clip(np.linalg.inv(M) @ xyz, 0, 1)
+    c = np.where(c > 0.0031308, 1.055 * c ** (1 / 2.4) - 0.055, 12.92 * c)
+    return tuple(int(v) for v in np.clip(np.round(c * 255), 0, 255))
+
+
+def family_tone(fid, seed, fam):
+    """A tone of the family, a function of the fid (a tile and the overview agree)."""
+    tones = FAMILY_TONES[fam]
+    rng = np.random.default_rng([seed, fid, 3])
+    tone = tones[rng.choice(len(tones), p=np.array([w for _, w in tones]) / sum(w for _, w in tones))][0]
+    k = rng.uniform(-0.06, 0.06)
+    return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in tone)
+
+
+def scene_colour(fid, seed, fam, lab_sample=None):
+    """The family tone, moved 50 % toward the lightness and hue of the sample. The chroma stays the one of the tone. Inside the family by
+    construction: lightness within 5 of the tone, hue within 3 degrees."""
+    tone = family_tone(fid, seed, fam)
+    if lab_sample is None:
+        return tone
+    L, a, b = srgb_to_lab(np.array(tone, float))
+    C, h = float(np.hypot(a, b)), float(np.degrees(np.arctan2(b, a)))
+    Ls, hs = FAMILY_REF[fam][0], FAMILY_REF[fam][1]
+    sL, sa, sb = lab_sample
+    dL = float(np.clip(sL - Ls, -MAX_DL, MAX_DL))
+    dh = float(np.clip(((np.degrees(np.arctan2(sb, sa)) - hs + 180) % 360 - 180), -MAX_DH, MAX_DH)) if np.hypot(sa, sb) >= GREY_C and fam in ("red", "brown") else 0.0
+    L2, h2 = L + SHIFT_SHARE * dL, np.radians(h + SHIFT_SHARE * dh)
+    return lab_to_srgb((L2, C * np.cos(h2), C * np.sin(h2)))
+
+
+@dataclass
+class RoofColour:
+    """The aerial result of one building. `method`: trusted | fallback_neighbour | fallback_palette."""
+    method: str
+    family: str | None = None
+    lab: tuple | None = None
+    px: int = 0
+    score: float = 0.0
+
+    def rgb(self, fid, seed, shape):
+        """The scene colour, or None when the palette decides (no family, or a flat roof without a photo sample)."""
+        if self.method == "fallback_palette" or self.family is None:
+            return None
+        if self.method == "fallback_neighbour" and shape == "flat":
+            return None             # a flat roof keeps the grey palette rule where the photo gives no sample of its own
+        return scene_colour(fid, seed, self.family, self.lab if self.method == "trusted" else None)
+
+    def source(self):
+        if self.method == "fallback_palette":
+            return None
+        d = {"method": f"{METHOD}:{'trusted' if self.method == 'trusted' else 'neighbour'}"}
+        if self.method == "trusted":
+            d.update(px=self.px, score=self.score)
+        return d
+
+
+def judge(s):
+    """Apply the trust rule to the statistics of `sample_pixels`. Return (family, score) or (None, 0)."""
+    if s["clean"] < MIN_PX or s["rgb"] is None or s["veg"] >= MAX_VEG_SHARE or s["shadow"] >= MAX_SHADOW_SHARE or s["lum_iqr"] > LUM_IQR_CAP:
+        return None, 0.0
+    fam = family(s["lab_hi"])
+    if fam is None:
+        return None, 0.0
+    score = min(1.0, s["clean"] / (5 * MIN_PX)) * (1 - 0.5 * max(s["veg"] / MAX_VEG_SHARE, s["shadow"] / MAX_SHADOW_SHARE, s["lum_iqr"] / LUM_IQR_CAP))
+    return fam, round(float(max(score, 0.0)), 2)
+
+
+def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
+    """Sample the pinned orthophoto for every generated building (not a landmark, not context) and set `Building.aerial`.
+    Return the `manifest.stats.aerial` dict. Reads pinned files only."""
+    from shapely import STRtree
+    t0 = time.time()
+    ortho = ortho or Ortho(town_id)
+    cand = [b for b in buildings if b.kind == "building" and b.model is None]
+    fit = fit_shift(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0)
+    shift = (fit["dx"], fit["dy"]) if fit["trusted"] else (0.0, 0.0)
+    log.info("aerial %s: shift east %+.2f north %+.2f m (gradient ratio %.3f, %d points)%s", town_id, shift[0], shift[1], fit["ratio"], fit["points"],
+             "" if fit["trusted"] else f"; NOT TRUSTED ({fit['reason']}): zero shift used")
+    trusted, rows = {}, {}
+    for b in cand:
+        polys = [b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms)
+        px = np.vstack([roof_pixels(ortho, g, e0, n0, shift, b.height_m) for g in polys])
+        s = sample_pixels(px)
+        fam, score = judge(s)
+        rows[b.fid] = s
+        if fam is not None:
+            b.aerial = RoofColour("trusted", fam, tuple(s["lab_hi"]), s["clean"], score)
+            trusted[b.fid] = b
+    # neighbours: the plurality family of the trusted roofs within 30 m (at least two), else the palette
+    tb = list(trusted.values())
+    tree = STRtree([b.poly.representative_point() for b in tb]) if tb else None
+    for b in cand:
+        if b.fid in trusted:
+            continue
+        fam = None
+        if tree is not None:
+            idx = tree.query(b.poly.representative_point().buffer(NEIGHBOUR_M))
+            votes = [tb[i].aerial.family for i in sorted(idx) if tb[i].aerial.family != "light"]
+            if len(votes) >= NEIGHBOUR_MIN:
+                top, n = max(((f, votes.count(f)) for f in sorted(set(votes))), key=lambda t: t[1])
+                if n * 2 > len(votes):
+                    fam = top
+        b.aerial = RoofColour("fallback_neighbour", fam) if fam else RoofColour("fallback_palette")
+    n = max(len(cand), 1)
+    by = {k: sum(b.aerial.method == k for b in cand) for k in ("trusted", "fallback_neighbour", "fallback_palette")}
+    fams = {f: sum(b.aerial.family == f for b in cand if b.aerial.method == "trusted") for f in FAMILY_TONES}
+    if debug_dump:
+        json.dump({str(b.fid): {**rows[b.fid], "method": b.aerial.method, "family": b.aerial.family} for b in cand}, open(debug_dump, "w"))
+    log.info("aerial %s: %d buildings, %s, trusted families %s, %.1f s", town_id, len(cand), by, fams, time.time() - t0)
+    return {"dataset": DATASET, "service": SERVICE, "image_date": IMAGE_DATE, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
+            "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason")},
+            "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
+
+
+def credit_entry(stats):
+    """The `manifest.sources` entry of the imagery."""
+    return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
+            "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
+            "changes": "Roof colours: the family of each roof read from the image (median colour of the roof pixels, trees and shadows masked), "
+                       "set as a palette tone moved toward the sample; no image pixel is stored",
+            "caveat": "the dataset is CC BY 4.0; the display service itself states no licence"}

@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview"], help="build a town, or render previews of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch"], help="build a town, or render previews of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
@@ -31,6 +31,9 @@ def main():
     elif a.command == "build":
         from .build import build_town
         build_town(a.town, a.out)
+    elif a.command == "aerial-fetch":
+        from .aerial import fetch_town
+        fetch_town(a.town)
     elif a.command == "preview":
         from .preview import render_release
         render_release(a.town, REPO / "pipeline/out/preview")

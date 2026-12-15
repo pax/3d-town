@@ -268,6 +268,11 @@ def build_town(town_yaml, out_dir=None):
 
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
+    # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
+    if (cfg.get("aerial") or {}).get("roof_colour"):
+        from . import aerial as aerial_mod
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, tid)
+
     # surfaces
     def merged(key):
         g = unary_union([x for x in feats[key] if x is not None and not x.is_empty])
@@ -371,6 +376,9 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)
+    if cfg.get("_aerial"):
+        from .aerial import credit_entry
+        credit.append(credit_entry(cfg["_aerial"]))
     return credit
 
 

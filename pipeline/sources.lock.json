@@ -276,5 +276,95 @@
     "sha256": "e2890fdf99bc6da8f6376c5758e381b5984c173acc2592a35b1cd86f06fbadca",
     "bytes": 7690,
     "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)"
+  },
+  "mapn-rgbs42s70-brasov-p0_0.png": {
+    "bbox_epsg3844": [
+      544728.5,
+      460419.5,
+      546028.5,
+      461719.5
+    ],
+    "bytes": 10087002,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ce3448cb350a9f9a93b202617d71f55b52396b8b51a6a9f7ecc32de82332411a",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=544728.50,460419.50,546028.50,461719.50&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-brasov-p0_1.png": {
+    "bbox_epsg3844": [
+      546028.5,
+      460419.5,
+      547328.5,
+      461719.5
+    ],
+    "bytes": 10904002,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f4dd94c079fd71c4b79df24309a0407db6cb8f0826576749262119837e76b711",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=546028.50,460419.50,547328.50,461719.50&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-brasov-p1_0.png": {
+    "bbox_epsg3844": [
+      544728.5,
+      459119.5,
+      546028.5,
+      460419.5
+    ],
+    "bytes": 10448444,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b96f361c0b40a466d7a41a2381619d9b9be6f41e8ab79b09147b6b429d635c53",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=544728.50,459119.50,546028.50,460419.50&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-brasov-p1_1.png": {
+    "bbox_epsg3844": [
+      546028.5,
+      459119.5,
+      547328.5,
+      460419.5
+    ],
+    "bytes": 8912112,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f88246b7ce3ada2f663559fe9dcc2d0d82e1a32648d9c3dfbd5fc0ee5c10035b",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=546028.50,459119.50,547328.50,460419.50&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-timisoara-p0_0.png": {
+    "bbox_epsg3844": [
+      205979.0,
+      479166.5,
+      207779.0,
+      480966.5
+    ],
+    "bytes": 21598182,
+    "date": "2026-12-15",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b59092e566f39ecf5889e6bff6cd171f0ccd02c39cb1195d01a3d78b89fccc1a",
+    "size_px": [
+      3600,
+      3600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=205979.00,479166.50,207779.00,480966.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
   }
 }

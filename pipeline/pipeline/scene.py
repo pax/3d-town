@@ -61,6 +61,8 @@ class Building:
     source: dict | None = None       # footprint source of a EUBUCCO-only building (brief 14)
     parent_name: str | None = None   # name of that outline (a part without a name takes it)
     parent: str | None = None        # OSM id of the outline when this record is one piece of a building with parts (brief 28)
+    aerial: object = None            # aerial.RoofColour when the town switches `aerial.roof_colour` on (brief 36); None: palette colour
+    roof_rgb: tuple | None = None    # the roof colour the scene used, set only when `aerial` decided it
 
 
 class Layer:
@@ -118,6 +120,16 @@ def roof_color(fid, seed, shape=None):
     tone = tones[rng.choice(len(tones), p=[w for _, w in tones])][0]
     k = rng.uniform(-0.10, 0.10) if shape != "flat" else rng.uniform(-0.06, 0.06)
     return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in tone)
+
+
+def building_roof_color(b, seed, shape):
+    """Roof colour of a generated building: the aerial colour when the aerial stage decided it, else the palette (`roof_color`)."""
+    if b.aerial is not None:
+        c = b.aerial.rgb(b.fid, seed, shape)
+        if c is not None:
+            b.roof_rgb = tuple(c)
+            return b.roof_rgb
+    return roof_color(b.fid, seed, shape)
 
 
 def _noise(x, y, seed):
@@ -189,7 +201,7 @@ def add_building(b, roof, terrain, layers, seed):
         wc, rc = PALETTE["landmark_wall"], PALETTE["landmark_roof"]
         wl = rl = layers["landmarks"]
     else:
-        wc, rc = wall_color(b.fid, seed), roof_color(b.fid, seed, roof.shape)
+        wc, rc = wall_color(b.fid, seed), building_roof_color(b, seed, roof.shape)
         wl, rl = layers["walls"], layers["roofs"]
     plinth_c = tuple(int(x * PLINTH_SHADE) for x in wc)
     for v, f in roof.walls:

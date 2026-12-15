@@ -121,6 +121,8 @@ def _building_table(buildings):
             table[str(b.fid)]["source"] = b.source
         if b.parent is not None:
             table[str(b.fid)]["parent"] = b.parent
+        if b.roof_rgb is not None and b.aerial is not None:          # contract v2.9: the roof colour came from the aerial stage
+            table[str(b.fid)].update(roof_colour="#%02x%02x%02x" % b.roof_rgb, roof_family=b.aerial.family, roof_source=b.aerial.source())
     return table
 
 
@@ -173,6 +175,8 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
+    if town.get("_aerial"):
+        manifest["stats"]["aerial"] = town["_aerial"]
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
 
@@ -214,5 +218,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
+    if town.get("_aerial"):
+        manifest["stats"]["aerial"] = town["_aerial"]
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
