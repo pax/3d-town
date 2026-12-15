@@ -380,7 +380,11 @@ casa_parohiala:
   height_m: 26.0
   eave_m: 14.5
   body: {h: 14.5, color: "#DCCFAE"}                                  # facade to the cornice: about 14.5 m (photo); striped cream and brown brick, averaged
-  roof: {rect: [-11.5, 12.2, -6.1, 6.4], eave: 14.5, ridge: 16.5, color: "#9A9690"}   # assumed: the roof behind the facade is not seen from the square
+  # Brief 29: a pitched clay-tile roof, ridge 4.3 m above the eave (pitch 34 degrees on the 6.25 m half-span), was a grey 2 m ridge (18 degrees) that read as a
+  # flat surface. Assumed: no Commons photo shows the roof behind the facade (checked: "Casa parohială (Piata Sfatului 3).jpg",
+  # "Brasov - panoramio (2).jpg", the courtyard photo). The pitch follows the neighbouring roofs in "Brasov - panoramio (2).jpg" (CC BY-SA 3.0,
+  # about 40 degrees, read off the photo); the tile colour follows them too. The sight line from the square clears the ridge (hidden behind the facade).
+  roof: {rect: [-11.5, 12.2, -6.1, 6.4], eave: 14.5, ridge: 18.8, color: "#A0523C"}
   cornice: {u: [-12.9, -11.7], v: [-6.1, 6.4], h: [14.5, 15.0], color: "#B58A4A"}     # the crenellated ochre top band of the facade
   tower:
     centre: [-9.4, 0.2]
