@@ -533,3 +533,11 @@
 - **Decided:** a lock file per town (`sources_lock`), not one shared file: the Romanian pins then never change for a test town. UTM zone as `crs` for the test; the national grid of Luxembourg was not tried.
 - **Seen (overseer):** the Luxembourg overview: the old core with pitched red roofs, the squares, the Alzette valley on two sides with falling ground; no floating or buried volume visible; credits list OpenStreetMap and Copernicus DEM only. 68% of heights are defaults, so the skyline is not to be trusted.
 - **Process note:** the agent ran one detached build without tracking it, against the brief; it ended normally.
+
+### 2026-12-17 — Brief 44: a tile-red roof is not flat (Sonnet; overseer merged)
+
+- **Done:** rule in `roofs._classify` and `_one`; optional record field `roof_reason`; ten tests; Brașov, Cluj, Oradea, Timișoara rebuilt (Sibiu unchanged). Spec text in `roofs.md` §10; contract v2.13.
+- **Measured:** 147 buildings change from flat to pitched: Brașov 26, Cluj 91, Oradea 11, Timișoara 19, Sibiu 0; by rule: area 51, levels 20, tall block 76. Heights unchanged. Eye check by the agent on 47 photo comparisons: 42 right, 5 unclear, 0 wrong. Two builds of Cluj and Brașov identical; the four towns without the aerial stage and Sibiu identical to the baseline. Pipeline 504 passed, 30 skipped; e2e ALL PASSED on sibiu, cluj, brasov (agent).
+- **Hard:** `RoofResult.reason` was never exported, so the brief's "existing roof reason field" did not exist; the agent added `roof_reason`. A run script without a main guard made the solver worker repeat the build for 12 minutes.
+- **Decided:** ship the loose rule, because the eye check found no wrong case; the stricter alternative (only by area) would leave 96 flat red roofs. Colour is the only evidence: a flat roof painted red would be drawn pitched.
+- **Seen (overseer):** one sheet of Cluj and one of Brașov (photo, before, after): six of six are pitched tile roofs in the photo and read better after.
