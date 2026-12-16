@@ -242,6 +242,19 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - A viewer may draw windows on classes 1 to 4 outside party walls. The plinth takes a stone tone. A release without `_WALL` has no window pattern. Landmark models have no pattern.
 - Cost (measured, gzip): tiles +2.5% to +5.9%. Positions, colours, normals, indices and `_FEATURE_ID` are unchanged.
 
+## v2.12: towns outside Romania — projection, OSM extract, heights without EUBUCCO (accepted 2026-12-17, from brief 42)
+
+New optional keys in `town.yaml`. Each default gives the behaviour of v2.11, and the nine Romanian towns build to the same bytes.
+
+- `crs` (default `"EPSG:3844"`): the metric grid of the scene, a projected CRS in metres. `manifest.origin.crs` names it; `origin.east` and `origin.north` are in it. The EUBUCCO match always runs in EPSG:3035. The aerial stage requires EPSG:3844 and stops the build otherwise.
+- `osm: {url}` (default: the Geofabrik Romania extract). The OSM entry of `sources` names the extract.
+- `heights: {source: eubucco | none}` (default `eubucco`). With `none` the build reads no EUBUCCO file, `eubucco_region` is not required, and `sources` does not list EUBUCCO. A release lists a source only when the build used it.
+- `sea: {level_m}` (default 0).
+- `sources_lock` (default `pipeline/sources.lock.json`): the lock file for the pins of this town, so that a town outside Romania does not change the Romanian pins.
+- Terrain: the build reads every GLO-30 tile that touches the window and merges them; the GLO-30 entry of `sources` lists each tile. With `terrain: glo30` no GEDTM30 window is needed and check T1 is skipped.
+
+Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildings, no EUBUCCO). Not verified: a window across a whole-degree line on real tiles, a town outside Europe, a coast outside Romania.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -259,3 +272,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.9 (2026-12-16): viewer rule for the first view; windows off under the source overlay.
 - v2.10 (2026-12-16): `aerial.roof_colour`; `roof_colour`, `roof_family`, `roof_source` on a record; `stats.aerial`; `caveat` on a source.
 - v2.11 (2026-12-16): `_WALL` attribute on `walls`; windows only with it.
+- v2.12 (2026-12-17): `town.yaml` keys `crs`, `osm.url`, `heights.source`, `sea.level_m`, `sources_lock`; GLO-30 mosaic; a source is listed only when used.

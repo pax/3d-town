@@ -524,3 +524,12 @@
 - **Hard:** nothing.
 - **Decided:** no rebuild and no pictures, because no building depends on the key today. The fix matters for a future town where the code stands alone.
 - **Not verified:** the count is on the OSM crop (scene plus 60 m), ways and relations only.
+
+### 2026-12-17 — Brief 42: porting keys and a first town outside Romania (Sonnet; overseer merged)
+
+- **Done:** `town.yaml` keys `crs`, `osm.url`, `heights.source`, `sea.level_m`, `sources_lock`; terrain from every GLO-30 tile that touches the window; `scripts/deploy.sh` requires EUBUCCO only when a height uses it; the e2e menu step fixed; guide updated. Contract v2.12 (overseer).
+- **Measured:** nine Romanian towns identical to the baseline, file by file, the `built` line excepted. Luxembourg old town (500 m, EPSG:32632, no EUBUCCO): 831 buildings, heights from 252 floor counts, 14 height tags, 565 defaults; build 129 s with downloads (OSM extract 48 MB, one GLO-30 tile). Tests: pipeline 501 passed, 30 skipped (9 new); viewer 55; e2e fixture, brasov, luxembourg without FAIL.
+- **Hard:** the first Luxembourg build found two gaps that reading had missed: `terrain: glo30` needed a pinned GEDTM30 window, and the pins went into the Romanian lock file. Both fixed. This is why the guide asked for one real build.
+- **Decided:** a lock file per town (`sources_lock`), not one shared file: the Romanian pins then never change for a test town. UTM zone as `crs` for the test; the national grid of Luxembourg was not tried.
+- **Seen (overseer):** the Luxembourg overview: the old core with pitched red roofs, the squares, the Alzette valley on two sides with falling ground; no floating or buried volume visible; credits list OpenStreetMap and Copernicus DEM only. 68% of heights are defaults, so the skyline is not to be trusted.
+- **Process note:** the agent ran one detached build without tracking it, against the brief; it ended normally.
