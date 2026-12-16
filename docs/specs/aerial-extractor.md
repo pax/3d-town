@@ -202,6 +202,8 @@ Every extracted value carries one record. Field names follow `height_source`.
 
 ## 8. First module: aerial stage and roof colour (`aerial-1`)
 
+**State after brief 38 (2026-12-16).** The switch is on in Brașov, Timișoara, Sibiu, Oradea and Cluj-Napoca. It is off in Sighișoara, Iași and Ploiești, because the shift fit fails the rule (gradient ratio under 1.05), and in Constanța, because only 12% of the roofs are trusted (saturated image). The colour comes from the lightness rank on the family ramp; a warm roof with low chroma is brown; a half-shaded roof takes its lit slope. Numbers: `docs/briefs/reports/38-aerial-colour-tuning.md`. Text below that names only Brașov and Timișoara is older.
+
 Why this one: it builds the common stage (fetch, pin, align, masks, provenance) that every later module needs, and the
 result is visible at once in every town. Brief 34 already showed the method at 1.5 m.
 

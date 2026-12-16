@@ -108,14 +108,19 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 35: aerial sources and extractor design (`docs/specs/aerial-extractor.md`, `docs/briefs/reports/35-aerial-sources.md`). Found: MApN `Ortofoto/RGBS42S70`, about 0.5 m, all nine towns.
 - [x] Brief 36: `aerial-1` merged; roof colour from the 0.5 m photo, on for Brașov and Timișoara (contract v2.10). Trusted 59% and 54% (target 70% missed).
 - [ ] Waits for owner (look at http://localhost:5173/ and at `work/aerial-36/shots/*-trip.png`): keep the aerial roof colours on? Overseer's reading: Timișoara is closer to the photo; the west side of the Brașov centre came out pale peach where the photo is dark brown-orange.
-- [~] (agent, 2026-12-16) Brief 38 (`docs/briefs/38-aerial-colour-tuning.md`). Aerial roof colour, tuning before more towns: the pale tones in the Brașov centre; the brown/red boundary; shaded roofs (22% and 38% still take the palette); an audit of about 100 roofs by eye on image crops.
+- [x] Brief 38 (`docs/briefs/38-aerial-colour-tuning.md`): aerial roof colour tuned and merged (2026-12-16). Audit of 120 roofs by an agent's eye: acceptable colour on 67 of 105 before, 79 after. On in Brașov, Timișoara, Sibiu, Oradea, Cluj (trusted share 62%, 57%, 79%, 77%, 63%). Overseer compared Cluj with the photo: the centre is tile red and brown almost everywhere; the grey roofs of the old palette were wrong there.
+- [ ] Aerial: the fit is refused in Sighișoara, Iași, Ploiești (ratio 1.045, 1.008, 1.018; rule 1.05). Find a fit that works (larger search window, road and edge features), then switch them on.
+- [ ] Aerial: Constanța has 12% trusted roofs (saturated flight). Options: gamma per town, or leave off.
+- [ ] Aerial: Brașov trusted share is 62%, under the 70% target.
+- [ ] Roof shape hint from colour: a roof that the rules make flat but the photo reads as tile red is probably pitched (seen in Cluj, north and south-east of Piața Unirii: flat red roofs). Use the colour family as an input of the roof shape rule.
+- [ ] Manifest `built` field differs between two builds, so `manifest.json` fails a plain byte compare. Use `SOURCE_DATE_EPOCH` or exclude the field from the rule.
 - [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
 - [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
 - [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.
 - [ ] `docs/data-sources.md`: apply the remaining corrections of report 35 (§5.5 Panoramax count 92 against 188, KartaView restricted; §5.8 new Google clauses; rows for APIA, Copernicus VHR, OpenAerialMap).
 - [x] Windows on by default; `?fx=off` turns them off; credits line added.
 - [x] Brief 39: clean windows merged (contract v2.11): bays centred on wall runs, classes, no windows on party walls, sheds or churches; stone plinth.
-- [ ] Needs geana (brief 39): rebuild the nine towns (the releases carry a wrong `level` and `reason` in the build report only); the two-build byte check; the 7 pipeline tests that need the pinned sources.
+- [x] Rebuild of the nine towns after brief 39 (done with brief 38, 2026-12-16): build reports carry the right `level` and `reason`; two builds of each town are identical except the `built` line of the manifest; full pipeline suite on `main` before the merge: 490 passed, 30 skipped.
 - [ ] Windows, left: old-core bays in Brașov are less dense than planned (class 2 needs the pitched-roof flag); landmark models look bare beside windowed neighbours (Casa Sfatului, Sf. Mihail, the Sighișoara clock tower, the parish house): add painted openings to the models; windows are flat, not recessed.
 - [ ] Waits for owner: Google imagery as an extractor input. The overseer does not let agents fetch it: the terms forbid automated extraction, whatever the copyright status of facts. Brief 35 quotes the current clauses; a written licence or permission would change this.
 
