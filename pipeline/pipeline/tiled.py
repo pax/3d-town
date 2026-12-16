@@ -54,7 +54,7 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=()):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
     ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
@@ -108,9 +108,9 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
     bases = {}
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, by_id[b.tile], seed)
-    for x, n, *rad in trees:            # an aerial tree (brief 43) carries its crown radius
+    for x, n in trees:
         gy = float(terrain.height(x, n))
-        v, f = tree_mesh(x, n, gy, *((min(max(2.7 * rad[0], 4.0), 16.0), rad[0]) if rad else ()))
+        v, f = tree_mesh(x, n, gy)
         by_id[tiling.id(*tiling.index(x, n))]["trees"].add(v, f, PALETTE["tree"])
     instances = {ij: {} for ij in grid}
     if len(forest_points):
@@ -126,6 +126,11 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             trans = np.column_stack([p[:, 0], ground[sel] - forest_mod.GROUND_DROP_M, -p[:, 1]])
             scale = np.column_stack([sizes[sel, 0], sizes[sel, 1], sizes[sel, 0]])
             instances[ij]["forest_trees"] = (*proto, trans, scale)
+    if aerial:      # brief 43: the trees and yard green of the aerial stage, each tile within its gzip budget
+        from . import aerial_green
+        from .export import _glb_v2
+        for ij, layers in grid.items():
+            aerial_green.fit_layers(layers, terrain, aerial, _glb_v2, tiling.local_box(*ij), normals[ij])
     tiles = {}
     for ij, layers in grid.items():
         arrays = {k: l.arrays() for k, l in layers.items()}

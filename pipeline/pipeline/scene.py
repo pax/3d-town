@@ -235,11 +235,11 @@ def tree_mesh(x, north, ground_y, h=6.5, r=2.4):
     return np.array(verts), np.array(f)
 
 
-def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, decks=()):
+def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, decks=(), aerial=None):
     """Return {layer name: (verts, faces, colors, fid or None)}.
 
     `surfaces`: list of (layer, colour key, geometry, dy) draped on the terrain.
-    `trees`: list of (x, north).
+    `trees`: list of (x, north). `aerial`: None, or the trees and yard green of the aerial stage (brief 43), added within the gzip budget.
     """
     layers = {"terrain": Layer(False), "roads": Layer(False), "water": Layer(False),
               "green": Layer(False), "walls": Layer(with_wall=True), "roofs": Layer(), "context": Layer(),
@@ -272,9 +272,13 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, layers, seed)
-    for x, n, *rad in trees:            # an aerial tree (brief 43) carries its crown radius
+    for x, n in trees:
         gy = float(terrain.height(x, n))
-        v, f = tree_mesh(x, n, gy, *((min(max(2.7 * rad[0], 4.0), 16.0), rad[0]) if rad else ()))
+        v, f = tree_mesh(x, n, gy)
         layers["trees"].add(v, f, PALETTE["tree"])
+    if aerial:
+        from . import aerial_green
+        from .export import _glb
+        aerial_green.fit_layers(layers, terrain, aerial, _glb)
     out = {k: l.arrays() for k, l in layers.items()}
     return {k: v for k, v in out.items() if v is not None}, bases   # bases: fid -> (base_y, buried_m)

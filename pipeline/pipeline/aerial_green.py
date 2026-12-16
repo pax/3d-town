@@ -9,6 +9,7 @@ distance to the non-vegetation (peaks at least 3 m apart); its radius is that di
 that OSM maps as nothing (not building, road, square, water, green or forest).
 """
 import logging
+import math
 import os
 
 import numpy as np
@@ -17,6 +18,9 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 from .aerial import Ortho, PX_M
+from .scene import PALETTE
+
+PALETTE_TREE, PALETTE_GREEN = PALETTE["tree"], PALETTE["green"]
 
 log = logging.getLogger("pipeline")
 
@@ -128,7 +132,7 @@ def _runs_polygon(mask, grid):
 
 def _simplify(g):
     """Simplify until the outline has at most GREEN_VERTEX_PER_M vertices per metre."""
-    for tol in (0.5, 0.7, 1.0, 1.4, 2.0, 3.0):
+    for tol in (1.0, 1.4, 2.0, 3.0):
         s = g.buffer(0.4).buffer(-0.4).simplify(tol)
         if not s.is_empty and shapely.get_num_coordinates(s) <= max(8, GREEN_VERTEX_PER_M * (s.length + 4)):
             return s
@@ -151,7 +155,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
         near = np.zeros(len(ot), bool)
         if len(ot) and len(local):
             near = np.array([bool((np.hypot(*(local - p).T) <= OSM_MATCH_M).any()) for p in ot])
-        stats.update(found=len(raw), osm_trees=len(ot), osm_trees_matched=int(near.sum()),
+        stats.update(trees_found=len(raw), osm_trees=len(ot), osm_trees_matched=int(near.sum()),
                      osm_match_share=round(float(near.mean()), 3) if len(ot) else None)
         keep = []
         for i in range(len(raw)):
@@ -165,7 +169,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
                 continue
             keep.append(i)
         out_trees = [(round(float(local[i][0]), 2), round(float(local[i][1]), 2), round(float(rad[i]), 1)) for i in keep]
-        stats["kept"] = len(out_trees)
+        stats["trees_candidates"] = len(out_trees)
     green = None
     if want_green:
         free = ~(masks["building"] | masks["road"] | masks["mapped"] | masks["forest"])
@@ -205,3 +209,76 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
             json.dump({"shift": shift, "e0": e0, "n0": n0, "trees": trees, "osm_trees": [list(t) for t in osm_trees],
                        "green": shapely.to_wkt(green, 2) if green is not None else None, "stats": stats}, f)
     return trees, green, stats
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Budget (brief 43): a tile (or the scene) may grow by at most BUDGET_SHARE in gzip bytes
+
+BUDGET_SHARE = 0.08         # the contract allows 10 % growth of a tile; the estimate is 0.5 to 2 points low (measured on five towns)
+GZ_LEVEL = 6                # the level of `export` for `gzip_bytes`
+
+
+def _gz(glb_fn, layers, normals=None):
+    import gzip
+    arrays = {k: a for k, a in ((k, l.arrays() if hasattr(l, "arrays") else l) for k, l in layers.items()) if a is not None}
+    return len(gzip.compress(glb_fn(arrays, normals) if normals is not None else glb_fn(arrays), GZ_LEVEL)) if arrays else 0
+
+
+def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None):
+    """Add the aerial trees and the yard green that lie in `box` (x0, y0, x1, y1; None: all) to the `trees` and `green` layers of one tile (or
+    the scene), as many as the gzip budget of this tile allows. `layers`: {name: Layer} without the aerial items. `aerial`: {"trees": [(x, y, r)],
+    "yard": geometry, "stats": dict}. Items are ranked by crown or ground area per gzip byte; small crowns and small patches go first. Adds
+    the counts to `aerial["stats"]`. The cost of an item is its share of the measured gzip size of all items of its kind (same mesh, same
+    layer): additive within a few percent."""
+    from .scene import Layer, tree_mesh
+    st = aerial["stats"]
+    inside = (lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]) if box else (lambda x, y: True)
+    trees = [t for t in aerial["trees"] if inside(t[0], t[1])]
+    yard = aerial["yard"]
+    parts = []
+    if yard is not None and not yard.is_empty:
+        clipped = shapely.clip_by_rect(yard, *box) if box else yard
+        parts = [g for g in _parts(clipped) if g.area >= 1.0]
+    st["trees_candidates_in_tiles"] = st.get("trees_candidates_in_tiles", 0) + len(trees)
+    st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g in parts), 1)
+    if not trees and not parts:
+        return
+    base = _gz(glb_fn, layers, normals)
+    budget = BUDGET_SHARE * base
+    # meshes of all candidates
+    tl = Layer(False)
+    order = sorted(range(len(trees)), key=lambda i: (-trees[i][2], trees[i][0], trees[i][1]))
+    tmesh = {}
+    for i in order:
+        x, y, r = trees[i]
+        tmesh[i] = tree_mesh(x, y, float(terrain.height(x, y)), min(max(2.7 * r, 4.0), 16.0), r)
+        tl.add(*tmesh[i], PALETTE_TREE)
+    gl = Layer(False)
+    gmesh = []
+    for g in parts:
+        v, f = terrain.drape(g, 0.05)
+        gmesh.append((v, f))
+        gl.add(v, f, PALETTE_GREEN)
+    cost_tree = _gz(glb_fn, {"trees": tl}) / max(len(trees), 1)
+    gz_green = _gz(glb_fn, {"green": gl})
+    nv = [len(v) for v, _ in gmesh]
+    cost_green = [gz_green * n / max(sum(nv), 1) for n in nv]
+    items = [(math.pi * trees[i][2] ** 2 / max(cost_tree, 1e-9), "t", i, cost_tree) for i in order]
+    items += [(g.area / max(c, 1e-9), "g", k, c) for k, (g, c) in enumerate(zip(parts, cost_green))]
+    items.sort(key=lambda it: (-it[0], it[1], it[2]))
+    used, keep_t, keep_g = 0.0, [], []
+    for _, kind, i, c in items:
+        if used + c > budget:
+            continue
+        used += c
+        (keep_t if kind == "t" else keep_g).append(i)
+    for i in sorted(keep_t):
+        layers["trees"].add(*tmesh[i], PALETTE_TREE)
+    for k in sorted(keep_g):
+        layers["green"].add(*gmesh[k], PALETTE_GREEN)
+    st["trees_kept"] = st.get("trees_kept", 0) + len(keep_t)
+    st["green_m2_kept"] = round(st.get("green_m2_kept", 0.0) + sum(parts[k].area for k in keep_g), 1)
+    st["extra_gzip_estimate"] = st.get("extra_gzip_estimate", 0) + int(used)
+    st["base_gzip_estimate"] = st.get("base_gzip_estimate", 0) + base
+    if keep_t:
+        st["min_kept_radius_m"] = round(min(st.get("min_kept_radius_m", 99.0), min(trees[i][2] for i in keep_t)), 1)

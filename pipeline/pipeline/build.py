@@ -328,7 +328,7 @@ def _build_town(town_yaml, out_dir, cfg):
         main_road = main_road.difference(deck_area)
     if sea:
         main_road = main_road.difference(sea["geom"])
-    green = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, water, green, merged("forest"))
+    aerial_extra = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, water, green, merged("forest"))
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
@@ -372,10 +372,10 @@ def _build_town(town_yaml, out_dir, cfg):
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks),
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
-    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks)
+    layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
 
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
@@ -387,20 +387,17 @@ def _build_town(town_yaml, out_dir, cfg):
 
 def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, main_road, water, green, wood):
     """Aerial module 2 (brief 43): trees and yard green from the pinned orthophoto, when `aerial: {trees, yard_green}` is on.
-    Appends the new trees to `feats["trees"]` as (x, y, crown radius) and returns the green surface with the yard green added."""
+    Return None, or {"trees": [(x, y, crown radius)], "yard": geometry, "stats": dict}: the scene and tile code add them within the gzip budget."""
     sw = cfg.get("aerial") or {}
     if not (sw.get("trees") or sw.get("yard_green")):
-        return green
+        return None
     from . import aerial_green
     trees, yard, stats = aerial_green.apply(
         cfg, tid, e0, n0, half, buildings,
         {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
          "mapped": green, "forest": wood}, feats["trees"])
-    feats["trees"] = list(feats["trees"]) + trees
     cfg["_aerial"]["trees_green"] = stats
-    if yard is not None and not yard.is_empty:
-        green = shapely.make_valid(unary_union([green, yard]))
-    return green
+    return {"trees": trees, "yard": yard, "stats": stats}
 
 
 def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
@@ -483,8 +480,8 @@ def wall_setup(cfg, feats, buildings, terrain_box):
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    main_road, walls, sea, decks = extra
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
+    main_road, walls, sea, decks, aerial_extra = extra
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra)
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
