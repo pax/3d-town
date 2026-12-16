@@ -12,4 +12,4 @@ terrain: {source: gedtm30}
 
 # Aerial stage (brief 36): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 # margin_m 150: the window reaches 150 m beyond the scene, so that a later centre move of 100 m still lies inside it.
-aerial: {roof_colour: true, margin_m: 150}
+aerial: {roof_colour: true, margin_m: 150, trees: true, yard_green: true}
