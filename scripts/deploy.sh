@@ -95,7 +95,7 @@ if [ "$VIEWER" = 1 ]; then
   echo "viewer build: ok (no source map, credit line present)"
 fi
 if [ "$TOWNS" = 1 ]; then
-  # Per town: every file of the manifest exists with the right size and sha256; the manifest names OSM, EUBUCCO and a terrain source with licence.
+  # Per town: every file of the manifest exists with the right size and sha256; the manifest names OSM, EUBUCCO (when a height uses it) and a terrain source with licence.
   python3 - "$TOWNS_DIR" $SEL <<'PY' || fail "a town release is not consistent (see above)."
 import hashlib, json, os, sys
 d, towns = sys.argv[1], sys.argv[2:]
@@ -122,7 +122,10 @@ for t in towns:
             if rel not in listed and not n.startswith("."): errs.append(f"{rel}: not in the manifest (it would be sent)")
             if n.endswith(".map"): errs.append(f"{rel}: source map")
     names = " ".join(s.get("name", "") for s in m.get("sources", [])).lower()
+    # EUBUCCO is required only when a height of the release comes from it (town.yaml heights.source none: no EUBUCCO)
+    uses_eubucco = any(k.startswith("eubucco") for k in m.get("stats", {}).get("by_height_method", {}))
     for need, keys in (("OpenStreetMap", ("openstreetmap",)), ("EUBUCCO", ("eubucco",)), ("terrain source", ("gedtm", "copernicus"))):
+        if need == "EUBUCCO" and not uses_eubucco: continue
         if not any(k in names for k in keys): errs.append(f"manifest sources: no {need}")
     for s in m.get("sources", []):
         if not s.get("licence") or not s.get("credit"): errs.append(f"manifest source {s.get('name')}: licence or credit missing")

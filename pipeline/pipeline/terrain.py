@@ -212,36 +212,68 @@ class Terrain:
 
 
 def read_window(path, bounds):
-    """Read the raster cells that cover `bounds` (lon_min, lat_min, lon_max, lat_max). Return (array, transform)."""
+    """Read the raster cells that cover `bounds` (lon_min, lat_min, lon_max, lat_max). Return (array, transform).
+    `path` is one file or a list of tiles; a list of several tiles is merged to one mosaic first (brief 42)."""
     import rasterio
     from rasterio.windows import from_bounds
+    if isinstance(path, (list, tuple)):
+        if len(path) == 1:
+            path = path[0]
+        else:
+            from rasterio.merge import merge
+            srcs = [rasterio.open(p) for p in path]
+            try:
+                mosaic, tf = merge(srcs)
+            finally:
+                for src in srcs:
+                    src.close()
+            win = from_bounds(*bounds, transform=tf).round_offsets().round_lengths()
+            r0, c0 = max(int(win.row_off), 0), max(int(win.col_off), 0)
+            r1, c1 = min(int(win.row_off + win.height), mosaic.shape[1]), min(int(win.col_off + win.width), mosaic.shape[2])
+            win = rasterio.windows.Window(c0, r0, c1 - c0, r1 - r0)
+            return mosaic[0, r0:r1, c0:c1].astype("float64"), rasterio.windows.transform(win, tf)
     with rasterio.open(path) as src:
         win = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
         return src.read(1, window=win).astype("float64"), src.window_transform(win)
 
 
-def load_terrain(source, window_path, glo_path, e0, n0, half, cell):
+def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:3844"):
     """Absolute elevations on the grid (rows = north ascending). `source`: 'gedtm30' or 'glo30'.
 
-    gedtm30: the pinned window. glo30: the Copernicus tile, with a 5 x 5 grey opening and no blur.
-    Both are resampled once to the grid (cubic spline, EPSG:3844, nodes at multiples of `cell` from
-    the origin). The T1 check of docs/specs/terrain.md stops the build when the two sources disagree.
+    gedtm30: the pinned window. glo30: the Copernicus tile (or a list of the tiles that touch the window; `read_window`
+    merges them), with a 5 x 5 grey opening and no blur. Both are resampled once to the grid (cubic spline, in `crs`,
+    nodes at multiples of `cell` from the origin). The T1 check of docs/specs/terrain.md stops the build when the two
+    sources disagree. `window_path` None (source 'glo30' only): no GEDTM30 window is pinned, the GLO-30 window comes from
+    the scene square and T1 is not run.
     """
     import rasterio
+    from pyproj import Transformer
     from rasterio.transform import Affine, array_bounds
     from rasterio.warp import Resampling, reproject
     from scipy.ndimage import grey_opening
 
-    with rasterio.open(window_path) as src:
-        gedtm, tf = src.read(1).astype("float64"), src.transform
-        bounds = rasterio.transform.array_bounds(*gedtm.shape, tf)    # (west, south, east, north)
-    glo, glo_tf = read_window(glo_path, bounds)
-    if not np.isfinite(gedtm).all() or (gedtm > 1e6).any():
-        raise RuntimeError("T1: the GEDTM30 window holds NoData cells")
-    diff = float(np.median(gedtm) - np.median(glo))
-    log.info("T1: GEDTM30 median %.1f m, GLO-30 median %.1f m (difference %.1f m)", np.median(gedtm), np.median(glo), diff)
-    if abs(diff) > 10:
-        raise RuntimeError(f"T1: the medians of GEDTM30 and GLO-30 differ by {diff:.1f} m")
+    if window_path is None:
+        if source != "glo30":
+            raise ValueError("source gedtm30 needs a GEDTM30 window")
+        back = Transformer.from_crs(crs, 4326, always_xy=True)
+        m = half + 150
+        cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+        bounds = (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
+        glo, glo_tf = read_window(glo_path, bounds)
+        gedtm = None
+        log.info("no GEDTM30 window: test T1 skipped")
+    else:
+        with rasterio.open(window_path) as src:
+            gedtm, tf = src.read(1).astype("float64"), src.transform
+            bounds = rasterio.transform.array_bounds(*gedtm.shape, tf)    # (west, south, east, north)
+        glo, glo_tf = read_window(glo_path, bounds)
+    if gedtm is not None:
+        if not np.isfinite(gedtm).all() or (gedtm > 1e6).any():
+            raise RuntimeError("T1: the GEDTM30 window holds NoData cells")
+        diff = float(np.median(gedtm) - np.median(glo))
+        log.info("T1: GEDTM30 median %.1f m, GLO-30 median %.1f m (difference %.1f m)", np.median(gedtm), np.median(glo), diff)
+        if abs(diff) > 10:
+            raise RuntimeError(f"T1: the medians of GEDTM30 and GLO-30 differ by {diff:.1f} m")
     if source == "gedtm30":
         arr, src_tf = gedtm, tf
     elif source == "glo30":
@@ -251,7 +283,7 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell):
     n = int(round(2 * half / cell))
     dst_tf = Affine(cell, 0, e0 - half - cell / 2, 0, -cell, n0 + half + cell / 2)
     out = np.full((n + 1, n + 1), np.nan)
-    reproject(arr, out, src_transform=src_tf, src_crs="EPSG:4326", dst_transform=dst_tf, dst_crs="EPSG:3844",
+    reproject(arr, out, src_transform=src_tf, src_crs="EPSG:4326", dst_transform=dst_tf, dst_crs=crs,
               resampling=Resampling.cubic_spline, dst_nodata=np.nan)
     if not np.isfinite(out).all():
         raise RuntimeError("the terrain grid reaches beyond the DEM window")

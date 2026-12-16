@@ -96,6 +96,14 @@ def dem_url(lon, lat):
     return DEM_URL.format(ns="N" if la >= 0 else "S", lat=abs(la), ew="E" if lo >= 0 else "W", lon=abs(lo))
 
 
+def dem_urls(bounds):
+    """The GLO-30 tile URLs that touch `bounds` (lon_min, lat_min, lon_max, lat_max), south-west first, rows then columns.
+    A bound on a whole degree belongs to the tile that starts there, as in `dem_url`."""
+    lo0, la0 = math.floor(bounds[0]), math.floor(bounds[1])
+    lo1, la1 = math.floor(bounds[2]), math.floor(bounds[3])
+    return [dem_url(lo + 0.5, la + 0.5) for la in range(la0, la1 + 1) for lo in range(lo0, lo1 + 1)]
+
+
 def ensure(url, licence):
     """Return the local path of `url`. Download if missing. Check the sha256 against SOURCES.json."""
     SOURCES.mkdir(parents=True, exist_ok=True)
@@ -129,6 +137,25 @@ def ensure(url, licence):
         elif entry["sha256"] != digest:
             raise RuntimeError(f"{name} changed on disk: sha256 {digest} differs from SOURCES.json {entry['sha256']}")
     return path, pin(registry_path, name, entry)
+
+
+def ensure_dem_tiles(bounds):
+    """Pin the GLO-30 tiles that touch `bounds`. Return (list of paths, list of pins). A tile that does not exist (404: open
+    sea) is left out; the build stops when no tile exists."""
+    paths, pins = [], []
+    for url in dem_urls(bounds):
+        try:
+            path, entry = ensure(url, LICENCES["dem"])
+        except requests.HTTPError as e:
+            if e.response is None or e.response.status_code not in (403, 404):
+                raise
+            log.info("no GLO-30 tile at %s (open sea?)", url)
+            continue
+        paths.append(path)
+        pins.append(entry)
+    if not paths:
+        raise RuntimeError(f"no GLO-30 tile covers the terrain window {bounds}")
+    return paths, pins
 
 
 def crop_osm(pbf, bbox, out):

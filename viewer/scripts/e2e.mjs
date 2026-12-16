@@ -222,7 +222,8 @@ try {
       check('town switch loads the other town at its home_camera', s.town === other && near(s.bearing, home.bearing, 0.1) && near(s.tilt, home.tilt, 0.1) && near(s.zoom, home.zoom, 0.01) && s.cx === 0 && s.cz === 0, JSON.stringify(s));
     } else check('town switch (needs a second release)', true, 'skipped: no other town is built');
     if (bad.length) {
-      await page.click('#town-btn');
+      // The menu is still open here when no town was switched (a switch reloads the page): a second click on the button would close it.
+      if (!(await page.isVisible('#town-menu'))) await page.click('#town-btn');
       await page.click(`#town-menu button[data-town="${bad[0]}"]`);
       await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
       check('menu entry of a missing town shows the error message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
