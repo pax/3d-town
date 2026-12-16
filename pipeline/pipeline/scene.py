@@ -55,6 +55,7 @@ class Building:
     height_method: str = "default"
     height_source: dict = field(default_factory=dict)
     roof_pitch_deg: float | None = None   # pitch after the height fit
+    roof_reason: str | None = None   # "aerial_tile" (brief 44): a tile-coloured roof kept its pitch where row 5 or 5a would make it flat
     floor_m: float | None = None     # plinth: floor level above the lowest outline sample (terrain.md section 10)
     model: object = None             # a landmark model (see landmarks.py): replaces the generated volume
     tile: str | None = None          # tile id in a tiled release (scene contract v2)
@@ -198,6 +199,7 @@ def add_building(b, roof, terrain, layers, seed):
     b.roof_shape, b.eave_m = roof.shape, round(roof.eave_m, 2)
     b.height_m = round(roof.height_m, 2)
     b.roof_pitch_deg = roof.pitch_deg
+    b.roof_reason = "aerial_tile" if roof.aerial_tile else None
     b.floor_m = round(roof.z_floor - roof.z_low, 2)
     if b.kind == "context":
         wc, rc = PALETTE["context"], tuple(int(x * 0.88) for x in PALETTE["context"])
