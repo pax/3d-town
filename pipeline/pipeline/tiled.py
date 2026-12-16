@@ -108,9 +108,9 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
     bases = {}
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, by_id[b.tile], seed)
-    for x, n in trees:
+    for x, n, *rad in trees:            # an aerial tree (brief 43) carries its crown radius
         gy = float(terrain.height(x, n))
-        v, f = tree_mesh(x, n, gy)
+        v, f = tree_mesh(x, n, gy, *((min(max(2.7 * rad[0], 4.0), 16.0), rad[0]) if rad else ()))
         by_id[tiling.id(*tiling.index(x, n))]["trees"].add(v, f, PALETTE["tree"])
     instances = {ij: {} for ij in grid}
     if len(forest_points):

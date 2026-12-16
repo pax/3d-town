@@ -328,6 +328,7 @@ def _build_town(town_yaml, out_dir, cfg):
         main_road = main_road.difference(deck_area)
     if sea:
         main_road = main_road.difference(sea["geom"])
+    green = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, water, green, merged("forest"))
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
@@ -382,6 +383,24 @@ def _build_town(town_yaml, out_dir, cfg):
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
     return manifest
+
+
+def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, main_road, water, green, wood):
+    """Aerial module 2 (brief 43): trees and yard green from the pinned orthophoto, when `aerial: {trees, yard_green}` is on.
+    Appends the new trees to `feats["trees"]` as (x, y, crown radius) and returns the green surface with the yard green added."""
+    sw = cfg.get("aerial") or {}
+    if not (sw.get("trees") or sw.get("yard_green")):
+        return green
+    from . import aerial_green
+    trees, yard, stats = aerial_green.apply(
+        cfg, tid, e0, n0, half, buildings,
+        {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
+         "mapped": green, "forest": wood}, feats["trees"])
+    feats["trees"] = list(feats["trees"]) + trees
+    cfg["_aerial"]["trees_green"] = stats
+    if yard is not None and not yard.is_empty:
+        green = shapely.make_valid(unary_union([green, yard]))
+    return green
 
 
 def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):

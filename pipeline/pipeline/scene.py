@@ -272,9 +272,9 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, layers, seed)
-    for x, n in trees:
+    for x, n, *rad in trees:            # an aerial tree (brief 43) carries its crown radius
         gy = float(terrain.height(x, n))
-        v, f = tree_mesh(x, n, gy)
+        v, f = tree_mesh(x, n, gy, *((min(max(2.7 * rad[0], 4.0), 16.0), rad[0]) if rad else ()))
         layers["trees"].add(v, f, PALETTE["tree"])
     out = {k: l.arrays() for k, l in layers.items()}
     return {k: v for k, v in out.items() if v is not None}, bases   # bases: fid -> (base_y, buried_m)
