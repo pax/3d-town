@@ -41,6 +41,7 @@ PARTY_PROBE_M, PARTY_STEP_M = 0.5, 1.5      # a wall edge is a party wall when t
 MIN_RAD = 0.05                  # ring cleaning: vertices closer than this are merged
 MIN_TURN_DEG = 1.0              # ring cleaning: vertices that turn less than this are dropped
 DEGENERATE_M2 = 1e-6            # the spec says 1e-4: removing larger slivers opens seams (R5), see the report
+TILE_FAMILIES = ("red", "brown")     # brief 44: the aerial families of fired clay
 FLAT_BUILDINGS = {"garage", "garages", "carport", "roof", "industrial", "warehouse", "service"}
 TOWER_CASTLE = {"tower", "defensive"}
 GABLE_TAG_ONLY = {"gabled", "gable"}
@@ -70,6 +71,7 @@ class RoofResult:
     degenerate: int = 0         # triangles removed because their area was below DEGENERATE_M2
     plan_ratio: float = 1.0     # projected roof area / outline area (check R4)
     pitch_deg: float | None = None   # pitch after the height fit (None for flat roofs)
+    aerial_tile: str = ""       # brief 44: the rule that made the building flat before the tile colour, "area" | "levels" | "tall_block"; "" when not used
     z_low: float = 0.0          # floor rule (terrain.md section 10): scene Y of the lowest outline sample
     z_floor: float = 0.0        # scene Y of the floor; heights and the roof are measured from it
     z_high: float = 0.0         # scene Y of the highest outline sample
@@ -84,7 +86,9 @@ def is_flat(poly, tags, kind="building"):
     return _classify(poly, tags, kind)["type"] == "flat"
 
 
-def _classify(poly, tags, kind):
+def _classify(poly, tags, kind, tile_hint=False):
+    """`tile_hint` (brief 44): the aerial stage trusts a tile red or brown colour. Then the levels rule and the area rule of row 5
+    do not make the building flat. The flat types and `roof:shape` rows stay."""
     tags = tags or {}
     shape = (tags.get("roof:shape") or "").strip().lower()
     levels = parse_levels(tags.get("building:levels"))
@@ -102,8 +106,12 @@ def _classify(poly, tags, kind):
             out["tag"] = "gabled"
         out["theta_min"] = 25.0 if area < 40 else 35.0
         return out
-    if b in FLAT_BUILDINGS or (levels is not None and levels >= 5) or (area > 1500.0 and b not in WORSHIP):
+    if b in FLAT_BUILDINGS:
         out["type"] = "flat"
+        return out
+    if not tile_hint and ((levels is not None and levels >= 5) or (area > 1500.0 and b not in WORSHIP)):
+        out["type"] = "flat"
+        out["row"] = "levels" if levels is not None and levels >= 5 else "area"
         return out
     name = tags.get("name") or ""
     if b == "tower" or tags.get("man_made") in ("tower", "lighthouse", "chimney") or tags.get("tower:type") or tags.get("castle_type") in TOWER_CASTLE or \
@@ -799,8 +807,14 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     h = float(b.height_m)
     hint = getattr(b, "eave_hint", None)
     tags = b.tags or {}
-    plan = {"type": "context"} if b.kind == "context" else _classify(poly, tags, b.kind)
+    aer = getattr(b, "aerial", None)
+    tile = aer is not None and aer.method == "trusted" and aer.family in TILE_FAMILIES
+    plan = {"type": "context"} if b.kind == "context" else _classify(poly, tags, b.kind, tile)
     kind = plan["type"]
+    hinted = ""
+    if tile and b.kind != "context" and kind != "flat":
+        was = _classify(poly, tags, b.kind)
+        hinted = was.get("row", "") if was["type"] == "flat" else ""
     if kind == "context":
         return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
     if kind == "flat":
@@ -814,7 +828,10 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     # no flat block where the town says so (old core, listed id), and none from a default height: a default is no evidence
     # of a tall building (Oradea: 46 of 65 "tall blocks" had the type median as their height)
     exempt = getattr(b, "keep_pitched", False) or getattr(b, "height_method", None) == "default"
-    if kind == "row" and not exempt and tall_block(tags, h, hint):
+    tall = kind == "row" and not exempt and tall_block(tags, h, hint)
+    if tall and tile:
+        hinted, tall = hinted or "tall_block", False      # a tile red or brown roof is no tall block: row 5a does not apply
+    if tall:
         LAST_NOTES.append({"rule": "tall_block", "fid": b.fid, "osm": b.osm, "h": h, "building": tags.get("building", "yes"), "method": getattr(b, "height_method", None),
                            "area": round(poly.area, 1)})
         log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
@@ -901,6 +918,10 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     if res is None:
         stats["fallback3"] += 1
         res = _result(b, poly, "flat", None, 3, "; ".join(why), flat=_flat_meshes(poly, h, True), floor=floor)
+    if hinted and res.shape != "flat":
+        res.aerial_tile = hinted
+        LAST_NOTES.append({"rule": "aerial_tile", "row": hinted, "fid": b.fid, "osm": b.osm, "name": tags.get("name"), "area": round(poly.area), "levels": tags.get("building:levels"),
+                           "h": h, "building": tags.get("building", "yes"), "family": aer.family, "shape": res.shape})
     if res.level or why:
         log.debug("fid %s (%s): level %d, shape %s: %s", b.fid, b.osm, res.level, res.shape, "; ".join(why) or "-")
     return res
