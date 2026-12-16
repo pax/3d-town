@@ -516,3 +516,11 @@
 - **Done:** `scripts/deploy.sh --go` on the owner's yes. Raw 121.0 MB, gzip 33.9 MB. Backup on the host: `3d-town-backup-20261216-1530/`.
 - **Measured:** without a login the start page answers 401. With the login, the manifests of brasov, sibiu, cluj, oradea and timisoara carry `stats.aerial` and the build times of the local releases; sighisoara has no aerial block, as intended.
 - **Not checked:** no page load in a browser after this upload.
+
+### 2026-12-17 — Brief 41: heritage tag key; baseline of `main` (Sonnet; overseer merged)
+
+- **Done:** `HERITAGE_KEYS` accepts `ref:RO:lmi` (and keeps `ref:RO:LMI`); two test cases. Nine towns built from `main` and compared with the releases by sha256.
+- **Measured:** all nine identical (sibiu 3 files, oradea 3, brasov 28, the six others 12 each), the `built` line excepted. Buildings with `ref:RO:lmi` in the crops: constanta 80, ploiesti 54, brasov 12 or 13, timisoara 9, cluj 3, sibiu 2, oradea 2, iasi 2, sighisoara 0; with the code and no other heritage key: 0 everywhere. Pipeline suite: 494 passed, 30 skipped in 422 s.
+- **Hard:** nothing.
+- **Decided:** no rebuild and no pictures, because no building depends on the key today. The fix matters for a future town where the code stands alone.
+- **Not verified:** the count is on the OSM crop (scene plus 60 m), ways and relations only.
