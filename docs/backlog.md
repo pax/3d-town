@@ -113,6 +113,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Aerial: Constanța has 12% trusted roofs (saturated flight). Options: gamma per town, or leave off.
 - [ ] Aerial: Brașov trusted share is 62%, under the 70% target.
 - [ ] Roof shape hint from colour: a roof that the rules make flat but the photo reads as tile red is probably pitched (seen in Cluj, north and south-east of Piața Unirii: flat red roofs). Use the colour family as an input of the roof shape rule.
+- [ ] Flaky viewer check under CPU load: `TOWN=brasov pnpm e2e` gave "first view: at most 3 MB compressed 5.79 MB" once on `main` after the brief 42 merge (two agents were building), then ALL PASSED on the next run. Assumed cause: the check measures after the 3 s timer that loads the rest of the tiles, when the page is slow. Make the check measure at first render, not by time.
 - [ ] Manifest `built` field differs between two builds, so `manifest.json` fails a plain byte compare. Use `SOURCE_DATE_EPOCH` or exclude the field from the rule.
 - [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
 - [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
