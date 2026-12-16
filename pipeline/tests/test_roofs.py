@@ -391,6 +391,8 @@ def rise(res):
     ({"building": "apartments", "roof:angle": "30"}, False),       # any roof:* tag
     ({"building": "yes", "historic": "building"}, False),          # a heritage building keeps the old rule
     ({"building": "yes", "wikidata": "Q1"}, False),
+    ({"building": "yes", "ref:RO:lmi": "BV-II-m-B-11"}, False),   # the OSM key of the monument code is lower case (brief 41)
+    ({"building": "yes", "ref:RO:LMI": "BV-II-m-B-11"}, False),
     ({"building": "church"}, False),
 ])
 def test_a_tall_untagged_block_is_flat_and_keeps_its_total_height(tags, flat):

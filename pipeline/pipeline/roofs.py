@@ -49,7 +49,7 @@ WORSHIP = {"church", "cathedral", "chapel", "monastery", "synagogue", "mosque", 
 TALL_BLOCK_MIN_H = 18.0         # total height from which an untagged residential or commercial building gets a flat roof (measured: 15 m flattens the old centres of Brasov and Sibiu)
 TALL_BLOCK_TYPES = {"apartments", "residential", "yes", "commercial", "office", "retail", "hotel", "industrial"}
 RISE_CAP_M = 6.0                # roof rise at most min(0.5 h, h - 2.5, RISE_CAP_M); it binds only above 12 m total height
-HERITAGE_KEYS = {"historic", "heritage", "wikidata", "wikipedia", "ref:RO:LMI"}     # a mapped heritage building keeps the old rules
+HERITAGE_KEYS = {"historic", "heritage", "wikidata", "wikipedia", "ref:RO:LMI", "ref:RO:lmi"}     # a mapped heritage building keeps the old rules
 # Round outline (brief 27): isoperimetric ratio 4 pi A / P^2 of at least ROUND_ISO and at least ROUND_MIN_VERTICES vertices
 ROUND_ISO, ROUND_MIN_VERTICES, ROUND_CONE_MAX_M2 = 0.85, 8, 200.0
 LAST_STATS = {}
