@@ -504,3 +504,30 @@ def test_a_round_tower_gets_a_cone_with_the_tower_pitch():
     res = build([house(1, regular_polygon(16, 3.0), 18.0, {"building": "tower"})])[0]
     assert res.shape == "cone" and check_result(res, 18.0) is None
     assert rise(res) == pytest.approx(np.sqrt(res.poly.area / np.pi) * np.tan(np.radians(60.0)), abs=0.01)      # pitch 60 on the mean radius, no cap
+
+
+# brief 44: a trusted tile red or brown roof colour is no flat roof by area, levels or tall block
+def with_colour(b, method="trusted", family="red"):
+    b.aerial = SimpleNamespace(method=method, family=family)
+    return b
+
+
+@pytest.mark.parametrize("poly,h,tags,row", [(box(0, 0, 50, 40), 12.0, {"building": "yes"}, "area"),
+                                              (box(0, 0, 30, 14), 14.0, {"building": "yes", "building:levels": "5"}, "levels"),
+                                              (box(0, 0, 30, 14), 20.0, {"building": "yes"}, "tall_block")])
+def test_a_tile_coloured_roof_is_not_flat_by_area_levels_or_tall_block(poly, h, tags, row):
+    assert build([house(1, poly, h, tags)])[0].shape == "flat"
+    res = build([with_colour(house(1, poly, h, tags), family="brown")])[0]
+    assert res.shape != "flat" and res.aerial_tile == row and check_result(res, h) is None
+
+
+@pytest.mark.parametrize("change", [dict(method="fallback_neighbour"), dict(method="fallback_palette"), dict(family="grey"), dict(family="light")])
+def test_the_tile_hint_needs_a_trusted_red_or_brown_roof(change):
+    res = build([with_colour(house(1, box(0, 0, 50, 40), 12.0, {"building": "yes"}), **change)])[0]
+    assert res.shape == "flat" and res.aerial_tile == ""
+
+
+@pytest.mark.parametrize("tags", [{"building": "industrial"}, {"building": "warehouse", "building:levels": "6"}, {"roof:shape": "flat"}])
+def test_the_tile_hint_keeps_the_flat_types_and_the_flat_tag(tags):
+    res = build([with_colour(house(1, box(0, 0, 50, 40), 12.0, tags))])[0]
+    assert res.shape == "flat" and res.aerial_tile == ""
