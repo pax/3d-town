@@ -510,3 +510,9 @@
 - **Decided:** off in Sighișoara, Iași, Ploiești (fit refused: ratio 1.045, 1.008, 1.018) and Constanța (12% trusted, saturated). Cost: the palette colours stay in four towns. The alternative, a forced shift of 0, would paint roofs with pixels of the street beside them.
 - **Seen (overseer):** before and after pairs of Sibiu and Cluj, and the centre of the pinned Cluj photo. The Cluj centre is tile red and brown almost everywhere, so the large grey roofs of the old palette were wrong and the new colours are nearer. New defect made visible: flat roofs painted tile red (the shape rule is wrong there, not the colour).
 - **Not done:** switch-off builds were not compared with a build of `main` from before the merge; no before/after/photo panel as the brief asked.
+
+### 2026-12-16 — Preview updated to `b627e25` (brief 38 releases)
+
+- **Done:** `scripts/deploy.sh --go` on the owner's yes. Raw 121.0 MB, gzip 33.9 MB. Backup on the host: `3d-town-backup-20261216-1530/`.
+- **Measured:** without a login the start page answers 401. With the login, the manifests of brasov, sibiu, cluj, oradea and timisoara carry `stats.aerial` and the build times of the local releases; sighisoara has no aerial block, as intended.
+- **Not checked:** no page load in a browser after this upload.
