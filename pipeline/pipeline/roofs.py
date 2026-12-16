@@ -36,6 +36,8 @@ DEFAULTS = {
 WALL_DROP_M = 0.3               # walls start this far below the lowest outline sample
 PLINTH_BAND_MIN_M = 1.0         # a lower plinth gets no band of its own: the wall bottom only goes lower (file size)
 PARAPET_H, PARAPET_W = 0.3, 0.25
+RUN_TURN_DEG, RUN_DRIFT_DEG = 15.0, 30.0    # outline edges that bend less than this join into one wall run for the window layout (brief 39)
+PARTY_PROBE_M, PARTY_STEP_M = 0.5, 1.5      # a wall edge is a party wall when this share of probes 0.5 m outside lie in another outline
 MIN_RAD = 0.05                  # ring cleaning: vertices closer than this are merged
 MIN_TURN_DEG = 1.0              # ring cleaning: vertices that turn less than this are dropped
 DEGENERATE_M2 = 1e-6            # the spec says 1e-4: removing larger slivers opens seams (R5), see the report
@@ -71,6 +73,7 @@ class RoofResult:
     z_low: float = 0.0          # floor rule (terrain.md section 10): scene Y of the lowest outline sample
     z_floor: float = 0.0        # scene Y of the floor; heights and the roof are measured from it
     z_high: float = 0.0         # scene Y of the highest outline sample
+    wall_meta: list = field(default_factory=list)    # one entry per entry of `walls`: (p, q, run offset, run length, party) of the outline edge, or None (parapet wall); see facades.py
 
 
 # --------------------------------------------------------------------------------------------
@@ -594,16 +597,81 @@ def _edge_profile(p, q, roof_xyz):
     return out
 
 
-def _walls(poly, roof_meshes, plinth=0.0, band=True):
+def _edge_runs(edges):
+    """Join consecutive outline edges that bend by less than RUN_TURN_DEG (and drift less than RUN_DRIFT_DEG from the first
+    edge of the run) into runs. Return [(offset of the edge start along its run, run length)] for each edge of the closed ring."""
+    m = len(edges)
+    if m == 0:
+        return []
+    ang = [math.atan2(q[1] - p[1], q[0] - p[0]) for p, q in edges]
+    ln = [math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in edges]
+
+    def turn(a, b):
+        return abs((b - a + math.pi) % (2 * math.pi) - math.pi)
+
+    lim, drift = math.radians(RUN_TURN_DEG), math.radians(RUN_DRIFT_DEG)
+    joined = [turn(ang[i - 1], ang[i]) < lim for i in range(m)]
+    start = joined.index(False) if not all(joined) else 0
+    runs, cur = [], []
+    for k in range(m):
+        i = (start + k) % m
+        if cur and joined[i] and turn(ang[cur[0]], ang[i]) < drift:
+            cur.append(i)
+        else:
+            if cur:
+                runs.append(cur)
+            cur = [i]
+    runs.append(cur)
+    out = [None] * m
+    for run in runs:
+        total, u = sum(ln[i] for i in run), 0.0
+        for i in run:
+            out[i] = (u, total)
+            u += ln[i]
+    return out
+
+
+def _walls(poly, roof_meshes, plinth=0.0, band=True, metas=None):
+    """Wall strips of the outline, one for each edge. `metas` (a list) receives (p, q, offset, run length) of each strip."""
     roof_xyz = np.concatenate([v for v, _ in roof_meshes]) if roof_meshes else np.zeros((0, 3))
     out = []
     for ring in [poly.exterior, *poly.interiors]:
         c = list(ring.coords)
-        for p, q in zip(c[:-1], c[1:]):
-            if np.hypot(q[0] - p[0], q[1] - p[1]) < 0.02:
-                continue
+        edges = [(p, q) for p, q in zip(c[:-1], c[1:]) if np.hypot(q[0] - p[0], q[1] - p[1]) >= 0.02]
+        for (p, q), (u0, total) in zip(edges, _edge_runs(edges)):
             out.append(_wall_strip(p, q, _edge_profile(p, q, roof_xyz), -WALL_DROP_M, plinth, band))
+            if metas is not None:
+                metas.append((p, q, u0, total))
     return out
+
+
+def edge_party_flags(poly, metas, tree, others, idx):
+    """For each wall strip `metas[k]` = (p, q, ...): True when at least half of the probe points 0.5 m outside the edge lie
+    inside another outline (a shared wall). `others[idx]` is the building itself."""
+    probes, owner = [], []
+    for k, (p, q, *_r) in enumerate(metas):
+        p, q = np.asarray(p, float), np.asarray(q, float)
+        d = q - p
+        length = float(np.hypot(*d))
+        n = np.array([d[1], -d[0]]) / length        # right side of the edge: outward on a CCW exterior, into the hole on a CW hole
+        cnt = max(2, int(math.ceil(length / PARTY_STEP_M)))
+        for s in range(cnt):
+            probes.append(p + d * ((s + 0.5) / cnt) + PARTY_PROBE_M * n)
+            owner.append(k)
+    flags = [False] * len(metas)
+    if not probes:
+        return flags
+    pts = shapely.points(np.array(probes))
+    hit = np.zeros(len(probes), bool)
+    qi, ti = tree.query(pts, predicate="intersects")
+    for a, b in zip(qi, ti):
+        if b != idx and not hit[a] and others[b].contains(pts[a]):
+            hit[a] = True
+    owner = np.array(owner)
+    for k in range(len(metas)):
+        sel = owner == k
+        flags[k] = bool(hit[sel].mean() >= 0.5)
+    return flags
 
 
 def _flat_meshes(poly, h, parapet):
@@ -651,7 +719,9 @@ def _result(b, poly, shape, fitted, level, reason, flat=None, floor=None):
         roofs, extra_walls, eave = flat
         res = RoofResult(b.fid, "flat", eave, float(b.height_m), poly, roofs, [], level, reason,
                          z_low=low, z_floor=fl, z_high=high)
-        res.walls = _walls(poly, roofs, plinth, band) + extra_walls
+        metas = []
+        res.walls = _walls(poly, roofs, plinth, band, metas) + extra_walls
+        res.wall_meta = metas + [None] * len(extra_walls)
         res.plan_ratio = _plan_ratio(roofs, poly)
         return res
     pieces, eave, roof_h, kind, tan = fitted
@@ -665,7 +735,9 @@ def _result(b, poly, shape, fitted, level, reason, flat=None, floor=None):
     # leaves the roof lower than its allowance)
     res = RoofResult(b.fid, shape, eave, eave + roof_h, poly, roofs, [], level, reason, degenerate,
                      pitch_deg=round(math.degrees(math.atan(tan)), 1), z_low=low, z_floor=fl, z_high=high)
-    res.walls = _walls(poly, roofs, plinth, band)
+    metas = []
+    res.walls = _walls(poly, roofs, plinth, band, metas)
+    res.wall_meta = metas
     res.plan_ratio = _plan_ratio(roofs, poly)
     return res
 
@@ -702,6 +774,9 @@ def build(buildings, terrain=None, cfg=None):
             stats["party_edges"] += len(edges)
             floor = terrain.floor_levels(poly) if terrain is not None else None
             res = _one(b, poly, edges, solve, cfg, stats, floor)
+            real = [m for m in res.wall_meta if m is not None]
+            flags = iter(edge_party_flags(res.poly, real, tree, others, i))
+            res.wall_meta = [None if m is None else (*m, next(flags)) for m in res.wall_meta]
             stats["degenerate"] += res.degenerate
             if not 0.995 <= res.plan_ratio <= 1.005:
                 stats["r4_violations"].append(b.fid)

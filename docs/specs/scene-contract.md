@@ -230,6 +230,18 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - **Viewer:** the card row "Culoarea acoperișului" says "din ortofoto 2017–2020", or "după acoperișurile vecine, din ortofoto 2017–2020". It never says "real colour".
 - **Scene colour:** a palette tone of the family, moved halfway toward the sample in lightness and hue; the chroma is the palette's. Deviations from `docs/specs/aerial-extractor.md` §4.1 are listed in `docs/briefs/reports/36-aerial-1.md`.
 
+## v2.11: wall coordinates for the window pattern (accepted 2026-12-16, from brief 39)
+
+- **`_WALL`** (layer `walls`): a vertex attribute with four unsigned 16-bit integers, not normalised.
+  - x: offset `c` of the wall coordinate, `(c + 2048 m)` in 1/16 m. The distance along the wall run of a point at scene (X, Z) is `u = X*tx + Z*tz + c`, with `(tx, tz) = (nz, -nx)` over the length of `(nx, nz)` from the face normal.
+  - y: length of the wall run in 1/16 m; 0 means no pattern.
+  - z: height above the building floor, `(z + 32 m)` in 1/64 m; the plinth lies below 0.
+  - w: bits 0–8 eave height above the floor in 1/4 m; bits 9–11 building class (0 none, 1 house, 2 old core, 3 grid, 4 hall); bit 12 shop level; bit 13 party wall.
+- A wall run is a chain of outline edges that bend by less than 15 degrees. The viewer centres whole window bays on a run.
+- Class 0: outbuildings, sheds, garages, ruins, towers, places of worship, buildings under 30 m² or with an eave under 3.5 m.
+- A viewer may draw windows on classes 1 to 4 outside party walls. The plinth takes a stone tone. A release without `_WALL` has no window pattern. Landmark models have no pattern.
+- Cost (measured, gzip): tiles +2.5% to +5.9%. Positions, colours, normals, indices and `_FEATURE_ID` are unchanged.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -246,3 +258,4 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 - v2.8 (2026-12-16): `main` and `main_height_m` on a group; forest cones in `ovb_<tile>`; trails in `roads`; rail lines in `rails`.
 - v2.9 (2026-12-16): viewer rule for the first view; windows off under the source overlay.
 - v2.10 (2026-12-16): `aerial.roof_colour`; `roof_colour`, `roof_family`, `roof_source` on a record; `stats.aerial`; `caveat` on a source.
+- v2.11 (2026-12-16): `_WALL` attribute on `walls`; windows only with it.

@@ -472,3 +472,32 @@
 - **Seen (overseer):** no pink, purple or olive roofs. Timișoara centre: closer to the photo's red-orange than the palette was. Brașov centre: the east side is a believable orange; the west side is pale peach and tan where the photo is dark brown-orange, and looks weaker than the palette did.
 - **Decided (overseer):** merge with the switch on in the two towns, on the local viewer only; no upload of it without the owner's look. No further town until the tuning and an audit by eye.
 - **Overseer's checks on merged `main`:** both towns rebuilt (Timișoara with the brief 32 centre and the Dom); `test_aerial.py` and `test_landmarks_new_towns.py`: 47 passed. Viewer tests and e2e: see the next entry. Agent: `446 passed, 30 skipped` before the merge with brief 32; the full suite was not run on the merged code.
+- **Overseer's checks on merged `main` (brief 36, with briefs 32 and 37):** 55 viewer unit tests; build ok; e2e ALL PASSED on brasov and timisoara (roof colours on, first-view check included).
+
+### 2026-12-16 — Brief 39: clean windows (two Sonnet runs; merged; contract v2.11). Work without `geana`
+
+- **Context:** the owner unmounted `/Volumes/geana` (Zeus relay). I stopped the agents of briefs 38 and 39, committed their state on their branches, and continued brief 39 on the nine releases already built in its worktree. Temporary files: `tmp/local-39/` (465 MB: a local venv and shots), `tmp/local-38/shots/`.
+- **Done:** the pipeline writes `_WALL` (wall run coordinate and length, height above the floor, eave, class, shop level, party wall); the shader centres whole bays on each run; classes none, house, old core, grid, hall; no windows on party walls; a stone tone on the plinth; fade ends at 5 px per period.
+- **Hard:** a new field in the middle of the `RoofResult` dataclass shifted `level` and `reason` in positional calls: 7 pipeline tests failed; the second agent moved the field to the end. The releases were built before that fix: their geometry and `buildings.json` are right, the build report is not.
+- **Measured:** gzip of tiles +2.5% to +5.9% (budget +8%). Every primitive of 57 files in five towns compared with `main`: only `_WALL` differs. First view: Brașov 2.71 MB, Cluj 2.59, Timișoara 2.89, Sighișoara 2.68. Rotation of 12 frames at three zooms: no flicker. Pipeline suite in a local venv: `483 passed, 37 skipped` (7 skips need the pinned sources). Class shares of wall vertices, Brașov: 11% none, 77% house, 9% old core, 3% grid.
+- **Seen (overseer):** Piața Sfatului at street zoom: whole, centred windows, a calm shop band, no cut windows at corners.
+- **Overseer's checks on merged `main`:** 55 viewer unit tests; build ok; e2e ALL PASSED on fixture-tiled, brasov, sibiu.
+- **Not done (needs geana):** town rebuilds, the two-build byte check, 7 source-bound tests.
+
+### 2026-12-15 — Preview updated to `f45a9de` (without the external disk)
+
+- **Done:** `scripts/deploy.sh --go` uploaded the viewer and the nine towns from `main` at `f45a9de` to the private preview. The owner said yes in the session. Totals: raw 120.8 MB, gzip 33.9 MB. The upload sent 1.83 MB of town data (rsync delta). The host keeps the replaced files in `3d-town-backup-20261215-1717/`.
+- **Measured:** without a login, `/`, `index.html`, `towns/index.json` and a town manifest answer 401; `.htaccess` answers 403.
+- **Hard:** nothing. The upload needs only the internal disk: the releases are in `viewer/public/towns/` (117 MB).
+- **Decided:** upload now with two known limits, because a rebuild needs the external disk. (1) The build reports of the nine releases carry wrong roof `level` and `reason` fields; geometry and `buildings.json` are correct. (2) Brașov and Timișoara carry the first roof colour version, not the brief 38 tuning.
+- **Checked with the login (owner's request):** start page 200 with brotli; `towns/index.json` and the Brașov manifest 200, gzip, `no-cache`; `overview.glb` and the viewer script 200, gzip, `immutable` for one year (the viewer adds `?v=<build time>` to data files). A headless browser loaded the Brașov scene: 11 requests, all 200, 0 page errors; the screenshot shows the scene with the aerial roof colours and the new credit line.
+- **First assumed, not checked:** compression and cache headers. They need the login. Correction: the password file exists on the host (one entry, dated 15 Dec 02:02); the overseer assumed that it did not, without a check.
+
+### 2026-12-15 — Reproduction guide, first version (brief 40, Opus; overseer merged)
+
+- **Done:** `docs/guide/README.md` (clean machine to a built town), `sources-worldwide.md` (replacements for each source in the EU and outside Europe, each licence claim marked checked or not checked), `porting-gaps.md` (13 gaps with file and function). No code changes. Report: `docs/briefs/reports/40-reproduction-guide.md`.
+- **Measured (agent):** pipeline suite in a scratch environment 483 passed, 37 skipped; fixture build twice, 13 files identical; viewer 55 unit tests, build ok. Projection distortion of EPSG:3844 outside Romania: scale 1.016 and rotation −15° at Amsterdam, 1.44 and −78° at New York.
+- **Hard:** no real town build and no build outside Romania was possible (data disk away, no downloads). The guide marks each such step "not run".
+- **Found:** the tag key `ref:RO:LMI` in `roofs.HERITAGE_KEYS` does not exist in OSM (`ref:RO:lmi` does); `TOWN=fixture pnpm e2e` fails when no town is built; `load_eubucco` has no licence filter. All three are in the backlog.
+- **Decided:** merge as a first version, not as done: a guide that nobody ran end to end is a draft. Each proposed `town.yaml` key defaults to the value of today, so that the nine towns keep their bytes; the alternative (a new default projection) would change every release.
+- **Overseer's check:** the diff is documentation only; no host name, user name or local path of the owner in `docs/guide/`. The licence claims were not checked a second time.
