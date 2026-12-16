@@ -255,6 +255,10 @@ New optional keys in `town.yaml`. Each default gives the behaviour of v2.11, and
 
 Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildings, no EUBUCCO). Not verified: a window across a whole-degree line on real tiles, a town outside Europe, a coast outside Romania.
 
+## v2.13: roof reason (accepted 2026-12-17, from brief 44)
+
+- `buildings.json` record, optional: `roof_reason`. Value today: `aerial_tile`, when the roof stage kept a pitched roof for a building that the flat rules by area, levels or tall block would make flat, because of its trusted tile roof colour (`roofs.md` §10). The viewer does not read it yet.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -273,3 +277,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.10 (2026-12-16): `aerial.roof_colour`; `roof_colour`, `roof_family`, `roof_source` on a record; `stats.aerial`; `caveat` on a source.
 - v2.11 (2026-12-16): `_WALL` attribute on `walls`; windows only with it.
 - v2.12 (2026-12-17): `town.yaml` keys `crs`, `osm.url`, `heights.source`, `sea.level_m`, `sources_lock`; GLO-30 mosaic; a source is listed only when used.
+- v2.13 (2026-12-17): optional `roof_reason` in a building record.
