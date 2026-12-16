@@ -24,7 +24,7 @@ The blocks and yards of a town show the trees and the green ground that the aeri
 2. Two builds identical (the `built` line of `manifest.json` excepted). Switch off: identical to the baseline of `main`.
 3. Full `uv run pytest -q`; `pnpm test`; `pnpm build`; `pnpm e2e` and the first-view script on brasov, timisoara, cluj.
 4. Pictures: for each of the five towns, one block view before and after, and a crop of the photo for the same block (the pieces are in `sources/mapn-rgbs42s70/<town>/`). Read every PNG. Say what you see, including trees on streets or car parks that are wrong, and green on roofs.
-5. Report `docs/briefs/reports/43-aerial-2-trees-green.md`, with proposed contract text (v2.12), backlog and log lines.
+5. Report `docs/briefs/reports/43-aerial-2-trees-green.md`, with proposed contract text (v2.13; v2.12 is the porting keys of brief 42), backlog and log lines.
 
 ## Rules
 
