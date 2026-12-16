@@ -9,3 +9,6 @@ eubucco_region: RO11
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}
+
+# Aerial stage (brief 36, tuned in brief 38): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true}

@@ -1,0 +1,121 @@
+town,idx,fid,osm,stratum_result,stratum_family,seen_family,palette_rgb,palette_family,before_rgb,before_family,before_result,before_acceptable,before_reason,after_rgb,after_family,after_result,after_acceptable,shade_or_failure_note,sample_L_lit,sample_a_reddest,sample_b_reddest,clean_px
+brasov,1,5087,way/272885773,fallback_neighbour,grey,brown,#b8563c,red,#7c7e81,grey,fallback_neighbour,wrong family,mixed small,#a67858,brown,fallback_neighbour,yes,,66.8,3.2,12.5,132
+brasov,2,3683,way/272874444,fallback_palette,,red,#903f2e,red,#903f2e,red,fallback_palette,too dark,,#903f2e,red,fallback_palette,too dark,,67.7,46.6,20.9,884
+brasov,3,466,way/271115364,trusted,grey,grey,#9d9c97,grey,#6e7076,grey,trusted,yes,,#7f8082,grey,trusted,yes,,55.9,-1.7,0.0,1365
+brasov,4,990,way/272735022,fallback_palette,,unclear,#843a34,red,#843a34,red,fallback_palette,n/a,shade tree,#843a34,red,fallback_palette,n/a,,54.3,-0.6,-2.1,648
+brasov,5,4381,way/272880262,fallback_palette,,brown,#764a39,brown,#764a39,brown,fallback_palette,yes,,#764a39,brown,fallback_palette,yes,,66.1,12.9,4.5,57
+brasov,6,3215,way/272870571,fallback_neighbour,red,dark,#964230,red,#cf734b,red,fallback_neighbour,too pale,tree shade,#8a3d37,red,fallback_neighbour,yes,,35.2,-0.9,-10.9,89
+brasov,7,3332,way/272871631,fallback_neighbour,red,unclear,#a24b35,red,#ad5039,red,fallback_neighbour,n/a,tree small,#873c36,red,fallback_neighbour,n/a,,41.0,-1.4,-6.3,48
+brasov,8,2981,way/272868699,trusted,grey,grey,#d0734b,red,#6d6f75,grey,trusted,yes,,#858585,grey,trusted,yes,,57.2,-0.1,0.3,598
+brasov,9,5221,way/272886386,fallback_palette,,brown,#a44834,red,#a44834,red,fallback_palette,wrong family,shade,#a44834,red,fallback_palette,wrong family,,50.4,1.9,-2.7,848
+brasov,10,311,way/271094253,fallback_palette,,unclear,#bc8c67,brown,#bc8c67,brown,fallback_palette,n/a,small,#603d30,brown,fallback_neighbour,n/a,,36.9,-1.4,-6.5,23
+brasov,11,5004,way/272885154,fallback_neighbour,brown,red,#ac5038,red,#754a39,brown,fallback_neighbour,too dark,small,#ab7f5d,brown,fallback_neighbour,yes,,83.5,11.7,24.4,145
+brasov,12,2601,way/272865973,trusted,light,light,#ac5038,red,#bfb9ae,light,trusted,yes,,#bab5a9,light,trusted,yes,,75.7,1.8,6.4,931
+brasov,13,2212,way/272864599,fallback_palette,,brown,#8d3e38,red,#8d3e38,red,fallback_palette,wrong family,shade,#674233,brown,trusted,yes,,44.1,4.8,2.5,435
+brasov,14,2986,way/272868754,fallback_neighbour,brown,brown,#ae5139,red,#744938,brown,fallback_neighbour,yes,,#623f31,brown,fallback_neighbour,yes,,38.7,0.5,-5.8,148
+brasov,15,4487,way/272881569,trusted,red,red,#81513e,brown,#b2523a,red,trusted,yes,,#9a4631,red,trusted,yes,,63.3,10.4,12.7,528
+brasov,16,4315,way/272879734,trusted,red,red,#865441,brown,#b95740,red,trusted,yes,,#b5543c,red,trusted,yes,,66.5,12.4,14.5,381
+brasov,17,4250,way/272879110,trusted,red,red,#9f4a34,red,#c87348,red,trusted,yes,,#a74d37,red,trusted,yes,,65.6,10.4,17.6,271
+brasov,18,5459,way/272887505,trusted,brown,brown,#b9563c,red,#734836,brown,trusted,yes,,#724838,brown,trusted,yes,,54.3,3.5,6.6,232
+brasov,19,2356,way/272865152,fallback_palette,,red,#ba563d,red,#ba563d,red,fallback_palette,yes,,#ba563d,red,fallback_palette,yes,,57.1,12.4,4.7,1065
+brasov,20,1884,way/272862647,fallback_palette,,unclear,#a04a34,red,#a04a34,red,fallback_palette,n/a,tree shade,#a04a34,red,fallback_palette,n/a,,29.8,1.2,-10.5,334
+brasov,21,1688,way/272861363,fallback_palette,,brown,#ab4f38,red,#ab4f38,red,fallback_palette,wrong family,,#664133,brown,fallback_neighbour,yes,,50.7,3.6,-1.6,605
+brasov,22,2979,way/272868684,fallback_palette,,dark,#704736,brown,#704736,brown,fallback_palette,yes,shade,#704736,brown,fallback_palette,yes,,50.9,-1.7,-2.2,135
+brasov,23,5293,way/272886713,fallback_palette,,dark,#a64d36,red,#a64d36,red,fallback_palette,wrong family,,#a64d36,red,fallback_palette,wrong family,,47.7,1.6,-10.0,708
+brasov,24,3815,way/272875606,fallback_neighbour,grey,brown,#883c36,red,#9b9a95,grey,fallback_neighbour,wrong family,small mixed,#623f31,brown,trusted,yes,,48.4,4.0,3.2,132
+brasov,25,3002,way/272868837,fallback_palette,,red,#764a39,brown,#764a39,brown,fallback_palette,wrong family,tree small,#764a39,brown,fallback_palette,wrong family,,53.4,26.4,5.9,103
+brasov,26,2270,way/272864867,trusted,brown,red,#a14b35,red,#b28664,brown,trusted,too pale,,#a37757,brown,trusted,yes,,67.0,7.3,14.5,989
+brasov,27,3437,way/272872414,trusted,brown,brown,#b5543b,red,#89583d,brown,trusted,yes,,#86553f,brown,trusted,yes,,60.2,3.5,8.4,152
+brasov,28,3138,way/272869853,trusted,red,red,#92402e,red,#b6533b,red,trusted,yes,,#9a4431,red,trusted,yes,,61.3,12.3,14.8,221
+brasov,29,1845,way/272862432,trusted,red,red,#6a6c72,grey,#d97f51,red,trusted,yes,,#c26644,red,trusted,yes,,69.5,10.0,17.6,473
+brasov,30,2555,way/272865807,trusted,brown,light,#71737a,grey,#8e5f49,brown,trusted,too dark,,#a77c5b,brown,trusted,yes,,72.7,5.8,14.6,1066
+brasov,31,3540,way/272873157,trusted,brown,brown,#b5543b,red,#9e6249,brown,trusted,yes,tree small,#975f46,brown,trusted,yes,,62.0,5.9,7.7,159
+brasov,32,529,way/271393465,trusted,brown,brown,#7f503d,brown,#b88e69,brown,trusted,too pale,shade,#b28461,brown,trusted,too pale,,71.6,3.6,12.4,163
+brasov,33,2234,way/272864749,fallback_neighbour,red,red,#744938,brown,#a94f37,red,fallback_neighbour,yes,,#873c36,red,fallback_neighbour,too dark,,48.5,1.2,-4.5,220
+brasov,34,2924,way/272868267,fallback_neighbour,red,red,#cd724a,red,#cb714a,red,fallback_neighbour,too pale,small,#873b36,red,fallback_neighbour,yes,,53.7,16.3,4.2,46
+brasov,35,3864,way/272875899,trusted,red,red,#c16b46,red,#cf774c,red,trusted,yes,,#b75e3f,red,trusted,yes,,68.9,9.8,15.7,206
+brasov,36,3434,way/272872390,trusted,brown,red,#c16b46,red,#97654a,brown,trusted,yes,small,#b08360,brown,trusted,yes,,71.3,5.7,23.8,54
+brasov,37,4776,way/272883415,trusted,grey,light,#994331,red,#7a7c7f,grey,trusted,yes,,#6e7075,grey,trusted,yes,,46.4,-0.6,-9.3,627
+brasov,38,3310,way/272871504,fallback_neighbour,red,unclear,#a14b35,red,#8e3f39,red,fallback_neighbour,n/a,small shade,#a94e37,red,fallback_neighbour,n/a,,65.7,10.1,16.7,38
+brasov,39,4755,way/272883330,trusted,grey,brown,#6c6e74,grey,#686a70,grey,trusted,wrong family,,#623f31,brown,trusted,yes,,49.8,1.9,6.2,352
+brasov,40,3634,way/272873888,fallback_neighbour,brown,unclear,#81513e,brown,#965f45,brown,fallback_neighbour,n/a,small tree,#a77c5b,brown,fallback_neighbour,n/a,,,,,0
+brasov,41,1254,way/272858587,trusted,grey,unclear,#b8553c,red,#7a7c82,grey,trusted,n/a,mixed,#a36e50,brown,trusted,n/a,,64.2,3.4,6.1,188
+brasov,42,3122,way/272869724,trusted,brown,brown,#b78864,brown,#845743,brown,trusted,yes,,#b18461,brown,trusted,too pale,,70.3,7.1,16.4,991
+brasov,43,4643,way/272882684,trusted,grey,brown,#893c2b,red,#71737a,grey,trusted,wrong family,shade,#6d4536,brown,trusted,yes,,54.8,1.1,3.9,446
+brasov,44,3627,way/272873827,trusted,grey,brown,#a14b35,red,#6e7076,grey,trusted,wrong family,small,#724837,brown,trusted,yes,,55.0,3.9,3.5,101
+brasov,45,577,way/271442334,fallback_neighbour,brown,brown,#b8563c,red,#8f5b42,brown,fallback_neighbour,yes,mixed,#7d4f3c,brown,fallback_neighbour,yes,,58.7,3.0,1.1,657
+brasov,46,4392,way/272880387,trusted,brown,brown,#6b6d73,grey,#975f46,brown,trusted,yes,,#935e44,brown,trusted,yes,,61.5,7.2,9.1,359
+brasov,47,4408,way/272880553,fallback_neighbour,grey,brown,#ac805e,brown,#62646a,grey,fallback_neighbour,wrong family,shade,#6e7075,grey,fallback_neighbour,wrong family,,48.8,1.8,0.7,338
+brasov,48,4536,way/272881920,fallback_neighbour,brown,brown,#903f39,red,#784b3a,brown,fallback_neighbour,yes,small,#623e31,brown,fallback_neighbour,yes,,51.5,10.4,2.1,153
+brasov,49,440,way/271103812,trusted,red,brown,#b5543b,red,#ad4b38,red,trusted,wrong family,,#8d3e37,red,trusted,wrong family,,55.3,10.5,6.2,290
+brasov,50,858,way/272733516,fallback_palette,,brown,#a14b35,red,#a14b35,red,fallback_palette,wrong family,tree small,#a14b35,red,fallback_palette,wrong family,,40.1,3.7,-0.7,118
+brasov,51,2330,way/272865058,trusted,light,light,#b8563c,red,#c3bdaf,light,trusted,yes,,#cac4b8,light,trusted,yes,,99.8,0.0,-0.0,535
+brasov,52,4506,way/272881698,fallback_neighbour,grey,unclear,#c0593f,red,#686a70,grey,fallback_neighbour,n/a,shade small,#64666c,grey,fallback_neighbour,n/a,,31.4,-0.5,-11.0,45
+brasov,53,4427,way/272880799,trusted,grey,unclear,#774b39,brown,#93928d,grey,trusted,n/a,tree,#64666c,grey,trusted,n/a,,34.7,-1.7,-8.6,81
+brasov,54,5578,way/314376926,trusted,red,red,#b4543b,red,#a14534,red,trusted,yes,,#954235,red,trusted,yes,,57.8,9.1,8.9,610
+brasov,55,4190,way/272878625,trusted,red,red,#6e7076,grey,#b45f40,red,trusted,yes,small,#a64d36,red,trusted,yes,,64.9,8.2,5.8,55
+brasov,56,3932,way/272876409,fallback_palette,,red,#b4543b,red,#b4543b,red,fallback_palette,yes,,#664133,brown,fallback_neighbour,yes,,47.3,13.3,5.5,42
+brasov,57,2140,way/272864128,fallback_palette,,brown,#6f4636,brown,#6f4636,brown,fallback_palette,yes,,#6f4636,brown,fallback_palette,yes,,46.6,3.2,-2.9,750
+brasov,58,2427,way/272865373,trusted,light,brown,#c0593f,red,#c0b9ad,light,trusted,too pale,mixed,#bcb5a9,light,trusted,too pale,,73.5,6.1,3.3,594
+brasov,59,2846,way/272867802,trusted,grey,unclear,#b8553c,red,#91908a,grey,trusted,n/a,shade,#696b71,grey,trusted,n/a,,34.2,-2.1,-9.4,105
+brasov,60,5283,way/272886654,fallback_neighbour,grey,brown,#c15a3f,red,#686a70,grey,fallback_neighbour,wrong family,shade,#633f31,brown,trusted,yes,,49.6,3.6,2.5,280
+timisoara,1,135,way/116830339,trusted,grey,grey,#95423b,red,#777a80,grey,trusted,yes,,#848688,grey,trusted,yes,,57.1,-1.4,-0.8,1532
+timisoara,2,255,way/192490482,fallback_neighbour,grey,dark,#9f7656,brown,#6a6c73,grey,fallback_neighbour,yes,,#66686e,grey,fallback_neighbour,yes,,42.9,0.5,-3.5,1411
+timisoara,3,82,way/109543222,trusted,red,red,#7f8184,grey,#c66f42,red,trusted,yes,,#a24935,red,trusted,too dark,,61.0,9.3,15.5,5056
+timisoara,4,722,way/197351752,trusted,grey,grey,#9a9994,grey,#6b6c6e,grey,trusted,yes,,#66686e,grey,trusted,yes,,45.6,0.5,-7.7,510
+timisoara,5,832,way/469408310,fallback_neighbour,brown,dark,#aa4f38,red,#7d4e3c,brown,fallback_neighbour,wrong family,shade,#674133,brown,fallback_neighbour,wrong family,,45.3,1.2,-5.4,476
+timisoara,6,609,way/196961480,fallback_palette,,red,#8d3e38,red,#8d3e38,red,fallback_palette,yes,,#8d3e38,red,fallback_palette,yes,,40.5,14.1,3.4,604
+timisoara,7,842,way/569667850,fallback_palette,,dark,#a84e37,red,#a84e37,red,fallback_palette,wrong family,shade tree,#a84e37,red,fallback_palette,wrong family,,47.2,4.3,-0.4,290
+timisoara,8,1020,way/1485277030,trusted,red,unclear,#616368,grey,#a14a3a,red,trusted,n/a,mixed,#be6945,red,trusted,n/a,,78.6,20.4,23.5,79
+timisoara,9,925,way/1473429764,fallback_neighbour,red,grey,#8f3f2d,red,#b1523a,red,fallback_neighbour,wrong family,small,#a44a35,red,fallback_neighbour,wrong family,,61.0,1.4,-0.7,29
+timisoara,10,64,way/106796153,trusted,brown,grey,#808285,grey,#b68c67,brown,trusted,wrong family,mixed,#b18461,brown,trusted,wrong family,,70.6,7.4,21.6,394
+timisoara,11,902,way/1472649463,fallback_palette,,grey,#aa4f38,red,#aa4f38,red,fallback_palette,wrong family,mixed,#aa4f38,red,fallback_palette,wrong family,,52.3,0.0,-4.1,143
+timisoara,12,360,way/194663325,fallback_palette,,grey,#9f9e99,grey,#9f9e99,grey,fallback_palette,yes,,#9f9e99,grey,fallback_palette,yes,,47.6,-0.9,-3.7,247
+timisoara,13,640,way/197182991,trusted,grey,red,#7e3832,red,#62646b,grey,trusted,wrong family,shade,#6b6d73,grey,trusted,wrong family,,39.0,9.8,0.6,754
+timisoara,14,1198,relation/2603120,fallback_neighbour,red,brown,#be6945,red,#9d4532,red,fallback_neighbour,yes,mixed,#be6945,red,fallback_palette,yes,,60.5,13.4,18.0,313
+timisoara,15,293,way/193593616,trusted,red,red,#a14733,red,#bc5944,red,trusted,yes,,#cc714a,red,trusted,yes,,68.6,24.2,25.8,1687
+timisoara,16,431,way/195026565,trusted,red,red,#845340,brown,#873b26,red,trusted,too dark,,#a14a35,red,trusted,yes,,61.8,10.5,16.5,801
+timisoara,17,697,way/197201756,fallback_neighbour,brown,light,#ab5038,red,#7f4f3d,brown,fallback_neighbour,wrong family,,#aa7e5d,brown,fallback_neighbour,wrong family,,96.9,1.4,0.3,393
+timisoara,18,114,way/110971398,trusted,brown,brown,#a74e37,red,#714333,brown,trusted,yes,,#6c4535,brown,trusted,yes,,50.5,6.2,7.8,852
+timisoara,19,939,way/1473971224,fallback_neighbour,red,red,#875541,brown,#b1523a,red,fallback_neighbour,yes,,#8e3f37,red,fallback_neighbour,yes,,53.4,17.9,7.5,1291
+timisoara,20,105,way/109977942,trusted,red,red,#ab7f5d,brown,#863529,red,trusted,yes,,#8e3f30,red,trusted,yes,,57.0,16.0,15.9,1026
+timisoara,21,947,way/1474078627,trusted,light,light,#6b6d73,grey,#d8d1c5,light,trusted,yes,,#b7b2a6,light,trusted,yes,,99.8,0.0,-0.0,1743
+timisoara,22,362,way/194663330,trusted,brown,brown,#b98a65,brown,#8e5b3f,brown,trusted,yes,,#935f44,brown,trusted,yes,,60.8,3.4,11.5,570
+timisoara,23,375,way/194678580,fallback_palette,,red,#984330,red,#984330,red,fallback_palette,yes,,#674233,brown,trusted,too dark,,49.4,5.3,3.5,309
+timisoara,24,1134,way/1575790506,fallback_palette,,unclear,#8b3d37,red,#8b3d37,red,fallback_palette,n/a,small tree,#8b3d37,red,fallback_palette,n/a,,32.2,3.3,-12.7,32
+timisoara,25,948,way/1474078628,fallback_neighbour,grey,light,#a84e37,red,#63656a,grey,fallback_neighbour,too dark,,#989792,grey,fallback_neighbour,too dark,,99.7,0.0,-0.0,763
+timisoara,26,583,way/196756389,fallback_palette,,grey,#92918c,grey,#92918c,grey,fallback_palette,yes,,#92918c,grey,fallback_palette,yes,,39.0,0.0,-6.7,170
+timisoara,27,598,way/196961453,fallback_neighbour,brown,brown,#bf593f,red,#b28561,brown,fallback_neighbour,too pale,shade,#633f31,brown,fallback_neighbour,yes,,47.3,2.2,4.4,390
+timisoara,28,968,way/1481985554,trusted,light,light,#82523f,brown,#b5aea3,light,trusted,yes,,#b2aca0,light,trusted,yes,,99.6,-0.8,-0.0,42
+timisoara,29,1191,relation/2602605,fallback_neighbour,red,red,#ba563d,red,#a94f37,red,fallback_neighbour,yes,,#c26c46,red,fallback_neighbour,yes,,73.4,16.2,27.7,418
+timisoara,30,1236,relation/12466369,trusted,grey,grey,#6a6c72,grey,#979590,grey,trusted,yes,,#797b7e,grey,trusted,too dark,,56.6,1.9,2.9,4647
+timisoara,31,905,way/1472787056,fallback_neighbour,brown,red,#a44c36,red,#9c6347,brown,fallback_neighbour,wrong family,mixed shade,#654032,brown,fallback_neighbour,yes,,48.3,22.1,9.0,284
+timisoara,32,870,way/882960743,trusted,grey,grey,#94938e,grey,#57595f,grey,trusted,yes,,#686a6f,grey,trusted,yes,,48.1,-0.1,-9.9,431
+timisoara,33,377,way/194678583,trusted,brown,brown,#ab5038,red,#714835,brown,trusted,yes,,#945e44,brown,trusted,yes,,59.4,3.6,10.5,387
+timisoara,34,1098,way/1487296439,trusted,red,red,#93402f,red,#924239,red,trusted,too dark,,#a04834,red,trusted,yes,,61.2,12.1,19.0,584
+timisoara,35,436,way/195033630,trusted,grey,grey,#95948f,grey,#686a70,grey,trusted,yes,mixed,#94938e,grey,trusted,yes,,62.5,-0.1,-1.4,3572
+timisoara,36,346,way/194655117,fallback_palette,,grey,#a09f9a,grey,#a09f9a,grey,fallback_palette,yes,small,#a09f9a,grey,fallback_palette,yes,,46.0,-0.4,-2.3,159
+timisoara,37,1077,way/1486529556,fallback_neighbour,grey,grey,#813933,red,#92918c,grey,fallback_neighbour,yes,,#696b71,grey,fallback_neighbour,yes,,49.8,0.3,-6.9,604
+timisoara,38,350,way/194655123,trusted,red,red,#b0523a,red,#8f402d,red,trusted,too dark,,#b2583c,red,trusted,yes,,64.4,18.2,24.8,2689
+timisoara,39,442,way/195120159,fallback_palette,,red,#ba563d,red,#ba563d,red,fallback_palette,yes,mixed,#ba563d,red,fallback_palette,yes,,81.3,20.8,18.1,674
+timisoara,40,974,way/1482558085,fallback_palette,,light,#969590,grey,#969590,grey,fallback_palette,yes,mixed,#969590,grey,fallback_palette,yes,,52.8,0.7,-4.0,33
+timisoara,41,835,way/504705736,fallback_palette,,unclear,#8a3d2c,red,#8a3d2c,red,fallback_palette,n/a,tree small,#8a3d2c,red,fallback_palette,n/a,,42.2,0.3,2.9,162
+timisoara,42,1156,relation/2544829,trusted,brown,brown,#b18461,brown,#81513e,brown,trusted,yes,,#a37354,brown,trusted,yes,,63.3,7.8,14.9,3670
+timisoara,43,211,way/188603929,trusted,red,red,#823934,red,#8c4138,red,trusted,yes,small shade,#cb7049,red,trusted,yes,,68.7,13.6,20.4,330
+timisoara,44,31,way/100059905,trusted,grey,grey,#92918c,grey,#73757b,grey,trusted,yes,,#7d7f82,grey,trusted,yes,,56.2,-2.3,-0.8,690
+timisoara,45,720,way/197351749,fallback_palette,,dark,#9b9a94,grey,#9b9a94,grey,fallback_palette,too pale,,#9b9a94,grey,fallback_palette,too pale,,49.7,1.0,-3.1,571
+timisoara,46,1118,way/1491768290,fallback_neighbour,brown,brown,#7f3833,red,#955f44,brown,fallback_neighbour,yes,small,#82523d,brown,fallback_neighbour,yes,,56.6,2.0,8.4,69
+timisoara,47,517,way/195392027,fallback_neighbour,red,light,#994331,red,#bb6744,red,fallback_neighbour,wrong family,,#c26c46,red,fallback_neighbour,wrong family,,74.9,-2.2,4.2,60
+timisoara,48,683,way/197196609,trusted,brown,brown,#a64d36,red,#85503a,brown,trusted,yes,,#774b3a,brown,trusted,yes,,54.6,4.4,6.4,937
+timisoara,49,429,way/195026560,trusted,red,red,#7a4d3b,brown,#b04f3b,red,trusted,yes,,#be6042,red,trusted,yes,,64.7,11.5,12.6,2052
+timisoara,50,446,way/195120165,trusted,grey,grey,#9c9b96,grey,#7f8184,grey,trusted,yes,,#8a8a88,grey,trusted,too pale,,58.3,-1.0,-1.2,756
+timisoara,51,1113,way/1489168411,fallback_palette,,unclear,#8f8e8a,grey,#8f8e8a,grey,fallback_palette,n/a,small mixed,#8f8e8a,grey,fallback_palette,n/a,,51.3,3.2,2.5,34
+timisoara,52,458,way/195280125,trusted,brown,brown,#b1523a,red,#915d41,brown,trusted,yes,,#9c674a,brown,trusted,yes,,61.2,4.9,15.2,779
+timisoara,53,847,way/617247647,fallback_palette,,grey,#7c7e80,grey,#7c7e80,grey,fallback_palette,yes,,#7c7e80,grey,fallback_palette,yes,,53.8,1.6,-1.3,3168
+timisoara,54,1078,way/1486529557,fallback_neighbour,grey,grey,#bd583e,red,#7e8083,grey,fallback_neighbour,yes,,#67696f,grey,fallback_neighbour,yes,,46.9,0.7,-5.3,559
+timisoara,55,631,way/197177096,fallback_palette,,red,#9c9b96,grey,#9c9b96,grey,fallback_palette,wrong family,small,#9c9b96,grey,fallback_palette,wrong family,,45.9,2.4,-3.5,180
+timisoara,56,969,way/1481985555,trusted,light,light,#8f3f2d,red,#c1bcb0,light,trusted,yes,,#b1ab9f,light,trusted,yes,,99.5,2.9,-1.4,77
+timisoara,57,728,way/197351759,trusted,brown,brown,#bf593f,red,#9c7653,brown,trusted,yes,tree,#82523e,brown,trusted,yes,,55.9,3.3,9.2,1541
+timisoara,58,717,way/197351745,trusted,brown,red,#7e4f3d,brown,#ba8e68,brown,trusted,yes,,#b28461,brown,trusted,yes,,69.0,4.5,17.6,1476
+timisoara,59,895,way/1446292358,fallback_neighbour,grey,unclear,#b0523a,red,#a09f99,grey,fallback_neighbour,n/a,mixed,#8a8a88,grey,fallback_neighbour,n/a,,58.9,3.6,11.5,1233
+timisoara,60,420,way/194942654,trusted,grey,dark,#6e7077,grey,#85888b,grey,trusted,yes,shade,#754a39,brown,trusted,yes,,54.0,3.1,4.8,1852
