@@ -21,9 +21,9 @@ PIER_TOP = (158, 158, 154)
 PIER_SIDE = (126, 126, 122)
 
 
-def sea_y(origin_elevation):
-    """Scene Y of the sea surface."""
-    return SEA_LEVEL_M - origin_elevation
+def sea_y(origin_elevation, level_m=SEA_LEVEL_M):
+    """Scene Y of the sea surface. `level_m`: absolute elevation of the sea in the terrain model (town.yaml `sea.level_m`)."""
+    return level_m - origin_elevation
 
 
 def lower_under(terrain, geom, y):

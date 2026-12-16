@@ -1,4 +1,4 @@
-"""Read an OSM XML crop into projected, repaired shapely features (local metres, EPSG:3844)."""
+"""Read an OSM XML crop into projected, repaired shapely features (local metres; EPSG:3844 unless town.yaml sets `crs`)."""
 import logging
 import re
 import xml.etree.ElementTree as ET
@@ -42,8 +42,9 @@ def _is_bridge(tg):
     return tg.get("bridge") not in (None, "no")
 
 
-def to_local_transformer(centre_lon, centre_lat):
-    fwd = Transformer.from_crs(4326, 3844, always_xy=True)
+def to_local_transformer(centre_lon, centre_lat, crs="EPSG:3844"):
+    """The projection from lon/lat to the metric grid `crs` of the scene (town.yaml `crs`), and the centre in that grid."""
+    fwd = Transformer.from_crs(4326, crs, always_xy=True)
     e0, n0 = fwd.transform(centre_lon, centre_lat)
     return fwd, e0, n0
 
@@ -91,9 +92,9 @@ def repair(geom, min_area=1.0):
     return [p for p in polys if p.area >= min_area]
 
 
-def read_osm(path, centre_lon, centre_lat):
-    """Parse the crop. Return a dict of raw features in local metres."""
-    fwd, e0, n0 = to_local_transformer(centre_lon, centre_lat)
+def read_osm(path, centre_lon, centre_lat, crs="EPSG:3844"):
+    """Parse the crop. Return a dict of raw features in local metres (the grid `crs`, origin at the centre)."""
+    fwd, e0, n0 = to_local_transformer(centre_lon, centre_lat, crs)
     tree = ET.parse(path)
     root = tree.getroot()
     ids, lon, lat, node_tags = [], [], [], {}

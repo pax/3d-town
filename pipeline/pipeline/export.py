@@ -170,7 +170,7 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None)
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
         "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "origin": {**origin, "crs": "EPSG:3844"},
+        "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         "files": {"scene": _ref(out / "scene.glb"), "buildings": _ref(out / "buildings.json")},
@@ -211,7 +211,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     manifest = {
         "schema": 2, "id": town["id"], "name": town["name"],
         "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "origin": {**origin, "crs": "EPSG:3844"},
+        "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         "tiles": {"tile_m": tiling.tile_m, "grid": [tiling.n, tiling.n], "list": tile_refs},

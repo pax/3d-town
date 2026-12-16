@@ -113,10 +113,10 @@ def _group_pieces(final, part_items):
     return parent_name
 
 
-def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx):
+def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
     """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
     machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
-    back = Transformer.from_crs(3035, 3844, always_xy=True)
+    back = Transformer.from_crs(3035, crs, always_xy=True)
     clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
     items = []
     for j in eubucco_only(osm_polys_3035, rows):
@@ -140,8 +140,21 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx):
 
 
 def build_town(town_yaml, out_dir=None):
-    t0 = time.time()
+    """Build one town. town.yaml `sources_lock: <file name>` (optional) names the lock copy of this town's pins, in the folder of
+    `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
+    lock = cfg.get("sources_lock")
+    if not lock:
+        return _build_town(town_yaml, out_dir, cfg)
+    saved, fetch.LOCK = fetch.LOCK, fetch.LOCK.with_name(lock)
+    try:
+        return _build_town(town_yaml, out_dir, cfg)
+    finally:
+        fetch.LOCK = saved
+
+
+def _build_town(town_yaml, out_dir, cfg):
+    t0 = time.time()
     town_dir = Path(town_yaml).resolve().parent
     tid, seed = cfg["id"], cfg.get("seed", 1)
     size, buf = cfg["size_m"], cfg["buffer_m"]
@@ -154,14 +167,34 @@ def build_town(town_yaml, out_dir=None):
     if use_forest and not tiling:
         raise ValueError("forest needs a tiled scene: set tile_m")
     lon0, lat0 = cfg["centre"]["lon"], cfg["centre"]["lat"]
+    # town.yaml keys of brief 42 (docs/guide/porting-gaps.md); each default gives the behaviour of the Romanian towns
+    crs = cfg.get("crs", "EPSG:3844")                                   # the metric grid of the scene (any projected CRS in metres)
+    osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
+    height_source = (cfg.get("heights") or {}).get("source", "eubucco")
+    if height_source not in ("eubucco", "none"):
+        raise ValueError(f"heights.source must be eubucco or none, not {height_source!r}")
+    if height_source == "eubucco" and not cfg.get("eubucco_region"):
+        raise ValueError("heights.source eubucco needs `eubucco_region` (the NUTS 2 code); set heights: {source: none} outside the EUBUCCO area")
+    if height_source == "none" and (cfg.get("eubucco_fill") or cfg.get("eubucco_transfer")):
+        raise ValueError("eubucco_fill and eubucco_transfer need heights.source eubucco")
+    sea_level = float((cfg.get("sea") or {}).get("level_m", sea_mod.SEA_LEVEL_M))
+    if crs != "EPSG:3844" and (cfg.get("aerial") or {}).get("roof_colour"):
+        raise ValueError("the aerial stage reads a Romanian service in EPSG:3844: it needs crs EPSG:3844")
     out_dir = Path(out_dir) if out_dir else REPO / "viewer/public/towns" / tid
 
     # 2. fetch
-    pbf, osm_src = fetch.ensure(fetch.OSM_URL, fetch.LICENCES["osm"])
-    eub, eub_src = fetch.ensure(fetch.EUBUCCO_URL.format(r=cfg["eubucco_region"]), fetch.LICENCES["eubucco"])
-    dem, dem_src = fetch.ensure(fetch.dem_url(lon0, lat0), fetch.LICENCES["dem"])
-    fwd, e0, n0 = to_local_transformer(lon0, lat0)
-    back = Transformer.from_crs(3844, 4326, always_xy=True)
+    pbf, osm_src = fetch.ensure(osm_url, fetch.LICENCES["osm"])
+    eub = eub_src = None
+    if height_source == "eubucco":
+        eub, eub_src = fetch.ensure(fetch.EUBUCCO_URL.format(r=cfg["eubucco_region"]), fetch.LICENCES["eubucco"])
+    fwd, e0, n0 = to_local_transformer(lon0, lat0, crs)
+    back = Transformer.from_crs(crs, 4326, always_xy=True)
+    # GLO-30: every tile that touches the terrain window (gap 4; one tile for all Romanian towns)
+    half_ter = half_ctx + (0.0 if tiling else TERRAIN_EXTRA_M)     # a tiled scene ends at its tile edge
+    mt = half_ter + 150
+    cst = [back.transform(e0 + sx * mt, n0 + sy * mt) for sx in (-1, 1) for sy in (-1, 1)]
+    dem, dem_src = fetch.ensure_dem_tiles(
+        (min(c[0] for c in cst), min(c[1] for c in cst), max(c[0] for c in cst), max(c[1] for c in cst)))
     m = half_ctx + 60
     corners = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
     bbox = (min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners))
@@ -170,7 +203,7 @@ def build_town(town_yaml, out_dir=None):
     crop = fetch.crop_osm(pbf, bbox, fetch.WORK / tid / f"crop-{osm_src['sha256'][:8]}-{box_tag}.osm")
 
     # 3. features
-    raw = read_osm(crop, lon0, lat0)
+    raw = read_osm(crop, lon0, lat0, crs)
     # a thin city_wall polygon becomes a wall only when this town draws walls (tiled scene with `walls:`); otherwise it stays a building
     feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")))
     outlines, attached, orphans = _make_items(feats, half_ctx)
@@ -178,15 +211,19 @@ def build_town(town_yaml, out_dir=None):
     log.info("buildings: %d outlines (%d orphan parts), %d attached parts", len(outlines), len(orphans), len(attached))
 
     # 4. heights
-    to3035 = Transformer.from_crs(3844, 3035, always_xy=True)
+    to3035 = Transformer.from_crs(crs, 3035, always_xy=True)
     def p3035(poly):
         return shapely.transform(poly, lambda c: np.column_stack(to3035.transform(c[:, 0] + e0, c[:, 1] + n0)))
     corners35 = [to3035.transform(e0 + sx * (half_ctx + 100), n0 + sy * (half_ctx + 100)) for sx in (-1, 1) for sy in (-1, 1)]
     box35 = (min(c[0] for c in corners35), min(c[1] for c in corners35), max(c[0] for c in corners35), max(c[1] for c in corners35))
-    rows = load_eubucco(eub, box35)
-    polys35 = [p3035(o["poly"]) for o in outlines]
-    matches = match_eubucco(polys35, rows)
-    log.info("EUBUCCO matches: %d of %d outlines; F11 check: %s", len(matches), len(outlines), match_eubucco.stats)
+    if height_source == "eubucco":
+        rows = load_eubucco(eub, box35)
+        polys35 = [p3035(o["poly"]) for o in outlines]
+        matches = match_eubucco(polys35, rows)
+        log.info("EUBUCCO matches: %d of %d outlines; F11 check: %s", len(matches), len(outlines), match_eubucco.stats)
+    else:       # heights.source none: no height file; the chain runs on overrides, OSM tags and defaults
+        rows, polys35, matches = [], [], {}
+        log.info("heights.source none: no EUBUCCO match")
     # eubucco_transfer: area-weighted height from the overlapping EUBUCCO polygons (brief 14). Off by default.
     transfers = transfer_heights(polys35, rows) if cfg.get("eubucco_transfer") else None
     if transfers is not None:
@@ -218,11 +255,10 @@ def build_town(town_yaml, out_dir=None):
              sum(n > 1 for n in shared.values()), sum(n for n in shared.values() if n > 1))
     # eubucco_fill: EUBUCCO footprints that overlap no OSM building enter the scene (brief 14). Off by default.
     if cfg.get("eubucco_fill"):
-        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx)
+        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx, crs)
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
-    half_ter = half_ctx + (0.0 if tiling else TERRAIN_EXTRA_M)     # a tiled scene ends at its tile edge
     gedtm_path = None
     if terrain_src == "gedtm30":
         m = half_ter + 150      # square, buffer, 20 m and a margin for the resampling
@@ -235,12 +271,12 @@ def build_town(town_yaml, out_dir=None):
         # the T1 check still needs a GEDTM30 window to compare with: use it when it is pinned
         pinned = fetch.SOURCES / f"gedtm30_{tid}_window.tif"
         gedtm_path = pinned if pinned.exists() else None
-    elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, CELL_M)
+    elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, CELL_M, crs)
     probe = Terrain(half_ter, CELL_M, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
     terrain = Terrain(half_ter, CELL_M, elev, elevation0)
     terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
-    sea = sea_setup(raw, feats, terrain, terrain_box, elevation0)
+    sea = sea_setup(raw, feats, terrain, terrain_box, elevation0, sea_level)
 
     # buildings -> contract records
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0, it.get("eub_id", "")))
@@ -342,37 +378,42 @@ def build_town(town_yaml, out_dir=None):
 
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
-    origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
+    origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
     return manifest
 
 
 def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
-    """The `sources` list of the manifest."""
+    """The `sources` list of the manifest. `dem`, `dem_src`: the GLO-30 tiles (lists). `eub_src` is None without EUBUCCO."""
     odbl = "https://opendatacommons.org/licenses/odbl/1-0/"
+    crs = cfg.get("crs", "EPSG:3844")
+    osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
+    extract = osm_url.rsplit("/", 1)[1].removesuffix(".osm.pbf")
     credit = [
-        {"name": "OpenStreetMap", "release": f"Geofabrik romania-latest, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
+        {"name": "OpenStreetMap", "release": f"Geofabrik {extract}, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
          "licence": "ODbL 1.0", "licence_url": odbl, "credit": "© OpenStreetMap contributors",
-         "url": "https://www.openstreetmap.org/copyright", "download": fetch.OSM_URL,
+         "url": "https://www.openstreetmap.org/copyright", "download": osm_url,
          "changes": "Cropped to the town, footprints clipped and simplified (0.1 m), buildings extruded"},
-        {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
-         "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-         "changes": ("Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"
-                     + ("; heights transferred by overlap area where the match fails" if cfg.get("eubucco_transfer") else "")
-                     + ("; footprints without an OSM building added" if cfg.get("eubucco_fill") else ""))},
     ]
-    copernicus = {"name": "Copernicus DEM GLO-30", "release": f"{dem.name}, sha256 {dem_src['sha256'][:12]}",
+    if eub_src is not None:
+        credit.append(
+            {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
+             "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
+             "changes": ("Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"
+                         + ("; heights transferred by overlap area where the match fails" if cfg.get("eubucco_transfer") else "")
+                         + ("; footprints without an OSM building added" if cfg.get("eubucco_fill") else ""))})
+    copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
-                  "changes": ("Resampled to a 10 m grid (5 x 5 grey opening, cubic spline, EPSG:3844)" if terrain_src == "glo30"
+                  "changes": (f"Resampled to a 10 m grid (5 x 5 grey opening, cubic spline, {crs})" if terrain_src == "glo30"
                               else "Used only to check GEDTM30 (test T1); no height of the scene comes from it"),
                   "credit": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-                  "url": dem_src["url"]}
+                  "url": dem_src[0]["url"]}
     if terrain_src == "gedtm30":
         credit.append({"name": "GEDTM30", "release": f"v1.2, window sha256 {gedtm_src['sha256'][:12]}, ETag {gedtm_src['etag']}",
                        "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-                       "changes": "Resampled to a 10 m grid (cubic spline, EPSG:3844)",
+                       "changes": f"Resampled to a 10 m grid (cubic spline, {crs})",
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)
@@ -382,14 +423,14 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     return credit
 
 
-def sea_setup(raw, feats, terrain, terrain_box, elevation0):
+def sea_setup(raw, feats, terrain, terrain_box, elevation0, level_m=sea_mod.SEA_LEVEL_M):
     """The sea of the scene (rule 1 of brief 24): None without a coastline that reaches the terrain box. Otherwise a dict with
     the polygon `geom`, the scene height `y` of the surface, `half` of the box and the pier prisms `piers`. Pushes the terrain
     under the sea below the surface (in place)."""
     geom = sea_polygon(raw, terrain_box)
     if geom is None:
         return None
-    y = sea_mod.sea_y(elevation0)
+    y = sea_mod.sea_y(elevation0, level_m)
     n = sea_mod.lower_under(terrain, geom, y)
     shore = sea_mod.shore_clamp(terrain, geom, y)
     piers = sea_mod.pier_pieces(feats["piers"], geom, terrain_box)
@@ -427,7 +468,8 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks)
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
-    origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2)}
+    origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
+              "crs": cfg.get("crs", "EPSG:3844")}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
     print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0, origin)
     return manifest
@@ -465,9 +507,11 @@ def frame_note(origin):
     """The centre in the two frames that a reader meets, and the rule that links them (brief 24, rule 8). The scene frame
     (x east, z south) is the one of `buildings.json` `centroid` and of the viewer `c=` link parameter. The local frame
     (x east, y north) is the one of the pipeline and of Stereo 70 offsets: z = -y."""
-    return (f"centre: lon {origin['lon']}, lat {origin['lat']}; Stereo 70 (EPSG:3844) east {origin['east']}, north {origin['north']}, "
+    crs = origin.get("crs", "EPSG:3844")
+    grid = "Stereo 70 (EPSG:3844)" if crs == "EPSG:3844" else crs
+    return (f"centre: lon {origin['lon']}, lat {origin['lat']}; {grid} east {origin['east']}, north {origin['north']}, "
             f"elevation {origin['elevation']} m\n"
-            "frames: scene (x east, z south) = `centroid` of buildings.json = viewer `c=x,z`; local (x east, y north) = Stereo 70 offset "
+            f"frames: scene (x east, z south) = `centroid` of buildings.json = viewer `c=x,z`; local (x east, y north) = {'Stereo 70' if crs == 'EPSG:3844' else crs} offset "
             "from the centre; z = -y. The centre is x 0, z 0 in both. A point 100 m north of the centre is c=0,-100.")
 
 

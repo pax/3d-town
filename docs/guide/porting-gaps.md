@@ -1,8 +1,8 @@
 # Porting gaps: what stops a town outside Romania
 
-First version · 15 December 2026 · Brief 40
+First version · 15 December 2026 · Brief 40. Updated 16 December 2026 · Brief 42 (gaps 1, 2, 3, 4, 9, 10 and 12 done; test build run).
 
-This file lists the places in the code that assume Romania. For each gap, it gives the file and the function, the effect, and the smallest change. Each change is a proposal for a later brief. Nobody has made these changes.
+This file lists the places in the code that assume Romania. For each gap, it gives the file and the function, the effect, and the smallest change. Brief 42 made the changes for gaps 1, 2, 3 (steps 1 to 3), 4, 9, 10 and 12. The other gaps are still proposals. Each "Where" list shows the code of brief 40, before brief 42.
 
 **How to read the labels.**
 
@@ -10,7 +10,12 @@ This file lists the places in the code that assume Romania. For each gap, it giv
 - **read**: we read the code. We did not run it on a town outside Romania.
 - **assumed**: our judgement. We say why.
 
-**Test status.** The backlog asks for one test build of a town outside Romania before the guide is final. That build is **not run**: the pinned sources are on a disk that is not mounted, and the brief forbids downloads. Every gap below comes from reading the code. A real test build can find more gaps.
+**Test status (brief 42, run on 16 December 2026).** One test town outside Romania was built: Luxembourg, old town (`towns/luxembourg/town.yaml`). It has `crs: EPSG:32632`, `osm.url` of the Luxembourg extract (48,163,925 bytes), `heights: {source: none}` and `terrain: {source: glo30}`. It built to a 500 m scene in one file (831 buildings; heights: 252 from OSM floor counts, 14 from OSM height tags, 565 default). The build found two more gaps, both fixed in brief 42:
+
+- `terrain.source: glo30` needed a pinned GEDTM30 window for the T1 check. Without it, `load_terrain` stopped on `rasterio.open(None)`. Now the check is skipped and the GLO-30 window comes from the scene square.
+- A build wrote its pins into the Romanian `pipeline/sources.lock.json`. Now `town.yaml` can name its own lock file (`sources_lock`; Luxembourg uses `pipeline/sources.lock.luxembourg.json`).
+
+Not tested: a town outside Europe, a town with a coast (gap 9 is a key without a measurement), a window across a whole-degree line (gap 4 is tested on synthetic tiles only), and the viewer text in another language (gap 8).
 
 **Rule for all proposals.** A new `town.yaml` key gets a default that gives the current behaviour. Then the nine Romanian towns build to the same bytes as before. Check this with the two-build byte check (`README.md`, section 6).
 
@@ -33,6 +38,8 @@ This file lists the places in the code that assume Romania. For each gap, it giv
 | 13 | Data folder default is a local path of the project | No (set `TOWN3D_ROOT`) | None. The guide explains it |
 
 ## 1. The metric grid: Stereo 70 (EPSG:3844)
+
+**Done (brief 42).** `town.yaml` `crs` (default `EPSG:3844`). `to_local_transformer`, `read_osm`, `load_terrain`, `_eubucco_fill` and the transformers in `build_town` take it. `manifest.origin.crs` and the text of `frame_note` and `_credits` carry it. The EUBUCCO match stays in EPSG:3035. The aerial stage stops the build when `crs` is not `EPSG:3844`. The fixtures keep 3844.
 
 **Where (read).**
 
@@ -78,6 +85,8 @@ For a new town, use the UTM zone of the centre: EPSG:326NN in the north, EPSG:32
 
 ## 2. The OSM extract: Romania only
 
+**Done (brief 42).** `town.yaml` `osm: {url}`. `build_town` passes it to `fetch.ensure`; `_credits` takes the extract name from the URL (`romania-latest` for the default, so the Romanian manifests stay as they were). Run on Luxembourg.
+
 **Where (read).**
 
 - `pipeline/pipeline/fetch.py`: `OSM_URL = "https://download.geofabrik.de/europe/romania-latest.osm.pbf"`.
@@ -97,6 +106,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 `fetch.ensure` already pins any file by its name and sha256. Two towns in one country share one file.
 
 ## 3. Building heights: EUBUCCO is required
+
+**Done (brief 42), steps 1 to 3.** `town.yaml` `heights: {source: eubucco | none}`. With `none`, `build_town` reads no EUBUCCO file, `eubucco_region` is not required, `_credits` does not list EUBUCCO, and `eubucco_fill` or `eubucco_transfer` stop the build with a message. Run on Luxembourg. Steps 4 to 6 (an adapter for another height file, the licence filter, new method values) are not done.
 
 **Where (read).**
 
@@ -120,6 +131,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 6. Rename the method values only if the contract changes. A new source can use a new method value, for example `estimate_3dglobfp`. Change `docs/specs/scene-contract.md` first. The viewer `labels.ts` then needs a label.
 
 ## 4. Terrain: one GLO-30 tile
+
+**Done (brief 42).** `fetch.dem_urls` lists every GLO-30 tile that touches the terrain window; `fetch.ensure_dem_tiles` pins them and leaves out a tile that does not exist (HTTP 403 or 404). `terrain.read_window` merges several tiles to one mosaic (`rasterio.merge`). The unit test uses synthetic tiles. A real window across a whole-degree line was **not run**. One assumption: tiles at 50 degrees north and beyond have fewer columns; `merge` then resamples to the first tile (not checked). The nine Romanian towns read one tile each and build to the same bytes.
 
 **Where (read).**
 
@@ -185,6 +198,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 
 ## 9. Sea level
 
+**Done (brief 42).** `town.yaml` `sea: {level_m}` (default 0) goes to `sea.sea_y`. Tested on a number only; no coastal town outside Romania was built.
+
 **Where (read).** `pipeline/pipeline/sea.py`: `SEA_LEVEL_M = 0.0`, used by `sea_y`. The value was measured on the Black Sea at Constanța in GEDTM30.
 
 **Effect.** A coastal town where the terrain model gives another sea surface gets a sea that floats or sinks (assumed). No failure.
@@ -192,6 +207,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 **Smallest change (proposal).** An optional key `sea: {level_m}`. Measure the median terrain over the sea for the new town first.
 
 ## 10. The deploy check requires EUBUCCO
+
+**Done (brief 42).** `scripts/deploy.sh` requires EUBUCCO in the credits only when `stats.by_height_method` holds a `eubucco_*` method. Checked by reading the script and `bash -n`; `scripts/deploy.sh` was not run (it sends files).
 
 **Where (read).** `scripts/deploy.sh`, the manifest check (about line 125): it requires the sources "OpenStreetMap", "EUBUCCO" and a terrain source (GEDTM30 or Copernicus).
 
@@ -208,6 +225,8 @@ Do not put another file under the name `romania-latest.osm.pbf`. The pin records
 **Smallest change.** None.
 
 ## 12. `pnpm e2e` fails on a clean machine
+
+**Done (brief 42).** Cause: the town menu is still open at that step when no other town is built, and the second click on `#town-btn` closed it. `viewer/scripts/e2e.mjs` now clicks the button only when the menu is hidden. `TOWN=fixture pnpm e2e` on a tree with no built Romanian town: ALL PASSED.
 
 **Where (measured).** `TOWN=fixture pnpm e2e` on 15 December 2026 in this worktree: 32 checks print PASS (one of them is a skip: "no other town is built"), then the step "menu entry of a missing town shows the error message" stops with a Playwright `TimeoutError` (the menu button is "not visible"). The step runs only when `towns/index.json` lists a town that has no release. On a clean machine, no town is built, so the step always runs.
 
