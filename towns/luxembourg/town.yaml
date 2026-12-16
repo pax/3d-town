@@ -1,0 +1,13 @@
+id: luxembourg
+name: Luxembourg
+# Test town of brief 42: a town outside Romania. It shows the porting keys; it is not in viewer/public/towns/index.json.
+centre: {lon: 6.1299, lat: 49.6112}   # Place Guillaume II, old town (assumed point; not measured against a way)
+size_m: 500
+buffer_m: 150
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+crs: "EPSG:32632"                      # UTM zone 32 N: the metric grid of the scene
+osm: {url: "https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf"}
+heights: {source: none}               # no height file: OSM heights, OSM floor counts and the defaults
+terrain: {source: glo30}              # GLO-30 only: no GEDTM30 window is pinned for this town
+sources_lock: sources.lock.luxembourg.json

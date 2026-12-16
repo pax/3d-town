@@ -4,7 +4,7 @@ First version · 15 December 2026 · Brief 40
 
 This guide takes you from a clone of the repository to a town that you can turn and inspect in a web browser. It also tells you how to add a town, how to check a build and how to publish it.
 
-The project builds Romanian town centres today. A town in another country needs code changes first. Read `porting-gaps.md` before you choose a town outside Romania. Read `sources-worldwide.md` for the data that replaces the Romanian sources.
+The project builds Romanian town centres and one test town outside Romania (Luxembourg, brief 42). A town in another country needs only `town.yaml` keys (`crs`, `osm`, `heights`, section 5.1) and a country where the OSM extract and a height source exist. Read `porting-gaps.md` before you choose a town outside Romania. Read `sources-worldwide.md` for the data that replaces the Romanian sources.
 
 **Status of each step.** Each command has one of these marks:
 
@@ -179,7 +179,12 @@ Copy a town of the same shape: `towns/sibiu/town.yaml` for one 500 m file, `town
 | `buffer_m` | yes | context ring around it (plain grey volumes). Must be 0 with `tile_m` |
 | `tile_m` | no | tiled release (schema 2). `size_m` must be an odd multiple of `tile_m` |
 | `forest` | no | woods and trees; needs `tile_m` |
-| `eubucco_region` | yes today | the NUTS 2 code of the centre, for example `RO12` (see `porting-gaps.md`, gap 3) |
+| `crs` | no (default `EPSG:3844`) | the metric grid of the scene: any projected CRS in metres that pyproj knows. Use the UTM zone of the centre (`EPSG:326NN` north, `EPSG:327NN` south). `manifest.origin.crs` carries it. The EUBUCCO match stays in `EPSG:3035`. Not with `aerial` |
+| `osm: {url}` | no (default: the Romania extract) | a Geofabrik `.osm.pbf` URL. The build pins the file by its name. Two towns of one country share one file |
+| `heights: {source}` | no (default `eubucco`) | `eubucco` or `none`. With `none`, the build reads no EUBUCCO file, `eubucco_region` is not needed, the credits do not list EUBUCCO, and each height comes from overrides, OSM tags and the defaults |
+| `eubucco_region` | yes when `heights.source` is `eubucco` | the NUTS 2 code of the centre, for example `RO12` (see `porting-gaps.md`, gap 3) |
+| `sea: {level_m}` | no (default 0) | the absolute elevation of the sea in the terrain model. Measure the median terrain over the sea first |
+| `sources_lock` | no | file name of the lock copy of the pins of this town, in `pipeline/` (default `sources.lock.json`). A town outside Romania uses its own file, so that the Romanian pins stay as they are |
 | `eubucco_transfer`, `eubucco_fill` | no | area-weighted heights, and EUBUCCO footprints where OSM has none. Measure first (`docs/data-sources.md`, section 2) |
 | `seed` | no (default 1) | seed of the colour variation |
 | `home_camera: {bearing, tilt, zoom}` | yes | first view |
@@ -235,7 +240,7 @@ Before you build, measure the data in a window around the centre: the number of 
 
 **Look at the pictures.** Tests do not find a wrong roof or a floating building. Open the town in the viewer, or look at the previews and screenshots, after each change.
 
-**End-to-end checks on a clean machine (run).** `TOWN=fixture pnpm e2e` printed 32 PASS lines, then stopped with a Playwright time-out in the step "menu entry of a missing town shows the error message". The step runs when `towns/index.json` lists a town without a release, which is always true before you build. `porting-gaps.md`, gap 12, records it. If Playwright has no browser, run `pnpm exec playwright install chromium` first (not run).
+**End-to-end checks on a clean machine (run).** `TOWN=fixture pnpm e2e` printed 32 PASS lines, then stopped with a Playwright time-out in the step "menu entry of a missing town shows the error message". The step ran with the menu open, and a second click on the menu button closed it. Brief 42 fixed the step (`porting-gaps.md`, gap 12). If Playwright has no browser, run `pnpm exec playwright install chromium` first (not run).
 
 **Two-build byte check.** Two builds of the same pinned inputs must give the same bytes. Check it after each change of the pipeline:
 
@@ -256,7 +261,7 @@ The manifest of a real town holds the build time (`built`), so it differs. Compa
 2. Run `scripts/deploy.sh` (a dry run). Read the plan.
 3. Run `scripts/deploy.sh --go`.
 
-The script sends the viewer build and the releases by `rsync`. It checks the files and the credits first. Today it requires EUBUCCO in the credits of each town (`porting-gaps.md`, gap 10). Any static host works; `docs/deploy.md` compares an Apache host and GitHub Pages.
+The script sends the viewer build and the releases by `rsync`. It checks the files and the credits first. It requires EUBUCCO in the credits of a town only when a height of the release comes from EUBUCCO (`porting-gaps.md`, gap 10). Any static host works; `docs/deploy.md` compares an Apache host and GitHub Pages.
 
 ## 8. Licences of a release
 
@@ -272,5 +277,5 @@ Each source has its own credit text. `sources-worldwide.md`, section 5, lists th
 ## 9. What this guide did not test
 
 - No real town was built: the pinned sources were on a disk that was not mounted. Sections 3.5, 6 (two-build check of a real town) and 7 are not run.
-- No town outside Romania was built. The backlog asks for that test before the guide is final. `porting-gaps.md` lists what we expect to fail, from reading the code.
+- One town outside Romania was built (Luxembourg, brief 42: UTM 32 N, `heights: none`, one OSM extract, one GLO-30 tile). Its build ran without code edits. We did not build a town outside Europe, a town with a coast, or a town on a whole-degree line. `porting-gaps.md` records what the run showed.
 - The commands of section 3.1 for a clean machine were not run on a clean machine.

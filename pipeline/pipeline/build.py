@@ -140,8 +140,21 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
 
 
 def build_town(town_yaml, out_dir=None):
-    t0 = time.time()
+    """Build one town. town.yaml `sources_lock: <file name>` (optional) names the lock copy of this town's pins, in the folder of
+    `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
+    lock = cfg.get("sources_lock")
+    if not lock:
+        return _build_town(town_yaml, out_dir, cfg)
+    saved, fetch.LOCK = fetch.LOCK, fetch.LOCK.with_name(lock)
+    try:
+        return _build_town(town_yaml, out_dir, cfg)
+    finally:
+        fetch.LOCK = saved
+
+
+def _build_town(town_yaml, out_dir, cfg):
+    t0 = time.time()
     town_dir = Path(town_yaml).resolve().parent
     tid, seed = cfg["id"], cfg.get("seed", 1)
     size, buf = cfg["size_m"], cfg["buffer_m"]

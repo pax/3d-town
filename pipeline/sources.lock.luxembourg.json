@@ -1,0 +1,18 @@
+{
+  "Copernicus_DSM_COG_10_N49_00_E006_00_DEM.tif": {
+    "bytes": 44266301,
+    "date": "2026-12-16",
+    "last_modified": "Mon, 09 May 2022 14:28:16 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "1fc44d9843c4b2ab3e8779eec3bf93b0f3e00c86f49a3b472659578a2219519d",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N49_00_E006_00_DEM/Copernicus_DSM_COG_10_N49_00_E006_00_DEM.tif"
+  },
+  "luxembourg-latest.osm.pbf": {
+    "bytes": 48163925,
+    "date": "2026-12-16",
+    "last_modified": "Wed, 16 Dec 2026 00:08:45 GMT",
+    "licence": "ODbL 1.0, © OpenStreetMap contributors",
+    "sha256": "3c8ca537b6e09f2e2fa3381b334e5bd168185f61797293b5565b52852aebfea7",
+    "url": "https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf"
+  }
+}
