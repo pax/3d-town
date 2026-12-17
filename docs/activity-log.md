@@ -550,3 +550,11 @@
 - **Decided:** merge with the known false crowns (pitches, a fountain, dark unmapped roofs), because the scene reads clearly better in parks and on slopes and each defect has a named fix; the alternative, to hold the module until the validation is good, keeps the blocks bare. Budget at 8% estimated to land under 10% real.
 - **Seen (overseer):** the Sibiu photo overlay and view, and the Brașov view at the foot of Tâmpa: trees fill the park and the slope plausibly and the forest layer is untouched; in the Sibiu overlay several crowns and a patch lie on a dark grey roof.
 - **Overseer's checks on merged `main` (briefs 42, 43, 44 together), run alone:** pipeline 516 passed, 30 skipped in 862 s; viewer 55 unit tests; e2e ALL PASSED on brasov, cluj, sibiu, timisoara, oradea.
+
+### 2026-12-17 — Brief 45: audit of the roof hint against the photo (Sonnet; overseer merged)
+
+- **Done:** contact sheets with the OSM outline for the 100 changed buildings that brief 44 had not compared; verdicts in `docs/calibration/roof-hint-audit.csv`. No code change.
+- **Measured (one reader, one pass, by eye):** 83 pitched, 1 flat, 14 mixed, 2 unclear. Cluj tall block: 48 / 0 / 8 / 1; Cluj area: 16 / 0 / 2 / 0. With brief 44's 47: of 147 changes, 1 is clearly wrong.
+- **Hard:** the overseer's first try used building centroids for the crops; for courtyard blocks the centroid lies in the yard or the street and the crop cannot be judged. The outline is required.
+- **Decided:** the rule stays for all groups (limit: over 20% flat in a group of at least 10; measured 0%). No override for the one flat tower: a per-building list is a cost that one roof does not justify.
+- **Seen (overseer):** the first Cluj tall block sheet (24 buildings): tile roofs under nearly every outline; fid 276 and 582 include grey flat parts, as the agent says.
