@@ -8,7 +8,7 @@ from shift53_measure import load, points, fit_points
 from pipeline import aerial
 
 CELL = 100.0
-MIN_PTS = 300
+MIN_PTS = 600
 RNG = 10.0
 
 
