@@ -78,8 +78,10 @@ turnul_cu_ceas:
     - {id: ne_slots, face: [v, 3.65, 1], along: [-10.5, -2.8], n: 6, w: 0.7, h: [22.3, 26.0], head: flat}
     - {id: sw_slots, face: [v, -8.35, -1], along: [-10.5, -2.8], n: 6, w: 0.7, h: [22.3, 26.0], head: flat}
     # gate passage through the tower along u (published: the tower is the town gate); round portals 3.4 x 4.5 m on both faces (size assumed)
-    - {id: portals, face: [u, -2.55, 1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, color: "#2B2420"}
-    - {id: portals_nw, face: [u, -10.75, -1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, color: "#2B2420"}
+    - {id: portals, face: [u, -2.55, 1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, arc: 7, color: "#2B2420"}
+    - {id: portals_nw, face: [u, -10.75, -1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, arc: 7, color: "#2B2420"}
+  # Brief 54: the gate buildings (CT16, CT17) get no windows. The photos of the NE side ("Stundturm, Schassburg, Nordostseite.JPG", CC BY-SA 3.0) and of
+  # the SE side show a blind crenellated wall with a blind arcade and plain roofs; no window is visible, so none is added. The two portals have 7 arc points.
   # clock faces as plain discs, 2.35 m (published 2.3 to 2.4 m; photo), centre 28.2 m, NW and SE (published); dial dark (photo Uhrturm)
   clocks:
     - {face: [u, -10.75, -1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B"}
