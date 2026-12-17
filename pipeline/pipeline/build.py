@@ -395,7 +395,8 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     trees, yard, stats = aerial_green.apply(
         cfg, tid, e0, n0, half, buildings,
         {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
-         "mapped": green, "forest": wood}, feats["trees"])
+         "mapped": green, "forest": wood,
+         "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}, feats["trees"])
     cfg["_aerial"]["trees_green"] = stats
     return {"trees": trees, "yard": yard, "stats": stats}
 

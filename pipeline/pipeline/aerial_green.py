@@ -36,6 +36,10 @@ OSM_MATCH_M = 3.0           # validation distance (spec 4.4)
 LAWN_LUM = 125.0            # a blob whose mean luminance is above this is a lawn, not a crown (set on the Sibiu and Brasov crops)
 GREEN_MIN_M2 = 25.0
 GREEN_VERTEX_PER_M = 1.0    # at most one vertex per metre of outline
+NO_CROWN_BUFFER_M = 2.0     # brief 46 rule 1: no crown and no yard green within this distance of a pitch, track, pool, fountain or water
+ROOF_INDEX = 0.13           # brief 46 rule 2: a disc whose mean vegetation index is below this and whose texture is below ROOF_TEXTURE is a roof
+ROOF_TEXTURE = 9.0          # (Sibiu hall roof: index 0.09 to 0.12, texture 2.7 to 8.9; real crowns: median index 0.18, texture 11.4)
+ROOF_OPEN_PX = 5            # yard green: a roof-like region must be at least this wide (2.5 m) to cut green
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
 
@@ -82,6 +86,17 @@ def vegetation(rgb):
     lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
     veg = ((G - R) / (lum + 10) > VEG_INDEX) & ((B - G) < SHADOW_BLUE) & (lum > MIN_LUM)
     return ndimage.binary_opening(veg, np.ones((3, 3), bool)), lum
+
+
+def roofness(rgb):
+    """Vegetation index and texture of an RGB crop (uint8), for the roof test of brief 46. Texture: standard deviation of the luminance in a
+    5 x 5 window (a crown has leaf texture, a roof is smooth). Return two float arrays."""
+    sm = ndimage.gaussian_filter(rgb.astype(np.float32), (SIGMA_PX, SIGMA_PX, 0))
+    lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
+    index = (sm[..., 1] - sm[..., 0]) / (lum + 10)
+    gray = rgb.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    m = ndimage.uniform_filter(gray, 5)
+    return index, np.sqrt(np.maximum(ndimage.uniform_filter(gray * gray, 5) - m * m, 0.0))
 
 
 def crowns(veg, lum):
@@ -141,9 +156,11 @@ def _simplify(g):
 
 def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
     """The work of one town. `masks`: dict of boolean arrays 'building', 'road' (road, square, water), 'mapped' (OSM green and forest),
-    'forest'. `osm_trees`: [(x, y)] local. Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
+    'forest'; 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
     grid = rgb_grid
     veg, lum = vegetation(grid.rgb)
+    index, texture = roofness(grid.rgb)
+    no_crown = grid.raster(masks["no_crown"].buffer(NO_CROWN_BUFFER_M)) if masks.get("no_crown") is not None and not masks["no_crown"].is_empty else np.zeros(veg.shape, bool)
     stats = {"method": METHOD, "veg_share": round(float(veg.mean()), 4)}
     raw = crowns(veg, lum)
     local = np.array([grid.to_local(c + 0.5, r + 0.5) for c, r, _ in raw]).reshape(-1, 2)
@@ -157,7 +174,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
             near = np.array([bool((np.hypot(*(local - p).T) <= OSM_MATCH_M).any()) for p in ot])
         stats.update(trees_found=len(raw), osm_trees=len(ot), osm_trees_matched=int(near.sum()),
                      osm_match_share=round(float(near.mean()), 3) if len(ot) else None)
-        keep = []
+        keep, removed1, removed2 = [], 0, 0
         for i in range(len(raw)):
             x, y = local[i]
             ci, ri = int(raw[i][0]), int(raw[i][1])
@@ -167,14 +184,31 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
                 continue
             if len(ot) and (np.hypot(*(ot - [x, y]).T) <= OSM_TREE_NEAR_M).any():
                 continue
+            if no_crown[ri, ci]:
+                removed1 += 1
+                continue
+            k = int(np.ceil(rad[i] / PX_M))
+            y0, x0 = max(ri - k, 0), max(ci - k, 0)
+            yy, xx = np.mgrid[y0:min(ri + k + 1, veg.shape[0]), x0:min(ci + k + 1, veg.shape[1])]
+            disk = np.hypot(yy - ri, xx - ci) <= k
+            if float(index[yy, xx][disk].mean()) < ROOF_INDEX and float(texture[yy, xx][disk].mean()) < ROOF_TEXTURE:
+                removed2 += 1
+                continue
             keep.append(i)
         out_trees = [(round(float(local[i][0]), 2), round(float(local[i][1]), 2), round(float(rad[i]), 1)) for i in keep]
         stats["trees_candidates"] = len(out_trees)
+        stats["trees_removed_no_crown_zone"], stats["trees_removed_roof"] = removed1, removed2
     green = None
     if want_green:
         free = ~(masks["building"] | masks["road"] | masks["mapped"] | masks["forest"])
         ground = free.copy()
-        yard = ndimage.binary_opening(veg & free, np.ones((3, 3), bool))
+        yard0 = ndimage.binary_opening(veg & free, np.ones((3, 3), bool))
+        zone = yard0 & no_crown
+        roofy = ndimage.binary_opening((index < ROOF_INDEX) & (texture < ROOF_TEXTURE), np.ones((ROOF_OPEN_PX, ROOF_OPEN_PX), bool))
+        roof = yard0 & ~zone & ndimage.binary_dilation(roofy, np.ones((3, 3), bool))
+        yard = yard0 & ~zone & ~roof
+        stats["green_m2_removed_no_crown_zone"] = round(float(zone.sum() * PX_M * PX_M), 1)
+        stats["green_m2_removed_roof"] = round(float(roof.sum() * PX_M * PX_M), 1)
         lab, n = ndimage.label(yard)
         sizes = ndimage.sum(yard, lab, range(1, n + 1)) if n else []
         ok = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M >= GREEN_MIN_M2])
@@ -200,7 +234,7 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
     grid = Grid(ortho, e0, n0, half, shift)
     built = shapely.union_all([b.poly for b in buildings]).buffer(BUILDING_GROW_M) if buildings else shapely.Polygon()
     masks = {"building": grid.raster(built), "road": grid.raster(geoms["road"]), "mapped": grid.raster(geoms["mapped"]),
-             "forest": grid.raster(geoms["forest"])}
+             "forest": grid.raster(geoms["forest"]), "no_crown": geoms.get("no_crown")}
     trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")))
     log.info("aerial %s trees/green: %s", town_id, stats)
     if os.environ.get("AERIAL_DEBUG_DIR"):      # debug: the result as JSON, for the picture scripts
