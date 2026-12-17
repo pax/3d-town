@@ -84,7 +84,7 @@ class JumpField(ShiftField):
         return tuple(np.where(big, o[1], o[0]).reshape(shape) for o in out)
 
 
-def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, support=None, fill="mean", jump=None, rng=5.0, near=0.5):
+def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, support=None, support_n=1, fill="mean", jump=None, rng=5.0, near=0.5):
     """Field from raw block fits. sharp_keep: a block with sharpness at or above it is never refused as an outlier. fill: 'mean' (brief 53) or
     'side' (mean of the neighbours within 3 m of the nearest accepted neighbour). jump: None (bilinear) or the jump size for nearest values."""
     nx, ny = raw["nx"], raw["ny"]
@@ -105,7 +105,7 @@ def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, support=Non
             if len(nb) >= 2 and np.any(np.abs(rawv[j, i] - np.median(nb, 0)) > outlier):
                 if sharp_keep is not None and sh[j, i] >= sharp_keep:
                     continue
-                if support is not None and np.any(np.all(np.abs(nb - rawv[j, i]) <= support, axis=1)):
+                if support is not None and np.all(np.abs(nb - rawv[j, i]) <= support, axis=1).sum() >= support_n:
                     continue            # a neighbour agrees with the block: a jump with a second block on this side, not an alias
                 acc[j, i] = np.nan
     ok = ~np.isnan(acc[..., 0])
@@ -182,7 +182,7 @@ def prepare(tid, cache):
     ortho = aerial.Ortho(tid); grad = _gradient(ortho)
     fit = json.loads((BASE / tid / "manifest.json").read_text())["stats"]["aerial"]["fit"]
     scene = (fit["dx"], fit["dy"])
-    cen = [b["centroid"] for b in json.loads((BASE / tid / "buildings.json").read_text())["buildings"].values() if b.get("kind") == "building"]
+    cen = [(b["centroid"][0], -b["centroid"][1]) for b in json.loads((BASE / tid / "buildings.json").read_text())["buildings"].values() if b.get("kind") == "building"]
     return cfg, rings, e0, n0, ortho, grad, scene, cen
 
 
@@ -195,7 +195,20 @@ def cached(tid, cache, name, fn):
 
 if __name__ == "__main__":
     cache = sys.argv[1]
-    DESIGNS = {"aerial.fit_field": None}      # whatever aerial.py holds now; the cached designs of brief 56 are in designs2.txt
+    # "aerial.fit_field" is whatever aerial.py holds on PYTHONPATH (run once with the code of main and once with the branch); the others
+    # are the cached designs of brief 56 (assembly rules of `assemble`; block fits cached).
+    DESIGNS = {
+        "aerial.fit_field": None,
+        "150_bil_nosup_L0": dict(block=150, rng=10.0, lam=0.0, kw=dict(min_pts=400, fill="side")),
+        "L.02_bil_sup2_m400": dict(block=150, rng=10.0, lam=0.02, kw=dict(min_pts=400, support=2.0, fill="side")),
+        "L.02_jump_sup2_m400": dict(block=150, rng=10.0, lam=0.02, kw=dict(min_pts=400, jump=3.0, support=2.0, fill="side")),
+        "L.02_bil_sup2n2_m400": dict(block=150, rng=10.0, lam=0.02, kw=dict(min_pts=400, support=2.0, support_n=2, fill="side")),
+        "L.02_bil_sup2n3_m400": dict(block=150, rng=10.0, lam=0.02, kw=dict(min_pts=400, support=2.0, support_n=3, fill="side")),
+        "L.01_bil_sup2_m400": dict(block=150, rng=10.0, lam=0.01, kw=dict(min_pts=400, support=2.0, fill="side")),
+        "L.03_bil_sup2_m400": dict(block=150, rng=10.0, lam=0.03, kw=dict(min_pts=400, support=2.0, fill="side")),
+    }
+    if len(sys.argv) > 1 and sys.argv[-1] == "--main":
+        DESIGNS = {"aerial.fit_field": None}; sys.argv.pop()
     for tid in sys.argv[2:]:
         cfg, rings, e0, n0, ortho, grad, scene, cen = prepare(tid, cache)
         for name, d in DESIGNS.items():
