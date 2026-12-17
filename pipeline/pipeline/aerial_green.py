@@ -44,12 +44,13 @@ YARD_CLOSE_PX = 3           # brief 49 part A: the yard mask is closed with a di
 YARD_HOLE_M2 = 60.0         # ... and a hole of at most this area inside it is filled. Only unmapped ground without a pitch zone or a roof gets green
 GROUND_PALETTE = {"paved": (146, 146, 130), "bare": (156, 148, 118)}    # brief 49: no channel above the terrain base (158, 162, 134); between terrain and road
 GROUND_CLASSES = ("paved", "bare")      # tint palette index 2 and 3 (0 white, 1 yard green)
-GROUND_LUM_MIN = 70.0       # a darker pixel is deep shadow: unknown
-GROUND_SAT_PAVED = 0.12     # saturation (max - min) / (luminance + 10) below this, green excess (G - R) / (lum + 10) below 0.07 and |R - B| / (lum + 10) below 0.10: paved
+GROUND_LUM_MIN = 70.0       # a darker pixel is deep shadow: unknown; so is a pixel with a blue cast (B - G above SHADOW_BLUE) and lum below GROUND_BLUE_LUM
+GROUND_BLUE_LUM = 100.0
+GROUND_SAT_PAVED = 0.16     # saturation (max - min) / (luminance + 10) below this, green excess (G - R) / (lum + 10) below 0.07 and (R - B) / (lum + 10) below 0.10: paved (sunlit asphalt has a blue cast)
 GROUND_WARM_BARE = 0.10     # bare: (R - B) / (lum + 10) at least this, saturation at least 0.12, lum above 100, green excess between -0.06 and 0.12
 GROUND_WINDOW_PX = 9        # smoothing: a class stays where at least GROUND_AGREE of the ground pixels in a 4.5 m window agree (a car park with cars is one surface)
 GROUND_AGREE = 0.5
-GROUND_HOLE_M2 = 40.0       # then the class map is closed like the yard mask (disc 1.5 m) and holes up to this area fill
+GROUND_HOLE_M2 = 100.0       # then the class map is closed like the yard mask (disc 1.5 m) and holes up to this area fill
 GROUND_MIN_M2 = 20.0        # a patch of a class below this area goes
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
@@ -133,8 +134,8 @@ def ground_classes(rgb, ground):
     lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
     sat = (sm.max(-1) - sm.min(-1)) / (lum + 10)
     warm, gex = (R - B) / (lum + 10), (G - R) / (lum + 10)
-    ok = (lum >= GROUND_LUM_MIN) & ((B - G) < SHADOW_BLUE) & ground
-    paved = ok & (sat < GROUND_SAT_PAVED) & (gex < 0.07) & (np.abs(warm) < 0.10)
+    ok = (lum >= GROUND_LUM_MIN) & (((B - G) < SHADOW_BLUE) | (lum >= GROUND_BLUE_LUM)) & ground
+    paved = ok & (sat < GROUND_SAT_PAVED) & (gex < 0.07) & (warm < 0.10)
     bare = ok & ~paved & (warm >= GROUND_WARM_BARE) & (sat >= 0.12) & (gex > -0.06) & (gex < 0.12) & (lum > 100)
     den = ndimage.uniform_filter(ground.astype(np.float32), GROUND_WINDOW_PX)
     out = []
