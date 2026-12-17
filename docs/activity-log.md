@@ -588,3 +588,11 @@
 - **Not measured:** frame time and GPU memory; a yard across a tile border; steep yards; switch-off bytes for Timișoara and Brașov; two-build check for Brașov, Timișoara, Oradea.
 - **Seen (overseer):** Brașov yards after (soft green patches in yards, none on streets) and the wall meadow before and after: the meadow is now green with bare gaps where it was one rectangle; it reads as ground cover, but it is mottled.
 - **Checks (overseer, merged `main`):** pipeline `520 passed, 30 skipped in 1138.15s`; viewer 55 unit tests. e2e, first pass at a load average of about 25 (jobs of other projects): Sibiu and Oradea ALL PASSED; Brașov, Cluj and Timișoara each 1 FAIL, `first view: at most 3 MB` (5.96 and 5.16 MB read for Brașov and Cluj). Rerun at a lower load: ALL PASSED, 2.73, 2.66, 2.53 MB. Same release both times, so the check depends on load. Brief 51 finds the cause.
+
+### 2026-12-17 — Brief 51: the first view loaded the whole town on a slow link (Sonnet; overseer merged)
+
+- **Done:** `armFirstView` in `viewer/src/main.ts`: the 3 s idle wait of the first view starts when no settle is pending and the tile loader is idle. Before, a timer ended the first view 3 s after the first frame. New script `viewer/scripts/first-view-cpu.mjs` (options `--rates`, `--runs`, `--net`).
+- **Measured (agent):** CPU throttling at rates 1 to 64 did not change the file list. A network limit did: Cluj at 300 and 1,000 KB/s with 100 ms latency loaded 9 tiles, 4.97 MB before the fix; 3 tiles, 2.47 MB after. After the fix, five runs each at CPU rates 1, 4, 8: one file list for Brașov (2.54 MB) and one for Cluj (2.47 MB), release files only.
+- **Wrong turn (overseer):** twice I logged this as a flaky check under CPU load and assumed the measurement was wrong. The viewer was wrong: a visitor on a slow link got all tiles in the first view, which is the case the 3 MB budget exists for.
+- **Assumed, not measured:** the failures of 2026-12-16 and 2026-12-17 came from slow tile responses on a busy machine; no file list of a failing run exists. Brașov did not fail at the network rates tried.
+- **Checks (overseer, merged `main`, two builder agents running, load about 14):** 55 unit tests; `pnpm build` ok; e2e ALL PASSED on Cluj (2.66 MB) and Brașov (2.73 MB).
