@@ -126,16 +126,17 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             trans = np.column_stack([p[:, 0], ground[sel] - forest_mod.GROUND_DROP_M, -p[:, 1]])
             scale = np.column_stack([sizes[sel, 0], sizes[sel, 1], sizes[sel, 0]])
             instances[ij]["forest_trees"] = (*proto, trans, scale)
+    tints = {ij: {} for ij in grid}
     if aerial:      # brief 43: the trees and yard green of the aerial stage, each tile within its gzip budget
         from . import aerial_green
         from .export import _glb_v2
         for ij, layers in grid.items():
-            aerial_green.fit_layers(layers, terrain, aerial, _glb_v2, tiling.local_box(*ij), normals[ij], instances[ij])
+            aerial_green.fit_layers(layers, terrain, aerial, _glb_v2, tiling.local_box(*ij), normals[ij], instances[ij], tints[ij])
     tiles = {}
     for ij, layers in grid.items():
         arrays = {k: l.arrays() for k, l in layers.items()}
         tiles[ij] = {"layers": {k: v for k, v in arrays.items() if v is not None},
-                     "normals": normals[ij], "instances": instances[ij]}
+                     "normals": normals[ij], "instances": instances[ij], "tint": tints[ij] or None}
     return tiles, bases
 
 
