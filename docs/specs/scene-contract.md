@@ -300,6 +300,11 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - With the switch on, the tint texture of v2.16 gets two more palette entries: paved (146, 146, 130) and bare (156, 148, 118), on unmapped ground only. No channel is brighter than the terrain base colour. Minimum patch 20 m². `manifest.stats.aerial.ground_tint` holds the m² per class.
 - Budget: unchanged.
 
+## v2.19: aerial shift field (accepted 2026-12-17, from brief 53)
+
+- `manifest.stats.aerial.shift_field`, optional: `{"origin_m": [x, y], "cell_m": [w, h], "dx": [[...]], "dy": [[...]]}`. `origin_m` is the south-west corner of the block grid in local metres. `dx` and `dy` are the shift in metres (east, north), rows from south to north, columns from west to east, one value for each block centre. `stats.aerial.shift_m` stays the scene shift. The viewer ignores the field.
+- The field changes the roof colours, crowns and yard green of every aerial town (`docs/specs/aerial-extractor.md` §8).
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -324,3 +329,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.16 (2026-12-17): yard green is a 1 m tint texture on the terrain (`TEXCOORD_0`, palette PNG); `tint_png_bytes`.
 - v2.17 (2026-12-17): `aerial.grade.gain`; `stats.aerial.fit.sharpness` and `accepted_by`; `grade_gain`.
 - v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
+- v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
