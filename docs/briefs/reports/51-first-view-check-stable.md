@@ -30,7 +30,7 @@ Wire sizes here count the files of the release only (no shell). The e2e check ad
 ## Tests
 
 - `pnpm test`: 55 passed. `pnpm build`: ok.
-- `pnpm e2e`: fixture, fixture-tiled, brasov: ALL PASSED. Cluj: see the end of this report.
+- `pnpm e2e`: fixture, fixture-tiled, brasov: ALL PASSED. Cluj: ALL PASSED (first view 2.66 MB, 3 tiles).
 
 ## Not verified
 
