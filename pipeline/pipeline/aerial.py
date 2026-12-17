@@ -271,8 +271,9 @@ class ShiftField:
 
     def at(self, x, y):
         x, y = np.asarray(x, float), np.asarray(y, float)
-        idx = [(y - self.miny) / self.ch - 0.5, (x - self.minx) / self.cw - 0.5]
-        return (ndimage.map_coordinates(self.dx, idx, order=1, mode="nearest"), ndimage.map_coordinates(self.dy, idx, order=1, mode="nearest"))
+        shape = np.broadcast(x, y).shape
+        idx = [np.atleast_1d((y - self.miny) / self.ch - 0.5), np.atleast_1d((x - self.minx) / self.cw - 0.5)]
+        return tuple(ndimage.map_coordinates(a, idx, order=1, mode="nearest").reshape(shape) for a in (self.dx, self.dy))
 
     def to_stats(self):
         return {"origin_m": [self.minx, self.miny], "cell_m": [round(self.cw, 2), round(self.ch, 2)],
