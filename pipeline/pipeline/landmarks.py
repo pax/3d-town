@@ -248,17 +248,17 @@ def wallpoly(face, pts_ah, offset=0.05):
     return tris if nrm @ out > 0 else tris[:, ::-1]
 
 
-def _opening_outline(c, w, h0, h1, head):
+def _opening_outline(c, w, h0, h1, head, arc=None):
     """Outline of one opening centred at `c` (along), width `w`, foot h0, top h1 (the crown for an arched head)."""
     if head == "flat":
         return [(c - w / 2, h0), (c + w / 2, h0), (c + w / 2, h1), (c - w / 2, h1)]
     if head == "round":
         hs, r = h1 - w / 2, w / 2
-        arc = [(c + r * np.cos(t), hs + r * np.sin(t)) for t in np.radians(np.linspace(0, 180, 3))]
+        arc = [(c + r * np.cos(t), hs + r * np.sin(t)) for t in np.radians(np.linspace(0, 180, arc or 3))]
         return [(c - r, h0), (c + r, h0)] + arc
     if head == "lancet":                  # two arcs of radius w: the apex rises 0.87 w
         hs = h1 - 0.866 * w
-        t = np.radians(np.linspace(0, 60, 2))
+        t = np.radians(np.linspace(0, 60, arc or 2))
         right = [(c - w / 2 + w * np.cos(a), hs + w * np.sin(a)) for a in t]
         left = [(c + w / 2 - w * np.cos(a), hs + w * np.sin(a)) for a in t[::-1]]
         return [(c - w / 2, h0), (c + w / 2, h0)] + right[:-1] + left
@@ -268,7 +268,7 @@ def _opening_outline(c, w, h0, h1, head):
 def openings(parts, P):
     """Brief 52: painted openings and clock discs from the YAML keys `openings` and `clocks` of a landmark.
     Opening entry: face [axis, coord, sign]; bays `along` [a0, a1] and `n` (one opening centred in each bay), or `at` (centres);
-    `skip` (bay indices); `w`; `h` [foot, top]; `head` flat | round | lancet; `color`; `offset`. One part for each entry.
+    `skip` (bay indices); `w`; `h` [foot, top]; `head` flat | round | lancet; `arc` (points on the head curve; default 3 round, 2 lancet); `color`; `offset`. One part for each entry.
     Clock entry: face; `along`; `h` (centre); `r`; `color`; `rim` (colour of the ring, 0.15 m wide)."""
     base = P.get("openings_color", "#3A322B")
     for k, e in enumerate(P.get("openings") or []):
@@ -282,7 +282,7 @@ def openings(parts, P):
             cs = [a0 + bay * (i + 0.5) for i in range(e["n"]) if i not in e.get("skip", [])]
         tris = []
         for c in cs:
-            tris.append(wallpoly(face, _opening_outline(c, e["w"], e["h"][0], e["h"][1], e.get("head", "flat")), e.get("offset", 0.05)))
+            tris.append(wallpoly(face, _opening_outline(c, e["w"], e["h"][0], e["h"][1], e.get("head", "flat"), e.get("arc")), e.get("offset", 0.05)))
         parts.add(f"OP.{e.get('id', k)}", np.concatenate(tris), e.get("color", base))
     for k, e in enumerate(P.get("clocks") or []):
         face, c, h, r = tuple(e["face"]), e["along"], e["h"], e["r"]
