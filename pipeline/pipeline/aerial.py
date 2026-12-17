@@ -202,21 +202,23 @@ def _gradient(ortho):
     return np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1))
 
 
-def _search(grad, ortho, P, rng_m=FIT_RANGE_M, step=FIT_STEP_M):
+def _search(grad, ortho, P, rng_m=FIT_RANGE_M, step=FIT_STEP_M, prior=None, pull=0.0):
     """The shift search of brief 34 on the points P (EPSG:3844, N x 2): coarse grid of 0.5 m, fine grid around the best cell. Return
-    (dx, dy, ratio against the zero shift, sharpness, best shift on the border of the search)."""
+    (dx, dy, ratio against the zero shift, sharpness, best shift on the border of the search). With `prior` (dx, dy) and `pull` (brief 56)
+    the best cell maximises gradient * (1 - pull * distance from the prior in metres); ratio and sharpness stay raw."""
+    key = (lambda g: g[0]) if not pull else (lambda g: g[0] * (1.0 - pull * math.hypot(g[1] - prior[0], g[2] - prior[1])))
     def score(dx, dy):
         c, r = ortho.to_px(P[:, 0] + dx, P[:, 1] + dy)
         return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
 
     coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
     grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
-    best = max(grid)
+    best = max(grid, key=key)
     far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= FIT_SHARP_FAR_M]
     sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
     fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
             for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
-    s, dx, dy = max(fine)
+    s, dx, dy = max(fine, key=key)
     s0 = score(0.0, 0.0)
     ratio = s / s0 if s0 > 0 else 1.0
     return dx, dy, ratio, sharp, abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
@@ -251,14 +253,22 @@ def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
     return out
 
 
-# Shift field (brief 53): the best shift drifts across a scene (measured 2 to 6 m). One shift for each block of about FIELD_BLOCK_M, bilinear between
-# the block centres. A block shift is used when it passes the trust rule of brief 50 and does not stand out from its neighbours; else the
-# mean of its accepted neighbours stands in (the scene shift when it has fewer than two). A scene whose accepted block shifts all lie within
+# Shift field (brief 53, changed in brief 56): the best shift drifts across a scene (measured 2 to 6 m) and in Timișoara it jumps by 8 to 11 m
+# along a wobbly line (the lean of roofs away from the nadir of two photo frames, assumed). One shift for each block of about FIELD_BLOCK_M,
+# bilinear between the block centres. A block shift is used when it passes the trust rule of brief 50. The search window is FIELD_RANGE_M and
+# the search leans towards the scene shift (FIELD_PULL): without the lean, parallel streets give false peaks 4 to 8 m away (Sibiu). A block
+# that stands out from its accepted neighbours is refused, unless one of them agrees with it (FIELD_SUPPORT_M): then it is a jump with a
+# second block on its side, not a false peak. A refused block takes the mean of the neighbours that lie within 3 m of its nearest accepted
+# neighbour (its own side of a jump); the scene shift when it has fewer than two. A scene whose accepted block shifts all lie within
 # FIELD_NEAR_M of the scene shift gets no field: the build then runs the single shift of today, byte for byte.
 
-FIELD_BLOCK_M = 300.0
-FIELD_MIN_POINTS = 1500     # outline points in a block (1 per metre of outline) for its own fit
-FIELD_OUTLIER_M = 3.0       # a block shift this far (east or north) from the median of its accepted neighbours is refused
+FIELD_BLOCK_M = 150.0
+FIELD_MIN_POINTS = 400      # outline points in a block (1 per metre of outline) for its own fit
+FIELD_RANGE_M = 10.0        # search window of a block fit (the scene fit keeps FIT_RANGE_M)
+FIELD_PULL = 0.02           # share of the gradient that one metre from the scene shift costs (0.03 already hurts Timișoara; 0.01 lets Sibiu alias)
+FIELD_OUTLIER_M = 3.0       # a block shift this far (east or north) from the median of its accepted neighbours is refused ...
+FIELD_SUPPORT_M = 2.0       # ... unless an accepted neighbour lies within this distance (east and north) of it
+FIELD_SIDE_M = 3.0
 FIELD_NEAR_M = 0.5
 
 
@@ -308,19 +318,19 @@ def fit_field(ortho, rings, e0, n0, scene, trace=None):
                 continue
             if len(Pb) > 20000:
                 Pb = Pb[np.linspace(0, len(Pb) - 1, 20000).astype(int)]
-            dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb)
+            dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb, rng_m=FIELD_RANGE_M, prior=scene, pull=FIELD_PULL)
             ok = (ratio >= FIT_MIN_RATIO or sharp >= FIT_MIN_SHARP) and not edge
             info[j, i] = {"points": int(len(Pb)), "dx": dx, "dy": dy, "ratio": ratio, "sharp": sharp, "why": None if ok else "not trusted"}
             if ok:
                 acc[j, i] = (dx, dy)
     raw = acc.copy()
-    for j in range(ny):      # a block that stands out from its accepted neighbours is refused (decided on the first pass, not one after the other)
+    for j in range(ny):      # a block that stands out from its accepted neighbours, with none that agrees, is refused (decided on the first pass)
         for i in range(nx):
             if np.isnan(raw[j, i, 0]):
                 continue
             nb = np.array([raw[b, a] for b in range(max(j - 1, 0), min(j + 2, ny)) for a in range(max(i - 1, 0), min(i + 2, nx))
                            if (a, b) != (i, j) and not np.isnan(raw[b, a, 0])])
-            if len(nb) >= 2 and np.any(np.abs(raw[j, i] - np.median(nb, 0)) > FIELD_OUTLIER_M):
+            if len(nb) >= 2 and np.any(np.abs(raw[j, i] - np.median(nb, 0)) > FIELD_OUTLIER_M) and not np.any(np.all(np.abs(nb - raw[j, i]) <= FIELD_SUPPORT_M, axis=1)):
                 acc[j, i] = np.nan
                 info[j, i]["why"] = "outlier"
     ok = ~np.isnan(acc[..., 0])
@@ -330,7 +340,11 @@ def fit_field(ortho, rings, e0, n0, scene, trace=None):
             if ok[j, i]:
                 full[j, i] = acc[j, i]
                 continue
-            nb = np.array([acc[b, a] for b in range(max(j - 1, 0), min(j + 2, ny)) for a in range(max(i - 1, 0), min(i + 2, nx)) if ok[b, a]])
+            pos = [(b, a) for b in range(max(j - 1, 0), min(j + 2, ny)) for a in range(max(i - 1, 0), min(i + 2, nx)) if ok[b, a]]
+            nb = np.array([acc[b, a] for b, a in pos])
+            if len(nb) >= 2:      # the neighbours on the side of the nearest one: across a jump the mean of both sides would fit neither
+                nearest = nb[int(np.argmin([math.hypot(b - j, a - i) for b, a in pos]))]
+                nb = nb[np.all(np.abs(nb - nearest) <= FIELD_SIDE_M, axis=1)]
             full[j, i] = nb.mean(0) if len(nb) >= 2 else scene
     if trace is not None:
         for (j, i), d in info.items():

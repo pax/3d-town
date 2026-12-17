@@ -99,6 +99,17 @@ def test_field_follows_a_drift_and_is_none_for_a_constant_shift():
     assert aerial.fit_field(o, [p.exterior for p in polys], e0, n0, (2.0, 0.0)) is None
 
 
+def test_field_follows_a_jump_of_8_m_beyond_the_old_window():
+    """Brief 56: roofs 4 m east of their outlines in the west and 4 m west of them in the east (a jump of 8 m, the east shift of Cluj-Napoca). The
+    search window of a block (10 m) holds both; the shift is far from the scene shift 0, so a block value is not copied across the jump."""
+    o, polys, e0, n0 = _drift_image(lambda x: 4.0 if x < 40 else -4.0)
+    f = aerial.fit_field(o, [p.exterior for p in polys], e0, n0, (0.0, 0.0))
+    assert f is not None
+    (w,), _ = f.at(np.array([-90.0]), np.array([0.0]))
+    (e,), _ = f.at(np.array([180.0]), np.array([0.0]))
+    assert abs(w - 4.0) <= 1.0 and abs(e + 4.0) <= 1.0, (w, e)
+
+
 def test_grade_is_set_and_cleared_by_the_roof_stage():
     o = FakeOrtho(np.full((100, 100, 3), 120, np.uint8))
     bs = [Building(fid=1, osm="way/1", poly=box(-20, -20, -6, -6), height_m=9.0)]

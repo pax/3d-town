@@ -14,7 +14,24 @@ ROOT = Path(__file__).resolve().parent.parent
 REF = json.loads((ROOT / "docs/briefs/reports/56-reference.json").read_text())
 
 
-def block_fits(ortho, rings, e0, n0, block, rng, grad):
+def search_prior(grad, ortho, P, rng_m, prior, lam, step=0.25):
+    """`_search` with a pull to `prior`: the best cell maximises score * (1 - lam * distance to prior in m); ratio and sharpness stay raw."""
+    def score(dx, dy):
+        c, r = ortho.to_px(P[:, 0] + dx, P[:, 1] + dy)
+        return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
+    pen = lambda s, dx, dy: s * (1 - lam * math.hypot(dx - prior[0], dy - prior[1]))
+    coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
+    grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
+    best = max(grid, key=lambda g: pen(*g))
+    far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= 3.0]
+    sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
+    fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b) for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
+    s, dx, dy = max(fine, key=lambda g: pen(*g))
+    s0 = score(0.0, 0.0)
+    return dx, dy, (s / s0 if s0 > 0 else 1.0), sharp, abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
+
+
+def block_fits(ortho, rings, e0, n0, block, rng, grad, two_stage=False, prior=None, lam=0.0):
     """Raw fit of each block of about `block` m (same geometry as aerial.fit_field): dict with the grid and a list of fits."""
     P = np.vstack([shapely.get_coordinates(shapely.line_interpolate_point(r, np.arange(0.0, r.length, 1.0))) for r in rings])
     minx, miny = P.min(0); maxx, maxy = P.max(0)
@@ -33,7 +50,14 @@ def block_fits(ortho, rings, e0, n0, block, rng, grad):
                 fits[j, i] = dict(n=int(len(Pb))); continue
             if len(Pb) > 20000:
                 Pb = Pb[np.linspace(0, len(Pb) - 1, 20000).astype(int)]
-            dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb, rng_m=rng)
+            if two_stage:       # the window of today first; the wide window only when the best shift lies on the border of the narrow one
+                dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb)
+                if edge:
+                    dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb, rng_m=rng)
+            elif lam:
+                dx, dy, ratio, sharp, edge = search_prior(grad, ortho, Pb, rng, prior, lam)
+            else:
+                dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb, rng_m=rng)
             fits[j, i] = dict(n=int(m.sum()), dx=dx, dy=dy, ratio=ratio, sharp=sharp, edge=bool(edge))
     return dict(minx=minx, miny=miny, cw=cw, ch=ch, nx=nx, ny=ny, fits=fits)
 
@@ -60,7 +84,7 @@ class JumpField(ShiftField):
         return tuple(np.where(big, o[1], o[0]).reshape(shape) for o in out)
 
 
-def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, fill="mean", jump=None, rng=5.0, near=0.5):
+def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, support=None, fill="mean", jump=None, rng=5.0, near=0.5):
     """Field from raw block fits. sharp_keep: a block with sharpness at or above it is never refused as an outlier. fill: 'mean' (brief 53) or
     'side' (mean of the neighbours within 3 m of the nearest accepted neighbour). jump: None (bilinear) or the jump size for nearest values."""
     nx, ny = raw["nx"], raw["ny"]
@@ -81,6 +105,8 @@ def assemble(raw, scene, min_pts=1500, outlier=3.0, sharp_keep=None, fill="mean"
             if len(nb) >= 2 and np.any(np.abs(rawv[j, i] - np.median(nb, 0)) > outlier):
                 if sharp_keep is not None and sh[j, i] >= sharp_keep:
                     continue
+                if support is not None and np.any(np.all(np.abs(nb - rawv[j, i]) <= support, axis=1)):
+                    continue            # a neighbour agrees with the block: a jump with a second block on this side, not an alias
                 acc[j, i] = np.nan
     ok = ~np.isnan(acc[..., 0])
     own = int(ok.sum())
@@ -127,6 +153,15 @@ def score_field(tid, field, scene, cen, h):
     if tid == "timisoara":
         k = xy[:, 1] > 300
         out["north_med"] = float(np.median(r[k])); out["north_n"] = int(k.sum())
+        # brief 55 strip reference (50 m strips, north shift only, median of three): all buildings with y > 300, not only those in trusted cells
+        rows = [q for q in json.loads(Path("/Volumes/geana/NAS-devbox/3d-cities/work/step-55/strips_ns_50_all.json").read_text())[tid]["rows"] if not q["skip"] and q["trust"]]
+        c = np.array([q["c"] for q in rows]); sv = np.array([q["dy"] for q in rows])
+        sm = np.array([np.median(sv[max(0, i - 1):i + 2]) for i in range(len(sv))])
+        a = np.array(cen)
+        a = a[a[:, 1] > 300]
+        fd = np.array([float(field.at(x, y)[1]) if field is not None else scene[1] for x, y in a])
+        rr = np.abs(fd - np.interp(a[:, 1], c, sm))
+        out["strip_med"], out["strip_over2"], out["strip_n"] = float(np.median(rr)), int((rr > 2).sum()), len(rr)
     return out
 
 
@@ -160,14 +195,7 @@ def cached(tid, cache, name, fn):
 
 if __name__ == "__main__":
     cache = sys.argv[1]
-    DESIGNS = {
-        "old": None,
-        "150_r10_bil": dict(block=150, rng=10.0, kw=dict(min_pts=700)),
-        "150_r10_jump": dict(block=150, rng=10.0, kw=dict(min_pts=700, jump=3.0)),
-        "150_r10_jump_sk": dict(block=150, rng=10.0, kw=dict(min_pts=700, jump=3.0, sharp_keep=1.2, fill="side")),
-        "100_r10_jump_sk": dict(block=100, rng=10.0, kw=dict(min_pts=400, jump=3.0, sharp_keep=1.2, fill="side")),
-        "150_r8_jump_sk": dict(block=150, rng=8.0, kw=dict(min_pts=700, jump=3.0, sharp_keep=1.2, fill="side")),
-    }
+    DESIGNS = {"aerial.fit_field": None}      # whatever aerial.py holds now; the cached designs of brief 56 are in designs2.txt
     for tid in sys.argv[2:]:
         cfg, rings, e0, n0, ortho, grad, scene, cen = prepare(tid, cache)
         for name, d in DESIGNS.items():
@@ -176,12 +204,12 @@ if __name__ == "__main__":
                 ho = aerial.fit_field(ortho, rings[0::2], e0, n0, scene)
                 own = ""
             else:
-                raw = cached(tid, cache, f"b{d['block']}r{int(d['rng'])}", lambda: block_fits(ortho, rings, e0, n0, d["block"], d["rng"], grad))
-                rawh = cached(tid, cache, f"b{d['block']}r{int(d['rng'])}h", lambda: block_fits(ortho, rings[0::2], e0, n0, d["block"], d["rng"], grad))
+                raw = cached(tid, cache, f"b{d['block']}r{int(d['rng'])}{'t' if d.get('two') else ''}{'L%g' % d['lam'] if d.get('lam') else ''}", lambda: block_fits(ortho, rings, e0, n0, d["block"], d["rng"], grad, d.get("two", False), scene, d.get("lam", 0.0)))
+                rawh = cached(tid, cache, f"b{d['block']}r{int(d['rng'])}{'t' if d.get('two') else ''}{'L%g' % d['lam'] if d.get('lam') else ''}h", lambda: block_fits(ortho, rings[0::2], e0, n0, d["block"], d["rng"], grad, d.get("two", False), scene, d.get("lam", 0.0)))
                 f, o, tot = assemble(raw, scene, rng=d["rng"], **d["kw"])
                 ho = assemble(rawh, scene, rng=d["rng"], **{**d["kw"], "min_pts": d["kw"]["min_pts"] // 2})[0]
                 own = "own %d/%d" % (o, tot)
             s = score_field(tid, f, scene, cen, cfg['size_m'] / 2)
             print("%-11s %-17s n=%4d med %.2f over2 %.3f %s holdout %.4f %s" % (
-                tid, name, s["n"], s["med"], s["over2"], ("north_med %.2f (%d)" % (s["north_med"], s["north_n"])) if "north_med" in s else "",
+                tid, name, s["n"], s["med"], s["over2"], ("north_med %.2f (%d) strips: med %.2f over2 %d/%d" % (s["north_med"], s["north_n"], s["strip_med"], s["strip_over2"], s["strip_n"])) if "north_med" in s else "",
                 holdout(ortho, grad, rings, e0, n0, ho, scene), own), flush=True)
