@@ -268,6 +268,16 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - The aerial entry of `manifest.sources` gets `changes_trees_green`.
 - The raw 3 MiB limit of a schema 1 `scene.glb` does not apply with the module on; the gzip budget is the rule there.
 
+## v2.15: aerial crowns as instances, fewer false crowns (accepted 2026-12-17, from brief 46)
+
+- `town.yaml`: no new key. `aerial.trees` writes the crowns to the layer `aerial_trees`, not to `trees`. This replaces the `trees` sentence of v2.14.
+- Layer `aerial_trees` (tile GLB and schema 1 `scene.glb`): the aerial crowns, instanced with `EXT_mesh_gpu_instancing` (TRANSLATION, SCALE). The prototype is the crown mesh of the `trees` layer at radius 1 and height 1. The scale is (r, h, r) with h = 2.7 r, limited to 4 to 16 m. Positions are snapped to 1/8 m. The layer is not pickable. The `trees` layer holds OSM tree points only. A release without the layer is valid.
+- `manifest.tiles.list[].aerial_tree_instances`, optional: the number of instances in `aerial_trees`. `tree_instances` stays the count of `forest_trees`.
+- No crown and no yard green inside, or within 2 m of, an OSM `leisure=pitch`, `leisure=track`, `leisure=swimming_pool`, `amenity=fountain` (a node gets a 2 m disc) or a water polygon.
+- Roof test: no crown where the crown disc has a mean vegetation index below 0.13 and a mean 5×5 luminance deviation below 9.0. Yard green gets the same test per pixel.
+- `stats.aerial.trees_green`: new fields `trees_removed_no_crown_zone`, `trees_removed_roof`, `green_m2_removed_no_crown_zone`, `green_m2_removed_roof`. `trees_kept` counts instances.
+- Budget: unchanged (at most 10% gzip against a build without the module). The base of the estimate includes the instanced forest.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -288,3 +298,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.12 (2026-12-17): `town.yaml` keys `crs`, `osm.url`, `heights.source`, `sea.level_m`, `sources_lock`; GLO-30 mosaic; a source is listed only when used.
 - v2.13 (2026-12-17): optional `roof_reason` in a building record.
 - v2.14 (2026-12-17): aerial trees and yard green; `stats.aerial.trees_green`; tile growth at most 10% gzip.
+- v2.15 (2026-12-17): layer `aerial_trees` (GPU instances); `aerial_tree_instances`; no crowns on pitches, pools, fountains, water and photo roofs.
