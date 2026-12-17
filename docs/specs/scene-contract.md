@@ -293,6 +293,13 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - `manifest.stats.aerial.fit`: optional `sharpness` and `accepted_by` (`"sharpness"`), only when the sharpness rule accepted the fit (`docs/specs/aerial-extractor.md` §3).
 - `manifest.stats.aerial.grade_gain`: the gain, when set.
 
+## v2.18: closed yard green mask; ground tint classes behind a switch (accepted 2026-12-17, from brief 49)
+
+- Yard green mask: a closing with a disc of 1.5 m radius (gaps up to 3 m) and a fill of holes up to 60 m². Green grows only on unmapped ground that is not a no-crown zone or a photo roof. This changes the bytes of every town with `aerial.yard_green`.
+- `town.yaml`: `aerial: {ground_tint: true}`, default off; it needs `roof_colour`. It is off in all towns (2026-12-17): the patches are blotchy, and pale roofs of unmapped buildings read as paved.
+- With the switch on, the tint texture of v2.16 gets two more palette entries: paved (146, 146, 130) and bare (156, 148, 118), on unmapped ground only. No channel is brighter than the terrain base colour. Minimum patch 20 m². `manifest.stats.aerial.ground_tint` holds the m² per class.
+- Budget: unchanged.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -316,3 +323,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.15 (2026-12-17): layer `aerial_trees` (GPU instances); `aerial_tree_instances`; no crowns on pitches, pools, fountains, water and photo roofs.
 - v2.16 (2026-12-17): yard green is a 1 m tint texture on the terrain (`TEXCOORD_0`, palette PNG); `tint_png_bytes`.
 - v2.17 (2026-12-17): `aerial.grade.gain`; `stats.aerial.fit.sharpness` and `accepted_by`; `grade_gain`.
+- v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
