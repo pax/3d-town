@@ -40,6 +40,8 @@ NO_CROWN_BUFFER_M = 2.0     # brief 46 rule 1: no crown and no yard green within
 ROOF_INDEX = 0.13           # brief 46 rule 2: a disc whose mean vegetation index is below this and whose texture is below ROOF_TEXTURE is a roof
 ROOF_TEXTURE = 9.0          # (Sibiu hall roof: index 0.09 to 0.12, texture 2.7 to 8.9; real crowns: median index 0.18, texture 11.4)
 ROOF_OPEN_PX = 5            # yard green: a roof-like region must be at least this wide (2.5 m) to cut green
+YARD_CLOSE_PX = 3           # brief 49 part A: the yard mask is closed with a disc of this radius (1.5 m: a gap up to 3 m wide closes) ...
+YARD_HOLE_M2 = 60.0         # ... and a hole of at most this area inside it is filled. Only unmapped ground without a pitch zone or a roof gets green
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
 
@@ -97,6 +99,20 @@ def roofness(rgb):
     gray = rgb.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
     m = ndimage.uniform_filter(gray, 5)
     return index, np.sqrt(np.maximum(ndimage.uniform_filter(gray * gray, 5) - m * m, 0.0))
+
+
+def close_yard(yard, allowed):
+    """Brief 49 part A: close the small gaps of the yard mask so that a meadow reads as one surface. A morphological closing (disc of
+    YARD_CLOSE_PX) and a fill of the holes of at most YARD_HOLE_M2. The result grows only on `allowed` pixels (unmapped ground, no pitch zone, no roof)."""
+    r = YARD_CLOSE_PX
+    y, x = np.ogrid[-r:r + 1, -r:r + 1]
+    closed = ndimage.binary_closing(np.pad(yard, r + 1), x * x + y * y <= r * r)[r + 1:-r - 1, r + 1:-r - 1] & allowed
+    out = yard | closed
+    lab, n = ndimage.label(~out)
+    if n:
+        sizes = ndimage.sum(~out, lab, range(1, n + 1))
+        out |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M <= YARD_HOLE_M2]) & allowed
+    return out
 
 
 def crowns(veg, lum):
@@ -207,6 +223,8 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
         roofy = ndimage.binary_opening((index < ROOF_INDEX) & (texture < ROOF_TEXTURE), np.ones((ROOF_OPEN_PX, ROOF_OPEN_PX), bool))
         roof = yard0 & ~zone & ndimage.binary_dilation(roofy, np.ones((3, 3), bool))
         yard = yard0 & ~zone & ~roof
+        stats["green_m2_before_closing"] = round(float(yard.sum() * PX_M * PX_M), 1)
+        yard = close_yard(yard, free & ~zone & ~roof)
         stats["green_m2_removed_no_crown_zone"] = round(float(zone.sum() * PX_M * PX_M), 1)
         stats["green_m2_removed_roof"] = round(float(roof.sum() * PX_M * PX_M), 1)
         lab, n = ndimage.label(yard)
@@ -239,6 +257,9 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
     log.info("aerial %s trees/green: %s", town_id, stats)
     if os.environ.get("AERIAL_DEBUG_DIR"):      # debug: the result as JSON, for the picture scripts
         import json
+        np.savez_compressed(os.path.join(os.environ["AERIAL_DEBUG_DIR"], f"{town_id}-masks.npz"), rgb=grid.rgb, c0=grid.c0, r0=grid.r0,
+                            **{k: v for k, v in masks.items() if k != "no_crown"},
+                            no_crown=grid.raster(masks["no_crown"].buffer(NO_CROWN_BUFFER_M)) if masks.get("no_crown") is not None and not masks["no_crown"].is_empty else np.zeros(grid.rgb.shape[:2], bool))
         with open(os.path.join(os.environ["AERIAL_DEBUG_DIR"], f"{town_id}.json"), "w") as f:
             json.dump({"shift": shift, "e0": e0, "n0": n0, "trees": trees, "osm_trees": [list(t) for t in osm_trees],
                        "green": shapely.to_wkt(green, 2) if green is not None else None, "stats": stats}, f)
