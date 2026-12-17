@@ -568,3 +568,4 @@
 - **Decided:** the roof test uses mean index and mean texture, not straight edges: about 10 lines against an edge detector. Cost: a real crown with weak green and smooth texture is lost; a roof shaded by trees survives. Crowns and yard green stay in one budget pool.
 - **Not measured:** frame time with 9,241 crowns; the Oradea roof test (9.9% removed) has no picture; crowns at eaves are not checked against the photo.
 - **Seen (overseer):** the after pictures of the Sibiu hall, the Brașov pitch and the Cluj block. No crown on the hall roofs or on the pitch; parks and yards are full and look plausible; a few small crowns touch roof edges in Cluj.
+- **Checks (overseer, merged `main`, run alone):** pipeline `519 passed, 30 skipped in 1005.68s`; viewer 55 unit tests; e2e ALL PASSED on Brașov, Cluj, Sibiu, Timișoara, Oradea. The Timișoara e2e run took several minutes longer than the others; the cause is not examined.
