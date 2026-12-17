@@ -72,6 +72,33 @@ def test_fit_accepts_a_sharp_peak_at_zero_shift_and_refuses_noise():
     assert nf["sharpness"] < aerial.FIT_MIN_SHARP and nf.get("accepted_by") is None, nf      # noise has no sharp peak (a ratio of 5 % alone can still pass by chance)
 
 
+def _drift_image(shift_of):
+    e0 = n0 = 250.0       # the image is 500 m wide: the town must lie inside it (15 m margin)
+    img = np.full((1000, 1000, 3), 110, np.uint8)
+    o = FakeOrtho(img)
+    polys = town()
+    for k, p in enumerate(polys):
+        dx = shift_of(p.centroid.x)
+        paint(img, o, Polygon([(x + e0 + dx, y + n0) for x, y in p.exterior.coords]), (170 + (k % 3) * 20, 90 + (k % 5) * 10, 60))
+    return o, polys, e0, n0
+
+
+def test_field_follows_a_drift_and_is_none_for_a_constant_shift():
+    """Brief 53: roofs 1 m east of their outlines in the west and 3 m in the east give a field that is smooth between; a constant shift gives none."""
+    o, polys, e0, n0 = _drift_image(lambda x: 1.0 if x < 40 else 3.0)
+    rings = [p.exterior for p in polys]
+    f = aerial.fit_field(o, rings, e0, n0, (2.0, 0.0))
+    assert f is not None
+    (w,), _ = f.at(np.array([-90.0]), np.array([0.0]))
+    (e,), _ = f.at(np.array([180.0]), np.array([0.0]))
+    (m,), _ = f.at(np.array([45.0]), np.array([0.0]))
+    assert abs(w - 1.0) <= 0.5 and abs(e - 3.0) <= 0.5 and w < m < e, (w, m, e)
+    again = aerial.ShiftField.from_stats(f.to_stats())
+    assert np.allclose(again.at(np.array([10.0]), np.array([5.0])), f.at(np.array([10.0]), np.array([5.0])))
+    o, polys, e0, n0 = _drift_image(lambda x: 2.0)
+    assert aerial.fit_field(o, [p.exterior for p in polys], e0, n0, (2.0, 0.0)) is None
+
+
 def test_grade_is_set_and_cleared_by_the_roof_stage():
     o = FakeOrtho(np.full((100, 100, 3), 120, np.uint8))
     bs = [Building(fid=1, osm="way/1", poly=box(-20, -20, -6, -6), height_m=9.0)]

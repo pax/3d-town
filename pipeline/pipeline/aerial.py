@@ -202,6 +202,26 @@ def _gradient(ortho):
     return np.hypot(ndimage.sobel(g, 0), ndimage.sobel(g, 1))
 
 
+def _search(grad, ortho, P, rng_m=FIT_RANGE_M, step=FIT_STEP_M):
+    """The shift search of brief 34 on the points P (EPSG:3844, N x 2): coarse grid of 0.5 m, fine grid around the best cell. Return
+    (dx, dy, ratio against the zero shift, sharpness, best shift on the border of the search)."""
+    def score(dx, dy):
+        c, r = ortho.to_px(P[:, 0] + dx, P[:, 1] + dy)
+        return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
+
+    coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
+    grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
+    best = max(grid)
+    far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= FIT_SHARP_FAR_M]
+    sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
+    fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
+            for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
+    s, dx, dy = max(fine)
+    s0 = score(0.0, 0.0)
+    ratio = s / s0 if s0 > 0 else 1.0
+    return dx, dy, ratio, sharp, abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
+
+
 def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
     """Shift (east, north) in metres that the OSM outlines (local coordinates; `rings`: shapely rings) take to meet the image edges: the
     shift with the strongest mean gradient along the outlines (method of brief 34). The result is a dict; `trusted` is False when the
@@ -219,21 +239,7 @@ def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
     if len(P) < 500:
         return {"dx": 0.0, "dy": 0.0, "ratio": 1.0, "points": int(len(P)), "trusted": False, "reason": "too few outline points"}
 
-    def score(dx, dy):
-        c, r = ortho.to_px(P[:, 0] + dx, P[:, 1] + dy)
-        return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
-
-    coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
-    grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
-    best = max(grid)
-    far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= FIT_SHARP_FAR_M]
-    sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
-    fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
-            for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
-    s, dx, dy = max(fine)
-    s0 = score(0.0, 0.0)
-    ratio = s / s0 if s0 > 0 else 1.0
-    edge = abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
+    dx, dy, ratio, sharp, edge = _search(grad, ortho, P, rng_m, step)
     by_ratio = ratio >= FIT_MIN_RATIO
     trusted = (by_ratio or sharp >= FIT_MIN_SHARP) and not edge
     out = {"dx": round(float(dx), 2), "dy": round(float(dy), 2), "ratio": round(ratio, 3), "points": int(len(P)), "trusted": bool(trusted),
@@ -243,6 +249,95 @@ def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
     if trusted and not by_ratio:
         out["accepted_by"] = "sharpness"          # only then the manifest shows the new fields: the bytes of a town the old rule accepts stay as they were
     return out
+
+
+# Shift field (brief 53): the best shift drifts across a scene (measured 2 to 6 m). One shift for each block of about FIELD_BLOCK_M, bilinear between
+# the block centres. A block shift is used when it passes the trust rule of brief 50 and does not stand out from its neighbours; else the
+# mean of its accepted neighbours stands in (the scene shift when it has fewer than two). A scene whose accepted block shifts all lie within
+# FIELD_NEAR_M of the scene shift gets no field: the build then runs the single shift of today, byte for byte.
+
+FIELD_BLOCK_M = 300.0
+FIELD_MIN_POINTS = 1500     # outline points in a block (1 per metre of outline) for its own fit
+FIELD_OUTLIER_M = 3.0       # a block shift this far (east or north) from the median of its accepted neighbours is refused
+FIELD_NEAR_M = 0.5
+
+
+class ShiftField:
+    """Shift (east, north) in metres as a smooth function of the local position: bilinear between the block centres, constant outside."""
+
+    def __init__(self, minx, miny, cw, ch, dx, dy):
+        self.minx, self.miny, self.cw, self.ch = float(minx), float(miny), float(cw), float(ch)
+        self.dx, self.dy = np.asarray(dx, float), np.asarray(dy, float)      # [row (south to north), column]
+
+    def at(self, x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        shape = np.broadcast(x, y).shape
+        idx = [np.atleast_1d((y - self.miny) / self.ch - 0.5), np.atleast_1d((x - self.minx) / self.cw - 0.5)]
+        return tuple(ndimage.map_coordinates(a, idx, order=1, mode="nearest").reshape(shape) for a in (self.dx, self.dy))
+
+    def to_stats(self):
+        return {"origin_m": [self.minx, self.miny], "cell_m": [round(self.cw, 2), round(self.ch, 2)],
+                "dx": self.dx.round(2).tolist(), "dy": self.dy.round(2).tolist()}
+
+    @classmethod
+    def from_stats(cls, d):
+        return cls(d["origin_m"][0], d["origin_m"][1], d["cell_m"][0], d["cell_m"][1], d["dx"], d["dy"]) if d else None
+
+
+def fit_field(ortho, rings, e0, n0, scene, trace=None):
+    """The shift field of a scene, or None when it would add nothing. `scene`: (dx, dy) of the scene fit. `trace`: optional list that
+    receives one dict for each block (for the measurement)."""
+    P = np.vstack([shapely.get_coordinates(shapely.line_interpolate_point(r, np.arange(0.0, r.length, 1.0))) for r in rings])
+    minx, miny = P.min(0)
+    maxx, maxy = P.max(0)
+    nx, ny = max(2, round((maxx - minx) / FIELD_BLOCK_M)), max(2, round((maxy - miny) / FIELD_BLOCK_M))
+    cw, ch = (maxx - minx) / nx, (maxy - miny) / ny
+    G = P + [e0, n0]
+    inside = ((G[:, 0] > ortho.xmin + 15) & (G[:, 0] < ortho.xmax - 15) & (G[:, 1] > ortho.ymin + 15) & (G[:, 1] < ortho.ymax - 15))
+    P, G = P[inside], G[inside]
+    grad = _gradient(ortho)
+    acc = np.full((ny, nx, 2), np.nan)
+    info = {}
+    for j in range(ny):
+        for i in range(nx):
+            m = (P[:, 0] >= minx + i * cw) & (P[:, 0] < minx + (i + 1) * cw + (i == nx - 1) * 1e-6) & \
+                (P[:, 1] >= miny + j * ch) & (P[:, 1] < miny + (j + 1) * ch + (j == ny - 1) * 1e-6)
+            Pb = G[m]
+            if len(Pb) < FIELD_MIN_POINTS:
+                info[j, i] = {"points": int(len(Pb)), "why": "few points"}
+                continue
+            if len(Pb) > 20000:
+                Pb = Pb[np.linspace(0, len(Pb) - 1, 20000).astype(int)]
+            dx, dy, ratio, sharp, edge = _search(grad, ortho, Pb)
+            ok = (ratio >= FIT_MIN_RATIO or sharp >= FIT_MIN_SHARP) and not edge
+            info[j, i] = {"points": int(len(Pb)), "dx": dx, "dy": dy, "ratio": ratio, "sharp": sharp, "why": None if ok else "not trusted"}
+            if ok:
+                acc[j, i] = (dx, dy)
+    raw = acc.copy()
+    for j in range(ny):      # a block that stands out from its accepted neighbours is refused (decided on the first pass, not one after the other)
+        for i in range(nx):
+            if np.isnan(raw[j, i, 0]):
+                continue
+            nb = np.array([raw[b, a] for b in range(max(j - 1, 0), min(j + 2, ny)) for a in range(max(i - 1, 0), min(i + 2, nx))
+                           if (a, b) != (i, j) and not np.isnan(raw[b, a, 0])])
+            if len(nb) >= 2 and np.any(np.abs(raw[j, i] - np.median(nb, 0)) > FIELD_OUTLIER_M):
+                acc[j, i] = np.nan
+                info[j, i]["why"] = "outlier"
+    ok = ~np.isnan(acc[..., 0])
+    full = np.empty_like(acc)
+    for j in range(ny):
+        for i in range(nx):
+            if ok[j, i]:
+                full[j, i] = acc[j, i]
+                continue
+            nb = np.array([acc[b, a] for b in range(max(j - 1, 0), min(j + 2, ny)) for a in range(max(i - 1, 0), min(i + 2, nx)) if ok[b, a]])
+            full[j, i] = nb.mean(0) if len(nb) >= 2 else scene
+    if trace is not None:
+        for (j, i), d in info.items():
+            trace.append({"i": i, "j": j, "cx": minx + (i + 0.5) * cw, "cy": miny + (j + 0.5) * ch, **d, "used": [float(v) for v in full[j, i]]})
+    if not ok.any() or np.abs(acc[ok] - np.asarray(scene)).max() <= FIELD_NEAR_M:
+        return None
+    return ShiftField(minx, miny, cw, ch, full[..., 0], full[..., 1])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -474,12 +569,16 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     cand = [b for b in buildings if b.kind == "building" and b.model is None]
     fit = fit_shift(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0)
     shift = (fit["dx"], fit["dy"]) if fit["trusted"] else (0.0, 0.0)
+    field = None
+    if fit["trusted"]:
+        field = fit_field(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0, shift)
     log.info("aerial %s: shift east %+.2f north %+.2f m (gradient ratio %.3f, %d points)%s", town_id, shift[0], shift[1], fit["ratio"], fit["points"],
              "" if fit["trusted"] else f"; NOT TRUSTED ({fit['reason']}): zero shift used")
     trusted, rows = {}, {}
     for b in cand:
         polys = [b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms)
-        px = np.vstack([roof_pixels(ortho, g, e0, n0, shift, b.height_m) for g in polys])
+        px = np.vstack([roof_pixels(ortho, g, e0, n0, shift if field is None else tuple(float(v) for v in field.at(g.centroid.x, g.centroid.y)), b.height_m)
+                        for g in polys])
         s = sample_pixels(px)
         fam, score = judge(s)
         rows[b.fid] = s
@@ -517,6 +616,7 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     log.info("aerial %s: %d buildings, %s, trusted families %s, %.1f s", town_id, len(cand), by, fams, time.time() - t0)
     return {"dataset": DATASET, "service": SERVICE, "image_date": IMAGE_DATE, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
             "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason") + (("sharpness", "accepted_by") if fit.get("accepted_by") else ())},
+            **({"shift_field": field.to_stats()} if field else {}),
             **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
