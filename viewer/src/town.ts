@@ -12,6 +12,7 @@ import {
   Object3D,
   Side,
   Sphere,
+  Texture,
   Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -141,6 +142,13 @@ function materialFor(name: string, hasColour: boolean): Material {
   return m;
 }
 
+/** The terrain material of a tile with a yard tint: the shared terrain material and the tint texture of the tile (the colour is the vertex colour times the texture). */
+function tintMaterial(map: Texture): Material {
+  const m = (materialFor('terrain', true) as MeshLambertMaterial).clone();
+  m.map = map;
+  return m;
+}
+
 /**
  * Take the meshes of a parsed glTF scene: materials, shadows, pick tables. Returns the meshes by layer name.
  * A mesh whose layer can be picked is added to `town.pick`; it joins `town.pickMeshes` while it is visible.
@@ -162,7 +170,8 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       const count = (mesh as Mesh & { count?: number }).count ?? 1; // an InstancedMesh draws its geometry once for each instance
       town.stats.triangles += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * count;
       if (FX_WIN && name === 'walls') ensureWallAttribute(g);
-      mesh.material = materialFor(name, !!g.getAttribute('color'));
+      const tint = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null; // contract v2.16: the yard tint of a terrain tile
+      mesh.material = tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
       const kind = layerKind(name);
       mesh.castShadow = SHADOW_CASTERS.includes(kind);
       mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees' && kind !== 'aerial_trees';
@@ -447,6 +456,11 @@ function disposeTree(root: Object3D): void {
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry.dispose();
+    const tint = (mesh.material as MeshLambertMaterial).map;       // a tile tint texture belongs to the tile; the other materials are shared
+    if (tint) {
+      tint.dispose();
+      (mesh.material as Material).dispose();
+    }
     if ((mesh as Mesh & { isInstancedMesh?: boolean }).isInstancedMesh) (mesh as unknown as { dispose(): void }).dispose();
   });
 }

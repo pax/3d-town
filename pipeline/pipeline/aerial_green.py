@@ -255,11 +255,14 @@ GZ_LEVEL = 6                # the level of `export` for `gzip_bytes`
 SNAP_M = 0.125              # brief 46: instance positions are snapped to 1/8 m (exact in float32: the low bytes are zero, so gzip shrinks them)
 
 
-def _gz(glb_fn, layers, normals=None, instances=None):
-    """Gzip size of a file with these layers (Layer objects or arrays) and instanced meshes. `glb_fn(arrays, normals, instances)`."""
+def _gz(glb_fn, layers, normals=None, instances=None, tint=None):
+    """Gzip size of a file with these layers (Layer objects or arrays), instanced meshes and yard tint. `glb_fn(arrays, normals, instances[, tint])`."""
     import gzip
     arrays = {k: a for k, a in ((k, l.arrays() if hasattr(l, "arrays") else l) for k, l in layers.items()) if a is not None}
-    return len(gzip.compress(glb_fn(arrays, normals, instances or {}), GZ_LEVEL)) if arrays or instances else 0
+    if not (arrays or instances):
+        return 0
+    extra = (tint,) if tint else ()
+    return len(gzip.compress(glb_fn(arrays, normals, instances or {}, *extra), GZ_LEVEL))
 
 
 def _snap(a):
@@ -282,17 +285,53 @@ def tree_prototype():
     return v, f, np.tile(np.array(PALETTE_TREE, np.uint8), (len(v), 1))
 
 
-def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instances=None):
+TINT_PX_M = 1.0             # brief 48: one pixel of the yard tint texture is this many metres
+
+
+def _ratio_rgb():
+    """Texel of the yard tint: the colour that turns the terrain base colour into `PALETTE_GREEN` when the viewer multiplies the vertex colour
+    by the texture. The multiplication runs in linear light, the PNG holds sRGB; the green is darker than the terrain in every channel."""
+    def lin(c):
+        c = np.asarray(c, float) / 255.0
+        return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    r = np.clip(lin(PALETTE_GREEN) / lin(PALETTE["terrain"]), 0.0, 1.0)
+    return tuple(int(round(255 * (12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055))) for x in r)
+
+
+def render_tint(geom, box):
+    """The yard tint texture: a palette PNG (colour 0 white, colour 1 the ratio texel) of the local `box` (x0, y0, x1, y1) at `TINT_PX_M`, set where
+    `geom` covers the pixel centre. Row 0 is the north edge. Return the PNG bytes."""
+    import io
+    from PIL import Image
+    x0, y0, x1, y1 = box
+    w, h = int(round((x1 - x0) / TINT_PX_M)), int(round((y1 - y0) / TINT_PX_M))
+    xs = x0 + (np.arange(w) + 0.5) * TINT_PX_M
+    ys = y1 - (np.arange(h) + 0.5) * TINT_PX_M
+    X, Y = np.meshgrid(xs, ys)
+    mask = np.zeros((h, w), np.uint8)
+    if geom is not None and not geom.is_empty:
+        shapely.prepare(geom)
+        mask = shapely.contains_xy(geom, X.ravel(), Y.ravel()).reshape(h, w).astype(np.uint8)
+    im = Image.fromarray(mask, "P")
+    im.putpalette([255, 255, 255, *_ratio_rgb()])
+    out = io.BytesIO()
+    im.save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
+def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instances=None, tint=None):
     """Add the aerial trees and the yard green that lie in `box` (x0, y0, x1, y1; None: all) to one tile (or the scene), as many as the gzip
     budget of this tile allows. The crowns go to the instanced layer `aerial_trees` (brief 46): `instances` (the instanced layers that the
-    tile has already, a dict) gets the new entry `aerial_trees`: (vertices, faces, colours, translations, scales). The yard green goes to the
-    `green` layer of `layers` (draped). `aerial`: {"trees": [(x, y, r)], "yard": geometry, "stats": dict}. `glb_fn(arrays, normals, instances)`
-    writes the file. Items are ranked by crown or ground area per gzip byte; small crowns and small patches go first. Adds the counts to
-    `aerial["stats"]`. The cost of a crown is measured on the instance buffer; the cost of a patch is its share of the gzip size of all patches
-    (additive within a few percent). The base size is that of the tile without the module, its instanced forest included."""
-    from .scene import Layer
+    tile has already, a dict) gets the new entry `aerial_trees`: (vertices, faces, colours, translations, scales). The yard green goes to a
+    texture of the terrain (brief 48): `tint` (a dict) gets `png` and `box`, the file writer adds it to the terrain layer. `aerial`:
+    {"trees": [(x, y, r)], "yard": geometry, "stats": dict}. `glb_fn(arrays, normals, instances[, tint])` writes the file. Items are ranked by
+    crown or ground area per gzip byte; small crowns and small patches go first. Adds the counts to `aerial["stats"]`. The cost of a crown is
+    measured on the instance buffer; the cost of a patch is its share (by outline length) of the PNG of all patches, plus once the cost of the
+    texture coordinates; the real cost of the kept patches is measured at the end and patches go until the budget holds. The base size is that
+    of the tile without the module, its instanced forest included."""
     st = aerial["stats"]
     instances = {} if instances is None else instances
+    tint = {} if tint is None else tint
     inside = (lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]) if box else (lambda x, y: True)
     trees = [t for t in aerial["trees"] if inside(t[0], t[1])]
     yard = aerial["yard"]
@@ -315,29 +354,46 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
         allt = _gz(glb_fn, {}, None, {"aerial_trees": (*proto, trans, scale)})
         cost_tree = max((allt - one) / (len(trees) - 1), 1.0) if len(trees) > 1 else 1.0
         proto_cost = max(one - cost_tree, 0.0)         # the prototype mesh, paid once for a tile that keeps a crown
-    gl = Layer(False)
-    gmesh = []
-    for g in parts:
-        v, f = terrain.drape(g, 0.05)
-        gmesh.append((v, f))
-        gl.add(v, f, PALETTE_GREEN)
-    gz_green = _gz(glb_fn, {"green": gl})
-    nv = [len(v) for v, _ in gmesh]
-    cost_green = [gz_green * n / max(sum(nv), 1) for n in nv]
+    tbox = box
+    if parts and tbox is None:       # a schema 1 scene: the texture covers the patches and a white border, a vertex outside reads the white edge
+        x0, y0, x1, y1 = shapely.union_all(parts).bounds
+        tbox = (math.floor(x0) - 2.0, math.floor(y0) - 2.0, math.ceil(x1) + 2.0, math.ceil(y1) + 2.0)
+    fixed = 0.0
+    cost_green = []
+    if parts:
+        terrain_only = {"terrain": layers["terrain"]}
+        tnorm = {"terrain": normals["terrain"]} if normals and "terrain" in normals else None
+        gz_terrain = _gz(glb_fn, terrain_only, tnorm)
+        fixed = max(_gz(glb_fn, terrain_only, tnorm, None, {"png": render_tint(None, tbox), "box": tbox}) - gz_terrain, 0.0)
+        png_all = len(render_tint(shapely.union_all(parts), tbox))
+        per = [max(g.length, 1.0) for g in parts]
+        cost_green = [png_all * p / sum(per) for p in per]
     items = [(math.pi * trees[order[k]][2] ** 2 / cost_tree, "t", k, cost_tree) for k in range(len(order))]
     items += [(g.area / max(c, 1e-9), "g", k, c) for k, (g, c) in enumerate(zip(parts, cost_green))]
     items.sort(key=lambda it: (-it[0], it[1], it[2]))
     used, keep_t, keep_g = proto_cost if trees else 0.0, [], []
     for _, kind, i, c in items:
-        if used + c > budget:
+        extra = fixed if kind == "g" and not keep_g else 0.0
+        if used + c + extra > budget:
             continue
-        used += c
+        used += c + extra
         (keep_t if kind == "t" else keep_g).append(i)
+    png = b""
+    if keep_g:       # measure the real cost of the texture and drop the patches that rank last until the budget holds
+        other = used - fixed - sum(cost_green[k] for k in keep_g)
+        while keep_g:
+            png = render_tint(shapely.union_all([parts[k] for k in keep_g]), tbox)
+            real = _gz(glb_fn, terrain_only, tnorm, None, {"png": png, "box": tbox}) - gz_terrain
+            if other + real <= budget:
+                break
+            del keep_g[-max(1, len(keep_g) // 10):]
+        used = other + (real if keep_g else 0.0)
     if keep_t:
         k = np.array(sorted(keep_t))
         instances["aerial_trees"] = (*proto, trans[k], scale[k])
-    for k in sorted(keep_g):
-        layers["green"].add(*gmesh[k], PALETTE_GREEN)
+    if keep_g:
+        tint["png"], tint["box"] = png, tbox
+        st["tint_png_bytes"] = st.get("tint_png_bytes", 0) + len(png)
     st["trees_kept"] = st.get("trees_kept", 0) + len(keep_t)
     st["green_m2_kept"] = round(st.get("green_m2_kept", 0.0) + sum(parts[k].area for k in keep_g), 1)
     st["extra_gzip_estimate"] = st.get("extra_gzip_estimate", 0) + int(used)

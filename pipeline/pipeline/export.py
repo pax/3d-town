@@ -24,8 +24,8 @@ RELEASE_LICENCE = "ODbL 1.0"        # OSM and EUBUCCO are ODbL: the release is a
 RELEASE_LICENCE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 
 
-def _glb(layers, instances=None):
-    """The `scene.glb` of a schema 1 release. `instances`: as in `_glb_v2` (brief 46: `aerial_trees`)."""
+def _glb(layers, instances=None, tint=None):
+    """The `scene.glb` of a schema 1 release. `instances`: as in `_glb_v2` (brief 46: `aerial_trees`). `tint`: as in `_glb_v2` (brief 48)."""
     scene = trimesh.Scene()
     for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
@@ -40,7 +40,7 @@ def _glb(layers, instances=None):
     glb = scene.export(file_type="glb", include_normals=True)
     for name, (_v, _f, _c, trans, scales) in (instances or {}).items():
         glb = add_instancing(glb, name, trans, scales)
-    return glb
+    return add_tint(glb, tint) if tint else glb
 
 
 def _add_instance_meshes(scene, instances):
@@ -51,10 +51,11 @@ def _add_instance_meshes(scene, instances):
         scene.add_geometry(mesh, node_name=name, geom_name=name)
 
 
-def _glb_v2(layers, normals=None, instances=None):
+def _glb_v2(layers, normals=None, instances=None, tint=None):
     """Like `_glb`, for a tile or the overview. `normals`: {layer: (N, 3)} replaces the computed vertex normals (a
     tile border needs the normals of the whole surface). `instances`: {layer: (verts, faces, colours, translations,
-    scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing."""
+    scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing. `tint`: None, or {"png": bytes, "box": (x0, y0, x1, y1)}
+    (brief 48): the yard tint texture of the `terrain` layer, see `add_tint`."""
     normals, instances = normals or {}, instances or {}
     no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_"))}      # overview volumes and surfaces: the viewer flat-shades them
     scene = trimesh.Scene()
@@ -74,7 +75,46 @@ def _glb_v2(layers, normals=None, instances=None):
     glb = scene.export(file_type="glb", include_normals=None)      # a mesh writes NORMAL when its normals are cached
     for name, (_v, _f, _c, trans, scales) in instances.items():
         glb = add_instancing(glb, name, trans, scales)
-    return glb
+    return add_tint(glb, tint) if tint else glb
+
+
+def add_tint(glb, tint, node_name="terrain"):
+    """Brief 48: give the mesh of the node `node_name` a base colour texture (the PNG `tint["png"]`) and TEXCOORD_0. The texture covers the local
+    box `tint["box"]` = (x0, y0, x1, y1) (metres, y north); row 0 of the image is the north edge. A vertex outside the box reads the edge texel
+    (clamp). The viewer multiplies the vertex colour by the texture."""
+    magic, version, _ = struct.unpack("<4sII", glb[:12])
+    assert magic == b"glTF" and version == 2
+    jlen, _ = struct.unpack("<I4s", glb[12:20])
+    gltf = json.loads(glb[20:20 + jlen])
+    off = 20 + jlen
+    blen, _ = struct.unpack("<I4s", glb[off:off + 8])
+    binary = bytearray(glb[off + 8:off + 8 + blen])
+    node = next(n for n in gltf["nodes"] if n.get("name") == node_name)
+    prim = gltf["meshes"][node["mesh"]]["primitives"][0]
+    pos = gltf["accessors"][prim["attributes"]["POSITION"]]
+    view = gltf["bufferViews"][pos["bufferView"]]
+    v = np.frombuffer(bytes(binary[view["byteOffset"]:view["byteOffset"] + view["byteLength"]]), np.float32).reshape(-1, 3)
+    x0, y0, x1, y1 = tint["box"]
+    uv = np.column_stack([(v[:, 0] - x0) / (x1 - x0), (y1 + v[:, 2]) / (y1 - y0)]).astype(np.float32)      # scene z = -north
+    for data, kw in ((uv.tobytes(), {"target": 34962}), (bytes(tint["png"]), {})):
+        while len(binary) % 4:
+            binary.append(0)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data), **kw})
+        binary += data
+    gltf["accessors"].append({"bufferView": len(gltf["bufferViews"]) - 2, "componentType": 5126, "count": len(uv), "type": "VEC2"})
+    prim["attributes"]["TEXCOORD_0"] = len(gltf["accessors"]) - 1
+    gltf["images"] = [{"bufferView": len(gltf["bufferViews"]) - 1, "mimeType": "image/png"}]
+    gltf["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
+    gltf["textures"] = [{"sampler": 0, "source": 0}]
+    gltf["materials"] = [{"name": "terrain_tint", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 1.0}}]
+    prim["material"] = 0
+    gltf["buffers"][0]["byteLength"] = len(binary)
+    j = json.dumps(gltf, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    binary += b"\0" * (-len(binary) % 4)
+    total = 12 + 8 + len(j) + 8 + len(binary)
+    return (struct.pack("<4sII", b"glTF", 2, total) + struct.pack("<I4s", len(j), b"JSON") + j +
+            struct.pack("<I4s", len(binary), b"BIN\0") + bytes(binary))
 
 
 def add_instancing(glb, node_name, translations, scales):
@@ -170,11 +210,11 @@ def _buildings_json(table, buildings):
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
-def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None):
+def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None, tint=None):
     """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building. `instances`: None, or {layer: instanced mesh} (brief 46)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "scene.glb").write_bytes(_glb(layers, instances))
+    (out / "scene.glb").write_bytes(_glb(layers, instances, tint))
     table = _building_table(buildings)
     (out / "buildings.json").write_text(
         _buildings_json(table, buildings), encoding="utf-8")
@@ -207,7 +247,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     for (i, j), t in sorted(tiles.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         tid = tiling.id(i, j)
         path = out / "tiles" / f"{tid}.glb"
-        path.write_bytes(_glb_v2(t["layers"], t.get("normals"), t.get("instances")))
+        path.write_bytes(_glb_v2(t["layers"], t.get("normals"), t.get("instances"), t.get("tint")))
         ref = _ref(path)
         ref["path"] = f"tiles/{tid}.glb"
         ref["gzip_bytes"] = len(gzip.compress(path.read_bytes(), 6))

@@ -128,3 +128,37 @@ def test_crowns_are_instances_of_the_unit_crown_and_fit_the_budget():
     gltf = json.loads(glb[20:20 + struct.unpack("<I", glb[12:16])[0]])
     node = next(n for n in gltf["nodes"] if n.get("name") == "aerial_trees")
     assert set(node["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]) == {"TRANSLATION", "SCALE"}
+
+
+def test_yard_green_is_a_terrain_tint_texture_with_texcoords():
+    """Brief 48: the kept yard patches become a palette PNG on the terrain layer; the ratio texel times the terrain colour gives the green."""
+    import io
+    import json
+    import struct
+    from PIL import Image
+    from pipeline.export import _glb_v2
+    from pipeline.scene import PALETTE, Layer
+    layers = {"terrain": Layer(False), "green": Layer(False)}
+    n = 51      # a 10 m grid over 500 m with rough heights, as a tile: the 8 % gzip budget of the tile must hold the texture
+    x, y = np.meshgrid(np.linspace(-250, 250, n), np.linspace(-250, 250, n))
+    h = np.random.default_rng(5).normal(size=x.size) * 3
+    verts = np.column_stack([x.ravel(), h, -y.ravel()])
+    faces = np.array([(r * n + c, r * n + c + 1, (r + 1) * n + c) for r in range(n - 1) for c in range(n - 1)])
+    layers["terrain"].add(verts, faces, PALETTE["terrain"])
+    layers["roofs"] = Layer(False)       # rough roofs make the tile large enough: the texture coordinates cost about 8 KB gzip
+    layers["roofs"].add(np.random.default_rng(6).normal(size=(8000, 3)) * 100, np.array([(i, i + 1, i + 2) for i in range(0, 7997, 3)]), (150, 90, 60))
+    yard = shapely.box(10, 20, 30, 40)       # x 10..30, north 20..40
+    aerial = {"trees": [], "yard": yard, "stats": {}}
+    tint = {}
+    ag.fit_layers(layers, _Flat(), aerial, _glb_v2, (-250, -250, 250, 250), None, {}, tint)
+    assert aerial["stats"]["green_m2_kept"] == 400.0 and layers["green"].arrays() is None
+    im = Image.open(io.BytesIO(tint["png"]))
+    a = np.array(im)
+    assert a.shape == (500, 500) and a[250 - 30, 250 + 20] == 1 and a[0, 0] == 0 and a.sum() == 400   # row 0 is the north edge
+    glb = _glb_v2({"terrain": layers["terrain"].arrays()}, None, {}, tint)
+    gltf = json.loads(glb[20:20 + struct.unpack("<I", glb[12:16])[0]])
+    prim = gltf["meshes"][0]["primitives"][0]
+    assert "TEXCOORD_0" in prim["attributes"] and gltf["images"][0]["mimeType"] == "image/png"
+    assert gltf["accessors"][prim["attributes"]["TEXCOORD_0"]]["count"] == len(verts)
+    palette = im.getpalette()[:6]
+    assert palette[:3] == [255, 255, 255] and all(0 < t <= 255 for t in palette[3:])
