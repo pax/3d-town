@@ -287,12 +287,17 @@ async function start(): Promise<void> {
     return { x0: Math.min(...xs), z0: Math.min(...zs), x1: Math.max(...xs), z1: Math.max(...zs), radius };
   }
   /**
-   * First view (brief 37): until the visitor touches the view, or `FIRST_VIEW_IDLE_MS` after the first frame, only the tiles
+   * First view (brief 37): until the visitor touches the view, or `FIRST_VIEW_IDLE_MS` after the first tiles have loaded
+   * (brief 51: not after the first frame, or a slow link would start the held-back tiles while the first ones still load), only the tiles
    * that the screen shows load, while they fit the 3 MB budget. `?fvb=<bytes>` sets the budget (debug; 0 = overview only).
    */
   const fvLimit = Number(new URLSearchParams(location.search).get('fvb') ?? FIRST_VIEW_BYTES);
   let firstView = true;
   let firstViewTimer = 0;
+  /** Start the idle wait when the tiles of the first screen have loaded; poll while they load. */
+  const armFirstView = (): void => {
+    firstViewTimer = window.setTimeout(() => (settleTimer !== 0 || !town.tiles?.idle ? armFirstView() : (firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS))), 250);
+  };
   const endFirstView = (): void => {
     if (!firstView) return;
     firstView = false;
@@ -754,7 +759,7 @@ async function start(): Promise<void> {
   loadMs = performance.now() - t0;
   if (town.tiles) {
     scheduleSettle(); // the tiles that the first screen shows load now (within the first-view budget)
-    firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS);
+    armFirstView();
   }
   // The first render also draws the shadow map once. Later renders reuse it.
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
