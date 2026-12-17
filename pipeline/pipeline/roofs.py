@@ -769,6 +769,15 @@ def build(buildings, terrain=None, cfg=None):
     def solve(b, variant, poly):
         stats["solver_calls"] += 1
         status, payload = pool.solve((b.fid, variant), poly)
+        if status == "timeout":
+            # A busy machine can exceed the wall-clock limit on a polygon that solves (seen in Ploiești: two builds, different bytes).
+            # One retry with six times the limit keeps the build deterministic; a polygon that really hangs still times out.
+            log.warning("fid %s (%s): solver timeout on %s polygon, one retry", b.fid, b.osm, variant)
+            pool.timeout_s, short = 6 * pool.timeout_s, pool.timeout_s
+            try:
+                status, payload = pool.solve((b.fid, variant), poly)
+            finally:
+                pool.timeout_s = short
         if status == "ok":
             return payload, ""
         stats[{"error": "solver_errors", "timeout": "timeouts", "crash": "crashes"}[status]] += 1
