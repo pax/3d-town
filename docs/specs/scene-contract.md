@@ -278,6 +278,15 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - `stats.aerial.trees_green`: new fields `trees_removed_no_crown_zone`, `trees_removed_roof`, `green_m2_removed_no_crown_zone`, `green_m2_removed_roof`. `trees_kept` counts instances.
 - Budget: unchanged (at most 10% gzip against a build without the module). The base of the estimate includes the instanced forest.
 
+## v2.16: yard green as a terrain tint (accepted 2026-12-17, from brief 48)
+
+- `aerial.yard_green` no longer writes draped meshes to `green`. The kept yard patches are a texture of the terrain layer (tile GLB, or the `scene.glb` of schema 1). This replaces the `green` sentence of v2.14.
+- Terrain primitive: `TEXCOORD_0` (float32 VEC2) and a material with `baseColorTexture`: a palette PNG, `image/png`, clamp-to-edge, linear filter with mipmaps. One pixel is 1 m. A tile texture covers the tile box (row 0 is the north edge). The `scene.glb` texture covers the patches plus a white border of 2 m. The texel is white outside the patches and (214, 252, 214) (sRGB) inside.
+- The viewer multiplies the vertex colour by the texture. A yard gets the `green` palette colour (132, 160, 112) at the terrain base colour; the ground noise and the slope tint stay.
+- The `green` layer holds OSM green only. A release without the texture is valid. The overview has no texture.
+- `stats.aerial.trees_green.tint_png_bytes`: total size of the PNGs. `green_m2_kept` is the area of the kept patches.
+- Budget: unchanged (at most 10% gzip against a build without the module). A patch costs its share of the PNG, plus once the texture coordinates (about 8.5 KB gzip for a 500 m tile).
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -299,3 +308,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.13 (2026-12-17): optional `roof_reason` in a building record.
 - v2.14 (2026-12-17): aerial trees and yard green; `stats.aerial.trees_green`; tile growth at most 10% gzip.
 - v2.15 (2026-12-17): layer `aerial_trees` (GPU instances); `aerial_tree_instances`; no crowns on pitches, pools, fountains, water and photo roofs.
+- v2.16 (2026-12-17): yard green is a 1 m tint texture on the terrain (`TEXCOORD_0`, palette PNG); `tint_png_bytes`.
