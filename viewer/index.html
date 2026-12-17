@@ -6,8 +6,18 @@
   <meta name="theme-color" content="#dfe6ea" />
   <title>Hartă 3D</title>
   <link rel="stylesheet" href="/src/style.css" />
+  <script>if (!/[#&]t=[A-Za-z0-9_-]+(&|$)/.test(location.hash)) document.documentElement.classList.add('landing');</script>
 </head>
 <body>
+  <main id="landing">
+    <header>
+      <h1>Hartă 3D a orașelor</h1>
+      <p>Lucrare în curs. Modelele sunt ilustrative și nu servesc la măsurători.</p>
+    </header>
+    <ul id="landing-list" aria-label="Orașe"></ul>
+    <p id="landing-credit">Date: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors și EUBUCCO. Detaliile sunt în fiecare hartă.</p>
+  </main>
+
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
 
   <header id="title">
@@ -84,10 +94,10 @@
     </div>
   </section>
 
-  <section id="message" hidden role="alert"><div><h2 id="message-title"></h2><p id="message-text"></p></div></section>
+  <section id="message" hidden role="alert"><div><h2 id="message-title"></h2><p id="message-text"></p><p><a id="message-back" href="#">Toate orașele</a></p></div></section>
   <div id="loading" role="status">Se încarcă harta…</div>
   <div id="toast" role="status" hidden></div>
 
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/boot.ts"></script>
 </body>
 </html>

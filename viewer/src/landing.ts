@@ -1,0 +1,68 @@
+// Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
+interface Entry { id: string; name: string }
+interface Facts { size_m?: number; stats?: { buildings?: number } }
+
+const nf = new Intl.NumberFormat('ro-RO');
+
+/** One line of facts from the manifest: the size of the area and the number of buildings. Only fields that exist. */
+export function factsLine(m: Facts | null): string {
+  if (!m) return '';
+  const parts: string[] = [];
+  const s = m.size_m;
+  if (typeof s === 'number' && s > 0) {
+    const side = s >= 1000 ? `${nf.format(s / 1000)} km` : `${nf.format(s)} m`;
+    parts.push(`${side} × ${side}`);
+  }
+  const n = m.stats?.buildings;
+  if (typeof n === 'number' && n > 0) parts.push(`${nf.format(n)} clădiri`);
+  return parts.join(' · ');
+}
+
+async function json<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export async function showLanding(root: string): Promise<void> {
+  const list = document.getElementById('landing-list');
+  if (!list) return;
+  const raw = await json<unknown>(`${root}index.json`);
+  const towns = (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string');
+  if (towns.length === 0) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'Lista orașelor nu este disponibilă acum.';
+    list.append(li);
+    return;
+  }
+  const manifests = await Promise.all(towns.map((t) => json<Facts>(`${root}${t.id}/manifest.json`)));
+  towns.forEach((t, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `#t=${t.id}`;
+    a.dataset.town = t.id;
+    const pic = document.createElement('span');
+    pic.className = 'pic';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => img.remove()); // the placeholder (the background of .pic) stays
+    img.src = `${root}${t.id}/thumb.webp`;
+    pic.append(img);
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = t.name;
+    const facts = document.createElement('span');
+    facts.className = 'facts';
+    facts.textContent = factsLine(manifests[i] ?? null);
+    a.append(pic, name, facts);
+    li.append(a);
+    list.append(li);
+  });
+}

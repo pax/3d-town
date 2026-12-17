@@ -1,0 +1,16 @@
+// Start-up. A link with `t=` opens the viewer (Three.js loads only then). A link without it shows the index of towns.
+import { decodeHash } from './hash';
+import './style.css';
+import './landing.css';
+
+const inTown = (): boolean => decodeHash(location.hash).town !== undefined;
+const town = inTown();
+document.documentElement.classList.toggle('landing', !town);
+
+// Between the index and a town the page reloads, so that each side starts clean. Back and forward use the same path.
+window.addEventListener('hashchange', () => {
+  if (inTown() !== town) location.reload();
+});
+
+if (town) void import('./main');
+else void import('./landing').then((m) => m.showLanding(import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/'));

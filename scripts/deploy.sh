@@ -119,7 +119,7 @@ for t in towns:
     for dp, _, fs in os.walk(root):
         for n in fs:
             rel = os.path.relpath(os.path.join(dp, n), root)
-            if rel not in listed and not n.startswith("."): errs.append(f"{rel}: not in the manifest (it would be sent)")
+            if rel not in listed and rel != "thumb.webp" and not n.startswith("."): errs.append(f"{rel}: not in the manifest (it would be sent)")
             if n.endswith(".map"): errs.append(f"{rel}: source map")
     names = " ".join(s.get("name", "") for s in m.get("sources", [])).lower()
     # EUBUCCO is required only when a height of the release comes from it (town.yaml heights.source none: no EUBUCCO)

@@ -56,6 +56,17 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   const menu = $('town-menu');
   btn.classList.add('has-menu');
   $('town-caret').hidden = false;
+  const all = document.createElement('li');
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.id = 'town-all';
+  allBtn.textContent = 'Toate orașele';
+  allBtn.addEventListener('click', () => {
+    menu.hidden = true;
+    location.hash = ''; // a new history entry: back returns to the town
+  });
+  all.append(allBtn);
+  menu.append(all);
   for (const t of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -115,9 +126,8 @@ async function start(): Promise<void> {
 
   // ---- town ----
   const initial = decodeHash(location.hash);
-  const explicit = initial.town !== undefined;
   const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/';
-  let townId = initial.town ?? 'brasov';
+  let townId = initial.town ?? '';
   $('town-name').textContent = townId;
   void setupTownMenu(root, () => townId);
   let town: Town;
@@ -126,18 +136,8 @@ async function start(): Promise<void> {
     town = await loadTown(`${root}${townId}`, '1');
   } catch (e) {
     log('load failed', townId, e);
-    if (explicit || townId === 'fixture') {
-      showMessage('Nu am putut încărca harta', e instanceof TownMissing ? e.message : `Orașul „${townId}” nu se încarcă. ${(e as Error).message}`);
-      return;
-    }
-    try {
-      townId = 'fixture';
-      town = await loadTown(`${root}${townId}`, '1');
-      notice = 'Orașul Brașov nu este disponibil. Vezi o scenă de probă.';
-    } catch (e2) {
-      showMessage('Nu am putut încărca harta', (e2 as Error).message);
-      return;
-    }
+    showMessage('Nu am putut încărca harta', e instanceof TownMissing ? e.message : `Orașul „${townId}” nu se încarcă. ${(e as Error).message}`);
+    return;
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
