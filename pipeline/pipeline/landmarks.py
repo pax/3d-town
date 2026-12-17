@@ -224,6 +224,60 @@ def arch(parts, name, face, a0, a1, h_spring, dark, wall, h0=0.0, top=None, offs
     parts.add(f"{name}.spandrel", m if axis == "v" else _swap(m), wall)
 
 
+def wallpoly(face, pts_ah, offset=0.05):
+    """Brief 52: a flat polygon on a wall face, two triangles for a rectangle. `pts_ah`: convex polygon in (along, h).
+    The polygon stands `offset` m in front of the wall, with its normal pointing out. No thickness: a painted opening."""
+    axis, coord, sign = face
+    c = coord + sign * offset
+    p = np.array([(a, c, h) if axis == "v" else (c, a, h) for a, h in pts_ah], float)
+    tris = np.array([(p[0], p[i], p[i + 1]) for i in range(1, len(p) - 1)])
+    n = np.cross(tris[0, 1] - tris[0, 0], tris[0, 2] - tris[0, 0])
+    out = np.array([0.0, sign, 0.0]) if axis == "v" else np.array([sign, 0.0, 0.0])
+    return tris if n @ out > 0 else tris[:, ::-1]
+
+
+def _opening_outline(c, w, h0, h1, head):
+    """Outline of one opening centred at `c` (along), width `w`, foot h0, top h1 (the crown for an arched head)."""
+    if head == "flat":
+        return [(c - w / 2, h0), (c + w / 2, h0), (c + w / 2, h1), (c - w / 2, h1)]
+    if head == "round":
+        hs, r = h1 - w / 2, w / 2
+        arc = [(c + r * np.cos(t), hs + r * np.sin(t)) for t in np.radians(np.linspace(0, 180, 5))]
+        return [(c - r, h0), (c + r, h0)] + arc
+    if head == "lancet":                  # two arcs of radius w: the apex rises 0.87 w
+        hs = h1 - 0.866 * w
+        t = np.radians(np.linspace(0, 60, 3))
+        right = [(c - w / 2 + w * np.cos(a), hs + w * np.sin(a)) for a in t]
+        left = [(c + w / 2 - w * np.cos(a), hs + w * np.sin(a)) for a in t[::-1]]
+        return [(c - w / 2, h0), (c + w / 2, h0)] + right[:-1] + left
+    raise LandmarkError(f"unknown opening head {head!r}")
+
+
+def openings(parts, P):
+    """Brief 52: painted openings and clock discs from the YAML keys `openings` and `clocks` of a landmark.
+    Opening entry: face [axis, coord, sign]; bays `along` [a0, a1] and `n` (one opening centred in each bay), or `at` (centres);
+    `skip` (bay indices); `w`; `h` [foot, top]; `head` flat | round | lancet; `color`; `offset`. One part for each entry.
+    Clock entry: face; `along`; `h` (centre); `r`; `color`; `rim` (colour of the ring, 0.15 m wide)."""
+    base = P.get("openings_color", "#3A322B")
+    for k, e in enumerate(P.get("openings") or []):
+        face = tuple(e["face"])
+        if "at" in e:
+            cs = list(e["at"])
+        else:
+            a0, a1 = e["along"]
+            bay = (a1 - a0) / e["n"]
+            cs = [a0 + bay * (i + 0.5) for i in range(e["n"]) if i not in e.get("skip", [])]
+        tris = []
+        for c in cs:
+            tris.append(wallpoly(face, _opening_outline(c, e["w"], e["h"][0], e["h"][1], e.get("head", "flat")), e.get("offset", 0.05)))
+        parts.add(f"OP.{e.get('id', k)}", np.concatenate(tris), e.get("color", base))
+    for k, e in enumerate(P.get("clocks") or []):
+        face, c, h, r = tuple(e["face"]), e["along"], e["h"], e["r"]
+        ring = lambda rr: [(c + rr * np.cos(a), h + rr * np.sin(a)) for a in np.radians(np.arange(16) * 22.5)]
+        parts.add(f"CK.{k}.rim", wallpoly(face, ring(r), 0.06), e.get("rim", "#3E3A30"))
+        parts.add(f"CK.{k}.disc", wallpoly(face, ring(r - 0.15), 0.08), e["color"])
+
+
 # ---------------------------------------------------------------- frame and guard (section 1.1)
 
 def frame_angle(poly):
@@ -402,6 +456,8 @@ def casa_sfatului(P, outline_uv):
     s = t8["size"] / 2
     hh = (t8["centre_h"] - s, t8["centre_h"] + s)
     for i, f in enumerate([("v", rect_t[2], -1), ("v", rect_t[3], 1), ("u", rect_t[0], -1), ("u", rect_t[1], 1)]):
+        if P.get("clocks"):
+            break
         c = cu_t if f[0] == "v" else cv_t
         parts.add(f"T8.{i}", panel(f, (c - s, c + s, *hh), 0.0, th), t8["color"])
     return parts
@@ -765,6 +821,8 @@ def turnul_cu_ceas(P, outline_uv):
     s = ct4["size"] / 2
     hh = (ct4["centre_h"] - s, ct4["centre_h"] + s)
     for i, f in enumerate(ct4["faces"]):
+        if P.get("clocks"):
+            break
         parts.add(f"CT4.{i}", panel((f["axis"], f["coord"], f["sign"]), (ct4["along"] - s, ct4["along"] + s, *hh), 0.0, th), ct4["color"])
     parts.add("CT5", box(*rect, *P["CT5"]["h"]), P["CT5"]["color"])
     ct6 = P["CT6"]
@@ -1220,6 +1278,7 @@ def build_model(key, cfg, outline, frame_part, terrain):
     floor = floor_of(P, outline, terrain, low)
     # the walls go down to z_base - foot_m: above the floor that is a foot of foot_m + floor_m
     parts = MODELS[P.get("model", key)]({**P, "foot": cfg["foot_m"] + floor}, uv)
+    openings(parts, P)
     model = Model(parts, (c.x, c.y, ang), low, floor)
     if abs(model.max_h - P["height_m"]) > 0.01:
         raise LandmarkError(f"{P['name']}: highest point {model.max_h:.2f} m, spec {P['height_m']} m")

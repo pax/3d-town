@@ -63,6 +63,39 @@ casa_sfatului:
   T7: {size: 0.2, h: [45.5, 49.0], ball_r: 0.45, ball_h: [47.0, 47.8], color: "#C9A645"}
   T8: {size: 2.9, centre_h: 34.5, color: "#EDE8DA"}
   panel_thickness: 0.05
+  # Brief 52: painted openings (flat quads, 2 triangles each; round heads 7). Labels: measured = from a Commons photo
+  # (Chainwit., CC BY 4.0, IMG_01, the WSW front; Aisano, FAL, "Altes Rathaus von Kronstadt von Sudosten", the SSE flank);
+  # assumed = rhythm copied from a face that shows in a photo. Photo scale about 39 px/m on the WSW front, +-0.3 m.
+  openings_color: "#4A4038"
+  openings:
+    # WSW front, main block left and right of the wing: 2 upper windows each side (measured IMG_01), 1 lower window each side
+    - {id: wsw_up, face: [v, -11.09, -1], at: [-11.4, -8.6, 8.1, 11.0], w: 1.4, h: [4.7, 6.7], head: flat}
+    - {id: wsw_low, face: [v, -11.09, -1], at: [-8.7, 8.5], w: 1.3, h: [1.0, 2.7], head: flat}
+    # wing front, ground floor: two round-headed portals under the arcade (measured IMG_01: centres u -1.75 and 1.6, 1.8 m wide, crown 3.1 m)
+    - {id: portals, face: [v, -14.01, -1], at: [-1.75, 1.6], w: 1.8, h: [0.0, 3.1], head: round, color: "#2B2420"}
+    # SSE flank (measured, Aisano photo): 7 upper windows, 6 lower round-headed windows; counts read from the photo, spacing even (assumed)
+    - {id: sse_up, face: [u, 15.07, 1], along: [-11.09, 12.59], n: 7, w: 1.3, h: [4.9, 6.9], head: flat}
+    - {id: sse_low, face: [u, 15.07, 1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round}
+    # NNW flank: not in any photo, the SSE rhythm (assumed)
+    - {id: nnw_up, face: [u, -15.07, -1], along: [-11.09, 12.59], n: 7, w: 1.3, h: [4.9, 6.9], head: flat}
+    - {id: nnw_low, face: [u, -15.07, -1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round}
+    # ENE face: not in a photo; windows in the two blocks beside the tower (assumed, same sizes as the WSW front)
+    - {id: ene_left_up, face: [v, 12.59, 1], along: [-15.07, -2.36], n: 3, w: 1.4, h: [4.7, 6.7], head: flat}
+    - {id: ene_right_up, face: [v, 12.59, 1], along: [7.51, 15.07], n: 2, w: 1.4, h: [4.7, 6.7], head: flat}
+    - {id: ene_left_low, face: [v, 12.59, 1], along: [-15.07, -2.36], n: 3, w: 1.3, h: [1.0, 2.7], head: flat}
+    - {id: ene_right_low, face: [v, 12.59, 1], along: [7.51, 15.07], n: 2, w: 1.3, h: [1.0, 2.7], head: flat}
+    # tower: one round-headed slit on each face at 28.4 to 29.8 m (measured IMG_01 on the WSW face; assumed on the others)
+    - {id: tower_slit_wsw, face: [v, 3.29, -1], at: [2.575], w: 0.55, h: [28.4, 29.8], head: round}
+    - {id: tower_slit_ene, face: [v, 12.62, 1], at: [2.575], w: 0.55, h: [28.4, 29.8], head: round}
+    - {id: tower_slit_nnw, face: [u, -2.36, -1], at: [7.955], w: 0.55, h: [28.4, 29.8], head: round}
+    - {id: tower_slit_sse, face: [u, 7.51, 1], at: [7.955], w: 0.55, h: [28.4, 29.8], head: round}
+  # clock faces as plain discs, diameter 3.0 m (measured IMG_01: 65 px at 21.8 px/m), centre 34.0 m (measured), four faces (published)
+  clocks:
+    - {face: [v, 3.29, -1], along: 2.575, h: 34.0, r: 1.5, color: "#EDE8DA"}
+    - {face: [v, 12.62, 1], along: 2.575, h: 34.0, r: 1.5, color: "#EDE8DA"}
+    - {face: [u, -2.36, -1], along: 7.955, h: 34.0, r: 1.5, color: "#EDE8DA"}
+    - {face: [u, 7.51, 1], along: 7.955, h: 34.0, r: 1.5, color: "#EDE8DA"}
+  panel_thickness: 0.05
 
 biserica_neagra:
   name: Biserica Neagră
