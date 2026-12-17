@@ -227,7 +227,7 @@ def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
     grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
     best = max(grid)
     far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= FIT_SHARP_FAR_M]
-    sharp = best[0] / float(np.mean(far)) if far else 1.0
+    sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
     fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
             for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
     s, dx, dy = max(fine)
