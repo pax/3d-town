@@ -631,3 +631,4 @@
 - **Wrong assumption (overseer):** the brief expected drift in two towns. All nine drift by more than 1.5 m.
 - **Not done by the agent:** e2e; a check of the tile growth; a byte compare of old-code tiles (three main files only).
 - **Seen (overseer):** overlays of Timișoara north and Cluj south, scene shift against field: with the field the outlines sit on the roofs; with the scene shift they are 3 to 5 m off in Timișoara north. The Timișoara vector map.
+- **Checks (overseer, merged `main`, load 10 to 12, one agent building):** all nine towns rebuilt, no build error, no solver timeout; e2e ALL PASSED on all nine; first view sizes unchanged (largest Constanța 2.89 MB). The full pipeline suite on merged main is not repeated here (the agent ran 524 passed on its branch); it runs after brief 52.
