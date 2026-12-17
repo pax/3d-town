@@ -56,6 +56,31 @@ def test_fit_finds_a_known_shift_and_refuses_a_flat_image():
     assert not refused["trusted"]
 
 
+def test_fit_accepts_a_sharp_peak_at_zero_shift_and_refuses_noise():
+    """Brief 50: a true shift near zero cannot beat the zero shift by 5 %. The sharpness (peak against the cells 3 m away) decides then."""
+    e0 = n0 = 500.0
+    img = np.full((1000, 1000, 3), 110, np.uint8)
+    o = FakeOrtho(img)
+    polys = town()
+    for k, p in enumerate(polys):          # roofs exactly on their outlines
+        paint(img, o, Polygon([(x + e0, y + n0) for x, y in p.exterior.coords]), (170 + (k % 3) * 20, 90 + (k % 5) * 10, 60))
+    fit = aerial.fit_shift(o, [p.exterior for p in polys], e0, n0)
+    assert fit["trusted"] and abs(fit["dx"]) <= 0.5 and abs(fit["dy"]) <= 0.5, fit
+    assert fit["ratio"] < aerial.FIT_MIN_RATIO <= 1.2 and fit["sharpness"] >= aerial.FIT_MIN_SHARP and fit["accepted_by"] == "sharpness", fit
+    noise = FakeOrtho(np.random.default_rng(3).integers(60, 160, (1000, 1000, 3)).astype(np.uint8))
+    nf = aerial.fit_shift(noise, [p.exterior for p in polys], e0, n0)
+    assert nf["sharpness"] < aerial.FIT_MIN_SHARP and nf.get("accepted_by") is None, nf      # noise has no sharp peak (a ratio of 5 % alone can still pass by chance)
+
+
+def test_grade_is_set_and_cleared_by_the_roof_stage():
+    o = FakeOrtho(np.full((100, 100, 3), 120, np.uint8))
+    bs = [Building(fid=1, osm="way/1", poly=box(-20, -20, -6, -6), height_m=9.0)]
+    stats = aerial.apply_roof_colour(bs, 500.0, 500.0, "t-grade", ortho=o, grade={"gain": [0.9, 0.8, 0.9]})
+    assert aerial.GRADE["t-grade"] == [0.9, 0.8, 0.9] and stats["grade_gain"] == [0.9, 0.8, 0.9]
+    assert "grade_gain" not in aerial.apply_roof_colour(bs, 500.0, 500.0, "t-grade", ortho=o)
+    assert "t-grade" not in aerial.GRADE
+
+
 def test_sampler_masks_vegetation_and_shadow():
     clay = np.tile(np.array([190, 110, 80], np.uint8), (200, 1))
     s = aerial.sample_pixels(clay)

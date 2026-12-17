@@ -139,6 +139,9 @@ def _readme(tid, bbox, index, date):
 # Read the pinned window
 
 
+GRADE = {}      # town id -> [gain red, green, blue] (brief 50): set by `apply_roof_colour` from `aerial.grade.gain`; every reader of the window sees it
+
+
 class Ortho:
     """The pinned window of a town as one array. `rgb[row, col]`; pixel centres at +0.5; EPSG:3844 `xmin`, `ymax` at the north-west corner."""
 
@@ -170,6 +173,9 @@ class Ortho:
                 self.rgb[r0:r0 + p["h"], c0:c0 + p["w"]] = np.asarray(im.convert("RGB"))
             self.files.append(f"{town_id}/{p['file']}#sha256:{digest[:12]}")
             self.pins.append((p["file"], digest))
+        gain = GRADE.get(town_id)
+        if gain:        # a flight with a colour cast: a fixed gain for each channel, set in town.yaml with its measurement (no pixel file changes)
+            self.rgb = np.clip(np.rint(self.rgb * np.array(gain, np.float32)), 0, 255).astype(np.uint8)
         self.date = min((registry[f"mapn-rgbs42s70-{town_id}-{p['file']}"]["date"] for p in idx["pieces"]))
 
     def to_px(self, x, y):
@@ -183,6 +189,9 @@ class Ortho:
 FIT_RANGE_M = 5.0           # search +-5 m
 FIT_STEP_M = 0.25
 FIT_MIN_RATIO = 1.05        # trust rule: the best gradient must beat the zero shift by 5 %
+FIT_MIN_SHARP = 1.08        # or the best gradient must beat the mean of the search cells 3 m or more away by 8 % (brief 50). Measured: nine towns
+                            # 1.107 to 1.376; outlines moved 90 to 220 m (no real match) 1.010 to 1.033. A true shift near zero cannot beat the zero shift.
+FIT_SHARP_FAR_M = 3.0
 FIT_MAX_POINTS = 60000
 FIT_MAX_HEIGHT_M = 15.0     # a tall building leans in the image: its outline does not meet its roof edge (assumed)
 
@@ -215,16 +224,25 @@ def fit_shift(ortho, rings, e0, n0, step=FIT_STEP_M, rng_m=FIT_RANGE_M):
         return float(ndimage.map_coordinates(grad, [r - 0.5, c - 0.5], order=1, mode="nearest").mean())
 
     coarse = np.arange(-rng_m, rng_m + 1e-9, 0.5)
-    best = max(((score(dx, dy), dx, dy) for dy in coarse for dx in coarse))
+    grid = [(score(dx, dy), dx, dy) for dy in coarse for dx in coarse]
+    best = max(grid)
+    far = [g[0] for g in grid if math.hypot(g[1] - best[1], g[2] - best[2]) >= FIT_SHARP_FAR_M]
+    sharp = best[0] / float(np.mean(far)) if far and np.mean(far) > 0 else 1.0
     fine = [(score(best[1] + a, best[2] + b), best[1] + a, best[2] + b)
             for a in np.arange(-0.75, 0.76, step) for b in np.arange(-0.75, 0.76, step)]
     s, dx, dy = max(fine)
     s0 = score(0.0, 0.0)
     ratio = s / s0 if s0 > 0 else 1.0
     edge = abs(dx) > rng_m - 0.5 or abs(dy) > rng_m - 0.5
-    trusted = ratio >= FIT_MIN_RATIO and not edge
-    return {"dx": round(float(dx), 2), "dy": round(float(dy), 2), "ratio": round(ratio, 3), "points": int(len(P)), "trusted": bool(trusted),
-            "reason": None if trusted else ("shift on the border of the search" if edge else f"gradient ratio {ratio:.3f} under {FIT_MIN_RATIO}")}
+    by_ratio = ratio >= FIT_MIN_RATIO
+    trusted = (by_ratio or sharp >= FIT_MIN_SHARP) and not edge
+    out = {"dx": round(float(dx), 2), "dy": round(float(dy), 2), "ratio": round(ratio, 3), "points": int(len(P)), "trusted": bool(trusted),
+           "reason": None if trusted else ("shift on the border of the search" if edge else
+                                           f"gradient ratio {ratio:.3f} under {FIT_MIN_RATIO} and sharpness {sharp:.3f} under {FIT_MIN_SHARP}"),
+           "sharpness": round(sharp, 3)}
+    if trusted and not by_ratio:
+        out["accepted_by"] = "sharpness"          # only then the manifest shows the new fields: the bytes of a town the old rule accepts stay as they were
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -443,11 +461,15 @@ def _rank(sorted_values, v):
     return float((np.searchsorted(sorted_values, v, "left") + np.searchsorted(sorted_values, v, "right")) / 2 / len(sorted_values))
 
 
-def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
+def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None):
     """Sample the pinned orthophoto for every generated building (not a landmark, not context) and set `Building.aerial`.
     Return the `manifest.stats.aerial` dict. Reads pinned files only."""
     from shapely import STRtree
     t0 = time.time()
+    if grade and grade.get("gain"):
+        GRADE[town_id] = [float(v) for v in grade["gain"]]
+    else:
+        GRADE.pop(town_id, None)
     ortho = ortho or Ortho(town_id)
     cand = [b for b in buildings if b.kind == "building" and b.model is None]
     fit = fit_shift(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0)
@@ -494,8 +516,8 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None):
         json.dump({str(b.fid): {**rows[b.fid], "method": b.aerial.method, "family": b.aerial.family} for b in cand}, open(debug_dump, "w"))
     log.info("aerial %s: %d buildings, %s, trusted families %s, %.1f s", town_id, len(cand), by, fams, time.time() - t0)
     return {"dataset": DATASET, "service": SERVICE, "image_date": IMAGE_DATE, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
-            "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason")},
-            "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
+            "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason") + (("sharpness", "accepted_by") if fit.get("accepted_by") else ())},
+            **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
 def credit_entry(stats):

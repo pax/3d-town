@@ -307,7 +307,7 @@ def _build_town(town_yaml, out_dir, cfg):
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, tid)
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, tid, grade=(cfg.get("aerial") or {}).get("grade"))
 
     # surfaces
     def merged(key):
