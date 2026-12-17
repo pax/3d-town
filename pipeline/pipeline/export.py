@@ -213,7 +213,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         ref["gzip_bytes"] = len(gzip.compress(path.read_bytes(), 6))
         tile_refs.append({"id": tid, "i": i, "j": j, "bounds": tiling.bounds(i, j),
                           "buildings": sum(1 for b in buildings if getattr(b, "tile", None) == tid),
-                          "tree_instances": sum(len(m[3]) for m in t["instances"].values()) if t.get("instances") else 0, **ref})
+                          "tree_instances": len(t["instances"]["forest_trees"][3]) if t.get("instances", {}).get("forest_trees") else 0,
+                          **({"aerial_tree_instances": len(t["instances"]["aerial_trees"][3])} if t.get("instances", {}).get("aerial_trees") else {}), **ref})
     table = _building_table(buildings)
     for b in buildings:
         table[str(b.fid)]["tile"] = getattr(b, "tile", None)
