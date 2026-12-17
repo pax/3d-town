@@ -614,3 +614,10 @@
 - **Decided:** `ground_tint` stays off in all towns. A noisy tint is worse than no tint; the cost of leaving it off is flat beige car parks, as before. Radius 1.5 m for the closing: radius 4 closed the earth path in the Brașov meadow.
 - **Hard:** `test_wide_brasov_is_tiled_stable…` failed once in the agent's full run and passed alone (343 s); the message was not saved. Third report of this test under load today.
 - **Seen (overseer):** the Brașov wall meadow after part A (one green surface, path visible) and the Timișoara car park montage with the switch on (blotchy grey patches; I agree with off).
+
+### 2026-12-17 — Nine towns rebuilt from merged main after briefs 49 to 51 (overseer)
+
+- **Done:** all nine towns built one after the other from `main` (briefs 49, 50, 51 and the solver retry). No build error; no solver timeout, so the retry did not fire.
+- **Measured:** crowns kept: Brașov 9,063 (was 9,241: the wider yard green takes budget in some tiles), Cluj 3,829, Timișoara 4,884, Sibiu 700, Oradea 714, Sighișoara 5,658, Iași 4,967, Ploiești 5,780, Constanța 3,052. Yard green m²: Brașov 1,042,696, Sighișoara 773,224, Iași 692,419, Constanța 372,876, Ploiești 360,865, Cluj 303,814, Timișoara 302,034, Oradea 49,536, Sibiu 41,408. All releases together: 127 MB on disk.
+- **Checks (load 8 to 10):** pipeline `523 passed, 30 skipped in 1038.58s`; viewer 55 unit tests; `pnpm build` ok; e2e ALL PASSED on all nine towns. First view: Constanța 2.89 MB, Sighișoara 2.78, Brașov 2.73, Cluj 2.66, Iași 2.60, Ploiești 2.56, Timișoara 2.53, Sibiu 1.41, Oradea 1.07.
+- **Not done:** no picture of the four new towns after this rebuild (the agent's pictures are from before the mask change). The wide Brașov tile test passed, so its failure under load has no message yet.
