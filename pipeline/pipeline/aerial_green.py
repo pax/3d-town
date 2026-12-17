@@ -17,7 +17,7 @@ import shapely
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from .aerial import Ortho, PX_M
+from .aerial import Ortho, PX_M, ShiftField
 from .scene import PALETTE
 
 PALETTE_TREE, PALETTE_GREEN = PALETTE["tree"], PALETTE["green"]
@@ -62,7 +62,7 @@ def _parts(g):
 class Grid:
     """The crop of the orthophoto that covers the scene square: pixel <-> local metres with the shift of the roof stage."""
 
-    def __init__(self, ortho, e0, n0, half, shift):
+    def __init__(self, ortho, e0, n0, half, shift, field=None):
         self.ortho, self.e0, self.n0, self.shift = ortho, e0, n0, shift
         c0, r0 = ortho.to_px(e0 - half + shift[0], n0 + half + shift[1])
         c1, r1 = ortho.to_px(e0 + half + shift[0], n0 - half + shift[1])
@@ -71,6 +71,13 @@ class Grid:
         self.c1, self.r1 = min(int(np.ceil(c1)), W), min(int(np.ceil(r1)), H)
         self.w, self.h = self.c1 - self.c0, self.r1 - self.r0
         self.rgb = ortho.rgb[self.r0:self.r1, self.c0:self.c1]
+        if field is not None:       # brief 53: the crop is laid out with the scene shift; each pixel then reads the photo where the field puts it
+            cols, rows = np.meshgrid(np.arange(self.c0, self.c1) + 0.5, np.arange(self.r0, self.r1) + 0.5)
+            x, y = self.to_local(cols - self.c0, rows - self.r0)
+            fx, fy = field.at(x, y)
+            at = [rows - 0.5 - (fy - shift[1]) / ortho.px, cols - 0.5 + (fx - shift[0]) / ortho.px]
+            self.rgb = np.stack([ndimage.map_coordinates(ortho.rgb[..., k].astype(np.float32), at, order=1, mode="nearest") for k in range(3)], -1)
+            self.rgb = np.clip(np.rint(self.rgb), 0, 255).astype(np.uint8)
 
     def to_px(self, x, y):
         c, r = self.ortho.to_px(np.asarray(x) + self.e0 + self.shift[0], np.asarray(y) + self.n0 + self.shift[1])
@@ -298,7 +305,7 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees, ground=None):
         raise ValueError("aerial.trees and aerial.yard_green need aerial.roof_colour (they use its shift)")
     shift = tuple(stats0["shift_m"])
     ortho = Ortho(town_id)
-    grid = Grid(ortho, e0, n0, half, shift)
+    grid = Grid(ortho, e0, n0, half, shift, ShiftField.from_stats(stats0.get("shift_field")))
     built = shapely.union_all([b.poly for b in buildings]).buffer(BUILDING_GROW_M) if buildings else shapely.Polygon()
     masks = {"building": grid.raster(built), "road": grid.raster(geoms["road"]), "mapped": grid.raster(geoms["mapped"]),
              "forest": grid.raster(geoms["forest"]), "no_crown": geoms.get("no_crown")}
