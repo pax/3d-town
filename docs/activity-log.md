@@ -541,3 +541,11 @@
 - **Hard:** `RoofResult.reason` was never exported, so the brief's "existing roof reason field" did not exist; the agent added `roof_reason`. A run script without a main guard made the solver worker repeat the build for 12 minutes.
 - **Decided:** ship the loose rule, because the eye check found no wrong case; the stricter alternative (only by area) would leave 96 flat red roofs. Colour is the only evidence: a flat roof painted red would be drawn pitched.
 - **Seen (overseer):** one sheet of Cluj and one of Brașov (photo, before, after): six of six are pitched tile roofs in the photo and read better after.
+
+### 2026-12-17 — Brief 43: aerial trees and yard green, `aerial-2` (Sonnet; overseer merged)
+
+- **Done:** `pipeline/pipeline/aerial_green.py`; switches on in Brașov, Timișoara, Cluj, Sibiu, Oradea; `main` with brief 44 merged into the branch before the final builds; contract v2.14 (overseer).
+- **Measured:** crowns found / kept after filters and budget: Brașov 20,240 / 2,645; Timișoara 6,672 / 1,385; Cluj 5,975 / 1,077; Sibiu 1,002 / 193; Oradea 1,116 / 176. Yard green kept: 99,259 m² (Brașov) down to 12,828 m² (Oradea). OSM trees with a crown within 3 m: 7% to 19%. Tile growth +8.3% to +8.7% gzip, largest tile +9.4%. First view 2.74, 2.59, 2.73 MB (Brașov, Timișoara, Cluj). A tree costs about 170 bytes gzip; green about 5 bytes per m².
+- **Hard:** without the budget cut Timișoara tiles grew 64%. The excess green index of the spec flagged pavement; the agent changed the index. `test_release.py` holds a raw 3 MiB limit for a 500 m Brașov scene that the module breaks (3,389,196 bytes); the agent made the test build without the switches.
+- **Decided:** merge with the known false crowns (pitches, a fountain, dark unmapped roofs), because the scene reads clearly better in parks and on slopes and each defect has a named fix; the alternative, to hold the module until the validation is good, keeps the blocks bare. Budget at 8% estimated to land under 10% real.
+- **Seen (overseer):** the Sibiu photo overlay and view, and the Brașov view at the foot of Tâmpa: trees fill the park and the slope plausibly and the forest layer is untouched; in the Sibiu overlay several crowns and a patch lie on a dark grey roof.

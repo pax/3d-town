@@ -113,6 +113,8 @@ truth, and where the value enters the contract. "Today" says what the 0.5 m serv
 
 ### 4.4 Trees, tree rows, hedges, green cover of yards
 
+**State after brief 43 (2026-12-17): built as `aerial-2`, on in Brașov, Timișoara, Sibiu, Oradea, Cluj.** Deviations from the text below: the vegetation index is (G − R)/(luminance + 10) with a blue shadow test (B − G < 12), because excess green flagged greenish pavement and missed dark crowns; the crown radius is the inscribed distance; a new tree may stand inside OSM green that is not forest. Weak points: only 7 to 19% of OSM tree points have a detected crown within 3 m (crowns lean and the shift was fitted on roofs); the size budget drops 70 to 80% of the trees and 85 to 95% of the green area; crowns appear on unmapped dark roofs, sports pitches and a fountain. Numbers: `docs/briefs/reports/43-aerial-2-trees-green.md`.
+
 - **Minimum resolution.** Single crowns (4 to 12 m): 0.5 m (assumed; crowns are clear in the samples). Hedges (≥ 1 m
   wide): 0.5 m, marginal. Yard green cover: 1.5 m is enough (measured, brief 34: 54.7% of unmapped ground reads green).
 - **Method.** Vegetation mask (excess green, with a shadow test), outside buildings and roads. Smooth, then local

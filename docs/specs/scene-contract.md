@@ -259,6 +259,15 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 
 - `buildings.json` record, optional: `roof_reason`. Value today: `aerial_tile`, when the roof stage kept a pitched roof for a building that the flat rules by area, levels or tall block would make flat, because of its trusted tile roof colour (`roofs.md` §10). The viewer does not read it yet.
 
+## v2.14: trees and yard green from aerial imagery, `aerial-2` (accepted 2026-12-17, from brief 43)
+
+- `town.yaml`: `aerial: {trees: true, yard_green: true}`, default off. Both need `roof_colour` on, because they use its shift. With the switches off, a build gives the bytes of v2.13.
+- The `trees` layer holds OSM tree points and aerial crowns with the same mesh, scaled by the crown radius (height 2.7 × radius, limited to 4 to 16 m). The `green` layer holds OSM green and aerial yard patches. The overview has no aerial trees or patches.
+- Budget: a tile (or the scene of a schema 1 town) grows by at most 10% gzip against a build without the module. The build keeps items by area per byte and drops the rest.
+- `manifest.stats.aerial.trees_green`, optional: `method` (`trees_green/1`), `veg_share`, `trees_found`, `trees_candidates`, `trees_kept`, `osm_trees`, `osm_trees_matched`, `osm_match_share`, `green_m2`, `green_m2_kept`, `green_polygons`, `unmapped_ground_m2`, `green_share_of_unmapped`, `base_gzip_estimate`, `extra_gzip_estimate`, `min_kept_radius_m`.
+- The aerial entry of `manifest.sources` gets `changes_trees_green`.
+- The raw 3 MiB limit of a schema 1 `scene.glb` does not apply with the module on; the gzip budget is the rule there.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -278,3 +287,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.11 (2026-12-16): `_WALL` attribute on `walls`; windows only with it.
 - v2.12 (2026-12-17): `town.yaml` keys `crs`, `osm.url`, `heights.source`, `sea.level_m`, `sources_lock`; GLO-30 mosaic; a source is listed only when used.
 - v2.13 (2026-12-17): optional `roof_reason` in a building record.
+- v2.14 (2026-12-17): aerial trees and yard green; `stats.aerial.trees_green`; tile growth at most 10% gzip.
