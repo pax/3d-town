@@ -190,6 +190,7 @@ def brasov_500(tmp_path):
     import shutil
     wide = (REPO / "towns/brasov/town.yaml").read_text()
     text = "".join(line for line in wide.splitlines(True) if not line.startswith(("tile_m", "forest")))
+    text = text.replace(", trees: true, yard_green: true", "")      # brief 43: the budget of this test is the plain release; the aerial trees have their own
     text = text.replace("size_m: 2500", "size_m: 500").replace("buffer_m: 0 ", "buffer_m: 150")
     folder = tmp_path / "town500"
     folder.mkdir()
