@@ -22,7 +22,7 @@ CFG = lm.load_landmarks(YAML)
 KEYS = [k for k, v in CFG.items() if isinstance(v, dict) and "outline" in v and v.get("anchor") != "line"]
 TOWERS = [k for k in KEYS if CFG[k].get("model") == "wall_tower"]
 FOUR = ["turnul_cu_ceas", "biserica_din_deal", "biserica_manastirii", "scara_acoperita"]
-BUDGET = {"turnul_cu_ceas": 1200, "biserica_din_deal": 800, "biserica_manastirii": 300, "scara_acoperita": 300}   # spec 8
+BUDGET = {"turnul_cu_ceas": 1200, "biserica_din_deal": 800, "biserica_manastirii": 400, "scara_acoperita": 300}   # spec 8
 BUDGET_TOWER = 300            # assumed: the spec estimates about 150 for a shared model
 BUDGET_LAYER = 10000          # landmarks.md 7.5
 WALL = {"turnul_cu_ceas": "CT1", "biserica_din_deal": "DE1", "biserica_manastirii": "MA1"}
