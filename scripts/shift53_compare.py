@@ -40,6 +40,13 @@ def main(old, new, dold, dnew, towns):
         ga, gb = a.get("trees_green", {}), b.get("trees_green", {})
         for k in ("trees_found", "trees_kept", "trees_removed_roof", "trees_removed_no_crown_zone", "green_m2_kept", "green_m2", "veg_share"):
             print("  %-28s %s -> %s" % (k, ga.get(k), gb.get(k)))
+        bo = json.loads((Path(old) / tid / "buildings.json").read_text())["buildings"]
+        bn = json.loads((Path(new) / tid / "buildings.json").read_text())["buildings"]
+        h = lambda c: aerial.srgb_to_lab(np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]))
+        both = [k for k in bn if k in bo and bn[k].get("roof_colour") and bo[k].get("roof_colour")]
+        de = np.array([np.linalg.norm(h(bn[k]["roof_colour"]) - h(bo[k]["roof_colour"])) for k in both])
+        print("  roof colour: %d of %d buildings differ; %d by more than 10 Lab units (a family change or a large tone change); %d of the %d by more than 25" % (
+            int((de > 0).sum()), len(both), int((de > 10).sum()), int((de > 25).sum()), len(both)))
         if dold:
             print("  crowns over 20 %% on a footprint: before %d of %d, after %d of %d" % (*overlap_share(dold, tid), *overlap_share(dnew, tid)))
         if "shift_field" in b:

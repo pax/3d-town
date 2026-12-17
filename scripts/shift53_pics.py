@@ -47,8 +47,16 @@ def main(out, root, towns):
         diff = np.hypot(field.dx - scene[0], field.dy - scene[1])
         ny, nx = diff.shape
         for end, j in (("north", ny - 1), ("south", 0)):
-            i = int(diff[j].argmax())
-            cx, cy = field.minx + (i + 0.5) * field.cw, field.miny + (j + 0.5) * field.ch
+            cen = np.array([[q.centroid.x, q.centroid.y] for q in polys])
+            best = (-1, 0, 0, 0)
+            for i in range(nx):       # in the end row: the building with most neighbours within 40 m, in a block whose shift differs from the scene shift
+                inb = cen[(cen[:, 0] >= field.minx + i * field.cw) & (cen[:, 0] < field.minx + (i + 1) * field.cw)
+                          & (cen[:, 1] >= field.miny + j * field.ch) & (cen[:, 1] < field.miny + (j + 1) * field.ch)]
+                for q in inb[::5]:
+                    k = int((np.hypot(*(cen - q).T) < 40).sum())
+                    if k > best[0] and diff[j, i] > 1.0:
+                        best = (k, i, q[0], q[1])
+            _, i, cx, cy = best
             half = 40.0
             ims = []
             for fld in (None, field):
@@ -60,22 +68,26 @@ def main(out, root, towns):
             sheet.save(out / f"ov_{tid}_{end}.png")
             print(tid, end, "block", (i, j), "centre", (round(cx), round(cy)), "scene", scene, "field", (float(field.dx[j, i]), float(field.dy[j, i])), flush=True)
         # audit: the block with the largest difference
-        j, i = np.unravel_index(diff.argmax(), diff.shape)
+        cnt = {}
+        for q in polys:
+            ii, jj = int((q.centroid.x - field.minx) // field.cw), int((q.centroid.y - field.miny) // field.ch)
+            cnt[jj, ii] = cnt.get((jj, ii), 0) + 1
+        j, i = max(((jj, ii) for (jj, ii), n in cnt.items() if n >= 60 and 0 <= jj < ny and 0 <= ii < nx), key=lambda t: diff[t])   # worst block with at least 60 buildings
         bx0, by0 = field.minx + i * field.cw, field.miny + j * field.ch
         old = json.loads((BASE / tid / "buildings.json").read_text())["buildings"]
         new = json.loads((Path(root) / tid / "buildings.json").read_text())["buildings"]
-        ids = [k for k, v in new.items() if v.get("kind") == "building" and bx0 <= v["centroid"][0] < bx0 + field.cw and by0 <= v["centroid"][1] < by0 + field.ch and k in old]
+        ids = [k for k, v in new.items() if v.get("kind") == "building" and bx0 <= v["centroid"][0] < bx0 + field.cw and by0 <= -v["centroid"][1] < by0 + field.ch and k in old]
         random.Random(53).shuffle(ids)
         ids = ids[:40]
         W = 8
         tiles = []
         for k in ids:
-            x, y = new[k]["centroid"]
+            x, y = new[k]["centroid"][0], -new[k]["centroid"][1]       # the centroid of buildings.json has y = -north
             im, _ = crop(ortho, e0, n0, x, y, 20.0, scene, field)
             outline(im, [polys[q] for q in tree.query(shapely.Point(x, y).buffer(1))] if False else [polys[q] for q in tree.query(shapely.box(x - 20, y - 20, x + 20, y + 20))], x, y, 20.0)
             im = im.resize((160, 160), Image.NEAREST)
             d = ImageDraw.Draw(im)
-            ho, hn = old[k]["roof_colour"], new[k]["roof_colour"]
+            ho, hn = old[k].get("roof_colour", "#808080"), new[k].get("roof_colour", "#808080")
             d.rectangle([0, 128, 79, 159], fill=ho); d.rectangle([80, 128, 159, 159], fill=hn)
             d.text((2, 2), f"{k} {'same' if ho == hn else 'chg'}", fill=(255, 255, 255))
             tiles.append(im)
@@ -83,7 +95,7 @@ def main(out, root, towns):
         for n, t in enumerate(tiles):
             sheet.paste(t, ((n % W) * 164, (n // W) * 164))
         sheet.save(out / f"audit_{tid}.png")
-        print(tid, "audit block", (i, j), "buildings", len(ids), "changed colour", sum(old[k]["roof_colour"] != new[k]["roof_colour"] for k in ids), flush=True)
+        print(tid, "audit block", (i, j), "buildings", len(ids), "changed colour", sum(old[k].get("roof_colour") != new[k].get("roof_colour") for k in ids), flush=True)
 
 
 if __name__ == "__main__":
