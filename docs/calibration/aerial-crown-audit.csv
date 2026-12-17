@@ -1,0 +1,294 @@
+town,x_m,y_m,r_m,question,verdict,filter_status,mean_index,mean_texture,disc_share_in_footprint,sheet
+oradea,-380.32,109.13,4.5,Q1,tree,roof,0.117,8.49,0.0,q1-oradea
+oradea,286.68,210.63,4.0,Q1,tree,roof,0.13,5.71,0.0,q1-oradea
+oradea,-347.82,126.13,4.0,Q1,tree,roof,0.124,8.18,0.0,q1-oradea
+oradea,-389.82,150.13,4.0,Q1,tree,roof,0.122,8.19,0.0,q1-oradea
+oradea,-387.32,143.13,3.2,Q1,tree,roof,0.117,5.38,0.0,q1-oradea
+oradea,250.68,327.13,3.0,Q1,tree,roof,0.123,7.42,0.0,q1-oradea
+oradea,274.18,-90.37,3.0,Q1,shadow,roof,0.112,2.74,0.0,q1-oradea
+oradea,25.68,183.13,3.0,Q1,unclear,roof,0.119,5.63,0.0,q1-oradea
+oradea,200.68,-43.37,3.0,Q1,shadow,roof,0.117,1.76,0.0,q1-oradea
+oradea,-269.82,-300.37,3.0,Q1,tree,roof,0.116,8.21,0.0,q1-oradea
+oradea,-385.82,134.13,2.7,Q1,tree,roof,0.124,7.12,0.0,q1-oradea
+oradea,140.68,-15.87,2.7,Q1,unclear,roof,0.124,2.1,0.0,q1-oradea
+oradea,-182.32,360.63,2.5,Q1,shadow,roof,0.106,7.07,0.269,q1-oradea
+oradea,-354.82,126.13,2.5,Q1,tree,roof,0.118,8.69,0.0,q1-oradea
+oradea,-101.32,63.63,2.5,Q1,unclear,roof,0.111,3.64,0.0,q1-oradea
+oradea,233.18,-54.87,2.5,Q1,shadow,roof,0.12,3.79,0.0,q1-oradea
+oradea,-109.82,-160.87,2.5,Q1,tree,roof,0.117,6.04,0.0,q1-oradea
+oradea,-268.32,-186.87,2.5,Q1,tree,roof,0.116,7.46,0.0,q1-oradea
+oradea,-144.82,-232.87,2.5,Q1,tree,roof,0.123,5.25,0.0,q1-oradea
+oradea,173.68,-23.87,2.2,Q1,shadow,roof,0.126,8.61,0.0,q1-oradea
+oradea,-297.82,-246.37,2.2,Q1,shadow,roof,0.122,7.29,0.195,q1-oradea
+oradea,168.18,-291.37,2.2,Q1,lawn or bush,roof,0.129,7.04,0.0,q1-oradea
+oradea,-82.32,-343.87,2.2,Q1,shadow,roof,0.107,3.88,0.0,q1-oradea
+oradea,60.68,-226.37,2.1,Q1,shadow,roof,0.105,4.66,0.0,q1-oradea
+oradea,-143.32,159.13,2.0,Q1,shadow,roof,0.106,2.05,0.0,q1-oradea
+oradea,-114.32,140.13,2.0,Q1,shadow,roof,0.116,0.99,0.0,q1-oradea
+oradea,-130.82,-235.37,2.0,Q1,lawn or bush,roof,0.117,5.58,0.0,q1-oradea
+oradea,39.68,-251.87,2.0,Q1,tree,roof,0.104,8.43,0.0,q1-oradea
+oradea,-61.82,-348.37,2.0,Q1,unclear,roof,0.117,7.0,0.0,q1-oradea
+oradea,-346.32,328.63,1.8,Q1,tree,roof,0.104,7.29,0.0,q1-oradea
+oradea,-254.82,280.63,1.8,Q1,shadow,roof,0.121,8.35,0.0,q1-oradea
+oradea,261.18,255.63,1.8,Q1,shadow,roof,0.104,7.47,0.0,q1-oradea
+oradea,281.18,115.63,1.8,Q1,unclear,roof,0.102,5.73,0.0,q1-oradea
+oradea,-263.82,51.63,1.8,Q1,unclear,roof,0.122,7.65,0.0,q1-oradea
+oradea,-125.32,-18.37,1.8,Q1,shadow,roof,0.118,5.48,0.0,q1-oradea
+oradea,183.68,-22.87,1.8,Q1,shadow,roof,0.127,8.97,0.145,q1-oradea
+oradea,171.68,-36.87,1.8,Q1,shadow,roof,0.113,8.55,0.042,q1-oradea
+oradea,-143.32,-50.37,1.8,Q1,shadow,roof,0.117,8.29,0.0,q1-oradea
+oradea,-176.32,-119.87,1.8,Q1,shadow,roof,0.128,7.34,0.0,q1-oradea
+oradea,181.18,-132.87,1.8,Q1,shadow,roof,0.117,1.15,0.0,q1-oradea
+oradea,-284.32,-152.37,1.8,Q1,shadow,roof,0.116,7.94,0.0,q1-oradea
+oradea,117.68,-279.87,1.8,Q1,tree,roof,0.117,5.13,0.0,q1-oradea
+oradea,200.68,-299.37,1.8,Q1,tree,roof,0.105,6.42,0.0,q1-oradea
+oradea,-326.82,346.13,1.6,Q1,shadow,roof,0.119,2.11,0.0,q1-oradea
+oradea,-163.32,170.63,1.6,Q1,shadow,roof,0.123,5.83,0.0,q1-oradea
+oradea,195.18,144.13,1.6,Q1,shadow,roof,0.126,5.2,0.0,q1-oradea
+oradea,221.18,44.13,1.6,Q1,shadow,roof,0.116,7.21,0.0,q1-oradea
+oradea,350.68,-15.37,1.6,Q1,shadow,roof,0.107,3.04,0.0,q1-oradea
+oradea,209.68,-22.37,1.6,Q1,shadow,roof,0.124,7.04,0.0,q1-oradea
+oradea,381.18,-22.37,1.6,Q1,shadow,roof,0.105,2.6,0.0,q1-oradea
+oradea,272.68,-60.37,1.6,Q1,shadow,roof,0.128,1.93,0.0,q1-oradea
+oradea,-380.32,-152.37,1.6,Q1,lawn or bush,roof,0.099,5.84,0.0,q1-oradea
+oradea,-182.32,-181.87,1.6,Q1,unclear,roof,0.123,5.46,0.205,q1-oradea
+oradea,132.68,-355.37,1.6,Q1,shadow,roof,0.111,3.32,0.0,q1-oradea
+oradea,-57.82,-393.87,1.6,Q1,shadow,roof,0.127,8.29,0.0,q1-oradea
+oradea,36.68,380.63,1.5,Q1,shadow,roof,0.12,5.66,0.0,q1-oradea
+oradea,46.18,285.63,1.5,Q1,unclear,roof,0.12,7.75,0.0,q1-oradea
+oradea,-145.82,145.13,1.5,Q1,tree,roof,0.115,4.38,0.0,q1-oradea
+oradea,-131.32,133.13,1.5,Q1,shadow,roof,0.111,5.56,0.0,q1-oradea
+oradea,149.68,120.63,1.5,Q1,lawn or bush,roof,0.128,4.69,0.0,q1-oradea
+oradea,170.68,-31.37,1.5,Q1,shadow,roof,0.115,3.62,0.0,q1-oradea
+oradea,264.68,-58.87,1.5,Q1,shadow,roof,0.105,8.05,0.0,q1-oradea
+oradea,17.68,-75.37,1.5,Q1,shadow,roof,0.127,4.64,0.086,q1-oradea
+oradea,36.68,-116.87,1.5,Q1,shadow,roof,0.106,2.89,0.0,q1-oradea
+oradea,-103.32,-155.87,1.5,Q1,shadow,roof,0.13,3.22,0.0,q1-oradea
+oradea,295.68,-156.87,1.5,Q1,shadow,roof,0.123,5.58,0.0,q1-oradea
+oradea,41.18,-172.87,1.5,Q1,shadow,roof,0.126,3.35,0.16,q1-oradea
+oradea,114.18,-241.37,1.5,Q1,unclear,roof,0.13,4.77,0.0,q1-oradea
+oradea,24.68,-257.37,1.5,Q1,tree,roof,0.13,7.51,0.0,q1-oradea
+oradea,124.18,-281.37,1.5,Q1,tree,roof,0.107,6.06,0.0,q1-oradea
+oradea,206.68,-300.87,1.5,Q1,shadow,roof,0.126,7.83,0.0,q1-oradea
+oradea,220.68,-314.87,1.5,Q1,shadow,roof,0.11,2.05,0.0,q1-oradea
+oradea,-284.82,-322.37,1.5,Q1,tree,roof,0.13,6.29,0.0,q1-oradea
+oradea,190.18,-323.37,1.5,Q1,shadow,roof,0.117,1.95,0.0,q1-oradea
+oradea,337.68,-340.37,1.5,Q1,shadow,roof,0.123,4.38,0.0,q1-oradea
+oradea,-119.32,-342.87,1.5,Q1,shadow,roof,0.11,3.05,0.0,q1-oradea
+oradea,348.68,-376.37,1.5,Q1,shadow,roof,0.123,2.56,0.0,q1-oradea
+oradea,-50.32,-378.37,1.5,Q1,shadow,roof,0.119,8.99,0.0,q1-oradea
+oradea,95.18,-382.87,1.5,Q1,shadow,roof,0.128,7.61,0.0,q1-oradea
+brasov,-403.31,-220.63,2.1,Q1,shadow,roof,0.118,5.6,0.0,q1-brasov
+brasov,-148.31,761.37,1.5,Q1,shadow,roof,0.111,5.53,0.0,q1-brasov
+brasov,825.69,503.37,2.5,Q1,unclear,roof,0.124,5.3,0.0,q1-brasov
+brasov,-23.81,305.87,2.0,Q1,shadow,roof,0.129,2.49,0.0,q1-brasov
+brasov,895.19,416.37,1.5,Q1,tree,roof,0.113,1.58,0.0,q1-brasov
+brasov,574.19,868.37,1.8,Q1,lawn or bush,roof,0.108,3.97,0.0,q1-brasov
+brasov,-535.81,656.37,1.5,Q1,shadow,roof,0.128,7.84,0.0,q1-brasov
+brasov,421.69,-48.63,1.5,Q1,roof,roof,0.117,7.16,0.0,q1-brasov
+brasov,-62.31,68.87,1.5,Q1,roof,roof,0.118,2.97,0.0,q1-brasov
+brasov,-479.31,-126.63,2.9,Q1,tree,roof,0.128,7.01,0.004,q1-brasov
+brasov,379.69,20.87,1.5,Q1,shadow,roof,0.11,3.94,0.0,q1-brasov
+brasov,-1116.81,-1116.13,1.5,Q1,unclear,roof,0.114,5.97,0.0,q1-brasov
+brasov,-646.31,-695.13,3.6,Q1,tree,roof,0.13,7.43,0.249,q1-brasov
+brasov,893.19,228.87,1.8,Q1,shadow,roof,0.12,8.32,0.0,q1-brasov
+brasov,-424.31,-636.13,2.0,Q1,shadow,roof,0.121,5.93,0.039,q1-brasov
+brasov,438.69,-171.63,4.7,Q1,tree,roof,0.128,8.27,0.0,q1-brasov
+brasov,252.19,832.37,5.1,Q1,lawn or bush,roof,0.128,3.9,0.0,q1-brasov
+brasov,837.69,408.37,1.6,Q1,shadow,roof,0.119,8.51,0.016,q1-brasov
+brasov,-118.81,511.87,1.5,Q1,unclear,roof,0.122,3.25,0.0,q1-brasov
+brasov,-467.31,131.37,1.8,Q1,tree,roof,0.125,3.19,0.0,q1-brasov
+brasov,-524.81,-411.13,1.6,Q1,shadow,roof,0.122,5.77,0.0,q1-brasov
+brasov,696.19,111.37,2.0,Q1,shadow,roof,0.113,6.78,0.0,q1-brasov
+brasov,-433.31,721.87,3.5,Q1,roof,roof,0.125,8.92,0.0,q1-brasov
+brasov,528.69,166.87,1.5,Q1,shadow,roof,0.117,1.96,0.0,q1-brasov
+brasov,-290.31,-149.13,1.5,Q1,shadow,roof,0.112,2.91,0.0,q1-brasov
+brasov,78.69,-124.13,1.5,Q1,shadow,roof,0.114,3.23,0.0,q1-brasov
+brasov,894.19,299.37,1.8,Q1,tree,roof,0.116,6.1,0.0,q1-brasov
+brasov,-596.31,850.87,1.8,Q1,unclear,roof,0.13,7.87,0.006,q1-brasov
+brasov,-389.81,-432.13,1.8,Q1,shadow,roof,0.112,2.07,0.0,q1-brasov
+brasov,996.69,381.87,2.7,Q1,unclear,roof,0.127,7.32,0.0,q1-brasov
+brasov,969.69,287.87,1.5,Q1,tree,roof,0.128,4.06,0.0,q1-brasov
+brasov,-345.81,837.87,2.0,Q1,tree,roof,0.13,8.15,0.107,q1-brasov
+brasov,-511.81,-919.13,1.8,Q1,shadow,roof,0.124,7.76,0.0,q1-brasov
+brasov,243.69,813.87,2.5,Q1,unclear,roof,0.122,6.82,0.113,q1-brasov
+brasov,682.69,1164.37,1.6,Q1,roof,roof,0.115,4.77,0.0,q1-brasov
+brasov,932.19,403.37,1.6,Q1,tree,roof,0.119,5.3,0.102,q1-brasov
+brasov,-635.81,1082.37,1.5,Q1,shadow,roof,0.113,8.34,0.0,q1-brasov
+brasov,-509.31,-719.13,1.8,Q1,shadow,roof,0.129,6.86,0.006,q1-brasov
+brasov,-289.81,-144.13,1.6,Q1,shadow,roof,0.104,3.25,0.0,q1-brasov
+brasov,233.19,332.37,1.5,Q1,shadow,roof,0.112,4.91,0.0,q1-brasov
+brasov,-74.31,-489.13,2.5,Q1,shadow,roof,0.119,8.1,0.0,q1-brasov
+brasov,907.69,219.87,1.5,Q1,shadow,roof,0.124,3.12,0.0,q1-brasov
+brasov,918.19,1187.37,3.9,Q1,tree,roof,0.129,7.87,0.013,q1-brasov
+brasov,119.69,613.87,2.5,Q1,unclear,roof,0.122,8.73,0.0,q1-brasov
+brasov,329.69,-37.13,2.0,Q1,roof,roof,0.126,6.73,0.039,q1-brasov
+brasov,890.69,178.87,1.8,Q1,shadow,roof,0.122,4.22,0.203,q1-brasov
+brasov,-270.81,625.37,2.5,Q1,tree,roof,0.13,8.72,0.0,q1-brasov
+brasov,-569.81,-685.63,3.5,Q1,lawn or bush,roof,0.105,4.1,0.0,q1-brasov
+brasov,-54.81,183.87,1.5,Q1,roof,roof,0.099,2.07,0.0,q1-brasov
+brasov,656.19,131.87,2.0,Q1,shadow,roof,0.124,5.78,0.0,q1-brasov
+brasov,259.19,819.37,3.9,Q1,lawn or bush,roof,0.119,3.58,0.0,q1-brasov
+brasov,751.19,378.37,2.0,Q1,lawn or bush,roof,0.114,2.57,0.0,q1-brasov
+brasov,-800.31,359.37,1.5,Q1,shadow,roof,0.126,7.15,0.0,q1-brasov
+brasov,-622.31,169.37,3.5,Q1,tree,roof,0.128,7.03,0.0,q1-brasov
+brasov,-30.31,1060.87,2.8,Q1,unclear,roof,0.128,8.81,0.0,q1-brasov
+brasov,818.19,372.87,1.8,Q1,roof,roof,0.123,5.56,0.187,q1-brasov
+brasov,-230.81,-423.13,2.5,Q1,shadow,roof,0.123,8.09,0.027,q1-brasov
+brasov,1085.19,-1206.63,1.6,Q1,tree,roof,0.127,2.64,0.0,q1-brasov
+brasov,111.69,574.87,1.6,Q1,tree,roof,0.113,7.03,0.0,q1-brasov
+brasov,131.69,-353.63,3.0,Q1,tree,roof,0.12,2.0,0.0,q1-brasov
+brasov,-393.81,-424.13,1.8,Q1,shadow,roof,0.106,2.52,0.097,q1-brasov
+brasov,1142.19,261.37,2.5,Q1,tree,roof,0.122,7.72,0.06,q1-brasov
+brasov,820.19,182.87,2.5,Q1,shadow,roof,0.121,8.98,0.0,q1-brasov
+brasov,1174.19,950.87,1.5,Q1,shadow,roof,0.114,5.54,0.0,q1-brasov
+brasov,1103.19,229.37,1.5,Q1,shadow,roof,0.122,6.09,0.0,q1-brasov
+brasov,596.69,351.37,3.2,Q1,tree,roof,0.125,6.75,0.0,q1-brasov
+brasov,316.19,231.37,1.5,Q1,shadow,roof,0.124,4.36,0.0,q1-brasov
+brasov,-55.31,472.87,1.6,Q1,shadow,roof,0.121,5.91,0.0,q1-brasov
+brasov,-510.81,-663.13,2.1,Q1,shadow,roof,0.099,5.38,0.117,q1-brasov
+brasov,-675.81,574.37,1.6,Q1,tree,roof,0.129,4.8,0.0,q1-brasov
+brasov,800.19,674.37,2.5,Q1,shadow,roof,0.128,7.47,0.0,q1-brasov
+brasov,915.69,672.37,2.0,Q1,shadow,roof,0.114,6.81,0.0,q1-brasov
+brasov,-743.81,-296.13,1.5,Q1,shadow,roof,0.125,4.46,0.0,q1-brasov
+brasov,-434.31,1054.37,2.5,Q1,lawn or bush,roof,0.109,3.47,0.0,q1-brasov
+brasov,852.19,163.87,2.5,Q1,shadow,roof,0.13,8.0,0.0,q1-brasov
+brasov,-522.31,1223.37,1.5,Q1,shadow,roof,0.122,6.62,0.0,q1-brasov
+brasov,250.19,386.37,1.8,Q1,lawn or bush,roof,0.115,5.57,0.0,q1-brasov
+brasov,64.19,404.87,3.0,Q1,lawn or bush,roof,0.125,4.2,0.0,q1-brasov
+brasov,-358.81,688.37,3.0,Q1,lawn or bush,roof,0.128,5.97,0.0,q1-brasov
+brasov,-482.81,155.87,3.5,Q1,roof,roof,0.103,7.02,0.0,q1-brasov
+cluj,-609.41,541.12,2.5,Q2,unclear,kept,0.186,13.79,0.266,q2-cluj
+cluj,394.59,-559.38,4.5,Q2,tree beside the building,kept,0.155,12.01,0.272,q2-cluj
+cluj,-140.91,-404.38,4.0,Q2,tree beside the building,kept,0.214,11.14,0.305,q2-cluj
+cluj,534.59,-342.88,1.6,Q2,tree beside the building,kept,0.171,3.78,0.278,q2-cluj
+cluj,-36.91,169.12,2.2,Q2,tree beside the building,kept,0.132,15.75,0.23,q2-cluj
+cluj,104.09,-211.88,1.6,Q2,false crown (roof or shadow),kept,0.114,11.51,0.507,q2-cluj
+cluj,88.09,-354.38,2.0,Q2,unclear,kept,0.119,25.6,0.258,q2-cluj
+cluj,322.09,88.12,3.2,Q2,tree beside the building,kept,0.175,9.43,0.201,q2-cluj
+cluj,135.09,334.62,2.5,Q2,unclear,kept,0.204,8.37,0.303,q2-cluj
+cluj,168.59,455.12,5.6,Q2,tree beside the building,kept,0.185,8.12,0.239,q2-cluj
+cluj,-188.41,-149.38,3.5,Q2,tree beside the building,kept,0.237,10.82,0.384,q2-cluj
+cluj,-374.41,-163.38,1.8,Q2,false crown (roof or shadow),kept,0.137,11.2,0.546,q2-cluj
+cluj,-735.41,-748.38,4.6,Q2,tree beside the building,kept,0.221,11.99,0.223,q2-cluj
+cluj,-474.91,-424.88,3.2,Q2,false crown (roof or shadow),kept,0.131,10.25,0.475,q2-cluj
+cluj,221.59,55.62,1.8,Q2,false crown (roof or shadow),kept,0.133,9.47,0.23,q2-cluj
+cluj,-73.91,-527.38,2.7,Q2,tree beside the building,kept,0.164,13.48,0.292,q2-cluj
+cluj,127.59,-4.88,3.2,Q2,unclear,kept,0.176,6.99,0.241,q2-cluj
+cluj,695.09,-333.38,5.1,Q2,tree beside the building,kept,0.191,10.39,0.287,q2-cluj
+cluj,-693.91,-55.38,4.9,Q2,tree beside the building,kept,0.192,7.65,0.353,q2-cluj
+cluj,488.59,-332.88,3.8,Q2,unclear,kept,0.16,9.08,0.571,q2-cluj
+cluj,667.59,551.12,1.8,Q2,tree beside the building,kept,0.148,8.65,0.264,q2-cluj
+cluj,292.09,181.62,5.4,Q2,tree beside the building,kept,0.165,7.28,0.216,q2-cluj
+cluj,-87.41,295.62,5.7,Q2,tree over the roof (overhang),kept,0.174,5.82,0.331,q2-cluj
+cluj,-510.91,150.12,2.0,Q2,unclear,kept,0.211,10.7,0.462,q2-cluj
+cluj,703.09,393.12,4.9,Q2,tree beside the building,kept,0.199,9.15,0.333,q2-cluj
+cluj,337.59,473.62,2.5,Q2,false crown (roof or shadow),kept,0.164,12.13,0.337,q2-cluj
+cluj,437.59,-546.38,3.6,Q2,tree beside the building,kept,0.201,9.62,0.226,q2-cluj
+cluj,656.59,441.12,2.2,Q2,tree over the roof (overhang),kept,0.152,10.74,0.309,q2-cluj
+cluj,-607.91,8.62,4.7,Q2,tree beside the building,kept,0.182,9.05,0.22,q2-cluj
+cluj,697.09,-381.88,4.5,Q2,tree beside the building,kept,0.217,7.16,0.257,q2-cluj
+cluj,-140.91,722.12,2.5,Q2,unclear,kept,0.177,13.71,0.336,q2-cluj
+cluj,348.59,413.12,2.2,Q2,false crown (roof or shadow),kept,0.12,13.58,0.214,q2-cluj
+cluj,511.59,-95.88,3.0,Q2,tree beside the building,kept,0.191,11.64,0.266,q2-cluj
+cluj,458.59,-143.38,6.7,Q2,tree beside the building,kept,0.176,8.54,0.263,q2-cluj
+cluj,-58.41,-615.88,4.5,Q2,tree over the roof (overhang),kept,0.219,14.13,0.451,q2-cluj
+cluj,-456.41,-39.88,2.7,Q2,false crown (roof or shadow),kept,0.201,13.56,0.332,q2-cluj
+cluj,278.09,250.62,1.8,Q2,false crown (roof or shadow),kept,0.126,12.48,0.278,q2-cluj
+cluj,-70.41,-500.38,4.0,Q2,tree over the roof (overhang),kept,0.158,9.73,0.348,q2-cluj
+cluj,-357.41,506.12,2.5,Q2,unclear,kept,0.155,17.33,0.235,q2-cluj
+cluj,487.09,-64.38,4.9,Q2,tree over the roof (overhang),kept,0.202,7.84,0.358,q2-cluj
+brasov,86.69,1170.87,3.2,Q2,tree beside the building,kept,0.156,7.66,0.237,q2-brasov
+brasov,-479.31,-871.13,4.9,Q2,tree over the roof (overhang),kept,0.159,6.79,0.262,q2-brasov
+brasov,366.69,1026.87,3.5,Q2,false crown (roof or shadow),kept,0.181,8.54,0.238,q2-brasov
+brasov,507.19,942.87,2.5,Q2,unclear,kept,0.129,11.95,0.234,q2-brasov
+brasov,2.19,744.87,2.0,Q2,false crown (roof or shadow),kept,0.142,8.09,0.292,q2-brasov
+brasov,-688.31,-515.13,3.4,Q2,unclear,kept,0.134,6.76,0.352,q2-brasov
+brasov,-1130.81,42.87,5.9,Q2,tree over the roof (overhang),kept,0.201,7.25,0.312,q2-brasov
+brasov,424.69,958.37,2.7,Q2,tree beside the building,kept,0.144,6.77,0.334,q2-brasov
+brasov,-82.31,688.87,3.0,Q2,tree beside the building,kept,0.191,10.35,0.265,q2-brasov
+brasov,686.19,1216.37,4.0,Q2,tree beside the building,kept,0.168,8.94,0.206,q2-brasov
+brasov,1156.19,-1152.63,4.7,Q2,false crown (roof or shadow),kept,0.161,8.07,0.286,q2-brasov
+brasov,-1000.81,-241.63,1.8,Q2,tree beside the building,kept,0.151,11.49,0.428,q2-brasov
+brasov,-234.31,953.37,5.0,Q2,tree over the roof (overhang),kept,0.168,10.32,0.298,q2-brasov
+brasov,192.69,797.87,4.5,Q2,tree over the roof (overhang),kept,0.163,10.4,0.261,q2-brasov
+brasov,162.19,590.87,3.6,Q2,tree beside the building,kept,0.152,6.53,0.241,q2-brasov
+brasov,-775.31,-897.13,2.0,Q2,unclear,kept,0.188,12.11,0.233,q2-brasov
+brasov,1140.19,191.87,4.9,Q2,unclear,kept,0.181,5.55,0.232,q2-brasov
+brasov,-974.81,-590.13,4.9,Q2,tree over the roof (overhang),kept,0.191,7.02,0.303,q2-brasov
+brasov,-266.81,-526.63,5.5,Q2,tree over the roof (overhang),kept,0.156,5.31,0.216,q2-brasov
+brasov,-940.31,-968.13,4.3,Q2,unclear,kept,0.145,6.92,0.216,q2-brasov
+brasov,-470.81,-364.13,5.6,Q2,tree over the roof (overhang),kept,0.159,9.9,0.218,q2-brasov
+brasov,-1086.31,-1160.13,5.0,Q2,tree beside the building,kept,0.154,6.29,0.382,q2-brasov
+brasov,-661.81,-1187.63,4.6,Q2,tree beside the building,kept,0.164,6.68,0.364,q2-brasov
+brasov,-349.81,-899.63,2.5,Q2,unclear,kept,0.133,14.52,0.221,q2-brasov
+brasov,-271.81,-107.63,3.5,Q2,tree beside the building,kept,0.163,8.38,0.225,q2-brasov
+brasov,-511.31,874.87,4.5,Q2,tree beside the building,kept,0.165,6.26,0.217,q2-brasov
+brasov,-862.31,-62.13,3.5,Q2,tree over the roof (overhang),kept,0.195,10.1,0.218,q2-brasov
+brasov,270.19,627.37,4.7,Q2,tree over the roof (overhang),kept,0.145,6.26,0.452,q2-brasov
+brasov,854.69,324.87,3.9,Q2,tree beside the building,kept,0.149,7.18,0.364,q2-brasov
+brasov,-865.31,320.87,2.5,Q2,tree beside the building,kept,0.158,4.46,0.33,q2-brasov
+brasov,390.19,1033.87,4.5,Q2,tree beside the building,kept,0.176,7.01,0.247,q2-brasov
+brasov,-636.31,-1053.13,3.0,Q2,unclear,kept,0.161,7.84,0.203,q2-brasov
+brasov,-459.81,612.87,7.0,Q2,tree over the roof (overhang),kept,0.177,6.37,0.253,q2-brasov
+brasov,1200.69,487.37,2.8,Q2,unclear,kept,0.142,10.03,0.546,q2-brasov
+brasov,-430.81,359.87,6.4,Q2,tree beside the building,kept,0.178,10.9,0.321,q2-brasov
+brasov,-666.31,-942.13,2.0,Q2,unclear,kept,0.152,19.53,0.205,q2-brasov
+brasov,-423.31,363.87,7.1,Q2,tree beside the building,kept,0.176,12.45,0.306,q2-brasov
+brasov,119.69,-298.13,2.2,Q2,unclear,kept,0.139,12.3,0.316,q2-brasov
+brasov,398.69,-52.13,3.2,Q2,unclear,kept,0.155,9.98,0.341,q2-brasov
+brasov,-1070.31,-153.63,3.0,Q2,tree beside the building,kept,0.183,6.55,0.344,q2-brasov
+sibiu,-144.7,-164.2,2.1,Q2,tree beside the building,kept,0.192,7.98,0.208,q2-sibiu
+sibiu,100.8,-115.7,1.8,Q2,tree beside the building,kept,0.172,12.03,0.313,q2-sibiu
+sibiu,-381.2,331.3,1.5,Q2,false crown (roof or shadow),kept,0.125,13.92,0.203,q2-sibiu
+sibiu,225.8,-87.2,5.7,Q2,tree beside the building,kept,0.197,8.61,0.209,q2-sibiu
+sibiu,-117.2,-332.7,3.2,Q2,tree beside the building,kept,0.228,8.05,0.224,q2-sibiu
+sibiu,1.3,74.8,1.5,Q2,tree beside the building,kept,0.138,13.9,0.332,q2-sibiu
+sibiu,192.3,294.8,2.1,Q2,unclear,kept,0.112,9.87,0.235,q2-sibiu
+sibiu,24.3,255.8,1.5,Q2,false crown (roof or shadow),kept,0.16,19.08,0.216,q2-sibiu
+sibiu,296.3,251.8,3.6,Q2,tree beside the building,kept,0.217,10.92,0.307,q2-sibiu
+sibiu,170.3,-369.7,4.0,Q2,tree beside the building,kept,0.17,7.82,0.29,q2-sibiu
+sibiu,-0.7,322.3,1.8,Q2,unclear,kept,0.139,15.34,0.288,q2-sibiu
+sibiu,-338.2,-79.7,2.5,Q2,unclear,kept,0.184,13.18,0.203,q2-sibiu
+sibiu,-16.2,-259.2,2.9,Q2,tree beside the building,kept,0.182,14.57,0.3,q2-sibiu
+sibiu,-242.2,96.3,3.5,Q2,tree beside the building,kept,0.197,10.05,0.284,q2-sibiu
+sibiu,154.3,-162.2,1.5,Q2,unclear,kept,0.239,13.52,0.279,q2-sibiu
+sibiu,-254.2,146.8,1.8,Q2,unclear,kept,0.19,12.68,0.24,q2-sibiu
+sibiu,-116.7,392.8,1.5,Q2,false crown (roof or shadow),kept,0.238,19.06,0.227,q2-sibiu
+sibiu,263.8,-284.2,5.0,Q2,tree beside the building,kept,0.198,6.26,0.258,q2-sibiu
+sibiu,367.8,-124.2,8.0,Q2,tree over the roof (overhang),kept,0.226,6.84,0.202,q2-sibiu
+sibiu,-55.2,229.3,1.5,Q2,unclear,kept,0.146,24.28,0.229,q2-sibiu
+sibiu,370.8,-371.7,6.7,Q2,false crown (roof or shadow),kept,0.151,11.6,0.552,q2-sibiu
+sibiu,-206.2,328.8,2.1,Q2,unclear,kept,0.163,14.16,0.211,q2-sibiu
+sibiu,-260.7,348.8,1.8,Q2,false crown (roof or shadow),kept,0.179,14.01,0.219,q2-sibiu
+sibiu,208.8,-48.2,2.8,Q2,tree beside the building,kept,0.178,14.12,0.26,q2-sibiu
+sibiu,214.8,-341.2,2.5,Q2,tree beside the building,kept,0.219,7.1,0.275,q2-sibiu
+sibiu,81.8,284.8,3.5,Q2,tree beside the building,kept,0.175,16.35,0.235,q2-sibiu
+sibiu,-211.2,77.3,3.0,Q2,false crown (roof or shadow),kept,0.185,10.17,0.268,q2-sibiu
+sibiu,72.3,182.8,2.2,Q2,unclear,kept,0.168,19.64,0.29,q2-sibiu
+sibiu,335.3,-2.2,2.5,Q2,tree beside the building,kept,0.218,10.75,0.211,q2-sibiu
+sibiu,266.3,278.8,2.2,Q2,unclear,kept,0.194,15.7,0.274,q2-sibiu
+sibiu,233.8,235.3,2.5,Q2,false crown (roof or shadow),kept,0.18,20.85,0.233,q2-sibiu
+sibiu,-194.2,280.8,4.5,Q2,tree beside the building,kept,0.223,8.17,0.262,q2-sibiu
+sibiu,322.8,-277.7,2.0,Q2,unclear,kept,0.116,10.05,0.249,q2-sibiu
+brasov,145.19,-410.63,7.8,Q3,lawn or bush,zone,0.158,6.01,0.0,q3-brasov
+brasov,155.69,-398.13,6.0,Q3,lawn or bush,zone,0.141,5.59,0.0,q3-brasov
+brasov,214.69,-349.63,4.7,Q3,shadow,zone,0.198,3.37,0.0,q3-brasov
+brasov,207.19,-356.13,4.6,Q3,shadow,zone,0.194,2.74,0.0,q3-brasov
+brasov,205.69,-363.13,4.5,Q3,unclear,zone,0.18,2.31,0.0,q3-brasov
+brasov,211.69,-354.63,4.3,Q3,unclear,zone,0.196,4.51,0.0,q3-brasov
+brasov,126.69,-333.63,4.0,Q3,tree,roof,0.11,5.6,0.0,q3-brasov
+brasov,179.19,-364.63,3.2,Q3,shadow,zone,0.14,4.28,0.0,q3-brasov
+brasov,131.69,-353.63,3.0,Q3,unclear,roof,0.12,2.0,0.0,q3-brasov
+brasov,171.69,-396.13,2.8,Q3,shadow,zone,0.186,6.61,0.0,q3-brasov
+brasov,210.19,-339.63,2.5,Q3,shadow,zone,0.151,2.93,0.0,q3-brasov
+brasov,176.69,-385.63,2.5,Q3,shadow,zone,0.141,9.86,0.0,q3-brasov
+brasov,120.69,-323.63,2.2,Q3,unclear,roof,0.119,7.71,0.0,q3-brasov
+brasov,160.19,-432.13,2.1,Q3,shadow,zone,0.16,3.38,0.0,q3-brasov
+brasov,234.19,-324.63,2.1,Q3,shadow,roof,0.123,0.82,0.0,q3-brasov
+brasov,216.69,-325.63,2.0,Q3,shadow,roof,0.116,3.13,0.0,q3-brasov
+brasov,112.19,-339.13,1.8,Q3,shadow,roof,0.115,8.29,0.22,q3-brasov
+brasov,228.69,-322.63,1.6,Q3,shadow,roof,0.11,1.37,0.0,q3-brasov
+brasov,205.19,-342.13,1.6,Q3,shadow,zone,0.218,1.66,0.0,q3-brasov
+sibiu,224.0,-190.5,3.0,Q4,tree overhang or shadow on the roof (not a crown; yard green),yard,,,,q4
+sibiu,234.4,-194.9,3.9,Q4,tree overhang or shadow on the roof (not a crown; yard green),yard,,,,q4
