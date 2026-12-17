@@ -48,7 +48,7 @@ credit, which Section 3(a)(4) requires.
    and keep the shift with the strongest mean image gradient along the outlines (method of brief 34). Measured on the
    0.5 m service: Brașov +1.75 m east, -0.75 m north (gradient ratio 1.19 against no shift). Cluj: the fit is flat
    (ratio 1.04); the overlay shows the outlines on the roofs at zero shift within 1 to 2 m by eye. **Trust rule:** use
-   the shift when the ratio is ≥ 1.05; else use zero and log it.
+   the shift when the ratio is ≥ 1.05, or (brief 50) when the peak score is ≥ 1.08 times the mean score of the search cells 3 m or more from the peak; else use zero and log it. Measured: real fits have a sharpness of 1.10 to 1.38; outlines moved by 90 to 220 m have 1.01 to 1.03. The 5% rule alone cannot accept a true shift under 1 m.
 4. **Masks.** Inside each shrunk outline (1 m inward; 0.75 m was used in the probe), mark pixels as vegetation
    (excess green, `2G - R - B` over a threshold), shadow (luminance below the local 10th percentile and blue ratio up),
    and roof. Tall buildings lean in the image (the church tower of Cluj lies over the square; measured by eye), so a
@@ -205,6 +205,8 @@ Every extracted value carries one record. Field names follow `height_source`.
 ## 8. First module: aerial stage and roof colour (`aerial-1`)
 
 **State after brief 38 (2026-12-16).** The switch is on in Brașov, Timișoara, Sibiu, Oradea and Cluj-Napoca. It is off in Sighișoara, Iași and Ploiești, because the shift fit fails the rule (gradient ratio under 1.05), and in Constanța, because only 12% of the roofs are trusted (saturated image). The colour comes from the lightness rank on the family ramp; a warm roof with low chroma is brown; a half-shaded roof takes its lit slope. Numbers: `docs/briefs/reports/38-aerial-colour-tuning.md`. Text below that names only Brașov and Timișoara is older.
+
+**State after brief 50 (2026-12-17).** Sighișoara, Iași, Ploiești (sharpness rule) and Constanța (channel gain `aerial.grade`, against a green cast) are on. Trusted share: 29%, 19%, 23%, 51%. One shift is used for the whole scene; it drifts about 2 m across Ploiești and 4 m across Constanța.
 
 Why this one: it builds the common stage (fetch, pin, align, masks, provenance) that every later module needs, and the
 result is visible at once in every town. Brief 34 already showed the method at 1.5 m.

@@ -287,6 +287,12 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - `stats.aerial.trees_green.tint_png_bytes`: total size of the PNGs. `green_m2_kept` is the area of the kept patches.
 - Budget: unchanged (at most 10% gzip against a build without the module). A patch costs its share of the PNG, plus once the texture coordinates (about 8.5 KB gzip for a 500 m tile).
 
+## v2.17: aerial fit by sharpness, channel gain (accepted 2026-12-17, from brief 50)
+
+- `town.yaml`: `aerial.grade: {gain: [r, g, b]}`, optional. A fixed gain for each channel, applied to the photo window when it is read. The pinned photo is unchanged. Default: none.
+- `manifest.stats.aerial.fit`: optional `sharpness` and `accepted_by` (`"sharpness"`), only when the sharpness rule accepted the fit (`docs/specs/aerial-extractor.md` §3).
+- `manifest.stats.aerial.grade_gain`: the gain, when set.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -309,3 +315,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.14 (2026-12-17): aerial trees and yard green; `stats.aerial.trees_green`; tile growth at most 10% gzip.
 - v2.15 (2026-12-17): layer `aerial_trees` (GPU instances); `aerial_tree_instances`; no crowns on pitches, pools, fountains, water and photo roofs.
 - v2.16 (2026-12-17): yard green is a 1 m tint texture on the terrain (`TEXCOORD_0`, palette PNG); `tint_png_bytes`.
+- v2.17 (2026-12-17): `aerial.grade.gain`; `stats.aerial.fit.sharpness` and `accepted_by`; `grade_gain`.
