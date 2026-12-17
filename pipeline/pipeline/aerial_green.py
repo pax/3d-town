@@ -47,8 +47,9 @@ GROUND_CLASSES = ("paved", "bare")      # tint palette index 2 and 3 (0 white, 1
 GROUND_LUM_MIN = 70.0       # a darker pixel is deep shadow: unknown
 GROUND_SAT_PAVED = 0.12     # saturation (max - min) / (luminance + 10) below this, green excess (G - R) / (lum + 10) below 0.07 and |R - B| / (lum + 10) below 0.10: paved
 GROUND_WARM_BARE = 0.10     # bare: (R - B) / (lum + 10) at least this, saturation at least 0.12, lum above 100, green excess between -0.06 and 0.12
-GROUND_WINDOW_PX = 7        # smoothing: a class stays where at least GROUND_AGREE of the ground pixels in a 3.5 m window agree
-GROUND_AGREE = 0.6
+GROUND_WINDOW_PX = 9        # smoothing: a class stays where at least GROUND_AGREE of the ground pixels in a 4.5 m window agree (a car park with cars is one surface)
+GROUND_AGREE = 0.5
+GROUND_HOLE_M2 = 40.0       # then the class map is closed like the yard mask (disc 1.5 m) and holes up to this area fill
 GROUND_MIN_M2 = 20.0        # a patch of a class below this area goes
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
@@ -109,9 +110,9 @@ def roofness(rgb):
     return index, np.sqrt(np.maximum(ndimage.uniform_filter(gray * gray, 5) - m * m, 0.0))
 
 
-def close_yard(yard, allowed):
+def close_yard(yard, allowed, hole_m2=None):
     """Brief 49 part A: close the small gaps of the yard mask so that a meadow reads as one surface. A morphological closing (disc of
-    YARD_CLOSE_PX) and a fill of the holes of at most YARD_HOLE_M2. The result grows only on `allowed` pixels (unmapped ground, no pitch zone, no roof)."""
+    YARD_CLOSE_PX) and a fill of the holes of at most `hole_m2` (default YARD_HOLE_M2). The result grows only on `allowed` pixels (unmapped ground, no pitch zone, no roof)."""
     r = YARD_CLOSE_PX
     y, x = np.ogrid[-r:r + 1, -r:r + 1]
     closed = ndimage.binary_closing(np.pad(yard, r + 1), x * x + y * y <= r * r)[r + 1:-r - 1, r + 1:-r - 1] & allowed
@@ -119,7 +120,7 @@ def close_yard(yard, allowed):
     lab, n = ndimage.label(~out)
     if n:
         sizes = ndimage.sum(~out, lab, range(1, n + 1))
-        out |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M <= YARD_HOLE_M2]) & allowed
+        out |= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M <= (YARD_HOLE_M2 if hole_m2 is None else hole_m2)]) & allowed
     return out
 
 
@@ -140,6 +141,7 @@ def ground_classes(rgb, ground):
     for c in (paved, bare):
         f = ndimage.uniform_filter(c.astype(np.float32), GROUND_WINDOW_PX)
         k = c & (f >= GROUND_AGREE * np.maximum(den, 1e-3)) & (f >= 0.5 * GROUND_AGREE)
+        k = close_yard(k, ground, GROUND_HOLE_M2)
         k = ndimage.binary_opening(k, np.ones((3, 3), bool))
         lab, n = ndimage.label(k)
         if n:
@@ -425,7 +427,7 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
         return render_tint(cls["green"], tbox, {k: cls[k] for k in GROUND_CLASSES} if ground is not None else None)
 
     st["trees_candidates_in_tiles"] = st.get("trees_candidates_in_tiles", 0) + len(trees)
-    st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g in parts), 1)
+    st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g, k in zip(parts, kinds) if k == "green"), 1)
     if not trees and not parts:
         return
     base = _gz(glb_fn, layers, normals, instances)

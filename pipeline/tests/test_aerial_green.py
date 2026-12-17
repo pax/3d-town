@@ -173,11 +173,12 @@ def test_ground_classes_are_calm_patches_of_paved_and_bare():
     rgb[:] = (120, 122, 118)                    # paved
     rgb[:, 100:] = (185, 180, 140)              # bare: warm and light
     rgb[:40] = (30, 30, 34)                     # deep shadow: unknown
-    rgb[150:154, 20:24] = (185, 180, 140)       # a 2 m x 2 m = 4 m2 speck on the paved ground
+    rgb[150:154, 20:24] = (185, 180, 140)       # a 2 m x 2 m = 4 m2 hole in the paved ground: it fills
+    rgb[10:14, 20:24] = (185, 180, 140)         # a 4 m2 speck in the shadow: below 20 m2, it goes
     paved, bare = ag.ground_classes(rgb, np.ones((200, 200), bool))
     assert paved[100, 50] and bare[100, 150] and not paved[100, 150] and not bare[100, 50]
     assert not paved[10, 50] and not bare[10, 150]
-    assert not paved[152, 22] and not bare[152, 22]
+    assert paved[152, 22] and not bare[152, 22] and not bare[12, 22]
     png = ag.render_tint(shapely.box(0, 0, 5, 5), (-10, -10, 10, 10), {"paved": shapely.box(-8, -8, -4, -4), "bare": shapely.box(4, 4, 8, 8)})
     im = Image.open(io.BytesIO(png))
     a, pal = np.array(im), im.getpalette()
