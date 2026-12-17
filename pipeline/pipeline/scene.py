@@ -281,6 +281,8 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
     if aerial:
         from . import aerial_green
         from .export import _glb
-        aerial_green.fit_layers(layers, terrain, aerial, _glb)
+        inst = {}
+        aerial_green.fit_layers(layers, terrain, aerial, lambda a, n, i: _glb(a, i), instances=inst)
+        aerial["instances"] = inst      # brief 46: the instanced crowns; `build` hands them to `write_release`
     out = {k: l.arrays() for k, l in layers.items()}
     return {k: v for k, v in out.items() if v is not None}, bases   # bases: fid -> (base_y, buried_m)

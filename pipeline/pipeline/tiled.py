@@ -130,7 +130,7 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
         from . import aerial_green
         from .export import _glb_v2
         for ij, layers in grid.items():
-            aerial_green.fit_layers(layers, terrain, aerial, _glb_v2, tiling.local_box(*ij), normals[ij])
+            aerial_green.fit_layers(layers, terrain, aerial, _glb_v2, tiling.local_box(*ij), normals[ij], instances[ij])
     tiles = {}
     for ij, layers in grid.items():
         arrays = {k: l.arrays() for k, l in layers.items()}

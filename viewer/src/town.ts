@@ -40,7 +40,7 @@ function layerKind(name: string): string {
 const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
 const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, landmarks_unlit: FrontSide, walls_city: FrontSide };
-const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'bridges', 'trees', 'forest_trees', 'ov'];
+const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'bridges', 'trees', 'forest_trees', 'aerial_trees', 'ov'];
 /** Maximum number of tiles that load at the same time. */
 const TILE_CONCURRENCY = 3;
 
@@ -165,7 +165,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       mesh.material = materialFor(name, !!g.getAttribute('color'));
       const kind = layerKind(name);
       mesh.castShadow = SHADOW_CASTERS.includes(kind);
-      mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees';
+      mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees' && kind !== 'aerial_trees';
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       if (isPickLayer(name)) {
