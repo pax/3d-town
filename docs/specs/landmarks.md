@@ -887,3 +887,13 @@ Source: `docs/briefs/reports/22-polish-brasov-sighisoara.md`. The values live in
 - `docs/specs/landmarks-sighisoara.md`: `scara_acoperita` is three closed parts (`SA1` board walls with `foot`, `wall_h`, `half_width`, `thickness`; `SA2` gable with `eave`, `ridge`, `soffit`, `half_width`; `SA3` posts with `size`, `top`), `step` parameter, 288 triangles. `wall_tower` may combine `corbel` and `roof: pyramid` (Cositorarilor). Update the eight tower values.
 - Walls spec / `town.yaml` schema: `walls.ways` per-way `height_m` and `thickness_m`; thin-ring centreline rule (mean width 2A/P at most 4 m).
 - Scene contract: no change.
+
+## 25. Painted openings (brief 52, accepted 2026-12-17)
+
+- A landmark entry may have `openings` and `clocks` in the YAML. An opening is a flat polygon 0.05 m in front of the wall (primitive `wallpoly`: 2 triangles; a pointed or round head 3 to 5), in the colour `openings_color`.
+- Fields: `face` (`[axis, coord, sign]`, or `[seg, u0, v0, u1, v1, cu, cv]` for an oblique wall), `along` with `n` (one opening in each bay) or `at`, `skip`, `w`, `h` (foot, top), `head`.
+- A clock is a dial disc with 8 sides; an optional `rim` key adds a ring. A model with `clocks` does not draw its square dial panel.
+- The windows shader runs on the `walls` layer only, so it draws nothing on a landmark.
+- Done: Casa Sfatului, Biserica Neagră (Brașov), Turnul cu Ceas (Sighișoara). The values and their labels (measured from which Commons photo, or assumed) are in the YAML comments; photo values are about ±10%, heights on the clock tower about ±1.5 m.
+- Known limits: round portal heads have few arc points and read as pointed gables; the openings are darker than the shader windows of generated houses.
+- Size limit: the 500 m Brașov test scene is 3,145,132 bytes, 596 bytes under the 3 MiB limit of `test_release.py`. More openings in that scene need a decision on the limit.

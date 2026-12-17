@@ -632,3 +632,12 @@
 - **Not done by the agent:** e2e; a check of the tile growth; a byte compare of old-code tiles (three main files only).
 - **Seen (overseer):** overlays of Timișoara north and Cluj south, scene shift against field: with the field the outlines sit on the roofs; with the scene shift they are 3 to 5 m off in Timișoara north. The Timișoara vector map.
 - **Checks (overseer, merged `main`, load 10 to 12, one agent building):** all nine towns rebuilt, no build error, no solver timeout; e2e ALL PASSED on all nine; first view sizes unchanged (largest Constanța 2.89 MB). The full pipeline suite on merged main is not repeated here (the agent ran 524 passed on its branch); it runs after brief 52.
+
+### 2026-12-17 — Brief 52: painted openings on three landmark models (Sonnet; overseer merged)
+
+- **Done:** `openings(parts, P)` and the primitive `wallpoly` in `landmarks.py`; YAML keys `openings` and `clocks`. Casa Sfatului (windows on four faces, two portals, tower slit, four dials), the Sighișoara clock tower (two rows of four windows and eight slots on each face, two portals, two dials), Biserica Neagră (lancets on both nave flanks, choir and apse, tower slits, west portal, two dials). Spec §25.
+- **Measured (agent):** triangles: Casa Sfatului 896 → 963, Biserica Neagră 1,108 → 1,177, clock tower 1,006 → 1,056. `overview.glb` gzip: Brașov 1,532,642 → 1,536,377 bytes; Sighișoara 578,414 → 580,104. First view (measured on a first, costlier version): Brașov 2.73 MB, Sighișoara 2.80 MB. 534 passed, 30 skipped on the branch.
+- **Hard:** the 500 m Brașov test scene went over the raw 3 MiB limit of `test_release.py` (3,172,132 bytes). The agent did not touch the limit and cut cost: dials without rim, fewer arc points, some assumed rows removed. Now 3,145,132 bytes, 596 under.
+- **Decided:** a flat polygon (2 triangles), not a `panel` box (12 triangles) for each window. Cost: no depth; the opening is paint.
+- **Not done:** all other landmarks; home-view pictures; montage beside a photo; far-zoom z-fighting. The clock tower triangle count differed between the fixture outline and the live outline in one run; not resolved.
+- **Seen (overseer):** Casa Sfatului front, Biserica Neagră from the south-west, the clock tower from the south-east. The three models read as buildings now. Weak points: the two Casa Sfatului portals are pointed where the real ones are round; the Biserica Neagră dials are plain blue octagons.
