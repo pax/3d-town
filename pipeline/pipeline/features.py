@@ -33,6 +33,8 @@ TRAIL_WIDTH_M = {"path": 1.2, "footway": 1.2, "steps": 1.2, "track": 2.0}     # 
 TRAIL_SHARE = 0.5               # a line is a trail when at least this share of its length lies inside the wooded (or green) ground
 UNPAVED = {"ground", "dirt", "earth", "grass", "gravel", "fine_gravel", "compacted", "unpaved", "mud", "sand", "woodchips", "pebblestone", "grass_paver"}
 WATER_LINE = {"river": 8, "stream": 2.5, "canal": 6, "drain": 2}
+NO_CROWN_LEISURE = {"pitch", "track", "swimming_pool"}      # brief 46: the aerial stage draws no crown or yard green here (a node fountain: below)
+FOUNTAIN_POINT_M = 2.0          # a fountain mapped as a node: a disc of this radius
 GREEN = {"leisure": {"park", "garden", "playground", "recreation_ground", "common"},
          "landuse": {"grass", "forest", "meadow", "village_green", "recreation_ground", "orchard", "cemetery"},
          "natural": {"wood", "scrub", "grassland", "heath"}}
@@ -163,10 +165,12 @@ def split_features(raw, half, forest=False, wall_polygons=False):
     only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": []}
+           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": []}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
+        if tg.get("leisure") in NO_CROWN_LEISURE or tg.get("amenity") == "fountain":     # brief 46: no aerial crown or yard green on it
+            out["no_crown"].append(geom)
         if tg.get("building:part") and tg["building:part"] != "no":
             out["parts"].append((oid, tg, geom))
         elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon" and wall_polygons and walls_mod.is_thin(geom):
@@ -251,6 +255,8 @@ def split_features(raw, half, forest=False, wall_polygons=False):
     sort_trails(out, cands)
     out["points"] = {f"node/{nid}": (raw["xy"][nid], tg) for nid, tg in raw["node_tags"].items() if nid in raw["xy"]}
     for nid, tg in raw["node_tags"].items():
+        if tg.get("amenity") == "fountain" and nid in raw["xy"]:
+            out["no_crown"].append(Point(*raw["xy"][nid]).buffer(FOUNTAIN_POINT_M))
         if tg.get("natural") == "tree":
             x, y = raw["xy"][nid]
             if abs(x) <= half and abs(y) <= half:

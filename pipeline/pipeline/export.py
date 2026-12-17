@@ -24,7 +24,8 @@ RELEASE_LICENCE = "ODbL 1.0"        # OSM and EUBUCCO are ODbL: the release is a
 RELEASE_LICENCE_URL = "https://opendatacommons.org/licenses/odbl/1-0/"
 
 
-def _glb(layers):
+def _glb(layers, instances=None):
+    """The `scene.glb` of a schema 1 release. `instances`: as in `_glb_v2` (brief 46: `aerial_trees`)."""
     scene = trimesh.Scene()
     for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
@@ -35,7 +36,19 @@ def _glb(layers):
             mesh.vertex_attributes["_WALL"] = extra[0]       # facades.py: uint16 x 4
         _ = mesh.vertex_normals          # fill the cache so that the exporter writes NORMAL
         scene.add_geometry(mesh, node_name=name, geom_name=name)
-    return scene.export(file_type="glb", include_normals=True)
+    _add_instance_meshes(scene, instances or {})
+    glb = scene.export(file_type="glb", include_normals=True)
+    for name, (_v, _f, _c, trans, scales) in (instances or {}).items():
+        glb = add_instancing(glb, name, trans, scales)
+    return glb
+
+
+def _add_instance_meshes(scene, instances):
+    for name, (v, f, c, _t, _s) in instances.items():
+        mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
+        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(np.column_stack([c, np.full(len(c), 255)])))
+        _ = mesh.vertex_normals
+        scene.add_geometry(mesh, node_name=name, geom_name=name)
 
 
 def _glb_v2(layers, normals=None, instances=None):
@@ -57,11 +70,7 @@ def _glb_v2(layers, normals=None, instances=None):
         if name not in no_normals:
             _ = mesh.vertex_normals
         scene.add_geometry(mesh, node_name=name, geom_name=name)
-    for name, (v, f, c, _t, _s) in instances.items():
-        mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
-        mesh.visual = trimesh.visual.ColorVisuals(mesh, vertex_colors=srgb_to_linear_u8(np.column_stack([c, np.full(len(c), 255)])))
-        _ = mesh.vertex_normals
-        scene.add_geometry(mesh, node_name=name, geom_name=name)
+    _add_instance_meshes(scene, instances)
     glb = scene.export(file_type="glb", include_normals=None)      # a mesh writes NORMAL when its normals are cached
     for name, (_v, _f, _c, trans, scales) in instances.items():
         glb = add_instancing(glb, name, trans, scales)
@@ -161,11 +170,11 @@ def _buildings_json(table, buildings):
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
-def write_release(out_dir, town, origin, layers, buildings, sources, built=None):
-    """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building."""
+def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None):
+    """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building. `instances`: None, or {layer: instanced mesh} (brief 46)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "scene.glb").write_bytes(_glb(layers))
+    (out / "scene.glb").write_bytes(_glb(layers, instances))
     table = _building_table(buildings)
     (out / "buildings.json").write_text(
         _buildings_json(table, buildings), encoding="utf-8")
@@ -204,7 +213,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         ref["gzip_bytes"] = len(gzip.compress(path.read_bytes(), 6))
         tile_refs.append({"id": tid, "i": i, "j": j, "bounds": tiling.bounds(i, j),
                           "buildings": sum(1 for b in buildings if getattr(b, "tile", None) == tid),
-                          "tree_instances": len(t["instances"]["forest_trees"][3]) if t.get("instances") else 0, **ref})
+                          "tree_instances": len(t["instances"]["forest_trees"][3]) if t.get("instances", {}).get("forest_trees") else 0,
+                          **({"aerial_tree_instances": len(t["instances"]["aerial_trees"][3])} if t.get("instances", {}).get("aerial_trees") else {}), **ref})
     table = _building_table(buildings)
     for b in buildings:
         table[str(b.fid)]["tile"] = getattr(b, "tile", None)

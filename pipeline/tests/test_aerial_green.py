@@ -35,3 +35,96 @@ def test_simplify_limits_vertices():
     g = shapely.Polygon([(p[0] + 0.3 * np.sin(i * 7), p[1]) for i, p in enumerate(ring.coords)])
     s = ag._simplify(g)
     assert shapely.get_num_coordinates(s) <= max(8, ag.GREEN_VERTEX_PER_M * (s.length + 4))
+
+
+class _Grid:
+    """A grid of 0.5 m pixels, 100 px square, centred on the origin: just what `extract` needs."""
+
+    def __init__(self, rgb):
+        self.rgb, self.h, self.w = rgb, rgb.shape[0], rgb.shape[1]
+
+    def to_local(self, col, row):
+        return (np.asarray(col) - self.w / 2) * 0.5, (self.h / 2 - np.asarray(row)) * 0.5
+
+    def to_px(self, x, y):
+        return np.asarray(x) / 0.5 + self.w / 2, self.h / 2 - np.asarray(y) / 0.5
+
+    def raster(self, geom):
+        from PIL import Image, ImageDraw
+        img = Image.new("L", (self.w, self.h), 0)
+        for p in ag._parts(geom):
+            ImageDraw.Draw(img).polygon(list(zip(*self.to_px(*np.asarray(p.exterior.coords).T))), fill=1)
+        return np.asarray(img, bool)
+
+
+def _crown_image():
+    rng = np.random.default_rng(3)
+    img = np.full((100, 100, 3), (160, 165, 160), np.uint8)
+    yy, xx = np.mgrid[:100, :100]
+    disc = np.hypot(yy - 50, xx - 50) <= 8
+    img[disc] = np.clip(np.array((60, 82, 70)) + rng.normal(0, 9, (int(disc.sum()), 3)).mean(1, keepdims=True), 0, 255).astype(np.uint8)
+    return img
+
+
+def _extract(img, no_crown):
+    empty = shapely.Polygon()
+    grid = _Grid(img)
+    masks = {k: np.zeros(img.shape[:2], bool) for k in ("building", "road", "mapped", "forest")}
+    masks["no_crown"] = no_crown
+    return ag.extract(grid, masks, [], 25.0, True, True)
+
+
+def test_crown_inside_a_no_crown_zone_is_dropped():
+    img = _crown_image()
+    trees, _, stats = _extract(img, shapely.Polygon())
+    assert len(trees) == 1 and stats["trees_removed_no_crown_zone"] == 0
+    pitch = shapely.box(-8, -8, 8, 8)        # a pitch around the crown; the crown is at the centre
+    trees, green, stats = _extract(img, pitch)
+    assert trees == [] and stats["trees_removed_no_crown_zone"] == 1
+    # the yard green of the crown is gone too
+    assert green.is_empty or green.area < 1.0
+
+
+def test_smooth_weakly_green_disc_is_a_roof_not_a_crown():
+    img = np.full((100, 100, 3), (160, 165, 160), np.uint8)
+    yy, xx = np.mgrid[:100, :100]
+    img[np.hypot(yy - 50, xx - 50) <= 15] = (86, 96, 90)      # slate roof with a green cast: smooth (texture 0), index about 0.1
+    veg, lum = ag.vegetation(img)
+    assert len(ag.crowns(veg, lum)) == 1                      # the colour test alone takes it for a crown
+    trees, _, stats = _extract(img, shapely.Polygon())
+    assert trees == [] and stats["trees_removed_roof"] == 1
+
+
+class _Flat:
+    def height(self, x, y):
+        return np.full(np.shape(x), 12.3)
+
+    def drape(self, g, dy):
+        return np.array([(0, 0, 0), (1, 0, 0), (0, 0, 1)], float), np.array([(0, 1, 2)])
+
+
+def test_crowns_are_instances_of_the_unit_crown_and_fit_the_budget():
+    import json
+    import struct
+    from pipeline.export import _glb_v2
+    from pipeline.scene import Layer, tree_mesh
+    layers = {"terrain": Layer(False), "green": Layer(False), "trees": Layer(False)}
+    rng = np.random.default_rng(5)
+    layers["terrain"].add(rng.normal(size=(3000, 3)) * 100, np.array([(i, i + 1, i + 2) for i in range(0, 2997, 3)]), (90, 120, 70))
+    trees = [(float(x), float(y), 3.0 + (i % 5)) for i, (x, y) in enumerate(rng.uniform(-100, 100, (300, 2)))]
+    aerial = {"trees": trees, "yard": None, "stats": {}}
+    inst = {"forest_trees": (np.zeros((3, 3)), np.array([(0, 1, 2)]), np.zeros((3, 3), np.uint8), np.zeros((1, 3), np.float32), np.ones((1, 3), np.float32))}
+    ag.fit_layers(layers, _Flat(), aerial, _glb_v2, None, None, inst)
+    v, f, c, trans, scale = inst["aerial_trees"]
+    assert len(trans) == aerial["stats"]["trees_kept"] == 300 and set(inst) == {"forest_trees", "aerial_trees"}
+    assert layers["trees"].arrays() is None                                   # the crowns are not in the mesh layer
+    # one instance = the mesh crown of the `trees` layer for the same radius
+    x, y, r = trees[0]
+    k = int(np.argmax(np.isclose(scale[:, 0], r) & (abs(trans[:, 0] - x) < 0.1)))
+    mv, _ = tree_mesh(x, y, 12.3, min(max(2.7 * r, 4.0), 16.0), r)
+    got = v * scale[k] + trans[k]
+    assert np.allclose(np.sort(got, axis=0), np.sort(mv, axis=0), atol=0.15)
+    glb = _glb_v2({"terrain": layers["terrain"].arrays()}, None, inst)
+    gltf = json.loads(glb[20:20 + struct.unpack("<I", glb[12:16])[0]])
+    node = next(n for n in gltf["nodes"] if n.get("name") == "aerial_trees")
+    assert set(node["extensions"]["EXT_mesh_gpu_instancing"]["attributes"]) == {"TRANSLATION", "SCALE"}

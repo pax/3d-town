@@ -380,7 +380,7 @@ def _build_town(town_yaml, out_dir, cfg):
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
-    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit)
+    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"))
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
     return manifest
 
@@ -395,7 +395,8 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     trees, yard, stats = aerial_green.apply(
         cfg, tid, e0, n0, half, buildings,
         {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
-         "mapped": green, "forest": wood}, feats["trees"])
+         "mapped": green, "forest": wood,
+         "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}, feats["trees"])
     cfg["_aerial"]["trees_green"] = stats
     return {"trees": trees, "yard": yard, "stats": stats}
 

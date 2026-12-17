@@ -36,6 +36,10 @@ OSM_MATCH_M = 3.0           # validation distance (spec 4.4)
 LAWN_LUM = 125.0            # a blob whose mean luminance is above this is a lawn, not a crown (set on the Sibiu and Brasov crops)
 GREEN_MIN_M2 = 25.0
 GREEN_VERTEX_PER_M = 1.0    # at most one vertex per metre of outline
+NO_CROWN_BUFFER_M = 2.0     # brief 46 rule 1: no crown and no yard green within this distance of a pitch, track, pool, fountain or water
+ROOF_INDEX = 0.13           # brief 46 rule 2: a disc whose mean vegetation index is below this and whose texture is below ROOF_TEXTURE is a roof
+ROOF_TEXTURE = 9.0          # (Sibiu hall roof: index 0.09 to 0.12, texture 2.7 to 8.9; real crowns: median index 0.18, texture 11.4)
+ROOF_OPEN_PX = 5            # yard green: a roof-like region must be at least this wide (2.5 m) to cut green
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
 
@@ -82,6 +86,17 @@ def vegetation(rgb):
     lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
     veg = ((G - R) / (lum + 10) > VEG_INDEX) & ((B - G) < SHADOW_BLUE) & (lum > MIN_LUM)
     return ndimage.binary_opening(veg, np.ones((3, 3), bool)), lum
+
+
+def roofness(rgb):
+    """Vegetation index and texture of an RGB crop (uint8), for the roof test of brief 46. Texture: standard deviation of the luminance in a
+    5 x 5 window (a crown has leaf texture, a roof is smooth). Return two float arrays."""
+    sm = ndimage.gaussian_filter(rgb.astype(np.float32), (SIGMA_PX, SIGMA_PX, 0))
+    lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
+    index = (sm[..., 1] - sm[..., 0]) / (lum + 10)
+    gray = rgb.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)
+    m = ndimage.uniform_filter(gray, 5)
+    return index, np.sqrt(np.maximum(ndimage.uniform_filter(gray * gray, 5) - m * m, 0.0))
 
 
 def crowns(veg, lum):
@@ -141,9 +156,11 @@ def _simplify(g):
 
 def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
     """The work of one town. `masks`: dict of boolean arrays 'building', 'road' (road, square, water), 'mapped' (OSM green and forest),
-    'forest'. `osm_trees`: [(x, y)] local. Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
+    'forest'; 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
     grid = rgb_grid
     veg, lum = vegetation(grid.rgb)
+    index, texture = roofness(grid.rgb)
+    no_crown = grid.raster(masks["no_crown"].buffer(NO_CROWN_BUFFER_M)) if masks.get("no_crown") is not None and not masks["no_crown"].is_empty else np.zeros(veg.shape, bool)
     stats = {"method": METHOD, "veg_share": round(float(veg.mean()), 4)}
     raw = crowns(veg, lum)
     local = np.array([grid.to_local(c + 0.5, r + 0.5) for c, r, _ in raw]).reshape(-1, 2)
@@ -157,7 +174,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
             near = np.array([bool((np.hypot(*(local - p).T) <= OSM_MATCH_M).any()) for p in ot])
         stats.update(trees_found=len(raw), osm_trees=len(ot), osm_trees_matched=int(near.sum()),
                      osm_match_share=round(float(near.mean()), 3) if len(ot) else None)
-        keep = []
+        keep, removed1, removed2 = [], 0, 0
         for i in range(len(raw)):
             x, y = local[i]
             ci, ri = int(raw[i][0]), int(raw[i][1])
@@ -167,14 +184,31 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
                 continue
             if len(ot) and (np.hypot(*(ot - [x, y]).T) <= OSM_TREE_NEAR_M).any():
                 continue
+            if no_crown[ri, ci]:
+                removed1 += 1
+                continue
+            k = int(np.ceil(rad[i] / PX_M))
+            y0, x0 = max(ri - k, 0), max(ci - k, 0)
+            yy, xx = np.mgrid[y0:min(ri + k + 1, veg.shape[0]), x0:min(ci + k + 1, veg.shape[1])]
+            disk = np.hypot(yy - ri, xx - ci) <= k
+            if float(index[yy, xx][disk].mean()) < ROOF_INDEX and float(texture[yy, xx][disk].mean()) < ROOF_TEXTURE:
+                removed2 += 1
+                continue
             keep.append(i)
         out_trees = [(round(float(local[i][0]), 2), round(float(local[i][1]), 2), round(float(rad[i]), 1)) for i in keep]
         stats["trees_candidates"] = len(out_trees)
+        stats["trees_removed_no_crown_zone"], stats["trees_removed_roof"] = removed1, removed2
     green = None
     if want_green:
         free = ~(masks["building"] | masks["road"] | masks["mapped"] | masks["forest"])
         ground = free.copy()
-        yard = ndimage.binary_opening(veg & free, np.ones((3, 3), bool))
+        yard0 = ndimage.binary_opening(veg & free, np.ones((3, 3), bool))
+        zone = yard0 & no_crown
+        roofy = ndimage.binary_opening((index < ROOF_INDEX) & (texture < ROOF_TEXTURE), np.ones((ROOF_OPEN_PX, ROOF_OPEN_PX), bool))
+        roof = yard0 & ~zone & ndimage.binary_dilation(roofy, np.ones((3, 3), bool))
+        yard = yard0 & ~zone & ~roof
+        stats["green_m2_removed_no_crown_zone"] = round(float(zone.sum() * PX_M * PX_M), 1)
+        stats["green_m2_removed_roof"] = round(float(roof.sum() * PX_M * PX_M), 1)
         lab, n = ndimage.label(yard)
         sizes = ndimage.sum(yard, lab, range(1, n + 1)) if n else []
         ok = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M >= GREEN_MIN_M2])
@@ -200,7 +234,7 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
     grid = Grid(ortho, e0, n0, half, shift)
     built = shapely.union_all([b.poly for b in buildings]).buffer(BUILDING_GROW_M) if buildings else shapely.Polygon()
     masks = {"building": grid.raster(built), "road": grid.raster(geoms["road"]), "mapped": grid.raster(geoms["mapped"]),
-             "forest": grid.raster(geoms["forest"])}
+             "forest": grid.raster(geoms["forest"]), "no_crown": geoms.get("no_crown")}
     trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")))
     log.info("aerial %s trees/green: %s", town_id, stats)
     if os.environ.get("AERIAL_DEBUG_DIR"):      # debug: the result as JSON, for the picture scripts
@@ -218,20 +252,47 @@ BUDGET_SHARE = 0.08         # the contract allows 10 % growth of a tile; the est
 GZ_LEVEL = 6                # the level of `export` for `gzip_bytes`
 
 
-def _gz(glb_fn, layers, normals=None):
+SNAP_M = 0.125              # brief 46: instance positions are snapped to 1/8 m (exact in float32: the low bytes are zero, so gzip shrinks them)
+
+
+def _gz(glb_fn, layers, normals=None, instances=None):
+    """Gzip size of a file with these layers (Layer objects or arrays) and instanced meshes. `glb_fn(arrays, normals, instances)`."""
     import gzip
     arrays = {k: a for k, a in ((k, l.arrays() if hasattr(l, "arrays") else l) for k, l in layers.items()) if a is not None}
-    return len(gzip.compress(glb_fn(arrays, normals) if normals is not None else glb_fn(arrays), GZ_LEVEL)) if arrays else 0
+    return len(gzip.compress(glb_fn(arrays, normals, instances or {}), GZ_LEVEL)) if arrays or instances else 0
 
 
-def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None):
-    """Add the aerial trees and the yard green that lie in `box` (x0, y0, x1, y1; None: all) to the `trees` and `green` layers of one tile (or
-    the scene), as many as the gzip budget of this tile allows. `layers`: {name: Layer} without the aerial items. `aerial`: {"trees": [(x, y, r)],
-    "yard": geometry, "stats": dict}. Items are ranked by crown or ground area per gzip byte; small crowns and small patches go first. Adds
-    the counts to `aerial["stats"]`. The cost of an item is its share of the measured gzip size of all items of its kind (same mesh, same
-    layer): additive within a few percent."""
-    from .scene import Layer, tree_mesh
+def _snap(a):
+    return np.round(np.asarray(a, np.float64) / SNAP_M) * SNAP_M
+
+
+def crown_instances(trees, terrain):
+    """`trees`: [(x, y, crown radius)] in local metres. Return (translations, scales) of the unit crown (`tree_prototype`), float32 (N, 3)."""
+    p = np.array(trees, float).reshape(-1, 3)
+    gy = terrain.height(p[:, 0], p[:, 1]) if len(p) else np.zeros(0)
+    h = np.round(np.clip(2.7 * p[:, 2], 4.0, 16.0), 1)
+    return (np.column_stack([_snap(p[:, 0]), _snap(gy), -_snap(p[:, 1])]).astype(np.float32),
+            np.column_stack([p[:, 2], h, p[:, 2]]).astype(np.float32))
+
+
+def tree_prototype():
+    """The crown of the `trees` layer for radius 1 and height 1 at the origin: (vertices, faces, colours)."""
+    from .scene import tree_mesh
+    v, f = tree_mesh(0.0, 0.0, 0.0, 1.0, 1.0)
+    return v, f, np.tile(np.array(PALETTE_TREE, np.uint8), (len(v), 1))
+
+
+def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instances=None):
+    """Add the aerial trees and the yard green that lie in `box` (x0, y0, x1, y1; None: all) to one tile (or the scene), as many as the gzip
+    budget of this tile allows. The crowns go to the instanced layer `aerial_trees` (brief 46): `instances` (the instanced layers that the
+    tile has already, a dict) gets the new entry `aerial_trees`: (vertices, faces, colours, translations, scales). The yard green goes to the
+    `green` layer of `layers` (draped). `aerial`: {"trees": [(x, y, r)], "yard": geometry, "stats": dict}. `glb_fn(arrays, normals, instances)`
+    writes the file. Items are ranked by crown or ground area per gzip byte; small crowns and small patches go first. Adds the counts to
+    `aerial["stats"]`. The cost of a crown is measured on the instance buffer; the cost of a patch is its share of the gzip size of all patches
+    (additive within a few percent). The base size is that of the tile without the module, its instanced forest included."""
+    from .scene import Layer
     st = aerial["stats"]
+    instances = {} if instances is None else instances
     inside = (lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]) if box else (lambda x, y: True)
     trees = [t for t in aerial["trees"] if inside(t[0], t[1])]
     yard = aerial["yard"]
@@ -243,37 +304,38 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None):
     st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g in parts), 1)
     if not trees and not parts:
         return
-    base = _gz(glb_fn, layers, normals)
+    base = _gz(glb_fn, layers, normals, instances)
     budget = BUDGET_SHARE * base
-    # meshes of all candidates
-    tl = Layer(False)
     order = sorted(range(len(trees)), key=lambda i: (-trees[i][2], trees[i][0], trees[i][1]))
-    tmesh = {}
-    for i in order:
-        x, y, r = trees[i]
-        tmesh[i] = tree_mesh(x, y, float(terrain.height(x, y)), min(max(2.7 * r, 4.0), 16.0), r)
-        tl.add(*tmesh[i], PALETTE_TREE)
+    proto = tree_prototype()
+    trans, scale = crown_instances([trees[i] for i in order], terrain)       # row k belongs to trees[order[k]]
+    proto_cost = cost_tree = 0.0
+    if trees:
+        one = _gz(glb_fn, {}, None, {"aerial_trees": (*proto, trans[:1], scale[:1])})
+        allt = _gz(glb_fn, {}, None, {"aerial_trees": (*proto, trans, scale)})
+        cost_tree = max((allt - one) / (len(trees) - 1), 1.0) if len(trees) > 1 else 1.0
+        proto_cost = max(one - cost_tree, 0.0)         # the prototype mesh, paid once for a tile that keeps a crown
     gl = Layer(False)
     gmesh = []
     for g in parts:
         v, f = terrain.drape(g, 0.05)
         gmesh.append((v, f))
         gl.add(v, f, PALETTE_GREEN)
-    cost_tree = _gz(glb_fn, {"trees": tl}) / max(len(trees), 1)
     gz_green = _gz(glb_fn, {"green": gl})
     nv = [len(v) for v, _ in gmesh]
     cost_green = [gz_green * n / max(sum(nv), 1) for n in nv]
-    items = [(math.pi * trees[i][2] ** 2 / max(cost_tree, 1e-9), "t", i, cost_tree) for i in order]
+    items = [(math.pi * trees[order[k]][2] ** 2 / cost_tree, "t", k, cost_tree) for k in range(len(order))]
     items += [(g.area / max(c, 1e-9), "g", k, c) for k, (g, c) in enumerate(zip(parts, cost_green))]
     items.sort(key=lambda it: (-it[0], it[1], it[2]))
-    used, keep_t, keep_g = 0.0, [], []
+    used, keep_t, keep_g = proto_cost if trees else 0.0, [], []
     for _, kind, i, c in items:
         if used + c > budget:
             continue
         used += c
         (keep_t if kind == "t" else keep_g).append(i)
-    for i in sorted(keep_t):
-        layers["trees"].add(*tmesh[i], PALETTE_TREE)
+    if keep_t:
+        k = np.array(sorted(keep_t))
+        instances["aerial_trees"] = (*proto, trans[k], scale[k])
     for k in sorted(keep_g):
         layers["green"].add(*gmesh[k], PALETTE_GREEN)
     st["trees_kept"] = st.get("trees_kept", 0) + len(keep_t)
@@ -281,4 +343,4 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None):
     st["extra_gzip_estimate"] = st.get("extra_gzip_estimate", 0) + int(used)
     st["base_gzip_estimate"] = st.get("base_gzip_estimate", 0) + base
     if keep_t:
-        st["min_kept_radius_m"] = round(min(st.get("min_kept_radius_m", 99.0), min(trees[i][2] for i in keep_t)), 1)
+        st["min_kept_radius_m"] = round(min(st.get("min_kept_radius_m", 99.0), min(trees[order[i]][2] for i in keep_t)), 1)
