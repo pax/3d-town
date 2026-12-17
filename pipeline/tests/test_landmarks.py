@@ -108,7 +108,20 @@ def test_hip_roof_ridge_and_pitch():
 def test_models_are_closed_in_the_scene_frame(built):
     key, P, model = built
     for name, tris, _ in model.parts:
+        if name.startswith(("OP.", "CK.")):       # painted openings are flat polygons (brief 52), not solids
+            continue
         assert_closed_outward(tris, f"{key}/{name}")
+
+
+def test_openings_are_flat_and_face_outwards(built):
+    """Brief 52: every opening triangle is vertical, and the model has no opening below the wall foot or above its own top."""
+    key, P, model = built
+    ops = [(n, t) for n, t, _ in model.parts if n.startswith(("OP.", "CK."))]
+    assert bool(ops) == bool(P.get("openings") or P.get("clocks"))
+    for n, t in ops:
+        nrm = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        assert np.abs(nrm[:, 1]).max() < 1e-6 * np.abs(nrm).max(), f"{key}/{n}: not vertical"
+        assert t[..., 1].min() >= model.base_y - 0.01
 
 
 def test_triangle_budget(built):

@@ -124,6 +124,8 @@ def test_a_group_parent_outline_replaces_parts_that_are_not_in_the_suppress_list
 def test_model_is_closed_with_outward_normals(built):
     key, P, model = built
     for name, tris, _ in model.parts:
+        if name.startswith(("OP.", "CK.")):       # painted openings (brief 52) are flat polygons
+            continue
         assert_closed_outward(tris, f"{key}/{name}")
 
 

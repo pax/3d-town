@@ -72,6 +72,8 @@ def test_the_yaml_lists_the_four_landmarks_and_eight_towers():
 def test_models_are_closed_with_outward_normals(built):
     key, P, model, _ = built
     for name, tris, _c in model.parts:
+        if name.startswith(("OP.", "CK.")):       # painted openings (brief 52) are flat polygons
+            continue
         assert_closed_outward(tris, f"{key}/{name}")
 
 
@@ -120,7 +122,7 @@ def test_the_clock_tower_stands_on_a_level_floor_of_6_7_m(built):
     if key != "turnul_cu_ceas":
         pytest.skip("one model")
     assert model.floor == 6.7
-    dial = [m for n, m, _c in model.parts if n.startswith("CT4")]
+    dial = [m for n, m, _c in model.parts if n.startswith("CK.") and n.endswith(".disc")]
     assert len(dial) == 2
     for m in dial:                                              # centre at 28.2 m above the floor
         assert (m[..., 1].min() + m[..., 1].max()) / 2 == pytest.approx(model.base_y + 6.7 + 28.2, abs=0.01)
@@ -189,6 +191,8 @@ def test_the_scara_follows_the_terrain_profile_and_stays_closed(scara):
     and posts, built on every second profile station."""
     P, model, t = scara
     for name, tris, _c in model.parts:
+        if name.startswith(("OP.", "CK.")):       # painted openings (brief 52) are flat polygons
+            continue
         assert_closed_outward(tris, f"scara/{name}")
     names = {n.split(".")[0] for n, _, _c in model.parts}
     assert names == {"SA1", "SA2", "SA3"}
@@ -333,6 +337,8 @@ def test_every_roof_kind_is_closed_and_ends_at_its_height(kind, extra):
          "height_m": extra.get("apex_h", extra.get("ridge")), "eave_m": 7.0}
     m = tower(**P)
     for name, tris, _c in m.parts:
+        if name.startswith(("OP.", "CK.")):       # painted openings (brief 52) are flat polygons
+            continue
         assert_closed_outward(tris, f"{kind}/{name}")
     assert m.max_h == pytest.approx(P["height_m"])
 
