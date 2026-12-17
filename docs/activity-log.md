@@ -651,3 +651,12 @@
 - **Checked (overseer):** the field stored in the Timișoara release. North row, west to east: `dy` 2.0, 0.88, −2.25, −4.25, −4.5 m. The 100 m cell map reads −3 to −5 m across the whole north. So the two western blocks, refused for few outlines, took southern values through the neighbour fill. I accepted that fill rule in brief 53 on two overlays, both from blocks that were fitted; I did not look at a filled block.
 - **Other towns (strip method):** Cluj east 5.5 m (clean), Cluj north 4.0 (noisy), Ploiești 3.75 at the edge, Brașov 2.75, Iași 2.5, Sighișoara 2.0; Constanța, Oradea, Sibiu under 2 m.
 - **Decided:** brief 56 changes the field (smaller blocks, no blending or filling across a jump, wider search) with a per-cell reference as the test. Cost of leaving it: about 370 of 1,229 Timișoara buildings are sampled over 2 m off.
+
+### 2026-12-17 — Brief 54: openings on the two Sighișoara churches (Sonnet; overseer merged)
+
+- **Done:** YAML key `arc` for the head of an opening (`landmarks.py`). Biserica din Deal: lancets per bay, apse, tower, a round north portal. Biserica Mănăstirii: two rows of pointed windows. Clock tower portals with 7 arc points. Spec §25.
+- **Measured (agent):** triangles: Deal 574 → 678, Mănăstirii 150 → 327, clock tower 1,056 → 1,064. Sighișoara `overview.glb` gzip 580,080 → 586,130 bytes. First view 2.78 → 2.81 MB.
+- **Decided (agent, accepted):** no windows on the gate buildings (the photos show a blind wall). The test budget of Mănăstirii rose from 300 to 400 triangles: two window rows on four walls need it; the first view has room.
+- **Not done:** the wall towers (the photo direction was not known; a placement would be a guess). No report file under `docs/briefs/reports/`; the hand-back text is the report, and its content is in this entry and in the YAML comments.
+- **Checks (overseer, merged `main`, one agent building):** Sighișoara rebuilt; landmark and release tests `269 passed, 30 skipped`; e2e ALL PASSED, first view 2.80 MB. The full suite runs after brief 56.
+- **Seen (overseer):** Deal from the north (lancets, portal and tower windows read well) and Mănăstirii from the north (two window rows read well).

@@ -894,6 +894,8 @@ Source: `docs/briefs/reports/22-polish-brasov-sighisoara.md`. The values live in
 - Fields: `face` (`[axis, coord, sign]`, or `[seg, u0, v0, u1, v1, cu, cv]` for an oblique wall), `along` with `n` (one opening in each bay) or `at`, `skip`, `w`, `h` (foot, top), `head`.
 - A clock is a dial disc with 8 sides; an optional `rim` key adds a ring. A model with `clocks` does not draw its square dial panel.
 - The windows shader runs on the `walls` layer only, so it draws nothing on a landmark.
+- `arc` (optional, brief 54): the number of points on a round or lancet head. Defaults: 3 (round), 2 (lancet). A portal that must read as round at street zoom uses 7.
+- Done in brief 54: Biserica din Deal (lancets per bay on both nave walls, choir, apse, tower; a round north portal), Biserica Mănăstirii (two rows of pointed gallery windows on the nave and the choir), round heads on the two Turnul cu Ceas portals. The gate buildings under the clock tower get no windows: the photos show a blind wall. The triangle budget of Biserica Mănăstirii in the tests is 400 (was 300).
 - Done: Casa Sfatului, Biserica Neagră (Brașov), Turnul cu Ceas (Sighișoara). The values and their labels (measured from which Commons photo, or assumed) are in the YAML comments; photo values are about ±10%, heights on the clock tower about ±1.5 m.
 - Known limits: round portal heads have few arc points and read as pointed gables; the openings are darker than the shader windows of generated houses.
 - Size limit: the 500 m Brașov test scene is 3,145,132 bytes, 596 bytes under the 3 MiB limit of `test_release.py`. More openings in that scene need a decision on the limit.
