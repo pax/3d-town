@@ -570,3 +570,12 @@
 - **Seen (overseer):** the after pictures of the Sibiu hall, the Brașov pitch and the Cluj block. No crown on the hall roofs or on the pitch; parks and yards are full and look plausible; a few small crowns touch roof edges in Cluj.
 - **Checks (overseer, merged `main`, run alone):** pipeline `519 passed, 30 skipped in 1005.68s`; viewer 55 unit tests; e2e ALL PASSED on Brașov, Cluj, Sibiu, Timișoara, Oradea. The Timișoara e2e run took several minutes longer than the others; the cause is not examined.
 - **Push and preview (owner said yes to each, 2026-12-17):** origin `main` = `5032383`. Preview upload of `5032383` with `scripts/deploy.sh --go`; host backup `3d-town-backup-20261217-1801/`. Check: a second dry run lists 0 files to send; the address answers 401 without a login. No page load in a browser after this upload.
+
+### 2026-12-17 — Brief 47: aerial crown checks (Sonnet; overseer merged)
+
+- **Done:** 293 crowns judged on the photo with ring and footprint outlines (`docs/calibration/aerial-crown-audit.csv`); scripts in `scripts/crowns47/`; frame timing script `viewer/scripts/frame47.mjs`. No pipeline change.
+- **Measured (one reader, one pass, 256 px tiles):** roof test removals: Oradea 79 judged: 20 tree, 46 shadow, 4 lawn or bush, 9 unclear, 0 roof; Brașov 80 of 671 (seed 47): 18 tree, 37 shadow, 8 roof, 9 lawn or bush, 8 unclear. Real trees lost: Oradea 2.7%, Brașov about 1.6% of real crowns. Kept crowns with over 20% of the disc in a footprint: Cluj 137, Brașov 198, Sibiu 33; false among the judged: 8 of 40, 3 of 40, 7 of 33. Brașov pitch window: 19 lost = 12 shadow, 2 lawn, 4 unclear, 1 tree. Sibiu hall patch: 28 + 48 m², index 0.155 and 0.142, texture 12.2 and 14.1.
+- **Frame time (M1 Pro, headless Chromium, software GL, load average 9 to 15):** Brașov default view median 83 ms with and without the crowns. No measurable difference. These are not phone numbers.
+- **Decided:** thresholds 0.13 / 9.0 stay. The test removes mostly shadows, which is a wanted effect, at a cost of about 2% of real trees. The Sibiu patch stays: the threshold that removes it costs 12% of the green and 85 of 700 crowns.
+- **Found:** the e2e missing-town step used `openView`, which waits 120 s for a town that never loads. The overseer fixed it: Cluj e2e ALL PASSED in 83 s (was 201 s). The "slow Timișoara run" of this morning was machine load, not Timișoara.
+- **Seen (overseer):** the first Oradea sheet (removals are mostly dark yard shadow; some real trees among them, as counted) and the first Cluj eaves sheet.

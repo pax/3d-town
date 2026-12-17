@@ -234,12 +234,10 @@ try {
 
   // 4. Failures give a readable message.
   {
-    const { context, page } = await openView(browser, url, '#t=nu-exista').catch(async () => {
-      const context = await browser.newContext();
-      const page = await context.newPage();
-      await page.goto(`${url}#t=nu-exista`);
-      return { context, page };
-    });
+    // Not openView: a missing town never sets window.__town, so openView waited its full 120 s here.
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${url}#t=nu-exista`);
     await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
     check('missing town shows a message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
     check('missing town: short text, no JSON error, no path', (await page.textContent('#message-text')) === 'Orașul nu este disponibil încă.', await page.textContent('#message-text'));
