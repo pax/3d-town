@@ -391,14 +391,21 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     sw = cfg.get("aerial") or {}
     if not (sw.get("trees") or sw.get("yard_green")):
         return None
+    if sw.get("ground_tint") and not sw.get("yard_green"):
+        raise ValueError("aerial.ground_tint needs aerial.yard_green")
     from . import aerial_green
+    ground = {} if sw.get("ground_tint") else None
     trees, yard, stats = aerial_green.apply(
         cfg, tid, e0, n0, half, buildings,
         {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
          "mapped": green, "forest": wood,
-         "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}, feats["trees"])
+         "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}, feats["trees"], ground)
     cfg["_aerial"]["trees_green"] = stats
-    return {"trees": trees, "yard": yard, "stats": stats}
+    out = {"trees": trees, "yard": yard, "stats": stats}
+    if ground is not None:      # brief 49: the ground classes of the tint, and their area in the manifest (`stats.aerial.ground_tint`)
+        out["ground"] = ground
+        out["ground_stats"] = cfg["_aerial"]["ground_tint"] = {"unclassified_m2": stats.get("ground_unclassified_m2")}
+    return out
 
 
 def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):

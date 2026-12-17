@@ -162,3 +162,27 @@ def test_yard_green_is_a_terrain_tint_texture_with_texcoords():
     assert gltf["accessors"][prim["attributes"]["TEXCOORD_0"]]["count"] == len(verts)
     palette = im.getpalette()[:6]
     assert palette[:3] == [255, 255, 255] and all(0 < t <= 255 for t in palette[3:])
+
+
+def test_ground_classes_are_calm_patches_of_paved_and_bare():
+    """Brief 49: grey ground is paved, warm light ground is bare, deep shadow stays unknown; no patch below 20 m2; the tint palette has the class colours."""
+    import io
+    from PIL import Image
+    from pipeline.scene import PALETTE
+    rgb = np.zeros((200, 200, 3), np.uint8)
+    rgb[:] = (120, 122, 118)                    # paved
+    rgb[:, 100:] = (185, 180, 140)              # bare: warm and light
+    rgb[:40] = (30, 30, 34)                     # deep shadow: unknown
+    rgb[150:154, 20:24] = (185, 180, 140)       # a 2 m x 2 m = 4 m2 speck on the paved ground
+    paved, bare = ag.ground_classes(rgb, np.ones((200, 200), bool))
+    assert paved[100, 50] and bare[100, 150] and not paved[100, 150] and not bare[100, 50]
+    assert not paved[10, 50] and not bare[10, 150]
+    assert not paved[152, 22] and not bare[152, 22]
+    png = ag.render_tint(shapely.box(0, 0, 5, 5), (-10, -10, 10, 10), {"paved": shapely.box(-8, -8, -4, -4), "bare": shapely.box(4, 4, 8, 8)})
+    im = Image.open(io.BytesIO(png))
+    a, pal = np.array(im), im.getpalette()
+    assert a[16, 4] == 2 and a[4, 16] == 3 and a[7, 12] == 1 and a[0, 0] == 0
+    base = np.array(PALETTE["terrain"], float)
+    assert all(base[i] >= ag.GROUND_PALETTE[k][i] for k in ag.GROUND_CLASSES for i in range(3))    # the texel is a multiplier of the base
+    assert all(0 < t <= 255 for t in pal[9:12]) and len(pal) >= 12
+    assert len(Image.open(io.BytesIO(ag.render_tint(shapely.box(0, 0, 5, 5), (-10, -10, 10, 10)))).getpalette()) == 6      # off: two colours as before

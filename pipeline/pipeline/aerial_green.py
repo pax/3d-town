@@ -42,6 +42,14 @@ ROOF_TEXTURE = 9.0          # (Sibiu hall roof: index 0.09 to 0.12, texture 2.7 
 ROOF_OPEN_PX = 5            # yard green: a roof-like region must be at least this wide (2.5 m) to cut green
 YARD_CLOSE_PX = 3           # brief 49 part A: the yard mask is closed with a disc of this radius (1.5 m: a gap up to 3 m wide closes) ...
 YARD_HOLE_M2 = 60.0         # ... and a hole of at most this area inside it is filled. Only unmapped ground without a pitch zone or a roof gets green
+GROUND_PALETTE = {"paved": (146, 146, 130), "bare": (156, 148, 118)}    # brief 49: no channel above the terrain base (158, 162, 134); between terrain and road
+GROUND_CLASSES = ("paved", "bare")      # tint palette index 2 and 3 (0 white, 1 yard green)
+GROUND_LUM_MIN = 70.0       # a darker pixel is deep shadow: unknown
+GROUND_SAT_PAVED = 0.12     # saturation (max - min) / (luminance + 10) below this, green excess (G - R) / (lum + 10) below 0.07 and |R - B| / (lum + 10) below 0.10: paved
+GROUND_WARM_BARE = 0.10     # bare: (R - B) / (lum + 10) at least this, saturation at least 0.12, lum above 100, green excess between -0.06 and 0.12
+GROUND_WINDOW_PX = 7        # smoothing: a class stays where at least GROUND_AGREE of the ground pixels in a 3.5 m window agree
+GROUND_AGREE = 0.6
+GROUND_MIN_M2 = 20.0        # a patch of a class below this area goes
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
 
 
@@ -115,6 +123,32 @@ def close_yard(yard, allowed):
     return out
 
 
+def ground_classes(rgb, ground):
+    """Brief 49 part B: paved and bare patches on `ground` (boolean mask of unmapped ground without yard green, crowns, roofs or pitch zones).
+    Colour rules on the smoothed image; a pixel in deep shadow (lum below GROUND_LUM_MIN or blue cast) is unknown. The class maps are then
+    smoothed (agreement of GROUND_AGREE in a window, opening, no patch below GROUND_MIN_M2). Return a list of boolean masks, one per GROUND_CLASSES."""
+    sm = ndimage.gaussian_filter(rgb.astype(np.float32), (SIGMA_PX, SIGMA_PX, 0))
+    R, G, B = sm[..., 0], sm[..., 1], sm[..., 2]
+    lum = sm @ np.array([0.299, 0.587, 0.114], np.float32)
+    sat = (sm.max(-1) - sm.min(-1)) / (lum + 10)
+    warm, gex = (R - B) / (lum + 10), (G - R) / (lum + 10)
+    ok = (lum >= GROUND_LUM_MIN) & ((B - G) < SHADOW_BLUE) & ground
+    paved = ok & (sat < GROUND_SAT_PAVED) & (gex < 0.07) & (np.abs(warm) < 0.10)
+    bare = ok & ~paved & (warm >= GROUND_WARM_BARE) & (sat >= 0.12) & (gex > -0.06) & (gex < 0.12) & (lum > 100)
+    den = ndimage.uniform_filter(ground.astype(np.float32), GROUND_WINDOW_PX)
+    out = []
+    for c in (paved, bare):
+        f = ndimage.uniform_filter(c.astype(np.float32), GROUND_WINDOW_PX)
+        k = c & (f >= GROUND_AGREE * np.maximum(den, 1e-3)) & (f >= 0.5 * GROUND_AGREE)
+        k = ndimage.binary_opening(k, np.ones((3, 3), bool))
+        lab, n = ndimage.label(k)
+        if n:
+            sizes = ndimage.sum(k, lab, range(1, n + 1))
+            k = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z * PX_M * PX_M >= GROUND_MIN_M2])
+        out.append(k)
+    return out
+
+
 def crowns(veg, lum):
     """Crown peaks of a vegetation mask: [(col, row, radius_m)] in pixels, strongest first, at least 3 m apart. A blob that is brighter
     than LAWN_LUM or wider than the largest crown is a lawn and gives none."""
@@ -170,9 +204,9 @@ def _simplify(g):
     return s
 
 
-def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
+def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out=None):
     """The work of one town. `masks`: dict of boolean arrays 'building', 'road' (road, square, water), 'mapped' (OSM green and forest),
-    'forest'; 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
+    'forest'; 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. `ground_out`: None, or a dict that gets the geometry of each class of GROUND_CLASSES (brief 49; needs `want_green`). Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
     grid = rgb_grid
     veg, lum = vegetation(grid.rgb)
     index, texture = roofness(grid.rgb)
@@ -230,6 +264,18 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
         lab, n = ndimage.label(yard)
         sizes = ndimage.sum(yard, lab, range(1, n + 1)) if n else []
         ok = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s * PX_M * PX_M >= GREEN_MIN_M2])
+        if ground_out is not None:
+            crown_px = Image.new("L", (grid.w, grid.h), 0)
+            dr = ImageDraw.Draw(crown_px)
+            for c, r, rr_ in raw:
+                dr.ellipse([c - rr_ / PX_M, r - rr_ / PX_M, c + rr_ / PX_M, r + rr_ / PX_M], fill=1)
+            gmask = free & ~yard & ~veg & ~zone & ~roof & ~ndimage.binary_dilation(roofy, np.ones((3, 3), bool)) & ~no_crown & ~np.asarray(crown_px, bool)
+            gmask &= ~ndimage.binary_dilation(ok, np.ones((3, 3), bool))
+            for name, k in zip(GROUND_CLASSES, ground_classes(grid.rgb, gmask)):
+                g = _runs_polygon(k, grid)
+                g = shapely.make_valid(_simplify(g)) if not g.is_empty else g
+                ground_out[name] = g.intersection(shapely.box(-half, -half, half, half))
+            stats["ground_unclassified_m2"] = round(float(gmask.sum() * PX_M * PX_M), 1)
         green = _runs_polygon(ok, grid)
         green = shapely.make_valid(_simplify(green)) if not green.is_empty else green
         box = shapely.box(-half, -half, half, half)
@@ -240,7 +286,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green):
     return out_trees, green, stats
 
 
-def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
+def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees, ground=None):
     """Run the module for one town. `geoms`: shapely geometries in local metres of 'road' (road, square, main road, water), 'mapped' (OSM
     green) and 'forest' (OSM wood). Return (new trees, green geometry or None, stats for `manifest.stats.aerial`)."""
     sw = cfg.get("aerial") or {}
@@ -253,7 +299,11 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees):
     built = shapely.union_all([b.poly for b in buildings]).buffer(BUILDING_GROW_M) if buildings else shapely.Polygon()
     masks = {"building": grid.raster(built), "road": grid.raster(geoms["road"]), "mapped": grid.raster(geoms["mapped"]),
              "forest": grid.raster(geoms["forest"]), "no_crown": geoms.get("no_crown")}
-    trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")))
+    trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")), ground)
+    if ground:      # simplified outlines can reach 1 to 2 m over an edge: cut the classes with the mapped surfaces and the buildings
+        taken = shapely.union_all([built, geoms["road"], geoms["mapped"], geoms["forest"]])
+        for k in ground:
+            ground[k] = ground[k].difference(taken) if not ground[k].is_empty else ground[k]
     log.info("aerial %s trees/green: %s", town_id, stats)
     if os.environ.get("AERIAL_DEBUG_DIR"):      # debug: the result as JSON, for the picture scripts
         import json
@@ -309,19 +359,20 @@ def tree_prototype():
 TINT_PX_M = 1.0             # brief 48: one pixel of the yard tint texture is this many metres
 
 
-def _ratio_rgb():
+def _ratio_rgb(colour=PALETTE_GREEN):
     """Texel of the yard tint: the colour that turns the terrain base colour into `PALETTE_GREEN` when the viewer multiplies the vertex colour
     by the texture. The multiplication runs in linear light, the PNG holds sRGB; the green is darker than the terrain in every channel."""
     def lin(c):
         c = np.asarray(c, float) / 255.0
         return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-    r = np.clip(lin(PALETTE_GREEN) / lin(PALETTE["terrain"]), 0.0, 1.0)
+    r = np.clip(lin(colour) / lin(PALETTE["terrain"]), 0.0, 1.0)
     return tuple(int(round(255 * (12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055))) for x in r)
 
 
-def render_tint(geom, box):
-    """The yard tint texture: a palette PNG (colour 0 white, colour 1 the ratio texel) of the local `box` (x0, y0, x1, y1) at `TINT_PX_M`, set where
-    `geom` covers the pixel centre. Row 0 is the north edge. Return the PNG bytes."""
+def render_tint(geom, box, ground=None):
+    """The ground tint texture: a palette PNG (colour 0 white, colour 1 the ratio texel of the yard green) of the local `box` (x0, y0, x1, y1) at
+    `TINT_PX_M`, set where `geom` covers the pixel centre. Row 0 is the north edge. `ground` (brief 49): None, or a dict {class name of
+    GROUND_CLASSES: geometry}; the palette then has the colours 2 and 3 for the classes (the yard green is drawn over them). Return the PNG bytes."""
     import io
     from PIL import Image
     x0, y0, x1, y1 = box
@@ -330,11 +381,13 @@ def render_tint(geom, box):
     ys = y1 - (np.arange(h) + 0.5) * TINT_PX_M
     X, Y = np.meshgrid(xs, ys)
     mask = np.zeros((h, w), np.uint8)
-    if geom is not None and not geom.is_empty:
-        shapely.prepare(geom)
-        mask = shapely.contains_xy(geom, X.ravel(), Y.ravel()).reshape(h, w).astype(np.uint8)
+    layers = [(2 + i, ground[k]) for i, k in enumerate(GROUND_CLASSES) if ground and ground.get(k) is not None] + [(1, geom)]
+    for idx, g in layers:
+        if g is not None and not g.is_empty:
+            shapely.prepare(g)
+            mask[shapely.contains_xy(g, X.ravel(), Y.ravel()).reshape(h, w)] = idx
     im = Image.fromarray(mask, "P")
-    im.putpalette([255, 255, 255, *_ratio_rgb()])
+    im.putpalette([255, 255, 255, *_ratio_rgb(), *([c for k in GROUND_CLASSES for c in _ratio_rgb(GROUND_PALETTE[k])] if ground is not None else [])])
     out = io.BytesIO()
     im.save(out, "PNG", optimize=True)
     return out.getvalue()
@@ -356,10 +409,21 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
     inside = (lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]) if box else (lambda x, y: True)
     trees = [t for t in aerial["trees"] if inside(t[0], t[1])]
     yard = aerial["yard"]
-    parts = []
-    if yard is not None and not yard.is_empty:
-        clipped = shapely.clip_by_rect(yard, *box) if box else yard
-        parts = [g for g in _parts(clipped) if g.area >= 1.0]
+    parts, kinds = [], []
+    ground = aerial.get("ground")       # brief 49: None, or {class name: geometry}
+    for kind, geom in (("green", yard), *((k, ground[k]) for k in GROUND_CLASSES if ground)):
+        if geom is not None and not geom.is_empty:
+            clipped = shapely.clip_by_rect(geom, *box) if box else geom
+            ps = [g for g in _parts(clipped) if g.area >= 1.0]
+            parts += ps
+            kinds += [kind] * len(ps)
+    gstats = aerial.get("ground_stats")
+
+    def paint(idx):
+        """The tint PNG of the patches `idx`."""
+        cls = {k: shapely.union_all([parts[i] for i in idx if kinds[i] == k] or [shapely.Polygon()]) for k in ("green", *GROUND_CLASSES)}
+        return render_tint(cls["green"], tbox, {k: cls[k] for k in GROUND_CLASSES} if ground is not None else None)
+
     st["trees_candidates_in_tiles"] = st.get("trees_candidates_in_tiles", 0) + len(trees)
     st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g in parts), 1)
     if not trees and not parts:
@@ -385,8 +449,8 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
         terrain_only = {"terrain": layers["terrain"]}
         tnorm = {"terrain": normals["terrain"]} if normals and "terrain" in normals else None
         gz_terrain = _gz(glb_fn, terrain_only, tnorm)
-        fixed = max(_gz(glb_fn, terrain_only, tnorm, None, {"png": render_tint(None, tbox), "box": tbox}) - gz_terrain, 0.0)
-        png_all = len(render_tint(shapely.union_all(parts), tbox))
+        fixed = max(_gz(glb_fn, terrain_only, tnorm, None, {"png": paint([]), "box": tbox}) - gz_terrain, 0.0)
+        png_all = len(paint(range(len(parts))))
         per = [max(g.length, 1.0) for g in parts]
         cost_green = [png_all * p / sum(per) for p in per]
     items = [(math.pi * trees[order[k]][2] ** 2 / cost_tree, "t", k, cost_tree) for k in range(len(order))]
@@ -403,7 +467,7 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
     if keep_g:       # measure the real cost of the texture and drop the patches that rank last until the budget holds
         other = used - fixed - sum(cost_green[k] for k in keep_g)
         while keep_g:
-            png = render_tint(shapely.union_all([parts[k] for k in keep_g]), tbox)
+            png = paint(keep_g)
             real = _gz(glb_fn, terrain_only, tnorm, None, {"png": png, "box": tbox}) - gz_terrain
             if other + real <= budget:
                 break
@@ -416,7 +480,11 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
         tint["png"], tint["box"] = png, tbox
         st["tint_png_bytes"] = st.get("tint_png_bytes", 0) + len(png)
     st["trees_kept"] = st.get("trees_kept", 0) + len(keep_t)
-    st["green_m2_kept"] = round(st.get("green_m2_kept", 0.0) + sum(parts[k].area for k in keep_g), 1)
+    st["green_m2_kept"] = round(st.get("green_m2_kept", 0.0) + sum(parts[k].area for k in keep_g if kinds[k] == "green"), 1)
+    if gstats is not None:
+        for kind in GROUND_CLASSES:
+            gstats[f"{kind}_m2_candidates"] = round(gstats.get(f"{kind}_m2_candidates", 0.0) + sum(g.area for g, k in zip(parts, kinds) if k == kind), 1)
+            gstats[f"{kind}_m2_kept"] = round(gstats.get(f"{kind}_m2_kept", 0.0) + sum(parts[k].area for k in keep_g if kinds[k] == kind), 1)
     st["extra_gzip_estimate"] = st.get("extra_gzip_estimate", 0) + int(used)
     st["base_gzip_estimate"] = st.get("base_gzip_estimate", 0) + base
     if keep_t:
