@@ -82,8 +82,8 @@ turnul_cu_ceas:
     - {id: portals_nw, face: [u, -10.75, -1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, color: "#2B2420"}
   # clock faces as plain discs, 2.35 m (published 2.3 to 2.4 m; photo), centre 28.2 m, NW and SE (published); dial dark (photo Uhrturm)
   clocks:
-    - {face: [u, -10.75, -1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B", rim: "#C9BD9E"}
-    - {face: [u, -2.55, 1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B", rim: "#C9BD9E"}
+    - {face: [u, -10.75, -1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B"}
+    - {face: [u, -2.55, 1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B"}
   panel_thickness: 0.05
 
 biserica_din_deal:

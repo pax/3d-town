@@ -122,7 +122,7 @@ def test_the_clock_tower_stands_on_a_level_floor_of_6_7_m(built):
     if key != "turnul_cu_ceas":
         pytest.skip("one model")
     assert model.floor == 6.7
-    dial = [m for n, m, _c in model.parts if n.startswith("CT4")]
+    dial = [m for n, m, _c in model.parts if n.startswith("CK.") and n.endswith(".disc")]
     assert len(dial) == 2
     for m in dial:                                              # centre at 28.2 m above the floor
         assert (m[..., 1].min() + m[..., 1].max()) / 2 == pytest.approx(model.base_y + 6.7 + 28.2, abs=0.01)

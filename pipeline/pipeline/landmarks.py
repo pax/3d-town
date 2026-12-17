@@ -254,11 +254,11 @@ def _opening_outline(c, w, h0, h1, head):
         return [(c - w / 2, h0), (c + w / 2, h0), (c + w / 2, h1), (c - w / 2, h1)]
     if head == "round":
         hs, r = h1 - w / 2, w / 2
-        arc = [(c + r * np.cos(t), hs + r * np.sin(t)) for t in np.radians(np.linspace(0, 180, 5))]
+        arc = [(c + r * np.cos(t), hs + r * np.sin(t)) for t in np.radians(np.linspace(0, 180, 3))]
         return [(c - r, h0), (c + r, h0)] + arc
     if head == "lancet":                  # two arcs of radius w: the apex rises 0.87 w
         hs = h1 - 0.866 * w
-        t = np.radians(np.linspace(0, 60, 3))
+        t = np.radians(np.linspace(0, 60, 2))
         right = [(c - w / 2 + w * np.cos(a), hs + w * np.sin(a)) for a in t]
         left = [(c + w / 2 - w * np.cos(a), hs + w * np.sin(a)) for a in t[::-1]]
         return [(c - w / 2, h0), (c + w / 2, h0)] + right[:-1] + left
@@ -286,9 +286,10 @@ def openings(parts, P):
         parts.add(f"OP.{e.get('id', k)}", np.concatenate(tris), e.get("color", base))
     for k, e in enumerate(P.get("clocks") or []):
         face, c, h, r = tuple(e["face"]), e["along"], e["h"], e["r"]
-        ring = lambda rr: [(c + rr * np.cos(a), h + rr * np.sin(a)) for a in np.radians(np.arange(16) * 22.5)]
-        parts.add(f"CK.{k}.rim", wallpoly(face, ring(r), 0.06), e.get("rim", "#3E3A30"))
-        parts.add(f"CK.{k}.disc", wallpoly(face, ring(r - 0.15), 0.08), e["color"])
+        ring = lambda rr: [(c + rr * np.cos(a), h + rr * np.sin(a)) for a in np.radians(np.arange(8) * 45.0)]
+        if e.get("rim"):            # a rim costs 10 more triangles: only where the YAML asks for it
+            parts.add(f"CK.{k}.rim", wallpoly(face, ring(r), 0.06), e["rim"])
+        parts.add(f"CK.{k}.disc", wallpoly(face, ring(r - 0.15 if e.get("rim") else r), 0.08), e["color"])
 
 
 # ---------------------------------------------------------------- frame and guard (section 1.1)
