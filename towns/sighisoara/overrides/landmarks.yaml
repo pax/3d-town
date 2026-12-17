@@ -78,8 +78,10 @@ turnul_cu_ceas:
     - {id: ne_slots, face: [v, 3.65, 1], along: [-10.5, -2.8], n: 6, w: 0.7, h: [22.3, 26.0], head: flat}
     - {id: sw_slots, face: [v, -8.35, -1], along: [-10.5, -2.8], n: 6, w: 0.7, h: [22.3, 26.0], head: flat}
     # gate passage through the tower along u (published: the tower is the town gate); round portals 3.4 x 4.5 m on both faces (size assumed)
-    - {id: portals, face: [u, -2.55, 1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, color: "#2B2420"}
-    - {id: portals_nw, face: [u, -10.75, -1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, color: "#2B2420"}
+    - {id: portals, face: [u, -2.55, 1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, arc: 7, color: "#2B2420"}
+    - {id: portals_nw, face: [u, -10.75, -1], at: [-2.35], w: 3.4, h: [0.0, 4.5], head: round, arc: 7, color: "#2B2420"}
+  # Brief 54: the gate buildings (CT16, CT17) get no windows. The photos of the NE side ("Stundturm, Schassburg, Nordostseite.JPG", CC BY-SA 3.0) and of
+  # the SE side show a blind crenellated wall with a blind arcade and plain roofs; no window is visible, so none is added. The two portals have 7 arc points.
   # clock faces as plain discs, 2.35 m (published 2.3 to 2.4 m; photo), centre 28.2 m, NW and SE (published); dial dark (photo Uhrturm)
   clocks:
     - {face: [u, -10.75, -1], along: -2.35, h: 28.2, r: 1.175, color: "#39404B"}
@@ -116,6 +118,30 @@ biserica_din_deal:
   DE9: {grow: 0.4, r: 1.0, h: 31.0, apex_h: 41.3, color: "#9C5238"}
   DE10: {ball_r: 0.30, ball_h: [41.3, 41.8], spike: 0.08, spike_h: [41.8, 42.0], color: "#5C5A55"}
   DE11: {u: [13.2, 17.6], v: [-10.3, -5.6], h: [9.0, 11.0], high_side: "+v", color: "#9C5238"}
+  # Brief 54: painted openings. Photos (Wikimedia Commons, local copies only): DE2 "Biserica din deal, Sighisoara 02.jpg" (Nicubunu, CC BY-SA 3.0 ro, north side),
+  # DE3 "... 01.jpg" (Nicubunu, CC BY-SA 3.0 ro, apse from the east), DE1 "Bergkirche Sighisoara.jpg" (Diether, CC BY-SA 3.0).
+  # measured = from DE2/DE3 (about 45 px/m from the 12 m eave, +-15 %): nave lancets 2.0 x 6.0 m, foot 3.8 m, bays about 5 m wide; apse lancets
+  # tall and narrow, in three faces; tower windows are small lancet pairs. assumed = the bay choice where no photo shows the wall (south side
+  # copies the north rhythm; the bay 2 window is narrower because the bay is 3.2 m wide), the position of the north portal (+-3 m along the wall),
+  # the tower faces' window heights (the nave roof hides the tower wall below about 18 m). The walls of the outline are not straight between the
+  # buttresses, so each bay uses its own wall segment (`seg` faces): the lancets stand 0.05 m in front of the real wall. Above 9 m the wall of
+  # DE2 steps back 0.15 to 0.6 m, so the heads of the tall lancets stand slightly in front of it (accepted).
+  openings_color: "#4A4038"
+  openings:
+    - {id: n_b2, face: [seg, -11.3, 11.6, -8.15, 11.52, 0, 0], at: [1.57], w: 1.5, h: [3.8, 9.3], head: lancet, arc: 4}
+    - {id: n_b3, face: [seg, -6.44, 11.36, -1.53, 11.25, 0, 0], at: [2.45], w: 2.0, h: [3.8, 9.8], head: lancet, arc: 4}
+    - {id: n_b4, face: [seg, -0.12, 11.8, 4.86, 11.41, 0, 0], at: [2.5], w: 2.0, h: [3.8, 9.8], head: lancet, arc: 4}
+    - {id: n_portal, face: [seg, 6.0, 11.7, 11.36, 11.32, 0, 0], at: [2.7], w: 2.6, h: [0.0, 4.4], head: round, arc: 7, color: "#2B2420"}
+    - {id: s_b1, face: [seg, -13.12, -10.17, -7.94, -10.27, 0, 0], at: [2.6], w: 2.0, h: [3.8, 9.8], head: lancet, arc: 4}
+    - {id: s_b2, face: [seg, -6.51, -10.17, -1.66, -10.19, 0, 0], at: [2.4], w: 2.0, h: [3.8, 9.8], head: lancet, arc: 4}
+    - {id: s_b3, face: [seg, 4.89, -10.26, 10.82, -10.33, 0, 0], at: [2.95], w: 2.0, h: [3.8, 9.8], head: lancet, arc: 4}
+    - {id: choir_n, face: [seg, 12.87, 5.59, 17.89, 5.7, 0, 0], at: [2.5], w: 1.8, h: [3.5, 9.5], head: lancet, arc: 4}
+    - {id: choir_n2, face: [seg, 19.34, 5.66, 22.34, 5.46, 0, 0], at: [1.5], w: 1.8, h: [3.5, 9.5], head: lancet, arc: 4}
+    - {id: apse1, face: [seg, 27.98, -4.85, 29.81, -2.82, 0, 0], at: [1.37], w: 1.3, h: [4.0, 11.0], head: lancet, arc: 4}
+    - {id: apse2, face: [seg, 30.61, -1.78, 29.93, 1.56, 0, 0], at: [1.7], w: 1.5, h: [4.0, 11.0], head: lancet, arc: 4}
+    - {id: apse3, face: [seg, 28.99, 2.51, 27.39, 4.46, 0, 0], at: [1.25], w: 1.3, h: [4.0, 11.0], head: lancet, arc: 4}
+    - {id: tower_n, face: [v, 5.5, 1], at: [-18.9, -16.7], w: 1.0, h: [19.2, 22.2], head: lancet, arc: 3}
+    - {id: tower_s, face: [v, -5.5, -1], at: [-18.9, -16.7], w: 1.0, h: [18.4, 21.4], head: lancet, arc: 3}
   panel_thickness: 0.05
 
 biserica_manastirii:
@@ -137,6 +163,21 @@ biserica_manastirii:
   MA7: {u: [7.2, 9.9], v: [5.6, 8.3], h: [0, 24.0], color: "#B07A5A"}
   MA8: {grow: 0.2, r: 0.9, h: 25.0, apex_h: 28.8, color: "#8E5A44"}
   MA9: {ball_r: 0.20, ball_h: [28.8, 29.2], spike: 0.06, spike_h: [29.2, 29.6], color: "#5C5A55"}
+  # Brief 54: painted openings. Photos (Wikimedia Commons, local copies only): MA2 "Sighisoara Biserica Manastirii.JPG" (Andrei kokelburg, CC BY-SA 3.0 ro,
+  # nave from the north), MA1 "Biserica Manastirii din Sighisoara.JPG" (Cezar Suceveanu, CC BY-SA 4.0, choir from the north).
+  # measured = nave north wall in MA2 (about 44 px/m from the 10.5 m eave, +-15 %): two rows of pointed gallery windows, about 1.4 m wide, 2.3 m high,
+  # upper row foot 5.7 m, lower row foot 1.2 m, about 3.9 m apart; choir north wall in MA1: tall pointed windows (upper row, three). assumed = the position
+  # of each window along the wall (counts from photo, spacing even), the south side (copies the north), the lower choir row, the east window.
+  openings_color: "#4A4038"
+  openings:
+    - {id: nave_n_up, face: [v, 9.27, 1], at: [-18.0, -14.1, -10.2, -6.3, -2.4, 1.5], w: 1.4, h: [5.7, 8.0], head: lancet, arc: 3}
+    - {id: nave_n_low, face: [v, 9.27, 1], at: [-18.0, -14.1, -10.2, -6.3, -2.4, 1.5], w: 1.4, h: [1.2, 3.7], head: lancet, arc: 3}
+    - {id: nave_s_up, face: [v, -10.25, -1], at: [-18.0, -14.1, -10.2, -6.3, -2.4, 1.5], w: 1.4, h: [5.7, 8.0], head: lancet, arc: 3}
+    - {id: nave_s_low, face: [v, -10.25, -1], at: [-18.0, -14.1, -10.2, -6.3, -2.4, 1.5], w: 1.4, h: [1.2, 3.7], head: lancet, arc: 3}
+    - {id: choir_n_up, face: [v, 9.27, 1], at: [12.0, 15.2, 18.4], w: 1.6, h: [4.0, 8.6], head: lancet, arc: 3}
+    - {id: choir_n_low, face: [v, 9.27, 1], at: [12.0, 15.2, 18.4], w: 1.6, h: [0.8, 2.8], head: lancet, arc: 3}
+    - {id: choir_s_up, face: [v, -7.12, -1], at: [10.0, 13.2, 16.4, 19.6], w: 1.6, h: [4.0, 8.6], head: lancet, arc: 3}
+    - {id: choir_e, face: [u, 21.38, 1], at: [4.4], w: 1.8, h: [2.5, 9.0], head: lancet, arc: 4}
   panel_thickness: 0.05
 
 # The covered stairs: a line anchor (spec 6.1). The frame starts at the first node and runs up the stairs.
