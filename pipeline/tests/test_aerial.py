@@ -246,3 +246,89 @@ def test_palette_colour_is_recorded_for_the_viewer_switch():
     b.roof_reason = "aerial_tile"
     building_roof_color(b, 1, "gabled")
     assert b.roof_palette_rgb == roof_color(7, 1, "flat")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Brief 67: a pinned piece never moves (no network, no pinned files)
+
+def _cfg(tmp_path, lat=45.65, margin=300.0, size_m=100):
+    import yaml
+    p = tmp_path / "town.yaml"
+    p.write_text(yaml.safe_dump({"id": "tt", "centre": {"lon": 25.6, "lat": lat}, "size_m": size_m, "buffer_m": 0,
+                                 "aerial": {"margin_m": margin}}))
+    return p
+
+
+def _isolate(monkeypatch, tmp_path):
+    import io
+    import requests
+    from pipeline import fetch
+    monkeypatch.setattr(fetch, "SOURCES", tmp_path / "sources")
+    monkeypatch.setattr(fetch, "LOCK", tmp_path / "lock.json")
+
+    class Resp:
+        headers = {"Content-Type": "image/png"}
+
+        def __init__(self, url):
+            w, h = [int(v) for v in url.split("size=")[1].split("&")[0].split(",")]
+            buf = io.BytesIO()
+            from PIL import Image
+            Image.new("RGB", (w, h), (90, 90, 90)).save(buf, "PNG")
+            self.data = buf.getvalue()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def raise_for_status(self):
+            pass
+
+        def iter_content(self, n):
+            yield self.data
+
+    monkeypatch.setattr(requests, "get", lambda url, **kw: Resp(url))
+    monkeypatch.setattr(aerial, "PAUSE_S", 0)
+
+    def blocked(*a, **k):
+        raise AssertionError("network request")
+    return lambda: monkeypatch.setattr(requests, "get", blocked)
+
+
+def test_refetch_with_a_covering_pinned_window_keeps_the_index(tmp_path, monkeypatch):
+    block = _isolate(monkeypatch, tmp_path)
+    aerial.fetch_town(_cfg(tmp_path))
+    idx_path = aerial.source_dir("tt") / "index.json"
+    before = idx_path.read_text()
+    block()
+    aerial.fetch_town(_cfg(tmp_path, lat=45.65 + 0.0009, margin=50.0))      # centre 100 m north, smaller margin: the old window covers it
+    assert idx_path.read_text() == before
+    aerial.Ortho("tt")
+
+
+def test_refetch_with_an_uncovered_window_stops_with_a_clear_error(tmp_path, monkeypatch):
+    import pytest
+    block = _isolate(monkeypatch, tmp_path)
+    aerial.fetch_town(_cfg(tmp_path))
+    idx_path = aerial.source_dir("tt") / "index.json"
+    before = idx_path.read_text()
+    block()
+    with pytest.raises(RuntimeError, match=r"tt: .*does not fit.*pinned window.*move the old folder aside"):
+        aerial.fetch_town(_cfg(tmp_path, lat=45.65 + 0.0045))                  # 500 m north: not covered
+    assert idx_path.read_text() == before
+
+
+def test_ortho_refuses_an_index_bbox_that_differs_from_the_pin(tmp_path, monkeypatch):
+    import json
+    import pytest
+    _isolate(monkeypatch, tmp_path)
+    aerial.fetch_town(_cfg(tmp_path))
+    aerial.Ortho("tt")
+    idx_path = aerial.source_dir("tt") / "index.json"
+    idx = json.loads(idx_path.read_text())
+    idx["pieces"][0]["bbox"][1] -= 100.0
+    idx["pieces"][0]["bbox"][3] -= 100.0
+    idx_path.write_text(json.dumps(idx))
+    with pytest.raises(RuntimeError, match="differ from SOURCES.json"):
+        aerial.Ortho("tt")
