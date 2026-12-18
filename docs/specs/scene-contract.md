@@ -305,6 +305,13 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - `manifest.stats.aerial.shift_field`, optional: `{"origin_m": [x, y], "cell_m": [w, h], "dx": [[...]], "dy": [[...]]}`. `origin_m` is the south-west corner of the block grid in local metres. `dx` and `dy` are the shift in metres (east, north), rows from south to north, columns from west to east, one value for each block centre. `stats.aerial.shift_m` stays the scene shift. The viewer ignores the field.
 - The field changes the roof colours, crowns and yard green of every aerial town (`docs/specs/aerial-extractor.md` §8).
 
+## v2.20: palette roof colour and viewer switches for aerial details (accepted 2026-12-18, from brief 58)
+
+- `buildings.json` record, optional: `roof_palette` (`#rrggbb`). It exists exactly when `roof_colour` exists. It is the palette colour that the roof would have without the aerial stage (the flat grey tone when `roof_reason` is `aerial_tile`). The scene never uses it. The viewer shows it when the roof switch is off.
+- The viewer reads `roof_colour`, `roof_palette`, `roof_source.method` (`trusted` is the photo, `neighbour`; no `roof_colour` means palette), and `manifest.stats.aerial.trees_green.trees_kept` and `.tint_png_bytes` (whether a town has aerial trees and yard green).
+- Viewer: the display menu "Detalii din aerofoto" has three switches (roof colours, trees, yard green), all on by default, and the overlay "Sursa culorii acoperișului". Link: `x=` lists the switches that are off (`roof`, `trees`, `green`); `o=colour` is the overlay. A switch changes colour or visibility only. It does not change the roof shape or the download.
+- Landing (brief 57): an address without `t=` shows the index of `towns/index.json`. `towns/<id>/thumb.webp` is an optional build output for the index (at most 40 KB), not part of the release contract.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -330,3 +337,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.17 (2026-12-17): `aerial.grade.gain`; `stats.aerial.fit.sharpness` and `accepted_by`; `grade_gain`.
 - v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
+- v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.

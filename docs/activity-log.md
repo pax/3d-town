@@ -679,3 +679,13 @@
 - **Decided (agent, accepted):** a separate entry module, so that the landing does not load Three.js; a page reload on a change between index and town, as the town switch already does; manifests and not a generated `cards.json` (cost: about 30 KB and 8 requests).
 - **Checks (overseer, merged `main`):** 55 unit tests; `pnpm build` ok; e2e ALL PASSED on fixture, Brașov, Sibiu.
 - **Seen (overseer):** the landing at 1280 × 800 (a 3 × 3 grid, calm, fits the viewer look) and at 390 px (one column, long). Sibiu and Oradea thumbnails show the scene edge.
+
+### 2026-12-18 — Brief 58: switches for the aerial details in the viewer (Sonnet; overseer merged; owner request)
+
+- **Done:** `roof_palette` on each record with `roof_colour` (`scene.py`, `export.py`); display menu "Detalii din aerofoto" with switches for roof colours, trees and yard green; overlay "Sursa culorii acoperișului" with legend and counts; link keys `x=` and `o=colour`. Contract v2.20.
+- **Measured (agent):** gzip growth of `buildings.json`: Sighișoara +11.7 KB (2,251 records), Constanța +2.7 KB, Brașov +24.1 KB. GLB files byte-identical. First view: Sighișoara 2.83 MB, Constanța 2.91, Brașov 2.75. Toggle on Brașov with 12 tiles: 16 ms of script the first time, then under 0.2 ms; about one frame. 537 passed, 30 skipped; 56 viewer tests.
+- **Hard:** the overview mesh mixes walls and roofs, so the viewer finds roof vertices by the exact aerial colour of the building. Cost of the alternative (a vertex attribute): every GLB changes.
+- **Decided (agent, accepted for now):** the palette colour of a roof kept pitched by the tile hint is the flat grey tone: that is what the build without the photo would give.
+- **Merge (overseer):** one conflict in `e2e.mjs` (both briefs added a block 15); both kept, the second is block 16.
+- **Landing changes on the owner's word (overseer):** intro text removed; cards flat (no shadow, rounding or panel), white page; footer with a GitHub link and the commit id (`VITE_COMMIT` from `git rev-parse --short HEAD` in `vite.config.ts`). Raw limit of the 500 m test scene raised from 3 MiB to 8 MiB ("be generous with that, go beyond the limit").
+- **Seen (overseer):** Sighișoara citadel with roofs from the palette (the old vivid red) and with the colour-source overlay: 1,047 roofs from the photo, 1,204 from neighbours, 1,391 from the palette.

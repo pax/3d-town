@@ -226,7 +226,8 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     assert (a / "buildings.json").read_bytes() == (b / "buildings.json").read_bytes()
     assert (a / "scene.glb").read_bytes() == (b / "scene.glb").read_bytes()
     assert len(table) > 300
-    assert (a / "scene.glb").stat().st_size <= 3 * 1024 * 1024
+    # Raw size guard of the 500 m test scene. Owner, 2026-12-18: be generous (was 3 MiB). The download limits are the gzip budgets and the 3 MB first view.
+    assert (a / "scene.glb").stat().st_size <= 8 * 1024 * 1024
     # R4, R7, R8, R9, R10 (docs/specs/roofs.md section 7). The numbers go into the report.
     detailed = sum(t["kind"] == "building" for t in table.values())
     print("roof stats:", {k: v for k, v in stats.items() if k != "fit"})
