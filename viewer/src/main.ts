@@ -650,7 +650,8 @@ async function start(): Promise<void> {
   };
   const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
   const creditText = $('credit-text');
-  creditItems(m.sources).forEach((c, i) => {
+  // layer sources: the panel and the pin card name them, not the footer
+  creditItems(m.sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
     if (i) creditText.append(' · ');
     creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
   });

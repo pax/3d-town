@@ -375,33 +375,33 @@
       46.063508
     ]
   },
-  "layers/cismele-mymaps.brasov-centre.20261218.geojson": {
-    "bytes": 1325,
-    "date": "2026-12-18",
+  "layers/cismele-mymaps.ro.20261219.geojson": {
+    "bytes": 62455,
+    "date": "2026-12-19",
     "licence": "see the meta file",
-    "sha256": "5db29b334e73710ec91e81f1b044b7b2ed3f1c527fc8dc285ec74807b31812ea",
-    "url": "gisint:cismele-mymaps/cismele-mymaps.brasov-centre.20261218.geojson"
+    "sha256": "b73470af32accd5175906eedb072b437e2bbf6df95f22201698c717ad20ff904",
+    "url": "gisint:cismele-mymaps/cismele-mymaps.ro.20261219.geojson"
   },
-  "layers/cismele-mymaps.brasov-centre.20261218.meta.json": {
-    "bytes": 1416,
-    "date": "2026-12-18",
+  "layers/cismele-mymaps.ro.20261219.meta.json": {
+    "bytes": 1790,
+    "date": "2026-12-19",
     "licence": "see the meta file",
-    "sha256": "f35f56ccce66651bd62763c02fa1a39a41355e2b77cf1d928bc59f9a175a2d35",
-    "url": "gisint:cismele-mymaps/cismele-mymaps.brasov-centre.20261218.meta.json"
+    "sha256": "c7b9c6bf70a74449499795e2f473e1d8c00ffc321b316a7118589da870be7313",
+    "url": "gisint:cismele-mymaps/cismele-mymaps.ro.20261219.meta.json"
   },
-  "layers/lmi.ro.20261218b.geojson": {
-    "bytes": 4400579,
-    "date": "2026-12-18",
+  "layers/lmi.ro.20261219.geojson": {
+    "bytes": 8248224,
+    "date": "2026-12-19",
     "licence": "see the meta file",
-    "sha256": "81ace9d6ec0badd76fc05853cfd1847641ba6efe06ef86cb1ddc828adaea19d7",
-    "url": "gisint:lmi/lmi.ro.20261218b.geojson"
+    "sha256": "93e7191e524327dc93476b932c48769f72f85f0398fde2b49afacf0aaaba6362",
+    "url": "gisint:lmi/lmi.ro.20261219.geojson"
   },
-  "layers/lmi.ro.20261218b.meta.json": {
-    "bytes": 2161,
-    "date": "2026-12-18",
+  "layers/lmi.ro.20261219.meta.json": {
+    "bytes": 3227,
+    "date": "2026-12-19",
     "licence": "see the meta file",
-    "sha256": "1e2a8a371cb1d4e2350f6df94d33782fd5cf946f4d2e68bbf7719add53aee8ac",
-    "url": "gisint:lmi/lmi.ro.20261218b.meta.json"
+    "sha256": "89569f5ede51199201d97131da87219c9d4b1906a4009332f667da47759c2d6b",
+    "url": "gisint:lmi/lmi.ro.20261219.meta.json"
   },
   "layers/osm-water.ro.20261218.geojson": {
     "bytes": 1685108,

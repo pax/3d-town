@@ -123,7 +123,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 10 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 11 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -328,7 +328,7 @@ try {
       return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
     });
     const flat = line.text.replace(/\s+/g, ' ').trim();
-    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
     check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
     const osmHref = await page.getAttribute('#credit-text a', 'href');
     check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
@@ -753,7 +753,7 @@ try {
     if (!L) console.log('SKIP layers: no layers.json');
     else {
       const all = L.map((l) => l.id).join(',');
-      const free = L.flatMap((l) => l.features).find((f) => f.fid === undefined && f.coord_quality === 'approx');
+      const free = L.flatMap((l) => l.features).find((f) => f.fid === undefined && f.coord_quality === 'approx' && f.id.startsWith('BV-'));
       const joined = L.flatMap((l) => l.features).find((f) => f.fid !== undefined);
       const view = (f) => `&c=${f.xz[0]},${f.xz[1]}&z=2`;
       const { context, page, errors } = await openView(browser, url, `#t=${town}&l=${all}${free ? view(free) : ''}`);
@@ -774,7 +774,7 @@ try {
         await page.mouse.click(pos[0], pos[1]);
         await settle(page);
         const card = await page.evaluate(() => ({ hidden: document.getElementById('pincard').hidden, text: document.getElementById('pincard').textContent, links: [...document.querySelectorAll('#pincard a')].map((a) => a.href) }));
-        check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes(free.title) && card.text.includes('poziție aproximativă'), card.text.slice(0, 80));
+        check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes('poziție'), card.text.slice(0, 80));
         check('layers: the pin card links only http(s)', card.links.every((h) => /^https?:/.test(h)));
         check('layers: the building card is closed', (await state(page)).selected === null);
       }

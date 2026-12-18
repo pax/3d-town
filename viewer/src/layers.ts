@@ -24,7 +24,7 @@ export interface LayerDef { id: string; title: string; licence: string; credit: 
 export const LAYER_COLOURS = ['#c9473d', '#2d7fd1', '#2f9e6b', '#e8962b', '#8a4fbf', '#14919b', '#b5578a', '#6b7a1f'];
 /** A layer with more pins than this shows only the pins nearest to the view centre (measured in the report of brief 81). */
 export const PIN_LIMIT = 200;
-const PIN_PX = 16;
+const PIN_PX = 18;
 const HIT_PX = 14;
 
 /** `u` when it is an http or https URL, else null. */
@@ -95,9 +95,9 @@ function pinTexture(hollow: boolean): CanvasTexture {
   c.width = c.height = 64;
   const g = c.getContext('2d')!;
   g.beginPath();
-  g.arc(32, 32, 26, 0, Math.PI * 2);
+  g.arc(32, 32, 25, 0, Math.PI * 2);
   if (hollow) {
-    g.lineWidth = 9;
+    g.lineWidth = 12;
     g.strokeStyle = '#fff';
     g.stroke();
   } else {

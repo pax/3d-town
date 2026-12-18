@@ -121,12 +121,12 @@ for t in towns:
             rel = os.path.relpath(os.path.join(dp, n), root)
             if rel not in listed and rel != "thumb.webp" and not n.startswith("."): errs.append(f"{rel}: not in the manifest (it would be sent)")
             if n.endswith(".map"): errs.append(f"{rel}: source map")
-    # Licence gate (contract v2.23): a layer with licence "none stated" or "permission: ..." needs `approval` (copied from the pinned meta file of GISint)
+    # Licence gate (contract v2.23): a layer with licence "none stated" or containing "permission:" needs `approval` (copied from the pinned meta file of GISint)
     lp = os.path.join(root, "layers.json")
     if os.path.isfile(lp):
         for L in json.load(open(lp, encoding="utf-8")).get("layers", []):
             lic = L.get("licence") or ""
-            if (lic == "none stated" or lic.startswith("permission:")) and not L.get("approval"):
+            if (lic == "none stated" or "permission:" in lic) and not L.get("approval"):
                 errs.append(f"layers.json: layer {L['id']} has licence '{lic}' and no approval in its meta file")
     names = " ".join(s.get("name", "") for s in m.get("sources", [])).lower()
     # EUBUCCO is required only when a height of the release comes from it (town.yaml heights.source none: no EUBUCCO)
