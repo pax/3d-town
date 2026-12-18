@@ -202,7 +202,7 @@ try {
     const index = await (await page.request.get(`${url}towns/index.json`)).json();
     check('towns/index.json lists {id, name}', Array.isArray(index) && index.length >= 2 && index.every((t) => t.id && t.name), JSON.stringify(index));
     await page.click('#town-btn');
-    const items = await page.$$eval('#town-menu button', (bs) => bs.map((b) => b.dataset.town));
+    const items = await page.$$eval('#town-menu button[data-town]', (bs) => bs.map((b) => b.dataset.town));
     check('menu shows every town', items.join() === index.map((t) => t.id).join(), items.join());
     const ok = [];
     const bad = [];
@@ -241,6 +241,7 @@ try {
     await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
     check('missing town shows a message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
     check('missing town: short text, no JSON error, no path', (await page.textContent('#message-text')) === 'Orașul nu este disponibil încă.', await page.textContent('#message-text'));
+    check('missing town: a link back to the index', (await page.getAttribute('#message-back', 'href')) === '#');
     await context.close();
     const ctx = await browser.newContext();
     await ctx.addInitScript(() => {
@@ -562,6 +563,59 @@ try {
     const o = await openView(browser, url, `#t=${town}&o=method`);
     check('windows: off when the link opens with the overlay', (await o.page.evaluate(() => window.__town.fxWindows())) === 0);
     await o.context.close();
+  }
+
+  // 15. Landing (brief 57): an address without t= lists the towns of index.json, loads no GLB and no scene code, a card opens its
+  // town, the menu and the browser back button return to the index.
+  {
+    const index = await (await fetch(`${url}towns/index.json`)).json();
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(String(e)));
+    const tl = trackTransfer(page);
+    await page.goto(url);
+    await page.waitForSelector('#landing-list a');
+    await page.waitForLoadState('networkidle');
+    await tl.done();
+    const ids = await page.$$eval('#landing-list a', (as) => as.map((a) => a.dataset.town));
+    check('landing lists the towns of index.json, in order', ids.join() === index.map((t) => t.id).join(), ids.join());
+    check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
+    const names = await page.$$eval('#landing-list .name', (ns) => ns.map((n) => n.textContent));
+    check('landing cards show the town names', names.join() === index.map((t) => t.name).join(), names.join());
+    check('landing requests no .glb', !tl.entries.some((e) => /\.glb(\?|$)/.test(e.url)), tl.entries.filter((e) => /\.glb/.test(e.url)).map((e) => e.path).join());
+    check('landing loads no scene code (main chunk)', !tl.entries.some((e) => /\/(main-[^/]*\.js|src\/main\.ts)/.test(e.path)), tl.entries.map((e) => e.path).join(' '));
+    check('landing: no console errors', errors.length === 0, errors.join(' | '));
+    console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
+    const first = ids[0];
+    check('landing card links to #t=<id>', (await page.getAttribute(`#landing-list a[data-town="${first}"]`, 'href')) === `#t=${first}`);
+    // a card opens its town
+    await page.click(`#landing-list a[data-town="${first}"]`);
+    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    check('a card opens its town', (await state(page)).town === first && !(await page.isVisible('#landing')));
+    // the menu returns to the index; back returns to the town; forward to the index
+    await page.click('#town-btn');
+    await page.click('#town-all');
+    await page.waitForSelector('#landing-list a');
+    check('menu entry returns to the index', (await page.isVisible('#landing')) && !page.url().includes('t='), page.url());
+    await page.goBack();
+    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    check('browser back returns to the town', (await state(page)).town === first && !(await page.isVisible('#landing')));
+    await page.goForward();
+    await page.waitForSelector('#landing-list a');
+    check('browser forward returns to the index', await page.isVisible('#landing'));
+    // phone: one column, tap targets of at least 44 px
+    await page.setViewportSize({ width: 390, height: 844 });
+    const boxes = await page.$$eval('#landing-list a', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
+    check('phone: cards in one column, at least 44 px high', boxes.every((b) => b[0] === boxes[0][0]) && boxes.every((b) => b[2] >= 44), JSON.stringify(boxes[0]));
+    check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    await context.close();
+    // a shared link with camera values opens the town as before
+    const link = await openView(browser, url, `#t=${town}&b=100&p=30&z=3&c=20,20`);
+    const ls = await state(link.page);
+    check('shared link opens the town with its camera', ls.town === town && near(ls.bearing, 100, 0.1) && near(ls.zoom, 3, 0.01), JSON.stringify(ls));
+    await link.context.close();
   }
 } finally {
   await browser.close();

@@ -7,6 +7,5 @@
   {"id": "constanta", "name": "Constanța"},
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
-  {"id": "ploiesti", "name": "Ploiești"},
-  {"id": "fixture", "name": "Scenă de probă"}
+  {"id": "ploiesti", "name": "Ploiești"}
 ]
