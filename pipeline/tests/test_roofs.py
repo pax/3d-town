@@ -1,6 +1,8 @@
 """Roof v2 checks R1 to R7 (docs/specs/roofs.md section 7) on synthetic outlines."""
 from collections import Counter
+import os
 import platform
+import signal
 import sys
 from types import SimpleNamespace
 
@@ -255,8 +257,22 @@ def test_worker_survives_a_dead_process():
         pool.close()
 
 
-@pytest.mark.skipif(sys.platform != "darwin" or platform.machine() != "arm64",
-                    reason="the crash was measured on macOS arm64 with compas_cgal 0.10.0")
+def test_pool_restarts_a_dead_worker():
+    """A worker that dies (here: SIGKILL, which writes no crash report) is replaced at the next job."""
+    pool = SolverPool(timeout_s=30)
+    try:
+        assert pool.solve("a", box(0, 0, 10, 6))[0] == "ok"
+        os.kill(pool.proc.pid, signal.SIGKILL)
+        pool.proc.join(5)
+        assert pool.solve("b", box(0, 0, 10, 6))[0] == "ok"
+    finally:
+        pool.close()
+
+
+# A real CGAL segfault writes a macOS crash report, and the framework Python of the venv shows a "Python quit unexpectedly"
+# dialog to the owner on each run (Zeus, 2026-12-18: 37 reports in 8 days). Opt in with RUN_CGAL_CRASH_TEST=1.
+@pytest.mark.skipif(sys.platform != "darwin" or platform.machine() != "arm64" or not os.environ.get("RUN_CGAL_CRASH_TEST"),
+                    reason="opt-in (RUN_CGAL_CRASH_TEST=1); the crash was measured on macOS arm64 with compas_cgal 0.10.0")
 def test_worker_survives_a_solver_crash_on_touching_holes():
     """Measured on macOS arm64 with compas_cgal 0.10.0: CGAL kills the worker on this polygon (3 of 3 runs)."""
     p = box(0, 0, 40, 30).difference(box(5, 5, 15, 15)).difference(box(15, 15, 25, 25))
