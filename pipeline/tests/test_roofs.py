@@ -531,3 +531,31 @@ def test_the_tile_hint_needs_a_trusted_red_or_brown_roof(change):
 def test_the_tile_hint_keeps_the_flat_types_and_the_flat_tag(tags):
     res = build([with_colour(house(1, box(0, 0, 50, 40), 12.0, tags))])[0]
     assert res.shape == "flat" and res.aerial_tile == ""
+
+
+# brief 61: a deep plot between two party walls on its long sides gets the ridge along the plot, with eaves at the party walls
+def _ridge_edge_dirs(res):
+    top = np.concatenate([v for v, _ in res.roofs])
+    ridge = top[top[:, 2] > top[:, 2].max() - 0.01]
+    return np.ptp(ridge[:, 0]), np.ptp(ridge[:, 1])
+
+
+def test_a_deep_plot_between_two_long_party_walls_has_its_ridge_along_the_plot():
+    plot, left, right = box(0, 0, 6, 25), box(-10, 0, 0, 25), box(6, 0, 16, 25)
+    res = build([house(1, plot, 12.0)], cfg={"extra_outlines": [left, right]})[0]
+    assert res.shape == "skeleton" and check_result(res, 12.0) is None
+    dx, dy = _ridge_edge_dirs(res)
+    assert dy > 15 and dx < 0.5                     # ridge along the depth (y), no flat top across it
+    w = np.concatenate([v for v, _ in res.walls])
+    assert w[np.abs(w[:, 0]) < 1e-3][:, 2].max() == pytest.approx(res.eave_m, abs=0.01)      # eave on the party wall: no gable there
+
+
+@pytest.mark.parametrize("name,plot,nb", [
+    ("one long party wall only", box(0, 0, 6, 25), [box(-10, 0, 0, 25)]),
+    ("short plot", box(0, 0, 6, 12), [box(-10, 0, 0, 12), box(6, 0, 16, 12)]),
+    ("not deep", box(0, 0, 14, 25), [box(-10, 0, 0, 25), box(14, 0, 24, 25)]),
+    ("party walls at the ends", box(0, 0, 6, 25), [box(0, -10, 6, 0), box(0, 25, 6, 35)])])
+def test_the_deep_plot_rule_leaves_other_plots_alone(name, plot, nb):
+    tree = roofs.STRtree([plot] + nb)
+    edges = roofs.party_edges(plot, tree, [plot] + nb, 0)
+    assert edges and roofs.deep_plot_edges(plot, edges) == edges

@@ -13,7 +13,7 @@ class Stop(Exception):
     pass
 
 
-def ridge_edges(res):
+def ridge_edges(res):      # brief 61: the midpoint rule replaces the two-ends rule of brief 60
     """Horizontal interior edges of the roof pieces of one RoofResult: [(x1, y1, x2, y2, z)] (local metres). Ridges and flat tops."""
     bnd = res.poly.boundary
     out = {}
@@ -27,10 +27,11 @@ def ridge_edges(res):
             if n != 1:
                 continue
             p, q = v[a], v[b]
-            if abs(p[2] - q[2]) > 0.02 or np.hypot(*(p[:2] - q[:2])) < 0.5:
+            ln = float(np.hypot(*(p[:2] - q[:2])))
+            if ln < 0.5 or abs(p[2] - q[2]) > max(0.02, 0.05 * ln):     # brief 61: a ridge of a skewed outline slopes by a few centimetres, up to 5 %
                 continue
             from shapely.geometry import Point
-            if bnd.distance(Point(p[0], p[1])) < 0.05 and bnd.distance(Point(q[0], q[1])) < 0.05:
+            if bnd.distance(Point((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) < 0.05:     # an edge on the outline (eave). Brief 60 also dropped a ridge that runs from gable to gable (both ends on the outline)
                 continue
             key = tuple(np.round([min((p[0], p[1]), (q[0], q[1]))[0], min((p[0], p[1]), (q[0], q[1]))[1], max((p[0], p[1]), (q[0], q[1]))[0], max((p[0], p[1]), (q[0], q[1]))[1]], 2))
             out[key] = (float(p[0]), float(p[1]), float(q[0]), float(q[1]), float(p[2]))
@@ -39,6 +40,13 @@ def ridge_edges(res):
 
 def main(tid, outdir=OUT):
     from pipeline import roofs, aerial, build
+    import os
+    v = os.environ.get('RIDGE61_VARIANT')       # 'elong,fill,mode[,min long m]' for an experiment, e.g. 1.5,0.85,any; 1e9,0,both = off
+    if v:
+        e, f, m, *lg = v.split(',')
+        roofs.DEEP_ELONG, roofs.DEEP_FILL, roofs.DEEP_MODE = float(e), float(f), m
+        if lg:
+            roofs.DEEP_MIN_LONG_M = float(lg[0])
     import yaml
     cap = {}
     real_build, real_apply = roofs.build, aerial.apply_roof_colour
