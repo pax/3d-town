@@ -1,0 +1,18 @@
+# Brief 63 — Four small open checks
+
+**For:** Sonnet. **Folders:** `scripts/`, one report, `docs/calibration/` for a CSV. No change to `pipeline/pipeline/` except item 2. Check the mount of the data disk before each use.
+
+Read first: the backlog lines named below, `docs/briefs/reports/56-shift-field-jumps.md`, `docs/briefs/reports/60-ridge-direction-report.md` (Q5), `docs/briefs/reports/54*` does not exist: read the activity log entry "Brief 54".
+
+1. **Two suspect Cluj blocks.** The shift field of Cluj has two touching 150 m blocks east of Piața Unirii (local x 0 to 150, y −150 to 150) with east shifts of about 8.0 and 9.5 m (`manifest.stats.aerial.shift_field` of the release in `/Users/pax/xdev/l/3d-town/viewer/public/towns/cluj/`). Draw the outlines on the photo at full resolution (2 px per 0.5 m pixel or more, crops of 60 m), with the field shift, with the scene shift, and with the shift of the 100 m reference cells (`scripts/field56_ref.py`), for 12 buildings spread over the two blocks. Judge each: which shift puts the outline on the roof? Give the score surface of both blocks (is there a second peak near the scene shift?). Say plainly: real shift (tall buildings lean) or false peak. If false: propose the smallest rule that removes it and give its score on all nine towns with the scoring of brief 56; do not change `aerial.py`.
+2. **Mirrored script.** `scripts/step55_resid.py` reads the `[x, z]` centroid of `buildings.json` as `(x, y)`. Fix the sign (y = −z), rerun it for Timișoara against the current release, and put the corrected numbers in the report. This one script you may edit.
+3. **Roofs that look flat in the photo but are pitched in the scene.** Brief 60 saw 16 of the 60 largest simple rectangles (20 each in Brașov, Sighișoara, Cluj) as flat in the photo (`work/ridge-60/hip_*.png` and its key). For each: `roof_shape`, `roof_reason`, the height method, levels, the OSM tags, and which row of the roof class rules of `docs/specs/roofs.md` made it pitched. Is one rule responsible? Count how many roofs that rule makes pitched in each town. Propose a change with its expected effect; do not change `roofs.py`.
+4. **Sighișoara wall towers.** Brief 54 could not tell which face a photo shows. For each wall tower model of `towns/sighisoara/overrides/landmarks.yaml` without openings: find Wikimedia Commons photos whose description, category, coordinates or camera heading (Commons structured data, `{{Location}}` with `heading`) fix the viewing direction, or whose background shows a landmark that fixes it (the clock tower, Biserica din Deal). List per tower: file name, licence, which face it shows and why you are sure, and what openings that face has. Add no openings in this brief. A tower without such a photo: say so. Web: Wikimedia Commons and Wikipedia only, a few dozen requests, generic client name, no project or personal data; photos go to `/Volumes/geana/NAS-devbox/3d-cities/work/small-63/photos/`, not into the repository.
+
+## Output
+
+Report `docs/briefs/reports/63-small-checks.md` (write the file), one section per item with a plain answer first, backlog and log lines, what you did not check. Sheets under `/Volumes/geana/NAS-devbox/3d-cities/work/small-63/`; read every sheet that you cite. One reader, one pass: say so.
+
+## Rules
+
+Do not edit `docs/specs/`, `docs/backlog.md`, `docs/activity-log.md`, any `town.yaml`, or `pipeline/pipeline/`. No Google or street-level imagery. No new dependency. Start no detached process; guard each script with `if __name__ == "__main__":`; stop only programs that you started, by process id. No push, no upload.
