@@ -7,8 +7,8 @@ Selection (seed 21, repeatable):
             building type in a residential or commercial list, footprint 80..1500 m2, an edge within 10 m of a named street
             (so that a person sees the front from the pavement), at least 45 m from every landmark, in a district.
   quota   = old town 16, Schei 8, new centre 16 (scene coordinates, see DISTRICTS).
-  Brief 26: python3 scripts/he21_sheet.py --refresh <release>/buildings.json keeps the 40 rows and rewrites the "our_*" columns
-  from the current release. Run it again after each town rebuild. The selection above is not repeated.
+  Brief 69: python3 scripts/he21_sheet.py --snapshot <release>/buildings.json writes the predictions of the 40 rows to
+  docs/calibration/predictions/<sha12>.csv. Run it after each town rebuild. The sheet has no predictions; the selection above is not repeated.
   balance = inside each district take the candidate that fills the least-used footprint class and height class;
             prefer a house number; at most 3 per street; at least 50 m between picks.
 """
@@ -126,9 +126,11 @@ def main():
 
 
 COLS = ["fid", "osm_id", "district", "street_address", "lon", "lat", "footprint_m2", "geo_link", "osm_link", "viewer_link",
-        "floors_full", "ground_floor_tall_yes_no", "roof_type", "roof_floors", "photo", "note",
-        "our_height_m", "our_eave_m", "our_roof_rise_m", "our_roof_type", "our_roof_pitch_deg", "height_method"]
-# The owner columns come first, the "our_*" columns last, so that the printout can hide them (the counter must not see our numbers).
+        "floors_full", "ground_floor_tall_yes_no", "roof_type", "roof_floors", "photo", "note"]
+# Brief 69: the sheet holds identity and the owner's observations only. Our predictions are not in it, so the whole sheet is blind.
+# scripts/fit_calibration.py joins the predictions from a release buildings.json (or a snapshot) by OSM reference.
+PRED_COLS = ["osm_id", "height_m", "eave_m", "roof_type", "roof_pitch_deg", "height_method"]
+PRED_DIR = REPO / "docs" / "calibration" / "predictions"
 
 
 def our_roof_type(b):
@@ -138,36 +140,52 @@ def our_roof_type(b):
     return "low" if (b.get("roof_pitch_deg") or 45) < 30 else "steep"
 
 
-def write_sheet(rows, rel):
+def write_sheet(rows, rel=None):
     """rows: dicts with fid, osm_id, district, street_address, lon, lat, footprint_m2 (+ the owner columns, kept if present).
-    rel: release buildings dict (fid -> record). The "our_*" values come from the release, found by OSM id."""
-    by_osm = {b["osm"]: (k, b) for k, b in rel.items() if b.get("osm")}
+    rel: release buildings dict, used only to fill the fid. The sheet gets no prediction."""
+    by_osm = {b["osm"]: k for k, b in (rel or {}).items() if b.get("osm")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         for r in rows:
-            fid, b = by_osm[r["osm_id"]]  # KeyError: this OSM way is not in the release any more
             way = r["osm_id"].split("/")[1]
             out = {c: r.get(c, "") for c in COLS}
-            out.update(fid=fid, geo_link=f"geo:{r['lat']},{r['lon']}", osm_link=f"https://www.openstreetmap.org/way/{way}",
-                       viewer_link=f"http://localhost:5173/#t=brasov&s=way/{way}", our_height_m=b["height_m"],
-                       our_eave_m=b["eave_m"], our_roof_rise_m=round(b["height_m"] - b["eave_m"], 2), our_roof_type=our_roof_type(b),
-                       our_roof_pitch_deg=b.get("roof_pitch_deg", ""), height_method=b["height_method"])
+            out.update(fid=by_osm.get(r["osm_id"], r.get("fid", "")), geo_link=f"geo:{r['lat']},{r['lon']}",
+                       osm_link=f"https://www.openstreetmap.org/way/{way}", viewer_link=f"http://localhost:5173/#t=brasov&s=way/{way}")
             w.writerow(out)
     print("wrote", OUT, len(rows))
 
 
-def refresh(release_json):
-    """Brief 26: keep the 40 chosen buildings, rewrite the sheet from the current release (new columns, moved values)."""
-    rel = json.loads(Path(release_json).read_text())["buildings"]
+def snapshot(release_json):
+    """Write the current predictions for the sheet's buildings to docs/calibration/predictions/<sha12 of buildings.json>.csv.
+    A missing OSM reference or one that matches several records is an error."""
+    import hashlib
+    raw = Path(release_json).read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    count, recs = {}, {}
+    for b in json.loads(raw)["buildings"].values():
+        if b.get("osm"):
+            count[b["osm"]] = count.get(b["osm"], 0) + 1
+            recs[b["osm"]] = b
     with open(OUT, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    write_sheet(rows, rel)
+        refs = [r["osm_id"] for r in csv.DictReader(f)]
+    for ref in refs:
+        if count.get(ref, 0) != 1:
+            sys.exit(f"{ref}: {count.get(ref, 0)} records in {release_json} (need exactly 1)")
+    PRED_DIR.mkdir(parents=True, exist_ok=True)
+    dest = PRED_DIR / f"{sha[:12]}.csv"
+    with open(dest, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(PRED_COLS)
+        for ref in refs:
+            b = recs[ref]
+            w.writerow([ref, b["height_m"], b["eave_m"], our_roof_type(b), b.get("roof_pitch_deg", ""), b["height_method"]])
+    print("wrote", dest, len(refs), "sha256", sha)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--refresh":
-        refresh(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == "--snapshot":
+        snapshot(sys.argv[2])
     else:
         main()

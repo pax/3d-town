@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Check our building heights against the filled Brasov floor-count sheet (docs/calibration/brasov-floor-counts.csv).
 
-  python3 scripts/fit_calibration.py docs/calibration/brasov-floor-counts.csv [--json out.json]
+  python3 scripts/fit_calibration.py docs/calibration/brasov-floor-counts.csv [--buildings <buildings.json> | --predictions <snapshot.csv>] [--json out.json]
   python3 scripts/fit_calibration.py --selftest
+
+Brief 69: the sheet holds the owner's observations only. Our predictions (height, eave, roof class) come from a release
+`buildings.json` (default: viewer/public/towns/brasov/buildings.json) or from a snapshot written by
+`scripts/he21_sheet.py --snapshot`. The join is by OSM reference. A reference that is missing, or that matches more than one
+record, stops the script with an error that names the reference. The result carries the sha256 of the predictions file and the date.
 
 Needs numpy and scipy (the pipeline venv has both). It changes no file except --json. It applies nothing to a town.
 
@@ -24,6 +29,8 @@ Candidates (x = our_eave_m):  raw (no change), offset (x + median error), linear
 """
 import argparse
 import csv
+import datetime
+import hashlib
 import json
 import sys
 import tempfile
@@ -37,6 +44,7 @@ ROOF_TYPES = ("flat", "low", "steep")
 # Assumed roof rise (m) of the owner's class. Used only where the owner's class differs from ours. These are guesses.
 ASSUMED_RISE_M = {"flat": 0.5, "low": 2.0, "steep": 4.5}
 ASSUMED_RISE_PER_ROOF_FLOOR_M = 1.5
+DEFAULT_BUILDINGS = Path(__file__).resolve().parents[1] / "viewer" / "public" / "towns" / "brasov" / "buildings.json"
 SHEET = Path(__file__).resolve().parents[1] / "docs" / "calibration" / "brasov-floor-counts.csv"
 MIN_ROWS_FIT, MIN_ROWS_RULE, MIN_GAIN_M = 8, 20, 0.5
 
@@ -52,11 +60,40 @@ def num(v):
         return None
 
 
-def load(path):
-    """One dict per sheet row. `floors` is None when the owner left the row empty or wrote nonsense."""
+def roof_class(b):
+    """Our roof class in the owner's words (same rule as he21_sheet.our_roof_type)."""
+    if b.get("roof_shape") == "flat":
+        return "flat"
+    return "low" if (b.get("roof_pitch_deg") or 45) < 30 else "steep"
+
+
+def load_predictions(path):
+    """Returns (predictions, sha256). predictions: OSM ref -> list of {height, eave, roof}. A release buildings.json (.json)
+    or a snapshot CSV from he21_sheet.py --snapshot."""
+    raw = Path(path).read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    pred = {}
+    if str(path).endswith(".json"):
+        for b in json.loads(raw)["buildings"].values():
+            if b.get("osm"):
+                pred.setdefault(b["osm"], []).append({"height": float(b["height_m"]), "eave": float(b["eave_m"]), "roof": roof_class(b)})
+    else:
+        for r in csv.DictReader(raw.decode("utf-8").splitlines()):
+            pred.setdefault(r["osm_id"], []).append({"height": float(r["height_m"]), "eave": float(r["eave_m"]), "roof": r["roof_type"]})
+    return pred, sha
+
+
+def load(path, pred):
+    """One dict per sheet row, joined with `pred` by OSM reference. `floors` is None when the owner left the row empty or wrote nonsense."""
     rows = []
     with open(path, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
+            ref = r["osm_id"].strip()
+            hit = pred.get(ref, [])
+            if len(hit) != 1:
+                sys.exit(f"error: {ref or '(empty osm_id)'}: {len(hit)} prediction records (need exactly 1)")
+            p = hit[0]
+            r = dict(r, our_height_m=p["height"], our_eave_m=p["eave"], our_roof_rise_m=round(p["height"] - p["eave"], 2), our_roof_type=p["roof"])
             fl = num(r["floors_full"])
             rt = str(r.get("roof_type", "")).strip().lower()
             rf = num(r.get("roof_floors", ""))
@@ -201,8 +238,8 @@ def roof_part(rows, ground_m, storey):
     return res
 
 
-def run(rows, ground_m=1.5, storey=3.0, seed=1):
-    res = {"n_sheet_rows": len(rows),
+def run(rows, ground_m=1.5, storey=3.0, seed=1, source=None):
+    res = {"n_sheet_rows": len(rows), "predictions": source,
            "assumptions": {"storey_m": storey, "ground_floor_extra_m": ground_m,
                            "text": (f"The eave result depends on the storey height ({storey} m here; 2.8 and 3.3 m are in by_storey_assumption) and on the "
                                     f"{ground_m} m extra for a tall ground floor. Old-town storeys can be higher than 3 m. If the error changes sign "
@@ -231,33 +268,33 @@ def write_sheet(path, rows):
 
 
 def selftest():
-    """Four checks on copies of the committed sheet. The sheet itself carries our_eave_m and our_roof_rise_m, so no release is needed."""
+    """Checks on copies of the committed sheet, with the fixed predictions of the legacy snapshot (the sheet has none since brief 69)."""
     with open(SHEET, newline="", encoding="utf-8") as f:
         base = list(csv.DictReader(f))
     assert len(base) == 40, len(base)
     rng = np.random.default_rng(7)
+    syn, _ = load_predictions(SHEET.parent / "predictions" / "legacy-2026-12-15.csv")  # a fixed model, as a stand-in for a release
+    assert all(r["osm_id"] in syn for r in base)
 
     def filled(offset=0.0, jitter=0.0, roof_extra=0.0, n=None):
         """Owner sheet for a world where the true eave is our eave minus `offset`. Floors are whole numbers (storey 3.0)."""
         out = []
         for r in base:
             r = dict(r)
-            e = float(r["our_eave_m"])
-            r["floors_full"] = str(max(1, int(round((e - offset) / 3.0 + (rng.uniform(-0.5, 0.5) if jitter else 0.0)))))
+            q = syn[r["osm_id"]][0]
+            r["floors_full"] = str(max(1, int(round((q["eave"] - offset) / 3.0 + (rng.uniform(-0.5, 0.5) if jitter else 0.0)))))
             r["ground_floor_tall_yes_no"] = "no"
-            r["roof_type"], r["roof_floors"], r["photo"] = r["our_roof_type"], "0", "x.jpg"
-            if roof_extra:  # a higher roof in our scene: same eave, higher ridge
-                r["our_roof_rise_m"] = str(round(float(r["our_roof_rise_m"]) + roof_extra, 2))
-                r["our_height_m"] = str(round(float(r["our_height_m"]) + roof_extra, 2))
+            r["roof_type"], r["roof_floors"], r["photo"] = q["roof"], "0", "x.jpg"
             out.append(r)
         return out if n is None else out[:n]
 
+    pred = syn
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "s.csv"
 
         def go(rows):
             write_sheet(p, rows)
-            return run(load(p))
+            return run(load(p, pred))
 
         # (a) sheet filled from our own scene: near zero error, no rule, roof types right
         a = go(filled())
@@ -295,16 +332,37 @@ def selftest():
         assert c15["eave"]["n_rows"] == 15 and c15["advice"].startswith("No rule") and "best" not in c15["eave"]
         # (d) H1 must not come back: a roof 3 m higher in our scene (ridge up, eave the same) must not move the eave result
         # and must not make a rule. Old script: +3.85 m and a slope rule on the scene-filled sheet.
-        dd = go(filled(roof_extra=3.0))
+        pred = {k: [dict(v[0], height=v[0]["height"] + 3.0)] for k, v in syn.items()}
+        dd = go(filled())
+        pred = syn
         print("(d) roof +3 m:", json.dumps({"eave_median": dd["eave"]["our_eave_minus_observed"]["median"], "advice": dd["advice"]}))
         assert dd["eave"]["our_eave_minus_observed"] == a["eave"]["our_eave_minus_observed"], "eave result moved with the roof"
         assert "best" not in dd["eave"] and abs(dd["eave"]["our_eave_minus_observed"]["median"]) <= 0.5
+        # (e) join errors name the reference: one reference missing, one matching two records
+        rows = filled()
+        bad = {k: v for k, v in syn.items() if k != rows[3]["osm_id"]}
+        write_sheet(p, rows)
+        for pr, ref in ((bad, rows[3]["osm_id"]), ({**syn, rows[5]["osm_id"]: syn[rows[5]["osm_id"]] * 2}, rows[5]["osm_id"])):
+            try:
+                load(p, pr)
+                raise AssertionError("join error expected")
+            except SystemExit as e:
+                assert ref in str(e), e
+        # (f) the same observations against two models give different eave errors where the eave differs
+        moved = {k: [dict(v[0], eave=v[0]["eave"] + (1.0 if i < 5 else 0.0))] for i, (k, v) in enumerate(syn.items())}
+        rows = filled()
+        write_sheet(p, rows)
+        e1 = run(load(p, syn))["eave"]["our_eave_minus_observed"]
+        e2 = run(load(p, moved))["eave"]["our_eave_minus_observed"]
+        assert e1 != e2, (e1, e2)
     print("selftest ok")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet", nargs="?")
+    ap.add_argument("--buildings", help="release buildings.json with our predictions (default: the Brasov release in viewer/public)")
+    ap.add_argument("--predictions", help="snapshot CSV from he21_sheet.py --snapshot, to test an older model")
     ap.add_argument("--json")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--storey-m", type=float, default=3.0, help="storey height for the main result (default 3.0)")
@@ -314,7 +372,12 @@ def main():
         return selftest()
     if not a.sheet:
         ap.error("give the sheet or --selftest")
-    res = run(load(a.sheet), a.ground_extra_m, a.storey_m)
+    if a.buildings and a.predictions:
+        ap.error("give --buildings or --predictions, not both")
+    src = Path(a.predictions or a.buildings or DEFAULT_BUILDINGS)
+    pred, sha = load_predictions(src)
+    res = run(load(a.sheet, pred), a.ground_extra_m, a.storey_m,
+              source={"file": str(src), "sha256": sha, "date": datetime.date.today().isoformat()})
     print(json.dumps(res, indent=1, ensure_ascii=False))
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False))
