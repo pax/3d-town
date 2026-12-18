@@ -10,7 +10,7 @@ Branch `worktree-agent-a0655eeb3772a03fa`. No roof of any release changed. One r
   - `end_zone_diagonal` for question 5.
 - `scripts/ridge60_dump.py` runs the real build up to `roofs.build`, takes its `RoofResult`s and stops (no release is written). The generated ridge is every horizontal interior edge of the roof pieces (ridges, and the flat tops of cut roofs). Main ridge = length-weighted direction (doubled-angle mean). `ridge60_measure.py`, `ridge60_sheets.py`, `ridge60_hip.py`, `ridge60_stats.py` do the rest. Test: `pipeline/tests/test_aerial_ridge.py` (3 pass; it also fixes the sign convention).
 - Shift: the shift field of the build (`ShiftField`), one shift for each roof at its centroid. Sign check: on all overlays the ridge lines run along the visible roofs, so north and south are not mirrored.
-- Data: nine towns, 12,318 pitched roofs of detailed buildings (generated, not landmark, not context, not flat, with at least one horizontal ridge edge). All in `/Volumes/geana/NAS-devbox/3d-cities/work/ridge-60/` (`<town>_meas.csv`, `stats.txt`).
+- Data: nine towns, 12,247 pitched roofs of detailed buildings (generated, not landmark, not context, not flat, with at least one horizontal ridge edge). All in `/Volumes/geana/NAS-devbox/3d-cities/work/ridge-60/` (`<town>_meas.csv`, `stats.txt`).
 
 **Confident** = at least 80 roof pixels and tensor coherence >= 0.4 (the trust rule of the spec). **High** = confident, and the split estimate lies within 20 degrees of the tensor estimate.
 
@@ -29,7 +29,7 @@ Branch `worktree-agent-a0655eeb3772a03fa`. No roof of any release changed. One r
 | Constanța | 451 | 96.2% | 178 (39.5%) | 94 (20.8%) |
 
 - No roof under 60 m² gets an estimate (the 1 m shrink leaves under 80 pixels). Sighișoara loses 31% for this reason (small houses).
-- Which method works: both find a ridge on a clean gable (synthetic test; the sheets). The tensor needs coherence; on a hip or a cross roof it is not clear. The split agrees with the tensor within 20 degrees for 62% of the confident roofs (Brașov 68%, Sighișoara 59%). I did not find a case where the split was right and the tensor wrong, and the reverse; the audit does not separate the two. Use the tensor with the split as a filter ("high").
+- Which method works: both find a ridge on a clean gable (synthetic test; the sheets). The tensor needs coherence; on a hip or a cross roof it is not clear. The split agrees with the tensor within 20 degrees for 60% of the confident roofs (3021 of 5009) (Brașov 68%, Sighișoara 59%). I did not find a case where the split was right and the tensor wrong, and the reverse; the audit does not separate the two. Use the tensor with the split as a filter ("high").
 
 ## Q2. Angle between the photo ridge and the generated main ridge (confident roofs)
 
@@ -62,8 +62,8 @@ Sheets: `work/ridge-60/audit/sheet_01..09.png` (panel numbers = `audit_key.csv`)
 
 - Half of the disagreements are unclear to the eye at 0.5 m (dark roofs, shadow, small roofs, courtyard blocks). Among the 30 that I could judge, the photo is right in 17 (57%), the generated roof in 7 (23%), both wrong in 6 (20%).
 - The control has 4 of 30 panels where I judged one side wrong although the angles agree. This is the noise of my reading (13%).
-- **The finding: the photo wins where the generated ridge is short.** All disagreeing roofs by generated ridge length: below 6 m, 36 roofs: photo right 16, generated right 0, both wrong 1, unclear 19. At 6 m or more, 24 roofs: generated right 7, photo right 1, both wrong 5, unclear 11. A ridge of 0.5 to 5 m is a stub (a hip roof with a short ridge, a cut roof, a notch in the outline). Its direction is not defined. The generated "main ridge" is not wrong here, it is arbitrary. Where the real roof is a plain gable on an elongated outline, the photo shows the ridge along the long axis (examples #29, #31, #35, #47, #55, #56, #69).
-- Where the generated ridge is long and the photo disagrees, the photo is wrong or the roof is an L, U or courtyard roof with several ridges (#6, #74, #90, #36, #37, #38, #70, #84: generated right 7, both wrong 5).
+- **The finding: the photo wins where the generated ridge is short.** All disagreeing roofs by generated ridge length: below 6 m, 35 roofs: photo right 14, generated right 0, both wrong 1, unclear 20. At 6 m or more, 25 roofs: generated right 7, photo right 3, both wrong 5, unclear 10. A ridge of 0.5 to 5 m is a stub (a hip roof with a short ridge, a cut roof, a notch in the outline). Its direction is not defined. The generated "main ridge" is not wrong here, it is arbitrary. Where the real roof is a plain gable on an elongated outline, the photo shows the ridge along the long axis (examples #29, #31, #35, #47, #55, #56, #69).
+- Where the generated ridge is long and the photo disagrees, the photo is wrong or the roof is an L, U or courtyard roof with several ridges (#6, #74, #90, #36, #37, #38, #70, #84: of 15 judged: generated right 7, both wrong 5, photo right 3).
 
 ## Q4. What kind of roofs disagree (confident roofs, all nine towns, share with >= 60 deg)
 
@@ -112,7 +112,7 @@ Disagreement grows with the number of party walls and with the irregularity of t
 
 - Expected error rate from the audit: 16 audited roofs fall under R1: photo right 9, both wrong 1, unclear 6. Of the 10 that I could judge, 9 are right (90%). If all 6 unclear roofs are wrong, the rate is 7 of 16 (44%). This range is too wide. One more reader on the unclear ones is needed before the rule is built.
 - Narrower variants: R2 (R1 and rectangle-like, fill >= 0.9, and no party edge) turns 0.0% to 1.9% of the roofs (Brașov 1.3%, Ploiești 1.9%); 3 audited panels, all unclear. R3 (party edges allowed) turns 0.0% to 2.4%; 8 audited panels: photo right 3, unclear 5.
-- Do not touch roofs with a generated ridge of 6 m or more: the generated side is right or both are wrong in 12 of 13 judged roofs.
+- Do not touch roofs with a generated ridge of 6 m or more: the generated side is right or both are wrong in 12 of 15 judged roofs.
 - Do not apply a rule to terraced rows, corner roofs, L, U and courtyard roofs until a second audit exists: the photo has several ridges there. (For terraced deep plots the audit points to the plot depth, but 11 clear roofs are too few.)
 - **What `roofs.py` needs.** For a rectangle-like outline (fill >= 0.9, at most 6 vertices after cleaning), a ridge axis as input is simple: `_gable_pieces(poly, axis)` exists (directional gable, `roofs.md` section 5.8). For such roofs the roof becomes a gable with the photo axis, snapped to the nearest outline edge direction if within 10 degrees. A hip end is lost: either keep the hip and rotate nothing, or accept a gable. For a general skeleton roof there is no input: the straight skeleton has no direction parameter. Restrict to rectangle-like outlines, as in R2 and R3. R1 without the shape limit would need a skeleton with weights, which is a different solver task.
 - Cost for R2: at most 1.9% of the pitched roofs in any town; the gain is small. The honest summary: the generated ridge is **not** systematically wrong at 60 degrees. Disagreement is mostly "no defined direction" (short ridge) on elongated simple roofs.
