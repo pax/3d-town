@@ -1,0 +1,91 @@
+n,town,fid,osm,category,gen_angle,photo_tensor,photo_split,diff_tensor,coherence,px,class,elongation,area,gen_ridge_m,shape,verdict
+1,sighisoara,1006,way/264044681,agree,61.1,60.4,60.0,0.7,0.98,399,free-standing,3.7,169,21.6,skeleton,A
+2,sighisoara,906,way/264044392,agree,34.8,43.5,155.0,8.6,0.48,622,terrace (2 parallel party edges),1.41,220,1.7,skeleton,U
+3,brasov,5361,way/272887135,agree,124.6,122.8,125.0,1.8,0.88,389,one party edge,1.93,143,8.1,skeleton,A
+4,cluj,74,way/202291063,agree,11.4,20.3,90.0,9.0,0.63,833,one party edge,2.24,275,19.3,skeleton,A
+5,cluj,1596,way/1225022376,disagree,131.2,43.4,90.0,87.8,0.45,763,one party edge,2.35,268,14.0,skeleton,U
+6,cluj,1018,way/276215028,disagree,178.5,77.6,55.0,79.1,0.51,1022,free-standing,1.24,332,11.8,skeleton,B
+7,cluj,412,way/243261483,disagree,46.5,106.5,135.0,60.0,0.72,1944,free-standing,1.04,578,46.7,skeleton_cut,B
+8,sighisoara,2810,way/264049462,disagree,112.8,26.5,50.0,86.3,0.62,372,one party edge,2.03,144,11.6,skeleton,U
+9,brasov,3730,way/272874760,disagree,29.4,137.6,150.0,71.8,0.77,264,terrace (2 parallel party edges),2.71,109,11.7,skeleton_cut,U
+10,sighisoara,974,way/264044564,disagree,166.4,88.6,95.0,77.8,0.59,346,terrace (2 parallel party edges),1.67,136,1.5,skeleton,P
+11,sighisoara,1090,way/264044884,agree,3.4,7.4,165.0,4.0,0.64,978,free-standing,1.4,317,4.4,skeleton,A
+12,brasov,4454,way/272881170,agree,102.7,100.8,100.0,2.0,0.79,398,free-standing,1.88,148,9.5,skeleton,A
+13,brasov,5006,way/272885185,disagree,44.8,132.7,110.0,87.9,0.8,374,free-standing,1.55,137,5.3,skeleton,U
+14,cluj,154,way/202294727,disagree,118.1,29.5,125.0,88.6,0.8,619,terrace (2 parallel party edges),1.53,212,0.5,skeleton,P
+15,sighisoara,193,way/264040947,disagree,108.1,30.8,60.0,77.3,0.49,259,terrace (2 parallel party edges),3.16,114,3.7,skeleton,U
+16,sighisoara,912,way/264044403,agree,93.5,92.0,90.0,1.6,0.84,313,free-standing,1.5,130,13.0,skeleton,A
+17,brasov,5211,way/272886338,disagree,102.6,20.7,80.0,81.9,0.81,195,one party edge,1.96,87,2.8,skeleton_cut,U
+18,brasov,2562,way/272865832,agree,42.2,41.1,50.0,1.2,0.93,509,"corner or courtyard (2+ party edges, not parallel)",3.44,204,19.9,skeleton,A
+19,brasov,1526,way/272860245,disagree,150.6,74.1,135.0,76.5,0.75,399,"corner or courtyard (2+ party edges, not parallel)",3.18,157,11.0,skeleton_cut,U
+20,sighisoara,2704,way/264049191,disagree,111.7,16.7,40.0,84.9,0.43,230,free-standing,1.38,95,3.4,skeleton,U
+21,sighisoara,3274,way/264050491,agree,8.4,13.1,5.0,4.7,0.82,250,free-standing,1.9,102,6.7,skeleton,A
+22,sighisoara,2814,way/264049468,disagree,140.5,46.4,50.0,85.8,0.61,374,free-standing,1.09,141,6.4,skeleton,U
+23,cluj,738,way/275145855,disagree,113.0,26.3,15.0,86.7,0.69,277,terrace (2 parallel party edges),1.88,109,14.5,skeleton_cut,U
+24,brasov,1717,way/272861522,agree,60.7,70.7,80.0,10.0,0.72,282,free-standing,1.35,110,3.7,skeleton,A
+25,brasov,1438,way/272859702,agree,102.4,92.4,130.0,10.0,0.42,426,terrace (2 parallel party edges),1.26,154,18.6,skeleton_cut,A
+26,sighisoara,615,way/264041944,disagree,128.4,25.1,95.0,76.7,0.65,474,"corner or courtyard (2+ party edges, not parallel)",1.02,164,2.9,skeleton,P
+27,cluj,1449,way/314755271,disagree,124.8,24.4,110.0,79.7,0.79,560,one party edge,3.54,215,19.5,skeleton_cut,G
+28,cluj,1050,way/276472230,disagree,148.3,45.2,145.0,76.9,0.57,1772,one party edge,1.92,555,1.3,skeleton,U
+29,brasov,2371,way/272865188,disagree,49.0,129.4,155.0,80.4,0.46,335,terrace (2 parallel party edges),1.46,135,3.5,skeleton,P
+30,brasov,1732,way/272861648,disagree,137.0,57.4,65.0,79.6,0.75,371,"corner or courtyard (2+ party edges, not parallel)",1.64,139,1.1,skeleton,P
+31,cluj,84,way/202291086,agree,119.6,117.2,105.0,2.4,0.71,307,free-standing,1.09,117,1.3,skeleton,P
+32,sighisoara,699,way/264042099,disagree,121.6,34.6,160.0,87.1,0.84,395,one party edge,2.05,164,7.1,skeleton_cut,B
+33,cluj,1132,way/276472847,disagree,14.9,106.0,135.0,88.9,0.7,920,terrace (2 parallel party edges),1.06,296,27.6,skeleton_cut,B
+34,sighisoara,969,way/264044557,disagree,109.7,23.1,5.0,86.6,0.81,210,one party edge,1.03,93,1.5,skeleton,B
+35,sighisoara,3174,way/264050272,disagree,124.9,39.0,60.0,85.9,0.82,242,free-standing,1.46,106,4.3,skeleton,P
+36,brasov,5011,way/272885254,disagree,171.1,76.9,170.0,85.8,0.45,248,one party edge,1.99,108,6.5,skeleton,G
+37,sighisoara,2239,way/264048142,disagree,93.5,1.5,140.0,88.0,0.44,209,one party edge,2.5,90,12.0,skeleton,G
+38,sighisoara,2598,way/264048962,disagree,149.5,53.2,150.0,83.6,0.45,207,free-standing,1.61,96,9.0,skeleton,G
+39,brasov,5295,way/272886727,disagree,28.6,118.2,120.0,89.6,0.83,238,free-standing,1.1,94,0.9,skeleton,U
+40,cluj,201,way/202369058,agree,35.8,31.6,115.0,4.2,0.58,1550,terrace (2 parallel party edges),5.81,552,30.9,skeleton_cut,U
+41,sighisoara,3212,way/264050352,agree,165.1,167.9,25.0,2.8,0.51,391,terrace (2 parallel party edges),2.07,148,2.6,skeleton_cut,U
+42,brasov,1620,way/272860841,disagree,107.4,9.6,25.0,82.2,0.84,336,one party edge,1.32,135,12.4,skeleton_cut,U
+43,sighisoara,3394,way/264050774,disagree,109.3,16.7,25.0,87.4,0.85,260,free-standing,1.06,102,1.5,skeleton,P
+44,cluj,1409,way/278314638,agree,59.7,60.5,25.0,0.8,0.5,329,free-standing,1.09,138,17.7,skeleton,A
+45,cluj,1009,way/276213257,disagree,0.1,96.1,0.0,84.0,0.42,596,one party edge,2.18,219,26.2,skeleton_cut,G
+46,brasov,2324,way/272865047,disagree,9.1,80.7,65.0,71.5,0.55,347,free-standing,1.12,130,4.1,skeleton,P
+47,sighisoara,720,way/264044077,disagree,71.8,160.1,160.0,88.3,0.85,282,free-standing,1.88,115,1.1,skeleton,P
+48,brasov,5382,way/272887219,agree,95.8,82.1,25.0,13.7,0.73,506,free-standing,1.53,177,5.7,skeleton,A
+49,cluj,1260,way/276704784,agree,104.3,102.0,100.0,2.3,0.8,1954,terrace (2 parallel party edges),2.09,608,50.5,skeleton_cut,A
+50,brasov,549,way/271442302,agree,47.4,42.5,50.0,5.0,0.71,569,free-standing,1.3,195,3.6,skeleton,A
+51,cluj,1759,relation/3661517,disagree,119.3,41.0,110.0,78.3,0.41,953,terrace (2 parallel party edges),1.16,344,1.2,skeleton,U
+52,brasov,1461,way/272859847,disagree,117.7,42.2,40.0,75.6,0.46,1147,one party edge,2.82,376,1.4,skeleton,P
+53,brasov,351,way/271099854,disagree,126.7,20.1,30.0,73.4,0.41,193,"corner or courtyard (2+ party edges, not parallel)",1.04,87,0.5,skeleton,U
+54,cluj,1447,way/314755269,agree,46.1,39.7,55.0,6.3,0.61,729,one party edge,1.95,255,55.8,skeleton_cut,G
+55,sighisoara,2604,way/264048977,disagree,151.8,65.7,90.0,86.1,0.94,342,free-standing,1.21,132,5.1,skeleton,P
+56,cluj,165,way/202294752,agree,110.2,115.8,130.0,5.6,0.84,639,terrace (2 parallel party edges),1.28,227,11.7,skeleton_cut,P
+57,cluj,1458,way/314755280,disagree,124.5,26.8,150.0,82.3,0.4,438,"corner or courtyard (2+ party edges, not parallel)",1.09,171,13.1,skeleton,U
+58,sighisoara,2698,way/264049177,disagree,49.2,144.2,160.0,85.0,0.76,397,free-standing,1.42,145,2.7,skeleton,U
+59,sighisoara,3023,way/264049893,disagree,142.0,50.1,55.0,88.1,0.95,214,terrace (2 parallel party edges),1.44,88,2.8,skeleton,U
+60,cluj,1378,way/278313910,disagree,55.1,141.4,105.0,86.3,0.6,268,free-standing,1.21,108,3.3,skeleton,U
+61,brasov,4723,way/272883200,disagree,4.3,97.4,95.0,86.8,0.98,219,one party edge,2.41,93,3.2,skeleton_cut,P
+62,cluj,1669,way/1337279966,disagree,117.7,36.9,55.0,80.8,0.63,781,terrace (2 parallel party edges),1.65,263,9.4,skeleton_cut,U
+63,brasov,80,way/222144389,agree,118.9,115.5,125.0,3.4,0.84,397,free-standing,1.12,146,21.1,skeleton_cut,A
+64,brasov,2812,way/272867499,disagree,178.5,86.6,85.0,88.1,0.92,520,free-standing,1.24,181,32.7,skeleton_cut,U
+65,cluj,1478,way/315268292,disagree,175.9,93.5,85.0,82.5,0.79,196,terrace (2 parallel party edges),1.2,81,1.6,tower,U
+66,cluj,159,way/202294735,disagree,113.9,28.2,95.0,85.7,0.77,585,terrace (2 parallel party edges),2.56,223,3.0,skeleton,U
+67,brasov,1343,way/272859062,disagree,155.8,75.2,90.0,80.6,0.7,237,free-standing,1.58,96,4.6,skeleton,U
+68,sighisoara,1044,way/264044804,agree,28.7,17.3,10.0,11.5,0.6,603,one party edge,1.87,226,10.3,skeleton,A
+69,brasov,5654,way/1110700164,disagree,24.8,105.7,105.0,80.9,0.74,338,"corner or courtyard (2+ party edges, not parallel)",2.7,133,0.6,skeleton,P
+70,sighisoara,958,way/264044534,agree,86.4,74.1,105.0,12.3,0.63,339,one party edge,2.82,142,18.6,skeleton,G
+71,brasov,2701,way/272866586,agree,14.3,12.1,5.0,2.2,0.48,624,free-standing,1.8,213,8.7,skeleton,A
+72,brasov,4609,way/272882446,disagree,31.0,125.2,155.0,85.8,0.87,194,one party edge,1.12,86,3.2,skeleton,U
+73,brasov,701,way/271472096,disagree,39.5,110.9,120.0,71.4,0.71,1762,one party edge,1.75,532,52.3,skeleton_cut,P
+74,cluj,1277,way/276704889,disagree,14.7,108.6,15.0,86.1,0.77,1410,one party edge,1.5,500,38.9,skeleton,G
+75,sighisoara,687,way/264042081,disagree,15.7,81.6,130.0,65.9,0.41,284,one party edge,3.25,125,1.6,skeleton,U
+76,sighisoara,198,way/264040956,agree,179.1,179.7,0.0,0.6,0.86,362,free-standing,1.99,136,8.8,skeleton,A
+77,brasov,1059,way/272857457,disagree,147.9,78.8,150.0,69.1,0.42,348,one party edge,1.13,129,4.3,skeleton,U
+78,cluj,436,way/244012663,agree,20.0,24.1,140.0,4.1,0.52,1140,terrace (2 parallel party edges),1.31,379,12.3,skeleton_cut,U
+79,cluj,777,way/275146996,disagree,128.1,40.2,125.0,88.0,0.69,370,free-standing,1.5,136,4.8,skeleton,U
+80,cluj,411,way/243261482,disagree,176.2,87.2,105.0,88.9,0.46,1923,one party edge,1.35,574,69.3,skeleton_cut,P
+81,brasov,5125,way/272885922,disagree,122.8,46.5,35.0,76.3,0.5,465,one party edge,1.58,165,1.5,skeleton,P
+82,sighisoara,558,way/264041833,agree,178.1,2.1,5.0,4.0,0.96,389,free-standing,1.67,143,0.9,skeleton,A
+83,sighisoara,3444,way/264050909,disagree,102.0,34.3,85.0,67.7,0.71,324,free-standing,2.52,132,1.4,skeleton,U
+84,sighisoara,2649,way/264049079,disagree,99.0,17.3,130.0,81.7,0.88,335,one party edge,2.64,133,10.3,skeleton_cut,G
+85,brasov,1287,way/272858793,agree,91.6,105.1,90.0,13.5,0.86,324,free-standing,1.16,124,4.8,skeleton,U
+86,cluj,256,way/202370095,disagree,107.3,29.2,155.0,78.1,0.56,198,free-standing,1.53,82,3.9,skeleton,U
+87,cluj,916,way/275179719,agree,2.9,8.5,5.0,5.6,0.47,515,free-standing,2.31,185,11.7,skeleton,A
+88,sighisoara,81,way/229002017,disagree,34.1,119.0,135.0,85.0,0.76,801,free-standing,1.35,262,17.1,skeleton_cut,P
+89,cluj,802,way/275147027,agree,95.4,92.4,95.0,3.0,0.57,603,free-standing,4.69,226,25.6,skeleton,A
+90,cluj,628,way/275141005,disagree,21.8,108.4,50.0,86.7,0.7,2329,"corner or courtyard (2+ party edges, not parallel)",1.24,1469,94.1,skeleton_cut,B

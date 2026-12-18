@@ -28,6 +28,23 @@ def confident(r):
     return r["n_px"] >= 80 and r["t_coh"] is not None and r["t_coh"] >= 0.4
 
 
+def rel(a, b):
+    return abs(((a - b) + 90) % 180 - 90)
+
+
+def pick_terrace():
+    """Deep narrow plots in a terraced row: two parallel party edges, long axis along them, elongation >= 1.3. 10 per town, seed 61, any outcome."""
+    rnd = random.Random(61)
+    sel = []
+    for tid in TOWNS:
+        rows = [r for r in load_meas(tid) if confident(r) and r["n_party"] >= 2 and r["par_pair"] and r["party_dir"] is not None
+                and rel(r["long_axis"], r["party_dir"]) <= 25 and r["elong"] >= 1.3]
+        for r in rnd.sample(rows, 10):
+            sel.append((r, "terrace"))
+    rnd.shuffle(sel)
+    return sel
+
+
 def pick():
     rnd = random.Random(60)
     sel = []
@@ -65,6 +82,8 @@ def draw_panel(axs, r, rowd, ortho, e0, n0, shift):
         ax.plot(xy[:, 0], xy[:, 1], color="yellow", lw=0.8)
     for e in rowd["ridges"]:
         ax.plot([e[0], e[2]], [e[1], e[3]], color="cyan", lw=2.0)
+    for a, b in rowd["party"]:
+        ax.plot([a[0], b[0]], [a[1], b[1]], color="red", lw=2.5, alpha=0.8)
     L = max(x1 - x0, y1 - y0) * 0.45
     for key, col, ls in (("s_angle", "lime", "--"), ("t_angle", "magenta", "-")):
         a = r[key]
@@ -74,7 +93,7 @@ def draw_panel(axs, r, rowd, ortho, e0, n0, shift):
         ax.plot([cx - L * math.cos(t), cx + L * math.cos(t)], [cy - L * math.sin(t), cy + L * math.sin(t)], color=col, lw=1.6, ls=ls)
 
 
-def main():
+def main(mode="audit"):
     from pipeline import aerial
     from pipeline.features import to_local_transformer
     import matplotlib
@@ -82,7 +101,8 @@ def main():
     import matplotlib.pyplot as plt
     out = OUT / "audit"
     out.mkdir(exist_ok=True)
-    sel = pick()
+    sel = pick_terrace() if mode == "terrace" else pick()
+    pre = "terrace_" if mode == "terrace" else "sheet_"
     data, ctx = {}, {}
     for tid in TOWNS:
         d = pickle.load(open(OUT / f"{tid}.pkl", "rb"))
@@ -114,13 +134,13 @@ def main():
             for ax in axs[j // 2, (j % 2) * 2:(j % 2) * 2 + 2]:
                 ax.axis("off")
         fig.tight_layout()
-        fig.savefig(out / f"sheet_{s0 // PER_SHEET + 1:02d}.png", dpi=80)
+        fig.savefig(out / f"{pre}{s0 // PER_SHEET + 1:02d}.png", dpi=80)
         plt.close(fig)
-    with open(out / "audit_key.csv", "w", newline="") as fh:
+    with open(out / ("terrace_key.csv" if mode == "terrace" else "audit_key.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, list(key[0]))
         w.writeheader(); w.writerows(key)
     print(len(key), "panels,", (len(key) + PER_SHEET - 1) // PER_SHEET, "sheets")
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
