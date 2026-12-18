@@ -4,7 +4,8 @@ const town = process.env.TOWN ?? 'brasov';
 const { server, url } = await startServer(Number(process.env.PORT ?? 5459));
 const browser = await launch();
 try {
-  const { context, page } = await openView(browser, url, `#t=${town}`);
+  const { context, page } = await openView(browser, url, `#t=${town}${process.env.HASH ?? ''}`);
+  await page.waitForTimeout(Number(process.env.WAIT ?? 10000)); // the first view stops after the home tile; the rest streams in when it is idle
   await page.evaluate(() => window.__town.tilesIdle());
   await settle(page);
   const tiles = await page.evaluate(() => Object.values(window.__town.tiles() ?? {}).filter((s) => s === 'ready').length);
