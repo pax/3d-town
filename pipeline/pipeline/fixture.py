@@ -154,8 +154,9 @@ def build_area_fixture(out_dir, seed=1):
     wood_all = _rect(-120, 120, 90, 90)
     bands = coll["bands"]
     wood = wood_all.difference(bands)
-    surfaces = [("roads", "road", LineString([(-178, 70), (178, 70)]).buffer(3, cap_style="flat").difference(bands), 0.10),
-                ("green", "green", _rect(-60, -10, 24, 18), 0.05), ("forest", "forest", wood, 0.05), ("pistes", "piste", bands, 0.10)]
+    road = LineString([(-178, 70), (178, 70)]).buffer(3, cap_style="flat")      # the band leaves a gap where the road crosses it (as in build.py)
+    surfaces = [("roads", "road", road, 0.10), ("green", "green", _rect(-60, -10, 24, 18), 0.05), ("forest", "forest", wood, 0.05),
+                ("pistes", "piste", bands.difference(road), 0.10)]
     points, removed = trails.cut_trees(forest.scatter(wood_all, 9.0, seed, 300), bands)
     data["trees_removed"] = removed
     tiles, _ = build_tiles(buildings, terrain, surfaces, [], points, seed, tiling, lifts=data["supports"])

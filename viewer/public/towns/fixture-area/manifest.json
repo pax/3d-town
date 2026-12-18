@@ -40,9 +40,9 @@
         "buildings": 0,
         "tree_instances": 67,
         "path": "tiles/0_0.glb",
-        "sha256": "21af9ce6e11bbd6bb5b33d88b4fc4a8eabf719a9477245882d72e7caafc4ad5b",
-        "bytes": 122516,
-        "gzip_bytes": 35545
+        "sha256": "f8903ea666f6dd65804e132df12a774d17ba445f5483ec82ec56194f95edd28c",
+        "bytes": 123920,
+        "gzip_bytes": 36264
       },
       {
         "id": "1_0",
@@ -57,9 +57,9 @@
         "buildings": 0,
         "tree_instances": 0,
         "path": "tiles/1_0.glb",
-        "sha256": "30dce559ca7ba9fd63b2dc16244c82c8a45315715004823798e32afa0d051a3e",
-        "bytes": 77300,
-        "gzip_bytes": 20271
+        "sha256": "1ab768aa1b0144e9aded7ca79ce3bdaa862fbdefa9c88488f0422fa009326e38",
+        "bytes": 78060,
+        "gzip_bytes": 20455
       },
       {
         "id": "2_0",
@@ -185,9 +185,9 @@
   "files": {
     "overview": {
       "path": "overview.glb",
-      "sha256": "db5c60f8fc106a69ed9f9187b438e22211ee6253b0c13ed7265217f3133287b0",
-      "bytes": 155748,
-      "gzip_bytes": 30716
+      "sha256": "f3eb8adc85ada9381320fd270a7c28896fa371168ae3a201b87e27e817b32f17",
+      "bytes": 156056,
+      "gzip_bytes": 30824
     },
     "buildings": {
       "path": "buildings.json",
