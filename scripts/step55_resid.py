@@ -15,6 +15,7 @@ def main(tid):
     sm = np.array([np.median(s[max(0, i - 1):i + 2]) for i in range(len(s))])
     b = json.loads((BASE / tid / "buildings.json").read_text())["buildings"]
     xy = np.array([v["centroid"] for v in b.values() if v.get("kind") == "building"])
+    xy[:, 1] = -xy[:, 1]  # centroid is [x, z] of the scene frame; z is minus the north (brief 63)
     fd = f.at(xy[:, 0], xy[:, 1])[1]; sd = np.interp(xy[:, 1], c, sm)
     r = np.abs(fd - sd)
     for lo, hi in ((-800, 100), (100, 300), (300, 800)):
