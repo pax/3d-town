@@ -708,3 +708,13 @@
 - **Found:** the next block east has its best shift on the border of the ±10 m search. 18 flat-looking large roofs all come from the catch-all row 7; 5 have 4 levels, 13 have no levels and a height of 9.5 to 15.6 m.
 - **Decided:** no rule change now. F1 (4 levels without tile colour is flat) rests on 5 roofs; it goes to the backlog. Cost of waiting: 44 roofs stay pitched.
 - **Seen (overseer):** the first Cluj sheet: the field shift sits on the roof in panels 1 and 3, the scene shift does not.
+
+### 2026-12-18 — Brief 62: heights from shadows, negative result (Sonnet; overseer merged)
+
+- **Done:** `scripts/shadow62_*.py`, `docs/calibration/shadow-heights.csv` (445 buildings), report `docs/briefs/reports/62-shadow-height-check.md`. No height changed.
+- **Measured (agent):** sun fit: Brașov azimuth 97 ± 6°, elevation 45 ± 5° (2 references); Cluj 116 ± 5°, 52 ± 3° (1); Sibiu 134 ± 4°, 70 ± 8° (5); Sighișoara none. Clean shadows on open ground: Brașov 327 of 5,705 buildings, Cluj 91, Sibiu 27. Shadow height minus scene height, median: EUBUCCO +2.64 m (Brașov, n = 302), +4.24 m (Cluj, 71); OSM floor count +4.15 m (22) and +5.32 m (18). Sibiu leave-one-out on 5 towers: errors 1.7 to 23.5 m.
+- **Hard:** the offset has the same sign in the floor-count group, so it is a bias of the method (footprint offset, merged neighbour shadows, shade on dark ground), not a property of EUBUCCO. The Casa Sfatului reference has a 9 m conflict (49 m model, 58 m published).
+- **Wrong expectation (overseer):** I told the owner that I expected an error of 1 to 2 m. The measured error is about 3 m random plus 1.5 to 4 m of bias, and dense centres leave few clean shadows.
+- **Decided:** shadows are a verified limit. The floor-count walk stays the only independent height test. "EUBUCCO is not shown to be too high" still holds (agrees with report 21).
+- **Seen (overseer):** the sheet of the 30 largest Brașov disagreements: the shadow lines end in street shade, trees or neighbour roofs; none is a clean edge.
+- **Open:** which Casa Sfatului height is right (49 m in the model, 58 m published).

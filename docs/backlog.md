@@ -166,7 +166,6 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Ridge direction from the photo, report (brief 60, 2026-12-18; no roof changed): 5,009 of 12,247 pitched roofs get a confident estimate; 29% of those are 60° or more off the generated ridge. Audit of 60 disagreements by eye: photo right 17, generated right 7, both wrong 6, unclear 30. The photo wins where the generated ridge is a stub under 6 m (14 to 0).
 - [~] (claude-md-codebase-documentation, 2026-12-18, brief 59) Openings on the other Brașov landmark models.
 - [~] (claude-md-codebase-documentation, 2026-12-18, brief 61) Why deep narrow plots get a stub or a cross ridge; fix clear defects in `roofs.py`.
-- [~] (claude-md-codebase-documentation, 2026-12-18, brief 62) Building heights from shadows in the aerial photo, as an independent check (no height changes).
 - [x] Brief 63, four small checks (2026-12-18). The two Cluj blocks with east shifts 8.0 and 9.5 m are real (field on the roof in 10 of 12 buildings, scene shift clearly off in 5, no second peak). `scripts/step55_resid.py` fixed (y = −z). Flat-looking roofs: all from row 7 of the roof class rules. Tower photos with a fixed face found for 6 Sighișoara wall towers; none for Fierarilor and Tăbăcarilor.
 - [ ] Shift field, search window: in Cluj the block x 150..300, y −150..0 has its best shift at (10, −1), on the border of the ±10 m search; the field gives (4.0, −2.3). Untested idea of brief 63: retry with ±15 m when the best shift lies on the border. Measure on nine towns with the scoring of brief 56 first.
 - [ ] Timișoara north band: the fixed `step55_resid.py` gives a median of 0.62 m and 38 of 254 buildings over 2 m; report 56 gave 0.59 m and 27 of 254. The difference is not explained.
@@ -205,6 +204,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Partner requests (city floor counts, digital twin geometry, heritage surveys). See `docs/height-sources.md`.
 
 ## Verified limits
+
+- [-] Building heights from shadows in the 0.5 m aerial photo (brief 62, 2026-12-18). Reason: the flight date is unknown, so the sun elevation must be fitted from one to five reference objects per town (Brașov 45 ± 5°, Cluj 52 ± 3°, Sibiu 70 ± 8°, Sighișoara no fit); only 5.7% of the Brașov buildings have a clean shadow on open ground, all low; one wall has about 3 m of random error plus a bias of 1.5 to 4 m; the 30 largest disagreements in Brașov are all measure faults. It does not replace or shorten the floor-count walk. Reopen only with a known flight date and time (a computed sun) and a finer photo.
 
 - [-] 3D-GloBFP as a height source (2026-12-15): its polygons are not OSM outlines (1.2 to 1.8 times larger, many merged), a one-to-one match covers 12 to 45% of outlines, and it overestimates 1 to 3 level buildings by 5 to 9 m. Use it only as a second opinion on tall buildings.
 - [-] A single linear correction of EUBUCCO heights for all towns (2026-12-15): fitted on two towns, it makes the third worse (Oradea). The sources do not agree on one slope.
