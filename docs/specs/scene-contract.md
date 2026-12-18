@@ -344,6 +344,7 @@ The number `vA.1` is a placeholder of the `trails` branch. It takes the next fre
 - **`places.json`** (schema 1): `{"schema": 1, "places": [{"kind": "peak", "name": "Postăvaru", "osm": "node/26862744", "ele_m": 1799, "xyz": [778.0, 430.0, 1221.0]}]}`. `kind`: `peak, saddle, hut, shelter, spring, viewpoint, cave, station, parking`. `ele_m` is the OSM `ele` tag and is absent without it; `xyz[1]` is the terrain height in the scene.
 - **Viewer URL:** `l=` lists the route layers that are off (`hiking`, `piste`, `lift`, `bike`); `w=1` is the winter look; `s=` may hold a route key.
 - **`towns/index.json`:** an entry may carry `kind: "area"`.
+- **As built (brief T03; reasons in `trails.md` §11):** `len_m` is the horizontal length. `stats.routes.by_kind` counts lines; `line_km_by_kind` gives the km for each kind; `trees` is the number of forest trees that the piste bands removed. `len_full_m` exists only when the crop holds every member way of the relation. A place has a name. Routes on a shared line are ordered: a route with a mark first, then by network (`lwn`, `rwn`, `nwn`, `iwn`), then by OSM number. A ski relation gives a line to each member way, also without `piste:type`; only a way with `piste:type` has a band. A piste band has a gap where a road, a square or water crosses it.
 
 ## Changes
 

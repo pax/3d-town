@@ -791,3 +791,10 @@
 - **Hard:** `uv` without the environment variables makes a 435 MB `.venv` on the internal disk (twice). `pnpm build` copies linked releases into `viewer/dist`.
 - **Decided:** cell 20 m stays. Overview water narrower than 6 m drops out (streams broke into dashes; cost: no stream at massif zoom). Overview colours use a 3 × 3 mean (it removes the stair at forest edges). Zoom floor of an area 1.2 × tile / size.
 - **Open:** the step between overview and loaded tile is the missing trees, not the colour (3 to 4 %): a design task. The home view is the agent's choice from four pictures. The other 11 towns were not rebuilt.
+
+### 2026-12-19 — Brief T03: routes, pistes, lifts and places in the pipeline
+
+- **Done:** `pipeline/pipeline/trails.py`; `routes.json`, `places.json`, tile layers `pistes` and `lifts`; the bands cut the forest; `fixture-area`; the preview draws the lines. Sonnet agent, 51 minutes, 364k tokens. Report `docs/briefs/reports/T03-routes-pipeline.md`.
+- **Measured:** in the 6 km square the reader finds what report T01 counted (21 hiking and 7 ski relations, 11 lifts, 31 pylons, 8 peaks; 60.8 km of hiking line). The 7 km release: 223 lines, 108.2 km, 63 routes (24 hiking, 28 piste, 11 lift); 20 of 24 hiking routes have a chain with climb and descent. `len_m` within 0.8 % of T01 for all 28 relations. Bands 513,846 m², 64.5 % was wooded; 1,869 trees removed. `routes.json` 50 KB gzip, `places.json` 1 KB, overview 842 KB, largest tile 419 KB, home view 876 KB. Brașov (28 files) and Sibiu (3 files) keep their bytes. Tests 582 passed.
+- **Hard:** report T01 was wrong about the crop: it already holds the route relations, with only the member ways inside the box. So `len_full_m` exists for 9 of 24 hiking routes. Three ways of ski relations carry no `piste:type`; without them Sulinar was 30 % short.
+- **Open:** the gondola cable (Postăvarul Expres) runs up to 0.9 m under the ground on a 474 m span between mapped pylons; the cause is not separated (missing pylons, assumed 12 m height, 30 m terrain). Band width, pylon heights and the tree margin are assumed.
