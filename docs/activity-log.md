@@ -783,3 +783,11 @@
   - No release-wide tree cap for an area; a cap for each tile.
   - Platform tracks (Trailforks, Komoot) stay derived data after simplification: the owner's yes for each use, a separate file. The first release uses OSM only.
 - **Assumed, not measured:** the 1,000 m tile size, the 20 m grid, piste width, pylon heights.
+
+### 2026-12-18 — Brief T02: the area scene builds (kind, T1 on open ground, 20 m grid, forest for each tile)
+
+- **Done:** `kind: area`, `terrain.cell_m`, `home_camera.target`, a forest cap for each tile, an overview without cones on 40 m terrain. `towns/poiana-brasov/town.yaml`: 7 km, 49 tiles of 1,000 m, GEDTM30. Sonnet agent, 84 minutes, 306k tokens. Report `docs/briefs/reports/T02-area-scale.md`.
+- **Measured:** T1 on open ground −3.2 m (6,113 of 73,231 cells; the town rule gave −15.0 m). Cell 20 m against 10 m: tiles 13.8 MB against 34.4 MB gzip, largest tile 393 KB against 882 KB, build 39 s against 86 s; the pictures show no difference. Overview 790 KB gzip. Trees 225,719 (densest tile 5,100; the cap of 6,000 does not bind). First view at home 823 KB gzip; views with tiles 2.1 to 2.4 MB. Brașov and Sibiu: all 31 release files keep their sha256. Pipeline tests 553 passed; viewer 58; e2e Brașov 117, Poiana Brașov 110.
+- **Hard:** `uv` without the environment variables makes a 435 MB `.venv` on the internal disk (twice). `pnpm build` copies linked releases into `viewer/dist`.
+- **Decided:** cell 20 m stays. Overview water narrower than 6 m drops out (streams broke into dashes; cost: no stream at massif zoom). Overview colours use a 3 × 3 mean (it removes the stair at forest edges). Zoom floor of an area 1.2 × tile / size.
+- **Open:** the step between overview and loaded tile is the missing trees, not the colour (3 to 4 %): a design task. The home view is the agent's choice from four pictures. The other 11 towns were not rebuilt.
