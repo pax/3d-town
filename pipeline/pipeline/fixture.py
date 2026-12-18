@@ -104,3 +104,64 @@ def build_tiled_fixture(out_dir, seed=1):
                {"name": "EUBUCCO", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
                 "credit": "EUBUCCO v0.2 (invented values)", "url": "https://eubucco.com"}]
     return write_tiled_release(out_dir, TOWN_TILED, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z")
+
+
+TOWN_AREA = {"id": "fixture-area", "name": "Fixture, area (synthetic)", "kind": "area", "size_m": 360, "buffer_m": 0,
+             "home_camera": {"bearing": 180, "tilt": 40, "zoom": 1.0}}
+
+
+def area_raw():
+    """The raw OSM data of the area fixture, in the shape of `features.read_osm` (invented ids and places): two hiking routes (the red cross on
+    two lines, the blue stripe on two lines; one line is shared), one piste with a band, one chair lift with two pylons, three places."""
+    pts = {1: (-150, -150), 2: (-100, -90), 3: (-40, -60), 4: (20, -20), 5: (80, 30), 6: (120, 100), 7: (60, 150),
+           10: (-100, 160), 11: (-60, 60), 12: (-70, -40), 13: (-110, -120),
+           20: (100, -150), 21: (100, -70), 22: (100, 10), 23: (100, 90),
+           30: (40, 155), 31: (-30, -100), 32: (-120, 30)}
+    ways = {9201: ([1, 2, 3], {"highway": "path"}), 9202: ([3, 4, 5], {"highway": "path"}), 9203: ([5, 6, 7], {"highway": "path"}),
+            9301: ([10, 11, 12, 13], {"piste:type": "downhill", "piste:difficulty": "easy", "name": "Fixture Slope"}),
+            9401: ([20, 21, 22, 23], {"aerialway": "chair_lift", "name": "Fixture Chair"})}
+    node_tags = {21: {"aerialway": "pylon"}, 22: {"aerialway": "pylon"}, 20: {"aerialway": "station"}, 23: {"aerialway": "station"},
+                 30: {"natural": "peak", "name": "Fixture Peak", "ele": "642"}, 31: {"tourism": "alpine_hut", "name": "Fixture Hut", "ele": "572"},
+                 32: {"natural": "spring", "name": "Fixture Spring"}}
+    routes = [(9101, {"type": "route", "route": "hiking", "name": "Fixture red cross", "osmc:symbol": "red:white:red_cross", "network": "lwn"},
+               [("way", 9201, ""), ("way", 9202, "")]),
+              (9102, {"type": "route", "route": "hiking", "name": "Fixture blue stripe", "osmc:symbol": "blue:white:blue_bar", "network": "lwn"},
+               [("way", 9202, ""), ("way", 9203, "")])]
+    return {"ways": ways, "xy": pts, "node_tags": node_tags, "polys": [], "route_relations": routes}
+
+
+def build_area_fixture(out_dir, seed=1):
+    """A tiny synthetic release of an area scene (schema 2, `kind: area`): 3 x 3 tiles of 120 m on a slope that rises to the north, the content
+    of `area_raw()`, a wood in the north-west tile that the piste band cuts, and a few buildings. The viewer tests of brief T04 read it."""
+    from . import trails
+    tiling = Tiling(360, 120)
+    half, cell = 180.0, 4.0
+    n = int(2 * half / cell)
+    ax = -half + cell * np.arange(n + 1)
+    X, Y = np.meshgrid(ax, ax)
+    elev = 600 + 0.25 * Y + 4.0 * np.sin(X / 30.0)
+    terrain = Terrain(half, cell, elev, 600.0)
+    src = {"dataset": "Valoare implicită", "id": "8 m"}
+    buildings = [
+        Building(fid=1, osm="way/9001", poly=_rect(-30, 20, 14, 9, 8), name="Gabled house", height_m=11.5, levels=3,
+                 height_method="osm_levels", height_source={"dataset": "OpenStreetMap", "id": "building:levels=3"}),
+        Building(fid=2, osm="way/9002", poly=_rect(10, 28, 12, 12), name="Hipped house", tags={"roof:shape": "hipped"},
+                 height_m=13.2, height_method="osm_height", height_source={"dataset": "OpenStreetMap", "id": "height tag"}),
+        Building(fid=3, osm="way/9003", poly=_rect(45, 5, 8, 6), height_m=8.0, height_method="default", height_source=src),
+    ]
+    coll = trails.collect(area_raw(), half)
+    data = trails.build(coll, terrain, 600.0)
+    wood_all = _rect(-120, 120, 90, 90)
+    bands = coll["bands"]
+    wood = wood_all.difference(bands)
+    surfaces = [("roads", "road", LineString([(-178, 70), (178, 70)]).buffer(3, cap_style="flat").difference(bands), 0.10),
+                ("green", "green", _rect(-60, -10, 24, 18), 0.05), ("forest", "forest", wood, 0.05), ("pistes", "piste", bands, 0.10)]
+    points, removed = trails.cut_trees(forest.scatter(wood_all, 9.0, seed, 300), bands)
+    data["trees_removed"] = removed
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], points, seed, tiling, lifts=data["supports"])
+    overview, _ = build_overview(buildings, terrain, tiling, {"forest": wood, "green": bands}, seed, surfaces, area=True)
+    e, nn = Transformer.from_crs(4326, 3844, always_xy=True).transform(LON, LAT)
+    origin = {"lon": LON, "lat": LAT, "east": round(e, 2), "north": round(nn, 2), "elevation": 600.0}
+    sources = [{"name": "OpenStreetMap", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+                "credit": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "changes": "Invented geometry, no real data"}]
+    return write_tiled_release(out_dir, TOWN_AREA, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z", trails=data)

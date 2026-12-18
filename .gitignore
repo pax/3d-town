@@ -31,6 +31,7 @@ node_modules/
 !/viewer/public/towns/fixture/
 !/viewer/public/towns/fixture-py/
 !/viewer/public/towns/fixture-tiled/
+!/viewer/public/towns/fixture-area/
 /viewer/shots/
 /viewer/dist/
 /pipeline/out/

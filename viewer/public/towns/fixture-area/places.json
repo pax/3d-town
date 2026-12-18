@@ -1,0 +1,1 @@
+{"schema":1,"places":[{"kind":"peak","name":"Fixture Peak","osm":"node/30","ele_m":642,"xyz":[40.0,42.6,-155.0]},{"kind":"hut","name":"Fixture Hut","osm":"node/31","ele_m":572,"xyz":[-30.0,-28.4,100.0]},{"kind":"spring","name":"Fixture Spring","osm":"node/32","xyz":[-120.0,10.5,-30.0]}]}

@@ -104,7 +104,7 @@ def collect(raw, half):
                 if key not in item(kind, w)["routes"]:
                     item(kind, w)["routes"].append(key)
         elif route in SKI_ROUTES:
-            have = [w for w in wids if usable(w) and ways[w][1].get("piste:type") in PISTE_TYPES]
+            have = [w for w in wids if usable(w)]      # all member ways belong to the run (section 5.1); only a way with `piste:type` gets a band
             if not have:
                 continue
             meta[key] = {"kind": "piste", "tags": tags, "members": wids, "complete": False}
@@ -128,7 +128,7 @@ def collect(raw, half):
     scene = box(-half, -half, half, half)
     parts = []
     for (kind, wid), it in sorted(items.items()):
-        if kind == "piste":
+        if kind == "piste" and it["tags"].get("piste:type") in PISTE_TYPES:
             pts = [xy[r] for r in it["refs"] if r in xy]
             parts.append(LineString(pts).buffer(PISTE_HALF_WIDTH_M[it["tags"]["piste:type"]], cap_style="flat", join_style="round"))
     for _oid, tags, geom, src in raw["polys"]:

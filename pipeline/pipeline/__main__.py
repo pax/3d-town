@@ -28,6 +28,10 @@ def main():
         tiled = REPO / "viewer/public/towns/fixture-tiled" if a.out is None else a.out.with_name(a.out.name + "-tiled")
         m = build_tiled_fixture(tiled)
         print(f"tiled fixture written to {tiled}: {len(m['tiles']['list'])} tiles, {m['stats']}")
+        from .fixture import build_area_fixture
+        area = REPO / "viewer/public/towns/fixture-area" if a.out is None else a.out.with_name(a.out.name + "-area")
+        m = build_area_fixture(area)
+        print(f"area fixture written to {area}: {len(m['tiles']['list'])} tiles, {m['stats']['routes']}")
     elif a.command == "build":
         from .build import build_town
         build_town(a.town, a.out)
