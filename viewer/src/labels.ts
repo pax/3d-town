@@ -104,6 +104,11 @@ export function sourceRows(b: Building): CardRow[] {
   }
   if (typeof s?.n === 'number' && s.dataset === 'local type median') rows.push({ label: 'Eșantion', value: `${s.n} clădiri` });
   if (typeof b.eave_m === 'number' && b.roof_shape !== 'flat' && b.eave_m !== b.height_m) rows.push({ label: 'Până la streașină', value: formatHeight(b.eave_m) });
+  if (b.height_method === 'osm_levels') {
+    // contract v2.22: the height is a conversion, not a measurement (3 m a level, up to 3 m more for a pitched roof)
+    const roof = !!s?.rule?.includes('roof');
+    rows.push({ label: 'Înălțimea', value: 'Calculată din numărul de etaje: 3 m pe etaj', hint: roof ? 'La acoperișul în pante se adaugă până la 3 m.' : undefined });
+  }
   if (typeof b.levels === 'number') rows.push({ label: 'Etaje', value: String(b.levels) });
   const roof = roofLabel(b.roof_shape);
   if (roof) rows.push({ label: 'Acoperiș', value: roof });
@@ -181,4 +186,4 @@ export function releaseNotice(m: { licence?: string; sources: { name: string; li
 }
 
 /** True when the height is an estimate that the visitor must see labelled as such. */
-export const isEstimate = (b: Building): boolean => b.height_method === 'eubucco_estimate' || b.height_method === 'eubucco_area' || b.height_method === 'default' || b.height_method === 'landmark_model';
+export const isEstimate = (b: Building): boolean => b.height_method === 'osm_levels' || b.height_method === 'eubucco_estimate' || b.height_method === 'eubucco_area' || b.height_method === 'default' || b.height_method === 'landmark_model';

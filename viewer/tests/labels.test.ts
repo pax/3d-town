@@ -140,3 +140,17 @@ describe('card of a building with parts', () => {
     expect(groupCard('way/10', { name: null, kind: 'building', height_m: 9, top: 1, fids: [1, 2] }, undefined).title).toBe('Clădire fără nume');
   });
 });
+
+describe('height from levels (contract v2.22)', () => {
+  const lv = b({ height_method: 'osm_levels', levels: 3, height_source: { dataset: 'OpenStreetMap', rule: '3 m per level, roof rises up to 3 m above the eave' } });
+  it('says that the height is a conversion, and is an estimate', () => {
+    const r = sourceRows(lv).find((x) => x.label === 'Înălțimea');
+    expect(r?.value).toBe('Calculată din numărul de etaje: 3 m pe etaj');
+    expect(r?.hint).toMatch(/3 m/);
+    expect(isEstimate(lv)).toBe(true);
+  });
+  it('leaves the roof hint out for a flat roof', () => {
+    const flat = b({ height_method: 'osm_levels', levels: 3, height_source: { dataset: 'OpenStreetMap', rule: '3 m per level' } });
+    expect(sourceRows(flat).find((x) => x.label === 'Înălțimea')?.hint).toBeUndefined();
+  });
+});
