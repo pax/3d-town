@@ -791,3 +791,11 @@
 - **Checks (overseer):** aerial tests on merged `main`: 29 passed.
 - **Decided (agent, accepted):** a piece file without a pin stops the fetch, because it cannot be checked. Cost: a fetch interrupted between rename and pin needs the `mv` step. Not tested: a real refetch against the service; a grid that grows from one piece to several.
 - **Side effect seen:** the builds and `Ortho` rewrite `pipeline/sources.lock.json` (backlog line on `SOURCES.json`); the agent reverted it.
+
+### 2026-12-18 — Brief 68: selection reach, card Share, tile retry (Sonnet; overseer merged; audit findings 3 and 4)
+
+- **Done:** a link with `s=` and no camera centres the building in the free map area before the first tile request, on every layout. A link with a camera keeps it; the card shows "Arată clădirea" while the roof is outside the free area. `revealAboveCard` pans in x and y. The card has its own Share button. A failed tile retries after 2, 4 and 8 s; after the fourth failure a toast offers "Reîncearcă"; the overview stays.
+- **Measured (agent), roof point in px, Brașov:** 1000 × 750 `way/272864769`: (1496, −519) → (500, 374). 390 × 844 `way/272883913`: (−25, 208) → (164, 233). 844 × 390 `way/272864769`: (940, −270) → (422, 195). e2e: Brașov 142 checks, fixture 91, all passed; 56 unit tests.
+- **Checks (overseer):** merged `main`: `pnpm build`, 56 unit tests, fixture e2e all passed. Own screenshots at the three sizes: the roof is in the free area; the card Share shows. The agent had changed the e2e port to 5185; I set it back to 5198.
+- **Not done:** no zoom change for a building larger than the free area; a resize with an open card does not reveal again; only aborted requests tested, not real network faults. The Info button of the side column is still hidden at 844 × 390 (off screen) and under the card at 390 × 844.
+- **Decided (agent, accepted):** retry delays 2, 4, 8 s; a 24 px margin inside the free area. The card got a second small change ("Arată clădirea" link under the kind line); ro3d-meta0 was told.
