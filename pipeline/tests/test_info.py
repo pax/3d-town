@@ -11,7 +11,7 @@ def _b(fid, poly, osm, tags=None, parent=None):
 
 def test_address_tags_and_pois():
     big, small = box(0, 0, 20, 20), box(2, 2, 6, 6)
-    bs = [_b(1, big, "way/1", {"addr:street": "Strada A", "addr:housenumber": "3", "wikipedia": "ro:X", "colour": "red", "ref:RO:lmi": "BV-II-m-B-1"}),
+    bs = [_b(1, big, "way/1", {"addr:street": "Strada A", "addr:housenumber": "3", "wikipedia": "ro:X", "colour": "red", "building": "yes", "ref:RO:lmi": "BV-II-m-B-1"}),
           _b(2, small, "way/2", {"addr:place": "Sat", "addr:housenumber": "9"})]
     pts = {"node/5": ((3, 3), {"addr:street": "Strada B", "addr:housenumber": "1"}),      # inside both: the smaller footprint
            "node/4": ((10, 10), {"amenity": "cafe", "name": "Café", "addr:street": "Strada A", "addr:housenumber": "3", "website": "https://x.ro"}),

@@ -26,7 +26,7 @@ def _address(tg):
 
 
 def _tags(tg):
-    out = {k: tg[k] for k in TAG_ALLOW if k in tg}
+    out = {k: tg[k] for k in TAG_ALLOW if k in tg and not (k == "building" and tg[k] == "yes")}      # `building=yes` is no detail (measured: it would give every building a record)
     if "ref:RO:LMI" not in out and "ref:RO:lmi" in tg:
         out["ref:RO:LMI"] = tg["ref:RO:lmi"]
     return out
