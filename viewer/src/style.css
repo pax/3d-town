@@ -87,5 +87,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 @media (max-width: 600px) {
   #card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   #legend { bottom: auto; top: 56px; }
+  #display { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
+  #display:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
   #credit-line { font-size: 11px; }
 }
