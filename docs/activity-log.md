@@ -754,3 +754,9 @@
 - **Checks (overseer):** releases copied from the agent's worktree (main differs from its base in documents only). e2e ALL PASSED on the four towns and the fixture; first view Râșnov 2.75 MB, Făgăraș 2.73, Alba Iulia 2.68, Hunedoara 2.80. 56 viewer tests.
 - **Seen (overseer):** Râșnov home view: the old town, the wooded hill and the citadel outline read well. Făgăraș: fortress, moat and centre read well; the corner towers are flat cylinders. Alba Iulia: barracks in a park, no star fortress at all. Hunedoara: the castle is a cluster of grey and orange blocks on flat ground, with a large slab beside it.
 - **Decided:** all four stay in the index. Cost: Alba Iulia and Hunedoara show without the thing they are known for until a model or the fortification layer exists.
+
+### 2026-12-18 — Push and preview upload of `9ab2362` (overseer, on the owner's word)
+
+- **Done:** `main` pushed (`bc986b2..9ab2362`, 59 commits). Preview uploaded with thirteen towns, the landing index and the aerial switches. Host backup `3d-town-backup-20261218-2146/`.
+- **Checked:** second dry run sends 0 files; the address answers 401 without a login. No page load in a browser after the upload.
+- **Decided (owner):** start Viscri; skip Yogyakarta.
