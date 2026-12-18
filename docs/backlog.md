@@ -211,6 +211,13 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Recognition: offer a castle view and a square view in Hunedoara (1.2 km apart); a thumbnail camera chosen apart from the opening camera; Alba Iulia: model one bastion with its walls and check two bearings. All 1,956 records without OSM reference are flat (417 of 545 flat roofs in Făgăraș): sample roofs by area before any rule.
 - [ ] Release check: compare counts, source changes and the same camera views with the previous release; rebuild once without an optional source and check geometry and credits.
 
+## Building info and information layers (owner, 2026-12-18; session ro3d-meta0, briefs 80-89)
+
+- [~] (ro3d-meta0, 2026-12-18, branch `brief-80`) Addresses and OSM details on the building card: `info.json`, contract v2.21 (brief 80).
+- [ ] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0): the heritage list (LMI), the public fountains map, other placemarks. Handoff proposed to GISint0: one GeoJSON per layer (EPSG:4326, stable ids, `title`, `kind`, `osm`, `lmi`, `fields`) plus a meta file with source and licence. Join order: OSM ref, LMI code against `ref:RO:LMI`, point in footprint; unmatched features become pins. Contract and brief after the first Brașov sample.
+- [ ] Waits for owner: licence of the public fountains map (a third-party Google My Maps). Who made it, and does the author allow reuse? It is user content, not Google imagery, but its terms are unknown. Each layer stays a separate file with its own licence, apart from the ODbL release.
+- [ ] Search by address in the viewer (after brief 80 shows the address coverage).
+
 ## Needs a person
 
 
