@@ -746,3 +746,11 @@
 - **Measured, Yogyakarta (1.5 km at the Kraton):** 8,947 OSM buildings, median 80 m²; Microsoft adds 1.7% area; height tags on 7.3%. 3D-GloBFP: about 4.7 m for almost every building, 9.5% one-to-one matches. Microsoft heights all −1. OpenAerialMap: 0 images. Terrain falls about 10 m over 1.5 km.
 - **Decided (overseer):** nothing built. Both go to the owner. My recommendation: Viscri next as a bare scene; Yogyakarta not now, because without heights and without a photo the scene would be a field of equal low blocks.
 - **Not verified:** height accuracy in the villages; licences of the Commons plans; a real build in a southern UTM zone.
+
+### 2026-12-18 — Brief 64: four new towns (Sonnet; overseer merged; owner request)
+
+- **Done:** `towns/{rasnov,fagaras,alba-iulia,hunedoara}/town.yaml`, four entries in `index.json`, pins in `sources.lock.json` (orthophoto windows 64.4 MB in total, terrain windows 7 to 10 KB each; RO42 was already pinned). No pipeline code changed.
+- **Measured (agent):** Râșnov 1,944 buildings, 3.1% default heights, photo shift (+1.00, −1.00) m, gain 1.061. Făgăraș 2,464, 12%, (+1.25, −0.75), gain 1.167. Alba Iulia 1,765, 6.3%, (+1.50, −4.50), gain 1.128. Hunedoara 2,389, 0.4%, (+1.75, +0.25), gain 1.022, accepted by sharpness 1.125. 545 passed, 30 skipped; Făgăraș two builds identical; Sibiu unchanged.
+- **Checks (overseer):** releases copied from the agent's worktree (main differs from its base in documents only). e2e ALL PASSED on the four towns and the fixture; first view Râșnov 2.75 MB, Făgăraș 2.73, Alba Iulia 2.68, Hunedoara 2.80. 56 viewer tests.
+- **Seen (overseer):** Râșnov home view: the old town, the wooded hill and the citadel outline read well. Făgăraș: fortress, moat and centre read well; the corner towers are flat cylinders. Alba Iulia: barracks in a park, no star fortress at all. Hunedoara: the castle is a cluster of grey and orange blocks on flat ground, with a large slab beside it.
+- **Decided:** all four stay in the index. Cost: Alba Iulia and Hunedoara show without the thing they are known for until a model or the fortification layer exists.

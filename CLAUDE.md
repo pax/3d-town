@@ -4,12 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## State of the project
 
-A working pilot exists. A Python pipeline builds a town centre into a static release. A Three.js viewer displays it. Nine towns build:
+A working pilot exists. A Python pipeline builds a town centre into a static release. A Three.js viewer displays it. Thirteen towns build:
 
 - Brașov: 2.5 × 2.5 km around Piața Sfatului, 25 tiles, eleven landmark models, town walls and the sign on Tâmpa.
 - Sighișoara: 1.5 km, 9 tiles, twelve landmark models.
 - Sibiu and Oradea: 500 × 500 m, one file each. Oradea has default heights for 61% of its buildings.
 - Cluj-Napoca, Constanța, Iași, Timișoara, Ploiești: 1.5 km, 9 tiles each, no landmark models yet.
+- Râșnov, Făgăraș, Alba Iulia, Hunedoara: 1.5 km, 9 tiles each, no landmark models (the castle and the fortresses are plain blocks).
 
 `docs/data-sources.md` lists all data sources and a measured readiness ranking of 66 towns.
 
