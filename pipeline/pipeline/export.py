@@ -209,10 +209,10 @@ def _group_table(buildings):
 
 def selection_count(buildings):
     """`stats.selections` (contract v2.22): what a visitor can select inside the detailed square. One for each group that is not
-    context, plus one for each record without a `parent` that has `kind: building`."""
+    context, plus one for each record without a `parent` that is not context (buildings and landmark models)."""
     groups = _group_table(buildings)
     return (sum(g["kind"] != "context" for g in groups.values())
-            + sum(b.parent is None and b.kind == "building" for b in buildings))
+            + sum(b.parent is None and b.kind != "context" for b in buildings))
 
 
 def _buildings_json(table, buildings):

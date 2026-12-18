@@ -14,6 +14,7 @@ export interface SourceCredit {
   licence_url?: string;
   /** What the pipeline changed in this source (v1.2). */
   changes?: string;
+  caveat?: string;
   credit: string;
   url?: string;
 }

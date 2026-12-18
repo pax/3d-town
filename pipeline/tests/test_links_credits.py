@@ -34,9 +34,9 @@ def test_src_survives_an_inserted_outline():
 
 def test_selections_counts_groups_and_loose_buildings():
     bs = [osm(1, "way/1"), osm(2, "way/2", parent="way/9"), osm(3, "way/3", parent="way/9"),     # one group
-          osm(4, "way/4", kind="context"), osm(5, "way/5", kind="landmark"),                      # not counted
+          osm(4, "way/4", kind="context"), osm(5, "way/5", kind="landmark"),                      # a landmark counts
           osm(6, "way/6", parent="way/8", kind="context"), eub(7, "x-0")]                         # a context group; one loose
-    assert selection_count(bs) == 3
+    assert selection_count(bs) == 4
     assert json.loads(_buildings_json(_building_table(bs), bs))["schema"] == 1
 
 
@@ -47,7 +47,7 @@ def test_selections_reproduce_the_sibiu_audit():
         return
     d = json.loads(path.read_text())
     groups, recs = d.get("groups", {}), d["buildings"]
-    n = sum(g["kind"] != "context" for g in groups.values()) + sum("parent" not in r and r["kind"] == "building" for r in recs.values())
+    n = sum(g["kind"] != "context" for g in groups.values()) + sum("parent" not in r and r["kind"] != "context" for r in recs.values())
     assert len(recs) == 1077 and n == 310
 
 

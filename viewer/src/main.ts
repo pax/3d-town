@@ -640,6 +640,7 @@ async function start(): Promise<void> {
       li.append('. ');
     }
     if (s.changes) li.append(`Modificări: ${s.changes.replace(/[.\s]+$/, '')}. `);
+    if (s.caveat) li.append(`Rezervă: ${s.caveat.replace(/[.\s]+$/, '')}. `);
     if (safe(s.url)) li.append(link('Sursa datelor', s.url));
     list.append(li);
   }
