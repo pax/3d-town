@@ -65,6 +65,7 @@ class Building:
     parent: str | None = None        # OSM id of the outline when this record is one piece of a building with parts (brief 28)
     aerial: object = None            # aerial.RoofColour when the town switches `aerial.roof_colour` on (brief 36); None: palette colour
     roof_rgb: tuple | None = None    # the roof colour the scene used, set only when `aerial` decided it
+    roof_palette_rgb: tuple | None = None   # brief 58: the palette colour of the same roof without the aerial stage (set with `roof_rgb`)
 
 
 class Layer:
@@ -134,6 +135,8 @@ def building_roof_color(b, seed, shape):
         c = b.aerial.rgb(b.fid, seed, shape)
         if c is not None:
             b.roof_rgb = tuple(c)
+            # without the aerial stage a roof kept pitched by the tile hint would be flat: the palette colour is the one of the flat rule
+            b.roof_palette_rgb = roof_color(b.fid, seed, "flat" if b.roof_reason == "aerial_tile" else shape)
             return b.roof_rgb
     return roof_color(b.fid, seed, shape)
 

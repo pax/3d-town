@@ -31,6 +31,17 @@ describe('hash round trip', () => {
     expect(encodeHash({ ...base, ...decodeHash(h) })).toBe(h);
   });
 
+  it('writes the aerial switches that are off, and reads them back', () => {
+    expect(encodeHash({ ...base, off: [] })).toBe(encodeHash(base));
+    const h = encodeHash({ ...base, overlay: 'colour', off: ['roof', 'green'] });
+    expect(h).toContain('o=colour&x=roof,green');
+    const d = decodeHash(h);
+    expect(d.overlay).toBe('colour');
+    expect(d.off).toEqual(['roof', 'green']);
+    expect(decodeHash('t=a&x=roof,zzz,roof').off).toEqual(['roof']);
+    expect(decodeHash('t=a').off).toBeUndefined();
+  });
+
   it('clamps tilt and zoom, and ignores garbage', () => {
     const d = decodeHash('t=a b&p=5&z=99&c=1&s=x&o=zzz');
     expect(d.town).toBeUndefined();

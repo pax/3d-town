@@ -231,3 +231,18 @@ def test_window_pieces_cover_the_window_within_the_service_limit():
     assert bb[2] - bb[0] >= 2500 + 2 * 50 - 1
     cfg["aerial"]["margin_m"] = 150
     assert len(aerial.pieces(aerial.window_bbox({**cfg, "size_m": 1500}, 0.0, 0.0))) == 1
+
+
+def test_palette_colour_is_recorded_for_the_viewer_switch():
+    """Brief 58: a record with an aerial colour also has the palette colour; a palette roof has neither. A tile-hint roof takes the flat palette tone."""
+    from pipeline.export import _building_table
+    b = b_(7, box(0, 0, 10, 10))
+    building_roof_color(b, 1, "gabled")
+    assert b.roof_palette_rgb is None and "roof_palette" not in _building_table([b])["7"]
+    b.aerial = aerial.RoofColour("trusted", "red", 0.5, 100, 0.8)
+    building_roof_color(b, 1, "gabled")
+    rec = _building_table([b])["7"]
+    assert b.roof_palette_rgb == roof_color(7, 1, "gabled") and rec["roof_palette"] == "#%02x%02x%02x" % roof_color(7, 1, "gabled") and rec["roof_colour"] != rec["roof_palette"]
+    b.roof_reason = "aerial_tile"
+    building_roof_color(b, 1, "gabled")
+    assert b.roof_palette_rgb == roof_color(7, 1, "flat")

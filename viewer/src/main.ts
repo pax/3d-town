@@ -18,8 +18,8 @@ import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './feat
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
-import { TownMissing, buildHighlight, fidOfHit, groundNear, loadTown, setOverlay, type Town } from './town';
-import type { Overlay, ViewState } from './types';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
+import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -218,7 +218,9 @@ async function start(): Promise<void> {
     selected: null,
     group: null,
     overlay: initial.overlay ?? 'none',
+    off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
   };
+  for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
   const resize = (): void => {
     // The credit line can wrap on a narrow screen: the card and the toast sit above it.
@@ -459,33 +461,85 @@ async function start(): Promise<void> {
   const NOT_FOUND = 'Clădirea din link nu există în această ediție.';
 
   // ---- overlay and legend ----
-  function setOverlayState(o: Overlay): void {
-    state.overlay = o;
-    setOverlay(town, o === 'method');
-    $('btn-overlay').setAttribute('aria-pressed', String(o === 'method'));
-    $('legend').hidden = o !== 'method';
-    requestRender();
-    scheduleHash();
-  }
   const legend = $('legend-list');
-  const counts = m.stats.by_height_method;
-  const shown = [...METHODS, ...Object.keys(counts).filter((k) => !METHODS.some((x) => x.key === k)).map((k) => methodInfo(k))];
-  for (const mi of shown) {
-    const n = counts[mi.key] ?? 0;
-    if (!n) continue;
+  function legendRow(colour: string, text: string, n: number): void {
+    if (!n) return;
     const li = document.createElement('li');
     const sw = document.createElement('span');
     sw.className = 'sw';
-    sw.style.background = mi.colour;
+    sw.style.background = colour;
     const label = document.createElement('span');
-    label.textContent = mi.label;
+    label.textContent = text;
     const num = document.createElement('span');
     num.className = 'n';
     num.textContent = String(n);
     li.append(sw, label, num);
     legend.append(li);
   }
+  function fillLegend(o: Overlay): void {
+    legend.replaceChildren();
+    $('legend-title').textContent = o === 'colour' ? 'Sursa culorii acoperișului' : 'Sursa înălțimii';
+    if (o === 'colour') {
+      const n: Record<ColourSource, number> = { photo: 0, neighbour: 0, palette: 0, other: 0 };
+      for (const b of town.buildings.values()) n[colourSource(b)]++;
+      const names: Record<ColourSource, string> = { photo: 'Din aerofoto', neighbour: 'După vecini', palette: 'Din paletă', other: 'Alte clădiri' };
+      for (const k of ['photo', 'neighbour', 'palette', 'other'] as ColourSource[]) if (n[k]) legendRow(SOURCE_COLOUR[k], names[k], n[k]);
+      return;
+    }
+    const counts = m.stats.by_height_method;
+    const shown = [...METHODS, ...Object.keys(counts).filter((k) => !METHODS.some((x) => x.key === k)).map((k) => methodInfo(k))];
+    for (const mi of shown) legendRow(mi.colour, mi.label, counts[mi.key] ?? 0);
+  }
+  const sourceBox = $<HTMLInputElement>('display').querySelector<HTMLInputElement>('[data-key="source"] input')!;
+  function setOverlayState(o: Overlay): void {
+    if (o === 'colour' && !town.aerial.has.roof) o = 'none';
+    state.overlay = o;
+    setOverlay(town, o);
+    $('btn-overlay').setAttribute('aria-pressed', String(o === 'method'));
+    sourceBox.checked = o === 'colour';
+    fillLegend(o);
+    $('legend').hidden = o === 'none';
+    requestRender();
+    scheduleHash();
+  }
   $('btn-overlay').addEventListener('click', () => setOverlayState(state.overlay === 'method' ? 'none' : 'method'));
+
+  // ---- display menu: details from the aerial photo (contract v2.20) ----
+  const displayMenu = $('display');
+  const displayBtn = $('btn-display');
+  const boxes = new Map<AerialOff, HTMLInputElement>();
+  for (const k of ['roof', 'trees', 'green'] as AerialOff[]) {
+    const row = displayMenu.querySelector<HTMLElement>(`[data-key="${k}"]`)!;
+    const box = row.querySelector('input')!;
+    const has = town.aerial.has[k];
+    row.hidden = !has;
+    if (k === 'roof') (row.nextElementSibling as HTMLElement).hidden = !has;
+    box.checked = town.aerial.on[k];
+    boxes.set(k, box);
+    box.addEventListener('change', () => applyAerial(k, box.checked));
+  }
+  displayMenu.querySelector<HTMLElement>('[data-key="source"]')!.hidden = !town.aerial.has.roof;
+  sourceBox.addEventListener('change', () => setOverlayState(sourceBox.checked ? 'colour' : 'none'));
+  function applyAerial(k: AerialOff, on: boolean): void {
+    setAerial(town, k, on);
+    boxes.get(k)!.checked = on;
+    state.off = (['roof', 'trees', 'green'] as AerialOff[]).filter((x) => town.aerial.has[x] && !town.aerial.on[x]);
+    requestRender();
+    scheduleHash();
+  }
+  if (town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green) {
+    displayBtn.hidden = false;
+    displayBtn.addEventListener('click', () => {
+      displayMenu.hidden = !displayMenu.hidden;
+      displayBtn.setAttribute('aria-expanded', String(!displayMenu.hidden));
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!displayMenu.hidden && !displayMenu.contains(e.target as Node) && !displayBtn.contains(e.target as Node)) {
+        displayMenu.hidden = true;
+        displayBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
 
   // ---- credits ----
   const panel = $('panel');
@@ -735,6 +789,7 @@ async function start(): Promise<void> {
     endFirstView();
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
+    for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
   });
   if (town.tiles) {
@@ -807,6 +862,19 @@ async function start(): Promise<void> {
     },
     /** 1 while the wall shader draws the windows, 0 under the source overlay (tests). */
     fxWindows: (): number => fxWindows.value,
+    /** The aerial switches: what the release has and what is on (tests). */
+    aerial: (): Town['aerial'] => town.aerial,
+    /** The distinct vertex colours (sRGB hex) of building `fid` on every mesh that holds it (tests). */
+    vertexColours(fid: number): string[] {
+      const out = new Set<string>();
+      for (const p of town.pick) {
+        const c = p.mesh.geometry.getAttribute('color');
+        for (let v = 0; v < p.feature.count; v++) {
+          if (Math.round(p.feature.getX(v)) === fid) out.add(`#${new Color().setRGB(c.getX(v), c.getY(v), c.getZ(v)).getHexString()}`);
+        }
+      }
+      return [...out];
+    },
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
     /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */

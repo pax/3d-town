@@ -47,6 +47,9 @@
     <button id="btn-overlay" type="button" aria-label="Colorează după sursa înălțimii" aria-pressed="false" title="Colorează după sursa înălțimii">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="#e8962b"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="#2d7fd1"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="#2f9e6b"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="#c9473d"/></svg>
     </button>
+    <button id="btn-display" type="button" hidden aria-label="Detalii din aerofoto" aria-expanded="false" aria-controls="display" title="Detalii din aerofoto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 14 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
     <button id="btn-share" type="button" aria-label="Copiază linkul" title="Copiază linkul">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
@@ -55,8 +58,18 @@
     </button>
   </nav>
 
+  <section id="display" hidden aria-label="Detalii din aerofoto">
+    <h3>Detalii din aerofoto</h3>
+    <label data-key="roof"><input type="checkbox" checked /> Culorile acoperișurilor</label>
+    <p>Oprit: culoarea vine din paletă. Se schimbă doar culoarea, nu și forma acoperișului.</p>
+    <label data-key="trees"><input type="checkbox" checked /> Copacii</label>
+    <label data-key="green"><input type="checkbox" checked /> Verdeața curților</label>
+    <h3>Pentru comparație</h3>
+    <label data-key="source"><input type="checkbox" /> Sursa culorii acoperișului</label>
+  </section>
+
   <section id="legend" hidden aria-label="Legenda sursei înălțimii">
-    <h3>Sursa înălțimii</h3>
+    <h3 id="legend-title">Sursa înălțimii</h3>
     <ul id="legend-list"></ul>
   </section>
 
