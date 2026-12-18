@@ -177,7 +177,8 @@ def _building_table(buildings):
         if b.parent is not None:
             table[str(b.fid)]["parent"] = b.parent
         if b.roof_rgb is not None and b.aerial is not None:          # contract v2.9: the roof colour came from the aerial stage
-            table[str(b.fid)].update(roof_colour="#%02x%02x%02x" % b.roof_rgb, roof_family=b.aerial.family, roof_source=b.aerial.source())
+            table[str(b.fid)].update(roof_colour="#%02x%02x%02x" % b.roof_rgb, roof_family=b.aerial.family, roof_source=b.aerial.source(),
+                                      roof_palette="#%02x%02x%02x" % b.roof_palette_rgb)       # brief 58: the viewer switch
     return table
 
 
