@@ -16,6 +16,7 @@ import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
+import { createInfoCard } from './info';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
@@ -219,6 +220,7 @@ async function start(): Promise<void> {
   const cam = new TabletopCamera(extent);
 
   // ---- state ----
+  const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups); // brief 80
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -317,6 +319,7 @@ async function start(): Promise<void> {
     firstView = false;
     clearTimeout(firstViewTimer);
     log('first view over');
+    void infoCard.load();
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -436,6 +439,8 @@ async function start(): Promise<void> {
 
   function renderCard(fid: number | null, group: string | null = null): void {
     const card = $('card');
+    infoCard.show();
+    if (fid !== null) void infoCard.load();
     if (fid === null) {
       card.hidden = true;
       return;

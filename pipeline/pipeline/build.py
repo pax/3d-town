@@ -16,6 +16,7 @@ from . import fetch
 from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
+from . import info as info_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
@@ -370,6 +371,7 @@ def _build_town(town_yaml, out_dir, cfg):
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+    cfg["_info"] = info_mod.build_info(buildings, feats["points"], {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]})      # brief 80
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
