@@ -237,13 +237,44 @@ def read_window(path, bounds):
         return src.read(1, window=win).astype("float64"), src.window_transform(win)
 
 
-def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:3844"):
+T1_OPEN_MIN_CELLS = 200      # an area scene: fewer open-ground cells than this, and T1 compares all cells with the wide limit
+T1_LIMIT_M, T1_LIMIT_ALL_M = 10.0, 25.0
+
+
+def t1_open_ground(gedtm, tf, glo, glo_tf, e0, n0, half, crs, wood):
+    """T1 for an area scene (docs/specs/trails.md section 3). Compare the medians of GEDTM30 and GLO-30 on the GEDTM30 cells whose
+    centre lies inside the scene square and outside `wood` (local metres). The canopy lifts GLO-30 under a forest; a wooded mountain
+    would fail the town rule. Fewer than T1_OPEN_MIN_CELLS such cells: compare all cells in the square, limit T1_LIMIT_ALL_M.
+    Return (difference in metres, cells used, limit in metres, GEDTM30 median, GLO-30 median, open cells, cells in the square)."""
+    import rasterio.transform
+    from pyproj import Transformer
+    rows, cols = np.indices(gedtm.shape)
+    lon, lat = rasterio.transform.xy(tf, rows.ravel(), cols.ravel())
+    x, y = Transformer.from_crs(4326, crs, always_xy=True).transform(np.asarray(lon), np.asarray(lat))
+    x, y = x - e0, y - n0
+    inside = (np.abs(x) <= half) & (np.abs(y) <= half)
+    gr, gc = rasterio.transform.rowcol(glo_tf, lon, lat)
+    gr, gc = np.clip(np.asarray(gr), 0, glo.shape[0] - 1), np.clip(np.asarray(gc), 0, glo.shape[1] - 1)
+    g, o = gedtm.ravel(), glo[gr, gc]
+    open_ = inside & ~shapely.contains_xy(wood, x, y) if wood is not None and not wood.is_empty else inside
+    n_open, n_all = int(open_.sum()), int(inside.sum())
+    if n_open >= T1_OPEN_MIN_CELLS:
+        use, limit = open_, T1_LIMIT_M
+    else:
+        use, limit = inside, T1_LIMIT_ALL_M
+        log.warning("T1: only %d open-ground cells (under %d): all %d cells, limit %.0f m", n_open, T1_OPEN_MIN_CELLS, n_all, limit)
+    mg, mo = float(np.median(g[use])), float(np.median(o[use]))
+    return mg - mo, int(use.sum()), limit, mg, mo, n_open, n_all
+
+
+def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:3844", open_ground=None):
     """Absolute elevations on the grid (rows = north ascending). `source`: 'gedtm30' or 'glo30'.
 
     gedtm30: the pinned window. glo30: the Copernicus tile (or a list of the tiles that touch the window; `read_window`
     merges them), with a 5 x 5 grey opening and no blur. Both are resampled once to the grid (cubic spline, in `crs`,
     nodes at multiples of `cell` from the origin). The T1 check of docs/specs/terrain.md stops the build when the two
-    sources disagree. `window_path` None (source 'glo30' only): no GEDTM30 window is pinned, the GLO-30 window comes from
+    sources disagree. `open_ground`: None (a town: T1 compares all cells of the window), or the wooded ground as a geometry in
+    local metres (an area scene: T1 compares the cells outside it, see `t1_open_ground`). `window_path` None (source 'glo30' only): no GEDTM30 window is pinned, the GLO-30 window comes from
     the scene square and T1 is not run.
     """
     import rasterio
@@ -270,9 +301,14 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:38
     if gedtm is not None:
         if not np.isfinite(gedtm).all() or (gedtm > 1e6).any():
             raise RuntimeError("T1: the GEDTM30 window holds NoData cells")
-        diff = float(np.median(gedtm) - np.median(glo))
-        log.info("T1: GEDTM30 median %.1f m, GLO-30 median %.1f m (difference %.1f m)", np.median(gedtm), np.median(glo), diff)
-        if abs(diff) > 10:
+        if open_ground is not None:
+            diff, used, limit, mg, mo, n_open, n_all = t1_open_ground(gedtm, tf, glo, glo_tf, e0, n0, half, crs, open_ground)
+            log.info("T1 (open ground): %d of %d cells in the square lie outside the wooded ground, %d used; GEDTM30 median %.1f m, "
+                     "GLO-30 median %.1f m (difference %.1f m, limit %.0f m)", n_open, n_all, used, mg, mo, diff, limit)
+        else:
+            diff, limit = float(np.median(gedtm) - np.median(glo)), 10
+            log.info("T1: GEDTM30 median %.1f m, GLO-30 median %.1f m (difference %.1f m)", np.median(gedtm), np.median(glo), diff)
+        if abs(diff) > limit:
             raise RuntimeError(f"T1: the medians of GEDTM30 and GLO-30 differ by {diff:.1f} m")
     if source == "gedtm30":
         arr, src_tf = gedtm, tf

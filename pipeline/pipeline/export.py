@@ -275,6 +275,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
+    if town.get("kind") == "area":      # scene contract vA.1: written only for an area
+        manifest["kind"] = "area"
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -166,6 +166,14 @@ def _build_town(town_yaml, out_dir, cfg):
     use_forest = bool(cfg.get("forest", False))
     if use_forest and not tiling:
         raise ValueError("forest needs a tiled scene: set tile_m")
+    kind = cfg.get("kind", "town")      # scene contract vA.1: `area` is a mountain scene (docs/specs/trails.md)
+    if kind not in ("town", "area"):
+        raise ValueError(f"kind must be town or area, not {kind!r}")
+    if kind == "area" and not (tiling and use_forest):
+        raise ValueError("kind area needs a tiled scene with forest: set tile_m and forest: true")
+    cell_m = float((cfg.get("terrain") or {}).get("cell_m", CELL_M))
+    if cell_m <= 0 or abs(size / 2 / cell_m - round(size / 2 / cell_m)) > 1e-9:
+        raise ValueError(f"terrain.cell_m {cell_m} must divide half the scene size {size / 2}")
     lon0, lat0 = cfg["centre"]["lon"], cfg["centre"]["lat"]
     # town.yaml keys of brief 42 (docs/guide/porting-gaps.md); each default gives the behaviour of the Romanian towns
     crs = cfg.get("crs", "EPSG:3844")                                   # the metric grid of the scene (any projected CRS in metres)
@@ -271,10 +279,15 @@ def _build_town(town_yaml, out_dir, cfg):
         # the T1 check still needs a GEDTM30 window to compare with: use it when it is pinned
         pinned = fetch.SOURCES / f"gedtm30_{tid}_window.tif"
         gedtm_path = pinned if pinned.exists() else None
-    elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, CELL_M, crs)
-    probe = Terrain(half_ter, CELL_M, elev, 0.0)
+    # an area scene: T1 compares the two sources outside the wooded polygons (trails.md section 3); they are known from the features
+    open_ground = None
+    if kind == "area":
+        parts = [g for g in feats["forest"] if g is not None and not g.is_empty]
+        open_ground = shapely.make_valid(unary_union(parts)) if parts else shapely.Polygon()
+    elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, cell_m, crs, open_ground=open_ground)
+    probe = Terrain(half_ter, cell_m, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
-    terrain = Terrain(half_ter, CELL_M, elev, elevation0)
+    terrain = Terrain(half_ter, cell_m, elev, elevation0)
     terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
     sea = sea_setup(raw, feats, terrain, terrain_box, elevation0, sea_level)
 
@@ -369,7 +382,11 @@ def _build_town(town_yaml, out_dir, cfg):
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
-            forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+            if kind == "area":      # trails.md section 4: no release cap, a cap for each tile
+                forest_points = forest_mod.cap_per_tile(
+                    forest_mod.scatter(free, forest_mod.SPACING_M, seed, max_trees=None), tiling, forest_mod.MAX_TILE_TREES, seed)
+            else:
+                forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
@@ -490,7 +507,9 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks, aerial_extra = extra
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra)
-    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
+    # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
+    overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
+                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area")
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
@@ -503,9 +522,10 @@ T7_MIN_SHARE = 0.98
 LAST_T7 = {}        # the numbers of the last summary, for tests (M3)
 
 
-def t7_report(buildings, bases):
+def t7_report(buildings, bases, area=False):
     """T7 (terrain.md sections 10 and 11): the share of the detailed buildings whose highest outline sample lies at
-    most 3 m above the floor. Fills `LAST_T7`, warns in the log when the share is under 98 %, and returns the dict."""
+    most 3 m above the floor. Fills `LAST_T7`, warns in the log when the share is under 98 %, and returns the dict.
+    An area scene (`area`) logs the share as information (trails.md section 3)."""
     det = {b.fid: b for b in buildings if b.fid in bases and b.kind != "context"}
     ctx = {b.fid: b for b in buildings if b.fid in bases and b.kind == "context"}
     bad = sorted(f for f in det if bases[f][1] > 3.0)
@@ -521,7 +541,9 @@ def t7_report(buildings, bases):
                    by_tile=dict(by_tile), by_ring=dict(ring), plinth_over_1m=sum(p > 1 for p in plinth),
                    plinth_over_3m=sum(p > 3 for p in plinth), plinth_max=max(plinth, default=0.0), plinth_n=len(plinth),
                    burial_max=max([bases[f][1] for f in det], default=0.0))
-    if share < T7_MIN_SHARE:
+    if share < T7_MIN_SHARE and area:
+        log.info("T7 (information, area scene): %.1f %% of the detailed buildings are within 3 m of burial (%d over 3 m)", 100 * share, len(bad))
+    elif share < T7_MIN_SHARE:
         log.warning("T7 FAILED: %.1f %% of the detailed buildings are within 3 m of burial, the limit is 98 %% (%d over 3 m)",
                     100 * share, len(bad))
     return LAST_T7
@@ -554,9 +576,14 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
         print(f"  tile {k['id']}: {k['buildings']:4d} buildings, {k['tree_instances']:5d} trees, {k['bytes']:8d} bytes ({k['gzip_bytes']} gzip)")
     print(f"tiles total: {sum(k['bytes'] for k in t)} bytes ({sum(k['gzip_bytes'] for k in t)} gzip)")
     print(f"overview: {ov_stats['buildings']} building volumes")
-    print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
-          f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
-    t7 = t7_report(buildings, bases)
+    if manifest.get("kind") == "area":
+        per = [k["tree_instances"] for k in t]
+        print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles; densest tile {max(per, default=0)} "
+              f"(cap {forest_mod.MAX_TILE_TREES} for each tile), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
+    else:
+        print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
+              f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
+    t7 = t7_report(buildings, bases, area=manifest.get("kind") == "area")
     print(f"T7: {100 * t7['share']:.1f} % of the buildings have a burial of at most 3 m (limit 98 %); over 3 m: {t7['over_3m']} "
           f"of {t7['detailed']}, max burial {t7['burial_max']:.2f} m; by ring {t7['by_ring']}; by tile {dict(sorted(t7['by_tile'].items()))}")
     for b in sorted((b for b in buildings if b.fid in bases and b.kind != "context" and bases[b.fid][1] > 3.0),
