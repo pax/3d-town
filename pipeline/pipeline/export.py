@@ -57,7 +57,7 @@ def _glb_v2(layers, normals=None, instances=None, tint=None):
     scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing. `tint`: None, or {"png": bytes, "box": (x0, y0, x1, y1)}
     (brief 48): the yard tint texture of the `terrain` layer, see `add_tint`."""
     normals, instances = normals or {}, instances or {}
-    no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_"))}      # overview volumes and surfaces: the viewer flat-shades them
+    no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_")) or n == "lifts"}      # overview volumes and surfaces and the lift supports: the viewer flat-shades them
     scene = trimesh.Scene()
     for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)
@@ -237,10 +237,11 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
     return manifest
 
 
-def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None):
+def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None, trails=None):
     """Write a release of schema 2: `overview.glb`, `tiles/<i>_<j>.glb`, `buildings.json`, `manifest.json`.
     `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
-    `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building."""
+    `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building.
+    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract vA.1)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals")))
@@ -277,6 +278,11 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     }
     if town.get("kind") == "area":      # scene contract vA.1: written only for an area
         manifest["kind"] = "area"
+    if trails:
+        for name, content in (("routes", trails["routes"]), ("places", trails["places"])):
+            (out / f"{name}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            manifest["files"][name] = {**_ref(out / f"{name}.json"), "gzip_bytes": len(gzip.compress((out / f"{name}.json").read_bytes(), 6))}
+        manifest["stats"]["routes"] = {**trails["stats"], "trees": trails.get("trees_removed", 0)}
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

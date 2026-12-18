@@ -19,7 +19,7 @@ from .scene import PALETTE, Layer, _to_scene, add_building, building_roof_color,
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -35,6 +35,7 @@ OVERVIEW_TREE_EVERY = 4           # the overview draws one forest tree out of th
 OVERVIEW_TREE_SCALE = 1.5
 OVERVIEW_FOREST_DARK = 0.90       # the forest tone in the overview is this much darker, with a noise of +-OVERVIEW_FOREST_NOISE (brief 29)
 OVERVIEW_FOREST_NOISE = 0.10
+LIFT_SINK_M = 0.5                 # a support reaches this far under the ground at its centre: a slope does not open a gap under it
 OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
 
 
@@ -54,11 +55,12 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None, lifts=()):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
     ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
-    `water` layer, pier prisms in `piers`)."""
+    `water` layer, pier prisms in `piers`). `lifts`: [(x, north, side, y_ground, y_top)], the supports of an area scene (layer `lifts`, one square
+    prism each, in the tile that holds its centre; trails.md section 7)."""
     grid = {ij: _new_layers() for ij in tiling.all()}
     normals = {ij: {} for ij in tiling.all()}
     for (i, j), layers in grid.items():
@@ -89,6 +91,10 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
     for d in decks:       # a deck belongs to the tile of its middle point, whole
         by_id[tiling.id(*tiling.index(*d["mid"]))]["bridges"].add(*d["mesh"])
+    for x, n, side, y_ground, y_top in lifts:     # a support: a square prism from just under the ground to the cable height
+        h = side / 2
+        by_id[tiling.id(*tiling.index(x, n))]["lifts"].add(
+            *sea_mod.prism(shapely.box(x - h, n - h, x + h, n + h), y_ground - LIFT_SINK_M, y_top, PALETTE["lift"], PALETTE["lift"]))
     if walls and walls["lines"]:
         for (i, j), layers in grid.items():
             x0, y0, x1, y1 = tiling.local_box(i, j)
@@ -172,6 +178,8 @@ def overview_surfaces(surfaces, main_roads=None, water_min_m=None):
             by_key[key] = geom
     out = []
     r = OVERVIEW_ROAD_MIN_WIDTH_M / 2
+    if "piste" in by_key:      # an area scene: the piste bands stay in the overview (trails.md section 6)
+        out.append(("piste", by_key["piste"].simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if main_roads is not None:      # by class (brief 16): a main road stays whatever its mapped width
         if not main_roads.is_empty:
             out.append(("road", main_roads.simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))

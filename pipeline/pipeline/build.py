@@ -16,6 +16,7 @@ from . import fetch
 from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
+from . import trails as trails_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
@@ -213,7 +214,8 @@ def _build_town(town_yaml, out_dir, cfg):
     # 3. features
     raw = read_osm(crop, lon0, lat0, crs)
     # a thin city_wall polygon becomes a wall only when this town draws walls (tiled scene with `walls:`); otherwise it stays a building
-    feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")))
+    feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")), pistes=kind == "area")
+    trails = trails_mod.collect(raw, half_ter) if kind == "area" else None      # routes, pistes, lifts, places (trails.md sections 5 to 8)
     outlines, attached, orphans = _make_items(feats, half_ctx)
     outlines += orphans
     log.info("buildings: %d outlines (%d orphan parts), %d attached parts", len(outlines), len(orphans), len(attached))
@@ -372,25 +374,46 @@ def _build_town(town_yaml, out_dir, cfg):
                  sum(r > 0 for d in decks for r in d["plan"]["ramp_m"]), max(r for d in decks for r in d["plan"]["ramp_m"]),
                  sum(any(c[3] == "water" for c in d["plan"]["clear"]) for d in decks),
                  sum(any(c[3] in ("road", "rail") for c in d["plan"]["clear"]) for d in decks))
+    # piste bands (trails.md section 6): drawn in the layer `pistes`, cut out of the wooded ground and the trees. Where a road, a square or water
+    # crosses a band, the band leaves a gap: the two layers do not lie at the same height.
+    bands = trails["bands"] if trails is not None and not trails["bands"].is_empty else None
+    band_stats = {"area_m2": 0.0, "wooded_m2": 0.0, "trees_before": 0, "trees_removed": 0}
+    if bands is not None:
+        cut = [g for g in (road, plaza, water, deck_area, sea["geom"] if sea else None) if g is not None and not g.is_empty]
+        band_draw = shapely.make_valid(bands.difference(unary_union(cut))) if cut else bands
+        surfaces.append(("pistes", "piste", band_draw, 0.10))
+        band_stats["area_m2"] = float(band_draw.area)
     wood, forest_points = None, np.zeros((0, 2))
     if use_forest:
         wood = merged("forest")
         if not wood.is_empty:
             green = shapely.make_valid(green.difference(wood))
+            wood_all = wood
+            if bands is not None:
+                wood = shapely.make_valid(wood_all.difference(bands))
+                band_stats["wooded_m2"] = float(wood_all.intersection(band_draw).area)
             surfaces[0] = ("green", "green", green, 0.05)
             surfaces.insert(1, ("forest", "forest", wood, 0.05))
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
-            free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
+            free = shapely.make_valid(wood_all.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
             if kind == "area":      # trails.md section 4: no release cap, a cap for each tile
-                forest_points = forest_mod.cap_per_tile(
-                    forest_mod.scatter(free, forest_mod.SPACING_M, seed, max_trees=None), tiling, forest_mod.MAX_TILE_TREES, seed)
+                scattered = forest_mod.scatter(free, forest_mod.SPACING_M, seed, max_trees=None)
+                scattered, removed = trails_mod.cut_trees(scattered, bands)
+                band_stats.update(trees_before=len(scattered) + removed, trees_removed=removed)
+                forest_points = forest_mod.cap_per_tile(scattered, tiling, forest_mod.MAX_TILE_TREES, seed)
             else:
                 forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
+    if trails is not None:      # lines on the terrain, routes, places, lift supports
+        cfg["_trails"] = trail_data = trails_mod.build(trails, terrain, elevation0)
+        trail_data["trees_removed"] = band_stats["trees_removed"]
+        log_trails(trail_data, band_stats, trails)
     if tiling:
+        # an area: the bands also colour the coarse terrain of the overview, so that the edge of a slope has no dusty halo
+        cover_green = shapely.make_valid(green.union(bands)) if bands is not None else green
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
-                             {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
+                             {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
 
@@ -400,6 +423,22 @@ def _build_town(town_yaml, out_dir, cfg):
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"))
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
     return manifest
+
+
+def log_trails(data, band_stats, coll):
+    """The numbers of an area build for the log: lines, routes, lifts (clearance), places, bands, trees removed."""
+    s, routes = data["stats"], data["routes"]["routes"]
+    log.info("trails: %d lines, %.1f km; by kind %s; km by kind %s", s["lines"], s["line_km"], s["by_kind"], s["line_km_by_kind"])
+    kinds = Counter(r["kind"] for r in routes.values())
+    log.info("trails: %d routes %s; %d places %s; %d supports", len(routes), dict(kinds), len(data["places"]["places"]),
+             dict(Counter(p["kind"] for p in data["places"]["places"])), len(data["supports"]))
+    for it, lf in data["lifts"]:
+        log.info("lift way/%d %s %r: %.0f m, %d pylon nodes + %d generated supports, longest span %.0f m, lowest clearance %.1f m at %.0f m, %d samples under the ground",
+                 it["wid"], it["tags"]["aerialway"], it["tags"].get("name"), lf["len"], lf["n_pylon"], lf["n_generated"], lf["span_max"],
+                 lf["clearance_min"], lf["clearance_at"], lf["samples_under"])
+    b = band_stats
+    log.info("piste bands: %.0f m2 drawn, %.1f %% of it was wooded ground; trees removed %d of %d", b["area_m2"],
+             100 * b["wooded_m2"] / b["area_m2"] if b["area_m2"] else 0.0, b["trees_removed"], b["trees_before"])
 
 
 def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, main_road, water, green, wood):
@@ -506,14 +545,16 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks, aerial_extra = extra
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra)
+    trail_data = cfg.get("_trails")
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra,
+                               lifts=trail_data["supports"] if trail_data else ())
     # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area")
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
-    manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)
+    manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit, trails=trail_data)
     print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0, origin)
     return manifest
 

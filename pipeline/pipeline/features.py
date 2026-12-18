@@ -113,12 +113,14 @@ def read_osm(path, centre_lon, centre_lat, crs="EPSG:3844"):
     for w in root.iterfind("way"):
         ways[int(w.get("id"))] = ([int(r.get("ref")) for r in w.iterfind("nd")],
                                   {t.get("k"): t.get("v") for t in w.iterfind("tag")})
-    relations = []
+    relations, route_relations = [], []
     for r in root.iterfind("relation"):
         tg = {t.get("k"): t.get("v") for t in r.iterfind("tag")}
         if tg.get("type") in ("multipolygon", "boundary"):
             relations.append((int(r.get("id")), tg,
                               [(m.get("role"), int(m.get("ref"))) for m in r.iterfind("member") if m.get("type") == "way"]))
+        elif tg.get("type") == "route":     # area scenes read them (trails.py); a member that the crop does not hold stays in the list
+            route_relations.append((int(r.get("id")), tg, [(m.get("type"), int(m.get("ref")), m.get("role")) for m in r.iterfind("member")]))
     log.info("OSM crop: %d nodes, %d ways, %d multipolygon relations", len(ids), len(ways), len(relations))
 
     def line(refs):
@@ -155,14 +157,15 @@ def read_osm(path, centre_lon, centre_lat, crs="EPSG:3844"):
         if p is not None:
             polys.append((f"way/{wid}", tg, p, "way"))
     return {"polys": polys, "ways": ways, "xy": xy, "node_tags": node_tags, "line": line,
-            "relation_member_ways": relation_member_ways, "origin": (e0, n0)}
+            "relation_member_ways": relation_member_ways, "origin": (e0, n0), "route_relations": route_relations}
 
 
-def split_features(raw, half, forest=False, wall_polygons=False):
+def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`. With `wall_polygons`, a thin closed
     polygon with `barrier=city_wall` and a building tag (mean width 2 A / P of 4 m or less) becomes a wall; the caller sets it
-    only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building."""
+    only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building.
+    With `pistes` (an area scene), a path, footway, steps or track line that carries `piste:type` draws no earth strip: the piste band is its ground (trails.md section 6)."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
            "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": []}
@@ -225,7 +228,8 @@ def split_features(raw, half, forest=False, wall_polygons=False):
                 out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             if hw in TRAIL_KINDS and not _is_bridge(tg):
-                cands.append((ln, hw, tg.get("surface"), area))
+                if not (pistes and tg.get("piste:type")):
+                    cands.append((ln, hw, tg.get("surface"), area))
             else:
                 (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
             if hw in MAIN_ROADS:

@@ -35,8 +35,11 @@ def main():
         from .aerial import fetch_town
         fetch_town(a.town)
     elif a.command == "preview":
-        from .preview import render_release
-        render_release(a.town, REPO / "pipeline/out/preview")
+        from .preview import render_area, render_release
+        if (a.town / "routes.json").exists():      # an area release: the overview with the route lines
+            render_area(a.town, a.out or REPO / "pipeline/out/preview")
+        else:
+            render_release(a.town, a.out or REPO / "pipeline/out/preview")
     else:
         p.print_help()
 
