@@ -1,4 +1,4 @@
-// Renders one thumbnail per town: viewer/public/towns/<id>/thumb.webp (480 x 300, at most 40 KB). The home view, without the page controls.
+// Renders one thumbnail per town: viewer/public/towns/<id>/thumb.webp (480 x 300, at most 40 KB). The `thumb_camera` of the manifest (v2.24) or else the home view, without the page controls.
 // Env: TOWNS=a,b limits the towns (default: every town of towns/index.json that has a release). Git ignores the files; the deploy script sends them.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +17,9 @@ const browser = await launch();
 let failed = 0;
 try {
   for (const id of ids) {
-    const { context, page, errors } = await openView(browser, url, `#t=${id}`, { viewport: { width: W * 2, height: H * 2 } });
+    const tc = JSON.parse(readFileSync(join(dir, id, 'manifest.json'), 'utf8')).thumb_camera;
+    const cam = tc ? `&b=${tc.bearing}&p=${tc.tilt}&z=${tc.zoom}&c=${tc.cx ?? 0},${tc.cz ?? 0}` : '';
+    const { context, page, errors } = await openView(browser, url, `#t=${id}${cam}`, { viewport: { width: W * 2, height: H * 2 } });
     await page.addStyleTag({ content: '#title,#controls,#credit-line,#legend,#card,#toast{display:none !important}' });
     await settle(page);
     const png = await page.screenshot({ type: 'png' });

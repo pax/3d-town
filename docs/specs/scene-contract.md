@@ -350,6 +350,15 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Licence gate:** a layer whose `licence` is `"none stated"` or contains `permission:` (a combined licence lists one entry for each source) is built, but `scripts/deploy.sh` refuses a release that holds it unless its pinned meta file has `approval` (GISint contract-out, 2026-12-19: the owner's decision, with date and scope). The layer record in `layers.json` copies `approval` when present. No key in `town.yaml`.
 - **Viewer:** a menu "Straturi" with one switch for each layer, all off by default. A pin is a small screen-size marker at `(x, y, z)`, one colour for each layer; an `approx` or `geocoded` pin is hollow. A click on a pin opens a card with `title`, `kind`, `fields` (key and value as text), `url` (only `http`/`https`), the coordinate quality in words ("poziție aproximativă") and the layer credit. A pin with a `fid` sits on top of its building; a click on it selects the building. The building card lists the layer features joined to it (title, layer name) under the OSM section. Link key: `l=` lists the layers that are on (`l=lmi,osm-water`).
 
+## v2.24: named views and a thumbnail camera (accepted 2026-12-19, brief 72)
+
+- **`town.yaml`:** optional `views`: a list of `{id, name, bearing, tilt, zoom, cx, cz}`. `name` is Romanian UI text. `cx` and `cz` are local metres, as in the link key `c=`. The home view is not repeated in the list.
+- **`town.yaml`:** optional `thumb_camera`: `{bearing, tilt, zoom, cx?, cz?}`. `cx` and `cz` default to 0.
+- **Manifest:** `views` and `thumb_camera` are copied unchanged. A key that is absent or empty is left out.
+- **Viewer:** when `views` exist, the town menu shows them under the heading "Vederi", below the list of towns. A choice animates the camera to the view and writes the link as any camera move does. The viewer does not read `thumb_camera`.
+- **Thumbnail script:** `viewer/scripts/thumbs.mjs` renders the thumbnail from `thumb_camera` when present, else from `home_camera`.
+- A release without these keys stays valid and looks as before. The `.glb` files and `buildings.json` do not change.
+
 ## v2.25: layer labels, safer position join, pins on the roof (proposed 2026-12-19, brief 83)
 
 - **Feature record, optional:** `kind_label`, copied from the GISint property `kind_label` (Romanian). The pin card and the building card show `kind_label`; without it they show the layer title only, never the English `kind` slug.
@@ -386,4 +395,5 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.21 (2026-12-19): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
 - v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
 - v2.23 (2026-12-19): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
+- v2.24 (2026-12-19): optional `views` and `thumb_camera` in `town.yaml` and the manifest; "Vederi" in the town menu; thumbnails from `thumb_camera`.
 - v2.25 (2026-12-19, proposed): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.

@@ -7,6 +7,14 @@ export interface HomeCamera {
   zoom: number;
 }
 
+/** A named view of the town menu (contract v2.24). `cx` and `cz` are local metres, as in the link key `c=`. */
+export interface NamedView extends HomeCamera {
+  id: string;
+  name: string;
+  cx: number;
+  cz: number;
+}
+
 export interface SourceCredit {
   name: string;
   release?: string;
@@ -27,6 +35,9 @@ export interface Manifest {
   size_m: number;
   buffer_m: number;
   home_camera: HomeCamera;
+  /** v2.24: named views for the town menu, and the camera of the thumbnail (used by the thumbnail script only). */
+  views?: NamedView[];
+  thumb_camera?: HomeCamera & { cx?: number; cz?: number };
   /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */
   files: { scene?: { path: string }; overview?: { path: string; bytes?: number; gzip_bytes?: number }; buildings: { path: string; bytes?: number }; info?: { path: string; bytes?: number; gzip_bytes?: number }; layers?: { path: string; bytes?: number; gzip_bytes?: number } };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */

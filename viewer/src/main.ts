@@ -22,7 +22,7 @@ import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
-import type { AerialOff, Overlay, ViewState } from './types';
+import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -40,6 +40,35 @@ function showMessage(title: string, text: string): void {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
+}
+
+/** Named views (v2.24): the menu lists them under "Vederi", below the towns. Idempotent: the menu and the camera are ready in either order. */
+let namedViews: { views: NamedView[]; go: (v: NamedView) => void } | null = null;
+function renderViews(): void {
+  const menu = document.getElementById('town-menu');
+  if (!menu || !namedViews) return;
+  menu.querySelector('#town-views')?.remove();
+  if (!namedViews.views.length) return;
+  const { views, go } = namedViews;
+  const li = document.createElement('li');
+  li.id = 'town-views';
+  const h = document.createElement('div');
+  h.className = 'menu-head';
+  h.textContent = 'Vederi';
+  li.append(h);
+  for (const v of views) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = v.name;
+    b.dataset.view = v.id;
+    b.addEventListener('click', () => {
+      menu.hidden = true;
+      document.getElementById('town-btn')?.setAttribute('aria-expanded', 'false');
+      go(v);
+    });
+    li.append(b);
+  }
+  menu.append(li);
 }
 
 /** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
@@ -85,6 +114,7 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     li.append(b);
     menu.append(li);
   }
+  renderViews();
   const close = (): void => {
     menu.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
@@ -707,6 +737,10 @@ async function start(): Promise<void> {
   const home = m.home_camera;
   $('btn-compass').addEventListener('click', () => cam.animateTo({ bearing: 0 }));
   $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: 0, cz: 0 }));
+  if (m.views?.length) {
+    namedViews = { views: m.views, go: (v) => cam.animateTo({ bearing: v.bearing, tilt: v.tilt, zoom: v.zoom, cx: v.cx, cz: v.cz }) };
+    renderViews();
+  }
   $('btn-rot-left').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing - 30 }, 300));
   $('btn-rot-right').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing + 30 }, 300));
   $('btn-zoom-in').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom * 1.4 }, 200));

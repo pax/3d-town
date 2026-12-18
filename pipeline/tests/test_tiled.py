@@ -282,6 +282,24 @@ def test_a_tiled_release_writes_files_that_match_the_manifest(tmp_path):
     assert first["bounds"] == TILING.bounds(first["i"], first["j"])
 
 
+def test_views_and_thumb_camera_reach_the_manifest_and_change_no_glb(tmp_path):
+    """Brief 72, contract v2.24: the two keys are copied; without them the manifest has neither key and the bytes are the same."""
+    terrain, buildings, surfaces, pts = synthetic_scene()
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], pts, 1, TILING)
+    overview, _ = build_overview(buildings, terrain, TILING, {}, 1)
+    town = {"id": "synth", "name": "Synthetic", "size_m": 1500, "buffer_m": 0, "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0}}
+    origin = {"lon": 25.0, "lat": 45.0, "east": 0, "north": 0, "elevation": 600}
+    a, b = tmp_path / "a", tmp_path / "b"
+    ma = write_tiled_release(a, town, TILING, origin, overview, tiles, buildings, [], built="2026-01-01T00:00:00Z")
+    extra = {"views": [{"id": "v", "name": "Vedere", "bearing": 0, "tilt": 40, "zoom": 2.0, "cx": -10, "cz": 5}], "thumb_camera": {"bearing": 10, "tilt": 45, "zoom": 1.5}}
+    mb = write_tiled_release(b, {**town, **extra}, TILING, origin, overview, tiles, buildings, [], built="2026-01-01T00:00:00Z")
+    assert "views" not in ma and "thumb_camera" not in ma
+    assert mb["views"] == extra["views"] and mb["thumb_camera"] == extra["thumb_camera"]
+    assert {k: v for k, v in mb.items() if k not in extra} == ma
+    for f in ["overview.glb", "buildings.json", *[t["path"] for t in ma["tiles"]["list"]]]:
+        assert (a / f).read_bytes() == (b / f).read_bytes(), f
+
+
 # ---- the wide Brasov build ------------------------------------------------------------------
 
 SOURCES = Path("/Volumes/geana/NAS-devbox/3d-cities/sources/SOURCES.json")

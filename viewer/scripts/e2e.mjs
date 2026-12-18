@@ -727,6 +727,68 @@ try {
       await context.close();
     }
   }
+  // 18. Brief 72: every control is reachable on a phone, card closed and open (Brasov only: the card needs a known link).
+  // Every child of the controls column is hit-tested, and two extra buttons are added first (briefs 81 and 82 add buttons).
+  if (town !== 'brasov') console.log(`SKIP brief 72 reach checks: they use Brasov links (TOWN=${town})`);
+  else {
+    for (const [name, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+      for (const open of [false, true]) {
+        const { context, page, errors } = await openView(browser, url, `#t=brasov${open ? '&s=way/272883913' : ''}`, { viewport: { width, height }, isMobile: true, hasTouch: true });
+        await settle(page);
+        await page.evaluate(() => {
+          for (let i = 0; i < 2; i++) {
+            const b = document.createElement('button');
+            b.id = `extra-${i}`;
+            b.type = 'button';
+            document.getElementById('controls').append(b);
+          }
+        });
+        const res = await page.evaluate(() => [...document.getElementById('controls').children].filter((b) => !b.hidden).map((b) => {
+          const r = b.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { id: b.id, ok: hit === b || b.contains(hit), y1: r.bottom, x0: r.left };
+        }));
+        const bad = res.filter((r) => !r.ok).map((r) => r.id);
+        check(`controls ${name} card ${open ? 'open' : 'closed'}: every child is hit-testable (${res.length}, 2 extra)`, res.length >= 11 && !bad.length, bad.join(','));
+        if (open) {
+          const c = await page.$eval('#card', (e) => { const r = e.getBoundingClientRect(); return { top: r.top, right: r.right }; });
+          const under = res.filter((r) => r.y1 > c.top && r.x0 < c.right).map((r) => r.id);
+          check(`controls ${name} card open: no control lies under the card`, !under.length, under.join(','));
+        }
+        check(`controls ${name} card ${open ? 'open' : 'closed'}: no console errors`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+    }
+  }
+  // 19. Brief 72, contract v2.24: named views in the town menu (the manifest is patched in the route, so no rebuild is needed).
+  if (town === 'fixture-py') console.log('SKIP views');
+  else {
+    const view = { id: 'test', name: 'Vedere de probă', bearing: 100, tilt: 35, zoom: 2, cx: 40, cz: -30 };
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`, {}, (p) => p.route(`**/towns/${town}/manifest.json*`, async (route) => {
+      const res = await route.fetch();
+      const j = await res.json();
+      j.views = [view];
+      await route.fulfill({ response: res, json: j });
+    }));
+    await settle(page);
+    await page.waitForFunction(() => document.getElementById('town-btn').classList.contains('has-menu'), null, { timeout: 5000 }).catch(() => {});
+    if (!(await page.$eval('#town-btn', (e) => e.classList.contains('has-menu')))) console.log('SKIP views: no town menu (one town in the index)');
+    else {
+      await page.click('#town-btn');
+      const head = await page.textContent('#town-views .menu-head');
+      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); return m.lastElementChild.id === 'town-views' && m.querySelector('[data-town]') !== null; });
+      check('views: the menu shows "Vederi" below the towns', head === 'Vederi' && order, `${head} ${order}`);
+      await page.click('[data-view="test"]');
+      await settle(page);
+      const st = await state(page);
+      check('views: a choice moves the camera to the view', near(st.bearing, 100, 0.06) && near(st.tilt, 35, 0.06) && near(st.zoom, 2, 0.002) && near(st.cx, 40, 0.06) && near(st.cz, -30, 0.06), JSON.stringify(st));
+      await page.waitForTimeout(400);
+      const hash = await page.evaluate(() => location.hash);
+      check('views: the link carries the view', /b=100/.test(hash) && /c=40,-30/.test(hash), hash);
+      check('views: the menu closes and there are no console errors', (await page.$eval('#town-menu', (e) => e.hidden)) && errors.length === 0, errors.join(' | '));
+    }
+    await context.close();
+  }
   // 17. Addresses and OSM details (brief 80, contract v2.21): a building with an address shows it under the title, loaded after the first view.
   {
     let info = null;
