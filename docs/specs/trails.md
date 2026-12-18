@@ -104,4 +104,10 @@ What stays a mesh: paths, tracks and steps as the earth strips of brief 29 (all 
 
 ## 11. Deviations
 
-(none yet; an implementing brief records each deviation here)
+Each entry names the brief, the measurement and the reason. A line in section 2 to 9 that an entry changes carries no other edit.
+
+- **T02: overview of an area, two rules that section 2 does not state.** (1) Each overview terrain node takes the mean colour of a 3 × 3 stencil over its cell (`tiled.OVERVIEW_SOFT_TAPS`). Reason: the land cover colour was read at the node alone, and a 40 m cell turned each forest edge into a stair of 40 m steps (picture note 6 of report T01). The edge now blends over one cell. Cost: none in bytes. (2) Water narrower than 6 m drops out of the overview (`OVERVIEW_AREA_WATER_MIN_M`): streams are 2.5 m wide, and draped on 40 m cells they broke into dashes. Measured: overview gzip 936,755 B → 790,408 B; `ovs` parts 168 KB → 45 KB (gzip of the part alone). Roads stay as before (class `tertiary` and above already).
+- **T02: `zoomMin` of an area is 1.2 × tile_m / size_m** (0.171 for 7,000 / 1,000), not 0.7 × (0.1). Measured: at 0.1 the whole square filled 36 % of the screen width; at 0.171 it fills about 60 %.
+- **T02: GEDTM30 window.** The pinned window of T01 covers 6.5 km. The 7 km scene needs 7.15 km. The fetch pinned a second window named by its bounds (`gedtm30_poiana-brasov_window_b27da7e9.tif`, 215,089 B, sha256 `d661e7c1…`). Both entries are in `sources.lock.json`.
+- **T02: the tile cap of section 4 never binds at 14 m spacing.** The densest tile holds 5,100 trees against the cap of 6,000 (measured). The cap is code and test, and it protects a denser setting. It does not change this release.
+- **T02: tile of 1,000 m, `cell_m` 20.** Measured against 10 m: tile gzip 235 to 393 KB against 626 to 882 KB (three tiles of 10 m exceed 0.8 MB); overview gzip 790 KB against 2.61 MB; build 37 s against 86 s. Pictures: ridge line, buildings and roads do not differ. The release keeps 20 m. Section 2 stays as written.
