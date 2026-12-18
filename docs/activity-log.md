@@ -815,3 +815,9 @@
 - **Hard:** `building` on the allowlist gave a record to 5,709 of 5,710 Brașov buildings (`building=yes`), 451 KB. The writer drops `building=yes`; the contract now says so. A named node without a POI key has no `kind`: `kind` became optional.
 - **Decided:** a separate lazy file, not fields in `buildings.json`. Cost of the alternative: about 43 KB gzip more in the 3 MB first view of Brașov, for data that only a click needs. Node-to-building join: inside or within 0.5 m of the outline; the smallest footprint wins.
 - **Not checked:** the phone card with a long section; towns other than the four measured were not built in the brief (3dro-1812-2 rebuilds all 14 from `bf194a7`).
+
+### 2026-12-19 — Local releases rebuilt at `bf194a7` (overseer)
+
+- **Done:** 14 places rebuilt in sequence from `bf194a7` (briefs 67 to 70 and 80) into `work/release-1219/`, then copied into `viewer/public/towns/` (thumbnails kept). Each release now has `info.json` (v2.21), `src` and `stats.selections` (v2.22).
+- **Measured:** 16 min in all (Brașov 200 s, Sibiu 28 s). All 182 `.glb` files byte-identical to the previous releases; `pipeline/sources.lock.json` unchanged. `stats.selections` equals the audit's "grouped selections" column in every place (Brașov 5,706, Sibiu 310, Timișoara 1,029). e2e on the fixture and Brașov: all passed. Screenshots: a `s=eub/…` link in Ploiești selects its footprint; the index shows the new counts.
+- **Not done:** push and preview upload (owner's yes needed).
