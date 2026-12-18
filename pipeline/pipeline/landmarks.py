@@ -1380,18 +1380,25 @@ def apply_landmarks(path, buildings, items, terrain, lines=None):
             continue                                   # the landmark lies outside this scene
         if P["frame_part"] not in polys:
             raise LandmarkError(f"{P['name']}: frame part {P['frame_part']} not found in the OSM data")
-        model = build_model(key, cfg, outline, polys[P["frame_part"]], terrain)
+        if P.get("model") == "fortified_church":        # brief 73: several outlines in one record (docs/specs/landmarks-viscri.md)
+            from .fortified import build_fortified
+            model, hull, _ = build_fortified(key, cfg, polys, outline, terrain)
+        else:
+            model, hull = build_model(key, cfg, outline, polys[P["frame_part"]], terrain), None
         zone = outline.buffer(1.0)
         gone = [b for b in out if b.osm in P["suppress"] or b.parent == P["outline"]      # brief 28: the model replaces the whole group
-                or (b.tags.get("building:part") and zone.contains(b.poly.representative_point()))]
+                or (b.tags.get("building:part") and zone.contains(b.poly.representative_point()))
+                or (hull is not None and hull.contains(b.poly.representative_point()))]      # brief 73: all buildings inside the ring
         fids = [b.fid for b in gone if b.osm == P["outline"]] or [b.fid for b in gone]
         fid = min(fids) if fids else max([b.fid for b in out], default=0) + 1
         gone_ids = {id(b) for b in gone}
         out = [b for b in out if id(b) not in gone_ids]
         log.info("landmark %s: fid %d, %d generated pieces suppressed", key, fid, len(gone))
+        for b in gone:
+            log.info("  suppressed: fid %d, %s, kind %s, height %.1f m, area %.0f m2", b.fid, b.osm, b.kind, b.height_m or 0.0, b.poly.area)
         out.append(Building(
             fid=fid, osm=P["outline"], poly=outline, kind="landmark", name=P["name"],
-            height_m=round(model.max_h, 2), eave_m=P["eave_m"], roof_shape="landmark",
+            height_m=P["height_m"] if hull is not None else round(model.max_h, 2), eave_m=P["eave_m"], roof_shape="landmark",
             height_method="landmark_model", height_source={"dataset": "docs/specs/landmarks.md", "id": key},
             floor_m=round(model.floor, 2) if model.floor else None, model=model))
     out.sort(key=lambda b: b.fid)
