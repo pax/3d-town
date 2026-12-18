@@ -1,0 +1,26 @@
+// Pictures of an area scene. Env: TOWN (default poiana-brasov), OUT (folder), PORT, VIEWS="name=hash;..." (hash without t=), W/H (size), SELECT=route key.
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { launch, openView, settle, startServer } from './lib.mjs';
+
+const town = process.env.TOWN ?? 'poiana-brasov';
+const out = process.env.OUT ?? 'shots';
+mkdirSync(out, { recursive: true });
+const views = (process.env.VIEWS ?? 'home=').split(';').map((v) => v.trim()).filter(Boolean).map((v) => [v.slice(0, v.indexOf('=')), v.slice(v.indexOf('=') + 1)]);
+const size = { width: Number(process.env.W ?? 1280), height: Number(process.env.H ?? 800) };
+const { server, url } = await startServer(Number(process.env.PORT ?? 5183));
+const browser = await launch();
+try {
+  for (const [name, hash] of views) {
+    const { context, page, errors } = await openView(browser, url, `#t=${town}${hash ? `&${hash}` : ''}`, { viewport: size });
+    await page.evaluate(() => window.__town.tilesIdle());
+    await settle(page);
+    await page.screenshot({ path: join(out, `${name}.png`) });
+    const info = await page.evaluate(() => window.__town.info());
+    console.log(name, `calls ${info.calls} triangles ${info.triangles}`, errors.length ? `ERRORS ${errors.join(' | ')}` : '');
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

@@ -1,5 +1,5 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
-interface Entry { id: string; name: string }
+interface Entry { id: string; name: string; kind?: string }
 interface Facts { size_m?: number; stats?: { buildings?: number } }
 
 const nf = new Intl.NumberFormat('ro-RO');
@@ -61,7 +61,14 @@ export async function showLanding(root: string): Promise<void> {
     const facts = document.createElement('span');
     facts.className = 'facts';
     facts.textContent = factsLine(manifests[i] ?? null);
-    a.append(pic, name, facts);
+    a.append(pic, name);
+    if (t.kind === 'area') {
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = 'zonă montană';
+      a.append(tag);
+    }
+    a.append(facts);
     li.append(a);
     list.append(li);
   });

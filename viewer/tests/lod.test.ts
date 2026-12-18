@@ -66,4 +66,8 @@ describe('first view budget (brief 37)', () => {
     expect(b.bytes).toBe(FIRST_VIEW_BYTES - 190_000 - 1_080_000 - 150_000);
     expect(b.cost.get('a')).toBe(324_000);
   });
+  it('counts routes.json and places.json of an area scene', () => {
+    const b = firstViewBudget({ files: { overview: { bytes: 5e6, gzip_bytes: 1_000_000 }, buildings: { bytes: 1_000_000 }, routes: { gzip_bytes: 50_000 }, places: { gzip_bytes: 1_000 } }, tiles: { list: [] } });
+    expect(b.bytes).toBe(FIRST_VIEW_BYTES - 190_000 - 1_080_000 - 54_000 - 1_080 - 150_000);
+  });
 });

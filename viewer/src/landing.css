@@ -14,6 +14,7 @@ html.landing body { background: #fff; }
 #landing-list .pic { display: block; aspect-ratio: 8 / 5; background: #cfd8dd; }
 #landing-list img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #landing-list .name { display: block; padding: 8px 0 0; font-size: 17px; font-weight: 650; }
+#landing-list .tag { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #e3eef0; color: #2c5a63; font-size: 12px; font-weight: 600; }
 #landing-list .facts { display: block; padding: 2px 0 12px; min-height: 1.4em; color: var(--muted); font-size: 13px; }
 #landing-credit { margin: 22px 0 0; color: var(--muted); font-size: 12px; }
 #landing-credit a { color: var(--accent); }

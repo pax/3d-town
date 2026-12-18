@@ -16,6 +16,7 @@ import {
   Sphere,
   Texture,
   Vector3,
+  type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Material } from 'three';
@@ -40,7 +41,7 @@ function layerKind(name: string): string {
   return name;
 }
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
-const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2 };
+const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2, pistes: -2 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
 const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, landmarks_unlit: FrontSide, walls_city: FrontSide };
 const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'bridges', 'trees', 'forest_trees', 'aerial_trees', 'ov'];
@@ -146,7 +147,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   if (kind === 'landmarks_unlit') m = new MeshBasicMaterial({ vertexColors: hasColour, side: FrontSide });
   else if (kind === 'terrain') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide });
   // The overview volumes have no normals: the shader derives flat normals.
-  else if (kind === 'ov' || kind === 'ovs') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true });
+  else if (kind === 'ov' || kind === 'ovs' || kind === 'lifts') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true }); // `lifts` carries no NORMAL
   else m = new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[kind] ?? DoubleSide });
   const offset = SURFACE_OFFSET[kind];
   if (offset !== undefined) {
@@ -155,8 +156,61 @@ function materialFor(name: string, hasColour: boolean): Material {
     m.polygonOffsetUnits = offset;
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
+  if (winterReady) patchWinter(m, kind);
   materials.set(key, m);
   return m;
+}
+
+// ---- winter look (area scene, trails.md section 9): a colour change in the shader, no new download ----
+
+/** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour. */
+export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
+let winterReady = false;
+const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs'];
+
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): void {
+  if (!WINTER_KINDS.includes(kind)) return;
+  const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : 'ground';
+  m.customProgramCacheKey = () => `winter-${mode}`;
+  m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
+    sh.uniforms.uWinter = WINTER.amount;
+    sh.uniforms.uSnowBase = WINTER.base;
+    sh.uniforms.uSnowRamp = WINTER.ramp;
+    sh.uniforms.uPiste = WINTER.piste;
+    sh.vertexShader = `varying float vSnowY;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSnowY = (inverse(viewMatrix) * mvPosition).y;');
+    const body: Record<string, string> = {
+      // The ground turns pale and loses colour; more above the snow line.
+      ground: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
+        float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(l), 0.5 * snow), vec3(0.86, 0.9, 0.96), 0.62 * snow);`,
+      // The trees keep a light tone (frost on the crowns).
+      trees: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.68, 0.66), 0.5 * snow);`,
+      band: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uWinter);',
+      // The overview mesh holds roads, water and the piste bands in one colour attribute: only the colour of the bands turns white.
+      ovs: `float isBand = 1.0 - step(0.035, distance(diffuseColor.rgb, uPiste));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uWinter * isBand);`,
+    };
+    sh.fragmentShader = `varying float vSnowY;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\n${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${body[mode]!}`);
+  };
+}
+
+/** Turn the winter look on or off, for every material at once. `base`: the scene height where the snow is complete. */
+export function setWinterLook(on: boolean, base?: number): void {
+  WINTER.amount.value = on ? 1 : 0;
+  if (base !== undefined) WINTER.base.value = base;
+}
+
+/** The terrain meshes that are drawn now: the overview pieces that no loaded tile has replaced, and the terrain of the loaded tiles. */
+export function terrainMeshes(town: Town): Mesh[] {
+  const out: Mesh[] = [];
+  town.root.traverse((o: Object3D) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const name = o.name || o.parent?.name || '';
+    if ((name === 'terrain' || name.startsWith('ovt_')) && isShown(o)) out.push(mesh);
+  });
+  return out;
 }
 
 /** The terrain material of a tile with a yard tint: the shared terrain material and the tint texture of the tile (the colour is the vertex colour times the texture). */
@@ -234,6 +288,7 @@ export function refreshPick(town: Town): void {
 /** Load one release folder: manifest, then the scene (schema 1: `scene.glb`; schema 2: `overview.glb`, tiles on demand) and `buildings.json`. */
 export async function loadTown(base: string, version: string): Promise<Town> {
   const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`, true);
+  winterReady = manifest.kind === 'area'; // only an area scene gets the winter shader; a town keeps its materials
   if (manifest.schema !== 1 && manifest.schema !== 2) throw new Error('Această ediție a hărții nu este acceptată de viewer.');
   const tiled = manifest.schema === 2 && !!manifest.tiles;
   const sceneFile = tiled ? manifest.files.overview : manifest.files.scene;

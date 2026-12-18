@@ -1,4 +1,5 @@
 import type { AerialOff, Overlay, ViewState } from './types';
+import { LAYERS, type LineKind } from './routes';
 
 export const TILT_MIN = 20;
 export const TILT_MAX = 80;
@@ -31,10 +32,13 @@ export function encodeHash(s: ViewState): string {
     `z=${r(s.zoom, 3)}`,
     `c=${r(s.cx, 1)},${r(s.cz, 1)}`,
   ];
-  if (s.selectedOsm) parts.push(`s=${s.selectedOsm}`);
+  if (s.route) parts.push(`s=${s.route}`);
+  else if (s.selectedOsm) parts.push(`s=${s.selectedOsm}`);
   else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
   if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
+  if (s.layersOff?.length) parts.push(`l=${s.layersOff.join(',')}`);
+  if (s.winter) parts.push('w=1');
   return parts.join('&');
 }
 
@@ -69,5 +73,9 @@ export function decodeHash(hash: string): Partial<ViewState> {
   out.overlay = (o === 'method' || o === 'colour' ? o : 'none') as Overlay;
   const off = (params.get('x') ?? '').split(',').filter((v, i, a): v is AerialOff => AERIAL_OFF.includes(v as AerialOff) && a.indexOf(v) === i);
   if (off.length) out.off = off;
+  const layerKeys = LAYERS.map((l) => l.key);
+  const layersOff = (params.get('l') ?? '').split(',').filter((v, i, a): v is LineKind => layerKeys.includes(v as LineKind) && a.indexOf(v) === i);
+  if (layersOff.length) out.layersOff = layersOff;
+  if (params.get('w') === '1') out.winter = true;
   return out;
 }

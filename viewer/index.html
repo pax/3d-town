@@ -16,6 +16,8 @@
 
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
 
+  <div id="labels" aria-hidden="true"></div>
+
   <header id="title">
     <button id="town-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
     <ul id="town-menu" hidden aria-label="Orașe"></ul>
@@ -43,6 +45,9 @@
     <button id="btn-overlay" type="button" aria-label="Colorează după sursa înălțimii" aria-pressed="false" title="Colorează după sursa înălțimii">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="#e8962b"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="#2d7fd1"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="#2f9e6b"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="#c9473d"/></svg>
     </button>
+    <button id="btn-layers" type="button" hidden aria-label="Straturi și iarnă" aria-expanded="false" aria-controls="layers" title="Straturi și iarnă">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 8l4 6 3-4 5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
     <button id="btn-display" type="button" hidden aria-label="Detalii din aerofoto" aria-expanded="false" aria-controls="display" title="Detalii din aerofoto">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 14 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
     </button>
@@ -64,6 +69,18 @@
     <label data-key="source"><input type="checkbox" /> Sursa culorii acoperișului</label>
   </section>
 
+  <section id="layers" hidden aria-label="Straturi și iarnă">
+    <h3>Straturi</h3>
+    <label data-layer="hiking"><input type="checkbox" checked /> Trasee turistice</label>
+    <label data-layer="piste"><input type="checkbox" checked /> Pârtii</label>
+    <label data-layer="lift"><input type="checkbox" checked /> Instalații pe cablu</label>
+    <label data-layer="bike"><input type="checkbox" checked /> Biciclete</label>
+    <h3>Anotimp</h3>
+    <label data-key="winter"><input type="checkbox" /> Iarnă</label>
+    <h3>Legendă</h3>
+    <ul id="trail-legend"></ul>
+  </section>
+
   <section id="legend" hidden aria-label="Legenda sursei înălțimii">
     <h3 id="legend-title">Sursa înălțimii</h3>
     <ul id="legend-list"></ul>
@@ -79,6 +96,15 @@
     <p id="card-note"></p>
     <dl id="card-rows"></dl>
     <button id="card-back" type="button" hidden>Toată clădirea</button>
+  </aside>
+
+  <aside id="route-card" hidden aria-live="polite">
+    <button id="route-close" type="button" aria-label="Închide fișa traseului">×</button>
+    <h2 id="route-title"></h2>
+    <p id="route-kind"><span id="route-mark"></span><span id="route-kind-text"></span></p>
+    <dl id="route-rows"></dl>
+    <p id="route-note"></p>
+    <p><a id="route-osm" target="_blank" rel="noopener noreferrer">Vezi pe OpenStreetMap</a></p>
   </aside>
 
   <footer id="credit-line"><span id="credit-text"></span></footer>

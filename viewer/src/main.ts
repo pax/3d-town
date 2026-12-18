@@ -18,7 +18,9 @@ import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './feat
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
+import { Trails, loadTrails } from './trails';
+import { LAYERS, ROUTE_KINDS, TERRAIN_NOTE, ROUTE_KEY, PISTE_LEGEND, legendMarks, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -141,6 +143,18 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
+  // An area scene (contract vA.1): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
+  let trails: Trails | null = null;
+  if (m.kind === 'area' && m.files.routes) {
+    try {
+      const tr = await loadTrails(`${root}${townId}`, { routes: m.files.routes, ...(m.files.places ? { places: m.files.places } : {}) }, `?v=${encodeURIComponent(m.built)}`);
+      trails = new Trails(tr.data, tr.places, $('labels'));
+      loadMs = performance.now() - t0;
+    } catch (e) {
+      console.error('routes:', e);
+      notice = 'Traseele nu s-au putut încărca.';
+    }
+  }
   document.title = `${m.name} 3D`;
   $('town-name').textContent = m.name;
 
@@ -148,6 +162,7 @@ async function start(): Promise<void> {
   const scene = new Scene();
   scene.background = new Color('#dfe6ea');
   scene.add(town.root);
+  if (trails) scene.add(trails.group);
   scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 0.95));
   scene.add(new AmbientLight(0xffffff, 0.35));
 
@@ -224,6 +239,9 @@ async function start(): Promise<void> {
     group: null,
     overlay: initial.overlay ?? 'none',
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
+    layersOff: trails ? (initial.layersOff ?? []) : [],
+    winter: !!trails && !!initial.winter,
+    route: null,
   };
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
@@ -245,7 +263,9 @@ async function start(): Promise<void> {
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
+      trails?.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
       renderer.render(scene, cam.camera);
+      trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
       frames++;
       $('needle').style.transform = `rotate(${-cam.view.bearing}deg)`;
     });
@@ -257,6 +277,7 @@ async function start(): Promise<void> {
     ...state,
     // The link names the building by its OSM reference, if that reference leads back to the same fid.
     selectedOsm: state.group ?? linkReference(osmIndex, town.buildings, state.selected, groups),
+    route: state.route ?? null,
     bearing: wrapDeg(cam.view.bearing),
     tilt: cam.view.tilt,
     zoom: cam.view.zoom,
@@ -317,6 +338,11 @@ async function start(): Promise<void> {
   const selectedTile = (): string | null => (state.selected === null ? null : (town.buildings.get(state.selected)?.tile ?? null));
   function settleView(): void {
     settleTimer = 0;
+    if (trails) {
+      trails.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
+      trails.refreshOcclusion(cam.camera, terrainMeshes(town));
+      requestRender();
+    }
     const tiles = town.tiles;
     if (!tiles) return;
     const g = viewGround();
@@ -334,6 +360,7 @@ async function start(): Promise<void> {
   /** A tile has joined or left the scene: draw it, light it, and show the selection on the faces that are visible now. */
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
+    if (trails) trails.refreshOcclusion(cam.camera, terrainMeshes(town));
     if (state.selected !== null) setHighlight(selectionFids());
     requestRender();
   }
@@ -356,6 +383,7 @@ async function start(): Promise<void> {
   }
   /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
   function select(fid: number | null, reveal = false, group: string | null = null): void {
+    if (fid !== null) clearRoute();
     if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
     if (fid === null) group = null;
     state.selected = fid;
@@ -456,8 +484,61 @@ async function start(): Promise<void> {
     if (parent && g && state.selected !== null) select(state.selected, false, parent);
   });
 
+  // ---- routes: selection and card (area scene) ----
+  function clearRoute(): void {
+    if (state.route === null) return;
+    state.route = null;
+    trails?.select(null);
+    $('route-card').hidden = true;
+  }
+  /** Select a route by its key, or none. A route and a building are never selected together. */
+  function selectRoute(key: string | null): void {
+    if (!trails) return;
+    const r = key ? trails.data.routes[key] : undefined;
+    if (!key || !r) {
+      clearRoute();
+      requestRender();
+      scheduleHash();
+      return;
+    }
+    if (state.selected !== null) select(null);
+    state.route = key;
+    trails.select(key);
+    renderRouteCard(key);
+    requestRender();
+    scheduleHash();
+  }
+  function renderRouteCard(key: string): void {
+    const r = trails!.data.routes[key]!;
+    $('route-card').hidden = false;
+    $('route-title').textContent = r.name || (r.kind === 'hiking' ? 'Traseu fără nume' : r.kind === 'piste' ? 'Pârtie fără nume' : 'Instalație fără nume') + (r.ref ? ` ${r.ref}` : '');
+    const sym = markSymbol(r.mark);
+    $('route-mark').innerHTML = r.kind === 'hiking' || r.kind === 'bike' ? markSvg(sym) : ''; // markSvg writes fixed colours and shapes only
+    const kindText = r.kind === 'hiking' || r.kind === 'bike' ? `${ROUTE_KINDS[r.kind]}, ${markText(r.mark)}` : (ROUTE_KINDS[r.kind] ?? r.kind);
+    $('route-kind-text').textContent = kindText;
+    const dl = $('route-rows');
+    dl.replaceChildren();
+    for (const row of routeRows(r)) {
+      const dt = document.createElement('dt');
+      dt.textContent = row.label;
+      const dd = document.createElement('dd');
+      dd.textContent = row.value;
+      dl.append(dt, dd);
+    }
+    $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.`;
+    const a = $<HTMLAnchorElement>('route-osm');
+    if (ROUTE_KEY.test(key)) a.href = osmUrl(key);
+  }
+  $('route-close').addEventListener('click', () => selectRoute(null));
+
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
   function selectFromLink(h: Partial<ViewState>): boolean {
+    if (trails && h.selectedOsm && trails.data.routes[h.selectedOsm]) {
+      select(null);
+      selectRoute(h.selectedOsm);
+      return false;
+    }
+    clearRoute();
     const asked = !!h.selectedOsm || (h.selected !== undefined && h.selected !== null);
     const sel = resolveLink(osmIndex, town.buildings, groups, h);
     select(sel?.fid ?? null, true, sel?.group ?? null);
@@ -542,6 +623,94 @@ async function start(): Promise<void> {
       if (!displayMenu.hidden && !displayMenu.contains(e.target as Node) && !displayBtn.contains(e.target as Node)) {
         displayMenu.hidden = true;
         displayBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // ---- layer menu, winter look and legend (area scene) ----
+  const layersMenu = $('layers');
+  const layersBtn = $('btn-layers');
+  const legendUl = $('trail-legend');
+  const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
+  const layerBoxes = new Map<LineKind, HTMLInputElement>();
+  const winterBox = layersMenu.querySelector<HTMLInputElement>('[data-key="winter"] input')!;
+  function fillTrailLegend(): void {
+    legendUl.replaceChildren();
+    if (!trails) return;
+    if (trails.on.hiking) {
+      for (const k of legendMarks(trails.data.routes, (r) => trails!.on[r.kind])) {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.innerHTML = markSvg(k.symbol);
+        li.append(span.firstElementChild!, k.text);
+        legendUl.append(li);
+      }
+    }
+    if (trails.on.piste) {
+      for (const p of PISTE_LEGEND) {
+        const li = document.createElement('li');
+        const bar = document.createElement('span');
+        bar.className = 'bar';
+        bar.style.background = p.colour;
+        li.append(bar, p.label);
+        legendUl.append(li);
+      }
+    }
+  }
+  function syncLayerState(): void {
+    if (!trails) return;
+    state.layersOff = LAYERS.map((l) => l.key).filter((k) => !trails!.on[k]);
+    state.winter = trails.winter;
+  }
+  function applyLayer(kind: LineKind, on: boolean): void {
+    if (!trails) return;
+    trails.setLayer(kind, on);
+    layerBoxes.get(kind)!.checked = on;
+    if (!on && state.route && trails.data.routes[state.route]?.kind === kind) selectRoute(null);
+    fillTrailLegend();
+    syncLayerState();
+    requestRender();
+    scheduleHash();
+  }
+  function applyWinter(on: boolean): void {
+    if (!trails) return;
+    trails.setWinter(on);
+    setWinterLook(on, snowBase);
+    scene.background = new Color(on ? '#e8eef3' : '#dfe6ea');
+    document.documentElement.classList.toggle('winter', on);
+    winterBox.checked = on;
+    fillTrailLegend();
+    syncLayerState();
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+    scheduleHash();
+  }
+  if (trails) {
+    const have = new Set(Object.values(trails.data.routes).map((r) => r.kind));
+    for (const l of LAYERS) {
+      const row = layersMenu.querySelector<HTMLElement>(`[data-layer="${l.key}"]`)!;
+      row.hidden = !have.has(l.key);
+      const box = row.querySelector('input')!;
+      layerBoxes.set(l.key, box);
+      box.addEventListener('change', () => applyLayer(l.key, box.checked));
+    }
+    winterBox.addEventListener('change', () => applyWinter(winterBox.checked));
+    for (const k of state.layersOff ?? []) {
+      trails.setLayer(k, false);
+      layerBoxes.get(k)!.checked = false;
+    }
+    setWinterLook(false, snowBase);
+    if (state.winter) applyWinter(true);
+    fillTrailLegend();
+    layersBtn.hidden = false;
+    layersBtn.addEventListener('click', () => {
+      layersMenu.hidden = !layersMenu.hidden;
+      layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!layersMenu.hidden && !layersMenu.contains(e.target as Node) && !layersBtn.contains(e.target as Node)) {
+        layersMenu.hidden = true;
+        layersBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
@@ -760,25 +929,45 @@ async function start(): Promise<void> {
     else if (k === 'PageDown') cam.set({ tilt: cam.view.tilt - 3 });
     else if (k === 'Escape') {
       if (!panel.hidden) panel.hidden = true;
-      else select(null);
+      else {
+        select(null);
+        selectRoute(null);
+      }
     } else handled = false;
     if (handled) e.preventDefault();
   });
 
   // ---- picking ----
   const raycaster = new Raycaster();
-  function fidAt(clientX: number, clientY: number): number | null {
+  /** The building under a screen point and the distance of the hit along the ray. */
+  function hitAt(clientX: number, clientY: number): { fid: number; distance: number } | null {
     const rect = canvas.getBoundingClientRect();
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
     raycaster.setFromCamera(ndc, cam.camera);
     const hit = raycaster.intersectObjects(town.pickMeshes, false)[0];
-    return hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    const fid = hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    return hit && fid !== null ? { fid, distance: hit.distance } : null;
   }
+  const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
   function pickAt(clientX: number, clientY: number): void {
     const t = performance.now();
-    const fid = fidAt(clientX, clientY);
+    const hit = hitAt(clientX, clientY);
+    const fid = hit?.fid ?? null;
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
+    if (trails) {
+      // The nearer hit wins; a line within 8 px wins over the terrain (trails.md section 9).
+      const rect = canvas.getBoundingClientRect();
+      const lh = trails.pick(clientX - rect.left, clientY - rect.top, cam.camera, rect.width, rect.height, terrainMeshes(town));
+      if (lh) {
+        const lineDepth = lh.point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
+        if (!hit || lineDepth <= hit.distance + 1) {
+          selectRoute(stepRoute(lh.line.routes, state.route ?? null));
+          return;
+        }
+      }
+    }
     const sel = fid === null ? null : pickSelection(town.buildings, groups, state.selected === null ? null : { fid: state.selected, group: state.group ?? null }, fid);
+    if (!sel) selectRoute(null);
     select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
@@ -794,6 +983,10 @@ async function start(): Promise<void> {
     endFirstView();
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
+    if (trails) {
+      for (const l of LAYERS) if (layerBoxes.has(l.key)) applyLayer(l.key, !(h.layersOff ?? []).includes(l.key));
+      applyWinter(!!h.winter);
+    }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
   });
@@ -898,6 +1091,42 @@ async function start(): Promise<void> {
       textures: renderer.info.memory.textures,
       heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
     }),
+    /** Area scene (tests and measurements): layer states, the selected route, labels, line batches. */
+    trails: trails
+      ? {
+          layers: (): Record<string, boolean> => ({ ...trails!.on }),
+          winter: (): boolean => trails!.winter,
+          route: (): string | null => state.route ?? null,
+          labels: (): string[] => trails!.labelsShown(),
+          batches: (): { name: string; visible: boolean }[] => trails!.group.children.map((c) => ({ name: c.name, visible: c.visible })),
+          lineIds: (): string[] => Object.keys(trails!.data.lines),
+          /** Screen point (client px) of a vertex in the middle of the first line of route `key`, nearest to the screen centre among its lines' vertices. */
+          screenOfRoute(key: string): [number, number] | null {
+            const r = trails!.data.routes[key];
+            if (!r) return null;
+            const rect = canvas.getBoundingClientRect();
+            let best: [number, number] | null = null;
+            let bestD = Infinity;
+            const v = new Vector3();
+            for (const id of r.lines) {
+              const l = trails!.data.lines[String(id)]!;
+              for (let i = 0; i < l.xyz.length; i += 3) {
+                v.set(l.xyz[i]!, l.xyz[i + 1]! + (l.kind === 'lift' ? 0 : 2), l.xyz[i + 2]!).project(cam.camera);
+                const x = ((v.x + 1) / 2) * rect.width;
+                const y = ((1 - v.y) / 2) * rect.height;
+                const d = Math.hypot(x - rect.width / 2, y - rect.height / 2);
+                if (x > 40 && x < rect.width - 40 && y > 40 && y < rect.height - 40 && d < bestD) {
+                  bestD = d;
+                  best = [rect.left + x, rect.top + y];
+                }
+              }
+            }
+            return best;
+          },
+          /** Which routes share the line under a screen point (tests of stepping). */
+          visibility: (step = 40): Record<string, number> => trails!.visibilityStats(cam.camera, terrainMeshes(town), step),
+        }
+      : null,
     /** Make the tile loader ask for these tiles now (tests). */
     settle: settleView,
   };
