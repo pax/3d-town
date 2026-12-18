@@ -689,3 +689,13 @@
 - **Merge (overseer):** one conflict in `e2e.mjs` (both briefs added a block 15); both kept, the second is block 16.
 - **Landing changes on the owner's word (overseer):** intro text removed; cards flat (no shadow, rounding or panel), white page; footer with a GitHub link and the commit id (`VITE_COMMIT` from `git rev-parse --short HEAD` in `vite.config.ts`). Raw limit of the 500 m test scene raised from 3 MiB to 8 MiB ("be generous with that, go beyond the limit").
 - **Seen (overseer):** Sighișoara citadel with roofs from the palette (the old vivid red) and with the colour-source overlay: 1,047 roofs from the photo, 1,204 from neighbours, 1,391 from the palette.
+
+### 2026-12-18 — Brief 60: ridge direction from the photo, report only (Sonnet; overseer merged)
+
+- **Done:** `pipeline/pipeline/aerial_ridge.py` (structure tensor and sunlit/shaded split inside the shifted outline; report only), three tests, `docs/calibration/ridge-audit.csv`, sheets in `work/ridge-60/`. No roof of a release changed.
+- **Measured (agent, nine towns, 12,247 pitched roofs, 0.5 m photo only):** confident estimate (at least 80 roof pixels, coherence at least 0.4): 5,009 roofs; none under 60 m². 29% of the confident roofs are 60° or more off the generated ridge (Brașov 26.4%, Sighișoara 29.9%, Cluj 27.1%). By class: free-standing 26%, one party edge 30%, terrace 38.5%, corner or courtyard 37%.
+- **Audit (one reader, one pass):** 60 disagreements: generated right 7, photo right 17, both wrong 6, unclear 30. 30 agreeing controls: both right 21, one-sided 4, unclear 5 (about 13% reading noise). Generated ridge under 6 m (35 roofs): photo right 14, generated right 0. Ridge of 6 m or more (25): generated right 7, photo right 3.
+- **Wrong expectation (overseer):** I expected terraced rows with the real ridge along the street. Of 30 deep narrow plots, 11 are clear and all 11 have the ridge along the plot depth; the generated roof is across or a stub in 8 of them.
+- **Hip or gable:** a hip end shows by eye on 15 of 60 large rectangles (roofs 14 m wide or more); the automatic measure is weak. The spec assumption (0.5 m is too coarse) holds. 16 of the 60 look flat in the photo but are pitched in the scene.
+- **Decided:** no automatic ridge rule now. The proposed rule would turn 0.7 to 5.2% of the pitched roofs with an expected error of 10 to 44%. Cost of waiting: stub roofs on deep plots stay. The next step is the geometry of those plots in `roofs.py`, which needs no photo.
+- **Seen (overseer):** the first terrace sheet: on the clear panels the photo ridge runs along the plot depth, as the agent says.
