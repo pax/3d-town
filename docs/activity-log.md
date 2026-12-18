@@ -775,3 +775,11 @@
 - **Checks (overseer):** release copied from the agent's worktree; e2e ALL PASSED on viscri and the fixture.
 - **Seen (overseer):** home view: the street village with plots at right angles reads well. The church: a grey box inside a ring of roofed buildings, no tower.
 - **Decided:** `eubucco_fill` off for villages (47 flat slabs for 2.4% area). Viscri stays in the index.
+
+### 2026-12-18 — Brief 69: calibration fit joins predictions at fit time (Sonnet; overseer merged; audit finding 2)
+
+- **Done:** the sheet `docs/calibration/brasov-floor-counts.csv` holds identity and observation columns only (40 rows kept; no owner value had been typed). `fit_calibration.py` joins predictions by OSM reference from a release `buildings.json` or a snapshot, stops on a missing or duplicate reference, and writes the sha256 and date of the predictions. `he21_sheet.py --snapshot` writes `docs/calibration/predictions/<sha12>.csv`; `--refresh` is gone. Snapshots: `647de592c193.csv` (current Brașov release), `legacy-2026-12-15.csv` (built from the old sheet values; that release file no longer exists).
+- **Measured (agent):** 16 of 40 eaves rose since the sheet was written, from 0.1 to 1.9 m (largest: way/271100681, 7.9 → 9.8 m). All 40 references match one record. On a synthetic sheet, the median eave error is +0.65 m with current predictions and +0.36 m with the legacy ones: the code path tells models apart. The synthetic floors come from the old eaves, so these numbers say nothing about accuracy.
+- **Checks (overseer):** selftest passes; a fit on the empty sheet against the release in the main checkout reports sha `647de592c193`.
+- **Decided:** observations and predictions stay in separate files, so a later model is compared on the same walk. Cost of the alternative (refresh the sheet each release): the owner's values sit next to changing numbers, and an old fit cannot be repeated.
+- **Open:** `viewer_link` in the walk sheet opens the viewer, which shows our height; the README warns the walker not to open it during the walk.
