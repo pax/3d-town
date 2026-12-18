@@ -760,3 +760,9 @@
 - **Done:** `main` pushed (`bc986b2..9ab2362`, 59 commits). Preview uploaded with thirteen towns, the landing index and the aerial switches. Host backup `3d-town-backup-20261218-2146/`.
 - **Checked:** second dry run sends 0 files; the address answers 401 without a login. No page load in a browser after the upload.
 - **Decided (owner):** start Viscri; skip Yogyakarta.
+
+### 2026-12-18 — Google rule changed (owner decision)
+
+- **Decided (owner):** (1) Open datasets published by Google under an open licence are allowed with attribution; Google Open Buildings is the next thing to look into. (2) The ban on Google Maps imagery, Street View and the 3D tiles is no longer absolute: the owner judges that the terms aim at commercial reuse and accepts the risk for this project. (3) Keep the Yogyakarta research data.
+- **Overseer's note, on record:** the terms of those Google products still forbid derived data, whatever the enforcement. The cost shows only if the project goes public under an open licence or works with a public partner (ANCPI, AIGA). So `CLAUDE.md` keeps three guards: the owner's yes for each use, provenance marks, and data that can be removed from a release.
+- **Rule 1 rationale:** the old text excluded everything "Google-derived", which also excluded an openly licensed dataset for no legal reason. Cost of the old rule: no height source outside Europe.
