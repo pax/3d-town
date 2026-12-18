@@ -4,7 +4,7 @@
 
 Owner, 2026-12-18: "start adding information layers over the buildings and placemarks: the heritage list (LMI), the fountains map, other placemarks." The GISint project (`~/xdev/g2/GISint`) makes the layers.
 
-Read first: `CLAUDE.md`; `docs/specs/scene-contract.md` sections **v2.21** and **v2.23** (the spec: follow it exactly); `~/xdev/g2/GISint/docs/contract-out.md` (the input format); `~/xdev/g2/GISint/data/out/index.json` and the layers it lists: whole-Romania `lmi` (8,661 features: 2,672 exact from OSM, 5,989 approximate from Wikidata) and `osm-water` (5,095), which the extent rule of v2.23 prefers to the Brașov-centre samples; `cismele-mymaps` (Brașov centre, 5); and `overture-places` with one file per town (Brașov 1,613 named places, all `approx`); `pipeline/pipeline/fetch.py` `pin`; the brief 80 code (`info.json`, the card section).
+Read first: `CLAUDE.md`; `docs/specs/scene-contract.md` sections **v2.21** and **v2.23** (the spec: follow it exactly); `~/xdev/g2/GISint/docs/contract-out.md` (the input format); `~/xdev/g2/GISint/data/out/index.json` and the layers it lists: whole-Romania `lmi` (version `20261218b`, 8,603 features after the county check of GISint) and `osm-water` (5,095), which the extent rule of v2.23 prefers to the Brașov-centre samples; `cismele-mymaps` (Brașov centre, 5); and `overture-places` with one file per town (Brașov 1,613 named places, all `approx`); `pipeline/pipeline/fetch.py` `pin`; the brief 80 code (`info.json`, the card section).
 
 ## Task
 
