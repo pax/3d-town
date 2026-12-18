@@ -312,6 +312,17 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - Viewer: the display menu "Detalii din aerofoto" has three switches (roof colours, trees, yard green), all on by default, and the overlay "Sursa culorii acoperișului". Link: `x=` lists the switches that are off (`roof`, `trees`, `green`); `o=colour` is the overlay. A switch changes colour or visibility only. It does not change the roof shape or the download.
 - Landing (brief 57): an address without `t=` shows the index of `towns/index.json`. `towns/<id>/thumb.webp` is an optional build output for the index (at most 40 KB), not part of the release contract.
 
+## v2.21: addresses and OSM details of a building, `info.json` (proposed 2026-12-18, brief 80)
+
+- New optional release file `info.json`, listed in `manifest.files.info` = `{path, sha256, bytes, gzip_bytes}`. A release without it is valid. The viewer loads it after the first view; it does not count against the first-view budget.
+- Shape: `{"schema": 1, "info": {"<fid>": record}}`. A fid without any detail has no record. Keys are sorted; two builds give identical bytes.
+- Record, every key optional:
+  - `addr`: a list of addresses, `[{"street", "housenumber", "postcode"?, "city"?, "from"}]`. `from` is `"building"` (the `addr:*` tags of the outline or of its `parent`) or the OSM node reference (`"node/123"`) of an address node inside the footprint or on its outline. The building's own address comes first, then nodes sorted by OSM id. Duplicates (same street and number) appear once. `addr:place` stands in for `addr:street` in a village without street names.
+  - `tags`: OSM tags of the outline from this allowlist, as strings: `name:ro`, `name:hu`, `name:de`, `old_name`, `alt_name`, `official_name`, `building`, `amenity`, `shop`, `tourism`, `historic`, `heritage`, `ref:RO:LMI` (also read from `ref:RO:lmi`), `wikidata`, `wikipedia`, `website`, `start_date`, `architect`, `building:architecture`, `opening_hours`, `description`, `inscription`. Other tags are not copied.
+  - `pois`: the tagged OSM nodes inside the footprint or on its outline that carry `name`, `amenity`, `shop`, `tourism`, `office`, `craft`, `healthcare` or `historic`, sorted by OSM id, at most 20: `[{"osm": "node/1", "name"?, "kind": "<key>=<value>", "addr"?: "<street> <number>", "website"?, "opening_hours"?}]`. A node that has only `addr:*` tags is an address node (see `addr`), not a POI. `entrance` nodes count only for their address.
+- A piece with a `parent` gets the address and tags of its outline when it has none of its own. The `groups` entry does not repeat them.
+- Viewer: the card shows the first address under the title, and a section "Date OSM" with the other addresses, the tags (Romanian labels), the POIs and a link to the OSM object. A link is shown only for `http`/`https` values and for `wikidata`/`wikipedia`, built from the value. All text goes in as text, never as HTML.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -338,3 +349,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
+- v2.21 (2026-12-18, proposed): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
