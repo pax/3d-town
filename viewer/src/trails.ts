@@ -338,7 +338,7 @@ export class Trails {
   }
 
   /** Measurement for the report: the share of the line length on screen that the terrain hides, by the distance to the occluder. */
-  visibilityStats(cam: OrthographicCamera, terrain: Mesh[], stepM = 40): Record<string, number> {
+  visibilityStats(cam: OrthographicCamera, terrain: Mesh[], stepM = 40, biasM = this.biasM): Record<string, number> {
     const out = { onScreenM: 0, visibleM: 0, hiddenM: 0, hidden_6_15: 0, hidden_15_30: 0, hidden_over_30: 0, buriedM: 0 };
     const v = new Vector3();
     const down = new Vector3(0, -1, 0);
@@ -359,7 +359,7 @@ export class Trails {
           const seg = len / n;
           out.onScreenM += seg;
           const d = this.hitDistance(p, cam, terrain);
-          if (d === null || d <= this.biasM) out.visibleM += seg;
+          if (d === null || d <= biasM) out.visibleM += seg;
           else {
             out.hiddenM += seg;
             if (d <= 15) out.hidden_6_15 += seg;

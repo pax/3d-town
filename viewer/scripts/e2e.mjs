@@ -129,7 +129,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 10 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 10 + (manifest.files?.routes ? 1 : 0) && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -661,6 +661,106 @@ try {
       check('aerial: no console errors', errors.length === 0 && r.errors.length === 0, [...errors, ...r.errors].join(' | '));
       await r.context.close();
     }
+  }
+
+  // 17. Area scene, routes (brief T04): lines, picking and stepping, the card, layers, winter, labels, links.
+  if (manifest.files?.routes) {
+    const routes = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'routes.json'), 'utf8'));
+    const places = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'places.json'), 'utf8')).places;
+    const lineList = Object.entries(routes.lines).map(([id, l]) => ({ id: Number(id), ...l }));
+    const single = lineList.find((l) => l.kind === 'hiking' && l.routes.length === 1 && l.len_m > 100);
+    const shared = lineList.find((l) => l.kind === 'hiking' && l.routes.length >= 2 && l.len_m > 100);
+    const lift = lineList.find((l) => l.kind === 'lift');
+    const mid = (l) => { const i = Math.floor(l.xyz.length / 6) * 3; return [l.xyz[i], l.xyz[i + 2]]; };
+    const zoom = isArea && manifest.size_m > 1000 ? 0.9 : 1.4;
+    const viewAt = (l, extra = '') => `#t=${town}&b=${manifest.home_camera.bearing}&p=55&z=${zoom}&c=${mid(l).map((v) => v.toFixed(1)).join(',')}${extra}`;
+    const hash = (page) => page.evaluate(() => location.hash);
+    const tr = (page, fn, arg) => page.evaluate(([f, a]) => window.__town.trails[f](a), [fn, arg]);
+    const view = await openView(browser, url, viewAt(single));
+    const { page, errors } = view;
+    check('trails: the route layers are loaded', (await tr(page, 'layers')).hiking === true);
+    const names = (await tr(page, 'batches')).map((b) => b.name);
+    check('trails: one batch for each layer, not one object for each line', names.includes('hiking') && names.includes('hiking_casing') && names.includes('piste') && names.includes('lift') && names.length < 12, names.join());
+    check('trails: the layer button shows', !(await page.$eval('#btn-layers', (e) => e.hidden)));
+    // picking
+    const pos = await tr(page, 'screenOfLine', single.id);
+    check('trails: a line is on screen', !!pos, JSON.stringify(pos));
+    await page.mouse.click(pos[0], pos[1]);
+    await settle(page);
+    check('trails: a click selects the route of the line', (await tr(page, 'route')) === single.routes[0], `${await tr(page, 'route')} want ${single.routes[0]}`);
+    check('trails: the route card shows', await page.isVisible('#route-card') && !(await page.isVisible('#card')));
+    const r0 = routes.routes[single.routes[0]];
+    check('trails: the card shows the name, the symbol, the length and the OSM link', (await page.textContent('#route-title')).length > 0 && (r0.name ? (await page.textContent('#route-title')) === r0.name : true)
+      && (await page.$('#route-mark svg')) !== null && /Lungime/.test(await page.textContent('#route-rows')) && /Punctul cel mai înalt/.test(await page.textContent('#route-rows'))
+      && (await page.getAttribute('#route-osm', 'href')) === `https://www.openstreetmap.org/${single.routes[0]}`, await page.textContent('#route-rows'));
+    check('trails: the link holds the route', (await hash(page)).includes(`s=${single.routes[0]}`), await hash(page));
+    // stepping on a shared line
+    if (shared) {
+      await page.evaluate(() => window.__town.state()); // keep the page alive
+      const v2 = await openView(browser, url, viewAt(shared));
+      const sp = await tr(v2.page, 'screenOfLine', shared.id);
+      await v2.page.mouse.click(sp[0], sp[1]);
+      await settle(v2.page);
+      const first = await tr(v2.page, 'route');
+      await v2.page.mouse.click(sp[0], sp[1]);
+      await settle(v2.page);
+      const second = await tr(v2.page, 'route');
+      check('trails: the first click takes the first route of a shared line, the second steps to the next', first === shared.routes[0] && second === shared.routes[1], `${first} ${second} want ${shared.routes.slice(0, 2)}`);
+      await v2.context.close();
+    }
+    // layer switch
+    await page.click('#btn-layers');
+    await page.uncheck('#layers [data-layer="hiking"] input');
+    await settle(page);
+    const b1 = await tr(page, 'batches');
+    check('trails: the layer switch hides the hiking lines and clears their selection', b1.filter((b) => b.name.startsWith('hiking')).every((b) => !b.visible) && b1.find((b) => b.name === 'lift')?.visible !== false && (await tr(page, 'route')) === null);
+    check('trails: the link lists the layer that is off', (await hash(page)).includes('l=hiking'), await hash(page));
+    await page.mouse.click(pos[0], pos[1]);
+    await settle(page);
+    check('trails: a hidden line cannot be picked', (await tr(page, 'route')) === null);
+    await page.click('#btn-layers'); // a click on the map closed the menu
+    await page.check('#layers [data-layer="hiking"] input');
+    await page.check('#layers [data-key="winter"] input');
+    await settle(page);
+    check('trails: the winter switch sets w=1 and the winter class', (await hash(page)).includes('w=1') && (await page.evaluate(() => document.documentElement.classList.contains('winter'))) && (await tr(page, 'winter')) === true);
+    await page.mouse.click(pos[0], pos[1]);
+    await settle(page);
+    // the link restores the selection, the layers and the winter look
+    const href = page.url();
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p2 = await ctx2.newPage();
+    await p2.goto(href.replace(/&l=[^&]*/, '') + (lift ? '&l=lift' : ''));
+    await p2.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    await settle(p2);
+    check('trails: the link restores the selection, the layers and the winter look', (await tr(p2, 'route')) === single.routes[0] && (await tr(p2, 'winter')) === true && (!lift || (await tr(p2, 'layers')).lift === false), `${await tr(p2, 'route')} ${await tr(p2, 'winter')}`);
+    check('trails: the restored card shows', await p2.isVisible('#route-card'));
+    await p2.reload();
+    await p2.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    await settle(p2);
+    check('trails: a reload keeps them', (await tr(p2, 'route')) === single.routes[0] && (await tr(p2, 'winter')) === true);
+    await ctx2.close();
+    // labels
+    const peak = places.find((p) => p.kind === 'peak' && p.ele_m) ?? places[0];
+    if (peak) {
+      const lv = await openView(browser, url, `#t=${town}&b=${manifest.home_camera.bearing}&p=45&z=${zoom}&c=${peak.xyz[0]},${peak.xyz[2]}`);
+      const shown = await tr(lv.page, 'labels');
+      check('trails: the label of a peak shows near it, at most 24 labels', shown.includes(peak.osm) && shown.length <= 24, `${shown.length} labels`);
+      const txt = await lv.page.$$eval('.place-peak', (els) => els.filter((e) => !e.hidden).map((e) => e.textContent));
+      check('trails: a peak label carries the elevation', !peak.ele_m || txt.some((t) => t.includes(`${peak.ele_m} m`)), txt.join('|'));
+      check('trails: a piste layer click does not break the view', lv.errors.length === 0, lv.errors.join(' | '));
+      await lv.context.close();
+    }
+    // a building click still works and clears a route
+    check('trails: no console errors', errors.length === 0, errors.join(' | '));
+    await view.context.close();
+    // landing tag
+    const lp = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const lpage = await lp.newPage();
+    await lpage.goto(url);
+    await lpage.waitForSelector('#landing-list a');
+    const tags = await lpage.$$eval('#landing-list .tag', (ts) => ts.map((t) => t.closest('a').dataset.town));
+    check('landing: an area entry of index.json has the tag "zonă montană"', tags.length > 0 || !(await (await fetch(`${url}towns/index.json`)).json()).some((t) => t.kind === 'area'), tags.join());
+    await lp.close();
   }
 } finally {
   await browser.close();

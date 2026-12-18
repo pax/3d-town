@@ -1100,31 +1100,19 @@ async function start(): Promise<void> {
           labels: (): string[] => trails!.labelsShown(),
           batches: (): { name: string; visible: boolean }[] => trails!.group.children.map((c) => ({ name: c.name, visible: c.visible })),
           lineIds: (): string[] => Object.keys(trails!.data.lines),
-          /** Screen point (client px) of a vertex in the middle of the first line of route `key`, nearest to the screen centre among its lines' vertices. */
-          screenOfRoute(key: string): [number, number] | null {
-            const r = trails!.data.routes[key];
-            if (!r) return null;
+          /** Screen point (client px) of the middle vertex of line `id`, or null when it is off screen. */
+          screenOfLine(id: number): [number, number] | null {
+            const l = trails!.data.lines[String(id)];
+            if (!l) return null;
             const rect = canvas.getBoundingClientRect();
-            let best: [number, number] | null = null;
-            let bestD = Infinity;
-            const v = new Vector3();
-            for (const id of r.lines) {
-              const l = trails!.data.lines[String(id)]!;
-              for (let i = 0; i < l.xyz.length; i += 3) {
-                v.set(l.xyz[i]!, l.xyz[i + 1]! + (l.kind === 'lift' ? 0 : 2), l.xyz[i + 2]!).project(cam.camera);
-                const x = ((v.x + 1) / 2) * rect.width;
-                const y = ((1 - v.y) / 2) * rect.height;
-                const d = Math.hypot(x - rect.width / 2, y - rect.height / 2);
-                if (x > 40 && x < rect.width - 40 && y > 40 && y < rect.height - 40 && d < bestD) {
-                  bestD = d;
-                  best = [rect.left + x, rect.top + y];
-                }
-              }
-            }
-            return best;
+            const i = Math.floor(l.xyz.length / 6) * 3;
+            const v = new Vector3(l.xyz[i]!, l.xyz[i + 1]! + (l.kind === 'lift' ? 0 : 2), l.xyz[i + 2]!).project(cam.camera);
+            const x = ((v.x + 1) / 2) * rect.width;
+            const y = ((1 - v.y) / 2) * rect.height;
+            return x > 0 && x < rect.width && y > 0 && y < rect.height ? [rect.left + x, rect.top + y] : null;
           },
-          /** Which routes share the line under a screen point (tests of stepping). */
-          visibility: (step = 40): Record<string, number> => trails!.visibilityStats(cam.camera, terrainMeshes(town), step),
+          /** Line length on screen that the terrain hides, by the distance to the occluder (measurement for the report). */
+          visibility: (step = 40, biasM?: number): Record<string, number> => trails!.visibilityStats(cam.camera, terrainMeshes(town), step, biasM),
         }
       : null,
     /** Make the tile loader ask for these tiles now (tests). */
