@@ -96,7 +96,7 @@ Rule gaps, ranked by how much each would improve the picture (assumed from the p
 - **Two builds identical:** the second build (`work/viscri-66/rebuild`) matches the first in every file; only the `built` line of `manifest.json` differs (`diff -rq`, `diff`).
 - **`TOWN=viscri pnpm e2e`:** ALL PASSED; first view 1.81 MB. The landing test needs a Brașov release: I linked `viewer/public/towns/brasov` to the main checkout (git ignores it).
 - **`pnpm test`:** 56 passed.
-- **Full `uv run pytest -q`:** see the final message (the run started after the last commit; log `work/viscri-66/pytest.log`).
+- **Full `uv run pytest -q`:** 545 passed, 30 skipped in 1192 s, run alone after the last change (`work/viscri-66/pytest.log`).
 
 ## 10. Not checked
 
