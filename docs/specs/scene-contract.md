@@ -323,6 +323,15 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - A piece with a `parent` gets the address and tags of its outline when it has none of its own. The `groups` entry does not repeat them.
 - Viewer: the card shows the first address under the title, and a section "Date OSM" with the other addresses, the tags (Romanian labels), the POIs and a link to the OSM object. A link is shown only for `http`/`https` values and for `wikidata`/`wikipedia`, built from the value. All text goes in as text, never as HTML.
 
+## v2.22: stable links to EUBUCCO-only records, honest counts and credits (accepted 2026-12-18, from brief 70)
+
+- **Source id.** A record without an OSM reference (`osm: null`, an EUBUCCO-only footprint) gets `src: "eub/<EUBUCCO id>"`. A record with an OSM reference gets no `src`. The id is the EUBUCCO polygon id of the pinned release; the release itself is named in `manifest.sources`.
+- **Link.** The viewer writes `s=eub/<id>` for such a record and reads it back through the same index as `way/…`. A link `s=<number>` (a bare `fid`) stays readable for old links, but the viewer no longer writes it for a record that has an OSM reference or a `src`. A bare `fid` that does not exist in the release gives the existing "unknown reference" notice.
+- **Counts.** `manifest.stats.selections`: the number of things a visitor can select inside the detailed square: one for each group, plus one for each record without a `parent`, with `kind: building` only (no context). The landing card shows this number when present, else `stats.buildings`.
+- **Credits from counts.** The EUBUCCO `changes` text is built from the counts of the build: heights matched (n), heights by area transfer (n), footprints added without an OSM building (n). A part with n = 0 is left out. The sentence "the footprints are not used" appears only when no footprint was added.
+- A release without `src` or `stats.selections` stays valid; the viewer falls back.
+- Implementation notes: a group of `kind: context` is not counted (a context piece is outside the detailed square). A landmark record without a `parent` is not counted, as the rule above says. On the Sibiu release (1,077 rows) the count is 25 building groups + 285 loose buildings = 310.
+
 ## v2.23: information layers, `layers.json` (proposed 2026-12-18, brief 81)
 
 Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-out.md` v1 (GeoJSON in EPSG:4326, one `.meta.json` for each file, `data/out/index.json`).
@@ -368,4 +377,5 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
 - v2.21 (2026-12-18, proposed): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
+- v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
 - v2.23 (2026-12-18, proposed): optional `layers.json` from GISint point layers; `layers` and `layers_public` in `town.yaml`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.

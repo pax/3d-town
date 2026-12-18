@@ -64,6 +64,13 @@ describe('hash round trip', () => {
     expect(decodeHash('s=17').selectedOsm).toBeUndefined();
   });
 
+  it('reads and writes an eub/ reference, and rejects a malformed one', () => {
+    const h = encodeHash({ ...base, selectedOsm: 'eub/0b764ce3f1ee4465-1' });
+    expect(h).toContain('s=eub/0b764ce3f1ee4465-1');
+    expect(decodeHash(h).selectedOsm).toBe('eub/0b764ce3f1ee4465-1');
+    for (const bad of ['eub/', 'eub/a b', 'eub/../x', 'eub/a/b']) expect(decodeHash(`s=${bad}`).selectedOsm).toBeUndefined();
+  });
+
   it('ignores a malformed OSM reference', () => {
     for (const bad of ['way/', 'way/x', 'wy/12', '../../etc', 'way/12/13']) {
       const d = decodeHash(`s=${bad}`);

@@ -19,8 +19,8 @@ const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 
 const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
-/** An OSM reference such as `way/123456`. */
-export const OSM_REF = /^(node|way|relation)\/\d+$/;
+/** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
+export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
 /** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {

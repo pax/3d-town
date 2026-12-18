@@ -380,7 +380,7 @@ def _build_town(town_yaml, out_dir, cfg):
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
 
     # 7. export
-    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"))
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
@@ -410,8 +410,24 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     return out
 
 
-def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
-    """The `sources` list of the manifest. `dem`, `dem_src`: the GLO-30 tiles (lists). `eub_src` is None without EUBUCCO."""
+def eubucco_changes(buildings):
+    """The EUBUCCO `changes` text from the counts of the build (contract v2.22). A part with a count of 0 is left out.
+    "The footprints are not used" appears only when the build added no EUBUCCO footprint."""
+    matched = sum(b.height_method == "eubucco_estimate" and b.osm is not None for b in buildings)
+    area = sum(b.height_method == "eubucco_area" for b in buildings)
+    added = sum(b.osm is None and bool(b.source) for b in buildings)
+    parts = [f"{label}: {n}" for label, n in (("heights matched to OSM outlines (IoU >= 0.65, unique)", matched),
+                                             ("heights transferred by overlap area", area),
+                                             ("footprints added without an OSM building", added)) if n]
+    if not added:
+        parts.append("the footprints are not used")
+    text = "; ".join(parts)
+    return text[0].upper() + text[1:]
+
+
+def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings=()):
+    """The `sources` list of the manifest. `dem`, `dem_src`: the GLO-30 tiles (lists). `eub_src` is None without EUBUCCO.
+    `buildings`: the records of the build; the EUBUCCO `changes` text is made from their counts (contract v2.22)."""
     odbl = "https://opendatacommons.org/licenses/odbl/1-0/"
     crs = cfg.get("crs", "EPSG:3844")
     osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
@@ -426,9 +442,7 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
         credit.append(
             {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
              "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-             "changes": ("Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"
-                         + ("; heights transferred by overlap area where the match fails" if cfg.get("eubucco_transfer") else "")
-                         + ("; footprints without an OSM building added" if cfg.get("eubucco_fill") else ""))})
+             "changes": eubucco_changes(buildings)})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
@@ -493,7 +507,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     main_road, walls, sea, decks, aerial_extra = extra
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra)
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
-    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit)

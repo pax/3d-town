@@ -176,6 +176,8 @@ def _building_table(buildings):
             table[str(b.fid)]["floor_m"] = b.floor_m
         if b.source is not None:
             table[str(b.fid)]["source"] = b.source
+        if b.osm is None and b.source and b.source.get("id"):      # contract v2.22: a link key that survives a rebuild
+            table[str(b.fid)]["src"] = "eub/" + str(b.source["id"])
         if b.parent is not None:
             table[str(b.fid)]["parent"] = b.parent
         if b.roof_rgb is not None and b.aerial is not None:          # contract v2.9: the roof colour came from the aerial stage
@@ -205,6 +207,14 @@ def _group_table(buildings):
     return groups
 
 
+def selection_count(buildings):
+    """`stats.selections` (contract v2.22): what a visitor can select inside the detailed square. One for each group that is not
+    context, plus one for each record without a `parent` that has `kind: building`."""
+    groups = _group_table(buildings)
+    return (sum(g["kind"] != "context" for g in groups.values())
+            + sum(b.parent is None and b.kind == "building" for b in buildings))
+
+
 def _buildings_json(table, buildings):
     out = {"schema": 1, "buildings": table}
     groups = _group_table(buildings)
@@ -229,7 +239,7 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         "files": {"scene": _ref(out / "scene.glb"), "buildings": _ref(out / "buildings.json")},
         "sources": sources,
-        "stats": {"buildings": len(buildings),
+        "stats": {"buildings": len(buildings), "selections": selection_count(buildings),
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
@@ -275,7 +285,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         "files": {"overview": {**_ref(out / "overview.glb"), "gzip_bytes": len(gzip.compress((out / "overview.glb").read_bytes(), 6))},
                   "buildings": _ref(out / "buildings.json")},
         "sources": sources,
-        "stats": {"buildings": len(buildings),
+        "stats": {"buildings": len(buildings), "selections": selection_count(buildings),
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
