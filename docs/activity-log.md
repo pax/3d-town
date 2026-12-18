@@ -689,6 +689,7 @@
 - **Merge (overseer):** one conflict in `e2e.mjs` (both briefs added a block 15); both kept, the second is block 16.
 - **Landing changes on the owner's word (overseer):** intro text removed; cards flat (no shadow, rounding or panel), white page; footer with a GitHub link and the commit id (`VITE_COMMIT` from `git rev-parse --short HEAD` in `vite.config.ts`). Raw limit of the 500 m test scene raised from 3 MiB to 8 MiB ("be generous with that, go beyond the limit").
 - **Seen (overseer):** Sighișoara citadel with roofs from the palette (the old vivid red) and with the colour-source overlay: 1,047 roofs from the photo, 1,204 from neighbours, 1,391 from the palette.
+- **Checks after the merge (overseer, load 15 to 18 with three agents):** nine towns rebuilt with `roof_palette`, no error, no solver timeout (`work/rebuild-1218b/`). pytest `537 passed, 30 skipped in 1431.73s`. Viewer: 56 unit tests. e2e: eight towns ALL PASSED at first try; Brașov failed one check (the notice for an unknown OSM reference was not visible when read) and passed twice on rerun alone. First view: Constanța 2.90 MB, Sighișoara 2.81, Brașov 2.76, Cluj 2.67, Iași 2.60, Ploiești 2.57, Timișoara 2.54, Sibiu 1.42, Oradea 1.07.
 
 ### 2026-12-18 — Brief 60: ridge direction from the photo, report only (Sonnet; overseer merged)
 
