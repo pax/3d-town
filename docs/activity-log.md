@@ -727,3 +727,13 @@
 - **Hard:** under a load above 20 the first-view check showed 6.03 MB twice (nine tiles in the first view), then 2.75 MB three times. Not explained; the fix of brief 51 may not cover every load order.
 - **Decided:** partial result accepted. Faces that no photo fixes stay blank (rule of the brief).
 - **Seen (overseer):** Sf. Nicolae west front and Turnul Negru after: the openings sit on the walls and read well; the brown panel above the Sf. Nicolae portal is a flat square.
+
+### 2026-12-18 — Brief 61: deep plots get a ridge along the depth (Sonnet; overseer merged)
+
+- **Done:** `deep_plot_edges` in `roofs.py`, called from `_one`; 5 new tests; report `docs/briefs/reports/61-deep-plot-ridge.md`; `roofs.md` §5.2 step 5a.
+- **Cause (agent, reproduced on a synthetic 6 × 25 m plot):** both long party edges were extended by 20 m, so only the street end and the yard end were eaves. The skeleton ridge ran across the plot at half depth, over the 6 m height budget, and the fit cut it into two ramps and a flat top. Brief 60 counted the flat-top edges as the ridge.
+- **Rule:** no hole, fill at least 0.85, long side at least 20 m and at least 2.0 times the short side, party edges of at least 3 m parallel to the long axis on both long sides: those edges are not extended.
+- **Measured (agent):** 69 roofs change (Brașov 23, Cluj 19, Sighișoara 11, Ploiești 6, Oradea 3, Timișoara 3, Constanța 2, Sibiu 1, Iași 1). Of 30 changed roofs with a confident photo ridge, 22 were 60° or more off before, 3 after; one got worse. All nine towns: 1,735 → 1,716 roofs off (26.3% → 26.0% of 6,599). 545 passed, 30 skipped; two Sighișoara builds identical; e2e Brașov and Sighișoara passed.
+- **Tried and dropped:** one long party wall with elongation 1.5: 78 roofs fixed, 39 worse. A 15 m minimum: 8 of 47 changed roofs worse.
+- **Decided:** accept the narrow rule. Cost: most of the photo disagreement stays (about 1,300 roofs need the photo). The alternative (the wide rule) breaks shallow houses whose ridge really runs across.
+- **Seen (overseer):** the sheet `final_terrace_02.png`: panels 6 and 7 (Brașov) go from two ramps with a flat top to one ridge along the plot, as in the photo.
