@@ -123,7 +123,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 9 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === (await page.$eval('#btn-display', (e) => e.hidden) ? 9 : 10) && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
