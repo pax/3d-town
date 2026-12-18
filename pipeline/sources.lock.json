@@ -63,6 +63,14 @@
     "sha256": "af5f5c81342bccd361cfa7bbd286f5577359fa97a13c5f55eb958827fcfc0141",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E024_00_DEM/Copernicus_DSM_COG_10_N46_00_E024_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N46_00_E025_00_DEM.tif": {
+    "bytes": 42014596,
+    "date": "2026-12-18",
+    "last_modified": "Mon, 09 May 2022 14:25:50 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "636d8486f0ac52da9e0a5b96bb1c09d59e6ed2e70528bf3e7262441ef9ec0dc3",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E025_00_DEM/Copernicus_DSM_COG_10_N46_00_E025_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif": {
     "bytes": 43167837,
     "date": "2026-12-11",
@@ -352,6 +360,21 @@
       45.765538
     ]
   },
+  "gedtm30_viscri_window.tif": {
+    "bytes": 9933,
+    "date": "2026-12-18",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "0db9f9bf8be44cb843052c05388cd97586d9662a7a2a14866533341dfcf0c438",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.082355,
+      46.047291,
+      25.105648,
+      46.063508
+    ]
+  },
   "mapn-rgbs42s70-alba-iulia-p0_0.png": {
     "bbox_epsg3844": [
       388704.0,
@@ -639,6 +662,24 @@
       3600
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=205979.00,479166.50,207779.00,480966.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-viscri-p0_0.png": {
+    "bbox_epsg3844": [
+      506593.0,
+      505392.0,
+      508193.0,
+      506992.0
+    ],
+    "bytes": 12910526,
+    "date": "2026-12-18",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9c762294f3d8dddc15f01d195b0e899bd0ea2371453c16a66f120c3363d004b3",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=506593.00,505392.00,508193.00,506992.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "romania-latest.osm.pbf": {
     "bytes": 335114886,

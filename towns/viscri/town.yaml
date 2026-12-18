@@ -1,0 +1,15 @@
+id: viscri
+name: Viscri
+centre: {lon: 25.0940, lat: 46.0554}   # 420 m east and 60 m north of the fortified church (OSM n441159206, 25.088581 46.054861); this is the centre of the village buildings (mean +415 m E, +58 m N of the church), so that the whole street fits. The church stands 420 m west of the centre, inside the window
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m. Cut: about 5 % of the 473 OSM buildings in the 5 km crop lie east of +1170 m or outside the north-south span of 1500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # woods lie in the window (176,000 m2 in the 1 km window of brief 65)
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
+# eubucco_transfer off: 99.7 % of the untagged buildings match one to one. eubucco_fill off: 2.4 % of the EUBUCCO area has no OSM outline (measured, brief 66); fill gives flat roofs (report 65).
+
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}
