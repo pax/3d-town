@@ -143,3 +143,29 @@ def photo_ridge(ortho, poly, e0, n0, shift, height_m):
                 t_angle=t["angle"] if t else None, t_coh=t["coh"] if t else None,
                 s_angle=s["angle"] if s else None, s_score=s["score"] if s else None,
                 s_ratio=(s["score"] / s["score2"]) if s and s["score2"] > 1e-6 else None)
+
+
+def end_zone_diagonal(win, axis_deg, zone=0.25):
+    """Question 5: share of the edge energy in the two end zones of a rectangle roof that runs at 25 to 65 degrees to the ridge axis
+    (the hip rafters). A hipped end gives a high share, a gable end a low one. Return dict(share_ends, share_mid, n_end) or None.
+    The axis is in map angle (east = 0); `zone` is the fraction of the roof length at each end."""
+    L = ndimage.gaussian_filter(win["lum"], SIGMA_PX)
+    gr, gc = np.gradient(L)
+    gx, gy = gc, -gr
+    inner = ndimage.binary_erosion(win["mask"], iterations=2)
+    if inner.sum() < MIN_PX:
+        return None
+    t = math.radians(axis_deg)
+    s = (win["X"] * math.cos(t) + win["Y"] * math.sin(t))[inner]       # position along the ridge
+    gxi, gyi = gx[inner], gy[inner]
+    mag = np.hypot(gxi, gyi)
+    edge = (np.degrees(np.arctan2(gyi, gxi)) + 90.0) % 180.0           # edge direction
+    rel = np.abs(((edge - axis_deg) + 90.0) % 180.0 - 90.0)            # angle to the ridge axis, 0..90
+    lo, hi = float(s.min()), float(s.max())
+    ends = (s < lo + zone * (hi - lo)) | (s > hi - zone * (hi - lo))
+    mid = ~ends
+
+    def share(m):
+        w = (mag[m] ** 2)
+        return float(w[(rel[m] >= 25) & (rel[m] <= 65)].sum() / w.sum()) if m.any() and w.sum() > 0 else None
+    return dict(share_ends=share(ends), share_mid=share(mid), n_end=int(ends.sum()))
