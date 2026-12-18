@@ -738,3 +738,11 @@
 - **Decided:** accept the narrow rule. Cost: most of the photo disagreement stays (about 1,300 roofs need the photo). The alternative (the wide rule) breaks shallow houses whose ridge really runs across.
 - **Seen (overseer):** the sheet `final_terrace_02.png`: panels 6 and 7 (Brașov) go from two ramps with a flat top to one ridge along the plot, as in the photo.
 - **Checks on merged main (overseer, briefs 57 to 63, load about 7):** nine towns rebuilt, no error, 0 solver timeouts in each (Sighișoara: one retry on the first call, then solved; `work/rebuild-1218c/`). pytest `545 passed, 30 skipped in 1193.59s`. Viewer: 56 unit tests, build ok, nine thumbnails. e2e ALL PASSED on nine towns at first try. First view: Constanța 2.89 MB, Sighișoara 2.81, Brașov 2.75, Cluj 2.67, Iași 2.60, Ploiești 2.57, Timișoara 2.53, Sibiu 1.42, Oradea 1.07.
+
+### 2026-12-18 — Brief 65: feasibility of Saxon villages and Yogyakarta (Opus, report only; overseer merged)
+
+- **Done:** report, `scripts/villages65.py`, `scripts/yogya65.py`. No build, no code change. Downloads 1.79 GB to `work/feas-65/`, nothing pinned.
+- **Measured, villages (1 km around the church, rules of `data-sources.md` §2):** Viscri 281 buildings, 99.6% height-ready, ready. Biertan 450, 96%, 8% of EUBUCCO area missing in OSM. Prejmer 938, 99%, 12.3%. Saschiz 293, 92%, 12.7%. Câlnic 5% height-ready (outlines do not match). Dârjiu 49% area missing. Valea Viilor 17 OSM buildings against 536 in EUBUCCO. Overlays read for 4 of 15 villages: street houses complete, rear barns missing.
+- **Measured, Yogyakarta (1.5 km at the Kraton):** 8,947 OSM buildings, median 80 m²; Microsoft adds 1.7% area; height tags on 7.3%. 3D-GloBFP: about 4.7 m for almost every building, 9.5% one-to-one matches. Microsoft heights all −1. OpenAerialMap: 0 images. Terrain falls about 10 m over 1.5 km.
+- **Decided (overseer):** nothing built. Both go to the owner. My recommendation: Viscri next as a bare scene; Yogyakarta not now, because without heights and without a photo the scene would be a field of equal low blocks.
+- **Not verified:** height accuracy in the villages; licences of the Commons plans; a real build in a southern UTM zone.
