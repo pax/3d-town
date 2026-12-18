@@ -12,9 +12,9 @@ Our height has two parts: the wall up to the eave, and the roof above the eave. 
 
 ## Before you walk
 
-1. Hide the columns that start with `our_`, and the column `height_method`. Do not look at them while you count. You must not know our numbers.
+1. The sheet has none of our numbers. Our predictions are in `predictions/` and in the release, not in the sheet. Do not open them before you finish the walk.
 2. Do not open `viewer_link` before you fill the row. The viewer shows our height.
-3. Print the columns up to `note`, or keep them on the phone.
+3. Print the whole sheet, or keep it on the phone.
 
 ## How to find a building
 
@@ -57,17 +57,23 @@ Do not change the other columns. Leave the row empty when you cannot see the bui
 
 ## How we use the result
 
-1. The script `scripts/fit_calibration.py` reads the filled sheet.
+1. The script `scripts/fit_calibration.py` reads the filled sheet. It joins our predictions to the sheet by OSM reference (`osm_id`) from a release `buildings.json`. If a reference is missing or matches two records, the script stops and names the reference.
 2. It changes your floor count to a wall height. It uses a storey of 3.0 m, and 1.5 m extra for a tall ground floor. It also shows the result for 2.8 m and 3.3 m. The result depends on the storey height. Old-town storeys can be higher than 3 m.
-3. It compares this wall height with our eave (`our_eave_m`). It reports the median error with a 95% interval, and the error by height class and by footprint size.
+3. It compares this wall height with our eave (`eave_m` in the release). It reports the median error with a 95% interval, and the error by height class and by footprint size.
 4. It compares your roof class with our roof class. It reports the share of roofs where we are wrong about flat or pitched.
 5. It reports the total height error that follows. This number is only indicative. The sheet records a class of roof, not a roof height in metres.
 6. It suggests a correction rule only for the eave. It needs at least 20 filled rows. The best rule must reduce the error by at least 0.5 m. The interval must exclude "no change". The error must have the same sign for a storey of 2.8 m and of 3.3 m. If one condition fails, the script says "No rule advised" and names the failed condition.
 7. The owner decides about the rule. The script does not change any town.
 
-Run it with: `python3 scripts/fit_calibration.py docs/calibration/brasov-floor-counts.csv`
+Run it with: `python3 scripts/fit_calibration.py docs/calibration/brasov-floor-counts.csv --buildings <release>/buildings.json`
 
-Test the script with: `python3 scripts/fit_calibration.py --selftest`
+Without `--buildings` it reads `viewer/public/towns/brasov/buildings.json`. The result holds the sha256 of the predictions file and the date.
+
+To test an older model on the same observations, give a snapshot: `--predictions docs/calibration/predictions/<name>.csv`. A snapshot holds the predictions of the 40 buildings (OSM reference, height, eave, roof class, pitch, height method). The file `predictions/legacy-2026-12-15.csv` is the model of the release of 2026-12-15, taken from the old sheet. Its release file no longer exists, so its name has no hash.
+
+After each town rebuild, write a new snapshot: `python3 scripts/he21_sheet.py --snapshot <release>/buildings.json`. The file name is the first 12 characters of the sha256 of that `buildings.json`.
+
+Test the script with: `python3 scripts/fit_calibration.py --selftest`. The sheet is blind: `he21_sheet.py` writes no prediction into it.
 
 ## What 40 rows can show
 
@@ -86,6 +92,7 @@ Test the script with: `python3 scripts/fit_calibration.py --selftest`
 
 - The 40 buildings are ordinary buildings with an estimated height (EUBUCCO). There is no landmark in the list.
 - Every building has a street front within 10 m, so you can see it from the street.
-- The columns for you come first. The columns that start with `our_` come last. They hold values from the current release of the town: `our_height_m` (ridge), `our_eave_m` (wall), `our_roof_rise_m` (the difference), `our_roof_type` and `our_roof_pitch_deg`.
-- All 40 buildings still match the release of 2026-12-15 by OSM id. After a town rebuild, run `python3 scripts/he21_sheet.py --refresh <release>/buildings.json`. It keeps the 40 rows and refreshes the `our_` columns. It keeps the columns that you filled.
+- The sheet has identity columns (up to `viewer_link`) and the columns for you (`floors_full` to `note`). It has no prediction. Do not add one.
+- The snapshot and the release hold `height_m` (ridge), `eave_m` (wall) and the roof class. The script computes the roof rise as the difference.
+- All 40 buildings match the release of 2026-12-18 by OSM reference (one record each).
 - The areas of the old town, Șchei and the new centre are approximate. They follow distance from Piața Sfatului in the scene, not official borders.
