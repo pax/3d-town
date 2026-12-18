@@ -216,7 +216,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Building info and information layers (owner, 2026-12-18; session ro3d-meta0, briefs 80-89)
 
-- [~] (ro3d-meta0, 2026-12-18, branch `brief-80`) Addresses and OSM details on the building card: `info.json`, contract v2.21 (brief 80).
+- [x] Addresses and OSM details on the building card: `info.json`, contract v2.21 (brief 80, merged 2026-12-19). Addresses: Brașov 1,456 of 5,710 buildings (720 on the outline, 736 from nodes only), Sibiu 761 of 1,077, Cluj 1,175 of 1,795, Viscri 71 of 449.
+- [ ] Brief 80 leftovers: EUBUCCO-only records (no OSM outline) get no info; `fixture-tiled` has no `info.json`; the phone card with a long "Date OSM" section is not checked.
 - [ ] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0; input format `docs/contract-out.md` v1 there): brief 81, contract v2.23. Starts after brief 80 merges. First layers (Brașov centre sample, 2026-12-18): `lmi` 71 features (14 exact from OSM, 57 approximate from Wikidata), `osm-water` 11, `cismele-mymaps` 5. Only 71 of about 218 monuments in the box have an open position; GISint plans a whole-Romania LMI and a layer from the ro.wikipedia lists (CC BY-SA).
 - [ ] Waits for owner: licence of the public fountains map (the owner's KML export of a Google My Maps; the KML names no author and no licence). It is user content, not Google imagery. Until the owner's yes, the layer builds locally, and `deploy.sh` refuses it (v2.23 licence gate).
 - [ ] Search by address in the viewer (after brief 80 shows the address coverage).

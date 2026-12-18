@@ -807,3 +807,11 @@
 - **Corrected at the merge (overseer):** my brief counted `kind: building` only, so the 28 landmark models fell out of `stats.selections`; landmarks count now (contract line changed). Step 3 was blocked by the brief's own ban on `main.ts`: the credits panel now shows a source `caveat` ("Rezervă: …", English text from the manifest).
 - **Decided:** stable key = EUBUCCO polygon id, with the release named in `manifest.sources`. Cost of the alternative (numeric links scoped to a release): every rebuild breaks shared links to 1,956 records.
 - **Not checked:** card screenshots of the levels row; e2e after the rebase.
+
+### 2026-12-19 — Brief 80: addresses and OSM details on the building card; contract v2.21 (Sonnet; ro3d-meta0 merged; owner request)
+
+- **Done:** new release file `info.json` (addresses, allowlisted OSM tags, up to 20 POIs for each fid), listed in `manifest.files.info`, loaded after the first view or at the first card. The card shows the first address under the title and a collapsed "Date OSM" section with the rest and a link to OpenStreetMap. A group card uses the main piece and adds the other pieces' addresses and POIs. Code: `pipeline/pipeline/info.py`, `viewer/src/info.ts`, 5 lines in `main.ts`.
+- **Measured (agent):** buildings with an address: Brașov 1,456 of 5,710 (720 on the outline, 736 only from address or entrance nodes), Sibiu 761 of 1,077, Cluj 1,175 of 1,795, Viscri 71 of 449. `info.json` gzip: Brașov 43 KB, Sibiu 22 KB, Cluj 64 KB, Viscri 1.5 KB. Brașov `.glb` files and `buildings.json` byte-identical to `main`; first view 2.75 MB. pytest 550 passed, 30 skipped; viewer 61 unit tests; e2e fixture and Brașov passed.
+- **Hard:** `building` on the allowlist gave a record to 5,709 of 5,710 Brașov buildings (`building=yes`), 451 KB. The writer drops `building=yes`; the contract now says so. A named node without a POI key has no `kind`: `kind` became optional.
+- **Decided:** a separate lazy file, not fields in `buildings.json`. Cost of the alternative: about 43 KB gzip more in the 3 MB first view of Brașov, for data that only a click needs. Node-to-building join: inside or within 0.5 m of the outline; the smallest footprint wins.
+- **Not checked:** the phone card with a long section; towns other than the four measured were not built in the brief (3dro-1812-2 rebuilds all 14 from `bf194a7`).
