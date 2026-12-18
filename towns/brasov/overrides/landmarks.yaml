@@ -72,17 +72,17 @@ casa_sfatului:
     - {id: wsw_up, face: [v, -11.09, -1], at: [-11.4, -8.6, 8.1, 11.0], w: 1.4, h: [4.7, 6.7], head: flat}
     - {id: wsw_low, face: [v, -11.09, -1], at: [-8.7, 8.5], w: 1.3, h: [1.0, 2.7], head: flat}
     # wing front, ground floor: two round-headed portals under the arcade (measured IMG_01: centres u -1.75 and 1.6, 1.8 m wide, crown 3.1 m)
-    - {id: portals, face: [v, -14.01, -1], at: [-1.75, 1.6], w: 1.8, h: [0.0, 3.1], head: round, color: "#2B2420"}
+    - {id: portals, face: [v, -14.01, -1], at: [-1.75, 1.6], w: 1.8, h: [0.0, 3.1], head: round, arc: 7, color: "#2B2420"}
     # SSE flank (measured, Aisano photo): 7 upper windows, 6 lower round-headed windows; counts read from the photo, spacing even (assumed)
     - {id: sse_up, face: [u, 15.07, 1], along: [-11.09, 12.59], n: 7, w: 1.3, h: [4.9, 6.9], head: flat}
-    - {id: sse_low, face: [u, 15.07, 1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round}
+    - {id: sse_low, face: [u, 15.07, 1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round, arc: 5}
     # NNW flank: not in any photo, the SSE rhythm (assumed)
     - {id: nnw_up, face: [u, -15.07, -1], along: [-11.09, 12.59], n: 7, w: 1.3, h: [4.9, 6.9], head: flat}
-    - {id: nnw_low, face: [u, -15.07, -1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round}
+    - {id: nnw_low, face: [u, -15.07, -1], along: [-11.09, 12.59], n: 6, w: 1.0, h: [1.0, 3.1], head: round, arc: 5}
     # ENE face: not in a photo; upper windows in the block left of the tower (assumed). The lower row is left out: size budget of the 500 m test scene
     - {id: ene_left_up, face: [v, 12.59, 1], along: [-15.07, -2.36], n: 3, w: 1.4, h: [4.7, 6.7], head: flat}
     # tower: one round-headed slit on each face at 28.4 to 29.8 m (measured IMG_01 on the WSW face; assumed on the others)
-    - {id: tower_slit_wsw, face: [v, 3.29, -1], at: [2.575], w: 0.55, h: [28.4, 29.8], head: round}
+    - {id: tower_slit_wsw, face: [v, 3.29, -1], at: [2.575], w: 0.55, h: [28.4, 29.8], head: round, arc: 5}
   # clock faces as plain discs, diameter 3.0 m (measured IMG_01: 65 px at 21.8 px/m), centre 34.0 m (measured), four faces (published)
   clocks:
     - {face: [v, 3.29, -1], along: 2.575, h: 34.0, r: 1.5, color: "#7F8F8C"}
@@ -164,10 +164,15 @@ biserica_neagra:
     - {id: tower_slit_s, face: [v, -12.70, -1], at: [-31.60], w: 0.9, h: [33.0, 41.0], head: lancet}
     - {id: tower_slit_w, face: [u, -36.41, -1], at: [-7.60], w: 0.9, h: [33.0, 41.0], head: lancet}
     - {id: tower_portal_w, face: [u, -36.41, -1], at: [-7.60], w: 2.6, h: [0.0, 6.0], head: lancet, color: "#2B2420"}
+    - {id: dial_frame_s, face: [v, -12.70, -1], at: [-31.60], w: 3.6, h: [28.2, 31.8], head: flat, offset: 0.03, color: "#8A3B2A"}
+    - {id: dial_frame_w, face: [u, -36.41, -1], at: [-7.60], w: 3.6, h: [28.2, 31.8], head: flat, offset: 0.03, color: "#8A3B2A"}
   # clocks: plain discs, 3.0 m (published: 3.0 m panel, photo), centre 30 m, S and W faces (published), blue dial with a gold rim
   clocks:
-    - {face: [v, -12.70, -1], along: -31.60, h: 30.0, r: 1.5, color: "#2D3F78"}
-    - {face: [u, -36.41, -1], along: -7.60, h: 30.0, r: 1.5, color: "#2D3F78"}
+    - {face: [v, -12.70, -1], along: -31.60, h: 30.0, r: 1.5, color: "#3F5C9A", rim: "#E6DAB8"}
+    - {face: [u, -36.41, -1], along: -7.60, h: 30.0, r: 1.5, color: "#3F5C9A", rim: "#E6DAB8"}
+  # Brief 59: the dial in the Kosson photo has an ivory numeral ring, a blue centre (gold stars: not drawn) and a red-brown square frame
+  # (about 1.2 times the dial width, read from the photo, +-15 %). The frame is one flat quad behind the disc (id dial_frame).
+  # The blue is brighter than the old #2D3F78 (assumed from the photo, sRGB of a sunlit enamel).
   panel_thickness: 0.05
 
 # ---- Part 2 (docs/specs/landmarks.md sections 9 to 14). The frame part of each is the outline way itself.
@@ -207,6 +212,15 @@ turnul_alb:
     roof_color: "#B5583A"
     anchors:
       - {at: [0.00, -3.70], n: [0, -1]}
+  # Brief 59: painted openings. Photos (Wikimedia Commons, local copies in research/landmarks-11/photos): "BV WhiteTower2.jpg"
+  # (Whitepixels, CC0, oblique aerial of the flat town face; positions read from it at about 16 px/m, +-1 m) and "White Tower, Brasov.jpg"
+  # (Yair-haklai, CC BY-SA 4.0, the round hill side: one splayed window; NOT drawn: the hill side is a curved ring, flat quads would float).
+  # measured = read from the aerial photo; assumed = the door height (stairs lead to it; its foot is 5 m above the lowest ground, assumed).
+  openings_color: "#3A332C"
+  openings:
+    - {id: town_up, face: [v, -3.70, -1], at: [-3.3, 3.5], w: 0.7, h: [9.6, 10.5], head: flat}
+    - {id: town_mid, face: [v, -3.70, -1], at: [-3.3, 4.0], w: 0.7, h: [7.9, 8.8], head: flat}
+    - {id: town_door, face: [v, -3.70, -1], at: [0.0], w: 1.0, h: [5.1, 6.9], head: round, color: "#2B2420"}
 
 turnul_negru:
   name: Turnul Negru
@@ -220,6 +234,24 @@ turnul_negru:
   NG1: {h: 12.4, top_ring: [[-2.89, -2.61], [2.85, -2.47], [2.91, 2.54], [-2.82, 2.54]], color: "#A9A293"}
   NG2: {h: [12.4, 14.0], color: "#6F8A93"}
   NG3: {base: [[-3.81, -3.53], [3.74, -3.35], [3.82, 3.44], [-3.70, 3.44]], h: 14.0, apex: [0.01, 0.00], apex_h: 16.0, color: "#A9BCC2"}
+  # Brief 59: arrow slits. Photos: "BV Black Tower 2.jpg" (Whitepixels, CC0) and "Black Tower, Brasov.jpg" (Yair-haklai, CC BY-SA 4.0):
+  # rows of tiny dark slits, two in each row on the faces seen, rows about 3.3 m apart (read from the photos, +-1 m). measured: the rows
+  # at 9.9 and 6.65 m on two faces; assumed: the row at 3.45 m (trees hide it) and the two faces that no photo shows (same rhythm).
+  # The shaft leans in by 0.0285 m per metre (NG1 ring to top_ring), so each row has its own face coordinate (wall coordinate minus the lean).
+  openings_color: "#2E2924"
+  openings:
+    - {id: e_a, face: [u, 2.92, 1], at: [-1.0, 1.0], w: 0.35, h: [9.45, 10.35], head: flat}
+    - {id: w_a, face: [u, -2.97, -1], at: [-1.0, 1.0], w: 0.35, h: [9.45, 10.35], head: flat}
+    - {id: n_a, face: [v, 2.61, 1], at: [-1.0, 1.0], w: 0.35, h: [9.45, 10.35], head: flat}
+    - {id: s_a, face: [v, -2.69, -1], at: [-1.0, 1.0], w: 0.35, h: [9.45, 10.35], head: flat}
+    - {id: e_b, face: [u, 3.01, 1], at: [-1.0, 1.0], w: 0.35, h: [6.2, 7.1], head: flat}
+    - {id: w_b, face: [u, -3.06, -1], at: [-1.0, 1.0], w: 0.35, h: [6.2, 7.1], head: flat}
+    - {id: n_b, face: [v, 2.7, 1], at: [-1.0, 1.0], w: 0.35, h: [6.2, 7.1], head: flat}
+    - {id: s_b, face: [v, -2.78, -1], at: [-1.0, 1.0], w: 0.35, h: [6.2, 7.1], head: flat}
+    - {id: e_c, face: [u, 3.1, 1], at: [-1.0, 1.0], w: 0.35, h: [3.0, 3.9], head: flat}
+    - {id: w_c, face: [u, -3.15, -1], at: [-1.0, 1.0], w: 0.35, h: [3.0, 3.9], head: flat}
+    - {id: n_c, face: [v, 2.79, 1], at: [-1.0, 1.0], w: 0.35, h: [3.0, 3.9], head: flat}
+    - {id: s_c, face: [v, -2.87, -1], at: [-1.0, 1.0], w: 0.35, h: [3.0, 3.9], head: flat}
 
 poarta_ecaterinei:
   name: Poarta Ecaterinei
@@ -248,6 +280,15 @@ poarta_ecaterinei:
     spike: {size: 0.10, top: 18.4, color: "#3B3B3B"}
     body_color: "#E9E5D8"
     roof_color: "#8E4B33"
+  # Brief 59: painted openings. Photos: "Brasov, Poarta Ecaterinei, from the west, 2024.jpg" (Antimuonium, CC BY-SA 4.0; the W face, u grows to
+  # the right; scale 34.6 px/m from the 9.54 m body width, +-0.3 m) and "Brasov - Poarta Ecaterinei (2023) - img 01.jpg" (Chainwit., CC BY 4.0;
+  # the E face, oblique from below: the E values are +-0.5 m). measured: the W slits (2), the W plaque, the E windows (2); not drawn: the
+  # turret diamonds (tiny), the passage faces (no photo).
+  openings_color: "#3A302A"
+  openings:
+    - {id: w_slits, face: [v, -4.62, -1], at: [-2.0, 1.75], w: 1.3, h: [7.2, 7.7], head: flat}
+    - {id: w_plaque, face: [v, -4.62, -1], at: [0.0], w: 1.9, h: [6.6, 8.7], head: flat, color: "#8C7D69"}
+    - {id: e_win, face: [v, 4.60, 1], at: [-1.0, 1.2], w: 0.8, h: [7.4, 9.0], head: flat}
   panel_thickness: 0.05
 
 bastionul_tesatorilor:
@@ -343,6 +384,20 @@ biserica_sf_nicolae:
     apex_h: 22.0
     body_color: "#E3DCCB"
     roof_color: "#A85A3E"
+  # Brief 59: painted openings of the west front. Photos: "Biserica Sfantul Nicolae din Brasov (2023) - img 08.jpg" (Chainwit., CC BY 4.0;
+  # scale 45 px/m at the portal from its 1.8 m doorman and the 4.7 m front, heights corrected for the tilt with the known clock centre
+  # at 16.0 m: +-0.7 m), "Biserica Sfantul Nicolae Scheii Brasovului - imagine frontala.JPG" (Brigaela, CC BY-SA 3.0 ro) and
+  # "Biserica Sfantul Nicolae din Brasov, vedere laterala.jpg" (Mihai Raducanu, CC BY-SA 4.0).
+  # measured: portal, icon panel, belfry pair, slit above the clock, front-turret slits. Not drawn: the east turret (the model buries it
+  # in the apse roof, so windows would not show), nave, chapels and apse (no face seen well enough, the
+  # apse outline is a curve), the north and south faces of the clock tower (clocks only, NI7).
+  openings_color: "#3A302A"
+  openings:
+    - {id: portal, face: [u, -23.3, -1], at: [0.0], w: 2.0, h: [0.0, 4.9], head: round, arc: 5, color: "#2B2420"}
+    - {id: icon, face: [u, -23.3, -1], at: [0.0], w: 1.9, h: [6.6, 8.0], head: flat, color: "#7A5C3A"}
+    - {id: belfry, face: [u, -23.1, -1], at: [-0.6, 0.6], w: 0.7, h: [10.8, 12.2], head: round}
+    - {id: slit, face: [u, -23.1, -1], at: [0.0], w: 0.5, h: [17.5, 18.8], head: round}
+    - {id: turret_slits, face: [u, -21.83, -1], at: [-4.28, -3.72, 3.72, 4.28], w: 0.28, h: [11.0, 12.4], head: flat}
   panel_thickness: 0.05
 
 poarta_schei:
@@ -359,6 +414,14 @@ poarta_schei:
   SC4:
     dark: "#2E2A26"
     arches: [[-1.50, 1.90, 4.1], [-6.40, -4.80, 2.5], [4.90, 6.50, 2.5]]       # (a0, a1, h_spring): central, then the side arches
+  # Brief 59: the two inscription plaques of the facade. Photos: "Brasov, Poarta Schei, from the west, 2024.jpg" (Antimuonium, CC BY-SA 4.0:
+  # the W face, which is the -v face; u grows to the right) and "Brasov - Poarta Schei (2023) - IMG 03.jpg" (Chainwit., CC BY 4.0). Scale 44 px/m
+  # from the 10.0 m facade height. measured: plaque size 2.3 x 1.9 m, centres u -4.85 and +5.2, foot 5.0 m (+-0.3 m). Assumed: the town face
+  # (+v) copies the W face. Not drawn: the side wickets (SC4 has them), the coat of arms, the dentil band.
+  openings_color: "#A8905F"
+  openings:
+    - {id: plaques_w, face: [v, -4.50, -1], at: [-4.85, 5.2], w: 2.3, h: [5.0, 6.9], head: flat}
+    - {id: plaques_e, face: [v, 4.55, 1], at: [-4.85, 5.2], w: 2.3, h: [5.0, 6.9], head: flat}
   panel_thickness: 0.05
 
 # Part 3 of the landmark spec (brief 17, docs/specs/landmarks.md sections 18 to 20). Values are from INP scans (measured, +-3 %).
@@ -393,6 +456,15 @@ biserica_petru_pavel:
     h: [13.0, 16.6]
     boxes: [{u: [21.9, 23.0], v: [-9.2, -7.5]}, {u: [21.9, 23.3], v: [7.6, 9.3]}]
     color: "#EEE8DA"
+  # Brief 59: the tower. Photo "MuresenilorCatholicChurch.jpg" (Whitepixels, CC0; oblique aerial, the tower seen from the street side): one dial
+  # on the street (+u) face and a round-headed belfry window below it. measured: that a dial and a window exist on the +u face; assumed:
+  # their size (dial 2.2 m, 0.4 of the 5.5 m tower width; window 1.2 x 3.0 m) and heights (photo scale not usable: aerial, no known length).
+  # A second dial shows on an adjacent face, but I cannot tell which one: left without.
+  openings_color: "#3A302A"
+  openings:
+    - {id: tower_win, face: [u, 23.05, 1], at: [-0.02], w: 1.2, h: [17.0, 20.0], head: round, arc: 5}
+  clocks:
+    - {face: [u, 23.05, 1], along: -0.02, h: 24.0, r: 1.1, color: "#EDE8DA", rim: "#3A302A"}
   panel_thickness: 0.05
 
 biserica_adormirea:
@@ -415,6 +487,18 @@ biserica_adormirea:
   AD8: {r: 2.27, h: [19.4, 22.4], cornice_r: 2.57, cornice_h: [22.4, 22.8], color: "#EFC793", cornice_color: "#F3EAD6"}
   AD9: {stack: [[2.11, 22.8], [1.79, 24.5], [1.24, 25.6]], apex_h: 26.9, color: "#A3A9AE"}
   AD10: {ball_r: 0.45, ball_h: [27.6, 28.6], post: 0.15, post_h: [26.9, 33.6], bar_len: 2.2, bar_h: 32.0, color: "#C9A645"}
+  # Brief 59: the west facade (u = -16.05). Photo "RO BV Council Square church 1.jpg" (Whitepixels, CC0), taken from the west and looking up; I
+  # ASSUME it shows this church (round oculi, triple arched window, a tower rising behind the facade, plaque on the tower). Scale 80 px/m
+  # from the 11.3 m body width, cornice (6.8 m) as height reference, +-0.5 m. With v = NW, the left of the photo is +v.
+  # measured: triple window (one round-headed field 2.6 x 4.2 m), two oculi r 0.55 m (v +4.7 and -3.2), plaque on the tower (2.2 x 1.1 m).
+  # Not drawn: belfry arches (octagon faces), the side walls (no photo).
+  openings_color: "#3A302A"
+  openings:
+    - {id: window, face: [u, -16.05, -1], at: [0.3], w: 2.6, h: [1.2, 5.4], head: round, arc: 5}
+    - {id: plaque, face: [u, -14.82, -1], at: [0.3], w: 2.2, h: [8.1, 9.2], head: flat, color: "#2A2A2A"}
+  clocks:
+    - {face: [u, -16.05, -1], along: 4.7, h: 3.2, r: 0.55, color: "#4A3F37"}
+    - {face: [u, -16.05, -1], along: -3.2, h: 3.7, r: 0.55, color: "#4A3F37"}
   panel_thickness: 0.05
 
 # The church house on Piata Sfatului (brief 22; way/314375353, 3 levels, 322 m2): the striped neo-Byzantine facade with the octagonal
