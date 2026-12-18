@@ -192,6 +192,37 @@ def party_edges(poly, tree, others, idx):
     return out
 
 
+DEEP_ELONG, DEEP_FILL, DEEP_ANGLE_DEG, DEEP_MIN_EDGE_M, DEEP_MIN_LONG_M = 2.0, 0.85, 20.0, 3.0, 20.0    # brief 61: a deep plot keeps its long party edges unextended
+DEEP_MODE = "both"      # "both": party edges on both long sides (a terrace plot); "any": one long-side party edge is enough (tested, not used)
+
+
+def deep_plot_edges(poly, edges):
+    """Brief 61. A deep plot (elongation of the minimum rotated rectangle >= DEEP_ELONG, long side >= DEEP_MIN_LONG_M, fill >= DEEP_FILL, no hole)
+    with party edges on both long sides: the extension of these edges turns the ridge across the plot (the roof gets two ramps and a flat top).
+    The real ridge runs along the plot, the long party walls are eaves. Return `edges` without the long-side party edges (>= DEEP_MIN_EDGE_M,
+    within DEEP_ANGLE_DEG of the long axis). The party edges at the ends stay and still give gables. Return `edges` unchanged for any other outline."""
+    if not edges or poly.interiors:
+        return edges
+    rect = poly.minimum_rotated_rectangle
+    if rect.geom_type != "Polygon" or poly.area < DEEP_FILL * rect.area:
+        return edges
+    c = np.array(rect.exterior.coords)[:4]
+    e1, e2 = c[1] - c[0], c[2] - c[1]
+    l1, l2 = math.hypot(*e1), math.hypot(*e2)
+    if max(l1, l2) < DEEP_ELONG * max(min(l1, l2), 1e-6) or max(l1, l2) < DEEP_MIN_LONG_M:
+        return edges
+    u = (e1 if l1 >= l2 else e2) / max(l1, l2)
+    along = []
+    for k, (a, b, n) in enumerate(edges):
+        d = np.asarray(b, float) - np.asarray(a, float)
+        ln = float(np.hypot(*d))
+        if ln >= DEEP_MIN_EDGE_M and abs(float(d @ u)) / ln >= math.cos(math.radians(DEEP_ANGLE_DEG)):
+            along.append(k)
+    if not along or (DEEP_MODE == "both" and len({float(np.sign(np.asarray(edges[k][2]) @ np.array([-u[1], u[0]]))) for k in along}) < 2):
+        return edges
+    return [e for k, e in enumerate(edges) if k not in along]
+
+
 def sanitise_holes(poly):
     """Spec 4.2: drop holes under 4 m2, shrink holes that come within 0.10 m of another ring by
     0.10 m. CGAL crashes on holes that touch."""
@@ -892,6 +923,7 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     res = None
     try:
         if kind == "row":
+            edges = deep_plot_edges(poly, edges)
             if edges:
                 res = skeleton("ext", extend_polygon(poly, edges, cfg["extension_m"]), "skeleton", 0)
                 if res is None:
