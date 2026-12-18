@@ -783,3 +783,11 @@
 - **Checks (overseer):** selftest passes; a fit on the empty sheet against the release in the main checkout reports sha `647de592c193`.
 - **Decided:** observations and predictions stay in separate files, so a later model is compared on the same walk. Cost of the alternative (refresh the sheet each release): the owner's values sit next to changing numbers, and an old fit cannot be repeated.
 - **Open:** `viewer_link` in the walk sheet opens the viewer, which shows our height; the README warns the walker not to open it during the walk.
+
+### 2026-12-18 — Brief 67: aerial cache keeps its georeferencing (Sonnet; overseer merged; audit finding 1)
+
+- **Done:** `fetch_town` compares each existing piece with its pin (`bbox_epsg3844`, `size_px`) before any request. A difference with an old window that covers the new scene window: the old `index.json` stays and is reused. A difference without cover: a clear error with the old and new bbox and the `mv` step. `Ortho` fails when an `index.json` bbox or size differs from the pin. Three tests without network.
+- **Measured (agent):** `Ortho` passes on all 14 caches. Sibiu and Timișoara rebuilt: all GLB files and `buildings.json` byte-identical; `manifest.json` identical without `built`.
+- **Checks (overseer):** aerial tests on merged `main`: 29 passed.
+- **Decided (agent, accepted):** a piece file without a pin stops the fetch, because it cannot be checked. Cost: a fetch interrupted between rename and pin needs the `mv` step. Not tested: a real refetch against the service; a grid that grows from one piece to several.
+- **Side effect seen:** the builds and `Ortho` rewrite `pipeline/sources.lock.json` (backlog line on `SOURCES.json`); the agent reverted it.

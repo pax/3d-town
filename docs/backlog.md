@@ -202,7 +202,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Project audit, 2026-12-18 (`docs/reviews/2026-12-18-project-audit.md`)
 
-- [~] (3dro-1812-2, 2026-12-18, branch `brief-67`) Finding 1: a refetch of the aerial window reuses old pixels with new coordinates; checksums still pass. Brief 67: keep or fail, never move; `Ortho` checks the bbox against the pin.
+- [x] (brief 67, merged 2026-12-18) Finding 1: a refetch of the aerial window reuses old pixels with new coordinates; checksums still pass. Brief 67: keep or fail, never move; `Ortho` checks the bbox against the pin.
 - [x] (brief 69, merged 2026-12-18) Finding 2: the calibration fit reads old eave predictions from the sheet (16 eaves changed, up to 1.9 m). Brief 69: join by OSM ref at fit time, keep a snapshot of each release's predictions, keep the walk blind.
 - [~] (3dro-1812-2, 2026-12-18, branch `brief-68`) Findings 3 and 4: a selection link can leave the building off screen (desktop and landscape too); the card covers Share; one failed tile request removes its detail for the session. Brief 68.
 - [ ] Finding 3, links: records without an OSM reference (1,956 with context) get a sequential id (`build.py` L284) that can move on rebuild, so saved links break. Use the source id plus the dataset edition; scope numeric links to a release. Contract change.
