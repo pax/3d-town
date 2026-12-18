@@ -766,3 +766,20 @@
 - **Decided (owner):** (1) Open datasets published by Google under an open licence are allowed with attribution; Google Open Buildings is the next thing to look into. (2) The ban on Google Maps imagery, Street View and the 3D tiles is no longer absolute: the owner judges that the terms aim at commercial reuse and accepts the risk for this project. (3) Keep the Yogyakarta research data.
 - **Overseer's note, on record:** the terms of those Google products still forbid derived data, whatever the enforcement. The cost shows only if the project goes public under an open licence or works with a public partner (ANCPI, AIGA). So `CLAUDE.md` keeps three guards: the owner's yes for each use, provenance marks, and data that can be removed from a release.
 - **Rule 1 rationale:** the old text excluded everything "Google-derived", which also excluded an openly licensed dataset for no legal reason. Cost of the old rule: no height source outside Europe.
+
+## Area scenes (track T: trails, ski slopes, lifts)
+
+### 2026-12-18 — Track opened; feasibility of Poiana Brașov measured (brief T01); design written
+
+- **Done:** branch `trails` in the worktree `../3d-town-trails`. Brief and report T01 (Sonnet agent, 18 minutes, 211k tokens). Spec `docs/specs/trails.md`, contract section vA.1, briefs T02 to T04, the trail platform rule in `CLAUDE.md`.
+- **Measured (report T01, 6 km window at 25.558 E, 45.580 N):** 21 hiking relations (93.7 km inside, 60.8 km unique) and 7 ski relations; no bike route, no `mtb:scale`, no `sac_scale` on 127 km of paths; 44 piste ways, all lines, 18.4 km, 62 % inside forest polygons; 11 lift lines, 31 pylons; forest 92.3 % of the window; relief 1,026 m. GLO-30 minus GEDTM30: +15.6 m in forest, +3.2 m outside. Summit: GEDTM30 1,780 m, GLO-30 opened 1,754 m, published 1,799 m. Build 6.5 km / 500 m tiles: 71 s, 169 tiles, overview 2.99 MB gzip, first view 3.05 MB (over the 3.0 MB budget), 10,000 trees for about 198,000 wanted.
+- **Hard:** check T1 stops every GEDTM30 build on a forested mountain (−15.0 m median against GLO-30). The build crop holds no route relation.
+- **Decided (owner):** same repo, new scene kind; first extent about 6 × 6 km; bike sources beyond OSM are the owner's tracks, club maps and platform tracks.
+- **Decided (this session), each with the cost of the alternative:**
+  - GEDTM30 stays the terrain; T1 compares open ground only for an area scene. Alternative GLO-30: the summit 44 m low and the canopy in the ground.
+  - 7 km scene on 1,000 m tiles (the size must be an odd multiple). Alternative 500 m: 169 tiles; 2,000 m: tiles of 4.5 to 6 MB.
+  - Routes, piste lines and lift cables are polylines in `routes.json`, drawn by the viewer at constant screen width. Alternative draped strips in the tiles: invisible at massif zoom, cut at each tile border.
+  - Piste bands are buffered lines (15 m half width, assumed) that cut the forest.
+  - No release-wide tree cap for an area; a cap for each tile.
+  - Platform tracks (Trailforks, Komoot) stay derived data after simplification: the owner's yes for each use, a separate file. The first release uses OSM only.
+- **Assumed, not measured:** the 1,000 m tile size, the 20 m grid, piste width, pylon heights.
