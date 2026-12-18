@@ -277,6 +277,36 @@
       44.950601
     ]
   },
+  "gedtm30_poiana-brasov_window.tif": {
+    "bytes": 187124,
+    "date": "2026-12-18",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "df191f28bff79ffa936380f2f7505b1b208b54515ae9e76abb0d005ab394a16e",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.514148,
+      45.549181,
+      25.6019,
+      45.610803
+    ]
+  },
+  "gedtm30_poiana-brasov_window_b27da7e9.tif": {
+    "bytes": 215089,
+    "date": "2026-12-18",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "d661e7c1e4f0df45e60182c9b9d82a7014c510c14a8b71223065e4f345cd5173",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.510925,
+      45.546914,
+      25.60513,
+      45.613067
+    ]
+  },
   "gedtm30_rasnov_window.tif": {
     "bytes": 10260,
     "date": "2026-12-18",

@@ -11,5 +11,6 @@
   {"id": "rasnov", "name": "Râșnov"},
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},
-  {"id": "fagaras", "name": "Făgăraș"}
+  {"id": "fagaras", "name": "Făgăraș"},
+  {"id": "poiana-brasov", "name": "Poiana Brașov", "kind": "area"}
 ]

@@ -1,13 +1,17 @@
-# T01 feasibility run (throwaway): the Poiana Brașov resort and the Postăvaru massif, 6.5 km square in 13 x 13 tiles of 500 m.
-# Centre: chosen from OSM (see docs/briefs/reports/T01-trails-poiana-feasibility.md part A): the resort, all pistes and lifts, the peak (1,799 m).
+# Poiana Brașov and the Postăvaru massif: the first area scene (kind: area, docs/specs/trails.md).
+# Centre: chosen from OSM (report T01 part A.0): the resort, every piste and lift, the peak Postăvaru (1,799 m) lie inside.
+# In scene coordinates (x east, z south) the resort core lies near x -300, z -1,700 and the peak at x +780, z +1,220.
 id: poiana-brasov
 name: Poiana Brașov
+kind: area
 centre: {lon: 25.5580, lat: 45.5800}
-size_m: 6500         # an odd multiple of tile_m (13 x 500)
-tile_m: 500
+size_m: 7000         # an odd multiple of tile_m (7 x 1000)
+tile_m: 1000
 buffer_m: 0
 forest: true
 eubucco_region: RO12   # NUTS 2 Centru: Brașov county (checked in report 65: Brașov, Viscri and Hărman are RO12)
 seed: 1
-home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
-terrain: {source: gedtm30}
+# Home view: the camera stands north of the resort and looks south over the resort to the summit ridge. The target lies between them.
+home_camera: {bearing: 180, tilt: 35, zoom: 0.22, target: [300, -200]}
+# GEDTM30 is bare ground; GLO-30 carries the canopy (+15.6 m in forest, report T01 part B). T1 compares the two on open ground (trails.md section 3).
+terrain: {source: gedtm30, cell_m: 20}   # T02 measured 10 against 20: 20 keeps the ridges, the buildings and the roads and halves the build time (report T02)
