@@ -332,7 +332,7 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - A release without `src` or `stats.selections` stays valid; the viewer falls back.
 - Implementation notes: a group of `kind: context` is not counted (a context piece is outside the detailed square). A landmark record without a `parent` is not counted, as the rule above says. On the Sibiu release (1,077 rows) the count is 25 building groups + 285 loose buildings = 310.
 
-## v2.23: information layers, `layers.json` (proposed 2026-12-18, brief 81)
+## v2.23: information layers, `layers.json` (accepted 2026-12-19, from brief 81)
 
 Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-out.md` v1 (GeoJSON in EPSG:4326, one `.meta.json` for each file, `data/out/index.json`).
 
@@ -378,4 +378,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
 - v2.21 (2026-12-19): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
 - v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
-- v2.23 (2026-12-18, proposed): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
+- v2.23 (2026-12-19): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
