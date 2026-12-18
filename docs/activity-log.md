@@ -766,3 +766,12 @@
 - **Decided (owner):** (1) Open datasets published by Google under an open licence are allowed with attribution; Google Open Buildings is the next thing to look into. (2) The ban on Google Maps imagery, Street View and the 3D tiles is no longer absolute: the owner judges that the terms aim at commercial reuse and accepts the risk for this project. (3) Keep the Yogyakarta research data.
 - **Overseer's note, on record:** the terms of those Google products still forbid derived data, whatever the enforcement. The cost shows only if the project goes public under an open licence or works with a public partner (ANCPI, AIGA). So `CLAUDE.md` keeps three guards: the owner's yes for each use, provenance marks, and data that can be removed from a release.
 - **Rule 1 rationale:** the old text excluded everything "Google-derived", which also excluded an openly licensed dataset for no legal reason. Cost of the old rule: no height source outside Europe.
+
+### 2026-12-18 — Brief 66: Viscri (Sonnet; overseer merged; owner request)
+
+- **Done:** `towns/viscri/town.yaml`, index entry, pins (orthophoto 12.9 MB, terrain window, one Copernicus tile 42 MB). No pipeline code changed.
+- **Measured (agent):** 449 buildings; heights 387 EUBUCCO, 61 OSM levels, 1 default. Roofs 381 hipped skeleton, 52 cut, 14 half-hipped, 2 gabled. Photo shift (−0.25, +1.50) m, ratio 1.059. Roof colour 193 trusted, 86 neighbours, 170 palette. 702 crowns plus 1,013 forest trees. First view 1.81 MB. Two builds identical. 545 passed, 30 skipped.
+- **Wrong expectation (overseer):** I told the owner that the deep-plot roof fix of brief 61 fits the village house. It changed 0 roofs: the fix needs party walls on both long sides, and Viscri houses stand free.
+- **Checks (overseer):** release copied from the agent's worktree; e2e ALL PASSED on viscri and the fixture.
+- **Seen (overseer):** home view: the street village with plots at right angles reads well. The church: a grey box inside a ring of roofed buildings, no tower.
+- **Decided:** `eubucco_fill` off for villages (47 flat slabs for 2.4% area). Viscri stays in the index.
