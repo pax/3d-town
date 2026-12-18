@@ -38,7 +38,7 @@ export interface Manifest {
   licence?: string;
   licence_url?: string;
   sources: SourceCredit[];
-  stats: { buildings: number; by_height_method: Record<string, number> };
+  stats: { buildings: number; by_height_method: Record<string, number>; aerial?: { trees_green?: { trees_kept?: number; tint_png_bytes?: number } } };
 }
 
 export interface HeightSource {
@@ -71,6 +71,8 @@ export interface Building {
   roof_colour?: string;
   roof_family?: string;
   roof_source?: { method: string; px?: number; score?: number };
+  /** The palette colour of the same roof without the aerial stage (v2.20, optional): the roof switch shows it. */
+  roof_palette?: string;
   centroid?: [number, number];
   /** Schema 2: the tile that holds the building. */
   tile?: string | null;
@@ -101,7 +103,10 @@ export interface BuildingsFile {
   groups?: Record<string, Group>;
 }
 
-export type Overlay = 'none' | 'method';
+export type Overlay = 'none' | 'method' | 'colour';
+
+/** The switches of the display menu that a link can turn off (v2.20): roofs from the palette, no aerial trees, no aerial yard green. */
+export type AerialOff = 'roof' | 'trees' | 'green';
 
 export interface ViewState {
   town: string;
@@ -114,4 +119,6 @@ export interface ViewState {
   selectedOsm?: string | null; // OSM reference of the selection; written to the link instead of the fid
   group?: string | null; // OSM id of the selected group (a building with parts), or null: `selected` is then the whole selection
   overlay: Overlay;
+  /** Aerial switches that are off. Absent or empty: all on. */
+  off?: AerialOff[];
 }

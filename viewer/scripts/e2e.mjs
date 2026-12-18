@@ -563,6 +563,46 @@ try {
     check('windows: off when the link opens with the overlay', (await o.page.evaluate(() => window.__town.fxWindows())) === 0);
     await o.context.close();
   }
+
+  // 15. Aerial switches (brief 58): the roof switch recolours the roofs, the link keeps it, the overlay "sursa culorii" and the other switches follow the data.
+  {
+    const withPalette = Object.entries(buildingsFile).filter(([, b]) => b.roof_colour && b.roof_palette && b.roof_colour !== b.roof_palette && b.centroid);
+    if (!withPalette.length) {
+      const o = await openView(browser, url, `#t=${town}`);
+      check('aerial: a town without aerial data has no display menu button', await o.page.$eval('#btn-display', (e) => e.hidden));
+      await o.context.close();
+    } else {
+      const [afid, ab] = withPalette.sort((x, y) => Math.hypot(...x[1].centroid) - Math.hypot(...y[1].centroid))[0];
+      const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 3 - 1), 16));
+      const has = (list, hex) => list.some((c) => rgb(c).every((v, i) => Math.abs(v - rgb(hex)[i]) <= 3));
+      const colours = (page) => page.evaluate((f) => window.__town.vertexColours(f), Number(afid));
+      const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+      check('aerial: the display menu button shows', !(await page.$eval('#btn-display', (e) => e.hidden)));
+      check('aerial: roofs start with the photo colour', has(await colours(page), ab.roof_colour) && !has(await colours(page), ab.roof_palette));
+      await page.click('#btn-display');
+      await page.uncheck('#display [data-key="roof"] input');
+      await settle(page);
+      const c1 = await colours(page);
+      check('aerial: roof switch off gives the palette colour', has(c1, ab.roof_palette) && !has(c1, ab.roof_colour), `${c1.join(',')} want ${ab.roof_palette} not ${ab.roof_colour}`);
+      check('aerial: the link carries x=roof', (await page.evaluate(() => location.hash)).includes('x=roof'));
+      await page.check('#display [data-key="roof"] input');
+      await settle(page);
+      check('aerial: roof switch on again gives the photo colour', has(await colours(page), ab.roof_colour) && !(await page.evaluate(() => location.hash)).includes('x='));
+      await page.check('#display [data-key="source"] input');
+      await settle(page);
+      check('aerial: the colour-source overlay paints by source and is in the link', (await colours(page)).length === 1 && (await page.evaluate(() => location.hash)).includes('o=colour') && !(await page.$eval('#legend', (e) => e.hidden)));
+      await page.uncheck('#display [data-key="source"] input');
+      await context.close();
+      const r = await openView(browser, url, `#t=${town}&x=roof,trees,green`);
+      check('aerial: a link with x=roof opens with the palette colour', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).includes('roof'));
+      await r.page.reload();
+      await r.page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+      await settle(r.page);
+      check('aerial: a reload keeps the switches', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).length === 3);
+      check('aerial: no console errors', errors.length === 0 && r.errors.length === 0, [...errors, ...r.errors].join(' | '));
+      await r.context.close();
+    }
+  }
 } finally {
   await browser.close();
   await server.close();

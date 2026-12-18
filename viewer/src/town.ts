@@ -21,7 +21,7 @@ import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx'
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
-import type { Building, BuildingsFile, Group as BuildingGroup, Manifest } from './types';
+import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Overlay } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit'];
@@ -51,6 +51,16 @@ interface PickMesh {
   faces: Map<number, number[]>;
   colourDefault: BufferAttribute;
   colourOverlay: BufferAttribute;
+  /** Colours with the palette roofs (v2.20), built when first needed. */
+  colourPalette: BufferAttribute | null;
+  /** Colours of the source-of-colour overlay, built when first needed. */
+  colourSource: BufferAttribute | null;
+}
+
+/** The aerial details that this release has, and the switches (all on at the start). */
+export interface AerialState {
+  has: Record<AerialOff, boolean>;
+  on: Record<AerialOff, boolean>;
 }
 
 export interface Town {
@@ -71,8 +81,13 @@ export interface Town {
   stats: { triangles: number; bytes: number };
   /** The terrain meshes of the first file (the overview terrain of a tiled release). */
   ground: Mesh[];
-  /** Source colour overlay is on: new tiles get it too. */
-  overlay: boolean;
+  /** The overlay that is on: new tiles get it too. */
+  overlay: Overlay;
+  /** The aerial switches (v2.20): new tiles follow them. */
+  aerial: AerialState;
+  /** The instanced aerial trees and the tinted terrain materials that are in the scene now. */
+  aerialTrees: Set<Mesh>;
+  tinted: Set<MeshLambertMaterial>;
   /** Tile streaming (schema 2), or null for a release of one file. */
   tiles: TileLoader | null;
 }
@@ -146,6 +161,7 @@ function materialFor(name: string, hasColour: boolean): Material {
 function tintMaterial(map: Texture): Material {
   const m = (materialFor('terrain', true) as MeshLambertMaterial).clone();
   m.map = map;
+  m.userData.tint = map;
   return m;
 }
 
@@ -172,6 +188,15 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       if (FX_WIN && name === 'walls') ensureWallAttribute(g);
       const tint = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null; // contract v2.16: the yard tint of a terrain tile
       mesh.material = tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
+      if (tint && layerKind(name) === 'terrain') {
+        const tm = mesh.material as MeshLambertMaterial;
+        town.tinted.add(tm);
+        if (!town.aerial.on.green) tm.map = null;
+      }
+      if (name === 'aerial_trees') {
+        town.aerialTrees.add(mesh);
+        mesh.visible = town.aerial.on.trees;
+      }
       const kind = layerKind(name);
       mesh.castShadow = SHADOW_CASTERS.includes(kind);
       mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees' && kind !== 'aerial_trees';
@@ -182,7 +207,8 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
         const colour = g.getAttribute('color') as BufferAttribute | undefined;
         if (feature && colour) {
           const p = makePick(mesh, feature, colour, bfile);
-          if (town.overlay) g.setAttribute('color', p.colourOverlay);
+          const a = activeColour(town, p);
+          if (a !== colour) g.setAttribute('color', a);
           town.pick.push(p);
           town.pickByMesh.set(mesh, p);
         }
@@ -231,7 +257,10 @@ export async function loadTown(base: string, version: string): Promise<Town> {
     pickByMesh: new Map(),
     pickMeshes: [],
     stats: { triangles: 0, bytes: glb.byteLength },
-    overlay: false,
+    overlay: 'none',
+    aerial: aerialState(manifest, buildings),
+    aerialTrees: new Set(),
+    tinted: new Set(),
     tiles: null,
     ground: [],
   };
@@ -433,6 +462,9 @@ export class TileLoader {
     entry.group.traverse((o) => {
       const mesh = o as Mesh;
       if (mesh.isMesh) {
+        this.town.aerialTrees.delete(mesh);
+        const m = mesh.material as MeshLambertMaterial;
+        if (this.town.tinted.has(m)) this.town.tinted.delete(m);
         const p = this.town.pickByMesh.get(mesh);
         if (p) {
           this.town.pickByMesh.delete(mesh);
@@ -483,14 +515,93 @@ function makePick(mesh: Mesh, feature: BufferAttribute, colour: BufferAttribute,
     overlay[v * colour.itemSize + 1] = c.g;
     overlay[v * colour.itemSize + 2] = c.b;
   }
-  return { mesh, feature, faces, colourDefault: colour, colourOverlay: new BufferAttribute(overlay, colour.itemSize) };
+  return { mesh, feature, faces, colourDefault: colour, colourOverlay: new BufferAttribute(overlay, colour.itemSize), colourPalette: null, colourSource: null };
 }
 
-export function setOverlay(town: Town, on: boolean): void {
-  town.overlay = on;
-  fxWindows.value = on ? 0 : 1; // the window pattern tints the source colours: off under the overlay
-  for (const p of town.pick) {
-    p.mesh.geometry.setAttribute('color', on ? p.colourOverlay : p.colourDefault);
+/** Which aerial details the release has (v2.20): a palette colour on a record, aerial crowns, a yard tint texture. */
+function aerialState(manifest: Manifest, buildings: Map<number, Building>): AerialState {
+  const tg = manifest.stats.aerial?.trees_green;
+  let roof = false;
+  for (const b of buildings.values()) if (b.roof_palette) { roof = true; break; }
+  return { has: { roof, trees: !!tg?.trees_kept, green: !!tg?.tint_png_bytes }, on: { roof: true, trees: true, green: true } };
+}
+
+/** How the roof colour of a building was chosen: photo, neighbours, palette (a generated building without a record colour), or other (landmark, context). */
+export type ColourSource = 'photo' | 'neighbour' | 'palette' | 'other';
+export const SOURCE_COLOUR: Record<ColourSource, string> = { photo: '#2d7fd1', neighbour: '#e8962b', palette: '#9aa3a9', other: '#e4e8ea' };
+export function colourSource(b: Building | undefined): ColourSource {
+  if (!b || b.kind !== 'building') return 'other';
+  if (!b.roof_colour) return 'palette';
+  return b.roof_source?.method.endsWith(':trusted') ? 'photo' : 'neighbour';
+}
+
+/** The colour attribute that a pickable mesh shows now: by overlay, else by the roof switch. */
+function activeColour(town: Town, p: PickMesh): BufferAttribute {
+  if (town.overlay === 'method') return p.colourOverlay;
+  if (town.overlay === 'colour') return (p.colourSource ??= sourceColours(town, p));
+  if (!town.aerial.on.roof) return (p.colourPalette ??= paletteColours(town, p));
+  return p.colourDefault;
+}
+
+/** The vertex colours with the palette roof colour in place of the aerial one. A roof vertex is one that has exactly the aerial colour of its building
+ *  (within one step of the 8-bit value): the tile layer `roofs` and the roof ring of an overview volume. Walls keep their colour. */
+function paletteColours(town: Town, p: PickMesh): BufferAttribute {
+  const src = p.colourDefault;
+  const out = new BufferAttribute(src.array.slice(), src.itemSize, src.normalized);
+  const pairs = new Map<number, [Color, Color] | null>();
+  const tol = 1.5 / 255;
+  for (let v = 0; v < src.count; v++) {
+    const fid = Math.round(p.feature.getX(v));
+    let pr = pairs.get(fid);
+    if (pr === undefined) {
+      const b = town.buildings.get(fid);
+      pr = b?.roof_colour && b.roof_palette ? [new Color(b.roof_colour), new Color(b.roof_palette)] : null;
+      pairs.set(fid, pr);
+    }
+    if (!pr) continue;
+    const [photo, pal] = pr;
+    if (Math.abs(src.getX(v) - photo.r) < tol && Math.abs(src.getY(v) - photo.g) < tol && Math.abs(src.getZ(v) - photo.b) < tol) out.setXYZ(v, pal.r, pal.g, pal.b);
+  }
+  return out;
+}
+
+/** One colour for every vertex of a building, by how its roof colour was chosen (the same idea as `colourOverlay`). */
+function sourceColours(town: Town, p: PickMesh): BufferAttribute {
+  const n = p.colourDefault.count;
+  const size = p.colourDefault.itemSize;
+  const out = new Float32Array(n * size).fill(1);
+  const cache = new Map<number, Color>();
+  for (let v = 0; v < n; v++) {
+    const fid = Math.round(p.feature.getX(v));
+    let c = cache.get(fid);
+    if (!c) cache.set(fid, (c = new Color(SOURCE_COLOUR[colourSource(town.buildings.get(fid))])));
+    out[v * size] = c.r;
+    out[v * size + 1] = c.g;
+    out[v * size + 2] = c.b;
+  }
+  return new BufferAttribute(out, size);
+}
+
+/** Apply the overlay or the roof switch to every pickable mesh in the scene. */
+function recolour(town: Town): void {
+  for (const p of town.pick) p.mesh.geometry.setAttribute('color', activeColour(town, p));
+}
+
+export function setOverlay(town: Town, o: Overlay): void {
+  town.overlay = o;
+  fxWindows.value = o !== 'none' ? 0 : 1; // the window pattern tints the source colours: off under an overlay
+  recolour(town);
+}
+
+/** Turn one aerial switch on or off (v2.20). The switches change what is drawn, not what is downloaded. */
+export function setAerial(town: Town, key: AerialOff, on: boolean): void {
+  town.aerial.on[key] = on;
+  if (key === 'roof') recolour(town);
+  else if (key === 'trees') for (const m of town.aerialTrees) m.visible = on;
+  else for (const m of town.tinted) {
+    const tex = m.userData.tint as Texture | undefined;
+    m.map = on ? tex ?? null : null;
+    m.needsUpdate = true;
   }
 }
 

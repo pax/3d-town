@@ -33,6 +33,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #controls svg { width: 26px; height: 26px; }
 #needle { transform-origin: 12px 12px; transform-box: view-box; }
 
+#display { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 260px; max-width: calc(100vw - 80px); background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 14px; z-index: 10; }
+#display h3 { margin: 6px 0 4px; font-size: 13px; }
+#display label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+#display input { width: 20px; height: 20px; accent-color: var(--accent); }
+#display p { margin: 0 0 4px 28px; font-size: 12px; color: var(--muted); }
 #legend { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); bottom: calc(34px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 13px; }
 #legend h3 { margin: 0 0 4px; font-size: 13px; }
 #legend ul { list-style: none; margin: 0; padding: 0; }

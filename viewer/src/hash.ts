@@ -1,4 +1,4 @@
-import type { Overlay, ViewState } from './types';
+import type { AerialOff, Overlay, ViewState } from './types';
 
 export const TILT_MIN = 20;
 export const TILT_MAX = 80;
@@ -17,10 +17,12 @@ export const wrapDeg = (a: number): number => ((a % 360) + 360) % 360;
 
 const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 
+const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
+
 /** An OSM reference such as `way/123456`. */
 export const OSM_REF = /^(node|way|relation)\/\d+$/;
 
-/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
+/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [
     `t=${encodeURIComponent(s.town)}`,
@@ -32,6 +34,7 @@ export function encodeHash(s: ViewState): string {
   if (s.selectedOsm) parts.push(`s=${s.selectedOsm}`);
   else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
+  if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
   return parts.join('&');
 }
 
@@ -63,6 +66,8 @@ export function decodeHash(hash: string): Partial<ViewState> {
     if (s !== null && Number.isInteger(s) && s >= 0) out.selected = s;
   }
   const o = params.get('o');
-  out.overlay = (o === 'method' ? 'method' : 'none') as Overlay;
+  out.overlay = (o === 'method' || o === 'colour' ? o : 'none') as Overlay;
+  const off = (params.get('x') ?? '').split(',').filter((v, i, a): v is AerialOff => AERIAL_OFF.includes(v as AerialOff) && a.indexOf(v) === i);
+  if (off.length) out.off = off;
   return out;
 }
