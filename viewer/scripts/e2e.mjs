@@ -727,6 +727,25 @@ try {
       await context.close();
     }
   }
+  // 17. Addresses and OSM details (brief 80, contract v2.21): a building with an address shows it under the title, loaded after the first view.
+  {
+    let info = null;
+    try { info = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'info.json'), 'utf8')).info; } catch { /* a release without info.json */ }
+    const fidA = info && Object.keys(info).find((k) => info[k].addr?.[0]?.from === 'building' && buildingsFile[k]?.osm && !buildingsFile[k].parent);
+    if (!fidA) console.log('SKIP info card: no info.json or no building with an address');
+    else {
+      const a = info[fidA].addr[0];
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&s=${buildingsFile[fidA].osm}`);
+      await settle(page);
+      await page.waitForFunction(() => document.getElementById('card-addr') && !document.getElementById('card-addr').hidden, null, { timeout: 8000 }).catch(() => {});
+      const text = await page.evaluate(() => document.getElementById('card-addr')?.textContent ?? '');
+      check('info: the card shows the address under the title', text.startsWith(`${a.street} ${a.housenumber}`), text);
+      const hasLink = await page.evaluate(() => [...document.querySelectorAll('#card-osm a')].some((x) => x.href.startsWith('https://www.openstreetmap.org/')));
+      check('info: the Date OSM section links to OpenStreetMap', hasLink);
+      check('info: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+  }
 } finally {
   await browser.close();
   await server.close();
