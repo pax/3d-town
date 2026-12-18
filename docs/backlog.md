@@ -218,6 +218,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0; input format `docs/contract-out.md` v1 there): brief 81, contract v2.23. Starts after brief 80 merges. First layers (Brașov centre sample, 2026-12-18): `lmi` 71 features (14 exact from OSM, 57 approximate from Wikidata), `osm-water` 11, `cismele-mymaps` 5. Only 71 of about 218 monuments in the box have an open position; GISint plans a whole-Romania LMI and a layer from the ro.wikipedia lists (CC BY-SA).
 - [ ] Waits for owner: licence of the public fountains map (the owner's KML export of a Google My Maps; the KML names no author and no licence). It is user content, not Google imagery. Until the owner's yes, the layer builds locally, and `deploy.sh` refuses it (v2.23 licence gate).
 - [ ] Search by address in the viewer (after brief 80 shows the address coverage).
+- [ ] GISint data available, not used yet (2026-12-18): `lmi-rowiki` (whole Romania, CC BY-SA 4.0, separate; adds 632 codes, nearly the same points as Wikidata), `overture-places` for the other 13 towns. Open sources place 31% of the 29,513 listed monument codes (Brașov county 26%). A few codes have points 10-440 km apart between sources; GISint adds a county check.
+- [ ] Shops shown twice: an OSM POI in `info.json` (brief 80) and the same place in `overture-places` (brief 81). About 13% of Overture places lie within 25 m of an OSM POI with the same name (GISint, Brașov centre). Decide after brief 81.
 
 ## Needs a person
 
