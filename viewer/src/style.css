@@ -95,3 +95,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
   #display:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
   #credit-line { font-size: 11px; }
 }
+/* brief 80: address and "Date OSM" on the card */
+#card-addr { font-size: 14px; margin-top: 0 !important; }
+#card-osm { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+#card-osm summary { cursor: pointer; font-weight: 600; }
+#card-osm dl { border-top: 0; margin-top: 6px; padding-top: 0; }
+#card-osm a { color: var(--accent); }
+#card-osm dd small { display: block; color: var(--muted); }
