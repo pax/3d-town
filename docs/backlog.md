@@ -24,7 +24,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] Brief 07: pipeline fixes from the review, floor rule on slopes (`docs/briefs/07-review-fixes-pipeline.md`).
 - [x] Sibiu fails the new burial check T7: 97.8% of detailed buildings at most 3 m into the slope, limit 98% (10 of 452 over). A floor cap of 3.0 m gives 99.1%. Fixed by the steep-ground floor rule in brief 16 (99.8%).
 - [ ] Review F15: the pipeline report said 588 EUBUCCO matches, the current code gives 585 of 595. Cause not found.
-- [ ] The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
+- [~] (3dro-1812-2, 2026-12-19, brief 74) The Brașov build tests rewrite `SOURCES.json` on the NAS and `pipeline/sources.lock.json` on each run.
 - [x] Brief 08: viewer fixes from the review (`docs/briefs/08-review-fixes-viewer.md`).
 - [ ] Review findings still open: F13, F14 (report wording), F21 (no test for links across OSM updates).
 - [x] Brief 09: Brașov wider area, 2.5 × 2.5 km in 25 tiles with an overview and forest (`docs/briefs/09-brasov-wide.md`).
@@ -137,7 +137,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Aerial trees, validation is weak: 7 to 19% of OSM tree points have a detected crown within 3 m. A shift scan in Sibiu gave a best offset of about (+1.5, +3) m: fit a second shift on vegetation, or match by overlap and not by centre distance.
 - [ ] Viewer: all crowns use one mesh, scaled; groups look alike. A second crown shape would help.
 - [x] First view loaded the whole town on a slow link (brief 51, 2026-12-17). It was a viewer defect, not a flaky check: the first view ended 3 s after the first frame, also while the first tiles still loaded. Now the 3 s start when the first tiles have loaded. Cluj at 300 KB/s: 9 tiles and 4.97 MB before, 3 tiles and 2.47 MB after. Not verified: a real phone; the built viewer (`PROD=1`); a tile request that never ends.
-- [ ] Manifest `built` field differs between two builds, so `manifest.json` fails a plain byte compare. Use `SOURCE_DATE_EPOCH` or exclude the field from the rule.
+- [~] (3dro-1812-2, 2026-12-19, brief 74) Manifest `built` field differs between two builds, so `manifest.json` fails a plain byte compare. Use `SOURCE_DATE_EPOCH` or exclude the field from the rule.
 - [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
 - [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
 - [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.
