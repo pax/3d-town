@@ -1,0 +1,14 @@
+id: alba-iulia
+name: Alba Iulia
+centre: {lon: 23.5699, lat: 46.0667}   # centre of the Alba Carolina citadel (the Apulum / Palatul Princiar area, OSM a483835060)
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
+eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}

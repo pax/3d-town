@@ -1,0 +1,14 @@
+id: hunedoara
+name: Hunedoara
+centre: {lon: 22.8960, lat: 45.7517}   # midpoint of Castelul Corvinilor (w1327914056, 22.8882 45.7495) and Piața Regele Ferdinand (a1380450614, 22.9037 45.7539); the two are 1.2 km apart, each about 600 m from the centre
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO42
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
+eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}

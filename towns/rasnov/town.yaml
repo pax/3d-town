@@ -1,0 +1,14 @@
+id: rasnov
+name: Râșnov
+centre: {lon: 25.4661, lat: 45.5903}   # OSM node Piața Unirii (n4387020142); the citadel (Cetatea Râșnov, 225 m east) and the old churches fit inside the 1500 m square
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+terrain: {source: gedtm30}
+
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}

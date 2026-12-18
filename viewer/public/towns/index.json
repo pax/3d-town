@@ -7,5 +7,9 @@
   {"id": "constanta", "name": "Constanța"},
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
-  {"id": "ploiesti", "name": "Ploiești"}
+  {"id": "ploiesti", "name": "Ploiești"},
+  {"id": "rasnov", "name": "Râșnov"},
+  {"id": "hunedoara", "name": "Hunedoara"},
+  {"id": "alba-iulia", "name": "Alba Iulia"},
+  {"id": "fagaras", "name": "Făgăraș"}
 ]
