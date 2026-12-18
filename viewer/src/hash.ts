@@ -22,7 +22,7 @@ const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 /** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
 export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
-/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
+/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off&l=layers` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [
     `t=${encodeURIComponent(s.town)}`,
@@ -35,6 +35,7 @@ export function encodeHash(s: ViewState): string {
   else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
   if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
+  if (s.layers?.length) parts.push(`l=${s.layers.join(',')}`);
   return parts.join('&');
 }
 
@@ -69,5 +70,7 @@ export function decodeHash(hash: string): Partial<ViewState> {
   out.overlay = (o === 'method' || o === 'colour' ? o : 'none') as Overlay;
   const off = (params.get('x') ?? '').split(',').filter((v, i, a): v is AerialOff => AERIAL_OFF.includes(v as AerialOff) && a.indexOf(v) === i);
   if (off.length) out.off = off;
+  const l = (params.get('l') ?? '').split(',').filter((v, i, a) => /^[a-z0-9-]{1,40}$/.test(v) && a.indexOf(v) === i);
+  if (l.length) out.layers = l;
   return out;
 }

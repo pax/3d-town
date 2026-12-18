@@ -128,7 +128,11 @@ export function createInfoCard(card: HTMLElement, base: string, manifest: Manife
       addrLine.hidden = false;
     }
     const section = buildSection(rec, group ?? buildings.get(fid)?.osm);
-    if (section) card.append(section);
+    if (section) {
+      const layersPart = card.querySelector('#card-layers'); // brief 81: the layers section comes after the OSM section
+      if (layersPart) layersPart.before(section);
+      else card.append(section);
+    }
   }
 
   /** Load `info.json` once. A release without it, or a failed load, leaves the card as it was. */

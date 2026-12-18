@@ -33,11 +33,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #controls svg { width: 26px; height: 26px; }
 #needle { transform-origin: 12px 12px; transform-box: view-box; }
 
-#display { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 260px; max-width: calc(100vw - 80px); background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 14px; z-index: 10; }
-#display h3 { margin: 6px 0 4px; font-size: 13px; }
-#display label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
-#display input { width: 20px; height: 20px; accent-color: var(--accent); }
-#display p { margin: 0 0 4px 28px; font-size: 12px; color: var(--muted); }
+#display, #layers { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 260px; max-width: calc(100vw - 80px); background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 14px; z-index: 10; }
+#display h3, #layers h3 { margin: 6px 0 4px; font-size: 13px; }
+#display label, #layers label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+#display input, #layers input { width: 20px; height: 20px; accent-color: var(--accent); }
+#display p, #layers p { margin: 0 0 4px 28px; font-size: 12px; color: var(--muted); }
 #legend { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); bottom: calc(34px + env(safe-area-inset-bottom)); background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 1px 4px rgba(0,0,0,.2); font-size: 13px; }
 #legend h3 { margin: 0 0 4px; font-size: 13px; }
 #legend ul { list-style: none; margin: 0; padding: 0; }
@@ -45,9 +45,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #legend .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 #legend .n { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-#card { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); top: 56px; width: min(340px, calc(100vw - 80px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
-#card h2 { margin: 0 72px 2px 0; font-size: 18px; }
-#card p { margin: 2px 0; }
+#card, #pincard { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); top: 56px; width: min(340px, calc(100vw - 80px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+#card h2, #pincard h2 { margin: 0 72px 2px 0; font-size: 18px; }
+#card p, #pincard p { margin: 2px 0; }
 #card-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font-size: 22px; box-shadow: none; background: transparent; }
 #card-share { position: absolute; top: 8px; right: 44px; width: 32px; height: 32px; box-shadow: none; background: transparent; }
 #card-share svg { width: 20px; height: 20px; pointer-events: none; }
@@ -91,8 +91,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 @media (max-width: 600px) {
   #card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   #legend { bottom: auto; top: 56px; }
-  #display { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
-  #display:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
+  #display, #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
+  #display:not([hidden]) ~ #legend, #layers:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
   #credit-line { font-size: 11px; }
 }
 /* brief 80: address and "Date OSM" on the card */
@@ -102,3 +102,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #card-osm dl { border-top: 0; margin-top: 6px; padding-top: 0; }
 #card-osm a { color: var(--accent); }
 #card-osm dd small { display: block; color: var(--muted); }
+
+/* brief 81: layers menu, pin card, joined features */
+#layers .swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+#layers small { color: var(--muted); }
+#pincard { z-index: 11; }
+#pincard-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font-size: 22px; border: 0; background: transparent; cursor: pointer; color: var(--ink); }
+#pincard .credit { font-size: 12px; color: var(--muted); }
+.feat dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0; font-size: 13px; }
+.feat dt { color: var(--muted); }
+.feat dd { margin: 0; }
+#card-layers .feat { margin: 6px 0; padding-top: 6px; border-top: 1px solid rgba(0,0,0,.1); }

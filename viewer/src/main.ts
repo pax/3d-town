@@ -17,6 +17,7 @@ import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
+import { createLayers } from './layers';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
@@ -221,6 +222,22 @@ async function start(): Promise<void> {
 
   // ---- state ----
   const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups); // brief 80
+  const layersCtl = createLayers({ // brief 81
+    scene,
+    camera: () => cam.camera,
+    canvas,
+    manifest: town.manifest,
+    base: `${root}${townId}`,
+    centre: () => ({ x: cam.view.cx, z: cam.view.cz }),
+    requestRender: () => requestRender(),
+    onChange: (on) => {
+      state.layers = on;
+      scheduleHash();
+    },
+    onLoaded: () => {
+      if (state.selected !== null) layersCtl.showJoined($('card'), selectionFids() ?? []);
+    },
+  });
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -232,7 +249,9 @@ async function start(): Promise<void> {
     group: null,
     overlay: initial.overlay ?? 'none',
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
+    layers: initial.layers,
   };
+  if (initial.layers?.length) layersCtl.setOn(initial.layers);
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
   const resize = (): void => {
@@ -285,6 +304,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
     scheduleSettle();
+    layersCtl.viewMoved();
   };
 
   // ---- tiles and shadow follow the view (schema 2) ----
@@ -320,6 +340,7 @@ async function start(): Promise<void> {
     clearTimeout(firstViewTimer);
     log('first view over');
     void infoCard.load();
+    void layersCtl.load();
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -370,6 +391,7 @@ async function start(): Promise<void> {
     if (fid === null) group = null;
     state.selected = fid;
     state.group = group;
+    if (fid !== null) $('pincard').hidden = true;
     renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
     if (reveal && fid !== null) revealAboveCard(fid, reveal !== 'jump');
@@ -491,6 +513,7 @@ async function start(): Promise<void> {
       }
       dl.append(dt, dd);
     }
+    layersCtl.showJoined(card, group ? (groups.get(group)?.fids ?? [fid]) : [fid]);
   }
   $('card-close').addEventListener('click', () => select(null));
   $('card-back').addEventListener('click', () => {
@@ -589,6 +612,24 @@ async function start(): Promise<void> {
       if (!displayMenu.hidden && !displayMenu.contains(e.target as Node) && !displayBtn.contains(e.target as Node)) {
         displayMenu.hidden = true;
         displayBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // ---- layers menu (contract v2.23) ----
+  const layersMenu = $('layers');
+  const layersBtn = $('btn-layers');
+  if (layersCtl.has) {
+    layersBtn.hidden = false;
+    layersBtn.addEventListener('click', () => {
+      layersMenu.hidden = !layersMenu.hidden;
+      layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
+      if (!layersMenu.hidden) void layersCtl.load();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!layersMenu.hidden && !layersMenu.contains(e.target as Node) && !layersBtn.contains(e.target as Node)) {
+        layersMenu.hidden = true;
+        layersBtn.setAttribute('aria-expanded', 'false');
       }
     });
   }
@@ -840,6 +881,17 @@ async function start(): Promise<void> {
     return hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
   }
   function pickAt(clientX: number, clientY: number): void {
+    const pin = layersCtl.pinAt(clientX, clientY);
+    if (pin) {
+      if (pin.feature.fid !== undefined) {
+        const sel = pickSelection(town.buildings, groups, state.selected === null ? null : { fid: state.selected, group: state.group ?? null }, pin.feature.fid);
+        select(sel?.fid ?? null, true, sel?.group ?? null);
+      } else {
+        select(null);
+        layersCtl.showPin($('pincard'), pin);
+      }
+      return;
+    }
     const t = performance.now();
     const fid = fidAt(clientX, clientY);
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
@@ -857,6 +909,7 @@ async function start(): Promise<void> {
       return;
     }
     endFirstView();
+    layersCtl.setOn(h.layers ?? []);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
@@ -941,6 +994,8 @@ async function start(): Promise<void> {
     fxWindows: (): number => fxWindows.value,
     /** The aerial switches: what the release has and what is on (tests). */
     aerial: (): Town['aerial'] => town.aerial,
+    /** The information layers (brief 81): `layers`, `on()`, `shown(id)`, `screenOfPin(id)`, `set(id, on)` (tests). */
+    layers: layersCtl,
     /** The distinct vertex colours (sRGB hex) of building `fid` on every mesh that holds it (tests). */
     vertexColours(fid: number): string[] {
       const out = new Set<string>();
