@@ -821,3 +821,9 @@
 - **Done:** 14 places rebuilt in sequence from `bf194a7` (briefs 67 to 70 and 80) into `work/release-1219/`, then copied into `viewer/public/towns/` (thumbnails kept). Each release now has `info.json` (v2.21), `src` and `stats.selections` (v2.22).
 - **Measured:** 16 min in all (Brașov 200 s, Sibiu 28 s). All 182 `.glb` files byte-identical to the previous releases; `pipeline/sources.lock.json` unchanged. `stats.selections` equals the audit's "grouped selections" column in every place (Brașov 5,706, Sibiu 310, Timișoara 1,029). e2e on the fixture and Brașov: all passed. Screenshots: a `s=eub/…` link in Ploiești selects its footprint; the index shows the new counts.
 - **Not done:** push and preview upload (owner's yes needed).
+
+### 2026-12-19 — Brief 71: Viscri ring wall, stopped (Sonnet; overseer decided)
+
+- **Measured (agent):** `way/342740062` ("Zid fortificat", `building=yes`, `historic=castle`) is a closed polygon without a hole: 779 m², perimeter 302 m, a C-shaped band 5 to 10 m wide with corner towers, mean width 2A/P 5.16 m (wall limit 4.0 m). The five `barrier=wall` ways are open lines (the longest 422 m).
+- **Wrong turn (overseer):** the audit and my brief took the outline for a thin wall that wrongly gets a roof. It is the ring of roofed rooms inside the enclosure; a roof is probably right in kind (not checked against photos).
+- **Decided:** the agent's `walls.polygons` code is not merged, because no town can use it. Cost of merging: unused code and a contract line. The roof form, the towers and the outer wall go to the fortified-church model, spec first. Report: `docs/briefs/reports/71-viscri-ring-wall.md`.
