@@ -1,0 +1,107 @@
+# Spec T — Area scenes: mountain terrain with trails, ski slopes and lifts
+
+Status: ready for implementation · Author: session `3d-ro-1812-hiking` · 18 December 2026 · Evidence: `docs/briefs/reports/T01-trails-poiana-feasibility.md` (report T01).
+
+Each value carries a label: **measured** (report T01), **published**, or **assumed** (my choice; an agent may propose another value with a measurement).
+
+## 1. What an area scene is
+
+- A scene with `kind: area` in `town.yaml`. The default is `kind: town`. An area scene uses the same folders, the same release shape (schema 2) and the same viewer as a town.
+- The content of a town is its buildings. The content of an area is its routes: marked hiking routes, ski slopes, lifts, later bike trails.
+- **Invariant:** every scene without `kind: area` builds to the same bytes as before. Each brief of the T series checks this on Brașov and Sibiu.
+- First area: `towns/poiana-brasov/`, centre 25.558 E, 45.580 N (measured choice, report T01 §A.0).
+
+## 2. Size, tiles, grid
+
+| Setting | Town | Area | Reason |
+|---|---|---|---|
+| `size_m` / `tile_m` | 1500 or 2500 / 500 | **7000 / 1000** (49 tiles) | 500 m gives 169 tiles; 2000 m gives tiles of 4.5 to 6 MB (measured). 1000 m is not measured: brief T02 measures it. `size_m` stays an odd multiple of `tile_m`. |
+| Terrain grid in tiles (`terrain.cell_m`) | 10 m | **10 or 20 m: T02 measures both and keeps 20 m if the picture holds** | The source is 30 m. A 10 m grid carries 9 nodes for each source cell. |
+| Overview terrain cell | 20 m | **40 m** | The overview is 2.99 MB gzip at 6.5 km (measured). |
+| Overview forest cones | yes | **no** | They are 20 times too thin to read as forest (measured). |
+
+Targets (assumed): overview at most 1.0 MB gzip; a tile at most 0.8 MB gzip; the first view inside the 3 MB budget of contract v2.9 with at least the centre tile loaded.
+
+## 3. Terrain
+
+- Source: **GEDTM30**. It is bare ground. GLO-30 carries the canopy: +15.6 m median in forest; the 5 × 5 opening cuts the summit by 44 m (measured).
+- **Check T1 for an area scene:** compare the medians of GEDTM30 and GLO-30 only on the cells whose centre lies outside the wooded polygons (`natural=wood`, `landuse=forest`). The limit stays ±10 m. Measured outside forest: +3.2 m. When fewer than 200 such cells exist, the check compares all cells with a limit of ±25 m and logs a warning. A town scene keeps the old T1.
+- Known limits, accepted: the summit reads 1,780 m against the published 1,799 m; a ski slope has no cut in the ground. Labels show the OSM `ele` value, not the terrain value. No exaggeration of the relief.
+- Check T7 (buried buildings): an area scene logs it as information. 13 of 457 buildings lie more than 3 m in the slope (measured). Not a goal of the first release.
+
+## 4. Forest
+
+- Far view: the wooded ground tone only (the forest layer and the overview terrain colour).
+- Near view: instanced trees in each tile, as today (`forest_trees`, 24 bytes for each tree).
+- **An area scene has no release-wide tree cap.** The cap is per tile: nominal spacing (14 m), at most 6,000 instances in a 1 km tile (assumed; about 36,000 triangles). The viewer shows trees only in loaded tiles, so the tile rule of the viewer limits the drawn triangles.
+- Trees and the forest ground do not cover a piste band (§6).
+
+## 5. Routes: lines in the viewer, not meshes
+
+**Decision.** Routes, piste centre lines and lift cables are polylines in `routes.json`. The viewer draws them as lines of constant screen width (`Line2` of Three.js, already in the dependency). They are not part of any GLB.
+
+Reasons: a 1.5 m strip is invisible when the whole massif is on screen (1 pixel is about 5 m); a route crosses many tiles; the viewer must switch, recolour and highlight routes; the same mechanism later carries GPX tracks and the heat layer. Cost of the alternative (draped strips in tiles with `_FEATURE_ID`): routes vanish at distance, and each tile border cuts each route.
+
+What stays a mesh: paths, tracks and steps as the earth strips of brief 29 (all 127 km, in a route or not); piste bands (§6); pylons (§7).
+
+### 5.1 Which OSM objects
+
+- Hiking: relations `type=route` with `route=hiking|foot`. Members: ways. Only the parts inside the scene square.
+- Ski: each way with `piste:type=downhill|connection` is a line. A relation `route=ski|piste` groups its ways into one named run.
+- Lifts: each way with `aerialway` in `cable_car, gondola, mixed_lift, chair_lift, drag_lift, t-bar, j-bar, platter, rope_tow, magic_carpet`.
+- Bike (`route=mtb|bicycle`): read by the same rule as hiking. Poiana Brașov has none in OSM (measured).
+
+### 5.2 Geometry
+
+- A **line** is one piece of an OSM way inside the scene, cut where the set of routes on it changes. Each line is stored once, also when several routes share it.
+- Vertices: the way nodes, plus a sample every 10 m, each with the terrain height (`Terrain.height`) **without offset**. The viewer adds the lift above the ground.
+- Simplify in 3D with a tolerance of 0.5 m. Round to 0.1 m.
+- A lift cable: vertices at the stations (ground + 4 m) and at each pylon node (ground + pylon height); straight between supports; no sag. Pylon height (assumed): `cable_car` 25 m, `gondola` and `mixed_lift` 12 m, `chair_lift` 10 m, surface lifts 5 m. A way without pylon nodes gets a support every 150 m (surface lifts: every 60 m) on the terrain. Record the lowest clearance of each lift in its record; do not correct it.
+
+### 5.3 Route records
+
+- Hiking mark from `osmc:symbol` (`waycolour:background:foreground…`): `colour` (red, blue, yellow, …) and `shape` (stripe/bar, cross, triangle, dot, circle) from the foreground symbol; keep the raw string.
+- `len_m`: length inside the scene. `len_full_m`: the whole relation, when the crop holds it complete; else absent.
+- `min_m`, `max_m`: terrain heights along the route inside the scene.
+- `chain`: the lines in walking order with a direction flag, when one chain covers at least 90 % of `len_m`; then also `climb_m` and `descent_m` along the chain (sum of height changes after a 50 m running mean; the terrain is a 30 m model). Else absent.
+- Piste: `difficulty` (`novice, easy, intermediate, advanced, expert, freeride`, or null), colour by the European code: easy and novice blue, intermediate red, advanced and above black (published convention; assumed for Romania).
+- Lift: `lift` (the `aerialway` value), `rise_m` (station to station), `clearance_min_m`.
+
+## 6. Piste bands
+
+- OSM maps all 44 pistes as lines, none as an area (measured). The band is the line with a flat buffer: half width 15 m for `downhill`, 5 m for `connection` (assumed; no width in OSM). A mapped piste area, when one exists, replaces the buffer.
+- The union of the bands is one draped surface layer `pistes` in each tile, in the meadow tone, 0.10 m over the terrain. The viewer turns it white in the winter look.
+- Subtract the bands from the wooded ground and from the tree scatter. 62 % of the piste length lies in forest polygons (measured), so this cut is what makes the slopes visible.
+- A way with `piste:type` does not become an earth trail strip, also when it carries `highway=track|path` (26 ways, measured). Its route line still exists when a hiking relation holds it.
+
+## 7. Lift hardware
+
+- Layer `lifts` in each tile: one square prism for each support (0.8 m side for cable cars and gondolas, 0.4 m else), from the ground to the support height, grey, flat shaded, not pickable.
+- Stations are ordinary buildings when OSM maps them as buildings. No station model.
+
+## 8. Places
+
+`places.json`: point features for labels. Kinds and their OSM tags: `peak` (`natural=peak`), `saddle`, `hut` (`tourism=alpine_hut|wilderness_hut`), `shelter`, `spring`, `viewpoint`, `cave`, `station` (lift station, named), `parking` (named only). Each with name, `ele` when tagged, position, terrain height.
+
+## 9. Viewer
+
+- An area scene shows a layer menu: **Trasee turistice**, **Pârtii**, **Instalații pe cablu**, **Biciclete** (only when a bike route exists), and the switch **Iarnă**. Link key `l=` lists the layers that are off; `w=1` is the winter look.
+- Line look: hiking routes in the mark colour, 3 px with a white casing; piste lines in the difficulty colour, 2 px, shown with the layer Pârtii; lift cables dark grey, 1.5 px, with a dot at each station. A line with several routes takes the colour of the first route in the order of `routes.json`.
+- A line must stay visible on the ground at each zoom, on the overview terrain and on a loaded tile. It must be hidden behind a ridge. Method (suggested): lift of 2 m plus a depth bias in clip space.
+- Winter look: `pistes` white, the terrain and forest ground lighter and less saturated above the resort base; hiking routes dimmed. Summer look: piste lines thin and dimmed, the band in the meadow tone.
+- Picking: a click near a line (8 px) selects its first route; a second click on the same line steps to the next route on it. A selected route shows all its lines highlighted. Buildings stay pickable; the nearer hit wins, and a line within 8 px wins over terrain.
+- Card of a route: name, mark (drawn symbol), kind, length inside the scene (and the full length), lowest and highest point, climb and descent when present, the OSM link, the note "Înălțimi din modelul de teren de 30 m".
+- Labels from `places.json`: peaks with elevation and huts always; the other kinds when near. At most 24 labels on screen; a peak wins over a hut, a hut over the rest.
+- Camera: `home_camera` may carry `target: [x, z]`. The orbit target follows the terrain height under it.
+- URL: `s=relation/<id>` or `s=way/<id>` selects a route.
+
+## 10. Outside sources (owner rule, 2026-12-18)
+
+- The release of the T02 to T04 briefs uses OSM only.
+- A track from its author (the owner's GPX, community members, an operator) is a clean source. Record the author and the permission.
+- A track from Trailforks, Komoot or a similar platform is derived data, also after simplification. Each use needs the owner's yes. It lives in a separate file (`routes-extra.json`, later brief), carries its source in each record, and is named in the credits. Agents do not fetch from these platforms.
+- The owner's Strava history: own export only; a separate overlay; off in a public release by default.
+
+## 11. Deviations
+
+(none yet; an implementing brief records each deviation here)

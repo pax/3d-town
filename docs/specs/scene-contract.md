@@ -312,6 +312,39 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - Viewer: the display menu "Detalii din aerofoto" has three switches (roof colours, trees, yard green), all on by default, and the overlay "Sursa culorii acoperișului". Link: `x=` lists the switches that are off (`roof`, `trees`, `green`); `o=colour` is the overlay. A switch changes colour or visibility only. It does not change the roof shape or the download.
 - Landing (brief 57): an address without `t=` shows the index of `towns/index.json`. `towns/<id>/thumb.webp` is an optional build output for the index (at most 40 KB), not part of the release contract.
 
+## vA.1: area scenes — routes, pistes, lifts, places (accepted 2026-12-18, track T; spec `docs/specs/trails.md`)
+
+The number `vA.1` is a placeholder of the `trails` branch. It takes the next free `v2.x` number at the merge to `main`. Every key below is optional; a scene without `kind: area` builds to the same bytes as before.
+
+- **`town.yaml`:** `kind: town | area` (default `town`). `terrain.cell_m` (default 10): the grid step of the tile terrain; the overview cell is 2 × `cell_m`. `home_camera.target: [x, z]` (default the origin). For `kind: area`: check T1 runs on open ground, T7 is information, the forest has a cap for each tile and no release cap, the overview has no forest cones (`trails.md` §2 to §4).
+- **`manifest.json`:** `kind` (absent = `town`); `files.routes` and `files.places` (`path`, `sha256`, `bytes`, `gzip_bytes`); `stats.routes`: `{lines, line_km, by_kind: {hiking, piste, lift, bike}, trees}`; `home_camera.target`.
+- **Tile layers:** `pistes` (draped piste bands, meadow tone, 0.10 m over the terrain, vertex colours, not pickable; the viewer recolours it in the winter look) and `lifts` (support prisms, flat shaded, no NORMAL, not pickable). Overview: `ovs_<tile>` also holds the piste bands.
+- **`routes.json`** (schema 1). Coordinates are scene coordinates `[x, y, z]` in metres, rounded to 0.1 m, flat in one array; `y` is the terrain height, or the cable height for a lift.
+
+```json
+{
+  "schema": 1,
+  "lines": {
+    "12": {"kind": "hiking", "osm": "way/123", "xyz": [0.0, 12.3, -40.0, 9.1, 13.0, -52.4], "len_m": 15.4, "routes": ["relation/456"]}
+  },
+  "routes": {
+    "relation/456": {"kind": "hiking", "name": "Poiana Brașov – Vf. Postăvaru", "ref": null, "network": "lwn",
+      "mark": {"colour": "red", "shape": "cross", "osmc": "red:white:red_cross"},
+      "len_m": 6400, "len_full_m": 6400, "min_m": 1020, "max_m": 1780,
+      "chain": [[12, 0], [13, 1]], "climb_m": 790, "descent_m": 30, "lines": [12, 13]},
+    "way/789": {"kind": "piste", "name": "Lupului", "ref": "1", "difficulty": "advanced", "len_m": 2843, "min_m": 1050, "max_m": 1757, "lines": [20]},
+    "way/790": {"kind": "lift", "lift": "gondola", "name": "Postăvarul Expres", "len_m": 2070, "rise_m": 640, "clearance_min_m": 3.5, "lines": [31]}
+  }
+}
+```
+
+  - `lines[].kind`: `hiking`, `bike`, `piste`, `lift`. A line id is an integer as a string, stable for the same pinned inputs. `routes` on a line lists the route keys in display order.
+  - A route key is the OSM reference of the relation, or of the way when no relation groups it. `min_m` and `max_m` are absolute elevations (not scene `y`).
+  - `chain`, `climb_m`, `descent_m`, `len_full_m`, `ref`, `mark` are optional.
+- **`places.json`** (schema 1): `{"schema": 1, "places": [{"kind": "peak", "name": "Postăvaru", "osm": "node/26862744", "ele_m": 1799, "xyz": [778.0, 430.0, 1221.0]}]}`. `kind`: `peak, saddle, hut, shelter, spring, viewpoint, cave, station, parking`. `ele_m` is the OSM `ele` tag and is absent without it; `xyz[1]` is the terrain height in the scene.
+- **Viewer URL:** `l=` lists the route layers that are off (`hiking`, `piste`, `lift`, `bike`); `w=1` is the winter look; `s=` may hold a route key.
+- **`towns/index.json`:** an entry may carry `kind: "area"`.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -338,3 +371,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
+- vA.1 (2026-12-18, branch `trails`): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`.
