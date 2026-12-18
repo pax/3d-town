@@ -719,3 +719,11 @@
 - **Decided:** shadows are a verified limit. The floor-count walk stays the only independent height test. "EUBUCCO is not shown to be too high" still holds (agrees with report 21).
 - **Seen (overseer):** the sheet of the 30 largest Brașov disagreements: the shadow lines end in street shade, trees or neighbour roofs; none is a clean edge.
 - **Not open:** the Casa Sfatului height. `docs/specs/landmarks.md` already settles it: 49 m from the scan (48.65 ± 1.6 m) and Wikidata; the published 58 m is wrong. The agent's Brașov sun fit used 50 ± 8 m, so it stands.
+
+### 2026-12-18 — Brief 59: openings on nine Brașov landmark models (Sonnet; overseer merged)
+
+- **Done:** only `towns/brasov/overrides/landmarks.yaml` changed. Round heads on Casa Sfatului; Biserica Neagră dials with the real colours; openings on Sf. Nicolae, Poarta Ecaterinei, Poarta Șchei, Petru și Pavel, Adormirea, Turnul Alb, Turnul Negru. Sources: Wikimedia Commons photos, named with licence in the YAML comments.
+- **Measured (agent):** triangles +211 in total (Turnul Negru 30 → 78, Casa Sfatului 963 → 997, Sf. Nicolae 990 → 1,014). `overview.glb` 5,652,428 → 5,660,308 bytes. First view 2.75 MB, unchanged. Two builds identical; Oradea identical. 537 passed, 30 skipped; 56 viewer tests; e2e Brașov passed.
+- **Hard:** under a load above 20 the first-view check showed 6.03 MB twice (nine tiles in the first view), then 2.75 MB three times. Not explained; the fix of brief 51 may not cover every load order.
+- **Decided:** partial result accepted. Faces that no photo fixes stay blank (rule of the brief).
+- **Seen (overseer):** Sf. Nicolae west front and Turnul Negru after: the openings sit on the walls and read well; the brown panel above the Sf. Nicolae portal is a flat square.
