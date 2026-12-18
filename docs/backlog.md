@@ -214,8 +214,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 ## Building info and information layers (owner, 2026-12-18; session ro3d-meta0, briefs 80-89)
 
 - [~] (ro3d-meta0, 2026-12-18, branch `brief-80`) Addresses and OSM details on the building card: `info.json`, contract v2.21 (brief 80).
-- [ ] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0): the heritage list (LMI), the public fountains map, other placemarks. Handoff proposed to GISint0: one GeoJSON per layer (EPSG:4326, stable ids, `title`, `kind`, `osm`, `lmi`, `fields`) plus a meta file with source and licence. Join order: OSM ref, LMI code against `ref:RO:LMI`, point in footprint; unmatched features become pins. Contract and brief after the first Brașov sample.
-- [ ] Waits for owner: licence of the public fountains map (a third-party Google My Maps). Who made it, and does the author allow reuse? It is user content, not Google imagery, but its terms are unknown. Each layer stays a separate file with its own licence, apart from the ODbL release.
+- [ ] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0; input format `docs/contract-out.md` v1 there): brief 81, contract v2.23. Starts after brief 80 merges. First layers (Brașov centre sample, 2026-12-18): `lmi` 71 features (14 exact from OSM, 57 approximate from Wikidata), `osm-water` 11, `cismele-mymaps` 5. Only 71 of about 218 monuments in the box have an open position; GISint plans a whole-Romania LMI and a layer from the ro.wikipedia lists (CC BY-SA).
+- [ ] Waits for owner: licence of the public fountains map (the owner's KML export of a Google My Maps; the KML names no author and no licence). It is user content, not Google imagery. Until the owner's yes, the layer builds locally, and `deploy.sh` refuses it (v2.23 licence gate).
 - [ ] Search by address in the viewer (after brief 80 shows the address coverage).
 
 ## Needs a person
