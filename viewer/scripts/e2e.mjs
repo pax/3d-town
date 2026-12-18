@@ -6,7 +6,7 @@ import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, open
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
-const { server, url } = await startServer(5185);
+const { server, url } = await startServer(5198);
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
 const rafs = (page, n) => page.evaluate((k) => new Promise((r) => { let i = 0; const t = () => (++i >= k ? r() : requestAnimationFrame(t)); requestAnimationFrame(t); }), n);
