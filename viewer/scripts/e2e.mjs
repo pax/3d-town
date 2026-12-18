@@ -6,7 +6,7 @@ import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, open
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
-const { server, url } = await startServer(5198);
+const { server, url } = await startServer(5185);
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
 const rafs = (page, n) => page.evaluate((k) => new Promise((r) => { let i = 0; const t = () => (++i >= k ? r() : requestAnimationFrame(t)); requestAnimationFrame(t); }), n);
@@ -654,6 +654,77 @@ try {
       check('aerial: a reload keeps the switches', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).length === 3);
       check('aerial: no console errors', errors.length === 0 && r.errors.length === 0, [...errors, ...r.errors].join(' | '));
       await r.context.close();
+    }
+  }
+
+  // 15. Brief 68: a linked building is visible, the card has its own Share, a failed tile loads again (Brasov only).
+  if (town !== 'brasov') console.log(`SKIP brief 68 checks: they use Brasov links and tile 2_2 (TOWN=${town})`);
+  else {
+    /** The free map area, from the DOM (the same rule as the viewer), and the roof point of the selection. */
+    const reach = (page) => page.evaluate(() => {
+      const r = (id) => document.getElementById(id).getBoundingClientRect();
+      const card = r('card');
+      const phone = innerWidth <= 600;
+      const f = { left: phone ? 0 : card.right + 8, right: r('controls').left - 8, top: r('town-btn').bottom + 4, bottom: phone ? card.top : r('credit-line').top };
+      const pos = window.__town.screenOf(window.__town.state().selected);
+      const sh = document.getElementById('card-share').getBoundingClientRect();
+      const hit = document.elementFromPoint(sh.left + sh.width / 2, sh.top + sh.height / 2);
+      return { f, pos, inside: !!pos && pos[0] >= f.left && pos[0] <= f.right && pos[1] >= f.top && pos[1] <= f.bottom, shareHit: hit?.id === 'card-share' };
+    });
+    for (const [name, width, height, ref] of [['1000x750', 1000, 750, 'way/272864769'], ['390x844', 390, 844, 'way/272883913'], ['844x390', 844, 390, 'way/272864769']]) {
+      const { context, page, errors } = await openView(browser, url, `#t=brasov&s=${ref}`, { viewport: { width, height } });
+      const r = await reach(page);
+      check(`reach ${name}: the roof is inside the free map area`, r.inside, JSON.stringify(r));
+      check(`reach ${name}: the Share button of the card is hit-testable`, r.shareHit);
+      check(`reach ${name}: no "Arată clădirea" action while the roof is in view`, await page.$eval('#card-locate', (e) => e.hidden));
+      await page.click('#card-share');
+      await page.waitForSelector('#toast:not([hidden])', { timeout: 5000 }).catch(() => {});
+      check(`reach ${name}: the card Share copies the link`, /copiat/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
+      check(`reach ${name}: no console errors`, errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    {
+      // A link with a camera keeps it. The card then offers to show the building.
+      const { context, page } = await openView(browser, url, '#t=brasov&b=30&p=45&z=1&c=0,0&s=way/272864769', { viewport: { width: 1000, height: 750 } });
+      const st = await state(page);
+      check('reach: a link with a camera keeps the camera', near(st.cx, 0, 0.06) && near(st.cz, 0, 0.06) && near(st.zoom, 1, 0.002), JSON.stringify(st));
+      const r = await reach(page);
+      check('reach: the roof is outside the free area for that link', !r.inside, JSON.stringify(r.pos));
+      check('reach: the card offers "Arată clădirea"', await page.isVisible('#card-locate'));
+      await page.click('#card-locate');
+      await settle(page);
+      const r2 = await reach(page);
+      check('reach: "Arată clădirea" brings the roof into the free area and hides itself', r2.inside && (await page.$eval('#card-locate', (e) => e.hidden)), JSON.stringify(r2.pos));
+      await context.close();
+    }
+
+    // Tile retry. Tile 2_2 is the centre tile of the home view.
+    const tileState = (page) => page.evaluate(() => window.__town.tiles()['2_2']);
+    {
+      let calls = 0;
+      const { context, page } = await openView(browser, url, '#t=brasov', {}, (p) => p.route('**/tiles/2_2.glb*', (route) => (++calls === 1 ? route.abort() : route.continue())));
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'ready', null, { timeout: 60000 });
+      check('retry: the first request fails, the second succeeds, the tile is ready without user action', calls === 2 && (await tileState(page)) === 'ready' && (await page.evaluate(() => window.__town.overviewShown('2_2'))) === false, `requests ${calls}`);
+      await context.close();
+    }
+    {
+      let calls = 0;
+      let failing = true;
+      const { context, page, errors } = await openView(browser, url, '#t=brasov', {}, (p) => p.route('**/tiles/2_2.glb*', (route) => (failing ? (calls++, route.abort()) : route.continue())));
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'failed', null, { timeout: 60000 });
+      check('retry: every request fails: four attempts, then the tile is failed', calls === 4 && (await tileState(page)) === 'failed', `requests ${calls}`);
+      check('retry: the overview stays', (await page.evaluate(() => window.__town.overviewShown('2_2'))) === true);
+      check('retry: the toast shows the Reîncearcă action', (await page.isVisible('#toast')) && (await page.textContent('#toast-action')) === 'Reîncearcă');
+      const b0 = (await state(page)).bearing;
+      await page.keyboard.press('e');
+      await settle(page);
+      check('retry: the view keeps working', (await state(page)).bearing !== b0);
+      failing = false;
+      await page.click('#toast-action');
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'ready', null, { timeout: 60000 });
+      check('retry: "Reîncearcă" loads the tile', (await tileState(page)) === 'ready' && (await page.$eval('#toast', (e) => e.hidden)));
+      check('retry: only the aborted requests are console errors of the network', errors.every((e) => /2_2|Failed to load resource|ERR_FAILED/.test(e)), errors.join(' | '));
+      await context.close();
     }
   }
 } finally {
