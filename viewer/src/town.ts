@@ -6,10 +6,12 @@ import {
   DoubleSide,
   FrontSide,
   Group,
+  Intersection,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
+  Raycaster,
   Side,
   Sphere,
   Texture,
@@ -296,6 +298,22 @@ export function groundNear(town: Town, x: number, z: number, r: number): number 
     }
   }
   return n ? sum / n : 0;
+}
+
+const DOWN = new Vector3(0, -1, 0);
+
+/** Height of the terrain under (x, z): a ray down onto the overview terrain (the coarse model, in the same place as the tiles within a few metres).
+ * `fallback` when no terrain lies under the point. Used by an area scene to put the camera target on the ground. */
+export function groundHeightAt(town: Town, x: number, z: number, fallback = 0): number {
+  const ray = new Raycaster(new Vector3(x, town.bounds.max.y + 100, z), DOWN);
+  let best = -Infinity;
+  const hits: Intersection[] = [];
+  for (const mesh of town.ground) {
+    hits.length = 0;
+    mesh.raycast(ray, hits);
+    for (const h of hits) if (h.point.y > best) best = h.point.y;
+  }
+  return Number.isFinite(best) ? best : fallback;
 }
 
 export type TileState = 'idle' | 'loading' | 'ready' | 'failed';

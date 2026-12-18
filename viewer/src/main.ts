@@ -18,7 +18,7 @@ import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './feat
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
 import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -176,7 +176,7 @@ async function start(): Promise<void> {
   // follows the view: it covers what the screen shows, and is fitted again when the view has moved or changed zoom.
   const shadowFit = { cx: 0, cz: 0, half: 0 };
   function fitShadow(cx: number, cz: number, half: number): void {
-    const ty = extent.targetY ?? (town.bounds.min.y + town.bounds.max.y) / 2;
+    const ty = (area ? groundHeightAt(town, cx, cz, extent.targetY) : extent.targetY) ?? (town.bounds.min.y + town.bounds.max.y) / 2;
     const reach = half * 1.2 + 500; // the box also holds the relief and the tall buildings along the light
     const dist = half * 1.5 + 400;
     sun.target.position.set(cx, ty, cz);
@@ -195,10 +195,15 @@ async function start(): Promise<void> {
 
   // The zoom 1 framing is the scene (schema 1) or one tile (schema 2). A tiled scene zooms out to show all of it.
   const frame = m.tiles?.tile_m ?? m.size_m;
+  // An area scene zooms out further: at 0.7 the whole 7 km square filled 36 % of the screen width (measured), at 1.2 it fills about 60 %.
+  const area = m.kind === 'area';
+  const [homeX, homeZ] = m.home_camera.target ?? [0, 0]; // contract vA.1: the home view looks at this ground point
   const extent: SceneExtent = {
     panHalf: (m.size_m + m.buffer_m) / 2,
     sizeM: frame,
-    ...(m.tiles ? { zoomMin: (0.7 * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? 0, initial.cz ?? 0, 300) } : {}),
+    ...(m.tiles ? { zoomMin: ((area ? 1.2 : 0.7) * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? homeX, initial.cz ?? homeZ, 300) } : {}),
+    // An area scene has 1,000 m of relief: the orbit target follows the terrain under the view centre, also after a pan.
+    ...(area ? { groundAt: (x: number, z: number) => groundHeightAt(town, x, z, extent.targetY) } : {}),
     minY: town.bounds.min.y,
     maxY: town.bounds.max.y + 60, // allow for tall buildings above the terrain
     radius: R + 60,
@@ -213,8 +218,8 @@ async function start(): Promise<void> {
     bearing: initial.bearing ?? m.home_camera.bearing,
     tilt: initial.tilt ?? m.home_camera.tilt,
     zoom: initial.zoom ?? m.home_camera.zoom,
-    cx: initial.cx ?? 0,
-    cz: initial.cz ?? 0,
+    cx: initial.cx ?? homeX,
+    cz: initial.cz ?? homeZ,
     selected: null,
     group: null,
     overlay: initial.overlay ?? 'none',
@@ -610,7 +615,7 @@ async function start(): Promise<void> {
   // ---- buttons ----
   const home = m.home_camera;
   $('btn-compass').addEventListener('click', () => cam.animateTo({ bearing: 0 }));
-  $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: 0, cz: 0 }));
+  $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: homeX, cz: homeZ }));
   $('btn-rot-left').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing - 30 }, 300));
   $('btn-rot-right').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing + 30 }, 300));
   $('btn-zoom-in').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom * 1.4 }, 200));

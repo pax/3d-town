@@ -18,6 +18,8 @@ export interface SceneExtent {
   zoomMin?: number;
   /** Height of the point the camera looks at. Default: the middle of minY and maxY. A scene with high hills sets the height of the town. */
   targetY?: number;
+  /** Height of the ground under a point (scene x, z). When set, the camera target follows the terrain under the view centre (an area scene: the relief is 1,000 m). */
+  groundAt?: (x: number, z: number) => number;
   /** Lowest and highest scene y. */
   minY: number;
   maxY: number;
@@ -98,7 +100,7 @@ export class TabletopCamera {
     cam.top = halfH;
     cam.bottom = -halfH;
     const e = this.ext;
-    const ty = e.targetY ?? (e.minY + e.maxY) / 2;
+    const ty = e.groundAt ? e.groundAt(cx, cz) : (e.targetY ?? (e.minY + e.maxY) / 2);
     // The camera must be above the highest point at the lowest tilt, and outside the scene sphere.
     const lowestSin = Math.sin(rad(TILT_MIN));
     const dist = Math.max(e.radius * 2.5, (e.maxY - ty + 30) / lowestSin);

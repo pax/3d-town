@@ -5,6 +5,8 @@ export interface HomeCamera {
   bearing: number;
   tilt: number;
   zoom: number;
+  /** Scene contract vA.1: the ground point [x, z] of the home view and the start of the orbit target. Default: the origin. */
+  target?: [number, number];
 }
 
 export interface SourceCredit {
@@ -23,6 +25,8 @@ export interface Manifest {
   id: string;
   name: string;
   built: string;
+  /** Scene contract vA.1: `area` is a mountain scene. Absent: a town. */
+  kind?: 'area';
   size_m: number;
   buffer_m: number;
   home_camera: HomeCamera;

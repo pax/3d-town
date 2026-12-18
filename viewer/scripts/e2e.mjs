@@ -6,7 +6,13 @@ import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, open
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
-const { server, url } = await startServer(5198);
+const manifest = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8'));
+const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract vA.1)
+/** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
+const buildingCentre = isArea ? `${median(centres.map((c) => c[0])).toFixed(1)},${median(centres.map((c) => c[1])).toFixed(1)}` : '0,0';
+const { server, url } = await startServer(Number(process.env.PORT ?? 5198));
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
 const rafs = (page, n) => page.evaluate((k) => new Promise((r) => { let i = 0; const t = () => (++i >= k ? r() : requestAnimationFrame(t)); requestAnimationFrame(t); }), n);
@@ -53,7 +59,7 @@ try {
     const href = page.url();
     check('hash holds the state, the building as OSM reference', /s=(way|node|relation)\/\d+/.test(href) && /o=method/.test(href), href);
     check('selection is the clicked building', before.selected === fid, `selected=${before.selected}`);
-    check('bearing changed by keys', near(before.bearing, 30 + 15, 0.5), `bearing=${before.bearing}`);
+    check('bearing changed by keys', near(before.bearing, manifest.home_camera.bearing + 15, 0.5), `bearing=${before.bearing}`);
 
     await page.reload();
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
@@ -89,7 +95,7 @@ try {
     check('zoom capped at 8', (await state(page)).zoom === 8);
     for (let i = 0; i < 120; i++) await page.keyboard.press('-');
     const mf0 = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
-    const zoomFloor = mf0.tiles ? (0.7 * mf0.tiles.tile_m) / mf0.size_m : 0.5; // a tiled scene zooms out to show all of it
+    const zoomFloor = mf0.tiles ? ((mf0.kind === 'area' ? 1.2 : 0.7) * mf0.tiles.tile_m) / mf0.size_m : 0.5; // a tiled scene zooms out to show all of it
     check(`zoom floor at ${zoomFloor}`, near((await state(page)).zoom, zoomFloor, 1e-6));
     for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
     const s = await state(page);
@@ -358,7 +364,7 @@ try {
 
   // 9. Phone: the bottom card must not cover the selected building (task 7).
   {
-    const { context, page } = await openView(browser, url, `#t=${town}&b=30&p=50&z=2.5&c=0,0`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const { context, page } = await openView(browser, url, `#t=${town}&b=30&p=50&z=2.5&c=${buildingCentre}`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     // The building lowest on the screen that still has its centre on screen: the card will cover that place.
     const cand = await page.evaluate((ids) => {
       let best = null;
