@@ -347,7 +347,7 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
   3. Point inside a footprint, **only when `coord_quality` is `exact`** (`join: "inside"`). An `approx` or `geocoded` point is never joined by position: a Wikidata point lies a median 36 m from the object (GISint, Brașov sample).
   No match: no `fid`; the feature is a free pin.
 - **Sources:** each layer adds one entry to `manifest.sources` with its `title`, `licence`, `credit` and the GISint file name and sha256 as `release`.
-- **Licence gate:** a layer with `licence: "none stated"` is built, but `scripts/deploy.sh` refuses a release that holds one, until the owner's yes for that layer is recorded in `town.yaml` as `layers_public: [<id>]`.
+- **Licence gate:** a layer whose `licence` is `"none stated"` or starts with `permission:` is built, but `scripts/deploy.sh` refuses a release that holds it unless its pinned meta file has `approval` (GISint contract-out, 2026-12-19: the owner's decision, with date and scope). The layer record in `layers.json` copies `approval` when present. No key in `town.yaml`.
 - **Viewer:** a menu "Straturi" with one switch for each layer, all off by default. A pin is a small screen-size marker at `(x, y, z)`, one colour for each layer; an `approx` or `geocoded` pin is hollow. A click on a pin opens a card with `title`, `kind`, `fields` (key and value as text), `url` (only `http`/`https`), the coordinate quality in words ("poziție aproximativă") and the layer credit. A pin with a `fid` sits on top of its building; a click on it selects the building. The building card lists the layer features joined to it (title, layer name) under the OSM section. Link key: `l=` lists the layers that are on (`l=lmi,osm-water`).
 
 ## Changes
@@ -378,4 +378,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
 - v2.21 (2026-12-19): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
 - v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
-- v2.23 (2026-12-18, proposed): optional `layers.json` from GISint point layers; `layers` and `layers_public` in `town.yaml`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
+- v2.23 (2026-12-18, proposed): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
