@@ -323,6 +323,24 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - A piece with a `parent` gets the address and tags of its outline when it has none of its own. The `groups` entry does not repeat them.
 - Viewer: the card shows the first address under the title, and a section "Date OSM" with the other addresses, the tags (Romanian labels), the POIs and a link to the OSM object. A link is shown only for `http`/`https` values and for `wikidata`/`wikipedia`, built from the value. All text goes in as text, never as HTML.
 
+## v2.23: information layers, `layers.json` (proposed 2026-12-18, brief 81)
+
+Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-out.md` v1 (GeoJSON in EPSG:4326, one `.meta.json` for each file, `data/out/index.json`).
+
+- **`town.yaml`:** optional `layers: [<layer id>, ...]`. Absent = no layers.
+- **Pinning:** the command `layers-pin <town.yaml>` reads GISint `data/out/index.json` (root: env `GISINT_OUT`, default `~/xdev/g2/GISint/data/out`), copies the newest file of each listed layer whose extent covers the town box (`ro` covers all), with its meta file, to `sources/layers/`, and pins both by sha256 in `sources.lock.json` through `fetch.pin`. A build reads only pinned copies; it never reads GISint directly. A layer whose extent does not cover the whole town box is used, and the build log names the part that is not covered.
+- **Release file:** optional `layers.json`, listed in `manifest.files.layers` = `{path, sha256, bytes, gzip_bytes}`. The viewer loads it after the first view. Shape:
+  `{"schema": 1, "layers": [{"id", "title", "licence", "credit", "separable", "count", "features": [...]}]}`, layers in `town.yaml` order.
+- **Feature record:** `{"id", "title", "kind", "coord_quality", "fields", "url"?, "lmi"?, "osm"?, "xz": [x, z], "y", "fid"?, "join"?}`. `xz` is the scene position of the source point; `y` is the terrain height there (the top of the building when `fid` is set). Only features whose point lies in the town box are kept. Features sorted by `id`.
+- **Join to a building**, first rule that matches:
+  1. `osm`: a building record with the same `osm` or the same `parent` → the outline's fid (`join: "osm"`).
+  2. `lmi`: a building whose `ref:RO:LMI` tag (key compared without case) equals the code (`join: "lmi"`). Several buildings with the code: the one with the largest footprint.
+  3. Point inside a footprint, **only when `coord_quality` is `exact`** (`join: "inside"`). An `approx` or `geocoded` point is never joined by position: a Wikidata point lies a median 36 m from the object (GISint, Brașov sample).
+  No match: no `fid`; the feature is a free pin.
+- **Sources:** each layer adds one entry to `manifest.sources` with its `title`, `licence`, `credit` and the GISint file name and sha256 as `release`.
+- **Licence gate:** a layer with `licence: "none stated"` is built, but `scripts/deploy.sh` refuses a release that holds one, until the owner's yes for that layer is recorded in `town.yaml` as `layers_public: [<id>]`.
+- **Viewer:** a menu "Straturi" with one switch for each layer, all off by default. A pin is a small screen-size marker at `(x, y, z)`, one colour for each layer; an `approx` or `geocoded` pin is hollow. A click on a pin opens a card with `title`, `kind`, `fields` (key and value as text), `url` (only `http`/`https`), the coordinate quality in words ("poziție aproximativă") and the layer credit. A pin with a `fid` sits on top of its building; a click on it selects the building. The building card lists the layer features joined to it (title, layer name) under the OSM section. Link key: `l=` lists the layers that are on (`l=lmi,osm-water`).
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -350,3 +368,4 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
 - v2.21 (2026-12-18, proposed): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
+- v2.23 (2026-12-18, proposed): optional `layers.json` from GISint point layers; `layers` and `layers_public` in `town.yaml`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
