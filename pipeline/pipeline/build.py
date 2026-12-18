@@ -17,6 +17,7 @@ from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
 from . import info as info_mod
+from . import layers as layers_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
@@ -371,13 +372,18 @@ def _build_town(town_yaml, out_dir, cfg):
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
             forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
-    cfg["_info"] = info_mod.build_info(buildings, feats["points"], {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]})      # brief 80
+    outline_tags = {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]}
+    cfg["_info"] = info_mod.build_info(buildings, feats["points"], outline_tags)      # brief 80
+    if cfg.get("layers"):       # brief 81: runs after the scene, because the roof stage sets the final `height_m`
+        cfg["_layers_fn"] = lambda: layers_mod.build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if tiling:
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
                              {"forest": wood, "green": green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
+    if cfg.get("_layers_fn"):
+        cfg["_layers"] = cfg["_layers_fn"]()
 
     # 7. export
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None, buildings)
@@ -460,6 +466,8 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
     if cfg.get("_aerial"):
         from .aerial import credit_entry
         credit.append(credit_entry(cfg["_aerial"]))
+    if cfg.get("_layers"):
+        credit.extend(cfg["_layers"]["sources"])
     return credit
 
 
@@ -506,6 +514,8 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks, aerial_extra = extra
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra)
+    if cfg.get("_layers_fn"):
+        cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks, forest_points)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),

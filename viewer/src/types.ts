@@ -28,7 +28,7 @@ export interface Manifest {
   buffer_m: number;
   home_camera: HomeCamera;
   /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */
-  files: { scene?: { path: string }; overview?: { path: string; bytes?: number; gzip_bytes?: number }; buildings: { path: string; bytes?: number }; info?: { path: string; bytes?: number; gzip_bytes?: number } };
+  files: { scene?: { path: string }; overview?: { path: string; bytes?: number; gzip_bytes?: number }; buildings: { path: string; bytes?: number }; info?: { path: string; bytes?: number; gzip_bytes?: number }; layers?: { path: string; bytes?: number; gzip_bytes?: number } };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */
   tiles?: {
     tile_m: number;
@@ -122,4 +122,6 @@ export interface ViewState {
   overlay: Overlay;
   /** Aerial switches that are off. Absent or empty: all on. */
   off?: AerialOff[];
+  /** Information layers that are on (contract v2.23): the link key `l=`. */
+  layers?: string[];
 }

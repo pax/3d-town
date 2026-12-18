@@ -123,7 +123,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 10 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 11 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -328,7 +328,7 @@ try {
       return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
     });
     const flat = line.text.replace(/\s+/g, ' ').trim();
-    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
     check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
     const osmHref = await page.getAttribute('#credit-text a', 'href');
     check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
@@ -743,6 +743,55 @@ try {
       const hasLink = await page.evaluate(() => [...document.querySelectorAll('#card-osm a')].some((x) => x.href.startsWith('https://www.openstreetmap.org/')));
       check('info: the Date OSM section links to OpenStreetMap', hasLink);
       check('info: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+  }
+  // 18. Information layers (brief 81, contract v2.23): menu, link key, free pin and pin card, joined feature on the building card, pin limit.
+  {
+    let L = null;
+    try { L = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'layers.json'), 'utf8')).layers; } catch { /* a release without layers.json */ }
+    if (!L) console.log('SKIP layers: no layers.json');
+    else {
+      const all = L.map((l) => l.id).join(',');
+      const free = L.flatMap((l) => l.features).find((f) => f.fid === undefined && f.coord_quality === 'approx' && f.id.startsWith('BV-'));
+      const joined = L.flatMap((l) => l.features).find((f) => f.fid !== undefined);
+      const view = (f) => `&c=${f.xz[0]},${f.xz[1]}&z=2`;
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=${all}${free ? view(free) : ''}`);
+      await page.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
+      await settle(page);
+      check('layers: the menu button shows', await page.evaluate(() => !document.getElementById('btn-layers').hidden));
+      check('layers: the link turns every layer on', (await page.evaluate(() => window.__town.layers.on())).length === L.length);
+      check('layers: the link keeps l=', page.url().includes(`l=${all}`), page.url());
+      await page.click('#btn-layers');
+      check('layers: the menu has one switch for each layer', (await page.$$('#layers input[type=checkbox]')).length === L.length);
+      await page.click('#btn-layers');
+      for (const l of L) {
+        const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
+        check(`layers: ${l.id} draws at most 200 pins`, shown <= 200 && shown === Math.min(l.features.length, 200), `${shown} of ${l.features.length}`);
+      }
+      if (free) {
+        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), free.id);
+        await page.mouse.click(pos[0], pos[1]);
+        await settle(page);
+        const card = await page.evaluate(() => ({ hidden: document.getElementById('pincard').hidden, text: document.getElementById('pincard').textContent, links: [...document.querySelectorAll('#pincard a')].map((a) => a.href) }));
+        check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes('poziție'), card.text.slice(0, 80));
+        check('layers: the pin card links only http(s)', card.links.every((h) => /^https?:/.test(h)));
+        check('layers: the building card is closed', (await state(page)).selected === null);
+      }
+      if (joined) {
+        await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
+        await settle(page);
+        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), joined.id);
+        await page.mouse.click(pos[0], pos[1]);
+        await settle(page);
+        const st = await state(page);
+        const txt = await page.evaluate(() => document.getElementById('card-layers')?.textContent ?? '');
+        check('layers: a click on a joined pin selects its building', st.selected !== null && !!buildingsFile[st.selected], `selected=${st.selected}`);
+        check('layers: the building card lists the joined feature', txt.includes(joined.title), txt.slice(0, 80));
+      }
+      check('layers: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
     }
   }

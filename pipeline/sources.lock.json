@@ -375,6 +375,62 @@
       46.063508
     ]
   },
+  "layers/cismele-mymaps.ro.20261219.geojson": {
+    "bytes": 62455,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "b73470af32accd5175906eedb072b437e2bbf6df95f22201698c717ad20ff904",
+    "url": "gisint:cismele-mymaps/cismele-mymaps.ro.20261219.geojson"
+  },
+  "layers/cismele-mymaps.ro.20261219.meta.json": {
+    "bytes": 1790,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "c7b9c6bf70a74449499795e2f473e1d8c00ffc321b316a7118589da870be7313",
+    "url": "gisint:cismele-mymaps/cismele-mymaps.ro.20261219.meta.json"
+  },
+  "layers/lmi.ro.20261219.geojson": {
+    "bytes": 8248224,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "93e7191e524327dc93476b932c48769f72f85f0398fde2b49afacf0aaaba6362",
+    "url": "gisint:lmi/lmi.ro.20261219.geojson"
+  },
+  "layers/lmi.ro.20261219.meta.json": {
+    "bytes": 3227,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "89569f5ede51199201d97131da87219c9d4b1906a4009332f667da47759c2d6b",
+    "url": "gisint:lmi/lmi.ro.20261219.meta.json"
+  },
+  "layers/osm-water.ro.20261218.geojson": {
+    "bytes": 1685108,
+    "date": "2026-12-18",
+    "licence": "see the meta file",
+    "sha256": "f9474053cd16c7a8cad5adf70ba1547b10a24b830c8a38f21faeac0715a1616a",
+    "url": "gisint:osm-water/osm-water.ro.20261218.geojson"
+  },
+  "layers/osm-water.ro.20261218.meta.json": {
+    "bytes": 853,
+    "date": "2026-12-18",
+    "licence": "see the meta file",
+    "sha256": "effbe501a2bab02d763267084fd2f504cb54efcb3098a2bbcd49c8d74642b55e",
+    "url": "gisint:osm-water/osm-water.ro.20261218.meta.json"
+  },
+  "layers/overture-places.brasov.20261218.geojson": {
+    "bytes": 740783,
+    "date": "2026-12-18",
+    "licence": "see the meta file",
+    "sha256": "007e2294156b16e9a883bb0643389333343f16262a59257f994bf9e936ac5195",
+    "url": "gisint:overture-places/overture-places.brasov.20261218.geojson"
+  },
+  "layers/overture-places.brasov.20261218.meta.json": {
+    "bytes": 3014,
+    "date": "2026-12-18",
+    "licence": "see the meta file",
+    "sha256": "b75f8f89d201ee6c3e535f94887a860883d5b175cf4c958a01f20cea7442e9f1",
+    "url": "gisint:overture-places/overture-places.brasov.20261218.meta.json"
+  },
   "mapn-rgbs42s70-alba-iulia-p0_0.png": {
     "bbox_epsg3844": [
       388704.0,

@@ -46,6 +46,9 @@
     <button id="btn-display" type="button" hidden aria-label="Detalii din aerofoto" aria-expanded="false" aria-controls="display" title="Detalii din aerofoto">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 14 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
     </button>
+    <button id="btn-layers" type="button" hidden aria-label="Straturi" aria-expanded="false" aria-controls="layers" title="Straturi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.2" fill="currentColor"/></svg>
+    </button>
     <button id="btn-share" type="button" aria-label="Copiază linkul" title="Copiază linkul">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
@@ -62,6 +65,12 @@
     <label data-key="green"><input type="checkbox" checked /> Verdeața curților</label>
     <h3>Pentru comparație</h3>
     <label data-key="source"><input type="checkbox" /> Sursa culorii acoperișului</label>
+  </section>
+
+  <section id="layers" hidden aria-label="Straturi">
+    <h3>Straturi</h3>
+    <div id="layers-list"></div>
+    <p>Cerc plin: poziție exactă. Cerc gol: poziție aproximativă.</p>
   </section>
 
   <section id="legend" hidden aria-label="Legenda sursei înălțimii">
@@ -84,6 +93,8 @@
     <dl id="card-rows"></dl>
     <button id="card-back" type="button" hidden>Toată clădirea</button>
   </aside>
+
+  <aside id="pincard" hidden aria-live="polite"></aside>
 
   <footer id="credit-line"><span id="credit-text"></span></footer>
 
