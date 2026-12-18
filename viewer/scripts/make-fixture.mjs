@@ -2,6 +2,7 @@
 // Output: viewer/public/towns/fixture/{manifest.json, scene.glb, buildings.json}
 // Run: pnpm fixture
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -322,6 +323,20 @@ writeFileSync(join(outDir, 'scene.glb'), glb);
 const buildingsJson = Buffer.from(JSON.stringify({ schema: 1, buildings: meta }, null, 1));
 writeFileSync(join(outDir, 'buildings.json'), buildingsJson);
 
+// Brief 80 (contract v2.21): invented addresses, a POI and a wikipedia tag for three buildings.
+const infoJson = Buffer.from(JSON.stringify({
+  schema: 1,
+  info: {
+    1: { addr: [{ street: 'Strada Exemplu', housenumber: '12', postcode: '500001', city: 'Fixture', from: 'building' }] },
+    12: { tags: { historic: 'tower', wikipedia: 'ro:Turnul Sfatului', start_date: '1450', website: 'https://example.org/turn' } },
+    4: {
+      addr: [{ street: 'Strada Exemplu', housenumber: '14', from: 'node/9100' }],
+      pois: [{ osm: 'node/9100', name: 'Cafeneaua Sintetică', kind: 'amenity=cafe', addr: 'Strada Exemplu 14', opening_hours: 'Mo-Su 08:00-20:00' }],
+    },
+  },
+}));
+writeFileSync(join(outDir, 'info.json'), infoJson);
+
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const byMethod = {};
 for (const v of Object.values(meta)) byMethod[v.height_method] = (byMethod[v.height_method] ?? 0) + 1;
@@ -337,6 +352,7 @@ const manifest = {
   files: {
     scene: { path: 'scene.glb', sha256: sha(glb), bytes: glb.length },
     buildings: { path: 'buildings.json', sha256: sha(buildingsJson), bytes: buildingsJson.length },
+    info: { path: 'info.json', sha256: sha(infoJson), bytes: infoJson.length, gzip_bytes: gzipSync(infoJson).length },
   },
   licence: 'ODbL 1.0',
   licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/',

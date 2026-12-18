@@ -30,6 +30,12 @@
       "path": "buildings.json",
       "sha256": "4573ca947f4fe61e501c882f72f05b4dd7ed7c34b4f2a2602db49a85ae8e9110",
       "bytes": 2584
+    },
+    "info": {
+      "path": "info.json",
+      "sha256": "46ee743cac8ddfdb432f568a156e727363b0c6cd3c093d7ce5e3c57d0bc892de",
+      "bytes": 450,
+      "gzip_bytes": 284
     }
   },
   "sources": [
