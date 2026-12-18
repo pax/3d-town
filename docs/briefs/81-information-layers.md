@@ -4,15 +4,15 @@
 
 Owner, 2026-12-18: "start adding information layers over the buildings and placemarks: the heritage list (LMI), the fountains map, other placemarks." The GISint project (`~/xdev/g2/GISint`) makes the layers.
 
-Read first: `CLAUDE.md`; `docs/specs/scene-contract.md` sections **v2.21** and **v2.23** (the spec: follow it exactly); `~/xdev/g2/GISint/docs/contract-out.md` (the input format); `~/xdev/g2/GISint/data/out/index.json` and the three Brașov-centre layers it lists (`lmi` 71 features, `osm-water` 11, `cismele-mymaps` 5); `pipeline/pipeline/fetch.py` `pin`; the brief 80 code (`info.json`, the card section).
+Read first: `CLAUDE.md`; `docs/specs/scene-contract.md` sections **v2.21** and **v2.23** (the spec: follow it exactly); `~/xdev/g2/GISint/docs/contract-out.md` (the input format); `~/xdev/g2/GISint/data/out/index.json` and the layers it lists: Brașov-centre samples `lmi` (71 features), `osm-water` (11), `cismele-mymaps` (5), and `overture-places` with one file per town (Brașov 1,613 named places, all `approx`); `pipeline/pipeline/fetch.py` `pin`; the brief 80 code (`info.json`, the card section).
 
 ## Task
 
-1. **Pin:** the `layers-pin` command as in v2.23. Pin the three Brașov-centre files. Add `layers: [lmi, osm-water, cismele-mymaps]` to `towns/brasov/town.yaml`.
+1. **Pin:** the `layers-pin` command as in v2.23. Pin the Brașov files. Add `layers: [lmi, osm-water, cismele-mymaps, overture-places]` to `towns/brasov/town.yaml`.
 2. **Build:** `layers.py` makes `layers.json` (projection to the scene grid, terrain height, the three join rules, sorted output). Add the sources to the manifest.
 3. **Measure** on Brașov: per layer, features in the town box, features joined by each rule, free pins. For `lmi`: how many joined buildings have a `ref:RO:LMI` tag whose code GISint does not have (the codes OSM has and GISint lacks), and how many GISint codes match no building. Check the 14 `exact` LMI points: each must join by rule 1; list any that does not.
 4. **Deploy gate:** `scripts/deploy.sh` refuses a release whose `layers.json` holds a layer with licence `none stated` that `layers_public` does not list. Test it with a dry run; do not upload.
-5. **Viewer:** the "Straturi" menu, the pins, the pin card, the joined features on the building card, the link key `l=`. Pins must stay readable from the home view and must not hide the selected building's card. Text as text only; links only `http`/`https`.
+5. **Viewer:** the "Straturi" menu, the pins, the pin card, the joined features on the building card, the link key `l=`. Pins must stay readable from the home view and must not hide the selected building's card. `overture-places` has 1,613 pins in Brașov: a layer with more than 200 pins shows only the pins within a screen distance limit of the view centre, or the nearest ones up to a fixed number; choose the simplest rule that keeps the frame rate, and measure it. Text as text only; links only `http`/`https`.
 6. **Look:** screenshots of the home view with each layer on, a pin card for one `approx` monument, a building card with a joined monument, a fountain pin. Read every PNG.
 
 ## Checks
