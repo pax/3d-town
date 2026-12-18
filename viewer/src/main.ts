@@ -18,6 +18,7 @@ import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './feat
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
 import { createLayers } from './layers';
+import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
@@ -900,6 +901,23 @@ async function start(): Promise<void> {
     select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
+  const searchCtl = createSearch({ // brief 82
+    buildings: town.buildings,
+    groups,
+    info: infoCard,
+    layers: layersCtl,
+    openBuilding: (fid, group) => {
+      const at = town.buildings.get(fid)?.centroid;
+      if (at) cam.set({ cx: at[0], cz: at[1] });
+      select(fid, true, group);
+    },
+    openPin: (hit) => {
+      cam.set({ cx: hit.feature.xz[0], cz: hit.feature.xz[1] });
+      select(null);
+      layersCtl.showPin($('pincard'), hit);
+    },
+  });
+
   // ---- go ----
   resize();
   window.addEventListener('resize', resize);
@@ -997,6 +1015,8 @@ async function start(): Promise<void> {
     aerial: (): Town['aerial'] => town.aerial,
     /** The information layers (brief 81): `layers`, `on()`, `shown(id)`, `screenOfPin(id)`, `set(id, on)` (tests). */
     layers: layersCtl,
+    /** The search (brief 82): `stats`, `entries()`, `query(q)` (tests). */
+    search: searchCtl,
     /** The distinct vertex colours (sRGB hex) of building `fid` on every mesh that holds it (tests). */
     vertexColours(fid: number): string[] {
       const out = new Set<string>();

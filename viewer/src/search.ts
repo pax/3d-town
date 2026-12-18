@@ -1,0 +1,266 @@
+// Brief 82: search by address and name. The index is built in the browser from files that the viewer loads anyway
+// (`buildings.json`, `info.json`, `layers.json`). Every text goes in with `textContent`.
+import type { Building, Group } from './types';
+import { formatAddr, type InfoMap } from './info';
+import type { LayerDef, LayerFeature } from './layers';
+
+export type Kind = 'name' | 'addr' | 'poi' | 'layer';
+export type Target = { fid: number; group: string | null } | { pin: { layer: LayerDef; feature: LayerFeature } };
+export interface Entry { text: string; sub: string; kind: Kind; norm: string; words: string[]; target: Target }
+
+export const MAX_RESULTS = 8;
+const KIND_RANK: Record<Kind, number> = { name: 1, addr: 2, poi: 3, layer: 4 };
+
+/** Lower case, no diacritics: "Piața", "Piaţa" and "piata" all give "piata". */
+export const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** The words of a text, folded. A word is a run of letters and digits. */
+export const words = (s: string): string[] => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** Every query word is a prefix of an entry word. A query word that starts with a digit (a house number) must equal an entry word. */
+export function matches(q: string[], e: string[]): boolean {
+  return q.every((w) => e.some((x) => (/^\d/.test(w) ? x === w : x.startsWith(w))));
+}
+
+export function makeEntry(text: string, sub: string, kind: Kind, target: Target): Entry {
+  const w = words(text);
+  return { text, sub, kind, norm: w.join(' '), words: w, target };
+}
+
+/** The best results for `query`, at most `limit`. Exact match first, then name, address, POI, layer feature; a shorter text first. */
+export function search(entries: Entry[], query: string, limit = MAX_RESULTS): Entry[] {
+  const q = words(query);
+  if (!q.length) return [];
+  const qn = q.join(' ');
+  const hits: { e: Entry; rank: number }[] = [];
+  for (const e of entries) {
+    if (!matches(q, e.words)) continue;
+    hits.push({ e, rank: e.norm === qn ? 0 : KIND_RANK[e.kind] });
+  }
+  hits.sort((a, b) => a.rank - b.rank || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text, 'ro'));
+  return hits.slice(0, limit).map((h) => h.e);
+}
+
+/** The target for a building: a piece of a group selects the group, as a click does. */
+export function targetOf(fid: number, buildings: Map<number, Building>, groups: Map<string, Group>): Target | null {
+  const b = buildings.get(fid);
+  if (!b) return null;
+  const g = b.parent ? groups.get(b.parent) : undefined;
+  return g && b.parent ? { fid: g.main ?? g.top, group: b.parent } : { fid, group: null };
+}
+const key = (t: Target): string => ('pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
+
+/** Names, addresses and POI names. `info` null: names only. */
+export function buildIndex(buildings: Map<number, Building>, groups: Map<string, Group>, info: InfoMap | null): Entry[] {
+  const out: Entry[] = [];
+  const seen = new Set<string>();
+  const add = (text: string | undefined, sub: string, kind: Kind, t: Target | null): void => {
+    if (!text || !t) return;
+    const k = `${kind}|${text}|${key(t)}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push(makeEntry(text, sub, kind, t));
+  };
+  for (const [fid, b] of buildings) add(b.name, 'Nume', 'name', targetOf(fid, buildings, groups));
+  for (const [gid, g] of groups) add(g.name ?? undefined, 'Nume', 'name', { fid: g.main ?? g.top, group: gid });
+  if (info) {
+    for (const [fid, rec] of info) {
+      const t = targetOf(fid, buildings, groups);
+      const name = buildings.get(fid)?.name ?? (buildings.get(fid)?.parent ? groups.get(buildings.get(fid)!.parent!)?.name : null) ?? '';
+      for (const a of rec.addr ?? []) add(formatAddr(a), name || 'Adresă', 'addr', t);
+      for (const p of rec.pois ?? []) add(p.name, [p.kind, p.addr].filter(Boolean).join(' · ') || 'Punct de interes', 'poi', t);
+    }
+  }
+  return out;
+}
+
+/** The features of the layers that are on. A feature with a building opens the building; the others open the pin card. */
+export function layerEntries(defs: LayerDef[], on: string[], buildings: Map<number, Building>, groups: Map<string, Group>): Entry[] {
+  const out: Entry[] = [];
+  for (const def of defs) {
+    if (!on.includes(def.id)) continue;
+    for (const f of def.features) {
+      const t = (f.fid !== undefined ? targetOf(f.fid, buildings, groups) : null) ?? { pin: { layer: def, feature: f } };
+      out.push(makeEntry(f.title, def.title, 'layer', t));
+    }
+  }
+  return out;
+}
+
+interface Opts {
+  buildings: Map<number, Building>;
+  groups: Map<string, Group>;
+  info: { load: () => Promise<void>; map: () => InfoMap | null };
+  layers: { load: () => Promise<void>; layers: LayerDef[]; on: () => string[] };
+  openBuilding: (fid: number, group: string | null) => void;
+  openPin: (hit: { layer: LayerDef; feature: LayerFeature }) => void;
+}
+
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+export function createSearch(o: Opts) {
+  let base: Entry[] = buildIndex(o.buildings, o.groups, null);
+  let withInfo = false;
+  let layerKey = '';
+  let layerPart: Entry[] = [];
+  const stats = { entries: base.length, buildMs: 0, lastSearchMs: 0 };
+
+  /** Build the index again from what has loaded. Cheap to skip: it runs only when info or the layer switches changed. */
+  function rebuild(): void {
+    const info = o.info.map();
+    const t = performance.now();
+    if (info && !withInfo) {
+      base = buildIndex(o.buildings, o.groups, info);
+      withInfo = true;
+    }
+    const on = o.layers.on();
+    const k = `${o.layers.layers.length}:${on.join(',')}`;
+    if (k !== layerKey) {
+      layerKey = k;
+      layerPart = layerEntries(o.layers.layers, on, o.buildings, o.groups);
+    }
+    stats.buildMs = performance.now() - t;
+    stats.entries = base.length + layerPart.length;
+  }
+
+  // ---- DOM ----
+  const btn = document.createElement('button');
+  btn.id = 'btn-search';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Caută');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'search');
+  btn.title = 'Caută (/)';
+  btn.innerHTML = ICON; // a constant, no data
+  const controls = document.getElementById('controls')!;
+  controls.insertBefore(btn, document.getElementById('btn-share'));
+
+  const box = document.createElement('section');
+  box.id = 'search';
+  box.hidden = true;
+  box.setAttribute('aria-label', 'Căutare');
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.id = 'search-input';
+  input.placeholder = 'Caută o adresă sau un nume';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-controls', 'search-list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-label', 'Caută o adresă sau un nume');
+  const list = document.createElement('ul');
+  list.id = 'search-list';
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  box.append(input, list);
+  document.body.append(box);
+
+  let shown: Entry[] = [];
+  let active = -1;
+
+  function render(): void {
+    list.replaceChildren();
+    const q = input.value.trim();
+    shown = q ? search([...base, ...layerPart], q) : [];
+    if (q) {
+      if (!shown.length) {
+        const li = document.createElement('li');
+        li.className = 'none';
+        li.textContent = 'Nimic găsit';
+        list.append(li);
+      }
+      shown.forEach((e, i) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.id = `search-opt-${i}`;
+        const t = document.createElement('span');
+        t.textContent = e.text;
+        const s = document.createElement('small');
+        s.textContent = e.sub;
+        li.append(t, s);
+        li.addEventListener('mousedown', (ev) => ev.preventDefault()); // keep the focus in the field
+        li.addEventListener('click', () => choose(i));
+        list.append(li);
+      });
+    }
+    list.hidden = !q;
+    input.setAttribute('aria-expanded', String(!!q));
+    setActive(shown.length ? 0 : -1);
+  }
+  function setActive(i: number): void {
+    active = i;
+    [...list.children].forEach((li, k) => li.classList.toggle('active', k === i && shown.length > 0));
+    if (i >= 0) {
+      input.setAttribute('aria-activedescendant', `search-opt-${i}`);
+      list.children[i]?.scrollIntoView?.({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  }
+  function choose(i: number): void {
+    const e = shown[i];
+    if (!e) return;
+    close();
+    if ('pin' in e.target) o.openPin(e.target.pin);
+    else o.openBuilding(e.target.fid, e.target.group);
+  }
+
+  function open(): void {
+    box.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    input.focus();
+    input.select();
+    // The first open loads info and layers (they are not part of the first view). Names work at once.
+    void Promise.all([o.info.load(), o.layers.load()]).then(() => {
+      rebuild();
+      if (!box.hidden) render();
+    });
+    rebuild();
+  }
+  function close(): void {
+    box.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    input.blur();
+  }
+
+  btn.addEventListener('click', () => (box.hidden ? open() : close()));
+  input.addEventListener('input', () => {
+    const t = performance.now();
+    render();
+    stats.lastSearchMs = performance.now() - t;
+  });
+  input.addEventListener('keydown', (ev) => {
+    ev.stopPropagation(); // the map keys (Q, E, +, arrows) must not move the view while the visitor types
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      close();
+    } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      if (shown.length) setActive((active + (ev.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault();
+      choose(Math.max(active, 0));
+    }
+  });
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key !== '/' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const t = ev.target as HTMLElement | null;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    ev.preventDefault();
+    open();
+  });
+  document.addEventListener('pointerdown', (ev) => {
+    if (!box.hidden && !box.contains(ev.target as Node) && !btn.contains(ev.target as Node)) close();
+  });
+  // The list must fit above the keyboard: use the visible height, not the layout height.
+  const vv = window.visualViewport;
+  const fit = (): void => document.documentElement.style.setProperty('--vvh', `${vv?.height ?? window.innerHeight}px`);
+  vv?.addEventListener('resize', fit);
+  fit();
+
+  return {
+    open, close, stats,
+    /** For tests: the entries now and one search. */
+    entries: (): Entry[] => [...base, ...layerPart],
+    query: (q: string): Entry[] => search([...base, ...layerPart], q),
+  };
+}

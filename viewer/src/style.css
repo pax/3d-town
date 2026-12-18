@@ -113,3 +113,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 .feat dt { color: var(--muted); }
 .feat dd { margin: 0; }
 #card-layers .feat { margin: 6px 0; padding-top: 6px; border-top: 1px solid rgba(0,0,0,.1); }
+
+/* brief 82: search */
+#search { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: min(340px, calc(100vw - 80px)); z-index: 13; background: var(--panel); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.25); padding: 6px; }
+#search-input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; }
+#search-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; }
+#search-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: min(8 * 48px, calc(var(--vvh, 100vh) - 90px - env(safe-area-inset-top))); overflow: auto; }
+#search-list li { display: flex; flex-direction: column; min-height: 44px; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; justify-content: center; }
+#search-list li.none { color: var(--muted); cursor: default; }
+#search-list li small { color: var(--muted); font-size: 12px; }
+#search-list li.active, #search-list li:not(.none):hover { background: rgba(45,127,209,.14); }

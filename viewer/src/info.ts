@@ -148,5 +148,5 @@ export function createInfoCard(card: HTMLElement, base: string, manifest: Manife
       .catch((e) => console.warn('info.json:', e));
     return loading;
   }
-  return { show, load };
+  return { show, load, map: (): InfoMap | null => info };
 }

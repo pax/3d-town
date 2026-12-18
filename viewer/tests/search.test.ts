@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
+import type { Building, Group } from '../src/types';
+import type { LayerDef } from '../src/layers';
+import type { InfoMap } from '../src/info';
+
+const T = { fid: 1, group: null };
+const b = (o: Partial<Building> = {}): Building => ({ kind: 'building', height_m: 5, height_method: 'default', ...o });
+
+describe('fold', () => {
+  it('drops case and Romanian diacritics, comma and cedilla forms', () => {
+    expect(fold('Piața Sfatului')).toBe('piata sfatului');
+    expect(fold('Piaţa ŞTEFAN ĂÂÎ')).toBe('piata stefan aai');
+    expect(words('Str. Republicii, 12/A')).toEqual(['str', 'republicii', '12', 'a']);
+  });
+});
+
+describe('matches', () => {
+  const e = words('Strada Republicii 12');
+  it('takes prefixes of words, in any order', () => {
+    expect(matches(words('repub'), e)).toBe(true);
+    expect(matches(words('12 strada'), e)).toBe(true);
+    expect(matches(words('piata'), e)).toBe(false);
+  });
+  it('needs the exact house number', () => {
+    expect(matches(words('republicii 12'), e)).toBe(true);
+    expect(matches(words('republicii 12'), words('Strada Republicii 120'))).toBe(false);
+    expect(matches(words('republicii 1'), e)).toBe(false);
+  });
+});
+
+describe('search ranking', () => {
+  const entries = [
+    makeEntry('Casa Sfatului', 'Nume', 'name', T),
+    makeEntry('Strada Sfatului 3', 'Adresă', 'addr', T),
+    makeEntry('Sfatul Café', 'Cafenea', 'poi', T),
+    makeEntry('Sfatul vechi', 'Strat', 'layer', T),
+    makeEntry('Sfatului', 'Nume', 'name', { fid: 2, group: null }),
+  ];
+  it('puts the exact name first, then name, address, POI, layer', () => {
+    expect(search(entries, 'sfatului').map((e) => e.text)).toEqual(['Sfatului', 'Casa Sfatului', 'Strada Sfatului 3']);
+    expect(search(entries, 'sfatul').map((e) => e.kind)).toEqual(['name', 'name', 'addr', 'poi', 'layer']);
+  });
+  it('gives at most 8 results and none for an empty query', () => {
+    const many = Array.from({ length: 20 }, (_, i) => makeEntry(`Strada ${i}`, '', 'addr', T));
+    expect(search(many, 'strada')).toHaveLength(8);
+    expect(search(many, '  ')).toEqual([]);
+  });
+});
+
+describe('index', () => {
+  const buildings = new Map<number, Building>([
+    [1, b({ name: 'Biserica Neagră' })],
+    [2, b({ parent: 'way/9' })],
+    [3, b({ parent: 'way/9' })],
+    [4, b()],
+  ]);
+  const groups = new Map<string, Group>([['way/9', { name: 'Casa Mureșenilor', kind: 'building', height_m: 9, top: 3, main: 2, fids: [2, 3] }]]);
+  const info: InfoMap = new Map([
+    [2, { addr: [{ street: 'Strada Mureșenilor', housenumber: '5', from: 'building' }] }],
+    [3, { addr: [{ street: 'Strada Mureșenilor', housenumber: '5', from: 'building' }], pois: [{ osm: 'node/1', name: 'Cafeneaua Veche' }] }],
+  ]);
+  it('indexes names without info, and addresses and POIs after it', () => {
+    expect(buildIndex(buildings, groups, null).map((e) => e.text).sort()).toEqual(['Biserica Neagră', 'Casa Mureșenilor']);
+    const full = buildIndex(buildings, groups, info);
+    expect(full.filter((e) => e.kind === 'addr')).toHaveLength(1); // the two pieces give one address
+    const hit = search(full, 'muresenilor 5')[0]!;
+    expect(hit.target).toEqual({ fid: 2, group: 'way/9' });
+    expect(search(full, 'cafeneaua')[0]!.kind).toBe('poi');
+    expect(search(full, 'biserica neagra')[0]!.text).toBe('Biserica Neagră');
+  });
+  it('indexes only the layers that are on; a feature without a building opens its pin', () => {
+    const def = { id: 'l', title: 'Muzee', features: [
+      { id: 'a', title: 'Muzeul Țării Bârsei', fid: 1 }, { id: 'c', title: 'Muzeul liber' },
+    ] } as unknown as LayerDef;
+    expect(layerEntries([def], [], buildings, groups)).toEqual([]);
+    const e = layerEntries([def], ['l'], buildings, groups);
+    expect(e[0]!.target).toEqual({ fid: 1, group: null });
+    expect('pin' in e[1]!.target).toBe(true);
+  });
+});
