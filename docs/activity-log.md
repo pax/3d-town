@@ -799,3 +799,11 @@
 - **Checks (overseer):** merged `main`: `pnpm build`, 56 unit tests, fixture e2e all passed. Own screenshots at the three sizes: the roof is in the free area; the card Share shows. The agent had changed the e2e port to 5185; I set it back to 5198.
 - **Not done:** no zoom change for a building larger than the free area; a resize with an open card does not reveal again; only aborted requests tested, not real network faults. The Info button of the side column is still hidden at 844 × 390 (off screen) and under the card at 390 × 844.
 - **Decided (agent, accepted):** retry delays 2, 4, 8 s; a 24 px margin inside the free area. The card got a second small change ("Arată clădirea" link under the kind line); ro3d-meta0 was told.
+
+### 2026-12-19 — Brief 70: stable links, selections count, credits from counts; contract v2.22 (Sonnet; overseer merged; audit findings 3 and 5)
+
+- **Done:** a record without an OSM reference gets `src: "eub/<id>"`; the viewer writes and reads `s=eub/<id>` (a bare `fid` link stays readable). `manifest.stats.selections`; the landing card shows it. The EUBUCCO credit text comes from the counts of the build. The card names the levels conversion ("Calculată din numărul de etaje: 3 m pe etaj") and treats it as an estimate.
+- **Measured (agent):** 14 rebuilds: every `.glb` byte-identical; records differ only by `src`; Oradea built twice identical. Sibiu: 310 selections of 1,077 rows (25 groups + 285 loose), as in the audit. The seven towns that import EUBUCCO footprints no longer say "the footprints are not used" (Ploiești: 2,076 matched, 127 by area, 509 added). pytest 553 passed, 30 skipped before the rebase onto brief 80; viewer 69 unit tests.
+- **Corrected at the merge (overseer):** my brief counted `kind: building` only, so the 28 landmark models fell out of `stats.selections`; landmarks count now (contract line changed). Step 3 was blocked by the brief's own ban on `main.ts`: the credits panel now shows a source `caveat` ("Rezervă: …", English text from the manifest).
+- **Decided:** stable key = EUBUCCO polygon id, with the release named in `manifest.sources`. Cost of the alternative (numeric links scoped to a release): every rebuild breaks shared links to 1,956 records.
+- **Not checked:** card screenshots of the levels row; e2e after the rebase.
