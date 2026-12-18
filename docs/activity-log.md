@@ -699,3 +699,12 @@
 - **Hip or gable:** a hip end shows by eye on 15 of 60 large rectangles (roofs 14 m wide or more); the automatic measure is weak. The spec assumption (0.5 m is too coarse) holds. 16 of the 60 look flat in the photo but are pitched in the scene.
 - **Decided:** no automatic ridge rule now. The proposed rule would turn 0.7 to 5.2% of the pitched roofs with an expected error of 10 to 44%. Cost of waiting: stub roofs on deep plots stay. The next step is the geometry of those plots in `roofs.py`, which needs no photo.
 - **Seen (overseer):** the first terrace sheet: on the clear panels the photo ridge runs along the plot depth, as the agent says.
+
+### 2026-12-18 — Brief 63: four small checks (Sonnet; overseer merged)
+
+- **Done:** report `docs/briefs/reports/63-small-checks.md`; `scripts/step55_resid.py` fixed (y = −z); sheets in `work/small-63/`. No pipeline code changed.
+- **Measured (agent, one reader):** Cluj blocks y −300..−150 (east 9.5 m) and y −150..0 (east 8.0 m): the field puts the outline on the roof in 10 of 12 buildings, 2 unclear; the scene shift is clearly off in 5; best score within 2.5 m of the scene shift equals the surface median (66.2 against 66.0; 67.8 against 65.3). Low and tall buildings shift alike (heights known for 5 of 12). Timișoara with the fixed script: north band median 0.62 m, 38 of 254 over 2 m; south 0.81 m, 116 of 749 over 2 m.
+- **Wrong suspicion (overseer):** I listed the two Cluj blocks as a possible false peak. They are a real local offset of the photo. My brief also gave the wrong y range.
+- **Found:** the next block east has its best shift on the border of the ±10 m search. 18 flat-looking large roofs all come from the catch-all row 7; 5 have 4 levels, 13 have no levels and a height of 9.5 to 15.6 m.
+- **Decided:** no rule change now. F1 (4 levels without tile colour is flat) rests on 5 roofs; it goes to the backlog. Cost of waiting: 44 roofs stay pitched.
+- **Seen (overseer):** the first Cluj sheet: the field shift sits on the roof in panels 1 and 3, the scene shift does not.
