@@ -717,4 +717,4 @@
 - **Wrong expectation (overseer):** I told the owner that I expected an error of 1 to 2 m. The measured error is about 3 m random plus 1.5 to 4 m of bias, and dense centres leave few clean shadows.
 - **Decided:** shadows are a verified limit. The floor-count walk stays the only independent height test. "EUBUCCO is not shown to be too high" still holds (agrees with report 21).
 - **Seen (overseer):** the sheet of the 30 largest Brașov disagreements: the shadow lines end in street shade, trees or neighbour roofs; none is a clean edge.
-- **Open:** which Casa Sfatului height is right (49 m in the model, 58 m published).
+- **Not open:** the Casa Sfatului height. `docs/specs/landmarks.md` already settles it: 49 m from the scan (48.65 ± 1.6 m) and Wikidata; the published 58 m is wrong. The agent's Brașov sun fit used 50 ± 8 m, so it stands.
