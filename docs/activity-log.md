@@ -969,3 +969,11 @@
 - **Hard:** heat under the 3 px hiking line was invisible: the layer draws above the hiking core. A fixed opacity saturated at 200 activities: opacity is now `clamp(1.1 / sqrt(n), 0.1, 0.5)`.
 - **Decided:** the end trim is a circle of 200 m around the first and the last sample, not a cut of the ends; it also hides a pass near home in mid-activity; cost: 9 of 200 synthetic activities vanish whole. The command writes a new release folder and never changes the public one. `deploy.sh` refuses a release with tracks without `--allow-private`, and never sends `tracks.json`.
 - **Open:** real Strava or watch GPX is not tested (type codes, jumps, the trim radius). FIT and TCX are not read. With `--allow-private` the manifest on the host would still list `tracks.json`. No frame time on a GPU with the layer in motion.
+
+### 2026-12-19 — `main` merged into `trails` (preparation of the final merge)
+
+- **Done:** merge commit `a96e9ce` (main at `892eb49`), follow-up `d95f902` (two e2e checks). 13 files had conflicts (27 hunks); each keeps both sides. Sonnet agent, 46 minutes.
+- **Measured:** pipeline tests 656 passed; viewer 119. Sibiu from the merged code equals Sibiu from `main` (5 files). Poiana Brașov: 53 of 54 files equal the T05 release; `manifest.json` differs and `info.json` is new, both from the information layers of `main`. e2e, 0 failures: `fixture` 108, `fixture-tiled` 112, `fixture-area` 133, `poiana-brasov` 146 (merged build 152), `brasov` 193 on the current release of `main`.
+- **Hard:** both sides used the link key `l=` (trails: route layers that are off; main: information layers that are on). The id sets do not overlap, so one `l=` now carries both; route ids go to the off list on decode. Not tested on a scene that has both kinds (none exists).
+- **Decided:** one layers button and one menu for both features; in an area it has the mountain icon and the label "Straturi și iarnă".
+- **Open:** `main` moved to `5cb5f21` during the merge: a second, smaller merge comes before the final one. A cleaner link key (for example `r=` for route layers) is an option before any area link is public.
