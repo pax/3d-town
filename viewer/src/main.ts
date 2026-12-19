@@ -768,10 +768,10 @@ async function start(): Promise<void> {
     legend.replaceChildren();
     $('legend-title').textContent = o === 'colour' ? 'Sursa culorii acoperișului' : 'Sursa înălțimii';
     if (o === 'colour') {
-      const n: Record<ColourSource, number> = { photo: 0, neighbour: 0, palette: 0, other: 0 };
+      const n: Record<ColourSource, number> = { photo: 0, neighbour: 0, reviewed: 0, palette: 0, other: 0 };
       for (const b of town.buildings.values()) n[colourSource(b)]++;
-      const names: Record<ColourSource, string> = { photo: 'Din aerofoto', neighbour: 'După vecini', palette: 'Din paletă', other: 'Alte clădiri' };
-      for (const k of ['photo', 'neighbour', 'palette', 'other'] as ColourSource[]) if (n[k]) legendRow(SOURCE_COLOUR[k], names[k], n[k]);
+      const names: Record<ColourSource, string> = { photo: 'Din aerofoto', neighbour: 'După vecini', reviewed: 'Verificată după fotografii', palette: 'Din paletă', other: 'Alte clădiri' };
+      for (const k of ['photo', 'neighbour', 'reviewed', 'palette', 'other'] as ColourSource[]) if (n[k]) legendRow(SOURCE_COLOUR[k], names[k], n[k]);
       return;
     }
     const counts = m.stats.by_height_method;
@@ -1330,7 +1330,7 @@ async function start(): Promise<void> {
   if (town.tiles) {
     scheduleSettle(); // the tiles that the first screen shows load now (within the first-view budget)
     armFirstView();
-  }
+  } else firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS); // schema 1: no tiles to wait for; info.json and layers.json load after the idle wait
   // The first render also draws the shadow map once. Later renders reuse it.
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;

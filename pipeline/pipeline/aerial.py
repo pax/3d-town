@@ -563,6 +563,12 @@ def scene_colour(fid, seed, fam, rank=None):
     return tuple(int(np.clip(x * (1 + k), 0, 255)) for x in ramp_colour(fam, rank))
 
 
+def nearest_family(rgb):
+    """Brief 78: the family whose palette tone is nearest (Lab distance) to `rgb`."""
+    lab = srgb_to_lab(np.array(rgb, float))
+    return min(FAMILY_TONES, key=lambda f: min(float(np.linalg.norm(lab - srgb_to_lab(np.array(t, float)))) for t, _ in FAMILY_TONES[f]))
+
+
 @dataclass
 class RoofColour:
     """The aerial result of one building. `method`: trusted | fallback_neighbour | fallback_palette. `rank`: lightness rank in its family."""
@@ -581,6 +587,8 @@ class RoofColour:
         return scene_colour(fid, seed, self.family, self.rank)
 
     def source(self):
+        if self.method == "override":       # brief 78: a reviewed colour from towns/<id>/overrides/heights.json
+            return {"method": "override"}
         if self.method == "fallback_palette":
             return None
         d = {"method": f"{METHOD}:{'trusted' if self.method == 'trusted' else 'neighbour'}"}

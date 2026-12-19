@@ -857,11 +857,16 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         hinted = was.get("row", "") if was["type"] == "flat" else ""
     if kind == "context":
         return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
+    ov = getattr(b, "roof_ov", None) or {}      # brief 78: reviewed roof keys (roofs.md section 11)
+    if ov.get("roof_shape") == "flat":
+        return _result(b, poly, "flat", None, 0, "override", flat=_flat_meshes(poly, h, True), floor=floor)
     if kind == "flat":
         return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True), floor=floor)
     if tags.get("building") in WORSHIP and poly.area > 1500.0:
         LAST_NOTES.append({"rule": "worship_large", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area), "building": tags["building"], "name": tags.get("name")})
     theta, theta_min = plan["theta"] or cfg["pitch_deg"], plan["theta_min"]
+    if "roof_pitch_max_deg" in ov:      # brief 78: the roof takes the pitch its height budget needs, up to this cap
+        theta = ov["roof_pitch_max_deg"]
     roof_h_tag = parse_number(tags.get("roof:height")) if kind == "tag" else None
     streets = cfg["streets"]
     why = []
@@ -877,6 +882,15 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
         return _result(b, poly, "flat", None, 0, "tall block without roof or level tag", flat=_flat_meshes(poly, h, True), floor=floor)
     cap = rise_cap(kind, tags)
+    if hint is not None and ("roof_shape" in ov or "roof_pitch_max_deg" in ov):
+        cap = None          # a reviewed eave and apex with a reviewed roof are not lowered by the rise cap (roofs.md section 11)
+    if ov.get("roof_shape") in ("cone", "pyramid"):
+        fitted = _cone_fit(poly, h, theta, hint, cap)
+        if fitted is not None:
+            LAST_NOTES.append({"rule": "override_roof", "fid": b.fid, "osm": b.osm, "shape": ov["roof_shape"], "h": h})
+            stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1
+            return _result(b, poly, "cone" if ov["roof_shape"] == "cone" else "pyramidal", fitted, 0, "override", floor=floor)
+        why.append("override roof_shape: no cone fits, the rule table decides")
     if kind in ("row", "tower") and round_outline(poly):
         note = {"rule": "round", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area, 1), "building": tags.get("building", "yes"), "kind": kind}
         large = poly.area > ROUND_CONE_MAX_M2
@@ -922,7 +936,13 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
 
     res = None
     try:
-        if kind == "row":
+        if ov.get("roof_shape") == "hip" and kind not in ("row", "tower"):      # a row or a tower roof is a skeleton roof already: only the label changes
+            res = skeleton("plain", sanitise_holes(poly), "hipped", 0)
+        elif ov.get("roof_shape") == "gable":
+            res = fit(_gable_pieces(poly, _long_axis(poly)), "gabled", 0, "override gable")
+        if res is not None:
+            pass
+        elif kind == "row":
             edges = deep_plot_edges(poly, edges)
             if edges:
                 res = skeleton("ext", extend_polygon(poly, edges, cfg["extension_m"]), "skeleton", 0)
@@ -956,6 +976,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     except Exception as e:      # an unexpected geometry error must not stop the build
         why.append(f"{type(e).__name__}: {e}")
         res = None
+    if ov.get("roof_shape") == "hip" and res is not None and res.shape in ("skeleton", "skeleton_cut", "skeleton_single", "tower"):
+        res.shape = "hipped"
     if res is None:
         stats["fallback3"] += 1
         res = _result(b, poly, "flat", None, 3, "; ".join(why), flat=_flat_meshes(poly, h, True), floor=floor)

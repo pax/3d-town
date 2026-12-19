@@ -67,6 +67,7 @@ class Building:
     parent: str | None = None        # OSM id of the outline when this record is one piece of a building with parts (brief 28)
     aerial: object = None            # aerial.RoofColour when the town switches `aerial.roof_colour` on (brief 36); None: palette colour
     roof_rgb: tuple | None = None    # the roof colour the scene used, set only when `aerial` decided it
+    roof_ov: dict | None = None      # brief 78: reviewed roof keys of the height override (roof_shape, roof_pitch_max_deg, roof_colour)
     roof_palette_rgb: tuple | None = None   # brief 58: the palette colour of the same roof without the aerial stage (set with `roof_rgb`)
 
 
@@ -133,6 +134,12 @@ def roof_color(fid, seed, shape=None):
 
 def building_roof_color(b, seed, shape):
     """Roof colour of a generated building: the aerial colour when the aerial stage decided it, else the palette (`roof_color`)."""
+    if b.roof_ov and "roof_colour" in b.roof_ov:        # brief 78: a reviewed colour wins over the photo and the palette
+        from .aerial import RoofColour, nearest_family
+        b.roof_rgb = tuple(int(b.roof_ov["roof_colour"][i:i + 2], 16) for i in (1, 3, 5))
+        b.aerial = RoofColour("override", nearest_family(b.roof_rgb))
+        b.roof_palette_rgb = roof_color(b.fid, seed, "flat" if b.roof_reason == "aerial_tile" else shape)
+        return b.roof_rgb
     if b.aerial is not None:
         c = b.aerial.rgb(b.fid, seed, shape)
         if c is not None:

@@ -489,6 +489,48 @@
     "sha256": "d6eae5d0f2c544bf689fb3b9a46dbf23c0f1e8433b78a9021780946f80b4dfb4",
     "url": "gisint:lmi/lmi.ro.20261219e.meta.json"
   },
+  "layers/neighbourhoods.constanta.20261219c.geojson": {
+    "bytes": 8631,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "4e1582fb295a5d223173af2c45a9981afe5709c30917b9044a622a3183e70e02",
+    "url": "gisint:neighbourhoods/neighbourhoods.constanta.20261219c.geojson"
+  },
+  "layers/neighbourhoods.constanta.20261219c.meta.json": {
+    "bytes": 1915,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "9deb23112e0279d25fa1e45280f4eac24d0dcef2f2735947c48b90b1a741fe23",
+    "url": "gisint:neighbourhoods/neighbourhoods.constanta.20261219c.meta.json"
+  },
+  "layers/neighbourhoods.fagaras.20261219b.geojson": {
+    "bytes": 3880,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "97384768309e33c9559df730fde72a68f68d1b2d85d4b38d532e184d064650b5",
+    "url": "gisint:neighbourhoods/neighbourhoods.fagaras.20261219b.geojson"
+  },
+  "layers/neighbourhoods.fagaras.20261219b.meta.json": {
+    "bytes": 1892,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "7ba7519fab5dddd56390cfd678c1d1fdc8f3f2259c542833ef38f0c2364d7783",
+    "url": "gisint:neighbourhoods/neighbourhoods.fagaras.20261219b.meta.json"
+  },
+  "layers/neighbourhoods.iasi.20261219c.geojson": {
+    "bytes": 4184,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "0e142ddaa98ed2b327527c3daceed9f352c13bc9a6b5ed14d9dcf4e15f29cb1e",
+    "url": "gisint:neighbourhoods/neighbourhoods.iasi.20261219c.geojson"
+  },
+  "layers/neighbourhoods.iasi.20261219c.meta.json": {
+    "bytes": 1910,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "e9b7b6fbecf0b7c1f2bf0598c259eeefd3759ff6ca7cc3a91795949eb372495d",
+    "url": "gisint:neighbourhoods/neighbourhoods.iasi.20261219c.meta.json"
+  },
   "layers/neighbourhoods.ro.20261219b.geojson": {
     "bytes": 1470338,
     "date": "2026-12-19",
@@ -502,6 +544,20 @@
     "licence": "see the meta file",
     "sha256": "c07e11257cfe16841cc1b6e422a9b2996a7263e3928004a74c743955edce962f",
     "url": "gisint:neighbourhoods/neighbourhoods.ro.20261219b.meta.json"
+  },
+  "layers/neighbourhoods.timisoara.20261219c.geojson": {
+    "bytes": 10569,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "f4c3431429d9ffd4c1575727b994691014b84c8a754beefe599c0f9e50d2b053",
+    "url": "gisint:neighbourhoods/neighbourhoods.timisoara.20261219c.geojson"
+  },
+  "layers/neighbourhoods.timisoara.20261219c.meta.json": {
+    "bytes": 1915,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "6d478ee5c85e4c642b6037b603e259446ca33ef93aad44e7eb82ccddef13bc72",
+    "url": "gisint:neighbourhoods/neighbourhoods.timisoara.20261219c.meta.json"
   },
   "layers/osm-water.ro.20261218.geojson": {
     "bytes": 1685108,
