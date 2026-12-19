@@ -39,7 +39,7 @@ A height offset of 1.5 m in the data (terrain + 1.5 m at each sampled vertex, 5 
 ## Checks
 
 - `uv run pytest -q` alone: 584 passed, 31 skipped (run before the small `changes` edit). After that edit: `tests/test_layers.py` 11 passed; the full suite was not repeated (20 minutes).
-- `pnpm build`: ok (strict tsc). `pnpm test`: all passed (85 before, plus 2 new).
+- `pnpm build`: ok (strict tsc). `pnpm test`: 85 passed (2 of them new).
 - Byte identity: two builds of each town (`-a`, `-b`, `-c`) differ only in `manifest.json` (`built`, and in `-c` the `changes` texts). Every `.glb`, `buildings.json` and `info.json` of Brașov and Sibiu is identical to a build from `main` (worktree of `main` built into `sibiu-main`, `brasov-main`). `manifest.json` differs from main only in `files.layers`, `sources`, `built`. A town without polygon layers has no layer change: no other town has a `layers:` line, so no `layers.json` exists to compare (not testable beyond that).
 - e2e `TOWN=brasov`: 193 PASS, ALL PASSED (final build `brasov-c`, includes the new polygon checks and the first-view checks). `TOWN=fixture`: 108 PASS, ALL PASSED.
 
