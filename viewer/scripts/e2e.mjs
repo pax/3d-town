@@ -267,6 +267,8 @@ try {
     await b.context.close();
     const c = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=way/1`);
     const sc = await state(c.page);
+    // wait for the notice text, as the other toast checks do: under load the toast can come after the view settles
+    await c.page.waitForFunction(() => /nu există/.test(document.getElementById('toast')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
     const toastText = (await c.page.isVisible('#toast')) ? await c.page.textContent('#toast') : '';
     check('unknown OSM reference: view loads, no selection, short notice', sc.selected === null && !(await c.page.isVisible('#card')) && /nu există/.test(toastText ?? '') && c.errors.length === 0, `selected=${sc.selected} toast=${toastText} errors=${c.errors.join('|')}`);
     await c.context.close();
@@ -782,7 +784,7 @@ try {
       await settle(page);
       const st = await state(page);
       check('views: a choice moves the camera to the view', near(st.bearing, 100, 0.06) && near(st.tilt, 35, 0.06) && near(st.zoom, 2, 0.002) && near(st.cx, 40, 0.06) && near(st.cz, -30, 0.06), JSON.stringify(st));
-      await page.waitForTimeout(400);
+      await page.waitForFunction(() => /b=100/.test(location.hash) && /c=40,-30/.test(location.hash), null, { timeout: 10000 }).catch(() => {}); // the hash is written after a short delay
       const hash = await page.evaluate(() => location.hash);
       check('views: the link carries the view', /b=100/.test(hash) && /c=40,-30/.test(hash), hash);
       check('views: the menu closes and there are no console errors', (await page.$eval('#town-menu', (e) => e.hidden)) && errors.length === 0, errors.join(' | '));
