@@ -858,3 +858,16 @@
 - **Checks (overseer):** merged `main`: build, 81 unit tests, Brașov e2e all passed (the agent had not rerun it after the 760 px commit). Looked at the before/after sheets and the two Hunedoara views. Copied the four releases and thumbnails.
 - **Wrong turn (agent):** the first e2e run on Brașov failed once, because WebGL could not start while other sessions loaded the machine; the rerun passed.
 - **Not checked:** a real phone; heights between 390 and 760 px other than the two tested; the open "Straturi" and search panels at 844 × 390.
+
+### 2026-12-19 — Viscri fortified church: research, spec, brief 73 (overseer spec; Sonnet build; overseer merged)
+
+- **Done:** research notes `docs/research/viscri-church-facts.md` (a Sonnet agent, 30 web requests). Spec `docs/specs/landmarks-viscri.md`: a fortified-church family (hall, keep, ring band with a lean-to, towers, gate, low wall) with Viscri as the first instance, from the Fabini plan and drawing (Commons) and three photos that I looked at. Build: `pipeline/pipeline/fortified.py`, `towns/viscri/overrides/landmarks.yaml`, 13 tests. One landmark record (the church way); the ring and gate ways are suppressed: 449 → 447 records.
+- **Measured (agent):** 585 triangles. First view +20 KB gzip at 1280 × 800, +12.7 KB at 390 × 844 (limit 50 KB). Plan scale 0.084 m/px; the gate tower misses its OSM outline by 3.2 m and the west tower its ring bulge by 4.1 m, so the towers take the OSM bulge rectangles (OSM wins). Two builds identical; Sibiu and Sighișoara unchanged; full suite 569 passed, 30 skipped.
+- **Measured (agent), open:** the red hall roof in the orthophoto lies 11.4 m north of the OSM church outline; the town photo shift and the lean of the roofs explain 2 to 3 m. The OSM church group probably lies 7 to 9 m too far south. No OSM data changed.
+- **Checks (overseer):** looked at the photo/scene sheet from the south-east, the west view and the home view: the white ring with its lean-to, the towers with galleries, the grey keep and the steep church roof read. Rebuilt Viscri from merged `main`: all tiles but two differ, because removing two records shifts the sequential fids (the stable `s=eub/…` and `way/…` links are not affected). Copied; new thumbnail (19.4 KB); Viscri e2e all passed.
+- **Decided:** heights are photo estimates or assumed (no source gives one); they are labelled in the spec. The low wall copies OSM way 973245408 into the YAML with a length guard, because `features.py` does not pass `barrier=wall` lines to landmarks (a later change). The ring lean-to stops the build with an error on ground steeper than about 6 to 10 % under the ring.
+- **Not checked:** the north, east and west sides against photos; flared eaves and the blank east house are known differences.
+
+### 2026-12-19 — e2e: two timing waits replaced (overseer)
+
+- **Done:** the "unknown OSM reference" check waits for the notice text, and the "views" check waits for the hash, not 400 ms. Brașov e2e all passed under load.
