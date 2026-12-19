@@ -359,7 +359,7 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Thumbnail script:** `viewer/scripts/thumbs.mjs` renders the thumbnail from `thumb_camera` when present, else from `home_camera`.
 - A release without these keys stays valid and looks as before. The `.glb` files and `buildings.json` do not change.
 
-## v2.25: layer labels, safer position join, pins on the roof (proposed 2026-12-19, brief 83)
+## v2.25: layer labels, safer position join, pins on the roof (accepted 2026-12-19, from brief 83)
 
 - **Feature record, optional:** `kind_label`, copied from the GISint property `kind_label` (Romanian). The pin card and the building card show `kind_label`; without it they show the layer title only, never the English `kind` slug.
 - **Join rule 3** (point inside a footprint, exact points only) skips a building that has an LMI code (`ref:RO:LMI`, key without case) different from the feature's `lmi`. Reason: an OSM node of one monument can lie inside the outline of another monument (Brașov: `BV-II-m-A-1142` inside the Black Church).
@@ -396,4 +396,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
 - v2.23 (2026-12-19): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
 - v2.24 (2026-12-19): optional `views` and `thumb_camera` in `town.yaml` and the manifest; "Vederi" in the town menu; thumbnails from `thumb_camera`.
-- v2.25 (2026-12-19, proposed): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.
+- v2.25 (2026-12-19): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.
