@@ -501,6 +501,20 @@
     "sha256": "28c16e5a3acb1cdb8687327e648472dbfa4e7db8a63be282acb169820d04ba64",
     "url": "gisint:overture-places/overture-places.alba-iulia.20261219.meta.json"
   },
+  "layers/overture-places.alba-iulia.20261219b.geojson": {
+    "bytes": 195086,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "4cfb1ade0a91f13a627e55d3f2ad00a188059e41e187dece47762965eb6cc963",
+    "url": "gisint:overture-places/overture-places.alba-iulia.20261219b.geojson"
+  },
+  "layers/overture-places.alba-iulia.20261219b.meta.json": {
+    "bytes": 2734,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "1fc37e691a81086524fb26c78804f8ff06b5b34796a5aa81c33a4032d0a9c951",
+    "url": "gisint:overture-places/overture-places.alba-iulia.20261219b.meta.json"
+  },
   "layers/overture-places.brasov.20261218.geojson": {
     "bytes": 740783,
     "date": "2026-12-18",
@@ -529,6 +543,20 @@
     "sha256": "8f062e1eeb8fd288c183c1ecfc24eff78acbefcde6c65e0d9375c3b131d12b00",
     "url": "gisint:overture-places/overture-places.brasov.20261219.meta.json"
   },
+  "layers/overture-places.brasov.20261219b.geojson": {
+    "bytes": 794385,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "5c461d5e39ce19326cf145d62e007aad34875c800fcf5f6dad00453b0460332d",
+    "url": "gisint:overture-places/overture-places.brasov.20261219b.geojson"
+  },
+  "layers/overture-places.brasov.20261219b.meta.json": {
+    "bytes": 3014,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "b33816a790dc1887fe842486c9118f3247d516999aa54460295900cc9f2da9f8",
+    "url": "gisint:overture-places/overture-places.brasov.20261219b.meta.json"
+  },
   "layers/overture-places.cluj.20261219.geojson": {
     "bytes": 1032007,
     "date": "2026-12-18",
@@ -543,6 +571,20 @@
     "sha256": "5283088085d4cdc1d287a93a66a6c1c327cf0c768ab596828cc466f7c95ec354",
     "url": "gisint:overture-places/overture-places.cluj.20261219.meta.json"
   },
+  "layers/overture-places.cluj.20261219b.geojson": {
+    "bytes": 1043062,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "c0a32e6ffe83f3c9a78711b6cfe740566b932f70748f775161e2432a1da3aaff",
+    "url": "gisint:overture-places/overture-places.cluj.20261219b.geojson"
+  },
+  "layers/overture-places.cluj.20261219b.meta.json": {
+    "bytes": 3299,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "18901ce038fde0ae85cea3ea6ca8247f5d9c238957e0cd75009ca341ca9932ae",
+    "url": "gisint:overture-places/overture-places.cluj.20261219b.meta.json"
+  },
   "layers/overture-places.constanta.20261219.geojson": {
     "bytes": 299232,
     "date": "2026-12-18",
@@ -556,6 +598,20 @@
     "licence": "see the meta file",
     "sha256": "9ad762d4f3e16dfc42ca409ed525152bfb6de1ff6b2770f95fc6fc20dfd36d69",
     "url": "gisint:overture-places/overture-places.constanta.20261219.meta.json"
+  },
+  "layers/overture-places.constanta.20261219b.geojson": {
+    "bytes": 311359,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "718c32143ac624eda45c515d4b4b31bbc7bc28aacfde293bdbd62c1a1cdcc281",
+    "url": "gisint:overture-places/overture-places.constanta.20261219b.geojson"
+  },
+  "layers/overture-places.constanta.20261219b.meta.json": {
+    "bytes": 2735,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "a830ca14a79b8d558fec6d79f039244cff03fb4f7f33b33e874e999ead1d5a6e",
+    "url": "gisint:overture-places/overture-places.constanta.20261219b.meta.json"
   },
   "layers/overture-places.fagaras.20261219.geojson": {
     "bytes": 164621,
@@ -585,6 +641,20 @@
     "sha256": "dac24944febdddf9d94d14884ee9471b904bb9cf36ceb56514ace260a355aadd",
     "url": "gisint:overture-places/overture-places.hunedoara.20261219.meta.json"
   },
+  "layers/overture-places.hunedoara.20261219b.geojson": {
+    "bytes": 143185,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "674b85e1a158d6fd7ace9beb3338d822edd54acfaf357569b40e65cc493546aa",
+    "url": "gisint:overture-places/overture-places.hunedoara.20261219b.geojson"
+  },
+  "layers/overture-places.hunedoara.20261219b.meta.json": {
+    "bytes": 2734,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "dccab839cf90a073c41e49b7340b4b12af1c9883a667a3907a95760776f99434",
+    "url": "gisint:overture-places/overture-places.hunedoara.20261219b.meta.json"
+  },
   "layers/overture-places.iasi.20261219.geojson": {
     "bytes": 699142,
     "date": "2026-12-18",
@@ -598,6 +668,20 @@
     "licence": "see the meta file",
     "sha256": "afe0b5569943a3123928884fb18ff04232a10cc3bce741c770a1dce4c83d15cf",
     "url": "gisint:overture-places/overture-places.iasi.20261219.meta.json"
+  },
+  "layers/overture-places.iasi.20261219b.geojson": {
+    "bytes": 736430,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "f332819aa0c3267224cf8c9970d8d48e8e48f635d4a47d8fadc3a557587b1853",
+    "url": "gisint:overture-places/overture-places.iasi.20261219b.geojson"
+  },
+  "layers/overture-places.iasi.20261219b.meta.json": {
+    "bytes": 3012,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "1f1174d0b66af33c27d417818064a25ffd061e4052d82ecf2866d3c7a3259841",
+    "url": "gisint:overture-places/overture-places.iasi.20261219b.meta.json"
   },
   "layers/overture-places.oradea.20261219.geojson": {
     "bytes": 264253,
@@ -613,6 +697,20 @@
     "sha256": "1433ccf923c0adb3d95e4386bf6b507e4e2da1d19eed109bae9d00d13d2d6f25",
     "url": "gisint:overture-places/overture-places.oradea.20261219.meta.json"
   },
+  "layers/overture-places.oradea.20261219b.geojson": {
+    "bytes": 274734,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "a3ffb310e7e7c14f92cc838a0dcab0aceddc8c3ecaf49a85e81855441ebedace",
+    "url": "gisint:overture-places/overture-places.oradea.20261219b.geojson"
+  },
+  "layers/overture-places.oradea.20261219b.meta.json": {
+    "bytes": 3013,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "e93f61bd6b3025afbc73e82c8ada469a4e699d40f8956ad69398ef736f81750b",
+    "url": "gisint:overture-places/overture-places.oradea.20261219b.meta.json"
+  },
   "layers/overture-places.ploiesti.20261219.geojson": {
     "bytes": 514461,
     "date": "2026-12-18",
@@ -626,6 +724,20 @@
     "licence": "see the meta file",
     "sha256": "453a95192acdcf777ee734b2d5e263a219e17438ae05ae621d8e65217c918994",
     "url": "gisint:overture-places/overture-places.ploiesti.20261219.meta.json"
+  },
+  "layers/overture-places.ploiesti.20261219b.geojson": {
+    "bytes": 519864,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "7275af7c217059e60810aafc37c4aade0fe4bfb35379771c44bc6e57bc2562a4",
+    "url": "gisint:overture-places/overture-places.ploiesti.20261219b.geojson"
+  },
+  "layers/overture-places.ploiesti.20261219b.meta.json": {
+    "bytes": 3016,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "505b5afbcd22cb0e2d1723478ffd06a07193a97c0d38656d997c09e6d738d019",
+    "url": "gisint:overture-places/overture-places.ploiesti.20261219b.meta.json"
   },
   "layers/overture-places.rasnov.20261219.geojson": {
     "bytes": 76520,
@@ -655,6 +767,20 @@
     "sha256": "bb2ad3c0e7bfcb25bec3d3ddb40e8e9100bea0aa0ab254f39b734b5703f6ee70",
     "url": "gisint:overture-places/overture-places.sibiu.20261219.meta.json"
   },
+  "layers/overture-places.sibiu.20261219b.geojson": {
+    "bytes": 339031,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "337c42ce18a42a481124db682405c3b885dfca829d858a69e0eea2b32fc97a6a",
+    "url": "gisint:overture-places/overture-places.sibiu.20261219b.geojson"
+  },
+  "layers/overture-places.sibiu.20261219b.meta.json": {
+    "bytes": 3012,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "1c9bb9112224b4e9da30c5e1c87bc4ddf633bf8710fb8293de2993f1cb1f2bed",
+    "url": "gisint:overture-places/overture-places.sibiu.20261219b.meta.json"
+  },
   "layers/overture-places.sighisoara.20261219.geojson": {
     "bytes": 205442,
     "date": "2026-12-18",
@@ -682,6 +808,20 @@
     "licence": "see the meta file",
     "sha256": "5fea06b2187e348a48264cbbc4668a45376990f170e7329ab05667a6248827d1",
     "url": "gisint:overture-places/overture-places.timisoara.20261219.meta.json"
+  },
+  "layers/overture-places.timisoara.20261219b.geojson": {
+    "bytes": 765120,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "8b7b867edef98da86928805149f52f70b5b14fc86c659a911e476340517a26a3",
+    "url": "gisint:overture-places/overture-places.timisoara.20261219b.geojson"
+  },
+  "layers/overture-places.timisoara.20261219b.meta.json": {
+    "bytes": 3017,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "fcebfd3591b63dda4e5ac4f7bb95e0dce498b3a5a739932d7a07db9805e28e50",
+    "url": "gisint:overture-places/overture-places.timisoara.20261219b.meta.json"
   },
   "layers/overture-places.viscri.20261219.geojson": {
     "bytes": 12422,
