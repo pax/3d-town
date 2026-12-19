@@ -709,7 +709,9 @@ async function start(): Promise<void> {
     li.append(strong, `. ${s.credit}. `);
     if (s.licence) {
       li.append('Licență: ');
-      li.append(safe(s.licence_url) ? link(s.licence, s.licence_url) : s.licence);
+      // The manifest keeps the machine tokens of the deploy gate; the panel shows them in Romanian.
+      const lic = s.licence.replace(/\bnone stated\b/g, 'nespecificată').replace(/\bpermission:/g, 'permisiune:');
+      li.append(safe(s.licence_url) ? link(lic, s.licence_url) : lic);
       li.append('. ');
     }
     if (s.changes) li.append(`Modificări: ${s.changes.replace(/[.\s]+$/, '')}. `);
