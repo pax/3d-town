@@ -129,8 +129,10 @@ def tower(parts, name, poly, base, T, colors):
     n = T.get("roofs", 1)
     top = base + T["roof_top"]
     if n == 1:
-        c = gal.centroid
-        parts.add(f"{name}.roof", pyramid(gal, g1, top), colors["roof"])
+        # roof_base "hull" (brief 79): the roof stands on the convex hull of the gallery, so a notched outline gets one apex
+        rb = gal.convex_hull if T.get("roof_base") == "hull" else gal
+        c = rb.centroid
+        parts.add(f"{name}.roof", pyramid(rb, g1, top), colors["roof"])
         if T.get("finial"):
             parts.add(f"{name}.finial", finial((c.x, c.y), top, top + T["finial"]), colors["finial"])
     else:
@@ -415,3 +417,24 @@ def gate_openings(parts, F, gate_uv, church_c, G, base, color):
     parts.add("gate.arch", np.concatenate(tris), color)
     slits = [L.wallpoly(face, L._opening_outline(ln * f, 0.3, base + G["slit"][0], base + G["slit"][1], "flat"), 0.05) for f in (0.2, 0.8)]
     parts.add("gate.slits", np.concatenate(slits), color)
+
+
+# ---------------------------------------------------------------- castle towers (brief 79, docs/specs/landmarks-hunedoara.md)
+
+def build_castle_tower(key, cfg, polys, terrain):
+    """One tower of Corvin Castle on its OSM outline (`model: castle_tower`). The frame is the scene (no rotation). Heights are above
+    the lowest terrain under the outline. Return (Model, None, info)."""
+    P = cfg[key]
+    poly = polys[P["outline"]]
+    if abs(poly.area / P["expect_area_m2"] - 1) > cfg["guard"]["area_tol"]:
+        raise L.LandmarkError(f"{P['name']}: outline {P['outline']} has {poly.area:.1f} m2, spec {P['expect_area_m2']} m2")
+    base = float(building_base(poly, terrain)[0])
+    parts = L.Parts()
+    T = {k: P[k] for k in ("wall_h", "gallery_top", "overhang", "roof_top", "finial", "roof_base") if k in P}
+    tower(parts, "tower", poly, 0.0, {**T, "foot": cfg["foot_m"]}, P["colors"])
+    model = L.Model(parts, (0.0, 0.0, 0.0), base, 0.0)
+    top_h = P["roof_top"] + P.get("finial", 0.0)
+    if abs(model.max_h - top_h) > 0.01:
+        raise L.LandmarkError(f"{P['name']}: highest point {model.max_h:.2f} m, spec {top_h} m")
+    log.info("landmark %s: %d triangles, base %.2f m, area %.1f m2", key, model.triangles, base, poly.area)
+    return model, None, {"base": round(base, 2), "area": round(poly.area, 1)}
