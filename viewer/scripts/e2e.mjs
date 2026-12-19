@@ -715,7 +715,8 @@ try {
       await v2.page.mouse.click(sp[0], sp[1]);
       await settle(v2.page);
       const first = await tr(v2.page, 'route');
-      await v2.page.mouse.click(sp[0], sp[1]);
+      const sp2 = await tr(v2.page, 'screenOfLine', shared.id); // the first click may have framed the route
+      await v2.page.mouse.click(sp2[0], sp2[1]);
       await settle(v2.page);
       const second = await tr(v2.page, 'route');
       check('trails: the first click takes the first route of a shared line, the second steps to the next', first === shared.routes[0] && second === shared.routes[1], `${first} ${second} want ${shared.routes.slice(0, 2)}`);
