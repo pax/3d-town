@@ -80,3 +80,61 @@ def test_inside_skips_a_named_building_with_another_name():
     b = _f(osm="node/8", title="Palatul Brukenthal", coord_quality="exact", p=Point(35, 5))  # a distinctive word in common: joins
     join_all([a, b], [church, palace], {})
     assert [x.get("fid") for x in (a, b)] == [None, 2]
+
+
+# ---- brief 84, contract v2.27: polygon layers ----
+import numpy as np
+import pytest
+from shapely import box as _box
+
+from pipeline.layers import polygon_layer, polygon_record
+
+
+class _Flat:
+    half = 100.0
+
+    def height(self, x, y):
+        return np.full(np.shape(x), 10.0) + 0.1 * np.asarray(x)
+
+
+class _Id:
+    def transform(self, x, y):
+        return np.asarray(x), np.asarray(y)
+
+
+def _g(fid, ring):
+    return {"id": fid, "properties": {"title": fid, "kind": "k", "fields": {"a": "b"}},
+            "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+
+def test_polygon_boundary_is_clipped_draped_and_labelled():
+    g = _g("a", [(-50, -500), (50, -500), (50, 500), (-50, 500), (-50, -500)])        # a strip that crosses the box (half 100)
+    r = polygon_record(g, _box(-50, -500, 50, 500), _Flat(), 100.0, 2.0)
+    assert r[0] == "lines"
+    rec = r[1]
+    assert len(rec["lines"]) == 2                                # the two long sides; the box edge is not a boundary
+    for ln in rec["lines"]:
+        assert all(abs(p[0]) == 50 and abs(p[2]) <= 100 for p in ln)
+        assert all(abs(b[2] - a[2]) <= 5.0001 for a, b in zip(ln, ln[1:]))               # sampled every 5 m or less
+        assert all(abs(p[1] - (10 + 0.1 * p[0] + 1.5)) < 0.01 for p in ln)                # terrain + 1.5 m
+    assert rec["label"][0] == 0.0 and rec["label"][2] == 0.0
+
+
+def test_polygon_around_and_outside():
+    big = _box(-1000, -1000, 1000, 1000)
+    assert polygon_record(_g("o", [(0, 0)]), big, _Flat(), 100.0, 2.0)[0] == "around"
+    assert polygon_record(_g("o", [(0, 0)]), _box(500, 500, 600, 600), _Flat(), 100.0, 2.0) is None
+
+
+def test_polygon_label_needs_30_m_from_the_edge():
+    g = _g("e", [(80, -10), (400, -10), (400, 10), (80, 10), (80, -10)])
+    rec = polygon_record(g, _box(80, -10, 400, 10), _Flat(), 100.0, 2.0)[1]
+    assert "label" not in rec                                    # the clipped part is a thin strip; its centre lies at x = 90
+    assert rec["lines"]
+
+
+def test_polygon_layer_collects_and_sorts():
+    geoms = {"b": _g("b", [(-10, -10), (10, -10), (10, 10), (-10, 10), (-10, -10)]), "a": _g("a", [(-500, -500), (500, -500), (500, 500), (-500, 500), (-500, -500)])}
+    recs, around, st = polygon_layer("x", geoms, _Flat(), 100.0, _Id(), 0.0, 0.0)
+    assert [r["id"] for r in recs] == ["b"] and [a["id"] for a in around] == ["a"]
+    assert st["around"] == 1 and st["vertices"] > 4 and st["simplify_m"] == 2.0
