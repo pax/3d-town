@@ -161,6 +161,7 @@ export function createSearch(o: Opts) {
   let active = -1;
 
   function render(): void {
+    rebuild(); // a layer switch can change while the field is open; rebuild() returns at once when nothing changed
     list.replaceChildren();
     const q = input.value.trim();
     shown = q ? search([...base, ...layerPart], q) : [];
