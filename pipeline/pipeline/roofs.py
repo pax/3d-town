@@ -882,8 +882,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         log.debug("fid %s (%s): tall block, %.1f m, flat roof", b.fid, b.osm, h)
         return _result(b, poly, "flat", None, 0, "tall block without roof or level tag", flat=_flat_meshes(poly, h, True), floor=floor)
     cap = rise_cap(kind, tags)
-    if ov and hint is not None:
-        cap = None          # a reviewed eave and apex are not lowered by the rise cap (roofs.md section 11)
+    if hint is not None and ("roof_shape" in ov or "roof_pitch_max_deg" in ov):
+        cap = None          # a reviewed eave and apex with a reviewed roof are not lowered by the rise cap (roofs.md section 11)
     if ov.get("roof_shape") in ("cone", "pyramid"):
         fitted = _cone_fit(poly, h, theta, hint, cap)
         if fitted is not None:
@@ -936,7 +936,7 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
 
     res = None
     try:
-        if ov.get("roof_shape") == "hip":
+        if ov.get("roof_shape") == "hip" and kind not in ("row", "tower"):      # a row or a tower roof is a skeleton roof already: only the label changes
             res = skeleton("plain", sanitise_holes(poly), "hipped", 0)
         elif ov.get("roof_shape") == "gable":
             res = fit(_gable_pieces(poly, _long_axis(poly)), "gabled", 0, "override gable")
@@ -976,6 +976,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     except Exception as e:      # an unexpected geometry error must not stop the build
         why.append(f"{type(e).__name__}: {e}")
         res = None
+    if ov.get("roof_shape") == "hip" and res is not None and res.shape in ("skeleton", "skeleton_cut", "skeleton_single", "tower"):
+        res.shape = "hipped"
     if res is None:
         stats["fallback3"] += 1
         res = _result(b, poly, "flat", None, 3, "; ".join(why), flat=_flat_meshes(poly, h, True), floor=floor)

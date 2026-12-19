@@ -623,3 +623,20 @@ def test_override_colour_wins_over_aerial_and_palette():
     assert building_roof_color(b, 1, "gabled") == (176, 82, 56) == b.roof_rgb != roof_color(7, 1, "gabled")
     assert b.aerial.family == "red" and b.aerial.source() == {"method": "override"}
     assert b.roof_palette_rgb == roof_color(7, 1, "gabled")
+
+
+def test_override_colour_only_keeps_the_rule_geometry_and_cap():
+    poly = box(0, 0, 24, 14)
+    plain = build([house(1, poly, 22.0, {}, eave_hint=10.0)])[0]
+    colour = build([with_ov(house(1, poly, 22.0, {}, eave_hint=10.0), roof_colour="#cd8864")])[0]
+    assert (colour.shape, colour.eave_m, colour.height_m, colour.pitch_deg) == (plain.shape, plain.eave_m, plain.height_m, plain.pitch_deg)
+    assert rise(plain) == pytest.approx(roofs.RISE_CAP_M, abs=0.01)       # the generic cap binds
+    lifted = build([with_ov(house(1, poly, 22.0, {}, eave_hint=10.0), roof_pitch_max_deg=70.0)])[0]
+    assert rise(lifted) > roofs.RISE_CAP_M + 1.0
+
+
+def test_override_pyramid_falls_back_to_the_rule_table_when_the_outline_has_no_apex_point():
+    poly = Polygon([(0, 0), (3.5, -5.6), (6.8, -3.8), (13.0, 0.7), (10.1, 6.6), (9.0, 5.7), (4.6, 12.9), (0.1, 10.3), (-5.0, 7.3)])      # the gate tower of Corvin Castle (way/253868802)
+    assert roofs._cone_pieces(poly) is None
+    res = build([with_ov(house(1, poly, 34.0, {"man_made": "tower"}, eave_hint=22.0), roof_shape="pyramid", roof_pitch_max_deg=70.0)])[0]
+    assert res.shape == "tower" and rise(res) == pytest.approx(12.0, abs=0.01) and check_result(res, 34.0) is None      # the cap of 70 degrees still lifts the tower cap

@@ -200,14 +200,14 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
         h_tag = parse_number(tags.get("height"))
         levels = parse_levels(tags.get("building:levels"))
         it.update(levels=levels, eave_hint=None)
-        if ov:
+        roof = roof_override(it["osm"], ov) if ov else None
+        if roof:
+            it["roof_ov"] = roof
+        if ov and "height_m" in ov:       # an entry with roof keys only (brief 78) leaves the height chain alone
             it.update(height_m=float(ov["height_m"]), height_method="override",
                       height_source={"dataset": "towns overrides", "note": ov.get("note", "")})
             if ov.get("eave_m"):
                 it["eave_hint"] = float(ov["eave_m"])
-            roof = roof_override(it["osm"], ov)
-            if roof:
-                it["roof_ov"] = roof
         elif h_tag and MIN_H <= h_tag <= MAX_H:
             it.update(height_m=h_tag, height_method="osm_height",
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
