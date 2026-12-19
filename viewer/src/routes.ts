@@ -93,6 +93,12 @@ export function pisteColour(difficulty: string | null | undefined): string {
   return '#7d8890';
 }
 
+/** The piste colours in the legend: the colour of each route of `routes` that `visible` accepts. */
+export const pisteLegend = (routes: Record<string, Route>, visible: (r: Route, key: string) => boolean): { colour: string; label: string }[] => {
+  const on = new Set(Object.entries(routes).filter(([k, r]) => r.kind === 'piste' && visible(r, k)).map(([, r]) => pisteColour(r.difficulty)));
+  return PISTE_LEGEND.filter((p) => on.has(p.colour));
+};
+
 export const PISTE_LEGEND: { colour: string; label: string }[] = [
   { colour: pisteColour('easy'), label: 'Pârtie ușoară' },
   { colour: pisteColour('intermediate'), label: 'Pârtie medie' },
@@ -269,10 +275,10 @@ export function routeRows(r: Route): RouteRow[] {
 }
 
 /** The marks of the hiking routes that are on, without repeats, for the legend. */
-export function legendMarks(routes: Record<string, Route>, visible: (r: Route) => boolean): { key: string; symbol: MarkSymbol; text: string }[] {
+export function legendMarks(routes: Record<string, Route>, visible: (r: Route, key: string) => boolean): { key: string; symbol: MarkSymbol; text: string }[] {
   const seen = new Map<string, { key: string; symbol: MarkSymbol; text: string }>();
-  for (const r of Object.values(routes)) {
-    if (r.kind !== 'hiking' || !visible(r)) continue;
+  for (const [key0, r] of Object.entries(routes)) {
+    if (r.kind !== 'hiking' || !visible(r, key0)) continue;
     const symbol = markSymbol(r.mark);
     const key = `${symbol.shape}:${symbol.colour}`;
     if (!seen.has(key)) seen.set(key, { key, symbol, text: markText(r.mark) });

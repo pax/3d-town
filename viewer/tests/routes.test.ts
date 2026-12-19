@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLabels, profileIndexAt, profileSvg, routeProfile, distToSegment2, formatMetres, legendMarks, markSymbol, markSvg, markText, pisteColour, routeRows, stepRoute, type LabelCandidate, type Route, type RouteLine } from '../src/routes';
+import { chooseLabels, profileIndexAt, profileSvg, routeProfile, distToSegment2, formatMetres, legendMarks, pisteLegend, markSymbol, markSvg, markText, pisteColour, routeRows, stepRoute, type LabelCandidate, type Route, type RouteLine } from '../src/routes';
 import { decodeHash, encodeHash } from '../src/hash';
 import { depthBias } from '../src/trails';
 
@@ -153,6 +153,9 @@ describe('route card and colours', () => {
     };
     expect(legendMarks(routes, () => true)).toHaveLength(2);
     expect(legendMarks(routes, (r) => r.kind !== 'hiking')).toHaveLength(0);
+    expect(legendMarks(routes, (_r, key) => key === 'c').map((k) => k.symbol.shape)).toEqual(['dot']);      // only the routes in the view
+    expect(pisteLegend(routes, () => true)).toHaveLength(1);
+    expect(pisteLegend(routes, (_r, key) => key !== 'd')).toHaveLength(0);
   });
 });
 

@@ -144,6 +144,25 @@ export class Trails {
     this.applyLook();
   }
 
+  /** The keys of the routes that are drawn in the view now: a line has the colour of its first route, so only that route counts. A vertex inside the view puts a line in. */
+  routesOnScreen(cam: OrthographicCamera): Set<string> {
+    const out = new Set<string>();
+    const v = new Vector3();
+    for (const id of this.lineIds) {
+      const l = this.data.lines[String(id)]!;
+      const first = l.routes[0];
+      if (first === undefined || out.has(first)) continue;
+      for (let i = 0; i + 2 < l.xyz.length; i += 3) {
+        v.set(l.xyz[i]!, l.xyz[i + 1]!, l.xyz[i + 2]!).project(cam);
+        if (v.x >= -1 && v.x <= 1 && v.y >= -1 && v.y <= 1) {
+          out.add(first);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
   private probePoint: Points | null = null;
   /** Mark one point of the selected route (the hover on the elevation profile), or none. `p` is a scene point on the line, without the lift. */
   probe(p: readonly [number, number, number] | null): void {

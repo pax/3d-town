@@ -20,7 +20,7 @@ import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTi
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, loadTrails } from './trails';
-import { LAYERS, PROFILE_BOX, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, PISTE_LEGEND, legendMarks, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
+import { LAYERS, PROFILE_BOX, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -293,7 +293,13 @@ async function start(): Promise<void> {
     clearTimeout(hashTimer);
     hashTimer = window.setTimeout(writeHash, 200);
   };
+  let refreshLegend: (() => void) | null = null;      // set when the layer menu exists: the legend follows the view
+  let legendTimer = 0;
   cam.onChange = () => {
+    if (refreshLegend) {
+      clearTimeout(legendTimer);
+      legendTimer = window.setTimeout(refreshLegend, 250);
+    }
     requestRender();
     scheduleHash();
     scheduleSettle();
@@ -712,8 +718,10 @@ async function start(): Promise<void> {
   function fillTrailLegend(): void {
     legendUl.replaceChildren();
     if (!trails) return;
+    const onScreen = trails.routesOnScreen(cam.camera);      // only the routes that are in the view now
+    const visible = (r: Route, key: string): boolean => trails!.on[r.kind] && onScreen.has(key);
     if (trails.on.hiking) {
-      for (const k of legendMarks(trails.data.routes, (r) => trails!.on[r.kind])) {
+      for (const k of legendMarks(trails.data.routes, visible)) {
         const li = document.createElement('li');
         const span = document.createElement('span');
         span.innerHTML = markSvg(k.symbol);
@@ -722,7 +730,7 @@ async function start(): Promise<void> {
       }
     }
     if (trails.on.piste) {
-      for (const p of PISTE_LEGEND) {
+      for (const p of pisteLegend(trails.data.routes, visible)) {
         const li = document.createElement('li');
         const bar = document.createElement('span');
         bar.className = 'bar';
@@ -788,8 +796,12 @@ async function start(): Promise<void> {
     if (state.winter) applyWinter(true);
     fillTrailLegend();
     layersBtn.hidden = false;
+    refreshLegend = () => {
+      if (!layersMenu.hidden) fillTrailLegend();
+    };
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
+      if (!layersMenu.hidden) fillTrailLegend();
       layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
     });
     document.addEventListener('pointerdown', (e) => {
@@ -1186,6 +1198,9 @@ async function start(): Promise<void> {
           labels: (): string[] => trails!.labelsShown(),
           batches: (): { name: string; visible: boolean }[] => trails!.group.children.map((c) => ({ name: c.name, visible: c.visible })),
           lineIds: (): string[] => Object.keys(trails!.data.lines),
+          /** The routes that have a vertex in the view now (the legend), and the legend rows that show. */
+          onScreen: (): string[] => [...trails!.routesOnScreen(cam.camera)],
+          legendRows: (): number => legendUl.children.length,
           /** Screen point (client px) of the middle vertex of line `id`, or null when it is off screen. */
           screenOfLine(id: number): [number, number] | null {
             const l = trails!.data.lines[String(id)];
