@@ -218,6 +218,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Building info and information layers (owner, 2026-12-18; session ro3d-meta0, briefs 80-89)
 
+- [ ] Waits for owner: look at the new card details, search and "Straturi" in a local viewer (`pnpm dev`, `#t=brasov`), then decide on push and a preview upload. Open choices: is `overture-places` (1,612 pins in Brașov, many in the streets) worth showing at all, or only at close zoom? Should any layer be on by default (all are off now)?
+
 - [x] Addresses and OSM details on the building card: `info.json`, contract v2.21 (brief 80, merged 2026-12-19). Addresses: Brașov 1,456 of 5,710 buildings (720 on the outline, 736 from nodes only), Sibiu 761 of 1,077, Cluj 1,175 of 1,795, Viscri 71 of 449.
 - [ ] Brief 80 leftovers: EUBUCCO-only records (no OSM outline) get no info; `fixture-tiled` has no `info.json`; the phone card with a long "Date OSM" section is not checked.
 - [x] Information layers from the GISint project (`~/xdev/g2/GISint`, session GISint0; input format `docs/contract-out.md` there): brief 81, contract v2.23, merged 2026-12-19. Brașov has four layers: `lmi` (294 in the box, 15 joined to buildings), `osm-water` 14, `cismele-mymaps` 5, `overture-places` 1,610. Only Brașov has `layers:` in `town.yaml`.
