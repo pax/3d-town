@@ -1,6 +1,6 @@
 // Brief 81, contract v2.23: information layers (`layers.json`): the "Straturi" menu, the pins, the pin card, the joined features on the building card.
 // Every text goes in with `textContent`. A link comes only from `safeHttp`.
-import { CanvasTexture, Float32BufferAttribute, BufferGeometry, Points, PointsMaterial, Vector3, type PerspectiveCamera, type OrthographicCamera, type Scene } from 'three';
+import { CanvasTexture, Float32BufferAttribute, BufferGeometry, LineBasicMaterial, LineSegments, Points, PointsMaterial, Vector3, type PerspectiveCamera, type OrthographicCamera, type Scene } from 'three';
 import type { Manifest } from './types';
 
 export interface LayerFeature {
@@ -22,8 +22,42 @@ export interface LayerFeature {
   y: number;
   fid?: number;
   join?: 'osm' | 'lmi' | 'inside';
+  /** Polygon layers (contract v2.27): the boundary lines inside the town box, each a list of [x, y, z] in scene metres. */
+  lines?: [number, number, number][][];
+  /** Polygon layers: the place of the text tag, [x, y, z]. */
+  label?: [number, number, number];
 }
-export interface LayerDef { id: string; title: string; licence: string; credit: string; separable: boolean; count: number; features: LayerFeature[] }
+/** A layer that holds polygons (`geometry: "polygon"`, contract v2.27): the features have `lines` and an optional `label`, no point. */
+export interface LayerDef {
+  id: string; title: string; licence: string; credit: string; separable: boolean; count: number; features: LayerFeature[];
+  geometry?: 'polygon';
+  /** Polygons that hold the whole town box and have no line in it (the town's own UAT). */
+  around?: { id: string; title: string; kind_label?: string }[];
+}
+
+/** The line of the layer switch for `around` ("în: Municipiul Brașov"), or ''. */
+export const aroundText = (def: Pick<LayerDef, 'around'>): string => (def.around?.length ? `în: ${def.around.map((a) => a.title).join(', ')}` : '');
+
+/** The two end points of each segment of the lines of a polygon feature, as a flat position array. */
+export function lineSegments(lines: [number, number, number][][]): Float32Array {
+  const n = lines.reduce((a, l) => a + Math.max(0, l.length - 1), 0);
+  const out = new Float32Array(n * 6);
+  let i = 0;
+  for (const l of lines) {
+    for (let k = 0; k + 1 < l.length; k++) {
+      out.set(l[k]!, i);
+      out.set(l[k + 1]!, i + 3);
+      i += 6;
+    }
+  }
+  return out;
+}
+
+/** Scene position that a polygon feature has for the search and the camera: its label, else its first vertex. */
+export function anchorOf(f: Pick<LayerFeature, 'label' | 'lines'>): { xz: [number, number]; y: number } | null {
+  const p = f.label ?? f.lines?.[0]?.[0];
+  return p ? { xz: [p[0], p[2]], y: p[1] } : null;
+}
 
 /** One colour for each layer, by its place in `layers.json`. */
 export const LAYER_COLOURS = ['#c9473d', '#2d7fd1', '#2f9e6b', '#e8962b', '#8a4fbf', '#14919b', '#b5578a', '#6b7a1f'];
@@ -79,7 +113,7 @@ export function featureBody(f: LayerFeature, layer: LayerDef, big: boolean): HTM
   const dl = el('dl');
   for (const [k, v] of Object.entries(f.fields)) dl.append(el('dt', k), el('dd', v));
   if (dl.children.length) box.append(dl);
-  box.append(el('p', qualityText(f)));
+  if (!f.lines) box.append(el('p', qualityText(f)));      // a polygon has no point quality
   const href = safeHttp(f.url);
   if (href) {
     const a = el('a', 'Mai multe informații');
@@ -138,6 +172,9 @@ interface Group {
   solid: Points;
   hollow: Points;
   shown: LayerFeature[];
+  /** Polygon layer: the boundary lines (always loaded) and the text tags. */
+  lines?: LineSegments;
+  tags: { el: HTMLElement; f: LayerFeature }[];
 }
 
 export function createLayers(o: Opts) {
@@ -149,6 +186,7 @@ export function createLayers(o: Opts) {
   let timer = 0;
   const textures = [pinTexture(false), pinTexture(true)];
   const vec = new Vector3();
+  let tagBox: HTMLElement | null = null;
 
   function material(colour: string, hollow: boolean): PointsMaterial {
     return new PointsMaterial({ color: colour, size: PIN_PX, sizeAttenuation: false, map: textures[hollow ? 1 : 0]!, transparent: true, alphaTest: 0.35, depthTest: false, depthWrite: false });
@@ -166,6 +204,11 @@ export function createLayers(o: Opts) {
   function refresh(): void {
     const c = o.centre();
     for (const g of groups) {
+      if (g.lines) {
+        g.lines.visible = g.on;
+        g.tags.forEach((t) => (t.el.hidden = !g.on));
+        continue;
+      }
       g.solid.visible = g.hollow.visible = g.on;
       if (!g.on) {
         g.shown = [];
@@ -180,7 +223,28 @@ export function createLayers(o: Opts) {
         pts.geometry.setDrawRange(0, list.length);
       }
     }
+    placeTags();
     o.requestRender();
+  }
+
+  /** Put each text tag of a polygon layer that is on at its place on the screen; hide it behind the camera or off the screen. */
+  function placeTags(): void {
+    if (!groups.some((g) => g.on && g.tags.length)) return;
+    const rect = o.canvas.getBoundingClientRect();
+    const cam = o.camera();
+    cam.updateMatrixWorld();
+    for (const g of groups) {
+      if (!g.on) continue;
+      for (const t of g.tags) {
+        const a = anchorOf(t.f)!;
+        vec.set(a.xz[0], a.y, a.xz[1]).project(cam);
+        const x = rect.left + ((vec.x + 1) / 2) * rect.width;
+        const y = rect.top + ((1 - vec.y) / 2) * rect.height;
+        const out = vec.z > 1 || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
+        t.el.style.visibility = out ? 'hidden' : 'visible';
+        t.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
+      }
+    }
   }
   const on = (): string[] => groups.filter((g) => g.on).map((g) => g.def.id);
 
@@ -227,9 +291,53 @@ export function createLayers(o: Opts) {
       const name = el('span', g.def.title);
       const n = el('small', ` ${g.def.count}`);
       name.append(n);
+      const around = aroundText(g.def);
+      if (around) {
+        const a = el('small', around);
+        a.className = 'around';
+        a.style.display = 'block';
+        name.append(a);
+      }
       label.append(box, sw, name);
       list.append(label);
     });
+  }
+
+  /** Contract v2.27: the lines of a polygon layer are one `LineSegments`; each `label` is a DOM text tag. */
+  function polygonGroup(g: Group): void {
+    const all = g.def.features.flatMap((f) => f.lines ?? []);
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new Float32BufferAttribute(lineSegments(all), 3));
+    // Anti-flicker: the build lifts each vertex 1.5 m above the terrain, so the depth test stays on (the lines sit under the roofs)
+    // and no depth offset is needed; `depthWrite` is off so that two lines never cut each other.
+    const mat = new LineBasicMaterial({ color: g.colour, depthWrite: false, transparent: true, opacity: 0.95 });
+    g.lines = new LineSegments(geo, mat);
+    g.lines.frustumCulled = false;
+    g.lines.renderOrder = 40;
+    g.lines.visible = false;
+    g.lines.name = `lines-${g.def.id}`;
+    o.scene.add(g.lines);
+    if (!tagBox) {
+      tagBox = document.createElement('div');
+      tagBox.id = 'layer-tags';
+      tagBox.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:5';
+      document.body.append(tagBox);
+      window.addEventListener('resize', placeTags);
+    }
+    for (const f of g.def.features) {
+      const a = anchorOf(f);
+      if (a) {      // the search and the camera read xz and y of a feature
+        f.xz = a.xz;
+        f.y = a.y;
+      }
+      if (!f.label) continue;
+      const e = el('span', f.title);
+      e.className = 'layer-tag';
+      e.hidden = true;
+      e.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;font:600 11px/1.2 system-ui,sans-serif;color:${g.colour};background:rgba(255,255,255,.82);padding:1px 5px;border-radius:8px;border:1px solid ${g.colour};`;
+      tagBox.append(e);
+      g.tags.push({ el: e, f });
+    }
   }
 
   function load(): Promise<void> {
@@ -240,8 +348,12 @@ export function createLayers(o: Opts) {
         layers = j.layers;
         layers.forEach((def, i) => {
           const colour = LAYER_COLOURS[i % LAYER_COLOURS.length]!;
-          const g: Group = { def, colour, on: pending.has(def.id), solid: makePoints(colour, false), hollow: makePoints(colour, true), shown: [] };
+          const g: Group = { def, colour, on: pending.has(def.id), solid: makePoints(colour, false), hollow: makePoints(colour, true), shown: [], tags: [] };
           groups.push(g);
+          if (def.geometry === 'polygon') {
+            polygonGroup(g);
+            return;
+          }
           o.scene.add(g.solid, g.hollow);
         });
         buildMenu();
@@ -255,6 +367,7 @@ export function createLayers(o: Opts) {
 
   /** Called when the camera has moved: a large layer picks its nearest pins again. */
   function viewMoved(): void {
+    placeTags();
     if (!groups.some((g) => g.on && g.def.features.length > PIN_LIMIT)) return;
     clearTimeout(timer);
     timer = window.setTimeout(refresh, 150);
@@ -267,7 +380,7 @@ export function createLayers(o: Opts) {
     let best: { layer: LayerDef; feature: LayerFeature } | null = null;
     let bestD = HIT_PX;
     for (const g of groups) {
-      if (!g.on) continue;
+      if (!g.on || g.lines) continue;
       for (const f of g.shown) {
         vec.set(f.xz[0], f.y + 1, f.xz[1]).project(cam);
         if (vec.z > 1) continue;
@@ -278,12 +391,21 @@ export function createLayers(o: Opts) {
         }
       }
     }
-    return best;
+    if (best) return best;
+    for (const g of groups) {      // a text tag of a polygon layer: a click inside its box
+      if (!g.on) continue;
+      for (const t of g.tags) {
+        if (t.el.style.visibility === 'hidden') continue;
+        const r = t.el.getBoundingClientRect();
+        if (clientX >= r.left - 3 && clientX <= r.right + 3 && clientY >= r.top - 3 && clientY <= r.bottom + 3) return { layer: g.def, feature: t.f };
+      }
+    }
+    return null;
   }
   /** Client px of a pin, or null (tests). */
   function screenOfPin(id: string): [number, number] | null {
     const f = layers.flatMap((l) => l.features).find((x) => x.id === id);
-    if (!f) return null;
+    if (!f || !f.xz) return null;
     const rect = o.canvas.getBoundingClientRect();
     vec.set(f.xz[0], f.y + 1, f.xz[1]).project(o.camera());
     return [rect.left + ((vec.x + 1) / 2) * rect.width, rect.top + ((1 - vec.y) / 2) * rect.height];
@@ -318,5 +440,8 @@ export function createLayers(o: Opts) {
     get layers(): LayerDef[] { return layers; },
     shown: (id: string): number => groups.find((g) => g.def.id === id)?.shown.length ?? 0,
     refresh,
+    /** Polygon layers (tests): the number of line vertices and of visible text tags of a layer. */
+    lineVertices: (id: string): number => groups.find((g) => g.def.id === id)?.lines?.geometry.getAttribute('position')?.count ?? 0,
+    tagCount: (id: string): number => groups.find((g) => g.def.id === id)?.tags.filter((t) => t.el.style.visibility !== 'hidden' && !t.el.hidden).length ?? 0,
   };
 }
