@@ -871,3 +871,11 @@
 ### 2026-12-19 — e2e: two timing waits replaced (overseer)
 
 - **Done:** the "unknown OSM reference" check waits for the notice text, and the "views" check waits for the hash, not 400 ms. Brașov e2e all passed under load.
+
+### 2026-12-19 — Alba Iulia: the cathedrals are groups; the star fort walls drawn (overseer)
+
+- **Found:** the two cathedrals that report 64 listed as missing are groups of `building:part` pieces (16 and 21 pieces, tallest 40 m and 53 m from tagged heights); the outline id names the group, not a record. Not a defect.
+- **Found:** the Alba Carolina fort is mapped as 46 `barrier=city_wall` ways (14.3 km in the window, 24 of them closed rings: ravelins, bastions), but `towns/alba-iulia/town.yaml` had no `walls:` key, so the walls stage skipped them.
+- **Done:** a `walls:` block: 8.0 m high (assumed: no source found), 3.0 m thick (published, about 3 m at the base, alba24.ro), colour `#9C8B76`. Build: 78 lines, 13,637 m. Copied; new thumbnail (38.0 KB, under 40 KB).
+- **Measured:** overview gzip 366 → 530 KB; tile bytes 7.66 → 8.65 MB; first view 2.72 MB of the 3 MB budget; Alba Iulia e2e all passed. Seen: the star reads in the home view; up close the walls stand free (the real ramparts are earth banks with a masonry face).
+- **Decided:** walls on, at this cost. Cost of the alternative (a bastion model first): the star stays invisible until a spec exists. The margin left in the first view is 0.28 MB.
