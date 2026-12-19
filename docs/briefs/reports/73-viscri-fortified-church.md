@@ -47,7 +47,7 @@ Files in `pics/`: `home.png`, `vN/vE/vS/vW.png` (camera bearing 0, 90, 180, 270;
 
 ## 7. Full test run
 
-See the last line of `pytest.log` in the work folder: filled in below when it ended.
+`uv run pytest -q -k "not solver_crash"`, run alone after the last code change: 569 passed, 30 skipped, 1 deselected in 1504 s (`pytest.log` in the work folder).
 
 ## 8. Not checked
 
