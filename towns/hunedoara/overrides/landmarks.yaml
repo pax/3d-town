@@ -21,6 +21,8 @@ hunedoara_turnul_poarta:
   overhang: 0.6           # assumed
   roof_top: 34.0          # photo A
   finial: 1.5             # assumed
+  spire_side_m: 10.4      # photo A (overseer, 2026-12-19): spire base 235 px at 22.7 px/m; the shaft is 8.8 m, the OSM outline about 13 m
+  skirt_h: 1.0            # assumed: the flared eave of the spire over the gallery
   colors: {wall: "#9C8971", timber: "#6E584C", roof: "#CD8864", finial: "#5C5A55"}
 
 hunedoara_turnul_neboisa:

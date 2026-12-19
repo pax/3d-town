@@ -132,7 +132,20 @@ def tower(parts, name, poly, base, T, colors):
         # roof_base "hull" (brief 79): the roof stands on the convex hull of the gallery, so a notched outline gets one apex
         rb = gal.convex_hull if T.get("roof_base") == "hull" else gal
         c = rb.centroid
-        parts.add(f"{name}.roof", pyramid(rb, g1, top), colors["roof"])
+        if T.get("spire_side_m"):
+            # a flared skirt from the minimum rectangle of the roof base up to a square, then a spire on the square (Corvin gate tower)
+            rr = rb.minimum_rotated_rectangle
+            cs = np.array(rr.exterior.coords)[:4]
+            e0, e1 = cs[1] - cs[0], cs[2] - cs[1]
+            ang = float(np.degrees(np.arctan2(e0[1], e0[0])))
+            c = rr.centroid
+            side, k = T["spire_side_m"], g1 + T.get("skirt_h", 1.0)
+            low = rect_poly((c.x, c.y), (float(np.hypot(*e0)), float(np.hypot(*e1))), ang)
+            sq = rect_poly((c.x, c.y), (side, side), ang)
+            parts.add(f"{name}.skirt", L.frustum(np.array(low.exterior.coords)[:4], g1, np.array(sq.exterior.coords)[:4], k), colors["roof"])
+            parts.add(f"{name}.roof", pyramid(sq, k, top), colors["roof"])
+        else:
+            parts.add(f"{name}.roof", pyramid(rb, g1, top), colors["roof"])
         if T.get("finial"):
             parts.add(f"{name}.finial", finial((c.x, c.y), top, top + T["finial"]), colors["finial"])
     else:
@@ -430,7 +443,7 @@ def build_castle_tower(key, cfg, polys, terrain):
         raise L.LandmarkError(f"{P['name']}: outline {P['outline']} has {poly.area:.1f} m2, spec {P['expect_area_m2']} m2")
     base = float(building_base(poly, terrain)[0])
     parts = L.Parts()
-    T = {k: P[k] for k in ("wall_h", "gallery_top", "overhang", "roof_top", "finial", "roof_base") if k in P}
+    T = {k: P[k] for k in ("wall_h", "gallery_top", "overhang", "roof_top", "finial", "roof_base", "spire_side_m", "skirt_h") if k in P}
     tower(parts, "tower", poly, 0.0, {**T, "foot": cfg["foot_m"]}, P["colors"])
     model = L.Model(parts, (0.0, 0.0, 0.0), base, 0.0)
     top_h = P["roof_top"] + P.get("finial", 0.0)

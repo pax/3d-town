@@ -57,8 +57,13 @@ def test_the_notched_gate_outline_gets_one_apex_on_the_hull():
     assert len(np.unique(tops.round(4), axis=0)) == 1                    # one apex
     gal = POLYS[CFG[GATE]["outline"]].buffer(CFG[GATE]["overhang"], join_style="mitre")
     assert not gal.equals(gal.convex_hull)                              # the outline is notched
-    base_xy = np.unique(roof.reshape(-1, 3)[np.isclose(roof.reshape(-1, 3)[:, 1], roof[..., 1].min())][:, [0, 2]].round(4), axis=0)
-    assert Polygon(base_xy * [1, -1]).convex_hull.area == pytest.approx(gal.convex_hull.area, rel=0.01)    # the roof foot is the hull
+    def foot(mesh):
+        pts = mesh.reshape(-1, 3)
+        return Polygon(np.unique(pts[np.isclose(pts[:, 1], mesh[..., 1].min())][:, [0, 2]].round(4), axis=0) * [1, -1]).convex_hull
+    side = CFG[GATE]["spire_side_m"]
+    assert foot(roof).area == pytest.approx(side * side, rel=0.01)                                  # the spire stands on the square
+    (_, skirt), = [(n, m) for n, m, _ in model.parts if n == "tower.skirt"]
+    assert foot(skirt).area == pytest.approx(gal.convex_hull.minimum_rotated_rectangle.area, rel=0.01)   # the skirt covers the hull
 
 
 def test_the_roof_mesh_is_closed_for_a_notched_outline_with_hull_and_for_a_plain_one():
