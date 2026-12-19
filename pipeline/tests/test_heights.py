@@ -149,3 +149,14 @@ def test_eubucco_only_rows():
             row("nohgt", box(70, 0, 80, 10), None),
             row("tiny", box(90, 0, 93, 3), 5.0)]                       # 9 m2: noise
     assert [rows[j]["id"] for j in eubucco_only(osm, rows)] == ["edge", "new"]
+
+
+def test_roof_only_override_leaves_the_height_chain_alone():
+    match = {"height": 14.0, "id": "RO12_1", "iou": 0.9, "interval": [10.0, 18.0], "source": "estimated"}
+    it = item("way/1", {})
+    assign_heights([it], {0: match}, {"way/1": {"roof_shape": "cone", "roof_colour": "#CD8864"}})
+    assert (it["height_method"], it["height_m"]) == ("eubucco_estimate", 14.0)
+    assert it["roof_ov"] == {"roof_shape": "cone", "roof_colour": "#cd8864"}
+    plain = item("way/2", {})
+    assign_heights([plain], {0: match}, {})
+    assert "roof_ov" not in plain
