@@ -224,7 +224,7 @@ export class Trails {
       this.add(kind, kind, s.pos, s.col, lineMaterial(3), 2);
     }
     const p = this.segments('piste');
-    this.add('piste', 'piste', p.pos, p.col, lineMaterial(2), 2);
+    this.add('piste', 'piste', p.pos, p.col, lineMaterial(2), 0);      // under the hiking casing (1) and core (2): a hiking route on a piste way stays readable
     const l = this.segments('lift');
     this.add('lift', 'lift', l.pos, l.col, lineMaterial(1.5), 3);
   }
