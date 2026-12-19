@@ -7,7 +7,7 @@ buffer_m: 0          # a tiled scene has no context ring
 forest: true         # woods lie in the window (176,000 m2 in the 1 km window of brief 65)
 eubucco_region: RO12
 seed: 1
-layers: [lmi, osm-water, cismele-mymaps, overture-places]
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 50, zoom: 2.0, cx: -250, cz: 40}   # brief 72: the fortified church and the street
 terrain: {source: gedtm30}

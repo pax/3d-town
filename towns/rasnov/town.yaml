@@ -7,7 +7,7 @@ buffer_m: 0          # a tiled scene has no context ring
 forest: true
 eubucco_region: RO12
 seed: 1
-layers: [lmi, osm-water, cismele-mymaps, overture-places]
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}
 
