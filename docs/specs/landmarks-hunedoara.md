@@ -56,3 +56,13 @@ Each tower under 500 triangles. No new texture.
 
 - The bridge on piers (4 or 5 piers; no length or height published) is the next missing part.
 - Crenellations and the corbel band of Buzdugan: a part type for a crenellated parapet does not exist yet.
+
+## 8. As built (brief 79)
+
+- **Entries.** The landmark code builds one model for each YAML entry, so there is one entry for each tower (`hunedoara_turnul_poarta`, `hunedoara_turnul_neboisa`), both with `model: castle_tower` (`build_castle_tower` in `fortified.py`, which calls `tower()`). Each entry is one record with its own card. `roof_base: hull` is a new key of `tower()`; the default is the old roof, so Viscri builds byte-identical.
+- **Guard areas (live).** Gate 173.0 m2 (spec 172.0). Neboisa 110.6 m2 (spec 110, "read the live area"). Tolerance 2 %.
+- **Colours (photo A, median of a box).** Wall `#9C8971`, box x745-930 y640-780 (sunlit face of the gate tower, 25,900 px; the shaded faces give `#6A6357` and `#676056`). The spec guess `#B9AE9C` was lighter. Timber `#6E584C`, box x740-940 y535-585 (gallery boards, 10,000 px; the spec guess `#5B4130` was darker). Both towers use the same wall colour: the Neboisa tower lies in shade in photo A (box x1425-1500 y765-820 gives `#5E5046`, not a stone colour).
+- **Neboisa gallery.** Photo C (`img4249.jpg`) shows no gallery band: a plain pale shaft under a pyramid roof. The spec rule applies: `gallery_top` = `wall_h` + 0.01, `overhang` 0. `wall_h` is 20.0, not 18.0: the 18 m of the spec was the wall under the assumed gallery, and the photo eave is 20 m.
+- **Heights.** `height_m` of the records is roof top + finial: 35.5 m (gate) and 29.0 m (Neboisa), over the lowest terrain under each outline. The other values are as in section 3.
+- **Triangles.** Gate 72, Neboisa 54 (budget 500).
+- **Section 4 test.** Passes in the pictures (castle view, opposite bearing, close views): the gate tower is the tallest spire, with a dark band under the roof, and it rises over the Buzdugan cone (35.5 m against 30.0 m over their own bases; the ground under the two differs, so the 3 m of the spec is not measured). The spire reads lower and broader than in photo A: the hull roof stands on the full gallery (about 14 m wide), the photo spire is narrower. Not changed, the spec fixes `roof_top` and the hull.
