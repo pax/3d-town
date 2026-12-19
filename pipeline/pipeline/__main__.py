@@ -7,11 +7,14 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch"], help="build a town, or render previews of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
     p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>)")
+    p.add_argument("--gpx", type=Path, help="tracks: folder with the GPX files (.gpx, .gpx.gz)")
+    p.add_argument("--release", type=Path, help="tracks: the public release to copy (default viewer/public/towns/<id>)")
+    p.add_argument("--trim-ends-m", type=float, default=200.0, help="tracks: erase this radius around the start and the end of each activity")
     a = p.parse_args()
     logging.basicConfig(level=logging.DEBUG if a.debug else logging.INFO, format="%(asctime)s %(message)s",
                         datefmt="%H:%M:%S")
@@ -35,6 +38,11 @@ def main():
     elif a.command == "build":
         from .build import build_town
         build_town(a.town, a.out)
+    elif a.command == "tracks":
+        if not a.gpx:
+            p.error("tracks needs --gpx <folder>")
+        from .tracks import run
+        run(a.town, a.gpx, a.release, a.out, a.trim_ends_m, REPO)
     elif a.command == "aerial-fetch":
         from .aerial import fetch_town
         fetch_town(a.town)

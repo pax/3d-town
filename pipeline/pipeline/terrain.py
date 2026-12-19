@@ -267,7 +267,7 @@ def t1_open_ground(gedtm, tf, glo, glo_tf, e0, n0, half, crs, wood):
     return mg - mo, int(use.sum()), limit, mg, mo, n_open, n_all
 
 
-def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:3844", open_ground=None):
+def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:3844", open_ground=None, check_t1=True):
     """Absolute elevations on the grid (rows = north ascending). `source`: 'gedtm30' or 'glo30'.
 
     gedtm30: the pinned window. glo30: the Copernicus tile (or a list of the tiles that touch the window; `read_window`
@@ -275,7 +275,7 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:38
     nodes at multiples of `cell` from the origin). The T1 check of docs/specs/terrain.md stops the build when the two
     sources disagree. `open_ground`: None (a town: T1 compares all cells of the window), or the wooded ground as a geometry in
     local metres (an area scene: T1 compares the cells outside it, see `t1_open_ground`). `window_path` None (source 'glo30' only): no GEDTM30 window is pinned, the GLO-30 window comes from
-    the scene square and T1 is not run.
+    the scene square and T1 is not run. `check_t1` False skips the T1 test (the `tracks` command drapes on a terrain that a build has already checked).
     """
     import rasterio
     from pyproj import Transformer
@@ -301,7 +301,9 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:38
     if gedtm is not None:
         if not np.isfinite(gedtm).all() or (gedtm > 1e6).any():
             raise RuntimeError("T1: the GEDTM30 window holds NoData cells")
-        if open_ground is not None:
+        if not check_t1:
+            diff, limit = 0.0, 10
+        elif open_ground is not None:
             diff, used, limit, mg, mo, n_open, n_all = t1_open_ground(gedtm, tf, glo, glo_tf, e0, n0, half, crs, open_ground)
             log.info("T1 (open ground): %d of %d cells in the square lie outside the wooded ground, %d used; GEDTM30 median %.1f m, "
                      "GLO-30 median %.1f m (difference %.1f m, limit %.0f m)", n_open, n_all, used, mg, mo, diff, limit)
