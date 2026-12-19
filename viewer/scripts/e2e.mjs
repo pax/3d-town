@@ -829,7 +829,7 @@ try {
       await page.click('#btn-layers');
       check('layers: the menu has one switch for each layer', (await page.$$('#layers input[type=checkbox]')).length === L.length);
       await page.click('#btn-layers');
-      for (const l of L) {
+      for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
         check(`layers: ${l.id} draws at most 200 pins`, shown <= 200 && shown === Math.min(l.features.length, 200), `${shown} of ${l.features.length}`);
       }
@@ -862,6 +862,36 @@ try {
       }
       check('layers: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
+      // Polygon layers (brief 84, contract v2.27): lines, text tags, the card of a tag, the `around` line in the menu.
+      const polys = L.filter((l) => l.geometry === 'polygon');
+      if (polys.length) {
+        const tagged = polys.flatMap((l) => l.features.filter((f) => f.label).map((f) => ({ l, f })))[0];
+        const around = polys.find((l) => l.around?.length);
+        const { context: c2, page: p2, errors: e2 } = await openView(browser, url, `#t=${town}&l=${polys.map((l) => l.id).join(',')}${tagged ? `&c=${tagged.f.label[0]},${tagged.f.label[2]}&z=2` : ''}`);
+        await p2.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
+        await settle(p2);
+        for (const l of polys) {
+          const want = l.features.reduce((a, f) => a + f.lines.reduce((b, ln) => b + 2 * (ln.length - 1), 0), 0);
+          check(`layers: ${l.id} draws ${want} line vertices`, (await p2.evaluate((id) => window.__town.layers.lineVertices(id), l.id)) === want);
+        }
+        check('layers: polygon features have no point and no fid', polys.every((l) => l.features.every((f) => f.lines.length > 0 && f.fid === undefined && f.coord_quality === undefined)));
+        if (around) {
+          await p2.click('#btn-layers');
+          const txt = await p2.evaluate(() => document.getElementById('layers').textContent);
+          check('layers: the switch shows the "în:" line of around', txt.includes(`în: ${around.around[0].title}`), txt.slice(0, 120));
+          await p2.click('#btn-layers');
+        }
+        if (tagged) {
+          const pos = await p2.evaluate((id) => window.__town.layers.screenOfPin(id), tagged.f.id);
+          await p2.mouse.click(pos[0], pos[1]);
+          await settle(p2);
+          const card = await p2.evaluate(() => ({ hidden: document.getElementById('pincard').hidden, text: document.getElementById('pincard').textContent }));
+          check('layers: a click on a text tag opens the card', !card.hidden && card.text.includes(tagged.f.title) && card.text.includes(tagged.l.credit) && !card.text.includes('poziție'), card.text.slice(0, 100));
+          check('layers: the card of a polygon shows its Romanian kind label', !tagged.f.kind_label || card.text.includes(`${tagged.l.title} · ${tagged.f.kind_label}`), card.text.slice(0, 100));
+        }
+        check('layers: polygon layers add no console errors', e2.length === 0, e2.join(' | '));
+        await c2.close();
+      }
     }
   }
   // 19. Search (brief 82): a button and the key `/`, an address and a name find a building, a miss says so, Escape closes.
