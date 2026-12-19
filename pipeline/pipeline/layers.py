@@ -154,6 +154,13 @@ def _lmi_codes(tags):
     return []
 
 
+def _other_code(b, lmi, outline_tags):
+    """True when the building has LMI codes and `lmi` is not one of them (contract v2.25)."""
+    own = b.tags or outline_tags.get(b.osm) or {}
+    codes = _lmi_codes(own) or _lmi_codes(outline_tags.get(b.parent) or {})
+    return bool(codes) and (not lmi or lmi not in codes)
+
+
 def join_all(feats, buildings, outline_tags):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
     matches: osm, lmi, inside (exact points only). Return the Counter-like dict of joins."""
@@ -178,11 +185,13 @@ def join_all(feats, buildings, outline_tags):
         elif f.get("lmi") and by_code.get(f["lmi"]):
             hit, how = largest(by_code[f["lmi"]]), "lmi"
         elif f["coord_quality"] == "exact":
-            ins = [i for i in tree.query(f["p"]) if polys[i].covers(f["p"])]
+            # v2.25: a building with another LMI code is not a candidate (a monument node can lie in another monument's outline)
+            ins = [i for i in tree.query(f["p"]) if polys[i].covers(f["p"]) and not _other_code(order[i], f.get("lmi"), outline_tags)]
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
         if hit is not None:
-            f["fid"], f["join"], f["top"] = hit.fid, how, hit.height_m
+            rp = hit.poly.representative_point()
+            f["fid"], f["join"], f["top"], f["rp"] = hit.fid, how, hit.height_m, (rp.x, rp.y)
             n[how] += 1
         else:
             n["free"] += 1
@@ -224,24 +233,28 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
                 pr = g["properties"]
                 seen[g["id"]] = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"], "coord_quality": pr["coord_quality"],
                                  "precision_m": pr.get("precision_m"), "fields": pr.get("fields") or {}, "url": pr.get("url"),
-                                 "lmi": pr.get("lmi"), "osm": pr.get("osm"), "x": x, "y": y, "p": Point(x, y)}
+                                 "lmi": pr.get("lmi"), "osm": pr.get("osm"), "kind_label": pr.get("kind_label"), "x": x, "y": y, "p": Point(x, y)}
         feats = sorted(seen.values(), key=lambda f: f["id"])
         j = join_all(feats, buildings, outline_tags)
         recs = []
         for f in feats:
-            ground = float(terrain.height(f["x"], f["y"]))
+            px, py = f["rp"] if "fid" in f else (f["x"], f["y"])      # v2.25: a joined pin stands on the building
+            ground = float(terrain.height(px, py))
             top = ground + (f["top"] if "fid" in f else 0.0)
             r = {"id": f["id"], "title": f["title"], "kind": f["kind"], "coord_quality": f["coord_quality"]}
+            if f["kind_label"]:
+                r["kind_label"] = f["kind_label"]
             if f["precision_m"] is not None:
                 r["precision_m"] = f["precision_m"]
             r["fields"] = f["fields"]
             for k in ("url", "lmi", "osm"):
                 if f[k]:
                     r[k] = f[k]
-            r["xz"] = [round(f["x"], 2), round(-f["y"], 2)]
+            r["xz"] = [round(px, 2), round(-py, 2)]
             r["y"] = round(top, 2)
             if "fid" in f:
                 r["fid"], r["join"] = f["fid"], f["join"]
+                r["src_xz"] = [round(f["x"], 2), round(-f["y"], 2)]
             recs.append(r)
         out.append({"id": meta0["id"], "title": meta0["title"], "licence": meta0["licence"], "credit": meta0["credit"],
                     "separable": bool(meta0.get("separable", True)), "count": len(recs),
@@ -249,10 +262,26 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
         src = (meta0.get("sources") or [{}])[0]
         sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                         "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
+                        **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
                         "changes": "Points projected to the scene grid and joined to buildings (OSM reference, LMI code, position of exact points)"})
         stats[lid] = {"in_box": len(recs), "joined": j, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
         log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, len(recs), j, cov * 100)
     return {"layers": {"schema": 1, "layers": out}, "sources": sources, "stats": stats}
+
+
+LICENCE_URLS = [("ODbL", "https://opendatacommons.org/licenses/odbl/1-0/"), ("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+                ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"), ("CC0", "https://creativecommons.org/publicdomain/zero/1.0/"),
+                ("CDLA-Permissive-2.0", "https://cdla.dev/permissive-2-0/"), ("Apache-2.0", "https://www.apache.org/licenses/LICENSE-2.0")]
+
+
+def licence_url(licence):
+    """URL of the first known public licence named in `licence` (a combined licence lists several), else None (contract v2.25)."""
+    best = None
+    for key, url in LICENCE_URLS:
+        i = licence.find(key)
+        if i >= 0 and (best is None or i < best[0]):
+            best = (i, url)
+    return best[1] if best else None
 
 
 def layers_text(layers):

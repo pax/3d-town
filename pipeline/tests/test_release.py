@@ -189,8 +189,7 @@ def brasov_500(tmp_path):
     file of the repository builds the wide, tiled scene."""
     import shutil
     wide = (REPO / "towns/brasov/town.yaml").read_text()
-    text = "".join(line for line in wide.splitlines(True) if not line.startswith(("tile_m", "forest", "layers:")))
-    # brief 81: no `layers:` here. A layer source has no `licence_url` (the plain release is the subject of this test)
+    text = "".join(line for line in wide.splitlines(True) if not line.startswith(("tile_m", "forest")))
     text = text.replace(", trees: true, yard_green: true", "")      # brief 43: the budget of this test is the plain release; the aerial trees have their own
     text = text.replace("size_m: 2500", "size_m: 500").replace("buffer_m: 0 ", "buffer_m: 150")
     folder = tmp_path / "town500"
@@ -240,7 +239,7 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     assert manifest["licence"] == "ODbL 1.0" and manifest["licence_url"].startswith("https://opendatacommons.org/licenses/odbl")
     names = {s["name"]: s for s in manifest["sources"]}
     assert names["OpenStreetMap"]["url"] == "https://www.openstreetmap.org/copyright" and "geofabrik" in names["OpenStreetMap"]["download"]
-    assert all(s["licence_url"].startswith("https://") for s in names.values())
+    assert all(s["licence_url"].startswith("https://") for s in names.values() if s["licence"] != "none stated")      # v2.25: a layer without a known public licence has no licence_url
     assert "10 m" in names["GEDTM30"]["changes"]
     assert "CC BY 4.0" in names["GEDTM30"]["licence"] and "doi:10.5281/zenodo.14900180" in names["GEDTM30"]["credit"]
     assert "COPERNICUS" in names["Copernicus DEM GLO-30"]["credit"]
