@@ -147,7 +147,7 @@ def build_area_fixture(out_dir, seed=1):
                  height_method="osm_levels", height_source={"dataset": "OpenStreetMap", "id": "building:levels=3"}),
         Building(fid=2, osm="way/9002", poly=_rect(10, 28, 12, 12), name="Hipped house", tags={"roof:shape": "hipped"},
                  height_m=13.2, height_method="osm_height", height_source={"dataset": "OpenStreetMap", "id": "height tag"}),
-        Building(fid=3, osm="way/9003", poly=_rect(45, 5, 8, 6), height_m=8.0, height_method="default", height_source=src),
+        Building(fid=3, osm="way/9003", poly=_rect(-10, -15, 8, 6), height_m=8.0, height_method="default", height_source=src),      # south of the others and between them in x, so that it lies low on the phone screen of the e2e check, below the card (brief T05)
     ]
     coll = trails.collect(area_raw(), half)
     data = trails.build(coll, terrain, 600.0)

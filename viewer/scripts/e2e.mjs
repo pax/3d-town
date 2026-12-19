@@ -683,7 +683,7 @@ try {
     check('trails: one batch for each layer, not one object for each line', names.includes('hiking') && names.includes('hiking_casing') && names.includes('piste') && names.includes('lift') && names.length < 12, names.join());
     check('trails: the layer button shows', !(await page.$eval('#btn-layers', (e) => e.hidden)));
     // picking
-    const pos = await tr(page, 'screenOfLine', single.id);
+    let pos = await tr(page, 'screenOfLine', single.id);
     check('trails: a line is on screen', !!pos, JSON.stringify(pos));
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
@@ -694,6 +694,19 @@ try {
       && (await page.$('#route-mark svg')) !== null && /Lungime/.test(await page.textContent('#route-rows')) && /Punctul cel mai înalt/.test(await page.textContent('#route-rows'))
       && (await page.getAttribute('#route-osm', 'href')) === `https://www.openstreetmap.org/${single.routes[0]}`, await page.textContent('#route-rows'));
     check('trails: the link holds the route', (await hash(page)).includes(`s=${single.routes[0]}`), await hash(page));
+    // elevation profile (brief T05 item 4): only for a route with a chain; the hover marks the point on the route
+    const hasChain = Array.isArray(r0.chain) && r0.chain.length > 0;
+    check('trails: the profile shows for a route with a chain and not without', (await page.isVisible('#route-profile')) === hasChain, `chain ${hasChain}`);
+    if (hasChain) {
+      const svg = await page.locator('#route-profile-svg').boundingBox();
+      await page.mouse.move(svg.x + svg.width * 0.6, svg.y + svg.height / 2);
+      await settle(page);
+      check('trails: a hover on the profile marks a point on the route', (await page.getAttribute('#route-profile-dot', 'visibility')) === 'visible' && (await tr(page, 'batches')).find((b) => b.name === 'route_probe')?.visible === true);
+      await page.mouse.move(5, 5);
+      await settle(page);
+      check('trails: the mark goes away when the pointer leaves the profile', (await page.getAttribute('#route-profile-dot', 'visibility')) === 'hidden');
+    }
+    check('trails: the routes in the view include the selected line', (await tr(page, 'onScreen')).includes(single.routes[0]), (await tr(page, 'onScreen')).join());
     // stepping on a shared line
     if (shared) {
       await page.evaluate(() => window.__town.state()); // keep the page alive
@@ -715,6 +728,7 @@ try {
     const b1 = await tr(page, 'batches');
     check('trails: the layer switch hides the hiking lines and clears their selection', b1.filter((b) => b.name.startsWith('hiking')).every((b) => !b.visible) && b1.find((b) => b.name === 'lift')?.visible !== false && (await tr(page, 'route')) === null);
     check('trails: the link lists the layer that is off', (await hash(page)).includes('l=hiking'), await hash(page));
+    pos = await tr(page, 'screenOfLine', single.id); // the first click may have framed the route: the view moved
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
     check('trails: a hidden line cannot be picked', (await tr(page, 'route')) === null);
@@ -723,6 +737,7 @@ try {
     await page.check('#layers [data-key="winter"] input');
     await settle(page);
     check('trails: the winter switch sets w=1 and the winter class', (await hash(page)).includes('w=1') && (await page.evaluate(() => document.documentElement.classList.contains('winter'))) && (await tr(page, 'winter')) === true);
+    pos = await tr(page, 'screenOfLine', single.id);
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
     // the link restores the selection, the layers and the winter look

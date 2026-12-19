@@ -108,9 +108,9 @@
         "buildings": 3,
         "tree_instances": 0,
         "path": "tiles/1_1.glb",
-        "sha256": "b80aa0aac61f534a59b8392c5cc9149d0a40683035371dd729685d0e237b99a7",
-        "bytes": 83228,
-        "gzip_bytes": 21770
+        "sha256": "8cdbac785664619410bae146acd863fa1eccf465e23bc4d556904767d459bd66",
+        "bytes": 83964,
+        "gzip_bytes": 21844
       },
       {
         "id": "2_1",
@@ -185,14 +185,14 @@
   "files": {
     "overview": {
       "path": "overview.glb",
-      "sha256": "f3eb8adc85ada9381320fd270a7c28896fa371168ae3a201b87e27e817b32f17",
+      "sha256": "c5428c07f0f8c96273fe60a1e0572c09936ba73319fca86ef45809778a317d46",
       "bytes": 156056,
-      "gzip_bytes": 30824
+      "gzip_bytes": 30829
     },
     "buildings": {
       "path": "buildings.json",
-      "sha256": "d4503ecdc7d9187df6d41c97d27021e5798fd8156b00653614494c0e2f5b711e",
-      "bytes": 898
+      "sha256": "531a4a4b4a197001e065cf43b6a5913a7101ea4151517298c44c3a9a09134309",
+      "bytes": 899
     },
     "routes": {
       "path": "routes.json",
@@ -244,6 +244,7 @@
         "piste": 0.3,
         "lift": 0.24
       },
+      "supports_added": 0,
       "trees": 25
     }
   },
