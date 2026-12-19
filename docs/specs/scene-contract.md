@@ -367,7 +367,7 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Pin of a joined feature:** `xz` is the representative point of the building (`centroid` of its record) and `y` is the absolute height of the building's top (ridge) in scene coordinates. The source point stays in a new key `src_xz`. A free pin is unchanged.
 - **Sources:** a layer entry in `manifest.sources` has `licence_url` when its licence is a known public licence (ODbL 1.0, CC BY 4.0, CC0 1.0, CDLA-Permissive-2.0, Apache-2.0, CC BY-SA 4.0); for a combined licence, the URL of the first known one. Else no `licence_url`.
 
-## v2.27: polygon layers as lines on the terrain (proposed 2026-12-19, brief 84)
+## v2.27: polygon layers as lines on the terrain (accepted 2026-12-19, from brief 84)
 
 - **Input:** GISint layers with `Polygon` or `MultiPolygon` geometry: `uat-ancpi` (administrative units), `protected-areas`, `neighbourhoods`. A layer holds one geometry type; the build stops on a mixed layer. A neighbourhoods feature with a `Point` geometry is skipped (count it in the log).
 - **Build:** each polygon is projected, clipped to the town box, and its boundary inside the box is kept as lines (the box edge is not a boundary). Each line is simplified to 2 m, sampled every 5 m or less, and draped: `y` = terrain height + 1.5 m. A polygon whose boundary does not cross the box but which holds the whole box gets no line and is listed in `around` (for example the town's own UAT).
@@ -408,5 +408,5 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.24 (2026-12-19): optional `views` and `thumb_camera` in `town.yaml` and the manifest; "Vederi" in the town menu; thumbnails from `thumb_camera`.
 - v2.25 (2026-12-19): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.
 - v2.26 (2026-12-19): the `changes` and `caveat` texts of `manifest.sources` are in Romanian (the viewer showed English inside Romanian sentences). No field changes.
-- v2.27 (2026-12-19, proposed): polygon layers (`uat-ancpi`, `protected-areas`, `neighbourhoods`) as draped lines with labels in `layers.json`; `geometry` and `around` on a layer record.
+- v2.27 (2026-12-19): polygon layers (`uat-ancpi`, `protected-areas`, `neighbourhoods`) as draped lines with labels in `layers.json`; `geometry` and `around` on a layer record.
 - v2.28 (2026-12-19, accepted, brief 78): `roof_source.method` may be `"override"` (a reviewed roof colour from `overrides/heights.json`); `roof_shape` may be `pyramidal` or `hipped` from a reviewed roof shape. No other field changes. Viewer: the card says "verificată după fotografii", and the colour overlay has a fifth class "Verificată după fotografii" (`colourSource` = `reviewed`).
