@@ -289,7 +289,7 @@ def _build_town(town_yaml, out_dir, cfg):
         buildings.append(Building(
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name") or parent_name.get(it.get("parent")), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],
-            eave_hint=it["eave_hint"], height_method=it["height_method"], height_source=it["height_source"],
+            eave_hint=it["eave_hint"], roof_ov=it.get("roof_ov"), height_method=it["height_method"], height_source=it["height_source"],
             source=it.get("source"), anchor=it.get("anchor"), parent=it.get("parent"),
             parent_name=parent_name.get(it.get("parent"))))
 

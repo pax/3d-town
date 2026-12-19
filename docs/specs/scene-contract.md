@@ -224,7 +224,7 @@ Schema 2, `overview.glb`: per tile `ovt_<id>` (terrain, 20 m cells, vertex colou
 ## v2.10: roof colour from aerial imagery (accepted 2026-12-16, from briefs 35 and 36)
 
 - **`town.yaml`:** `aerial: {roof_colour: true}`; off by default. With the switch off the release is unchanged. A build never fetches: `python -m pipeline aerial-fetch <town.yaml>` pins the image first.
-- **`buildings.json` record, optional:** `roof_colour` (`#rrggbb`, the colour the scene used), `roof_family` (`red`, `brown`, `grey`, `light`), `roof_source` = `{method: "roof_colour/1:trusted" | "roof_colour/1:neighbour", px?, score?}`. Absent = palette colour. Landmark models keep their specified colours.
+- **`buildings.json` record, optional:** `roof_colour` (`#rrggbb`, the colour the scene used), `roof_family` (`red`, `brown`, `grey`, `light`), `roof_source` = `{method: "roof_colour/1:trusted" | "roof_colour/1:neighbour" | "override", px?, score?}` (`override`: v2.28). Absent = palette colour. Landmark models keep their specified colours.
 - **`manifest.sources[]`:** one entry for the image source, with `credit`, `licence`, `licence_url`, `release`, `url`, `changes` and `caveat` (the service states no licence of its own).
 - **`manifest.stats.aerial`:** `dataset`, `service`, `image_date`, `fetched`, `method`, `pinned`, `shift_m`, `fit`, `buildings`, `by_result`, `trusted_by_family`.
 - **Viewer:** the card row "Culoarea acoperișului" says "din ortofoto 2017–2020", or "după acoperișurile vecine, din ortofoto 2017–2020". It never says "real colour".
@@ -409,3 +409,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.25 (2026-12-19): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.
 - v2.26 (2026-12-19): the `changes` and `caveat` texts of `manifest.sources` are in Romanian (the viewer showed English inside Romanian sentences). No field changes.
 - v2.27 (2026-12-19, proposed): polygon layers (`uat-ancpi`, `protected-areas`, `neighbourhoods`) as draped lines with labels in `layers.json`; `geometry` and `around` on a layer record.
+- v2.28 (2026-12-19, proposed, brief 78): `roof_source.method` may be `"override"` (a reviewed roof colour from `overrides/heights.json`); `roof_shape` may be `pyramidal` or `hipped` from a reviewed roof shape. No other field changes. Viewer follow-up (not done in brief 78): `labels.ts` and `colourSource` in `town.ts` treat every `method` that does not end in `:trusted` as "neighbour", so the card says "after the neighbour roofs, from the orthophoto" for an override. It should say "reviewed colour".

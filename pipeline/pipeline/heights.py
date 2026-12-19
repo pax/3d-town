@@ -5,6 +5,7 @@ The match rule comes from scripts/audit_heights.py: IoU >= 0.65 in EPSG:3035, un
 from collections import Counter, defaultdict
 import json
 import logging
+import re
 from pathlib import Path
 from statistics import median
 
@@ -157,6 +158,31 @@ def eubucco_only(polys_3035, rows):
     return keep
 
 
+ROOF_OVERRIDE_SHAPES = ("cone", "pyramid", "hip", "gable", "flat")
+ROOF_PITCH_RANGE = (20.0, 80.0)
+
+
+def roof_override(osm, ov):
+    """Brief 78: the reviewed roof of one outline, from the optional keys `roof_shape`, `roof_pitch_max_deg`, `roof_colour` of an
+    override entry. Return a dict of the keys that are set, or None. A bad value raises: a reviewed value must not be dropped quietly."""
+    out = {}
+    if "roof_shape" in ov:
+        if ov["roof_shape"] not in ROOF_OVERRIDE_SHAPES:
+            raise ValueError(f"{osm}: roof_shape {ov['roof_shape']!r} is not one of {ROOF_OVERRIDE_SHAPES}")
+        out["roof_shape"] = ov["roof_shape"]
+    if "roof_pitch_max_deg" in ov:
+        deg = float(ov["roof_pitch_max_deg"])
+        if not ROOF_PITCH_RANGE[0] <= deg <= ROOF_PITCH_RANGE[1]:
+            raise ValueError(f"{osm}: roof_pitch_max_deg {deg} is outside {ROOF_PITCH_RANGE}")
+        out["roof_pitch_max_deg"] = deg
+    if "roof_colour" in ov:
+        c = str(ov["roof_colour"])
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", c):
+            raise ValueError(f"{osm}: roof_colour {c!r} is not #rrggbb")
+        out["roof_colour"] = c.lower()
+    return out or None
+
+
 def load_overrides(folder):
     path = Path(folder) / "heights.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -179,6 +205,9 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
                       height_source={"dataset": "towns overrides", "note": ov.get("note", "")})
             if ov.get("eave_m"):
                 it["eave_hint"] = float(ov["eave_m"])
+            roof = roof_override(it["osm"], ov)
+            if roof:
+                it["roof_ov"] = roof
         elif h_tag and MIN_H <= h_tag <= MAX_H:
             it.update(height_m=h_tag, height_method="osm_height",
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
