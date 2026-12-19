@@ -1,7 +1,7 @@
 """Brief 81, contract v2.23: layers.json (file choice and joins)."""
 from shapely import Point, box
 
-from pipeline.layers import join_all, layers_text, pick
+from pipeline.layers import join_all, layers_text, licence_url, pick
 from pipeline.scene import Building
 
 BOX = (25.0, 45.0, 25.1, 45.1)
@@ -50,3 +50,21 @@ def test_join_rules():
 def test_text_keeps_field_order():
     t = layers_text({"layers": [{"fields": {"b": "1", "a": "2"}}]})
     assert t.index('"b"') < t.index('"a"')
+
+
+def test_inside_skips_a_building_with_another_lmi_code():
+    church = _b(1, box(0, 0, 10, 10), "way/1", {"ref:RO:LMI": "BV-II-m-A-1"})
+    plain = _b(2, box(30, 0, 40, 10), "way/2")
+    a = _f(osm="node/7", lmi="BV-II-m-A-2", coord_quality="exact", p=Point(5, 5))       # another code: free pin
+    b = _f(osm="node/7", lmi="BV-II-m-A-1", coord_quality="exact", p=Point(5, 5))       # same code: joins
+    c = _f(osm="node/8", coord_quality="exact", p=Point(35, 5))                           # no code on the building: joins
+    join_all([a, b, c], [church, plain], {})
+    assert [x.get("fid") for x in (a, b, c)] == [None, 1, 2]
+    assert b["rp"] == (5.0, 5.0)
+
+
+def test_licence_url():
+    assert licence_url("ODbL 1.0") == "https://opendatacommons.org/licenses/odbl/1-0/"
+    assert licence_url("CC BY-SA 4.0").endswith("by-sa/4.0/")
+    assert licence_url("CC BY 4.0; ODbL 1.0").endswith("by/4.0/")
+    assert licence_url("none stated") is None
