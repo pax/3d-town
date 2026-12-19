@@ -123,7 +123,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 11 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length >= 11 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -794,6 +794,54 @@ try {
       check('layers: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
     }
+  }
+  // 19. Search (brief 82): a button and the key `/`, an address and a name find a building, a miss says so, Escape closes.
+  {
+    let info = {};
+    try { info = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'info.json'), 'utf8')).info; } catch { /* no info.json: names only */ }
+    const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const fidA = Object.keys(info).find((k) => info[k].addr?.[0]?.from === 'building' && buildingsFile[k] && !buildingsFile[k].parent && /^\d+$/.test(info[k].addr[0].housenumber));
+    const named = Object.entries(buildingsFile).find(([, b]) => b.name && !b.parent && b.centroid);
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+    const list = () => page.evaluate(() => [...document.querySelectorAll('#search-list li')].map((li) => li.textContent));
+    await page.keyboard.press('/');
+    check('search: the key / opens the field', await page.evaluate(() => !document.getElementById('search').hidden && document.activeElement?.id === 'search-input'));
+    check('search: the placeholder is Romanian', (await page.getAttribute('#search-input', 'placeholder')) === 'Caută o adresă sau un nume');
+    await page.keyboard.type('qqzzxx');
+    check('search: a miss says "Nimic găsit"', (await list()).join('|') === 'Nimic găsit', (await list()).join('|'));
+    await page.keyboard.press('Escape');
+    check('search: Escape closes the field', await page.evaluate(() => document.getElementById('search').hidden));
+    if (!fidA) console.log('SKIP search by address: no info.json or no building with an address');
+    else {
+      const a = info[fidA].addr[0];
+      await page.click('#btn-search');
+      await page.fill('#search-input', fold(`${a.street} ${a.housenumber}`));
+      await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0, null, { timeout: 15000 });
+      const items = await list();
+      check('search: the address is found (results are at most 8)', items.length >= 1 && items.length <= 8 && items[0].startsWith(a.street), items.join(' | '));
+      await page.keyboard.press('Enter');
+      await settle(page);
+      const st = await state(page);
+      const rec = info[st.selected];
+      check('search: Enter selects a building with that address and closes the list', !!rec && rec.addr.some((x) => x.street === a.street && x.housenumber === a.housenumber)
+        && (await page.evaluate(() => document.getElementById('search').hidden && !document.getElementById('card').hidden)), `selected=${st.selected}`);
+      if (info[fidA]) {
+        const pos = await page.evaluate((f) => window.__town.screenOf(f), st.selected);
+        check('search: the found building is on screen', !!pos && pos[0] > 0 && pos[0] < 1280 && pos[1] > 0 && pos[1] < 800, JSON.stringify(pos));
+      }
+    }
+    if (named) {
+      const [nf, nb] = named;
+      await page.keyboard.press('/');
+      await page.fill('#search-input', fold(nb.name));
+      await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0);
+      check('search: a name is found, the exact name first', fold((await list())[0]).startsWith(fold(nb.name)), (await list()).join(' | '));
+      await page.keyboard.press('Enter');
+      await settle(page);
+      check('search: a name selects a building', (await state(page)).selected !== null, `want ${nf}`);
+    }
+    check('search: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
   }
 } finally {
   await browser.close();

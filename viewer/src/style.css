@@ -48,8 +48,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #card, #pincard { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); top: 56px; width: min(340px, calc(100vw - 80px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 #card h2, #pincard h2 { margin: 0 72px 2px 0; font-size: 18px; }
 #card p, #pincard p { margin: 2px 0; }
-#card-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font-size: 22px; box-shadow: none; background: transparent; }
-#card-share { position: absolute; top: 8px; right: 44px; width: 32px; height: 32px; box-shadow: none; background: transparent; }
+#card-close { position: sticky; float: right; z-index: 1; top: -6px; margin: -6px -8px 0 0; width: 32px; height: 32px; font-size: 22px; box-shadow: 0 0 0 4px var(--panel); background: var(--panel); }
+#card-share { position: sticky; float: right; z-index: 1; top: -6px; margin: -6px 4px 0 0; width: 32px; height: 32px; box-shadow: 0 0 0 4px var(--panel); background: var(--panel); }
 #card-share svg { width: 20px; height: 20px; pointer-events: none; }
 #card-locate { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 #toast #toast-action { margin-left: 12px; padding: 2px 8px; border: 0; border-radius: 999px; background: #fff; color: #1f2a30; font: inherit; font-weight: 600; cursor: pointer; }

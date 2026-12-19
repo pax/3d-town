@@ -108,13 +108,14 @@ export function createSearch(o: Opts) {
   /** Build the index again from what has loaded. Cheap to skip: it runs only when info or the layer switches changed. */
   function rebuild(): void {
     const info = o.info.map();
+    const on = o.layers.on();
+    const k = `${o.layers.layers.length}:${on.join(',')}`;
+    if (!(info && !withInfo) && k === layerKey) return;
     const t = performance.now();
     if (info && !withInfo) {
       base = buildIndex(o.buildings, o.groups, info);
       withInfo = true;
     }
-    const on = o.layers.on();
-    const k = `${o.layers.layers.length}:${on.join(',')}`;
     if (k !== layerKey) {
       layerKey = k;
       layerPart = layerEntries(o.layers.layers, on, o.buildings, o.groups);
