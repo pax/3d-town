@@ -842,3 +842,11 @@
 - **Measured (agent, headless Chromium):** Brașov 2,305 entries (152 names, 1,572 addresses, 581 POIs), index 4.8 ms, +740 KB heap, 0.2 ms a query; Cluj 3,022 entries, 3.7 ms, +830 KB. The first view loads nothing more. Merged `main`: `pnpm build`, 81 unit tests, e2e Brașov and fixture ALL PASSED (overseer).
 - **Hard:** the card close and Share buttons were absolute inside the scrolling card; on a long phone card the close button went to y = −278 px. Now sticky.
 - **Decided (overseer):** report screenshots stay out of git (no report has PNGs); they are in `work/search-82/82-shots/` on geana. Cost of the alternative: 3.7 MB in the history for each report.
+
+### 2026-12-19 — Brief 74: the tracked lock wins on a replay; SOURCE_DATE_EPOCH; tested quick start (Sonnet; overseer merged)
+
+- **Measured (agent):** a full test suite leaves `SOURCES.json` (sha `a8cbe4ed…`) and `pipeline/sources.lock.json` (sha `2535c69f…`) byte-identical with the same mtimes. The old backlog line "build tests rewrite `SOURCES.json`" is no longer true. Full suite: 549 passed, 30 skipped, 7 failed on a missing `import os` that the agent had added; after the fix the 7 tests and the new ones passed (not a second full run).
+- **Done:** `fetch._merge` stops when the tracked lock pins a name with another sha256, before any write. `built` comes from `SOURCE_DATE_EPOCH` when set. `README.md` has a "Quick start" (fixture), run in a clean clone on the data disk: fixture build, `pnpm install --frozen-lockfile`, dev server, a screenshot of nine buildings. The guide's Sibiu section says to run `aerial-fetch` first or to remove the `aerial` line; a paragraph tells a replay from an update.
+- **Overseer at the merge:** regenerated the committed fixtures (`fixture-py`, `fixture-tiled`): only `stats.selections` is new.
+- **Decided:** the lock in git is the truth for a replay. Cost of the alternative (the machine registry wins): a fresh machine can rewrite the tracked lock without notice (audit finding 5).
+- **Not run:** `uv sync` on a fresh machine (network), a real download, a real-town build from an empty cache.
