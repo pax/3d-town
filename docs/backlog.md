@@ -199,6 +199,26 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] EUBUCCO licence filter: `heights.load_eubucco` does not read `geometry_source` (two non-ODbL sources, Prague and Abruzzo; no effect in Romania).
 - [~] (first version written, brief 40, `docs/guide/`; not tested end to end, no town outside Romania built) Reproduction guide for other people, worldwide (owner, 2026-12-16): `docs/guide/` or a README section that takes a reader from a clean machine to a built town. Contents: the requirements; how to add a town (`town.yaml`, `index.json`); where each source comes from and what replaces it outside Romania and outside Europe (OSM extract from Geofabrik; EUBUCCO covers the EU only, so name the alternatives such as 3D-GloBFP, Overture or the Microsoft and Google open building heights, with their licences and limits; GEDTM30 and Copernicus GLO-30 are global); the projection (the code uses Stereo 70, EPSG:3844: a town elsewhere needs a local metric CRS, so the CRS must become a `town.yaml` setting first); what is Romania-specific in the code (Romanian UI copy, name tests such as "Turnul" and "Bastionul", heritage tag `ref:RO:LMI`); how to write a landmark spec; the licences and attribution of a release. Before writing: run the guide once on a town outside Romania as the test, and list every step that fails. Write it when the look work settles; the data sources document (`docs/data-sources.md`) is the base.
 
+## Area scenes (track T: trails, ski slopes, lifts)
+
+Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First area: Poiana Brașov + Postăvaru, 7 × 7 km.
+
+- [x] Brief T01: feasibility measured (2026-12-18).
+- [x] Brief T02: `kind: area`, T1 on open ground, 1,000 m tiles, 20 m grid, forest for each tile (2026-12-18).
+- [x] Brief T03: `routes.json`, `places.json`, piste bands, lift supports (2026-12-19).
+- [x] Brief T04: viewer: route lines, layer menu, winter look, route card, labels (2026-12-19). Checked in Chrome on a real GPU (Apple M1 Pro): the scene loads, no console error.
+- [~] (3d-ro-1812-hiking, 2026-12-19, trails) Brief T05: polish batch (gondola cable under the ground, winter bands weak at home zoom, label overlap, elevation profile in the route card, phone card hides the route, legend size).
+- [ ] Brief T06: the owner's own tracks (GPX) as a private heat overlay (`trails.md` §12). Written; starts after T05.
+- [ ] The step between the overview and a loaded tile: the overview has no trees (colour differs by 3 to 4 % only). Design task: a canopy texture or a tree fade.
+- [ ] Wider extent: a square of about 16 × 15 km holds the approaches from Brașov, Râșnov and Timișu de Jos (report T01 §A.0). Not measured as a build.
+- [ ] Assumed values to check on the ground or on photos: piste band width (30 m), pylon heights, the snow line of the winter look.
+- [ ] The other 11 towns were not rebuilt on the branch (Brașov and Sibiu keep their bytes).
+- [ ] `fixture-area` e2e: one phone check fails ("the tapped building was in the card area"): the three fixture buildings sit above the card. Move a building in the fixture.
+- [ ] At the merge to `main`: give the contract section `vA.1` its `v2.x` number; add the area to the deploy list.
+- Waits for owner: merge of branch `trails` to `main` (four briefs, towns keep their bytes), then push and upload.
+- Waits for owner: bike trails. OSM holds no bike route around Poiana Brașov. Send GPX files of your own rides or of the community (with the author's permission). Platform tracks (Trailforks, Komoot) need your yes for each use (`CLAUDE.md`).
+- Waits for owner: Strava. The bulk export holds GPX and FIT files. The importer of brief T06 reads GPX only; FIT needs a new dependency (your yes).
+
 ## Needs a person
 
 
