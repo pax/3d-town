@@ -1,4 +1,4 @@
-// Pictures of an area scene. Env: TOWN (default poiana-brasov), OUT (folder), PORT, VIEWS="name=hash;..." (hash without t=), W/H (size), CLICK=selector to click before the picture; HOVER=fraction (0 to 1) to hover over the elevation profile before the picture.
+// Pictures of an area scene. Env: TOWN (default poiana-brasov), OUT (folder), PORT, VIEWS="name=hash;..." (hash without t=), W/H (size), CLICK=selector to click before the picture; CLICKLINE=line id (or a comma list: the first that is on screen) to click (a route is then selected by a click); HOVER=fraction (0 to 1) to hover over the elevation profile before the picture.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, openView, settle, startServer } from './lib.mjs';
@@ -17,6 +17,14 @@ try {
     await settle(page);
     if (process.env.CLICK) {
       await page.click(process.env.CLICK);
+      await settle(page);
+    }
+    if (process.env.CLICKLINE) {
+      const pos = await page.evaluate((ids) => { for (const id of ids) { const p = window.__town.trails.screenOfLine(id); if (p && p[0] < window.innerWidth - 70 && p[0] > 360 - 360 + 5) return p; } return null; }, process.env.CLICKLINE.split(',').map(Number));
+      if (pos) await page.mouse.click(pos[0], pos[1]);
+      else console.log('line not on screen');
+      await settle(page);
+      await page.waitForTimeout(700);      // the framing animation
       await settle(page);
     }
     if (process.env.HOVER) {

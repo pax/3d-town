@@ -530,6 +530,46 @@ async function start(): Promise<void> {
     const a = $<HTMLAnchorElement>('route-osm');
     if (ROUTE_KEY.test(key)) a.href = osmUrl(key);
   }
+  /** Frame the selected route (brief T05 item 5). The free area is the screen without the card: above the sheet on a phone, right of the card elsewhere.
+   *  A route that is mostly outside it moves into it, and the view zooms out when the route is larger than the free area. */
+  function frameRoute(key: string): void {
+    const r = trails?.data.routes[key];
+    if (!trails || !r) return;
+    const pts: [number, number, number][] = [];
+    for (const id of r.lines) {
+      const l = trails.data.lines[String(id)];
+      if (l) for (let i = 0; i + 2 < l.xyz.length; i += 3) pts.push([l.xyz[i]!, l.xyz[i + 1]!, l.xyz[i + 2]!]);
+    }
+    if (!pts.length) return;
+    const rect = canvas.getBoundingClientRect();
+    const cardRect = $('route-card').getBoundingClientRect();
+    const phone = phoneLayout.matches;
+    const free = phone
+      ? { l: 8, r: rect.width - 60, t: 56, b: Math.max(120, cardRect.top - rect.top - 12) }
+      : { l: cardRect.right - rect.left + 16, r: rect.width - 70, t: 16, b: rect.height - 40 };
+    const project = (): { x: number; y: number }[] =>
+      pts.map(([x, y, z]) => {
+        const v = new Vector3(x, y, z).project(cam.camera);
+        return { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
+      });
+    const bbox = (q: { x: number; y: number }[]) => ({
+      x0: Math.min(...q.map((p) => p.x)), x1: Math.max(...q.map((p) => p.x)), y0: Math.min(...q.map((p) => p.y)), y1: Math.max(...q.map((p) => p.y)),
+    });
+    const q = project();
+    const inside = q.filter((p) => p.x >= free.l && p.x <= free.r && p.y >= free.t && p.y <= free.b).length / q.length;
+    if (inside >= (phone ? 0.95 : 0.5)) return;
+    const from = { ...cam.view };
+    for (let pass = 0; pass < 2; pass++) {      // the ground height under the view centre changes with the pan, so the second pass corrects the first
+      const b = bbox(project());
+      const fit = Math.min((free.r - free.l) / Math.max(b.x1 - b.x0, 1), (free.b - free.t) / Math.max(b.y1 - b.y0, 1)) * 0.92;
+      if (pass === 0 && fit < 1) cam.set({ zoom: cam.view.zoom * fit });
+      const c = bbox(project());
+      cam.panByPixels((free.l + free.r) / 2 - (c.x0 + c.x1) / 2, (free.t + free.b) / 2 - (c.y0 + c.y1) / 2);
+    }
+    const to = { ...cam.view };
+    cam.set(from);
+    cam.animateTo(to, 350);
+  }
   /** The elevation profile of a route with a chain. A hover or a touch on it marks the point on the route in the scene. */
   let profile: Profile | null = null;
   function renderProfile(r: Route): void {
@@ -1007,6 +1047,7 @@ async function start(): Promise<void> {
         const lineDepth = lh.point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
         if (!hit || lineDepth <= hit.distance + 1) {
           selectRoute(stepRoute(lh.line.routes, state.route ?? null));
+          if (state.route) frameRoute(state.route);
           return;
         }
       }
