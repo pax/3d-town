@@ -7,6 +7,7 @@ buffer_m: 0          # a tiled scene has no context ring
 forest: true         # woods lie in the window (176,000 m2 in the 1 km window of brief 65)
 eubucco_region: RO12
 seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}
 # eubucco_transfer off: 99.7 % of the untagged buildings match one to one. eubucco_fill off: 2.4 % of the EUBUCCO area has no OSM outline (measured, brief 66); fill gives flat roofs (report 65).
