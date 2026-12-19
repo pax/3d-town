@@ -422,11 +422,11 @@ def eubucco_changes(buildings):
     matched = sum(b.height_method == "eubucco_estimate" and b.osm is not None for b in buildings)
     area = sum(b.height_method == "eubucco_area" for b in buildings)
     added = sum(b.osm is None and bool(b.source) for b in buildings)
-    parts = [f"{label}: {n}" for label, n in (("heights matched to OSM outlines (IoU >= 0.65, unique)", matched),
-                                             ("heights transferred by overlap area", area),
-                                             ("footprints added without an OSM building", added)) if n]
+    parts = [f"{label}: {n}" for label, n in (("înălțimi potrivite cu contururi OSM (IoU >= 0,65, unic)", matched),
+                                             ("înălțimi preluate după suprafața de suprapunere", area),
+                                             ("amprente adăugate fără clădire OSM", added)) if n]
     if not added:
-        parts.append("the footprints are not used")
+        parts.append("amprentele nu sunt folosite")
     text = "; ".join(parts)
     return text[0].upper() + text[1:]
 
@@ -442,7 +442,7 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
         {"name": "OpenStreetMap", "release": f"Geofabrik {extract}, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
          "licence": "ODbL 1.0", "licence_url": odbl, "credit": "© OpenStreetMap contributors",
          "url": "https://www.openstreetmap.org/copyright", "download": osm_url,
-         "changes": "Cropped to the town, footprints clipped and simplified (0.1 m), buildings extruded"},
+         "changes": "Decupat la oraș; amprente tăiate și simplificate (0,1 m); clădiri extrudate"},
     ]
     if eub_src is not None:
         credit.append(
@@ -452,14 +452,14 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
-                  "changes": (f"Resampled to a 10 m grid (5 x 5 grey opening, cubic spline, {crs})" if terrain_src == "glo30"
-                              else "Used only to check GEDTM30 (test T1); no height of the scene comes from it"),
+                  "changes": (f"Reeșantionat pe o grilă de 10 m (deschidere gri 5 x 5, spline cubic, {crs})" if terrain_src == "glo30"
+                              else "Folosit doar pentru a verifica GEDTM30 (testul T1); nicio înălțime din scenă nu vine din el"),
                   "credit": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
                   "url": dem_src[0]["url"]}
     if terrain_src == "gedtm30":
         credit.append({"name": "GEDTM30", "release": f"v1.2, window sha256 {gedtm_src['sha256'][:12]}, ETag {gedtm_src['etag']}",
                        "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-                       "changes": f"Resampled to a 10 m grid (cubic spline, {crs})",
+                       "changes": f"Reeșantionat pe o grilă de 10 m (spline cubic, {crs})",
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)

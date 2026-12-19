@@ -55,13 +55,13 @@ def test_credit_text_fill_off():
     bs = [osm(1, "way/1", height_method="eubucco_estimate"), osm(2, "way/2", height_method="eubucco_estimate"),
           osm(3, "way/3", height_method="eubucco_area"), osm(4, "way/4")]
     t = eubucco_changes(bs)
-    assert "eights matched to OSM outlines (IoU >= 0.65, unique): 2" in t
-    assert "heights transferred by overlap area: 1" in t
-    assert "footprints added" not in t and t.endswith("the footprints are not used")
+    assert t.startswith("Înălțimi potrivite cu contururi OSM (IoU >= 0,65, unic): 2")
+    assert "înălțimi preluate după suprafața de suprapunere: 1" in t
+    assert "amprente adăugate" not in t and t.endswith("amprentele nu sunt folosite")
 
 
 def test_credit_text_fill_on_and_zero_parts_left_out():
     bs = [eub(1, "a-0"), eub(2, "b-0", 20)]
     t = eubucco_changes(bs)
-    assert "ootprints added without an OSM building: 2" in t
-    assert "not used" not in t and "transferred" not in t and "matched" not in t
+    assert "mprente adăugate fără clădire OSM: 2" in t
+    assert "nu sunt folosite" not in t and "preluate" not in t and "potrivite" not in t

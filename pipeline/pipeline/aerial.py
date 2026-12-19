@@ -677,8 +677,8 @@ def credit_entry(stats):
     """The `manifest.sources` entry of the imagery."""
     return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
             "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
-            "changes": "Roof colours: the family of each roof read from the image (median colour of the roof pixels, trees and shadows masked), "
-                       "set as a palette tone moved toward the sample; no image pixel is stored",
-            "caveat": "the dataset is CC BY 4.0; the display service itself states no licence",
-            **({"changes_trees_green": "Trees and yard green: crown positions and green ground patches read from the image (vegetation mask, shadows "
-                                       "excluded) and drawn as scene geometry; no image pixel is stored"} if stats.get("trees_green") else {})}
+            "changes": "Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
+                       "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat",
+            "caveat": "setul de date are licența CC BY 4.0; serviciul de afișare nu declară o licență proprie",
+            **({"changes_trees_green": "Copaci și verdeața curților: pozițiile coroanelor și petele verzi de teren citite din imagine (mască de vegetație, fără "
+                                       "umbre) și desenate ca geometrie; niciun pixel din imagine nu este păstrat"} if stats.get("trees_green") else {})}
