@@ -19,8 +19,8 @@ import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEsti
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
-import { Trails, loadTrails } from './trails';
-import { LAYERS, PROFILE_BOX, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
+import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
+import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -155,6 +155,16 @@ async function start(): Promise<void> {
       notice = 'Traseele nu s-au putut încărca.';
     }
   }
+  // The owner's own tracks (private release only): a heat layer, off until the owner turns it on. A failure leaves the scene without it.
+  let tracks: TracksLayer | null = null;
+  if (trails && m.files.tracks) {
+    try {
+      tracks = new TracksLayer(await loadTracks(`${root}${townId}`, m.files.tracks));
+    } catch (e) {
+      console.error('tracks:', e);
+      notice = notice ?? 'Urmele nu s-au putut încărca.';
+    }
+  }
   document.title = `${m.name} 3D`;
   $('town-name').textContent = m.name;
 
@@ -163,6 +173,7 @@ async function start(): Promise<void> {
   scene.background = new Color('#dfe6ea');
   scene.add(town.root);
   if (trails) scene.add(trails.group);
+  if (tracks) scene.add(tracks.group);
   scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 0.95));
   scene.add(new AmbientLight(0xffffff, 0.35));
 
@@ -241,6 +252,7 @@ async function start(): Promise<void> {
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
     layersOff: trails ? (initial.layersOff ?? []) : [],
     winter: !!trails && !!initial.winter,
+    tracks: !!tracks && !!initial.tracks,
     route: null,
   };
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
@@ -264,6 +276,7 @@ async function start(): Promise<void> {
     requestAnimationFrame(() => {
       pending = false;
       trails?.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
+      tracks?.update(cam.width, cam.height);
       renderer.render(scene, cam.camera);
       trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
       frames++;
@@ -346,6 +359,7 @@ async function start(): Promise<void> {
     settleTimer = 0;
     if (trails) {
       trails.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
+      tracks?.update(cam.width, cam.height);
       trails.refreshOcclusion(cam.camera, terrainMeshes(town));
       requestRender();
     }
@@ -715,6 +729,10 @@ async function start(): Promise<void> {
   const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
   const layerBoxes = new Map<LineKind, HTMLInputElement>();
   const winterBox = layersMenu.querySelector<HTMLInputElement>('[data-key="winter"] input')!;
+  const tracksRow = layersMenu.querySelector<HTMLElement>('[data-key="tracks"]')!;
+  const tracksBox = tracksRow.querySelector('input')!;
+  const tracksKinds = $('track-kinds');
+  const tracksKindBoxes = new Map<string, HTMLInputElement>();
   function fillTrailLegend(): void {
     legendUl.replaceChildren();
     if (!trails) return;
@@ -744,6 +762,17 @@ async function start(): Promise<void> {
     if (!trails) return;
     state.layersOff = LAYERS.map((l) => l.key).filter((k) => !trails!.on[k]);
     state.winter = trails.winter;
+    state.tracks = !!tracks?.isOn();
+  }
+  /** The layer "Urmele mele" (own tracks): on or off, and the kinds shown. */
+  function applyTracks(on: boolean): void {
+    if (!tracks) return;
+    tracks.setOn(on);
+    tracksBox.checked = on;
+    tracksKinds.hidden = !on || tracksKindBoxes.size < 2;
+    syncLayerState();
+    requestRender();
+    scheduleHash();
   }
   function applyLayer(kind: LineKind, on: boolean): void {
     if (!trails) return;
@@ -770,6 +799,7 @@ async function start(): Promise<void> {
   }
   if (trails) {
     // The button exists only in an area scene: a town keeps its ten buttons.
+    const want = { winter: !!state.winter, tracks: !!state.tracks };      // `syncLayerState` overwrites the state while the switches are applied
     const layersBtn = document.createElement('button');
     layersBtn.id = 'btn-layers';
     layersBtn.type = 'button';
@@ -792,8 +822,27 @@ async function start(): Promise<void> {
       trails.setLayer(k, false);
       layerBoxes.get(k)!.checked = false;
     }
+    if (tracks) {
+      tracksRow.hidden = false;
+      tracksBox.addEventListener('change', () => applyTracks(tracksBox.checked));
+      // A filter by kind, only when the file holds more than one kind.
+      for (const k of trackKindsIn(tracks.data.tracks)) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = true;
+        label.append(box, `${k.label} (${k.n})`);
+        box.addEventListener('change', () => {
+          tracks!.setKinds(TRACK_KINDS.filter((t) => tracksKindBoxes.get(t.key)?.checked).map((t) => t.key));
+          requestRender();
+        });
+        tracksKindBoxes.set(k.key, box);
+        tracksKinds.append(label);
+      }
+      if (want.tracks) applyTracks(true);
+    }
     setWinterLook(false, snowBase);
-    if (state.winter) applyWinter(true);
+    if (want.winter) applyWinter(true);
     fillTrailLegend();
     layersBtn.hidden = false;
     refreshLegend = () => {
@@ -1084,6 +1133,7 @@ async function start(): Promise<void> {
     if (trails) {
       for (const l of LAYERS) if (layerBoxes.has(l.key)) applyLayer(l.key, !(h.layersOff ?? []).includes(l.key));
       applyWinter(!!h.winter);
+      if (tracks) applyTracks(!!h.tracks);
     }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
@@ -1190,6 +1240,18 @@ async function start(): Promise<void> {
       heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
     }),
     /** Area scene (tests and measurements): layer states, the selected route, labels, line batches. */
+    tracks: tracks
+      ? {
+          on: (): boolean => tracks!.isOn(),
+          kinds: (): string[] => tracks!.kindsOn(),
+          pieces: (): number => tracks!.data.tracks.length,
+          segments: (): number => tracks!.segments,
+          /** Objects in the layer: one batch, one draw call. */
+          objects: (): number => tracks!.group.children.length,
+          activities: (): number => tracks!.data.activities,
+          kindRows: (): number => tracksKinds.querySelectorAll('input').length,
+        }
+      : null,
     trails: trails
       ? {
           layers: (): Record<string, boolean> => ({ ...trails!.on }),

@@ -39,6 +39,7 @@ export function encodeHash(s: ViewState): string {
   if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
   if (s.layersOff?.length) parts.push(`l=${s.layersOff.join(',')}`);
   if (s.winter) parts.push('w=1');
+  if (s.tracks) parts.push('k=1');
   return parts.join('&');
 }
 
@@ -77,5 +78,6 @@ export function decodeHash(hash: string): Partial<ViewState> {
   const layersOff = (params.get('l') ?? '').split(',').filter((v, i, a): v is LineKind => layerKeys.includes(v as LineKind) && a.indexOf(v) === i);
   if (layersOff.length) out.layersOff = layersOff;
   if (params.get('w') === '1') out.winter = true;
+  if (params.get('k') === '1') out.tracks = true;
   return out;
 }

@@ -778,6 +778,40 @@ try {
     check('landing: an area entry of index.json has the tag "zonă montană"', tags.length > 0 || !(await (await fetch(`${url}towns/index.json`)).json()).some((t) => t.kind === 'area'), tags.join());
     await lp.close();
   }
+
+  // 18. Area scene, own tracks (brief T06): a private release only. A public release has no layer "Urmele mele".
+  if (manifest.files?.routes) {
+    const hash = (page) => page.evaluate(() => location.hash);
+    const tk = (page, fn) => page.evaluate((f) => window.__town.tracks[f](), fn);
+    const v = await openView(browser, url, `#t=${town}&b=${manifest.home_camera.bearing}&p=40&z=0.22&c=0,0`);
+    if (!manifest.files.tracks) {
+      check('tracks: a release without tracks has no layer, no row and no hook', (await v.page.evaluate(() => window.__town.tracks)) === null && (await v.page.$eval('#layers [data-key="tracks"]', (e) => e.hidden)));
+    } else {
+      const file = await (await v.page.request.get(`${url}towns/${town}/${manifest.files.tracks.path}`)).json();
+      check('tracks: the manifest marks the file private', manifest.files.tracks.private === true && manifest.private === true);
+      check('tracks: the file holds only kind, year and the line of each piece', file.private === true && file.tracks.length > 0 && file.tracks.every((t) => Object.keys(t).sort().join() === 'kind,xyz,year'), Object.keys(file).join());
+      check('tracks: the layer is off by default and has no draw call', (await tk(v.page, 'on')) === false);
+      check('tracks: the row shows in the menu', !(await v.page.$eval('#layers [data-key="tracks"]', (e) => e.hidden)));
+      await v.page.click('#btn-layers');
+      await v.page.check('#layers [data-key="tracks"] input');
+      await settle(v.page);
+      check('tracks: the switch turns the layer on and sets k=1; all tracks are one batch (one draw call)', (await tk(v.page, 'on')) === true && (await hash(v.page)).includes('k=1') && (await tk(v.page, 'objects')) === 1, `${await tk(v.page, 'objects')} objects, ${await hash(v.page)}`);
+      const segs = await tk(v.page, 'segments');
+      const kinds = new Set(file.tracks.map((t) => t.kind));
+      check('tracks: a kind filter shows when the file has more than one kind', (await tk(v.page, 'kindRows')) === (kinds.size > 1 ? kinds.size : 0) || kinds.size === 1, `${await tk(v.page, 'kindRows')} rows, ${kinds.size} kinds`);
+      if (kinds.size > 1) {
+        await v.page.click('#track-kinds label:first-child input'); // the first kind off
+        await settle(v.page);
+        const segs2 = await tk(v.page, 'segments');
+        check('tracks: a kind off takes its segments out of the batch', segs2 < segs && segs2 > 0 && (await tk(v.page, 'kinds')).length === kinds.size - 1, `${segs} -> ${segs2}`);
+      }
+      const w = await openView(browser, url, `#t=${town}&b=${manifest.home_camera.bearing}&p=40&z=0.22&c=0,0&k=1&w=1`);
+      check('tracks: a link with k=1 restores the layer, with the winter look', (await tk(w.page, 'on')) === true && (await w.page.evaluate(() => window.__town.trails.winter())) === true && (await hash(w.page)).includes('k=1'), await hash(w.page));
+      check('tracks: no console errors', v.errors.length === 0 && w.errors.length === 0, [...v.errors, ...w.errors].join(' | '));
+      await w.context.close();
+    }
+    await v.context.close();
+  }
 } finally {
   await browser.close();
   await server.close();

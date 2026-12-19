@@ -16,7 +16,7 @@ import {
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
-import { NEAR_MPP, alwaysShown, chooseLabels, distToSegment2, routeColour, type LabelCandidate, type LineKind, type Place, type RouteLine, type RoutesFile } from './routes';
+import { NEAR_MPP, TRACK_COLOUR, TRACK_WIDTH_PX, trackOpacity, alwaysShown, chooseLabels, distToSegment2, routeColour, type LabelCandidate, type LineKind, type Place, type RouteLine, type RoutesFile, type TrackKind, type TracksFile } from './routes';
 
 /** A line lies this far above the ground (metres), so that the 20 m and 40 m terrain meshes do not cut it. A lift cable carries its own height. */
 export const LINE_LIFT_M = 2;
@@ -36,6 +36,87 @@ export async function loadTrails(base: string, files: { routes: { path: string }
   const [data, pl] = await Promise.all([get<RoutesFile>(files.routes.path), files.places ? get<{ places: Place[] }>(files.places.path) : Promise.resolve({ places: [] as Place[] })]);
   if (data.schema !== 1) throw new Error('routes.json: schema necunoscută');
   return { data, places: pl.places };
+}
+
+export async function loadTracks(base: string, file: { path: string; sha256?: string }): Promise<TracksFile> {
+  const res = await fetch(`${base}/${file.path}?v=${(file.sha256 ?? '').slice(0, 12)}`);
+  if (!res.ok) throw new Error(`${file.path}: HTTP ${res.status}`);
+  const data = (await res.json()) as TracksFile;
+  if (data.schema !== 1 || !Array.isArray(data.tracks)) throw new Error('tracks.json: schemă necunoscută');
+  return data;
+}
+
+/** The heat layer of the owner's own tracks: one batch of line segments (one draw call), one hot colour, low opacity with normal
+ *  blending, so that repeated passes add up. It is off until the viewer turns it on. The filter by kind rebuilds the batch. */
+export class TracksLayer {
+  readonly group = new Group();
+  readonly data: TracksFile;
+  private mesh: LineSegments2 | null = null;
+  private readonly material: LineMaterial;
+  private kinds: ReadonlySet<TrackKind>;
+  private on = false;
+  /** Segments in the batch now. */
+  segments = 0;
+
+  constructor(data: TracksFile) {
+    this.data = data;
+    this.material = lineMaterial(TRACK_WIDTH_PX, trackOpacity(data.activities));
+    this.kinds = new Set(data.tracks.map((t) => t.kind));
+    this.group.name = 'tracks';
+    this.rebuild();
+    this.group.visible = false;
+  }
+
+  private rebuild(): void {
+    if (this.mesh) {
+      this.group.remove(this.mesh);
+      this.mesh.geometry.dispose();
+      this.mesh = null;
+    }
+    const c = new Color(TRACK_COLOUR);
+    const pos: number[] = [];
+    for (const t of this.data.tracks) {
+      if (!this.kinds.has(t.kind)) continue;
+      const v = t.xyz;
+      for (let i = 0; i + 5 < v.length; i += 3) pos.push(v[i]!, v[i + 1]! + LINE_LIFT_M, v[i + 2]!, v[i + 3]!, v[i + 4]! + LINE_LIFT_M, v[i + 5]!);
+    }
+    this.segments = pos.length / 6;
+    if (!pos.length) return;
+    const col = new Array<number>(pos.length).fill(0);
+    for (let i = 0; i < col.length; i += 3) [col[i], col[i + 1], col[i + 2]] = [c.r, c.g, c.b];
+    const g = new LineSegmentsGeometry();
+    g.setPositions(pos);
+    g.setColors(col);
+    this.mesh = new LineSegments2(g, this.material);
+    this.mesh.renderOrder = 2.5;     // over the hiking core (2), under the lift cables (3): a pass along a marked route stays visible
+    this.mesh.frustumCulled = false;
+    this.mesh.name = 'tracks_heat';
+    this.group.add(this.mesh);
+  }
+
+  setOn(on: boolean): void {
+    this.on = on;
+    this.group.visible = on;
+  }
+
+  isOn(): boolean {
+    return this.on;
+  }
+
+  /** Show only these kinds. */
+  setKinds(kinds: Iterable<TrackKind>): void {
+    this.kinds = new Set(kinds);
+    this.rebuild();
+  }
+
+  kindsOn(): TrackKind[] {
+    return [...this.kinds];
+  }
+
+  /** Canvas size (CSS px) for the line width. The depth bias comes from `Trails.update`. */
+  update(width: number, height: number): void {
+    this.material.resolution.set(width, height);
+  }
 }
 
 interface Batch {

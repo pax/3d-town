@@ -40,6 +40,8 @@ export interface Manifest {
     /** Scene contract vA.1: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract vA.1: the owner's own tracks (private; never in a public release). */
+    tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
   };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */
   tiles?: {
@@ -138,6 +140,8 @@ export interface ViewState {
   layersOff?: ('hiking' | 'bike' | 'piste' | 'lift')[];
   /** Winter look (area scene, `w=1`). */
   winter?: boolean;
+  /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
+  tracks?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
   route?: string | null;
 }

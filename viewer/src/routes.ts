@@ -9,6 +9,42 @@ export const LAYERS: { key: LineKind; label: string }[] = [
   { key: 'bike', label: 'Biciclete' },
 ];
 
+export type TrackKind = 'ride' | 'hike' | 'run' | 'ski' | 'other';
+/** The kinds of own tracks, in filter order (scene contract vA.1, trails.md section 12). */
+export const TRACK_KINDS: { key: TrackKind; label: string }[] = [
+  { key: 'ride', label: 'Bicicletă' },
+  { key: 'hike', label: 'Drumeție' },
+  { key: 'run', label: 'Alergare' },
+  { key: 'ski', label: 'Schi' },
+  { key: 'other', label: 'Altele' },
+];
+/** One piece of an own track: the kind, the year (null without a time stamp) and the draped line [x, y, z, ...]. */
+export interface TrackRec {
+  kind: TrackKind;
+  year: number | null;
+  xyz: number[];
+}
+export interface TracksFile {
+  schema: number;
+  private: boolean;
+  source: string;
+  activities: number;
+  tracks: TrackRec[];
+}
+/** The colour of the heat layer: one hot colour; the opacity of each line is low, so that repeated passes add up. */
+export const TRACK_COLOUR = '#ff4a12';
+/** Opacity of one line, from the number of activities: few activities are drawn stronger, many are drawn lighter, so that a hundred passes do not all
+ *  saturate. 5 activities: 0.49; 25: 0.22; 100 and more: 0.11 to 0.1 (trails.md section 11, T06). */
+export const trackOpacity = (activities: number): number => Math.min(0.5, Math.max(0.1, 1.1 / Math.sqrt(Math.max(activities, 1))));
+export const TRACK_WIDTH_PX = 2;
+
+/** The kinds that occur in `tracks`, with the number of pieces, in filter order. */
+export function trackKindsIn(tracks: readonly TrackRec[]): { key: TrackKind; label: string; n: number }[] {
+  const n = new Map<string, number>();
+  for (const t of tracks) n.set(t.kind, (n.get(t.kind) ?? 0) + 1);
+  return TRACK_KINDS.filter((k) => n.has(k.key)).map((k) => ({ ...k, n: n.get(k.key)! }));
+}
+
 export interface Mark {
   colour: string;
   shape: string;

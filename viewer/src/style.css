@@ -97,6 +97,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #layers h3 { margin: 8px 0 2px; font-size: 13px; }
 #layers label { display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; }
 #layers input { width: 20px; height: 20px; accent-color: var(--accent); }
+#track-kinds { margin-left: 28px; }
 #trail-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 #trail-legend li { display: flex; align-items: center; gap: 8px; line-height: 1.7; }
 #trail-legend svg { flex: none; width: 18px; height: 18px; }

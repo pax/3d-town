@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseLabels, profileIndexAt, profileSvg, routeProfile, distToSegment2, formatMetres, legendMarks, pisteLegend, markSymbol, markSvg, markText, pisteColour, routeRows, stepRoute, type LabelCandidate, type Route, type RouteLine } from '../src/routes';
 import { decodeHash, encodeHash } from '../src/hash';
+import { trackKindsIn, trackOpacity, type TrackRec } from '../src/routes';
 import { depthBias } from '../src/trails';
 
 describe('link keys l= and w=', () => {
@@ -191,5 +192,29 @@ describe('elevation profile', () => {
     expect(svg).toContain('1030 m');
     expect(svg).toContain('200 m');
     expect(svg.startsWith('<svg')).toBe(true);
+  });
+});
+
+describe('own tracks layer (link key k=1, filter by kind)', () => {
+  const base = { town: 'p', bearing: 0, tilt: 40, zoom: 1, cx: 0, cz: 0, selected: null, overlay: 'none' as const };
+  it('reads k=1 and writes it only when the layer is on', () => {
+    expect(decodeHash('#t=a&k=1').tracks).toBe(true);
+    expect(decodeHash('#t=a&k=0').tracks).toBeUndefined();
+    expect(decodeHash('#t=a').tracks).toBeUndefined();
+    expect(encodeHash(base)).not.toContain('k=');
+    expect(encodeHash({ ...base, tracks: true })).toContain('k=1');
+    expect(decodeHash(`#${encodeHash({ ...base, tracks: true, winter: true })}`)).toMatchObject({ tracks: true, winter: true });
+  });
+  it('draws few activities stronger and many lighter, within 0.1 and 0.5', () => {
+    expect(trackOpacity(1)).toBe(0.5);
+    expect(trackOpacity(5)).toBeCloseTo(0.49, 2);
+    expect(trackOpacity(200)).toBe(0.1);
+    expect(trackOpacity(0)).toBe(0.5);
+    expect(trackOpacity(25)).toBeGreaterThan(trackOpacity(100));
+  });
+  it('lists the kinds that occur, in filter order, with their counts', () => {
+    const t = (kind: TrackRec['kind']): TrackRec => ({ kind, year: 2025, xyz: [0, 0, 0, 1, 0, 0] });
+    expect(trackKindsIn([t('run'), t('ride'), t('run'), t('other')]).map((k) => [k.key, k.n])).toEqual([['ride', 1], ['run', 2], ['other', 1]]);
+    expect(trackKindsIn([])).toEqual([]);
   });
 });
