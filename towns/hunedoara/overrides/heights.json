@@ -1,0 +1,9 @@
+{
+  "way/253868802": {"height_m": 34.0, "eave_m": 22.0, "note": "Turnul nou de piatra (new gate tower). Eave 22 m: published (castelulcorvinilor.ro, 'height 22 m now', read as the wall top). Total 34 m: photo, roof and gallery rise about 12 m above the wall top (+-15 %). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253875243": {"height_m": 24.0, "eave_m": 15.0, "note": "photo: Sala Cavalerilor, palace wing; ridge 24 m, eave 15 m above the courtyard-side foot (+-15 %). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253875244": {"height_m": 30.0, "note": "published: Turnul Buzdugan 30 m (castelulcorvinilor.ro). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253876966": {"height_m": 16.0, "eave_m": 10.5, "note": "photo: Aripa Matia and the crenellated bastion; ridge 16 m, eave 10.5 m (+-15 %). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253876970": {"height_m": 8.0, "eave_m": 8.0, "note": "photo: east curtain wall with crenellations, 8 m (+-15 %; the match of this outline to the wall is inferred from its position). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253898597": {"height_m": 15.0, "eave_m": 9.0, "note": "published: Galeriile Neboisa 15 m high (castelulcorvinilor.ro). Eave 9 m: photo (+-15 %). Docs: docs/research/corvin-castle-heights.md"},
+  "way/253898599": {"height_m": 28.0, "eave_m": 20.0, "note": "photo: Turnul Neboisa; scale from the 15 m gallery on the same facade plane; top 28 m, eave 20 m (+-15 %). Docs: docs/research/corvin-castle-heights.md"}
+}
