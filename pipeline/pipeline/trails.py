@@ -40,6 +40,8 @@ TREE_MARGIN_M = 2.0              # a forest tree whose centre lies within this o
 CHAIN_SHARE = 0.9                # a chain must cover this share of the route length (section 5.3)
 RUNNING_MEAN_M = 50.0            # climb and descent: running mean of the profile over this length
 CLEARANCE_STEP_M = 5.0
+MIN_CLEARANCE_M = 3.0            # brief T05: a span with a lower clearance gets added supports (trails.md section 11)
+MIN_SPAN_M = 60.0                # ... unless the span is shorter than this
 NETWORK_RANK = {"lwn": 0, "rwn": 1, "nwn": 2, "iwn": 3}      # display order of routes on one line: a local route before E8
 PLACE_KINDS = ("peak", "saddle", "hut", "shelter", "spring", "viewpoint", "cave", "station", "parking")
 PLACE_DUPLICATE_M = 60.0         # two places of one kind with the same name within this distance are one (a station way and its node)
@@ -360,17 +362,37 @@ def _lift(it, terrain, raw, half):
     verts = sorted(v for v in verts if abs(v[1]) <= half and abs(v[2]) <= half)
     if len(verts) < 2:
         return None
+
+    def span_clearance(a, b):
+        """The clearance of the straight cable between two vertices, every CLEARANCE_STEP_M: (lowest value, x, y, ground at that point)."""
+        seg = math.hypot(b[1] - a[1], b[2] - a[2])
+        k = max(int(math.ceil(seg / CLEARANCE_STEP_M)), 1)
+        t = np.arange(k + 1) / k
+        px, py = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+        g = terrain.height(px, py)
+        c = a[5] + (b[5] - a[5]) * t - g
+        j = int(np.argmin(c))
+        return seg, c, t, float(px[j]), float(py[j]), float(g[j]), j
+
+    # a vertex: (arc, x, y, height over the ground, is a support, cable height, added)
+    verts = [(v[0], v[1], v[2], v[3], v[4], float(terrain.height(v[1], v[2])) + v[3], False) for v in verts]
+    n_added = 0
+    i = 0
+    while i < len(verts) - 1:     # a span under MIN_CLEARANCE_M and at least MIN_SPAN_M long gets a support at its lowest point, then the two halves are tested again
+        a, b = verts[i], verts[i + 1]
+        seg, c, t, qx, qy, qg, j = span_clearance(a, b)
+        if float(c[j]) < MIN_CLEARANCE_M and seg >= MIN_SPAN_M and 0 < j < len(c) - 1:
+            verts.insert(i + 1, (a[0] + (b[0] - a[0]) * float(t[j]), qx, qy, pylon_h, True, qg + pylon_h, True))
+            n_added += 1
+            continue
+        i += 1
     x, y = np.array([v[1] for v in verts]), np.array([v[2] for v in verts])
     ground = terrain.height(x, y)
     cable = ground + np.array([v[3] for v in verts])
     low, low_at, under, span_max, run = math.inf, 0.0, 0, 0.0, 0.0
     for i in range(len(verts) - 1):       # the straight cable between two vertices against the ground, every CLEARANCE_STEP_M
-        seg = math.hypot(x[i + 1] - x[i], y[i + 1] - y[i])
+        seg, c, t, _qx, _qy, _qg, j = span_clearance(verts[i], verts[i + 1])
         span_max = max(span_max, seg)
-        k = max(int(math.ceil(seg / CLEARANCE_STEP_M)), 1)
-        t = np.arange(k + 1) / k
-        c = cable[i] + (cable[i + 1] - cable[i]) * t - terrain.height(x[i] + (x[i + 1] - x[i]) * t, y[i] + (y[i + 1] - y[i]) * t)
-        j = int(np.argmin(c))
         if c[j] < low:
             low, low_at = float(c[j]), run + seg * float(t[j])
         under += int((c < 0).sum())
@@ -378,7 +400,7 @@ def _lift(it, terrain, raw, half):
     side = SUPPORT_SIDE_M.get(aw, SUPPORT_SIDE_DEFAULT_M)
     supports = [(float(x[i]), float(y[i]), side, float(ground[i]), float(cable[i])) for i, v in enumerate(verts) if v[4]]
     return {"pts": np.column_stack([x, y, cable]), "ground": ground, "supports": supports, "clearance_min": low, "clearance_at": low_at,
-            "samples_under": under, "span_max": span_max, "n_pylon": n_pylon, "n_generated": n_gen, "len": _length(np.column_stack([x, y]))}
+            "samples_under": under, "span_max": span_max, "n_pylon": n_pylon, "n_generated": n_gen, "n_added": n_added, "len": _length(np.column_stack([x, y]))}
 
 
 # ---------------------------------------------------------------------------------------------- places
@@ -520,7 +542,8 @@ def build(coll, terrain, elevation0):
     for ln in lines:
         km[ln["kind"]] += ln["len"] / 1000
     stats = {"lines": len(lines), "line_km": round(sum(ln["len"] for ln in lines) / 1000, 2),
-             "by_kind": {k: n.get(k, 0) for k in KIND_ORDER}, "line_km_by_kind": {k: round(km.get(k, 0.0), 2) for k in KIND_ORDER}}
+             "by_kind": {k: n.get(k, 0) for k in KIND_ORDER}, "line_km_by_kind": {k: round(km.get(k, 0.0), 2) for k in KIND_ORDER},
+             "supports_added": sum(lf["n_added"] for _it, lf in lifts_info)}
     return {"routes": {"schema": 1, "lines": out_lines, "routes": routes}, "places": {"schema": 1, "places": places_of(raw, half, terrain)},
             "supports": supports, "stats": stats, "lifts": lifts_info, "lines": lines}
 

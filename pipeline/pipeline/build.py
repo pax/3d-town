@@ -433,8 +433,8 @@ def log_trails(data, band_stats, coll):
     log.info("trails: %d routes %s; %d places %s; %d supports", len(routes), dict(kinds), len(data["places"]["places"]),
              dict(Counter(p["kind"] for p in data["places"]["places"])), len(data["supports"]))
     for it, lf in data["lifts"]:
-        log.info("lift way/%d %s %r: %.0f m, %d pylon nodes + %d generated supports, longest span %.0f m, lowest clearance %.1f m at %.0f m, %d samples under the ground",
-                 it["wid"], it["tags"]["aerialway"], it["tags"].get("name"), lf["len"], lf["n_pylon"], lf["n_generated"], lf["span_max"],
+        log.info("lift way/%d %s %r: %.0f m, %d pylon nodes + %d generated + %d added supports, longest span %.0f m, lowest clearance %.1f m at %.0f m, %d samples under the ground",
+                 it["wid"], it["tags"]["aerialway"], it["tags"].get("name"), lf["len"], lf["n_pylon"], lf["n_generated"], lf["n_added"], lf["span_max"],
                  lf["clearance_min"], lf["clearance_at"], lf["samples_under"])
     b = band_stats
     log.info("piste bands: %.0f m2 drawn, %.1f %% of it was wooded ground; trees removed %d of %d", b["area_m2"],

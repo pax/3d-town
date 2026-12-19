@@ -229,18 +229,27 @@ def test_cable_heights_stations_at_4_m_pylons_at_their_height_straight_between()
     assert [round(s[2], 1) for s in out["supports"]] == [0.8, 0.8] and [s[0] for s in out["supports"]] == [0.0, 0.0]
 
 
-def test_a_cable_over_a_ridge_runs_under_the_ground_and_is_not_corrected():
+def test_a_cable_over_a_ridge_gets_added_supports_until_it_clears_3_m_or_the_span_is_short():
     ridge = slope_terrain(0.0, dip=lambda X, Y: 30.0 * np.exp(-(Y / 40.0) ** 2))          # a ridge of 30 m between the two stations
     out = trails.build(trails.collect(lift_raw("chair_lift", n_mid=0, length=200.0, pylons=False), 200.0), ridge, 1000.0)
-    rec = out["routes"]["routes"]["way/50"]
-    # 200 m of cable: n = round(200 / 150) = 1, no generated support; the cable is straight from station to station, 4 m over the ends, under the ridge
-    assert rec["clearance_min_m"] == pytest.approx(4.0 - 30.0, abs=1.0) and out["supports"] == []
-    assert out["lifts"][0][1]["samples_under"] > 5
-    # 300 m: n = 2, one generated support in the middle (on the ridge), 10 m high
+    rec, lf = out["routes"]["routes"]["way/50"], out["lifts"][0][1]
+    # 200 m: n = round(200 / 150) = 1, no generated support. The straight cable of 200 m cuts the ridge; supports are added at the lowest point.
+    assert lf["n_generated"] == 0 and lf["n_added"] >= 1 and len(out["supports"]) == lf["n_added"]
+    assert out["stats"]["supports_added"] == lf["n_added"]
+    assert lf["samples_under"] == 0 and rec["clearance_min_m"] >= 3.0 - 0.01 or lf["span_max"] < 60.0 + 1e-6
+    # 300 m: n = 2, one generated support in the middle (on the ridge), 10 m high; the two spans of 150 m are tested too
     out = trails.build(trails.collect(lift_raw("chair_lift", n_mid=0, length=300.0, pylons=False), 200.0), ridge, 1000.0)
     xyz = np.array(out["routes"]["lines"]["0"]["xyz"]).reshape(-1, 3)
-    assert len(xyz) == 3 and len(out["supports"]) == 1 and out["supports"][0][4] == pytest.approx(out["supports"][0][3] + 10.0)
-    assert out["lifts"][0][1]["n_generated"] == 1
+    assert len(xyz) >= 3 and out["lifts"][0][1]["n_generated"] == 1
+    assert out["supports"][0][4] == pytest.approx(out["supports"][0][3] + 10.0)
+
+
+def test_a_short_span_gets_no_added_support_and_a_clear_cable_none():
+    ridge = slope_terrain(0.0, dip=lambda X, Y: 30.0 * np.exp(-(Y / 5.0) ** 2))          # a thin ridge, but the span is 50 m
+    out = trails.build(trails.collect(lift_raw("chair_lift", n_mid=0, length=50.0, pylons=False), 200.0), ridge, 1000.0)
+    assert out["supports"] == [] and out["stats"]["supports_added"] == 0 and out["routes"]["routes"]["way/50"]["clearance_min_m"] < 3.0
+    out = trails.build(trails.collect(lift_raw("chair_lift"), 200.0), slope_terrain(0.1), 1000.0)
+    assert out["stats"]["supports_added"] == 0
 
 
 def test_a_surface_lift_gets_a_support_every_60_m_of_5_m():
