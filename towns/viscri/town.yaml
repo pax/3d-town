@@ -8,6 +8,7 @@ forest: true         # woods lie in the window (176,000 m2 in the 1 km window of
 eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 50, zoom: 2.0, cx: -250, cz: 40}   # brief 72: the fortified church and the street
 terrain: {source: gedtm30}
 # eubucco_transfer off: 99.7 % of the untagged buildings match one to one. eubucco_fill off: 2.4 % of the EUBUCCO area has no OSM outline (measured, brief 66); fill gives flat roofs (report 65).
 
