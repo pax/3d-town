@@ -81,6 +81,23 @@ function dot(): CanvasTexture {
   return (dotTexture = new CanvasTexture(c));
 }
 
+let probeTexture: CanvasTexture | null = null;
+function probeDot(): CanvasTexture {
+  if (probeTexture) return probeTexture;
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.arc(16, 16, 15, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#e0662b';
+  g.beginPath();
+  g.arc(16, 16, 10, 0, Math.PI * 2);
+  g.fill();
+  return (probeTexture = new CanvasTexture(c));
+}
+
 /** The lines, the lift stations, the selection and the labels of one area scene. */
 export class Trails {
   readonly group = new Group();
@@ -125,6 +142,26 @@ export class Trails {
     } else this.stations = null;
     this.makeLabels();
     this.applyLook();
+  }
+
+  private probePoint: Points | null = null;
+  /** Mark one point of the selected route (the hover on the elevation profile), or none. `p` is a scene point on the line, without the lift. */
+  probe(p: readonly [number, number, number] | null): void {
+    if (!p) {
+      if (this.probePoint) this.probePoint.visible = false;
+      return;
+    }
+    if (!this.probePoint) {
+      const g = new BufferGeometry();
+      g.setAttribute('position', new Float32BufferAttribute([0, 0, 0], 3));
+      this.probePoint = new Points(g, new PointsMaterial({ map: probeDot(), size: 16, sizeAttenuation: false, transparent: true, alphaTest: 0.4, depthTest: false, depthWrite: false }));
+      this.probePoint.renderOrder = 9;
+      this.probePoint.frustumCulled = false;
+      this.probePoint.name = 'route_probe';
+      this.group.add(this.probePoint);
+    }
+    this.probePoint.position.set(p[0], p[1] + LINE_LIFT_M, p[2]);
+    this.probePoint.visible = true;
   }
 
   /** Segments of the lines of `kind`, with the colour of the first route of each line. Hiking and piste lines lie `LINE_LIFT_M` over the ground. */
@@ -216,6 +253,7 @@ export class Trails {
 
   /** Draw the lines of route `key` in a wide halo. Null clears it. */
   select(key: string | null): void {
+    this.probe(null);
     if (this.highlight) {
       this.group.remove(this.highlight);
       this.highlight.traverse((o) => (o as Mesh).geometry?.dispose());

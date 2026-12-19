@@ -39,6 +39,8 @@ export interface Route {
   max_m?: number;
   climb_m?: number;
   descent_m?: number;
+  /** The lines in walking order: [line id, 1 when walked from the last vertex to the first]. Absent when no chain covers 90 % of the route. */
+  chain?: [number, number][];
   rise_m?: number;
   clearance_min_m?: number;
   lines: number[];
@@ -276,4 +278,85 @@ export function legendMarks(routes: Record<string, Route>, visible: (r: Route) =
     if (!seen.has(key)) seen.set(key, { key, symbol, text: markText(r.mark) });
   }
   return [...seen.values()].sort((a, b) => a.text.localeCompare(b.text, 'ro'));
+}
+
+// ---- elevation profile of a route with a chain (brief T05 item 4) ----
+
+export interface Profile {
+  /** Distance along the route (map length, m) and height above sea level (m), one value for each vertex. */
+  dist: number[];
+  ele: number[];
+  /** Scene point [x, y, z] of each vertex (y without the lift of the line). */
+  pts: [number, number, number][];
+  min: number;
+  max: number;
+}
+
+/** The profile of a route from the vertices of its lines in chain order. Null when the route has no chain or fewer than two vertices.
+ *  `elevation0`: height above sea level of scene y = 0. */
+export function routeProfile(r: Route, lines: Record<string, RouteLine>, elevation0: number): Profile | null {
+  if (!r.chain?.length) return null;
+  const pts: [number, number, number][] = [];
+  for (const [id, rev] of r.chain) {
+    const l = lines[String(id)];
+    if (!l) return null;
+    const v: [number, number, number][] = [];
+    for (let i = 0; i + 2 < l.xyz.length; i += 3) v.push([l.xyz[i]!, l.xyz[i + 1]!, l.xyz[i + 2]!]);
+    if (rev) v.reverse();
+    const last = pts[pts.length - 1];
+    if (last && v.length && Math.hypot(v[0]![0] - last[0], v[0]![2] - last[2]) < 0.5) v.shift();      // a joint: the end of one line is the start of the next
+    pts.push(...v);
+  }
+  if (pts.length < 2) return null;
+  const dist = [0];
+  for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![2] - pts[i - 1]![2]));
+  const ele = pts.map((p) => p[1] + elevation0);
+  return { dist, ele, pts, min: Math.min(...ele), max: Math.max(...ele) };
+}
+
+/** Drawing area of the profile SVG (viewBox units). */
+export const PROFILE_BOX = { w: 300, h: 92, l: 44, r: 8, t: 8, b: 20 };
+
+/** The vertex whose distance is nearest to `frac` (0 to 1) of the profile width. */
+export function profileIndexAt(p: Profile, frac: number): number {
+  const want = Math.min(1, Math.max(0, frac)) * p.dist[p.dist.length - 1]!;
+  let lo = 0;
+  let hi = p.dist.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (p.dist[mid]! <= want) lo = mid;
+    else hi = mid;
+  }
+  return want - p.dist[lo]! <= p.dist[hi]! - want ? lo : hi;
+}
+
+/** The SVG of a profile: distance on x, height on y, minimum and maximum labelled. Numbers and fixed text only. */
+export function profileSvg(p: Profile): string {
+  const { w, h, l, r, t, b } = PROFILE_BOX;
+  const total = p.dist[p.dist.length - 1]!;
+  const span = Math.max(p.max - p.min, 1);
+  const x = (d: number): number => l + (d / total) * (w - l - r);
+  const y = (e: number): number => t + (1 - (e - p.min) / span) * (h - t - b);
+  const step = Math.max(1, Math.floor(p.dist.length / 300));      // at most about 300 points
+  const pts: string[] = [];
+  for (let i = 0; i < p.dist.length; i += step) pts.push(`${x(p.dist[i]!).toFixed(1)},${y(p.ele[i]!).toFixed(1)}`);
+  if ((p.dist.length - 1) % step) pts.push(`${x(total).toFixed(1)},${y(p.ele[p.ele.length - 1]!).toFixed(1)}`);
+  const base = h - b;
+  const iMin = p.ele.indexOf(p.min);
+  const iMax = p.ele.indexOf(p.max);
+  return `<svg id="route-profile-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Profil de înălțime">` +
+    `<line class="axis" x1="${l}" y1="${base}" x2="${w - r}" y2="${base}"/>` +
+    `<polygon class="area" points="${l},${base} ${pts.join(' ')} ${x(total).toFixed(1)},${base}"/>` +
+    `<polyline class="line" points="${pts.join(' ')}"/>` +
+    `<circle class="ext" cx="${x(p.dist[iMax]!).toFixed(1)}" cy="${y(p.max).toFixed(1)}" r="2.5"/><circle class="ext" cx="${x(p.dist[iMin]!).toFixed(1)}" cy="${y(p.min).toFixed(1)}" r="2.5"/>` +
+    `<text x="${l - 4}" y="${t + 8}" text-anchor="end">${formatMetres(p.max)}</text><text x="${l - 4}" y="${base}" text-anchor="end">${formatMetres(p.min)}</text>` +
+    `<text x="${l}" y="${h - 5}">0</text><text x="${w - r}" y="${h - 5}" text-anchor="end">${formatLen(total)}</text>` +
+    `<line id="route-profile-cursor" class="cursor" x1="0" y1="${t}" x2="0" y2="${base}" visibility="hidden"/><circle id="route-profile-dot" class="dot" r="3.5" visibility="hidden"/></svg>`;
+}
+
+/** SVG position (viewBox units) of vertex `i`. */
+export function profilePoint(p: Profile, i: number): [number, number] {
+  const { w, h, l, r, t, b } = PROFILE_BOX;
+  const span = Math.max(p.max - p.min, 1);
+  return [l + (p.dist[i]! / p.dist[p.dist.length - 1]!) * (w - l - r), t + (1 - (p.ele[i]! - p.min) / span) * (h - t - b)];
 }

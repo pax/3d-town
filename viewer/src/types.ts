@@ -25,6 +25,8 @@ export interface Manifest {
   id: string;
   name: string;
   built: string;
+  /** The scene origin: `elevation` is the height above sea level of scene y = 0 (metres). */
+  origin?: { elevation?: number };
   /** Scene contract vA.1: `area` is a mountain scene. Absent: a town. */
   kind?: 'area';
   size_m: number;

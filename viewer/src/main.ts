@@ -20,7 +20,7 @@ import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTi
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, loadTrails } from './trails';
-import { LAYERS, ROUTE_KINDS, TERRAIN_NOTE, ROUTE_KEY, PISTE_LEGEND, legendMarks, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
+import { LAYERS, PROFILE_BOX, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, PISTE_LEGEND, legendMarks, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -525,10 +525,46 @@ async function start(): Promise<void> {
       dd.textContent = row.value;
       dl.append(dt, dd);
     }
+    renderProfile(r);
     $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.`;
     const a = $<HTMLAnchorElement>('route-osm');
     if (ROUTE_KEY.test(key)) a.href = osmUrl(key);
   }
+  /** The elevation profile of a route with a chain. A hover or a touch on it marks the point on the route in the scene. */
+  let profile: Profile | null = null;
+  function renderProfile(r: Route): void {
+    const host = $('route-profile');
+    profile = routeProfile(r, trails!.data.lines, m.origin?.elevation ?? 0);
+    host.hidden = !profile;
+    host.innerHTML = profile ? profileSvg(profile) : ''; // profileSvg writes numbers and fixed text only
+    trails!.probe(null);
+  }
+  function probeAt(e: PointerEvent): void {
+    const svg = $('route-profile').querySelector('svg');
+    if (!profile || !svg) return;
+    const rect = svg.getBoundingClientRect();
+    const vx = ((e.clientX - rect.left) / rect.width) * PROFILE_BOX.w;
+    const i = profileIndexAt(profile, (vx - PROFILE_BOX.l) / (PROFILE_BOX.w - PROFILE_BOX.l - PROFILE_BOX.r));
+    const [px, py] = profilePoint(profile, i);
+    const cur = svg.querySelector('#route-profile-cursor')!;
+    cur.setAttribute('x1', String(px));
+    cur.setAttribute('x2', String(px));
+    cur.setAttribute('visibility', 'visible');
+    const d = svg.querySelector('#route-profile-dot')!;
+    d.setAttribute('cx', String(px));
+    d.setAttribute('cy', String(py));
+    d.setAttribute('visibility', 'visible');
+    trails!.probe(profile.pts[i]!);
+    requestRender();
+  }
+  function probeEnd(): void {
+    $('route-profile').querySelectorAll('#route-profile-cursor, #route-profile-dot').forEach((el) => el.setAttribute('visibility', 'hidden'));
+    trails?.probe(null);
+    requestRender();
+  }
+  $('route-profile').addEventListener('pointermove', probeAt);
+  $('route-profile').addEventListener('pointerdown', probeAt);
+  $('route-profile').addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && probeEnd()); // a touch keeps its mark until the route changes
   $('route-close').addEventListener('click', () => selectRoute(null));
 
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */

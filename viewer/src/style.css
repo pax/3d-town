@@ -103,6 +103,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #trail-legend .bar { flex: none; width: 18px; height: 4px; border-radius: 2px; }
 #route-card { z-index: 6; }
 #route-kind { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-top: 6px !important; }
+#route-profile { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+#route-profile svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+#route-profile text { font-size: 10px; fill: var(--muted); }
+#route-profile .axis { stroke: var(--line); stroke-width: 1; }
+#route-profile .area { fill: rgba(40, 110, 170, .16); }
+#route-profile .line { fill: none; stroke: #286eaa; stroke-width: 1.6; stroke-linejoin: round; }
+#route-profile .ext { fill: #286eaa; }
+#route-profile .cursor { stroke: #e0662b; stroke-width: 1; }
+#route-profile .dot { fill: #e0662b; stroke: #fff; stroke-width: 1.5; }
 #route-note { color: var(--muted); font-size: 12px; margin-top: 8px !important; }
 #route-card a { color: var(--accent); font-size: 13px; }
 #labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }

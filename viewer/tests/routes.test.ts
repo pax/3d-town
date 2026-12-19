@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLabels, distToSegment2, formatMetres, legendMarks, markSymbol, markSvg, markText, pisteColour, routeRows, stepRoute, type LabelCandidate, type Route } from '../src/routes';
+import { chooseLabels, profileIndexAt, profileSvg, routeProfile, distToSegment2, formatMetres, legendMarks, markSymbol, markSvg, markText, pisteColour, routeRows, stepRoute, type LabelCandidate, type Route, type RouteLine } from '../src/routes';
 import { decodeHash, encodeHash } from '../src/hash';
 import { depthBias } from '../src/trails';
 
@@ -161,5 +161,32 @@ describe('depth bias', () => {
     expect(depthBias(0)).toBe(6);
     expect(depthBias(0.5)).toBeLessThan(depthBias(5));
     expect(depthBias(100)).toBe(40);
+  });
+});
+
+describe('elevation profile', () => {
+  const line = (xyz: number[]): RouteLine => ({ kind: 'hiking', osm: 'way/1', xyz, len_m: 0, routes: [] });
+  const lines = { '0': line([0, -10, 0, 100, 0, 0]), '1': line([200, 30, 0, 100, 0, 0]) };      // line 1 is stored from east to west
+  const route = (chain?: [number, number][]): Route => ({ kind: 'hiking', len_m: 200, lines: [0, 1], ...(chain ? { chain } : {}) });
+  it('has none without a chain', () => {
+    expect(routeProfile(route(), lines, 1000)).toBeNull();
+  });
+  it('follows the chain order and direction and drops the joint vertex', () => {
+    const p = routeProfile(route([[0, 0], [1, 1]]), lines, 1000)!;
+    expect(p.dist).toEqual([0, 100, 200]);
+    expect(p.ele).toEqual([990, 1000, 1030]);
+    expect([p.min, p.max]).toEqual([990, 1030]);
+    expect(p.pts[2]).toEqual([200, 30, 0]);
+  });
+  it('finds the vertex nearest to a position on the profile', () => {
+    const p = routeProfile(route([[0, 0], [1, 1]]), lines, 1000)!;
+    expect([profileIndexAt(p, 0), profileIndexAt(p, 0.2), profileIndexAt(p, 0.4), profileIndexAt(p, 1), profileIndexAt(p, 2)]).toEqual([0, 0, 1, 2, 2]);
+  });
+  it('draws the minimum and the maximum and the length', () => {
+    const svg = profileSvg(routeProfile(route([[0, 0], [1, 1]]), lines, 1000)!);
+    expect(svg).toContain('990 m');
+    expect(svg).toContain('1030 m');
+    expect(svg).toContain('200 m');
+    expect(svg.startsWith('<svg')).toBe(true);
   });
 });
