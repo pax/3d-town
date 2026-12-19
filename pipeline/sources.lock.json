@@ -431,6 +431,20 @@
     "sha256": "e2f4fbcc61eb7fb986e5b6eced14db7f1befcb726f2bcca7365f2c29515d2f40",
     "url": "gisint:lmi/lmi.ro.20261219b.meta.json"
   },
+  "layers/lmi.ro.20261219d.geojson": {
+    "bytes": 8644004,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "22e7b28c256aee28ebf38919f4f54277c94ea29e0ed466f8df788677fe9850dd",
+    "url": "gisint:lmi/lmi.ro.20261219d.geojson"
+  },
+  "layers/lmi.ro.20261219d.meta.json": {
+    "bytes": 3692,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "ee510e6028254651ea3a182439607cd29d5f62f5659f0ccb325ce7e92bdaa5ac",
+    "url": "gisint:lmi/lmi.ro.20261219d.meta.json"
+  },
   "layers/osm-water.ro.20261218.geojson": {
     "bytes": 1685108,
     "date": "2026-12-18",
