@@ -141,7 +141,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Aerial extractor, next modules in order: trees and yard green, ground tint, footprint-error report, ridge-direction report (spec section 8).
 - [ ] Waits for owner, before any publication: a one-line request to AIGA (MApN) to confirm that CC BY 4.0 covers the `RGBS42S70` service. The pilot uses it on the dataset page's licence (overseer's decision, assumed).
 - [ ] Partner requests, later: ANCPI 1 m surface model of Brașov and the 20 cm LAKI II orthophoto of Bihor: the only data route to hip roofs and dormers.
-- [ ] `docs/data-sources.md`: apply the remaining corrections of report 35 (§5.5 Panoramax count 92 against 188, KartaView restricted; §5.8 new Google clauses; rows for APIA, Copernicus VHR, OpenAerialMap).
+- [~] (3dro-1812-2, 2026-12-19, brief 77) `docs/data-sources.md`: apply the remaining corrections of report 35 (§5.5 Panoramax count 92 against 188, KartaView restricted; §5.8 new Google clauses; rows for APIA, Copernicus VHR, OpenAerialMap).
 - [x] Windows on by default; `?fx=off` turns them off; credits line added.
 - [x] Brief 39: clean windows merged (contract v2.11): bays centred on wall runs, classes, no windows on party walls, sheds or churches; stone plinth.
 - [x] Rebuild of the nine towns after brief 39 (done with brief 38, 2026-12-16): build reports carry the right `level` and `reason`; two builds of each town are identical except the `built` line of the manifest; full pipeline suite on `main` before the merge: 490 passed, 30 skipped.
