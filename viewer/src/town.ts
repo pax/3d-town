@@ -179,17 +179,19 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): 
     sh.uniforms.uPiste = WINTER.piste;
     sh.vertexShader = `varying float vSnowY;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSnowY = (inverse(viewMatrix) * mvPosition).y;');
     const body: Record<string, string> = {
-      // The ground turns pale and loses colour; more above the snow line.
+      // The ground turns pale and loses colour; more above the snow line. Wooded ground (dark albedo) keeps most of its colour, so that the white bands read against it (brief T05 item 2).
       ground: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
         float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(l), 0.5 * snow), vec3(0.86, 0.9, 0.96), 0.62 * snow);`,
+        float forest = 1.0 - smoothstep(0.18, 0.26, l);
+        snow *= 1.0 - 0.7 * forest;
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(l), 0.5 * snow), vec3(0.86, 0.9, 0.96), 0.45 * snow);`,
       // The trees keep a light tone (frost on the crowns).
       trees: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.68, 0.66), 0.5 * snow);`,
-      band: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uWinter);',
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.68, 0.66), 0.2 * snow);`,
+      band: 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.995, 1.0), uWinter);',
       // The overview mesh holds roads, water and the piste bands in one colour attribute: only the colour of the bands turns white.
       ovs: `float isBand = 1.0 - step(0.035, distance(diffuseColor.rgb, uPiste));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), uWinter * isBand);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.995, 1.0), uWinter * isBand);`,
     };
     sh.fragmentShader = `varying float vSnowY;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\n${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${body[mode]!}`);
   };
