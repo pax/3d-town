@@ -379,3 +379,32 @@ def test_the_osmium_crop_is_written_beside_the_target_and_renamed(tmp_path, monk
         fetch.crop_osm(pbf, (1, 2, 3, 4), out)
     assert not out.exists() and not list(out.parent.glob("*.part"))
 
+
+
+def test_the_tracked_lock_wins_over_an_empty_registry(tmp_path, monkeypatch):
+    """Brief 74: a name that the lock holds with another sha256 is an error, even when the machine registry is empty. Neither file changes."""
+    import json
+    import os
+    from pipeline import fetch
+    lock = tmp_path / "lock.json"
+    lock.write_text(json.dumps({"a": {"sha256": "old"}}))
+    monkeypatch.setattr(fetch, "LOCK", lock)
+    reg = tmp_path / "SOURCES.json"
+    os.utime(lock, (1_000_000, 1_000_000))
+    with pytest.raises(RuntimeError, match=r"lock\.json.*old.*new.*deliberate change of the lock"):
+        fetch.pin(reg, "a", {"sha256": "new"})
+    assert not reg.exists() and lock.stat().st_mtime == 1_000_000 and json.loads(lock.read_text()) == {"a": {"sha256": "old"}}
+    fetch.pin(reg, "b", {"sha256": "n"})                                    # a name that the lock lacks is added
+    assert json.loads(lock.read_text())["b"] == {"sha256": "n"}
+
+
+def test_built_follows_source_date_epoch_and_two_builds_have_equal_bytes(tmp_path, monkeypatch):
+    from pipeline import export
+    monkeypatch.setenv("SOURCE_DATE_EPOCH", "1700000000")
+    assert export._built_now() == "2023-11-14T22:13:20Z"
+    a, b = tmp_path / "a", tmp_path / "b"
+    for out in (a, b):
+        build_fixture(out)
+    assert (a / "manifest.json").read_bytes() == (b / "manifest.json").read_bytes()
+    monkeypatch.delenv("SOURCE_DATE_EPOCH")
+    assert export._built_now() != "2023-11-14T22:13:20Z"

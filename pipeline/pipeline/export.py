@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 
@@ -223,6 +224,13 @@ def _buildings_json(table, buildings):
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
+def _built_now():
+    """The `built` stamp: SOURCE_DATE_EPOCH (UTC) when it is set, so that two builds of the same inputs give the same bytes."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None, tint=None):
     """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building. `instances`: None, or {layer: instanced mesh} (brief 46)."""
     out = Path(out_dir)
@@ -233,7 +241,7 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
         _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
-        "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "built": built or _built_now(),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
@@ -277,7 +285,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 2, "id": town["id"], "name": town["name"],
-        "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "built": built or _built_now(),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],

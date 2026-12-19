@@ -113,7 +113,7 @@ Without `--out`, the command writes over the committed fixtures in `viewer/publi
 
 ### 3.5 Build a real town
 
-Start with Sibiu: it is small (500 m, one file) and it needs no aerial step.
+Start with Sibiu: it is small (500 m, one file). Its `town.yaml` has an `aerial` line, so run `aerial-fetch` first (see "Aerial step" below) or remove that line.
 
 ```sh
 uv run python -m pipeline build ../towns/sibiu/town.yaml          # add --debug for verbose logs
@@ -130,13 +130,15 @@ The pipeline records each download in `$TOWN3D_ROOT/sources/SOURCES.json` (URL, 
 
 The release goes to `viewer/public/towns/sibiu/`. Git ignores it. `--out <folder>` writes it elsewhere.
 
-**Aerial step (optional, Romania only).** A town with `aerial: {roof_colour: true}` in its `town.yaml` (Brașov, Timișoara) needs the image first. A build never downloads it.
+**Aerial step (Romania only).** A town with an `aerial` line in its `town.yaml` (Sibiu, Brașov, Timișoara) needs the image first. A build never downloads it.
 
 ```sh
-uv run python -m pipeline aerial-fetch ../towns/brasov/town.yaml     # (not run)
+uv run python -m pipeline aerial-fetch ../towns/sibiu/town.yaml     # (not run)
 ```
 
 Remove the `aerial` line from `town.yaml` to build without it.
+
+**Replay or update.** A replay builds again from the pinned inputs. The lock in git (`pipeline/sources.lock.json`) is the truth for a replay: when the lock holds a file with another sha256 than your machine, the build stops and names both hashes. An update takes a new input (a new OSM extract, a new EUBUCCO release). It is a deliberate change of the lock in git: review the new hashes, then commit the lock. For equal bytes in `manifest.json`, set `SOURCE_DATE_EPOCH` (seconds since 1970): `built` then comes from it.
 
 ### 3.6 Open the viewer
 
