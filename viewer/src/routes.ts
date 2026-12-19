@@ -186,15 +186,29 @@ export const placeRank = (k: PlaceKind): number => PLACE_RANK[k] ?? 4;
 export const NEAR_MPP = 3;
 export const alwaysShown = (k: PlaceKind): boolean => k === 'peak' || k === 'hut';
 export const MAX_LABELS = 24;
+export const LABEL_MARGIN_PX = 3;     // free space around the text of a label
+export const LABEL_GAP_PX = 2;        // the anchor lies this far under the box (trails.ts)
+const MARKER_PX = 8;                // the marker dot with its white ring
+interface Box { x: number; y: number; w: number; h: number }
 
 /** The labels to draw: peak before hut before the rest (a higher peak first), no overlap, at most `max`. */
 export function chooseLabels(cands: readonly LabelCandidate[], max = MAX_LABELS): LabelCandidate[] {
   const order = [...cands].sort((a, b) => placeRank(a.kind) - placeRank(b.kind) || (b.ele ?? -1) - (a.ele ?? -1) || a.id.localeCompare(b.id));
   const out: LabelCandidate[] = [];
+  // A label is a text box with a margin, and a marker dot under it. Neither may meet the text or the marker of a label that is already placed.
+  const boxes = (c: LabelCandidate): Box[] => {
+    const ay = c.y + c.h / 2 + LABEL_GAP_PX;       // the anchor: where the marker sits
+    return [{ x: c.x, y: c.y, w: c.w + 2 * LABEL_MARGIN_PX, h: c.h + 2 * LABEL_MARGIN_PX }, { x: c.x, y: ay, w: MARKER_PX, h: MARKER_PX }];
+  };
+  const placed: Box[][] = [];
   for (const c of order) {
     if (out.length >= max) break;
-    const clash = out.some((o) => Math.abs(o.x - c.x) * 2 < o.w + c.w && Math.abs(o.y - c.y) * 2 < o.h + c.h);
-    if (!clash) out.push(c);
+    const mine = boxes(c);
+    const clash = placed.some((o) => o.some((a) => mine.some((b) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) * 2 < a.h + b.h)));
+    if (!clash) {
+      out.push(c);
+      placed.push(mine);
+    }
   }
   return out;
 }

@@ -73,6 +73,22 @@ describe('label priority', () => {
   it('labels that do not overlap all stay', () => {
     expect(chooseLabels([c('a', 'peak', 0), c('b', 'hut', 200), c('c', 'spring', 400)]).map((o) => o.id)).toEqual(['a', 'b', 'c']);
   });
+  it('keeps a margin around the text: boxes that nearly touch do not both show', () => {
+    const near = (id: string, x: number): LabelCandidate => ({ id, kind: 'hut', x, y: 100, w: 80, h: 18 });
+    expect(chooseLabels([near('a', 0), near('b', 83)]).map((o) => o.id)).toEqual(['a']);      // 3 px of free space is the minimum: 80 + 3 px = overlap with margin
+    expect(chooseLabels([near('a', 0), near('b', 87)]).map((o) => o.id)).toEqual(['a', 'b']);
+  });
+  it('a label does not cover the marker dot of a label that is placed', () => {
+    const a: LabelCandidate = { id: 'a', kind: 'peak', x: 0, y: 100, w: 60, h: 18, ele: 1800 };      // marker at y 111
+    const b: LabelCandidate = { id: 'b', kind: 'hut', x: 0, y: 120, w: 60, h: 18 };                  // its text covers y 111 to 129
+    expect(chooseLabels([a, b]).map((o) => o.id)).toEqual(['a']);
+  });
+  it('a hidden label shows again when there is room', () => {
+    const a: LabelCandidate = { id: 'a', kind: 'peak', x: 0, y: 100, w: 80, h: 18, ele: 1800 };
+    const b: LabelCandidate = { id: 'b', kind: 'hut', x: 40, y: 100, w: 80, h: 18 };
+    expect(chooseLabels([a, b]).map((o) => o.id)).toEqual(['a']);
+    expect(chooseLabels([a, { ...b, x: 140 }]).map((o) => o.id)).toEqual(['a', 'b']);      // the view zooms in: they move apart
+  });
   it('at most the maximum, the highest priority first', () => {
     const many = Array.from({ length: 40 }, (_, i) => c(`p${i}`, i < 30 ? 'peak' : 'hut', i * 100, 1000 + i));
     const out = chooseLabels(many, 24);
