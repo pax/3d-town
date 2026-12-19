@@ -93,7 +93,7 @@ Measured values (the pinned crop, scene metres):
 
 Deviations from §3 (each one keeps OSM as the truth):
 
-1. **Tower rectangles.** The five wall towers use the minimum rectangle of their ring bulge (centre, size and turn from the OSM outline), not the plan rectangle. Tower 6 missed its bulge by 4.1 m. The plan sizes differ by up to 2 m.
+1. **Tower rectangles.** The five wall towers use the minimum rectangle of their ring bulge (centre, size and turn from the OSM outline), not the plan rectangle. Tower 6 missed its bulge by 4.1 m. The plan sizes differ by up to 3.5 m (tower 4: plan 8.0 x 13.9 m, OSM 6.3 x 17.4 m).
 2. **Keep size.** 8.8 x 8.48 m: the length of the spec, the width of the OSM outline at that section (8.3 m in §3).
 3. **Ring thickness.** The wall thickness of 1.2 m is not modelled as a separate cap. The outer edge of the lean-to is the wall top at `wall_h`. The value stays in the YAML (`thickness_m`) and nothing uses it.
 4. **Ring band.** The ring is cut out by the five tower rectangles (grown by 0.25 m) and the gate. Height of each band vertex: terrain plus `eave_h`, plus `wall_h - eave_h` times (distance to the inner edge) / (distance to both edges). A triangle that rises towards the courtyard by more than 5 % is repaired: its outermost vertex goes up 0.25 m, until no triangle is left. On this terrain 9 repairs raised the outer edge by at most 1.5 m (the highest outer wall top is 7.5 m over its terrain). The build stops with `LandmarkError` after 400 repair rounds. The test proves the rule on a plane to 6 % grade and on a 7 m mound; at 12 % grade the rule fails and the build stops.
