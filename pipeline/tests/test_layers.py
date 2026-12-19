@@ -68,3 +68,15 @@ def test_licence_url():
     assert licence_url("CC BY-SA 4.0").endswith("by-sa/4.0/")
     assert licence_url("CC BY 4.0; ODbL 1.0").endswith("by/4.0/")
     assert licence_url("none stated") is None
+
+
+def test_inside_skips_a_named_building_with_another_name():
+    church = _b(1, box(0, 0, 10, 10), "way/1")
+    church.name = "Biserica Neagră"
+    palace = _b(2, box(30, 0, 40, 10), "way/2")
+    palace.name = "Palatul Brukenthal"
+    a = _f(osm="node/7", lmi="BV-II-m-A-1142", title="Casa Parohiala Evanghelica. Colecția Muzeală de Argintarie",
+           coord_quality="exact", p=Point(5, 5))                                          # Brașov: the parish-house node in the Black Church
+    b = _f(osm="node/8", title="Palatul Brukenthal", coord_quality="exact", p=Point(35, 5))  # a distinctive word in common: joins
+    join_all([a, b], [church, palace], {})
+    assert [x.get("fid") for x in (a, b)] == [None, 2]

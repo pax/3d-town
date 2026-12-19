@@ -7,6 +7,7 @@ import logging
 import os
 from pathlib import Path
 import re
+import unicodedata
 import shutil
 
 from pyproj import Transformer
@@ -161,6 +162,25 @@ def _other_code(b, lmi, outline_tags):
     return bool(codes) and (not lmi or lmi not in codes)
 
 
+NAME_STOP = {"casa", "casei", "casele", "muzeul", "muzeu", "biserica", "bisericii", "palatul", "ansamblul", "cladirea", "cladire",
+             "strada", "piata", "scoala", "liceul", "colectia", "monument", "monumentul", "statuia", "fosta", "fostul", "sediul", "hotel",
+             "hotelul", "imobil", "locuinta"}
+
+
+def _words(text):
+    """The distinctive words of `text`: lower case, without diacritics, at least 4 letters, not in NAME_STOP."""
+    t = unicodedata.normalize("NFKD", str(text or "").lower())
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    return {w for w in re.findall(r"[a-z]+", t) if len(w) >= 4 and w not in NAME_STOP}
+
+
+def _other_name(b, title):
+    """True when the building has a name that shares no distinctive word with the feature title (contract v2.25, rule 3; the same
+    rule GISint uses to move an LMI node to a building). Brașov: the node of `BV-II-m-A-1142` (parish house) lies in the Black Church."""
+    name = b.name or b.parent_name
+    return bool(name) and not (_words(name) & _words(title))
+
+
 def join_all(feats, buildings, outline_tags):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
     matches: osm, lmi, inside (exact points only). Return the Counter-like dict of joins."""
@@ -185,8 +205,10 @@ def join_all(feats, buildings, outline_tags):
         elif f.get("lmi") and by_code.get(f["lmi"]):
             hit, how = largest(by_code[f["lmi"]]), "lmi"
         elif f["coord_quality"] == "exact":
-            # v2.25: a building with another LMI code is not a candidate (a monument node can lie in another monument's outline)
-            ins = [i for i in tree.query(f["p"]) if polys[i].covers(f["p"]) and not _other_code(order[i], f.get("lmi"), outline_tags)]
+            # v2.25: a building with another LMI code, or with a name unlike the title, is not a candidate (a monument node can lie in
+            # another monument's outline)
+            ins = [i for i in tree.query(f["p"]) if polys[i].covers(f["p"]) and not _other_code(order[i], f.get("lmi"), outline_tags)
+                   and not _other_name(order[i], f.get("title"))]
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
         if hit is not None:
@@ -263,7 +285,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
         sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                         "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
                         **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                        "changes": "Points projected to the scene grid and joined to buildings (OSM reference, LMI code, position of exact points)"})
+                        "changes": "Puncte proiectate pe grila scenei și legate de clădiri (referință OSM, cod LMI, poziția punctelor exacte)"})
         stats[lid] = {"in_box": len(recs), "joined": j, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
         log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, len(recs), j, cov * 100)
     return {"layers": {"schema": 1, "layers": out}, "sources": sources, "stats": stats}
