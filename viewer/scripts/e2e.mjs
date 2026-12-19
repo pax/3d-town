@@ -777,6 +777,7 @@ try {
         check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes('poziție'), card.text.slice(0, 80));
         check('layers: the pin card links only http(s)', card.links.every((h) => /^https?:/.test(h)));
         check('layers: the building card is closed', (await state(page)).selected === null);
+        check('layers: the pin card shows the Romanian label, not the kind slug', free.kind_label ? card.text.includes(free.kind_label) : !card.text.includes(`· ${free.kind}`), `${free.kind} / ${free.kind_label}`);
       }
       if (joined) {
         await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
@@ -789,6 +790,7 @@ try {
         const st = await state(page);
         const txt = await page.evaluate(() => document.getElementById('card-layers')?.textContent ?? '');
         check('layers: a click on a joined pin selects its building', st.selected !== null && !!buildingsFile[st.selected], `selected=${st.selected}`);
+        check('layers: a joined pin stands on its building (xz = centroid)', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz, JSON.stringify([joined.xz, buildingsFile[joined.fid].centroid]));
         check('layers: the building card lists the joined feature', txt.includes(joined.title), txt.slice(0, 80));
       }
       check('layers: no console errors', errors.length === 0, errors.join(' | '));
