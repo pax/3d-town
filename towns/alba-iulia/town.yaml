@@ -12,3 +12,11 @@ terrain: {source: gedtm30}
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 aerial: {roof_colour: true, trees: true, yard_green: true}
+
+# Town walls (2026-12-19, overseer): the Alba Carolina star fort is mapped as 46 `barrier=city_wall` ways (14.3 km in the
+# window: bastions, ravelins, curtains). Published: walls about 3 m thick at the base (alba24.ro); about 12 km in all.
+# No source found for the height: 8.0 m is assumed (a Vauban escarp; check against a photo). Colour: brick and stone.
+walls:
+  height_m: 8.0
+  thickness_m: 3.0
+  colour: "#9C8B76"
