@@ -1,7 +1,7 @@
 // Brief 82: search by address and name. The index is built in the browser from files that the viewer loads anyway
 // (`buildings.json`, `info.json`, `layers.json`). Every text goes in with `textContent`.
 import type { Building, Group } from './types';
-import { formatAddr, type InfoMap } from './info';
+import { formatAddr, poiKind, type InfoMap } from './info';
 import type { LayerDef, LayerFeature } from './layers';
 
 export type Kind = 'name' | 'addr' | 'poi' | 'layer';
@@ -68,7 +68,7 @@ export function buildIndex(buildings: Map<number, Building>, groups: Map<string,
       const t = targetOf(fid, buildings, groups);
       const name = buildings.get(fid)?.name ?? (buildings.get(fid)?.parent ? groups.get(buildings.get(fid)!.parent!)?.name : null) ?? '';
       for (const a of rec.addr ?? []) add(formatAddr(a), name || 'Adresă', 'addr', t);
-      for (const p of rec.pois ?? []) add(p.name, [p.kind, p.addr].filter(Boolean).join(' · ') || 'Punct de interes', 'poi', t);
+      for (const p of rec.pois ?? []) add(p.name, [poiKind(p.kind), p.addr].filter(Boolean).join(' · ') || 'Punct de interes', 'poi', t);
     }
   }
   return out;

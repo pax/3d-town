@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAddr, osmLink, recordFor, safeLink } from '../src/info';
+import { formatAddr, osmLink, poiKind, recordFor, safeLink } from '../src/info';
 import type { InfoMap } from '../src/info';
 
 describe('safeLink', () => {
@@ -37,5 +37,13 @@ describe('records', () => {
     expect(r?.tags).toEqual({ building: 'yes' });
     expect(r?.pois).toHaveLength(1);
     expect(recordFor(info, 9, undefined)).toBeNull();
+  });
+});
+
+describe('poiKind', () => {
+  it('gives a Romanian label for a common kind and keeps the tag otherwise', () => {
+    expect(poiKind('amenity=pharmacy')).toBe('farmacie');
+    expect(poiKind('craft=brewery')).toBe('craft=brewery');
+    expect(poiKind(undefined)).toBeUndefined();
   });
 });

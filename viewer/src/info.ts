@@ -16,6 +16,22 @@ export const TAG_LABELS: [string, string][] = [
   ['opening_hours', 'Program'], ['description', 'Descriere'], ['inscription', 'Inscripție'],
 ];
 
+/** Romanian labels of the most common POI kinds (72% of the 4,612 POIs of the 14 releases, 2026-12-19). Others keep the OSM tag. */
+const POI_KINDS: Record<string, string> = {
+  'amenity=restaurant': 'restaurant', 'amenity=cafe': 'cafenea', 'shop=clothes': 'magazin de haine', 'amenity=pharmacy': 'farmacie',
+  'amenity=bank': 'bancă', 'amenity=fast_food': 'fast-food', 'shop=convenience': 'magazin alimentar', 'shop=bakery': 'brutărie',
+  'tourism=hotel': 'hotel', 'amenity=bar': 'bar', 'office=company': 'birou de firmă', 'amenity=pub': 'pub', 'shop=hairdresser': 'frizerie',
+  'shop=books': 'librărie', 'tourism=guest_house': 'pensiune', 'office=government': 'instituție publică', 'tourism=museum': 'muzeu',
+  'shop=shoes': 'magazin de încălțăminte', 'shop=travel_agency': 'agenție de turism', 'shop=optician': 'optică', 'amenity=dentist': 'stomatolog',
+  'shop=jewelry': 'bijuterii', 'amenity=atm': 'bancomat', 'shop=mobile_phone': 'telefoane mobile', 'shop=gift': 'cadouri',
+  'amenity=bureau_de_change': 'casă de schimb', 'amenity=doctors': 'cabinet medical', 'shop=supermarket': 'supermarket', 'amenity=clinic': 'clinică',
+  'tourism=information': 'informații turistice', 'shop=florist': 'florărie', 'office=lawyer': 'avocat', 'historic=memorial': 'memorial',
+  'shop=confectionery': 'cofetărie', 'tourism=hostel': 'hostel', 'entrance=yes': 'intrare', 'amenity=place_of_worship': 'lăcaș de cult',
+  'shop=beauty': 'salon de înfrumusețare', 'amenity=library': 'bibliotecă', 'office=insurance': 'asigurări', 'amenity=ice_cream': 'înghețată',
+  'amenity=school': 'școală', 'shop=copyshop': 'copiator', 'amenity=toilets': 'toaletă', 'office=notary': 'notar',
+};
+export const poiKind = (kind: string | undefined): string | undefined => (kind ? (POI_KINDS[kind] ?? kind) : undefined);
+
 /** The URL for a tag value, or null. Only http(s) values, and wikidata and wikipedia built from the value. */
 export function safeLink(key: string, value: string): string | null {
   if (key === 'website') return /^https?:\/\/[^\s]+$/i.test(value) ? value : null;
@@ -80,7 +96,7 @@ export function buildSection(rec: InfoRecord | null, osm: string | null | undefi
     rows.push([label, href ? anchor(href, v) : el('span', v)]);
   }
   for (const p of rec?.pois ?? []) {
-    const span = el('span', [p.name ?? '(fără nume)', p.kind].filter(Boolean).join(' · '));
+    const span = el('span', [p.name ?? '(fără nume)', poiKind(p.kind)].filter(Boolean).join(' · '));
     const extra = [p.addr, p.opening_hours].filter(Boolean).join(' · ');
     if (extra) span.append(el('small', extra));
     const href = p.website ? safeLink('website', p.website) : null;
