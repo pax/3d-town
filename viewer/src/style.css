@@ -127,7 +127,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 /* brief 72: every control stays reachable. The column wraps into a second one when the free height is short
    (a landscape phone), and stays above the card when the card is open on a phone. */
 #controls { --free-h: calc(100vh - max(var(--gap), env(safe-area-inset-top)) - var(--credit-h, 26px) - var(--gap)); }
-@media (max-height: 560px) {
+@media (max-height: 760px) {
   #controls { flex-flow: column wrap; align-content: flex-start; max-height: var(--free-h); }
   #display, #layers, #search { right: calc(max(var(--gap), env(safe-area-inset-right)) + 2 * var(--btn) + 14px); max-width: calc(100vw - 140px); }
 }

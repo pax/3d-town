@@ -3,7 +3,7 @@
 Branch `brief-72`, rebased on `main` (after briefs 81, 82 and 74).
 
 ## Change
-- **Part A (`viewer/src/style.css`).** Below 561 px of height, `#controls` wraps into more columns (`max-height` = free height) and the panels `#display`, `#layers` and `#search` move left by one column. On a phone (width up to 600 px) with the card open, the column wraps and stays above the card (`body:has(#card:not([hidden]))`). The zoom buttons stay. The layout holds for any number of buttons: it wraps into a third column when needed.
+- **Part A (`viewer/src/style.css`).** Below 761 px of height, `#controls` wraps into more columns (`max-height` = free height) and the panels `#display`, `#layers` and `#search` move left by one column. On a phone (width up to 600 px) with the card open, the column wraps and stays above the card (`body:has(#card:not([hidden]))`). The zoom buttons stay. The layout holds for any number of buttons: it wraps into a third column when needed.
 - **Part B.** Contract v2.24 (`docs/specs/scene-contract.md`). `export.py` copies `views` and `thumb_camera` from `town.yaml` into both manifest shapes (2 lines each). The viewer lists `views` under "Vederi" in the town menu (`renderViews` in `main.ts`, either order of menu and camera). `thumbs.mjs` uses `thumb_camera`. The viewer does not read `thumb_camera`.
 - **Part C.** `town.yaml` of Hunedoara (views and thumb_camera), Sibiu, Oradea, Viscri (thumb_camera).
 
@@ -31,5 +31,5 @@ Sibiu, Oradea, Viscri, Hunedoara: every `.glb`, `buildings.json` and `info.json`
 
 ## Not checked
 - A real phone or touch device; only Chromium emulation at the two sizes. The open "Straturi" panel and the search list at 844x390 were not looked at (CSS shifted by one column; not hit-tested).
-- Tablet heights between 561 and 700 px with 12+ buttons: the column fits at 561 (12 x 44 + 66 = 594 px is more than the 520 px free); I did not test it. The wrap rule applies only below 561 px of height.
+- Heights between 390 and 760 px other than the two tested sizes; the wrap rule applies below 761 px (12 buttons need about 650 px).
 - The new thumbnails are not copied into the main checkout (the overseer does that).
