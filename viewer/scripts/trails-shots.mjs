@@ -1,4 +1,4 @@
-// Pictures of an area scene. Env: TOWN (default poiana-brasov), OUT (folder), PORT, VIEWS="name=hash;..." (hash without t=), W/H (size), SELECT=route key.
+// Pictures of an area scene. Env: TOWN (default poiana-brasov), OUT (folder), PORT, VIEWS="name=hash;..." (hash without t=), W/H (size), CLICK=selector to click before the picture.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, openView, settle, startServer } from './lib.mjs';
@@ -15,6 +15,10 @@ try {
     const { context, page, errors } = await openView(browser, url, `#t=${town}${hash ? `&${hash}` : ''}`, { viewport: size });
     await page.evaluate(() => window.__town.tilesIdle());
     await settle(page);
+    if (process.env.CLICK) {
+      await page.click(process.env.CLICK);
+      await settle(page);
+    }
     await page.screenshot({ path: join(out, `${name}.png`) });
     const info = await page.evaluate(() => window.__town.info());
     console.log(name, `calls ${info.calls} triangles ${info.triangles}`, errors.length ? `ERRORS ${errors.join(' | ')}` : '');

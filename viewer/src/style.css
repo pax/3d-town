@@ -87,18 +87,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 @media (max-width: 600px) {
   #card, #route-card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   #legend { bottom: auto; top: 56px; }
-  #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
   #display { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
   #display:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
   #credit-line { font-size: 11px; }
 }
 
 /* Area scene: layer menu, route card, place labels (viewer brief T04) */
-#layers { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 250px; max-width: calc(100vw - 80px); max-height: calc(100vh - 80px); overflow: auto; background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: 14px; z-index: 7; }
+#layers { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 330px; max-width: calc(100vw - 80px); max-height: calc(100vh - 80px); overflow: auto; background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: 14px; z-index: 7; }
 #layers h3 { margin: 8px 0 2px; font-size: 13px; }
 #layers label { display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; }
 #layers input { width: 20px; height: 20px; accent-color: var(--accent); }
-#trail-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); }
+#trail-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 #trail-legend li { display: flex; align-items: center; gap: 8px; line-height: 1.7; }
 #trail-legend svg { flex: none; width: 18px; height: 18px; }
 #trail-legend .bar { flex: none; width: 18px; height: 4px; border-radius: 2px; }
@@ -114,3 +113,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 .place-hut { color: #6e3b14; }
 .place-hut::after { background: #8b4a1a; }
 html.winter body, html.winter { --bg: #e8eef3; }
+@media (max-width: 600px) {
+  #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); max-height: calc(100vh - 110px); }
+}

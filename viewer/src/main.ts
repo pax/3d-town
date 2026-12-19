@@ -629,7 +629,6 @@ async function start(): Promise<void> {
 
   // ---- layer menu, winter look and legend (area scene) ----
   const layersMenu = $('layers');
-  const layersBtn = $('btn-layers');
   const legendUl = $('trail-legend');
   const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
   const layerBoxes = new Map<LineKind, HTMLInputElement>();
@@ -686,6 +685,16 @@ async function start(): Promise<void> {
     scheduleHash();
   }
   if (trails) {
+    // The button exists only in an area scene: a town keeps its ten buttons.
+    const layersBtn = document.createElement('button');
+    layersBtn.id = 'btn-layers';
+    layersBtn.type = 'button';
+    layersBtn.hidden = true;
+    layersBtn.title = layersBtn.ariaLabel = 'Straturi și iarnă';
+    layersBtn.setAttribute('aria-expanded', 'false');
+    layersBtn.setAttribute('aria-controls', 'layers');
+    layersBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 8l4 6 3-4 5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    $('btn-display').before(layersBtn);
     const have = new Set(Object.values(trails.data.routes).map((r) => r.kind));
     for (const l of LAYERS) {
       const row = layersMenu.querySelector<HTMLElement>(`[data-layer="${l.key}"]`)!;
