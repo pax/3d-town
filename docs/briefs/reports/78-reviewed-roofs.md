@@ -7,7 +7,7 @@ Branch `brief-78`. Date 2026-12-19. Details of the values: `docs/research/corvin
 - Keys on an entry of `heights.json`: `roof_shape` (cone, pyramid, hip, gable, flat), `roof_pitch_max_deg` (20 to 80), `roof_colour` (`#rrggbb`). A bad value stops the build. `height_m` may be left out (roof-only entry; the height chain runs as usual).
 - Colour: wins over aerial and palette. Record gets `roof_colour`, `roof_family` (nearest palette tone in Lab), `roof_source: {method: "override"}`, `roof_palette`.
 - Pitch cap: replaces the pitch of the rule row. With `eave_m` and a roof key, the generic 6 m rise cap does not apply. A colour-only entry leaves the geometry and the cap alone (test).
-- Tests: 6 new (4 in `test_roofs.py` plus the fallback and colour-only cases, 1 in `test_heights.py`). Full suite: 587 passed, 31 skipped (20 min).
+- Tests: 7 new (6 in `test_roofs.py`, 1 in `test_heights.py`). Full suite: 587 passed, 31 skipped (20 min).
 - Byte check: Sibiu and Brașov rebuilt into the work disk: identical to the releases in the main checkout, except `manifest.built` and `thumb.webp` (not made by the pipeline). Two Hunedoara builds: identical except `manifest.built`.
 
 ## Decisions and deviations
