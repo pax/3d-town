@@ -129,7 +129,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #controls { --free-h: calc(100vh - max(var(--gap), env(safe-area-inset-top)) - var(--credit-h, 26px) - var(--gap)); }
 @media (max-height: 560px) {
   #controls { flex-flow: column wrap; align-content: flex-start; max-height: var(--free-h); }
-  #display { right: calc(max(var(--gap), env(safe-area-inset-right)) + 2 * var(--btn) + 14px); max-width: calc(100vw - 140px); }
+  #display, #layers, #search { right: calc(max(var(--gap), env(safe-area-inset-right)) + 2 * var(--btn) + 14px); max-width: calc(100vw - 140px); }
 }
 @media (max-width: 600px) {
   body:has(#card:not([hidden])) #controls { flex-flow: column wrap; align-content: flex-start; max-height: calc(100vh - 46vh - max(var(--gap), env(safe-area-inset-top)) - var(--credit-h, 26px) - var(--gap) - 8px); }
