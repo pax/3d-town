@@ -20,6 +20,7 @@ from . import roofs
 from .scene import building_base
 
 log = logging.getLogger("pipeline")
+SLOPE_TOL = 0.05       # a lean-to triangle that rises towards the courtyard by more than this (rise per metre) is repaired
 DEBUG = False          # True: log the numbers of every part (the relief, the repairs of the band roof)
 
 
@@ -214,13 +215,13 @@ def ring_band(parts, F, ring_uv, others_uv, R, colors, foot):
             to_in = np.array([q.x - cen[0], q.y - cen[1]])
             if np.linalg.norm(to_in) < 1e-6 or np.linalg.norm(gz) < 1e-9:
                 continue
-            if gz @ (to_in / np.linalg.norm(to_in)) > 0.02:           # it rises towards the courtyard: it slopes outward
+            if gz @ (to_in / np.linalg.norm(to_in)) > SLOPE_TOL:           # it rises towards the courtyard: it slopes outward
                 bad.append((t, cen))
         if not bad:
             break
         for t, cen in bad:
-            # raise the vertex of this triangle that is nearest to the outer chain
-            v = min(t, key=lambda v: Point(v[0], v[1]).distance(outer))
+            # raise the vertex of this triangle that lies farthest from the courtyard (the most outward one)
+            v = max(t, key=lambda v: Point(v[0], v[1]).distance(inner))
             key = (round(v[0], 4), round(v[1], 4))
             zc[key] += 0.25
             raised += 1
