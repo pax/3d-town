@@ -459,6 +459,20 @@
     "sha256": "d6eae5d0f2c544bf689fb3b9a46dbf23c0f1e8433b78a9021780946f80b4dfb4",
     "url": "gisint:lmi/lmi.ro.20261219e.meta.json"
   },
+  "layers/neighbourhoods.ro.20261219b.geojson": {
+    "bytes": 1470338,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "9c8f5c7edb05be577168924e2e5b86019b1846dc94bfdc3219c0e87d450ee744",
+    "url": "gisint:neighbourhoods/neighbourhoods.ro.20261219b.geojson"
+  },
+  "layers/neighbourhoods.ro.20261219b.meta.json": {
+    "bytes": 1880,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "c07e11257cfe16841cc1b6e422a9b2996a7263e3928004a74c743955edce962f",
+    "url": "gisint:neighbourhoods/neighbourhoods.ro.20261219b.meta.json"
+  },
   "layers/osm-water.ro.20261218.geojson": {
     "bytes": 1685108,
     "date": "2026-12-18",
@@ -836,6 +850,34 @@
     "licence": "see the meta file",
     "sha256": "06ebf293b51b4ab1328a73c0a1e570d4eda820c1c21b88f0fd6c99c60900cc1a",
     "url": "gisint:overture-places/overture-places.viscri.20261219.meta.json"
+  },
+  "layers/protected-areas.ro.20261219.geojson": {
+    "bytes": 19138974,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "d4ccdb6d7dd0f5c7893faa2e8290361bdd1feef676a4782dcd5543b52c29b0df",
+    "url": "gisint:protected-areas/protected-areas.ro.20261219.geojson"
+  },
+  "layers/protected-areas.ro.20261219.meta.json": {
+    "bytes": 1670,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "6af9dde51344fd3d943a5cee6574d707a97d6dcc2f63d1abf9dbb0e4d74d22ec",
+    "url": "gisint:protected-areas/protected-areas.ro.20261219.meta.json"
+  },
+  "layers/uat-ancpi.ro.20261219.geojson": {
+    "bytes": 19714721,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "7563bed1f9a1ae9217750338ab0617e2d462bf499d9bf086b5d574a0b1a271da",
+    "url": "gisint:uat-ancpi/uat-ancpi.ro.20261219.geojson"
+  },
+  "layers/uat-ancpi.ro.20261219.meta.json": {
+    "bytes": 1666,
+    "date": "2026-12-19",
+    "licence": "see the meta file",
+    "sha256": "6ceb2158e904352c21609930ccf165e271238a69dbb9be7958d44f18822fac74",
+    "url": "gisint:uat-ancpi/uat-ancpi.ro.20261219.meta.json"
   },
   "mapn-rgbs42s70-alba-iulia-p0_0.png": {
     "bbox_epsg3844": [
