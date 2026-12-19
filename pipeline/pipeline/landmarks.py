@@ -1383,6 +1383,9 @@ def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None):
         if P.get("model") == "fortified_church":        # brief 73: several outlines in one record (docs/specs/landmarks-viscri.md)
             from .fortified import build_fortified
             model, hull, _ = build_fortified(key, cfg, polys, outline, terrain, walls=walls)
+        elif P.get("model") == "castle_tower":          # brief 79: one tower of Corvin Castle (docs/specs/landmarks-hunedoara.md)
+            from .fortified import build_castle_tower
+            model, hull, _ = build_castle_tower(key, cfg, polys, terrain)
         else:
             model, hull = build_model(key, cfg, outline, polys[P["frame_part"]], terrain), None
         zone = outline.buffer(1.0)

@@ -1,0 +1,41 @@
+# Two towers of Corvin Castle (brief 79, docs/specs/landmarks-hunedoara.md). One entry for each tower, model `castle_tower`
+# (the landmark code builds one model for each entry, so one entry is one record with its own card and link).
+# Lengths are metres in scene coordinates; heights are above the lowest terrain under the outline.
+# Labels (spec): published / photo (+-15 %) / assumed. Colours: medians of photo A (panorama3.jpg, Commons), brief 79 report.
+schema: 1
+foot_m: 0.5               # walls reach down to the lowest terrain under the outline minus foot_m
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+hunedoara_turnul_poarta:
+  name: Turnul nou de piatră (Corvin Castle)
+  model: castle_tower
+  outline: way/253868802
+  frame_part: way/253868802
+  suppress: [way/253868802]
+  expect_area_m2: 173.0      # live (the spec says 172.0)
+  height_m: 35.5          # roof top 34.0 + finial 1.5
+  eave_m: 22.0
+  roof_base: hull         # the outline has a notch: one apex on the convex hull of the gallery
+  wall_h: 18.0            # photo A: gallery 4 m below the published 22 m wall top
+  gallery_top: 22.0       # published
+  overhang: 0.6           # assumed
+  roof_top: 34.0          # photo A
+  finial: 1.5             # assumed
+  colors: {wall: "#9C8971", timber: "#6E584C", roof: "#CD8864", finial: "#5C5A55"}
+
+hunedoara_turnul_neboisa:
+  name: Turnul Neboișa (Corvin Castle)
+  model: castle_tower
+  outline: way/253898599
+  frame_part: way/253898599
+  suppress: [way/253898599]
+  expect_area_m2: 110.6      # live
+  height_m: 29.0          # roof top 28.0 + finial 1.0
+  eave_m: 20.0
+  roof_base: hull
+  wall_h: 20.0            # photo C shows no gallery band: the shaft rises to the eave (spec rule; the spec 18 m is the wall below an assumed gallery)
+  gallery_top: 20.01
+  overhang: 0.0
+  roof_top: 28.0          # photo A and C
+  finial: 1.0             # assumed
+  colors: {wall: "#9C8971", timber: "#6E584C", roof: "#CD8864", finial: "#5C5A55"}
