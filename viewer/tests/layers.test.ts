@@ -39,3 +39,19 @@ describe('layers', () => {
     expect(decodeHash('t=t').layers).toBeUndefined();
   });
 });
+
+describe('polygon layers (contract v2.27)', () => {
+  it('writes the segments of the lines', async () => {
+    const { lineSegments } = await import('../src/layers');
+    const a = lineSegments([[[0, 1, 2], [3, 4, 5], [6, 7, 8]], [[1, 1, 1], [2, 2, 2]]]);
+    expect(Array.from(a)).toEqual([0, 1, 2, 3, 4, 5, 3, 4, 5, 6, 7, 8, 1, 1, 1, 2, 2, 2]);
+  });
+  it('anchors a feature at its label, else its first vertex', async () => {
+    const { anchorOf, aroundText } = await import('../src/layers');
+    expect(anchorOf({ label: [1, 2, 3] })).toEqual({ xz: [1, 3], y: 2 });
+    expect(anchorOf({ lines: [[[4, 5, 6], [7, 8, 9]]] })).toEqual({ xz: [4, 6], y: 5 });
+    expect(anchorOf({})).toBeNull();
+    expect(aroundText({ around: [{ id: '1', title: 'Municipiul Brașov' }] })).toBe('în: Municipiul Brașov');
+    expect(aroundText({})).toBe('');
+  });
+});

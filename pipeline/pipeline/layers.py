@@ -10,6 +10,8 @@ import re
 import unicodedata
 import shutil
 
+import numpy as np
+import shapely
 from pyproj import Transformer
 from shapely import Point, STRtree
 from shapely import box as sbox
@@ -220,6 +222,105 @@ def join_all(feats, buildings, outline_tags):
     return n
 
 
+POLYGON_LAYERS = {"uat-ancpi", "protected-areas", "neighbourhoods"}      # contract v2.27: drawn as lines on the terrain
+LINE_SIMPLIFY_M, LINE_SIMPLIFY_FALLBACK_M, LINE_SAMPLE_M, LINE_LIFT_M = 2.0, 5.0, 5.0, 1.5
+LABEL_EDGE_M = 30.0
+LINE_BUDGET_GZIP = 100_000
+
+
+def _line_parts(g):
+    """The LineStrings of a shapely geometry (a collection can also hold points)."""
+    if g.is_empty:
+        return []
+    if g.geom_type == "LineString":
+        return [g]
+    if g.geom_type in ("MultiLineString", "GeometryCollection"):
+        return [p for sub in g.geoms for p in _line_parts(sub)]
+    return []
+
+
+def polygon_record(g, shape, terrain, half, simplify_m):
+    """One polygon feature (`g`: GeoJSON feature, `shape`: its geometry in local metres, y north) as a v2.27 record, or ("around", rec)
+    when the polygon holds the whole box without a boundary inside it, or None when it does not touch the box."""
+    area = sbox(-half, -half, half, half)
+    if not shape.intersects(area):
+        return None
+    pr = g["properties"]
+    head = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"]}
+    if pr.get("kind_label"):
+        head["kind_label"] = pr["kind_label"]
+    cut = shape.boundary.intersection(area)
+    lines = []
+    for ln in _line_parts(cut):
+        ln = shapely.segmentize(ln.simplify(simplify_m), LINE_SAMPLE_M)
+        xy = np.asarray(ln.coords)
+        if len(xy) < 2:
+            continue
+        ys = np.asarray(terrain.height(xy[:, 0], xy[:, 1])) + LINE_LIFT_M
+        lines.append([[round(float(x), 2), round(float(y), 2), round(float(-z), 2)] for (x, z), y in zip(xy, ys)])
+    if not lines:
+        return ("around", head) if shape.contains(area) else None
+    rec = {**head, "fields": pr.get("fields") or {}}
+    if pr.get("url"):
+        rec["url"] = pr["url"]
+    rec["lines"] = lines
+    inner = sbox(-half + LABEL_EDGE_M, -half + LABEL_EDGE_M, half - LABEL_EDGE_M, half - LABEL_EDGE_M)
+    clip = shape.intersection(area)
+    if not clip.is_empty:
+        rp = clip.representative_point()
+        if inner.covers(rp):
+            rec["label"] = [round(rp.x, 2), round(float(terrain.height(rp.x, rp.y)) + LINE_LIFT_M, 2), round(-rp.y, 2)]
+    return ("lines", rec)
+
+
+def polygon_layer(lid, geoms, terrain, half, fwd, e0, n0):
+    """The records of a polygon layer. `geoms`: {id: GeoJSON feature} in WGS 84. Return (records, around, stats). Simplification 2 m;
+    5 m when the lines of the layer exceed LINE_BUDGET_GZIP gzip."""
+    from shapely.geometry import shape as to_shape
+
+    def proj(c):
+        e, n = fwd.transform(c[:, 0], c[:, 1])
+        return np.column_stack([e - e0, n - n0])
+
+    shapes = {}
+    for fid in sorted(geoms):
+        s = shapely.transform(to_shape(geoms[fid]["geometry"]), proj)
+        shapes[fid] = s.buffer(0) if not s.is_valid else s
+    tol = LINE_SIMPLIFY_M
+    while True:
+        recs, around = [], []
+        for fid, s in shapes.items():
+            r = polygon_record(geoms[fid], s, terrain, half, tol)
+            if r is None:
+                continue
+            (recs if r[0] == "lines" else around).append(r[1])
+        size = len(gzip.compress(json.dumps([r["lines"] for r in recs], separators=(",", ":")).encode(), 6))
+        if size <= LINE_BUDGET_GZIP or tol >= LINE_SIMPLIFY_FALLBACK_M:
+            break
+        log.info("layer %s: lines are %d bytes gzip (over %d): simplification grows to %g m", lid, size, LINE_BUDGET_GZIP, LINE_SIMPLIFY_FALLBACK_M)
+        tol = LINE_SIMPLIFY_FALLBACK_M
+    stats = {"in_box": len(recs), "around": len(around), "vertices": sum(len(l) for r in recs for l in r["lines"]), "lines_gzip": size,
+             "simplify_m": tol, "labels": sum(1 for r in recs if "label" in r)}
+    return recs, around, stats
+
+
+def point_changes(feats):
+    """The `changes` text of a point layer source (Romanian): only the join rules that a feature of the layer can use (v2.23)."""
+    rules = []
+    if any(f.get("osm") for f in feats):
+        rules.append("referință OSM")
+    if any(f.get("lmi") for f in feats):
+        rules.append("cod LMI")
+    if any(f["coord_quality"] == "exact" for f in feats):
+        rules.append("poziția punctelor exacte")
+    base = "Puncte proiectate pe grila scenei"
+    return f"{base} și legate de clădiri ({', '.join(rules)})" if rules else base
+
+
+def polygon_changes(simplify_m):
+    return f"Contururi decupate la oraș, simplificate la {simplify_m:g} m și așezate pe teren"
+
+
 def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     """Return {"layers": {"schema": 1, "layers": [...]}, "sources": [manifest source entries], "stats": {...}} for the layers in
     town.yaml, or None without `layers:`. Deterministic."""
@@ -236,6 +337,8 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
         if cov < COVER_OK:
             log.warning("layer %s covers only %.0f %% of the town box (files: %s)", lid, cov * 100, [f["extent"] for f in files])
         seen, feats, meta0, rel = {}, [], None, []
+        poly = lid in POLYGON_LAYERS
+        pgeoms, skipped = {}, 0
         for c in sorted(files, key=lambda c: c["extent"]):
             path, _ = _pinned(c["file"].name)
             _, mentry = _pinned(c["meta"].name)
@@ -243,6 +346,15 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
             meta0 = meta0 or meta
             rel.append(f"{path.name}, sha256 {fetch.sha256(path)[:12]}")
             for g in json.loads(path.read_text(encoding="utf-8"))["features"]:
+                if poly:
+                    t = g["geometry"]["type"]
+                    if t == "Point" and lid == "neighbourhoods":
+                        skipped += 1
+                    elif t not in ("Polygon", "MultiPolygon"):
+                        raise RuntimeError(f"layer {lid} mixes geometry types ({t} feature {g['id']}): a polygon layer holds polygons only")
+                    else:
+                        pgeoms.setdefault(g["id"], g)
+                    continue
                 if g["id"] in seen:
                     continue
                 ll = _parts(g["geometry"])
@@ -256,6 +368,23 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
                 seen[g["id"]] = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"], "coord_quality": pr["coord_quality"],
                                  "precision_m": pr.get("precision_m"), "fields": pr.get("fields") or {}, "url": pr.get("url"),
                                  "lmi": pr.get("lmi"), "osm": pr.get("osm"), "kind_label": pr.get("kind_label"), "x": x, "y": y, "p": Point(x, y)}
+        if poly:
+            recs, around, pst = polygon_layer(lid, pgeoms, terrain, half, fwd, e0, n0)
+            pst["points_skipped"] = skipped
+            out.append({"id": meta0["id"], "title": meta0["title"], "licence": meta0["licence"], "credit": meta0["credit"],
+                        "separable": bool(meta0.get("separable", True)), "count": len(recs), "geometry": "polygon",
+                        **({"around": around} if around else {}),
+                        **({"approval": meta0["approval"]} if meta0.get("approval") else {}), "features": recs})
+            src = (meta0.get("sources") or [{}])[0]
+            sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
+                            "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
+                            **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
+                            "changes": polygon_changes(pst["simplify_m"])})
+            stats[lid] = {**pst, "coverage": round(cov, 4), "files": [f["extent"] for f in files],
+                          "around_ids": [a["id"] for a in around], "crossing": [r["title"] for r in recs]}
+            log.info("layer %s: %d polygons with lines, %d around, %d vertices, lines %d bytes gzip, %d point features skipped", lid,
+                     pst["in_box"], pst["around"], pst["vertices"], pst["lines_gzip"], skipped)
+            continue
         feats = sorted(seen.values(), key=lambda f: f["id"])
         j = join_all(feats, buildings, outline_tags)
         recs = []
@@ -285,7 +414,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
         sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                         "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
                         **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                        "changes": "Puncte proiectate pe grila scenei și legate de clădiri (referință OSM, cod LMI, poziția punctelor exacte)"})
+                        "changes": point_changes(feats)})
         stats[lid] = {"in_box": len(recs), "joined": j, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
         log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, len(recs), j, cov * 100)
     return {"layers": {"schema": 1, "layers": out}, "sources": sources, "stats": stats}
