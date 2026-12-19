@@ -35,3 +35,9 @@ node_modules/
 /viewer/shots/
 /viewer/dist/
 /pipeline/out/
+
+# own GPX tracks: private data, never in git (docs/specs/trails.md section 12)
+towns/*/private/
+*.gpx
+*.gpx.gz
+!pipeline/tests/**/*.gpx
