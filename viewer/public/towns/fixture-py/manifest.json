@@ -49,6 +49,7 @@
   ],
   "stats": {
     "buildings": 9,
+    "selections": 6,
     "by_height_method": {
       "osm_levels": 1,
       "osm_height": 2,
