@@ -208,7 +208,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Brief T03: `routes.json`, `places.json`, piste bands, lift supports (2026-12-19).
 - [x] Brief T04: viewer: route lines, layer menu, winter look, route card, labels (2026-12-19). Checked in Chrome on a real GPU (Apple M1 Pro): the scene loads, no console error.
 - [x] Brief T05: polish batch (lift clearance, winter bands, label collision, elevation profile, route framing, legend, fixture) (2026-12-19).
-- [~] (3d-ro-1812-hiking, 2026-12-19, trails) Brief T06: the owner's own tracks (GPX) as a private heat overlay (`trails.md` §12). Written; starts after T05.
+- [x] Brief T06: own GPX tracks as a private heat overlay (`trails.md` §12; guide `docs/guide/own-tracks.md`), tested with synthetic tracks only (2026-12-19).
+- [ ] Own tracks, left: test with real GPX (type codes, jump rule, 200 m trim circle); FIT and TCX; with `--allow-private` the manifest on the host still lists `tracks.json`; frame time with 200 activities in motion.
 - [ ] The step between the overview and a loaded tile: the overview has no trees (colour differs by 3 to 4 % only). Design task: a canopy texture or a tree fade.
 - [ ] Wider extent: a square of about 16 × 15 km holds the approaches from Brașov, Râșnov and Timișu de Jos (report T01 §A.0). Not measured as a build.
 - [ ] Assumed values to check on the ground or on photos: piste band width (30 m), pylon heights, the snow line of the winter look.
@@ -216,7 +217,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] At the merge to `main`: give the contract section `vA.1` its `v2.x` number; add the area to the deploy list.
 - Waits for owner: merge of branch `trails` to `main` (four briefs, towns keep their bytes), then push and upload.
 - Waits for owner: bike trails. OSM holds no bike route around Poiana Brașov. Send GPX files of your own rides or of the community (with the author's permission). Platform tracks (Trailforks, Komoot) need your yes for each use (`CLAUDE.md`).
-- Waits for owner: Strava. The bulk export holds GPX and FIT files. The importer of brief T06 reads GPX only; FIT needs a new dependency (your yes).
+- Waits for owner: your own tracks. The heat layer works with synthetic tracks. To see yours: export activities as GPX, put them in `towns/poiana-brasov/private/tracks/` (git ignores it), and follow `docs/guide/own-tracks.md`. The Strava bulk export also holds FIT files; the importer reads GPX only, and FIT needs a new dependency (your yes).
 
 ## Needs a person
 
