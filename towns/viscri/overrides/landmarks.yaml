@@ -35,11 +35,9 @@ viscri_biserica_fortificata:
     "4": {c: [25.04, 0.86], size: [6.32, 17.35], rot: 2.8, kind: hip, wall_h: 9.0}                                                       # east fighting house
     "5": {c: [-3.21, 25.19], size: [9.89, 5.59], rot: 4.8, wall_h: 11.0, gallery_top: 13.0, overhang: 0.5, roof_top: 19.0, finial: 1.2}   # north tower
     "6": {c: [-29.01, 1.97], size: [6.32, 9.34], rot: -0.2, wall_h: 11.0, gallery_top: 13.0, overhang: 0.5, roof_top: 19.0, finial: 1.2} # west tower
-  low_wall:                # the OSM barrier=wall lines are not in the scene data of the landmarks: copied here (scene metres) with a length guard
+  low_wall:                # draws the OSM barrier=wall lines within max_m of the ring (brief 75)
     max_m: 40.0            # the nearest wall is 30.9 m from the ring, so the 25 m of the spec would draw nothing
     h: 1.4
     t: 0.6
     cap: 0.15
     step_m: 8.0
-    lines:
-      way/973245408: {expect_length_m: 422.5, xy: [[-326.07, -71.22], [-326.2, -64.94], [-328.01, -60.05], [-332.07, -54.84], [-337.05, -50.68], [-344.78, -44.45], [-355.14, -35.31], [-369.77, -21.93], [-380.76, -13.23], [-391.66, -4.52], [-400.62, 0.69], [-410.44, 5.14], [-424.1, 8.95], [-436.37, 12.56], [-445.33, 13.5], [-455.57, 12.85], [-466.45, 10.29], [-477.32, 6.35], [-492.04, 0.68], [-499.82, -4.53], [-506.43, -13.68], [-516.21, -34.54], [-524.52, -53.15], [-530.26, -66.23], [-532.28, -72.4], [-531.85, -77.29], [-519.14, -90.89], [-511.45, -97.58], [-502.59, -102.14], [-492.25, -104.04], [-479.76, -104.03], [-472.51, -105.83], [-463.64, -111.99], [-456.71, -117.3], [-447.82, -121.05], [-435.15, -126.2], [-431.84, -127.15], [-427.79, -124.39], [-421.91, -116.02]]}

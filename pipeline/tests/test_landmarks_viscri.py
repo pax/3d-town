@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from shapely import affinity
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 from pipeline import fortified, landmarks as lm
@@ -20,6 +20,9 @@ KEY = "viscri_biserica_fortificata"
 P = CFG[KEY]
 POLYS = {k: Polygon(v["ring"]) for k, v in OUTLINES.items()}
 CHURCH = POLYS[P["outline"]]
+# brief 75: a closed wall ring 35 m round the ring outline (drawn), an open line 70 m away (not drawn, over max_m 40 m)
+_R = Polygon(POLYS[P["ring"]["outline"]].exterior)
+WALLS = {"way/1": LineString(_R.buffer(35).exterior.coords), "way/2": LineString([(_R.centroid.x - 80, _R.centroid.y + 120), (_R.centroid.x + 80, _R.centroid.y + 120)])}
 BUDGET = 2000          # spec 7: about 2,000 triangles for the whole instance
 
 
@@ -35,7 +38,7 @@ def hill(slope_x=0.03, bump=0.0):
 @pytest.fixture(scope="module", params=[(0.03, 0.0), (0.0, 7.0), (0.06, 0.0)], ids=["plane", "mound", "steep"])
 def built(request):
     t = hill(*request.param)
-    model, zone, info = fortified.build_fortified(KEY, CFG, POLYS, CHURCH, t)
+    model, zone, info = fortified.build_fortified(KEY, CFG, POLYS, CHURCH, t, walls=WALLS)
     return model, zone, info, t
 
 
@@ -118,3 +121,23 @@ def test_the_hook_suppresses_the_three_ways_and_the_buildings_inside_the_ring():
     assert sorted(b.osm for b in out) == ["way/10", P["outline"]]
     rec = next(b for b in out if b.osm == P["outline"])
     assert (rec.kind, rec.height_method, rec.height_m) == ("landmark", "landmark_model", P["height_m"])
+
+
+def test_the_low_wall_comes_from_the_osm_lines_within_max_m():
+    t = hill()
+    none = fortified.build_fortified(KEY, CFG, POLYS, CHURCH, t)
+    near = fortified.build_fortified(KEY, CFG, POLYS, CHURCH, t, walls={"way/1": WALLS["way/1"]})
+    far = fortified.build_fortified(KEY, CFG, POLYS, CHURCH, t, walls={"way/2": WALLS["way/2"]})
+    assert not part(none[0], "lowwall") and not part(far[0], "lowwall")
+    assert none[2].get("low_wall_pieces") == 0 == far[2]["low_wall_pieces"]
+    assert near[2]["low_wall_pieces"] >= 1 and part(near[0], "lowwall")
+
+
+def test_split_features_keeps_barrier_wall_lines_open_and_closed():
+    from pipeline.features import split_features
+    xy = {1: (0, 0), 2: (10, 0), 3: (10, 10), 4: (0, 10), 5: (50, 50)}
+    line = lambda refs: LineString([xy[r] for r in refs])
+    raw = {"polys": [], "line": line, "xy": xy, "node_tags": {}, "relations": [],
+           "ways": {7: ([1, 2, 3], {"barrier": "wall"}), 8: ([1, 2, 3, 4, 1], {"barrier": "wall"}), 9: ([1, 5], {"barrier": "fence"})}}
+    out = split_features(raw, 100.0)
+    assert sorted(out["barrier_walls"]) == ["way/7", "way/8"] and out["lines"] == {}

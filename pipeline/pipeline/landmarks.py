@@ -1345,11 +1345,11 @@ def build_line_model(key, cfg, line, terrain):
     return model
 
 
-def apply_landmarks(path, buildings, items, terrain, lines=None):
+def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None):
     """Replace the generated volumes of the landmarks by their models.
 
     `items`: list of (osm id, polygon) for outlines and parts, local metres. `lines`: {osm id: LineString} for landmarks
-    with `anchor: line` (they replace nothing). Return the new building list.
+    with `anchor: line` (they replace nothing). `walls`: {osm id: LineString} of the `barrier=wall` ways (brief 75). Return the new building list.
     A town without a landmarks file builds as before.
     """
     cfg = load_landmarks(path)
@@ -1382,7 +1382,7 @@ def apply_landmarks(path, buildings, items, terrain, lines=None):
             raise LandmarkError(f"{P['name']}: frame part {P['frame_part']} not found in the OSM data")
         if P.get("model") == "fortified_church":        # brief 73: several outlines in one record (docs/specs/landmarks-viscri.md)
             from .fortified import build_fortified
-            model, hull, _ = build_fortified(key, cfg, polys, outline, terrain)
+            model, hull, _ = build_fortified(key, cfg, polys, outline, terrain, walls=walls)
         else:
             model, hull = build_model(key, cfg, outline, polys[P["frame_part"]], terrain), None
         zone = outline.buffer(1.0)
