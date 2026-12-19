@@ -168,7 +168,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     With `pistes` (an area scene), a path, footway, steps or track line that carries `piste:type` draws no earth strip: the piste band is its ground (trails.md section 6)."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": []}
+           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
@@ -209,6 +209,10 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
             if ln is not None:
                 width = parse_number(tg.get("width")) or PIER_WIDTH[tg["man_made"]]
                 out["piers"].append((tg["man_made"], ln.buffer(width / 2, cap_style="flat", join_style="round")))
+        if tg.get("barrier") == "wall":     # brief 75: open lines and closed rings, for the low wall of a landmark; nothing else reads them
+            ln = line(refs)
+            if ln is not None:
+                out["barrier_walls"][f"way/{wid}"] = ln
         if hw == "steps":       # a landmark can stand on a line (brief 18: the covered stairs of Sighisoara)
             ln = line(refs)
             if ln is not None:

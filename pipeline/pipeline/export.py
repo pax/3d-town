@@ -4,11 +4,15 @@ from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 
 import numpy as np
 import trimesh
+
+from .info import write_info
+from .layers import write_layers
 
 
 def srgb_to_linear_u8(c):
@@ -174,6 +178,8 @@ def _building_table(buildings):
             table[str(b.fid)]["floor_m"] = b.floor_m
         if b.source is not None:
             table[str(b.fid)]["source"] = b.source
+        if b.osm is None and b.source and b.source.get("id"):      # contract v2.22: a link key that survives a rebuild
+            table[str(b.fid)]["src"] = "eub/" + str(b.source["id"])
         if b.parent is not None:
             table[str(b.fid)]["parent"] = b.parent
         if b.roof_rgb is not None and b.aerial is not None:          # contract v2.9: the roof colour came from the aerial stage
@@ -203,12 +209,27 @@ def _group_table(buildings):
     return groups
 
 
+def selection_count(buildings):
+    """`stats.selections` (contract v2.22): what a visitor can select inside the detailed square. One for each group that is not
+    context, plus one for each record without a `parent` that is not context (buildings and landmark models)."""
+    groups = _group_table(buildings)
+    return (sum(g["kind"] != "context" for g in groups.values())
+            + sum(b.parent is None and b.kind != "context" for b in buildings))
+
+
 def _buildings_json(table, buildings):
     out = {"schema": 1, "buildings": table}
     groups = _group_table(buildings)
     if groups:
         out["groups"] = groups
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
+def _built_now():
+    """The `built` stamp: SOURCE_DATE_EPOCH (UTC) when it is set, so that two builds of the same inputs give the same bytes."""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    when = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch else datetime.now(timezone.utc)
+    return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None, tint=None):
@@ -221,18 +242,23 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
         _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
-        "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "built": built or _built_now(),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
+        **{k: town[k] for k in ("views", "thumb_camera") if town.get(k)},
         "files": {"scene": _ref(out / "scene.glb"), "buildings": _ref(out / "buildings.json")},
         "sources": sources,
-        "stats": {"buildings": len(buildings),
+        "stats": {"buildings": len(buildings), "selections": selection_count(buildings),
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
+    if town.get("_info") is not None:
+        manifest["files"]["info"] = write_info(out, town["_info"])
+    if town.get("_layers"):
+        manifest["files"]["layers"] = write_layers(out, town["_layers"]["layers"])
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
 
@@ -264,15 +290,16 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         _buildings_json(table, buildings), encoding="utf-8")
     manifest = {
         "schema": 2, "id": town["id"], "name": town["name"],
-        "built": built or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "built": built or _built_now(),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
+        **{k: town[k] for k in ("views", "thumb_camera") if town.get(k)},
         "tiles": {"tile_m": tiling.tile_m, "grid": [tiling.n, tiling.n], "list": tile_refs},
         "files": {"overview": {**_ref(out / "overview.glb"), "gzip_bytes": len(gzip.compress((out / "overview.glb").read_bytes(), 6))},
                   "buildings": _ref(out / "buildings.json")},
         "sources": sources,
-        "stats": {"buildings": len(buildings),
+        "stats": {"buildings": len(buildings), "selections": selection_count(buildings),
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
@@ -285,5 +312,9 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         manifest["stats"]["routes"] = {**trails["stats"], "trees": trails.get("trees_removed", 0)}
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
+    if town.get("_info") is not None:
+        manifest["files"]["info"] = write_info(out, town["_info"])
+    if town.get("_layers"):
+        manifest["files"]["layers"] = write_layers(out, town["_layers"]["layers"])
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest

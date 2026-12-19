@@ -767,6 +767,154 @@
 - **Overseer's note, on record:** the terms of those Google products still forbid derived data, whatever the enforcement. The cost shows only if the project goes public under an open licence or works with a public partner (ANCPI, AIGA). So `CLAUDE.md` keeps three guards: the owner's yes for each use, provenance marks, and data that can be removed from a release.
 - **Rule 1 rationale:** the old text excluded everything "Google-derived", which also excluded an openly licensed dataset for no legal reason. Cost of the old rule: no height source outside Europe.
 
+### 2026-12-18 — Brief 66: Viscri (Sonnet; overseer merged; owner request)
+
+- **Done:** `towns/viscri/town.yaml`, index entry, pins (orthophoto 12.9 MB, terrain window, one Copernicus tile 42 MB). No pipeline code changed.
+- **Measured (agent):** 449 buildings; heights 387 EUBUCCO, 61 OSM levels, 1 default. Roofs 381 hipped skeleton, 52 cut, 14 half-hipped, 2 gabled. Photo shift (−0.25, +1.50) m, ratio 1.059. Roof colour 193 trusted, 86 neighbours, 170 palette. 702 crowns plus 1,013 forest trees. First view 1.81 MB. Two builds identical. 545 passed, 30 skipped.
+- **Wrong expectation (overseer):** I told the owner that the deep-plot roof fix of brief 61 fits the village house. It changed 0 roofs: the fix needs party walls on both long sides, and Viscri houses stand free.
+- **Checks (overseer):** release copied from the agent's worktree; e2e ALL PASSED on viscri and the fixture.
+- **Seen (overseer):** home view: the street village with plots at right angles reads well. The church: a grey box inside a ring of roofed buildings, no tower.
+- **Decided:** `eubucco_fill` off for villages (47 flat slabs for 2.4% area). Viscri stays in the index.
+
+### 2026-12-18 — Brief 69: calibration fit joins predictions at fit time (Sonnet; overseer merged; audit finding 2)
+
+- **Done:** the sheet `docs/calibration/brasov-floor-counts.csv` holds identity and observation columns only (40 rows kept; no owner value had been typed). `fit_calibration.py` joins predictions by OSM reference from a release `buildings.json` or a snapshot, stops on a missing or duplicate reference, and writes the sha256 and date of the predictions. `he21_sheet.py --snapshot` writes `docs/calibration/predictions/<sha12>.csv`; `--refresh` is gone. Snapshots: `647de592c193.csv` (current Brașov release), `legacy-2026-12-15.csv` (built from the old sheet values; that release file no longer exists).
+- **Measured (agent):** 16 of 40 eaves rose since the sheet was written, from 0.1 to 1.9 m (largest: way/271100681, 7.9 → 9.8 m). All 40 references match one record. On a synthetic sheet, the median eave error is +0.65 m with current predictions and +0.36 m with the legacy ones: the code path tells models apart. The synthetic floors come from the old eaves, so these numbers say nothing about accuracy.
+- **Checks (overseer):** selftest passes; a fit on the empty sheet against the release in the main checkout reports sha `647de592c193`.
+- **Decided:** observations and predictions stay in separate files, so a later model is compared on the same walk. Cost of the alternative (refresh the sheet each release): the owner's values sit next to changing numbers, and an old fit cannot be repeated.
+- **Open:** `viewer_link` in the walk sheet opens the viewer, which shows our height; the README warns the walker not to open it during the walk.
+
+### 2026-12-18 — Brief 67: aerial cache keeps its georeferencing (Sonnet; overseer merged; audit finding 1)
+
+- **Done:** `fetch_town` compares each existing piece with its pin (`bbox_epsg3844`, `size_px`) before any request. A difference with an old window that covers the new scene window: the old `index.json` stays and is reused. A difference without cover: a clear error with the old and new bbox and the `mv` step. `Ortho` fails when an `index.json` bbox or size differs from the pin. Three tests without network.
+- **Measured (agent):** `Ortho` passes on all 14 caches. Sibiu and Timișoara rebuilt: all GLB files and `buildings.json` byte-identical; `manifest.json` identical without `built`.
+- **Checks (overseer):** aerial tests on merged `main`: 29 passed.
+- **Decided (agent, accepted):** a piece file without a pin stops the fetch, because it cannot be checked. Cost: a fetch interrupted between rename and pin needs the `mv` step. Not tested: a real refetch against the service; a grid that grows from one piece to several.
+- **Side effect seen:** the builds and `Ortho` rewrite `pipeline/sources.lock.json` (backlog line on `SOURCES.json`); the agent reverted it.
+
+### 2026-12-18 — Brief 68: selection reach, card Share, tile retry (Sonnet; overseer merged; audit findings 3 and 4)
+
+- **Done:** a link with `s=` and no camera centres the building in the free map area before the first tile request, on every layout. A link with a camera keeps it; the card shows "Arată clădirea" while the roof is outside the free area. `revealAboveCard` pans in x and y. The card has its own Share button. A failed tile retries after 2, 4 and 8 s; after the fourth failure a toast offers "Reîncearcă"; the overview stays.
+- **Measured (agent), roof point in px, Brașov:** 1000 × 750 `way/272864769`: (1496, −519) → (500, 374). 390 × 844 `way/272883913`: (−25, 208) → (164, 233). 844 × 390 `way/272864769`: (940, −270) → (422, 195). e2e: Brașov 142 checks, fixture 91, all passed; 56 unit tests.
+- **Checks (overseer):** merged `main`: `pnpm build`, 56 unit tests, fixture e2e all passed. Own screenshots at the three sizes: the roof is in the free area; the card Share shows. The agent had changed the e2e port to 5185; I set it back to 5198.
+- **Not done:** no zoom change for a building larger than the free area; a resize with an open card does not reveal again; only aborted requests tested, not real network faults. The Info button of the side column is still hidden at 844 × 390 (off screen) and under the card at 390 × 844.
+- **Decided (agent, accepted):** retry delays 2, 4, 8 s; a 24 px margin inside the free area. The card got a second small change ("Arată clădirea" link under the kind line); ro3d-meta0 was told.
+
+### 2026-12-19 — Brief 70: stable links, selections count, credits from counts; contract v2.22 (Sonnet; overseer merged; audit findings 3 and 5)
+
+- **Done:** a record without an OSM reference gets `src: "eub/<id>"`; the viewer writes and reads `s=eub/<id>` (a bare `fid` link stays readable). `manifest.stats.selections`; the landing card shows it. The EUBUCCO credit text comes from the counts of the build. The card names the levels conversion ("Calculată din numărul de etaje: 3 m pe etaj") and treats it as an estimate.
+- **Measured (agent):** 14 rebuilds: every `.glb` byte-identical; records differ only by `src`; Oradea built twice identical. Sibiu: 310 selections of 1,077 rows (25 groups + 285 loose), as in the audit. The seven towns that import EUBUCCO footprints no longer say "the footprints are not used" (Ploiești: 2,076 matched, 127 by area, 509 added). pytest 553 passed, 30 skipped before the rebase onto brief 80; viewer 69 unit tests.
+- **Corrected at the merge (overseer):** my brief counted `kind: building` only, so the 28 landmark models fell out of `stats.selections`; landmarks count now (contract line changed). Step 3 was blocked by the brief's own ban on `main.ts`: the credits panel now shows a source `caveat` ("Rezervă: …", English text from the manifest).
+- **Decided:** stable key = EUBUCCO polygon id, with the release named in `manifest.sources`. Cost of the alternative (numeric links scoped to a release): every rebuild breaks shared links to 1,956 records.
+- **Not checked:** card screenshots of the levels row; e2e after the rebase.
+
+### 2026-12-19 — Brief 80: addresses and OSM details on the building card; contract v2.21 (Sonnet; ro3d-meta0 merged; owner request)
+
+- **Done:** new release file `info.json` (addresses, allowlisted OSM tags, up to 20 POIs for each fid), listed in `manifest.files.info`, loaded after the first view or at the first card. The card shows the first address under the title and a collapsed "Date OSM" section with the rest and a link to OpenStreetMap. A group card uses the main piece and adds the other pieces' addresses and POIs. Code: `pipeline/pipeline/info.py`, `viewer/src/info.ts`, 5 lines in `main.ts`.
+- **Measured (agent):** buildings with an address: Brașov 1,456 of 5,710 (720 on the outline, 736 only from address or entrance nodes), Sibiu 761 of 1,077, Cluj 1,175 of 1,795, Viscri 71 of 449. `info.json` gzip: Brașov 43 KB, Sibiu 22 KB, Cluj 64 KB, Viscri 1.5 KB. Brașov `.glb` files and `buildings.json` byte-identical to `main`; first view 2.75 MB. pytest 550 passed, 30 skipped; viewer 61 unit tests; e2e fixture and Brașov passed.
+- **Hard:** `building` on the allowlist gave a record to 5,709 of 5,710 Brașov buildings (`building=yes`), 451 KB. The writer drops `building=yes`; the contract now says so. A named node without a POI key has no `kind`: `kind` became optional.
+- **Decided:** a separate lazy file, not fields in `buildings.json`. Cost of the alternative: about 43 KB gzip more in the 3 MB first view of Brașov, for data that only a click needs. Node-to-building join: inside or within 0.5 m of the outline; the smallest footprint wins.
+- **Not checked:** the phone card with a long section; towns other than the four measured were not built in the brief (3dro-1812-2 rebuilds all 14 from `bf194a7`).
+
+### 2026-12-19 — Local releases rebuilt at `bf194a7` (overseer)
+
+- **Done:** 14 places rebuilt in sequence from `bf194a7` (briefs 67 to 70 and 80) into `work/release-1219/`, then copied into `viewer/public/towns/` (thumbnails kept). Each release now has `info.json` (v2.21), `src` and `stats.selections` (v2.22).
+- **Measured:** 16 min in all (Brașov 200 s, Sibiu 28 s). All 182 `.glb` files byte-identical to the previous releases; `pipeline/sources.lock.json` unchanged. `stats.selections` equals the audit's "grouped selections" column in every place (Brașov 5,706, Sibiu 310, Timișoara 1,029). e2e on the fixture and Brașov: all passed. Screenshots: a `s=eub/…` link in Ploiești selects its footprint; the index shows the new counts.
+- **Not done:** push and preview upload (owner's yes needed).
+
+### 2026-12-19 — Brief 71: Viscri ring wall, stopped (Sonnet; overseer decided)
+
+- **Measured (agent):** `way/342740062` ("Zid fortificat", `building=yes`, `historic=castle`) is a closed polygon without a hole: 779 m², perimeter 302 m, a C-shaped band 5 to 10 m wide with corner towers, mean width 2A/P 5.16 m (wall limit 4.0 m). The five `barrier=wall` ways are open lines (the longest 422 m).
+- **Wrong turn (overseer):** the audit and my brief took the outline for a thin wall that wrongly gets a roof. It is the ring of roofed rooms inside the enclosure; a roof is probably right in kind (not checked against photos).
+- **Decided:** the agent's `walls.polygons` code is not merged, because no town can use it. Cost of merging: unused code and a contract line. The roof form, the towers and the outer wall go to the fortified-church model, spec first. Report: `docs/briefs/reports/71-viscri-ring-wall.md`.
+
+### 2026-12-19 — Brief 81: information layers from GISint; contract v2.23 (Sonnet; ro3d-meta0 merged; owner request)
+
+- **Done:** `layers-pin` copies the GISint layer files that `town.yaml` names to `sources/layers/` and pins them; the build writes `layers.json` (scene position, terrain height, join to a building) and adds each layer to `manifest.sources`. Viewer: button and panel "Straturi", one switch for each layer (all off by default), pins (filled = exact, hollow = approximate), a pin card, the joined features on the building card, link key `l=`. `scripts/deploy.sh` refuses a layer whose licence is "none stated" or contains "permission:" without `approval` in its meta. Code: `pipeline/pipeline/layers.py`, `viewer/src/layers.ts`, about 55 lines in `main.ts`.
+- **Measured (agent), Brașov:** `lmi` 294 features in the box (`lmi.ro.20261219`, OSM > INP > Wikidata): 13 joined by OSM ref, 0 by LMI code, 2 by position, 279 free pins. All 13 buildings with `ref:RO:LMI` join by rule 1. `osm-water` 14, `cismele-mymaps` 5, `overture-places` 1,610: all free. `layers.json` 664 KB raw, 157 KB gzip (Overture 139 KB); loaded after the first view. Pin choice (200 nearest to the view centre) 0.40 ms. Two builds identical; Sibiu (no `layers:`) identical to `main`. e2e Brașov 159 checks, fixture 94; 74 unit tests; pytest 558 passed before a test fix.
+- **Hard:** Overture has 1,610 places in Brașov: a layer over 200 pins draws only the 200 nearest to the view centre. The GISint `osm` reference of an exact LMI point is often a POI node, so rule 1 misses 2 of 15 and the position decides.
+- **Decided (with GISint0):** one LMI layer with point order OSM > INP > Wikidata (INP is 6 m median from OSM, Wikidata 23 m); approximate points never join by position (a Wikidata point lies a median 36 m from the object); Overture places are `approx` (they come from listings, not surveys); the licence gate reads the GISint `approval` field, so the owner's decision lives in one place. Cost of the alternatives: two LMI layers would draw two pins 6 m apart for most monuments; a join of approximate points by position would put monuments and shops on the neighbour's house.
+- **Not checked:** phone layout of the layers menu; a real GPU; a joined pin stands at terrain + height at the source point, not on the roof.
+
+### 2026-12-19 — Brief 82: search by address and name (Sonnet; ro3d-meta0 merged)
+
+- **Done:** `viewer/src/search.ts`: a magnifier button (inserted by the script, so `index.html` is unchanged) and the key `/` open a search field. The index holds building and group names, addresses (`info.json`), POI names and the features of the layers that are on. Matching folds case and Romanian diacritics, takes word prefixes and needs an exact house number. At most 8 results; Enter or a click selects the building, or opens the pin card of a free layer feature.
+- **Measured (agent, headless Chromium):** Brașov 2,305 entries (152 names, 1,572 addresses, 581 POIs), index 4.8 ms, +740 KB heap, 0.2 ms a query; Cluj 3,022 entries, 3.7 ms, +830 KB. The first view loads nothing more. Merged `main`: `pnpm build`, 81 unit tests, e2e Brașov and fixture ALL PASSED (overseer).
+- **Hard:** the card close and Share buttons were absolute inside the scrolling card; on a long phone card the close button went to y = −278 px. Now sticky.
+- **Decided (overseer):** report screenshots stay out of git (no report has PNGs); they are in `work/search-82/82-shots/` on geana. Cost of the alternative: 3.7 MB in the history for each report.
+
+### 2026-12-19 — Brief 74: the tracked lock wins on a replay; SOURCE_DATE_EPOCH; tested quick start (Sonnet; overseer merged)
+
+- **Measured (agent):** a full test suite leaves `SOURCES.json` (sha `a8cbe4ed…`) and `pipeline/sources.lock.json` (sha `2535c69f…`) byte-identical with the same mtimes. The old backlog line "build tests rewrite `SOURCES.json`" is no longer true. Full suite: 549 passed, 30 skipped, 7 failed on a missing `import os` that the agent had added; after the fix the 7 tests and the new ones passed (not a second full run).
+- **Done:** `fetch._merge` stops when the tracked lock pins a name with another sha256, before any write. `built` comes from `SOURCE_DATE_EPOCH` when set. `README.md` has a "Quick start" (fixture), run in a clean clone on the data disk: fixture build, `pnpm install --frozen-lockfile`, dev server, a screenshot of nine buildings. The guide's Sibiu section says to run `aerial-fetch` first or to remove the `aerial` line; a paragraph tells a replay from an update.
+- **Overseer at the merge:** regenerated the committed fixtures (`fixture-py`, `fixture-tiled`): only `stats.selections` is new.
+- **Decided:** the lock in git is the truth for a replay. Cost of the alternative (the machine registry wins): a fresh machine can rewrite the tracked lock without notice (audit finding 5).
+- **Not run:** `uv sync` on a fresh machine (network), a real download, a real-town build from an empty cache.
+
+### 2026-12-19 — Brief 72: every control reachable on a phone; named views; a camera for each thumbnail; contract v2.24 (Sonnet; overseer merged)
+
+- **Done:** below 760 px of height the controls column wraps into more columns; with the card open on a phone the column stays above the card; the panels move with it. `views` and `thumb_camera` in `town.yaml` go to the manifest; the town menu lists views under "Vederi"; `thumbs.mjs` uses `thumb_camera`. Hunedoara has two views ("Castelul Corvinilor", "Centrul"); `thumb_camera` for Hunedoara (the castle), Sibiu (z 1.7), Oradea (z 1.8), Viscri (z 2.0, the church on its hill).
+- **Measured (agent):** e2e hit-tests every child of the controls column at 390 × 844 and 844 × 390, card open and closed, with two extra buttons added (14 in all): all reachable. Thumbnails 18.8 to 35.5 KB. Rebuilt Sibiu, Oradea, Viscri, Hunedoara: every `.glb`, `buildings.json`, `info.json` identical; the manifest gains only the new keys.
+- **Checks (overseer):** merged `main`: build, 81 unit tests, Brașov e2e all passed (the agent had not rerun it after the 760 px commit). Looked at the before/after sheets and the two Hunedoara views. Copied the four releases and thumbnails.
+- **Wrong turn (agent):** the first e2e run on Brașov failed once, because WebGL could not start while other sessions loaded the machine; the rerun passed.
+- **Not checked:** a real phone; heights between 390 and 760 px other than the two tested; the open "Straturi" and search panels at 844 × 390.
+
+### 2026-12-19 — Viscri fortified church: research, spec, brief 73 (overseer spec; Sonnet build; overseer merged)
+
+- **Done:** research notes `docs/research/viscri-church-facts.md` (a Sonnet agent, 30 web requests). Spec `docs/specs/landmarks-viscri.md`: a fortified-church family (hall, keep, ring band with a lean-to, towers, gate, low wall) with Viscri as the first instance, from the Fabini plan and drawing (Commons) and three photos that I looked at. Build: `pipeline/pipeline/fortified.py`, `towns/viscri/overrides/landmarks.yaml`, 13 tests. One landmark record (the church way); the ring and gate ways are suppressed: 449 → 447 records.
+- **Measured (agent):** 585 triangles. First view +20 KB gzip at 1280 × 800, +12.7 KB at 390 × 844 (limit 50 KB). Plan scale 0.084 m/px; the gate tower misses its OSM outline by 3.2 m and the west tower its ring bulge by 4.1 m, so the towers take the OSM bulge rectangles (OSM wins). Two builds identical; Sibiu and Sighișoara unchanged; full suite 569 passed, 30 skipped.
+- **Measured (agent), open:** the red hall roof in the orthophoto lies 11.4 m north of the OSM church outline; the town photo shift and the lean of the roofs explain 2 to 3 m. The OSM church group probably lies 7 to 9 m too far south. No OSM data changed.
+- **Checks (overseer):** looked at the photo/scene sheet from the south-east, the west view and the home view: the white ring with its lean-to, the towers with galleries, the grey keep and the steep church roof read. Rebuilt Viscri from merged `main`: all tiles but two differ, because removing two records shifts the sequential fids (the stable `s=eub/…` and `way/…` links are not affected). Copied; new thumbnail (19.4 KB); Viscri e2e all passed.
+- **Decided:** heights are photo estimates or assumed (no source gives one); they are labelled in the spec. The low wall copies OSM way 973245408 into the YAML with a length guard, because `features.py` does not pass `barrier=wall` lines to landmarks (a later change). The ring lean-to stops the build with an error on ground steeper than about 6 to 10 % under the ring.
+- **Not checked:** the north, east and west sides against photos; flared eaves and the blank east house are known differences.
+
+### 2026-12-19 — e2e: two timing waits replaced (overseer)
+
+- **Done:** the "unknown OSM reference" check waits for the notice text, and the "views" check waits for the hash, not 400 ms. Brașov e2e all passed under load.
+
+### 2026-12-19 — Alba Iulia: the cathedrals are groups; the star fort walls drawn (overseer)
+
+- **Found:** the two cathedrals that report 64 listed as missing are groups of `building:part` pieces (16 and 21 pieces, tallest 40 m and 53 m from tagged heights); the outline id names the group, not a record. Not a defect.
+- **Found:** the Alba Carolina fort is mapped as 46 `barrier=city_wall` ways (14.3 km in the window, 24 of them closed rings: ravelins, bastions), but `towns/alba-iulia/town.yaml` had no `walls:` key, so the walls stage skipped them.
+- **Done:** a `walls:` block: 8.0 m high (assumed: no source found), 3.0 m thick (published, about 3 m at the base, alba24.ro), colour `#9C8B76`. Build: 78 lines, 13,637 m. Copied; new thumbnail (38.0 KB, under 40 KB).
+- **Measured:** overview gzip 366 → 530 KB; tile bytes 7.66 → 8.65 MB; first view 2.72 MB of the 3 MB budget; Alba Iulia e2e all passed. Seen: the star reads in the home view; up close the walls stand free (the real ramparts are earth banks with a masonry face).
+- **Decided:** walls on, at this cost. Cost of the alternative (a bastion model first): the star stays invisible until a spec exists. The margin left in the first view is 0.28 MB.
+
+### 2026-12-19 — Brief 75: landmarks read `barrier=wall` from OSM (Sonnet; overseer merged)
+
+- **Done:** `features.split_features` returns `barrier_walls` (`way/<id>` → line, open or closed); `build.py` passes them to `apply_landmarks` and the `fortified_church` model. The Viscri low wall comes from OSM; the YAML copy and its guard are gone.
+- **Measured:** Viscri landmark tests 15 passed; landmark tests on merged `main` 164 passed, 10 skipped. Sibiu and Brașov byte-identical. Viscri rebuilt from `main` by the overseer: only `overview.glb` and `tiles/0_1.glb` differ (same size, the wall vertices; the agent assumes the 0.01 m rounding of the former copy, not decoded). Copied.
+- **Seen by the agent:** the Brașov `layers.json` in the release differs from a fresh build (two `way/…` features where the release has `node/…`); it comes from the pinned layer copies of ro3d-meta0, not from this change. Told ro3d-meta0.
+
+### 2026-12-19 — Brief 83: layer labels, safer join, pins on the roof, layers in all towns; contract v2.25 (Sonnet; ro3d-meta0 merged)
+
+- **Done:** layer features carry the Romanian `kind_label` of GISint; the cards never show the English `kind` slug. Join rule 3 (position) skips a building with another LMI code. A joined pin stands at the building's representative point at terrain + `height_m`; `src_xz` keeps the source point. Layer sources get `licence_url` for known licences. All 14 Romanian `town.yaml` have `layers: [lmi, osm-water, cismele-mymaps, overture-places]`; pins: `lmi.ro.20261219d`, `osm-water.ro.20261219`, `cismele-mymaps.ro.20261219b`, `overture-places.<town>.20261219`.
+- **Measured (agent):** Brașov `lmi` 294 in the box: 15 joined by OSM ref, 0 by position (report 81: 13 + 2), 279 free. Sibiu `lmi` 160: 4 + 1 (Brukenthal Palace by position), 155 free; `overture-places` 695. Viscri `lmi` 6, `overture-places` 26. `kind_label` 100% except Overture 95%. `layers.json` gzip: Brașov 163 KB, Sibiu 71 KB, Viscri 4 KB. Every `.glb`, `buildings.json`, `info.json` identical to `main`. pytest 560 passed, 1 failed then fixed (a `none stated` source has no `licence_url`); 75 unit tests; e2e Brașov 161, fixture 94.
+- **Hard:** GISint moved `BV-II-m-A-1142` (Casa Parohială) to `way/866090450`, which is the Black Church: the parish-house node lies inside the church outline and the church has no LMI tag. Sent to GISint0 with a stricter rule (move only to a building with the same code, or with no code and no name). The agent's first `layers-pin` wrote into the main checkout's `sources.lock.json` (probably a `PYTHONPATH` set in the wrong folder; not proven); I restored the file. A brief 75 build of that hour picked up the stray pins (3dro-1812-2 saw two `node`→`way` changes).
+- **Decided:** no "source position" line in the pin card (a joined pin is the building). The other 11 towns get `layers.json` at their next rebuild; cost of a rebuild now: about an hour of machine time for files that change nothing else.
+
+### 2026-12-19 — Corvin Castle facts and heights (brief 76); data sources up to date (brief 77) (Sonnet; overseer merged)
+
+- **Done (research):** `docs/research/corvin-castle-facts.md`, about 36 requests. The castle is HD-II-m-A-03344. Published: Buzdugan 30 m, new gate tower "22 m now", Nebojsza gallery 35.5 × 2.4 × 15 m, halls 26 × 10.2 m, moat 6–9 m deep. A scaled plan exists on Commons (CC BY-SA 3.0). No source gives a roof form or a roof colour.
+- **Done (brief 76):** `towns/hunedoara/overrides/heights.json` with 7 of 17 castle outlines (the first rung of the height chain, "override"). 2 published, 5 from photo ratios (±15 %, assumed). The 10 other outlines keep EUBUCCO: no photo matched them safely. Rebuilt from `main` by the overseer: 2389 records, exactly those 7 changed. Copied, with a new thumbnail.
+- **Decided (agent, accepted):** the "22 m" of the gate tower is the eave, because in the panorama its apex stands above the 30 m Buzdugan. Alternative: one line in `heights.json`.
+- **Seen:** the castle gets a skyline that matches Commons panorama 3. Still wrong: the 60° cone cap gives a squat Buzdugan cone and a low gate-tower roof; the roofs are grey (aerial colour); no crenellations. The next step is a model in the sense of `landmarks-viscri.md`, not more heights.
+- **Terrain (measured by the agent):** the palace stands 6 m above the valley in GEDTM30; a photo shows about 6.5 m of rock. So the rock is in the terrain; the moat (6–9 m) is not.
+- **Done (brief 77):** `docs/data-sources.md` now follows report 35 and the Google decision of 2026-12-18. It has rows for MApN RGBS42S70 (in use), the GISint layers, Commons, APIA, Copernicus VHR and OpenAerialMap. Panoramax shows both counts with their windows. 1 web request (Open Buildings page: CC BY 4.0 or ODbL, no Europe).
+
+### 2026-12-19 — Layer pins and join fixes after brief 83 (ro3d-meta0)
+
+- **Done:** pinned GISint `lmi.ro.20261219e` (ce71fe5; `BV-II-m-A-1142` back on its node) and `overture-places.<town>.20261219b` for 10 towns (132ea6f; the town box is now the envelope of the EPSG:3844 square: coverage 91.4-99.4% → 100%). Join rule 3 also skips a named building whose name shares no distinctive word with the feature title (69e575c; the same rule as GISint). The card and the search show Romanian labels for the 45 most common POI kinds, 72% of the 4,612 POIs of the 14 releases (8a6eb54).
+- **Measured:** Brașov build with `20261219e` and the old rule 3: `lmi` 14 by OSM ref, 1 by position, and that one was `BV-II-m-A-1142` on the Black Church again (the church has no LMI tag, so the code guard did not stop it). With the name rule: a free pin (unit test). Sibiu: 5 by OSM ref (Brukenthal Palace now by ref, GISint `relation/6565010`), 0 by position. Every `.glb`, `buildings.json`, `info.json` of the Brașov, Sibiu, Viscri builds identical to the releases.
+- **Hard:** three GISint versions in one hour. Each re-pin restarted the builds. GISint now batches small changes into one version and publishes at once only for a wrong join. The main checkout held another session's uncommitted edits (credits in Romanian) during my builds; a build from it would mix them in.
+- **Decided:** 3dro-1812-2 rebuilds all 14 towns from `main` (after its contract v2.26 for Romanian source notes, which changes every manifest), so that one session copies releases. Cost of the alternative: two sessions copying manifests over each other.
+
+### 2026-12-19 — Source notes in Romanian (contract v2.26); all 14 places rebuilt (overseer)
+
+- **Done:** the `changes`, `changes_trees_green` and `caveat` texts of `manifest.sources` are in Romanian (`build.py`, `aerial.py`, and one line in `layers.py` that went in with ro3d-meta0's `69e575c` because both sessions edited the file). The viewer showed English inside Romanian sentences ("Modificări: Cropped to the town…"). Names, credits, licences and releases stay as the source gives them. Contract v2.26; credit tests adjusted (30 passed).
+- **Done:** all 14 places rebuilt from `552f32b` (including meta0's layer join fix `69e575c` and pins lmi 20261219e, overture-places 20261219b for 10 towns) into `work/release-1219d`, then copied. On agreement with ro3d-meta0, which stopped its own builds.
+- **Measured:** in all 14, only `manifest.json` and `layers.json` differ from the release before. Every `.glb`, `buildings.json` and `info.json` is byte-identical (Alba Iulia and Hunedoara already carried their walls and heights). Build times 15 s (Oradea) to 192 s (Brașov), about 16 min in all. `sources.lock.json` unchanged. Brașov `layers.json`: lmi 294, 14 joins by `osm`, 0 inside, BV-II-m-A-1142 free (meta0's expectation).
+- **Measured (CGAL dialogs):** 14 builds gave `stats.crashes` 0 each, and the count of macOS Python crash reports stayed at 38. So the real builds no longer crash the solver; the 37 earlier reports came from the deliberate crash test (now opt-in) and from earlier code. Not checked: Zeus's claim that a non-framework Python gives no dialog (it needs a rebuild of the shared venv).
 ## Area scenes (track T: trails, ski slopes, lifts)
 
 ### 2026-12-18 — Track opened; feasibility of Poiana Brașov measured (brief T01); design written

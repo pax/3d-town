@@ -1,6 +1,6 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
 interface Entry { id: string; name: string; kind?: string }
-interface Facts { size_m?: number; stats?: { buildings?: number } }
+interface Facts { size_m?: number; stats?: { buildings?: number; selections?: number } }
 
 const nf = new Intl.NumberFormat('ro-RO');
 
@@ -13,7 +13,7 @@ export function factsLine(m: Facts | null): string {
     const side = s >= 1000 ? `${nf.format(s / 1000)} km` : `${nf.format(s)} m`;
     parts.push(`${side} × ${side}`);
   }
-  const n = m.stats?.buildings;
+  const n = m.stats?.selections ?? m.stats?.buildings; // `selections` (v2.22): what a visitor can select; rows include context and pieces
   if (typeof n === 'number' && n > 0) parts.push(`${nf.format(n)} clădiri`);
   return parts.join(' · ');
 }

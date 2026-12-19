@@ -9,6 +9,14 @@ export interface HomeCamera {
   target?: [number, number];
 }
 
+/** A named view of the town menu (contract v2.24). `cx` and `cz` are local metres, as in the link key `c=`. */
+export interface NamedView extends HomeCamera {
+  id: string;
+  name: string;
+  cx: number;
+  cz: number;
+}
+
 export interface SourceCredit {
   name: string;
   release?: string;
@@ -16,6 +24,7 @@ export interface SourceCredit {
   licence_url?: string;
   /** What the pipeline changed in this source (v1.2). */
   changes?: string;
+  caveat?: string;
   credit: string;
   url?: string;
 }
@@ -32,11 +41,16 @@ export interface Manifest {
   size_m: number;
   buffer_m: number;
   home_camera: HomeCamera;
+  /** v2.24: named views for the town menu, and the camera of the thumbnail (used by the thumbnail script only). */
+  views?: NamedView[];
+  thumb_camera?: HomeCamera & { cx?: number; cz?: number };
   /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */
   files: {
     scene?: { path: string };
     overview?: { path: string; bytes?: number; gzip_bytes?: number };
     buildings: { path: string; bytes?: number };
+    info?: { path: string; bytes?: number; gzip_bytes?: number };
+    layers?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract vA.1: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
@@ -144,4 +158,6 @@ export interface ViewState {
   tracks?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
   route?: string | null;
+  /** Information layers that are on (contract v2.23): the link key `l=`. */
+  layers?: string[];
 }

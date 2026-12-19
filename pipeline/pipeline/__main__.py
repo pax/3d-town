@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks", "layers-pin"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
@@ -46,6 +46,10 @@ def main():
     elif a.command == "aerial-fetch":
         from .aerial import fetch_town
         fetch_town(a.town)
+    elif a.command == "layers-pin":
+        import yaml
+        from .layers import pin_layers
+        pin_layers(yaml.safe_load(a.town.read_text(encoding="utf-8")))
     elif a.command == "preview":
         from .preview import render_area, render_release
         if (a.town / "routes.json").exists():      # an area release: the overview with the route lines

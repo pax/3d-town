@@ -20,10 +20,10 @@ const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 
 const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
-/** An OSM reference such as `way/123456`. */
-export const OSM_REF = /^(node|way|relation)\/\d+$/;
+/** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
+export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
-/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
+/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off&l=layers` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [
     `t=${encodeURIComponent(s.town)}`,
@@ -37,7 +37,8 @@ export function encodeHash(s: ViewState): string {
   else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
   if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
-  if (s.layersOff?.length) parts.push(`l=${s.layersOff.join(',')}`);
+  const ls = [...(s.layersOff ?? []), ...(s.layers ?? [])]; // route kinds that are off (area scene) and information layers that are on: disjoint ids, one key
+  if (ls.length) parts.push(`l=${ls.join(',')}`);
   if (s.winter) parts.push('w=1');
   if (s.tracks) parts.push('k=1');
   return parts.join('&');
@@ -75,8 +76,11 @@ export function decodeHash(hash: string): Partial<ViewState> {
   const off = (params.get('x') ?? '').split(',').filter((v, i, a): v is AerialOff => AERIAL_OFF.includes(v as AerialOff) && a.indexOf(v) === i);
   if (off.length) out.off = off;
   const layerKeys = LAYERS.map((l) => l.key);
-  const layersOff = (params.get('l') ?? '').split(',').filter((v, i, a): v is LineKind => layerKeys.includes(v as LineKind) && a.indexOf(v) === i);
+  const l = (params.get('l') ?? '').split(',').filter((v, i, a) => /^[a-z0-9-]{1,40}$/.test(v) && a.indexOf(v) === i);
+  const layersOff = l.filter((v): v is LineKind => layerKeys.includes(v as LineKind));
   if (layersOff.length) out.layersOff = layersOff;
+  const info = l.filter((v) => !layerKeys.includes(v as LineKind));
+  if (info.length) out.layers = info;
   if (params.get('w') === '1') out.winter = true;
   if (params.get('k') === '1') out.tracks = true;
   return out;

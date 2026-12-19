@@ -312,6 +312,69 @@ Verified with one test town (`towns/luxembourg/`, EPSG:32632, 500 m, 831 buildin
 - Viewer: the display menu "Detalii din aerofoto" has three switches (roof colours, trees, yard green), all on by default, and the overlay "Sursa culorii acoperișului". Link: `x=` lists the switches that are off (`roof`, `trees`, `green`); `o=colour` is the overlay. A switch changes colour or visibility only. It does not change the roof shape or the download.
 - Landing (brief 57): an address without `t=` shows the index of `towns/index.json`. `towns/<id>/thumb.webp` is an optional build output for the index (at most 40 KB), not part of the release contract.
 
+## v2.21: addresses and OSM details of a building, `info.json` (accepted 2026-12-19, from brief 80)
+
+- New optional release file `info.json`, listed in `manifest.files.info` = `{path, sha256, bytes, gzip_bytes}`. A release without it is valid. The viewer loads it after the first view; it does not count against the first-view budget.
+- Shape: `{"schema": 1, "info": {"<fid>": record}}`. A fid without any detail has no record. Keys are sorted; two builds give identical bytes.
+- Record, every key optional:
+  - `addr`: a list of addresses, `[{"street", "housenumber", "postcode"?, "city"?, "from"}]`. `from` is `"building"` (the `addr:*` tags of the outline or of its `parent`) or the OSM node reference (`"node/123"`) of an address node inside the footprint or on its outline. The building's own address comes first, then nodes sorted by OSM id. Duplicates (same street and number) appear once. `addr:place` stands in for `addr:street` in a village without street names.
+  - `tags`: OSM tags of the outline from this allowlist, as strings: `name:ro`, `name:hu`, `name:de`, `old_name`, `alt_name`, `official_name`, `building`, `amenity`, `shop`, `tourism`, `historic`, `heritage`, `ref:RO:LMI` (also read from `ref:RO:lmi`), `wikidata`, `wikipedia`, `website`, `start_date`, `architect`, `building:architecture`, `opening_hours`, `description`, `inscription`. Other tags are not copied. `building=yes` is not copied: it is on almost every outline (Brașov: 5,709 of 5,710 records), so it is no detail.
+  - `pois`: the tagged OSM nodes inside the footprint or on its outline that carry `name`, `amenity`, `shop`, `tourism`, `office`, `craft`, `healthcare` or `historic`, sorted by OSM id, at most 20. A named node without one of these keys takes `kind` from its first other tag (sorted), if any: `[{"osm": "node/1", "name"?, "kind"?: "<key>=<value>", "addr"?: "<street> <number>", "website"?, "opening_hours"?}]`. A node that has only `addr:*` tags is an address node (see `addr`), not a POI. `entrance` nodes count only for their address.
+- A piece with a `parent` gets the address and tags of its outline when it has none of its own. The `groups` entry does not repeat them.
+- Viewer: the card shows the first address under the title, and a section "Date OSM" with the other addresses, the tags (Romanian labels), the POIs and a link to the OSM object. A link is shown only for `http`/`https` values and for `wikidata`/`wikipedia`, built from the value. All text goes in as text, never as HTML.
+
+## v2.22: stable links to EUBUCCO-only records, honest counts and credits (accepted 2026-12-18, from brief 70)
+
+- **Source id.** A record without an OSM reference (`osm: null`, an EUBUCCO-only footprint) gets `src: "eub/<EUBUCCO id>"`. A record with an OSM reference gets no `src`. The id is the EUBUCCO polygon id of the pinned release; the release itself is named in `manifest.sources`.
+- **Link.** The viewer writes `s=eub/<id>` for such a record and reads it back through the same index as `way/…`. A link `s=<number>` (a bare `fid`) stays readable for old links, but the viewer no longer writes it for a record that has an OSM reference or a `src`. A bare `fid` that does not exist in the release gives the existing "unknown reference" notice.
+- **Counts.** `manifest.stats.selections`: the number of things a visitor can select inside the detailed square: one for each group, plus one for each record without a `parent`, context excluded (buildings and landmark models count; overseer correction at the merge). The landing card shows this number when present, else `stats.buildings`.
+- **Language (v2.26).** The `changes`, `changes_trees_green` and `caveat` texts of `manifest.sources` are in Romanian, because the viewer shows them as they are. Names, credits, licences and releases stay as the source gives them.
+- **Credits from counts.** The EUBUCCO `changes` text is built from the counts of the build: heights matched (n), heights by area transfer (n), footprints added without an OSM building (n). A part with n = 0 is left out. The sentence "the footprints are not used" appears only when no footprint was added.
+- A release without `src` or `stats.selections` stays valid; the viewer falls back.
+- Implementation notes: a group of `kind: context` is not counted (a context piece is outside the detailed square). A landmark record without a `parent` is not counted, as the rule above says. On the Sibiu release (1,077 rows) the count is 25 building groups + 285 loose buildings = 310.
+
+## v2.23: information layers, `layers.json` (accepted 2026-12-19, from brief 81)
+
+Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-out.md` v1 (GeoJSON in EPSG:4326, one `.meta.json` for each file, `data/out/index.json`).
+
+- **`town.yaml`:** optional `layers: [<layer id>, ...]`. Absent = no layers.
+- **Pinning:** the command `layers-pin <town.yaml>` reads GISint `data/out/index.json` (root: env `GISINT_OUT`, default `~/xdev/g2/GISint/data/out`). For each listed layer it picks the newest files by extent, in this order: the town id, then county files (the `bbox` of each meta file decides which counties touch the town box), then `ro`, then a named sample box. It takes the first choice whose files together cover the town box; else the choice that covers the largest part, and the build log names the part that is not covered. It copies each file with its meta file to `sources/layers/` and pins both by sha256 in `sources.lock.json` through `fetch.pin`. A build reads only pinned copies; it never reads GISint directly. Features in several files of one layer (county edges) appear once, by `id`.
+- **Release file:** optional `layers.json`, listed in `manifest.files.layers` = `{path, sha256, bytes, gzip_bytes}`. The viewer loads it after the first view. Shape:
+  `{"schema": 1, "layers": [{"id", "title", "licence", "credit", "separable", "count", "features": [...]}]}`, layers in `town.yaml` order.
+- **Feature record:** `{"id", "title", "kind", "coord_quality", "precision_m"?, "fields", "url"?, "lmi"?, "osm"?, "xz": [x, z], "y", "fid"?, "join"?}`. `precision_m` is copied from the source (GISint sets it when an approximate point is off by more than 50 m); the viewer shows it in the pin card. `xz` is the scene position of the source point; `y` is the terrain height there (the top of the building when `fid` is set). Only features whose point lies in the town box are kept. Features sorted by `id`.
+- **Join to a building**, first rule that matches:
+  1. `osm`: a building record with the same `osm` or the same `parent` → the outline's fid (`join: "osm"`).
+  2. `lmi`: a building whose `ref:RO:LMI` tag (key compared without case) equals the code (`join: "lmi"`). Several buildings with the code: the one with the largest footprint.
+  3. Point inside a footprint, **only when `coord_quality` is `exact`** (`join: "inside"`). An `approx` or `geocoded` point is never joined by position: a Wikidata point lies a median 36 m from the object (GISint, Brașov sample).
+  No match: no `fid`; the feature is a free pin.
+- **Sources:** each layer adds one entry to `manifest.sources` with its `title`, `licence`, `credit` and the GISint file name and sha256 as `release`.
+- **Licence gate:** a layer whose `licence` is `"none stated"` or contains `permission:` (a combined licence lists one entry for each source) is built, but `scripts/deploy.sh` refuses a release that holds it unless its pinned meta file has `approval` (GISint contract-out, 2026-12-19: the owner's decision, with date and scope). The layer record in `layers.json` copies `approval` when present. No key in `town.yaml`.
+- **Viewer:** a menu "Straturi" with one switch for each layer, all off by default. A pin is a small screen-size marker at `(x, y, z)`, one colour for each layer; an `approx` or `geocoded` pin is hollow. A click on a pin opens a card with `title`, `kind`, `fields` (key and value as text), `url` (only `http`/`https`), the coordinate quality in words ("poziție aproximativă") and the layer credit. A pin with a `fid` sits on top of its building; a click on it selects the building. The building card lists the layer features joined to it (title, layer name) under the OSM section. Link key: `l=` lists the layers that are on (`l=lmi,osm-water`).
+
+## v2.24: named views and a thumbnail camera (accepted 2026-12-19, brief 72)
+
+- **`town.yaml`:** optional `views`: a list of `{id, name, bearing, tilt, zoom, cx, cz}`. `name` is Romanian UI text. `cx` and `cz` are local metres, as in the link key `c=`. The home view is not repeated in the list.
+- **`town.yaml`:** optional `thumb_camera`: `{bearing, tilt, zoom, cx?, cz?}`. `cx` and `cz` default to 0.
+- **Manifest:** `views` and `thumb_camera` are copied unchanged. A key that is absent or empty is left out.
+- **Viewer:** when `views` exist, the town menu shows them under the heading "Vederi", below the list of towns. A choice animates the camera to the view and writes the link as any camera move does. The viewer does not read `thumb_camera`.
+- **Thumbnail script:** `viewer/scripts/thumbs.mjs` renders the thumbnail from `thumb_camera` when present, else from `home_camera`.
+- A release without these keys stays valid and looks as before. The `.glb` files and `buildings.json` do not change.
+
+## v2.25: layer labels, safer position join, pins on the roof (accepted 2026-12-19, from brief 83)
+
+- **Feature record, optional:** `kind_label`, copied from the GISint property `kind_label` (Romanian). The pin card and the building card show `kind_label`; without it they show the layer title only, never the English `kind` slug.
+- **Join rule 3** (point inside a footprint, exact points only) skips a building that has an LMI code (`ref:RO:LMI`, key without case) different from the feature's `lmi`. It also skips a named building whose name shares no distinctive word (4 or more letters, without diacritics, not a generic word such as casa, muzeul, biserica, palatul) with the feature title; GISint uses the same rule. Reason: an OSM node of one monument can lie inside the outline of another monument (Brașov: `BV-II-m-A-1142`, the parish house, inside the Black Church, which has no LMI tag).
+- **Pin of a joined feature:** `xz` is the representative point of the building (`centroid` of its record) and `y` is the absolute height of the building's top (ridge) in scene coordinates. The source point stays in a new key `src_xz`. A free pin is unchanged.
+- **Sources:** a layer entry in `manifest.sources` has `licence_url` when its licence is a known public licence (ODbL 1.0, CC BY 4.0, CC0 1.0, CDLA-Permissive-2.0, Apache-2.0, CC BY-SA 4.0); for a combined licence, the URL of the first known one. Else no `licence_url`.
+
+## v2.27: polygon layers as lines on the terrain (proposed 2026-12-19, brief 84)
+
+- **Input:** GISint layers with `Polygon` or `MultiPolygon` geometry: `uat-ancpi` (administrative units), `protected-areas`, `neighbourhoods`. A layer holds one geometry type; the build stops on a mixed layer. A neighbourhoods feature with a `Point` geometry is skipped (count it in the log).
+- **Build:** each polygon is projected, clipped to the town box, and its boundary inside the box is kept as lines (the box edge is not a boundary). Each line is simplified to 2 m, sampled every 5 m or less, and draped: `y` = terrain height + 1.5 m. A polygon whose boundary does not cross the box but which holds the whole box gets no line and is listed in `around` (for example the town's own UAT).
+- **Feature record (polygon layer):** `{"id", "title", "kind", "kind_label"?, "fields", "url"?, "lines": [[[x, y, z], ...], ...], "label": [x, y, z]?}`. `label` is the representative point of the clipped polygon when it lies inside the box at more than 30 m from the box edge. No `fid`, no join to buildings.
+- **Layer record, optional:** `"geometry": "polygon"` (absent means points) and `"around": [{"id", "title", "kind_label"?}]`.
+- **Viewer:** a polygon layer has a switch in "Straturi" like a point layer (off by default). Lines are thin, one colour for each layer, drawn over the terrain and under the buildings' roofs. A `label` is a small text tag with the title; a click on it opens the same card as a pin (title, kind label, fields, link, credit). `around` features appear as one line in the layer's switch ("în: Municipiul Brașov").
+- **Budget:** the lines of one layer add at most 100 KB gzip to `layers.json` for a 2.5 km town; else the simplification grows to 5 m and the build log says so.
 ## vA.1: area scenes — routes, pistes, lifts, places (accepted 2026-12-18, track T; spec `docs/specs/trails.md`)
 
 The number `vA.1` is a placeholder of the `trails` branch. It takes the next free `v2.x` number at the merge to `main`. Every key below is optional; a scene without `kind: area` builds to the same bytes as before.
@@ -373,4 +436,11 @@ The number `vA.1` is a placeholder of the `trails` branch. It takes the next fre
 - v2.18 (2026-12-17): closed yard green mask; `aerial.ground_tint` (default off) with paved and bare palette entries.
 - v2.19 (2026-12-17): `stats.aerial.shift_field` (shift per 300 m block).
 - v2.20 (2026-12-18): optional `roof_palette`; viewer switches and link key `x=`; landing index and `thumb.webp`.
+- v2.21 (2026-12-19): optional `info.json` with addresses, allowlisted OSM tags and POIs for each fid; loaded after the first view.
+- v2.22 (2026-12-18): `src` (`eub/<id>`) on records without an OSM reference, link key `s=eub/<id>`; `stats.selections`; EUBUCCO credit text from counts.
+- v2.23 (2026-12-19): optional `layers.json` from GISint point layers; `layers` in `town.yaml`; deploy gate on `approval`; join by OSM ref, LMI code, or position for exact points only; viewer menu "Straturi", link key `l=`.
+- v2.24 (2026-12-19): optional `views` and `thumb_camera` in `town.yaml` and the manifest; "Vederi" in the town menu; thumbnails from `thumb_camera`.
+- v2.25 (2026-12-19): `kind_label` on layer features; join rule 3 skips a building with another LMI code; a joined pin stands on the roof (`src_xz` keeps the source point); `licence_url` on layer sources.
+- v2.26 (2026-12-19): the `changes` and `caveat` texts of `manifest.sources` are in Romanian (the viewer showed English inside Romanian sentences). No field changes.
+- v2.27 (2026-12-19, proposed): polygon layers (`uat-ancpi`, `protected-areas`, `neighbourhoods`) as draped lines with labels in `layers.json`; `geometry` and `around` on a layer record.
 - vA.1 (2026-12-18, branch `trails`): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`; optional private `tracks.json` and link key `k=`.

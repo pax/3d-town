@@ -374,12 +374,17 @@ export function groundHeightAt(town: Town, x: number, z: number, fallback = 0): 
 }
 
 export type TileState = 'idle' | 'loading' | 'ready' | 'failed';
+/** Wait before the first, second and third new attempt for a tile that failed to load (ms). After the third retry fails, the tile is `failed`. */
+export const TILE_RETRY_MS = [2000, 4000, 8000];
 type TileRef = NonNullable<Manifest['tiles']>['list'][number];
 
 /** Loads the detailed tiles of a release of schema 2, swaps them for the overview pieces, and unloads them again. */
 export class TileLoader {
   readonly state = new Map<string, TileState>();
   private readonly promises = new Map<string, Promise<void>>();
+  /** Failed attempts of each tile since its last success, and the pending retry timers. */
+  private readonly attempts = new Map<string, number>();
+  private readonly retryTimers = new Map<string, number>();
   private queue: string[] = [];
   private active = 0;
   private readonly refs = new Map<string, TileRef>();
@@ -390,6 +395,8 @@ export class TileLoader {
   onLoad: (id: string) => void = () => {};
   /** Called after tiles have left the scene. */
   onUnload: () => void = () => {};
+  /** Called when a tile has failed its last attempt. The overview stays. */
+  onFail: (id: string) => void = () => {};
 
   constructor(
     private town: Town,
@@ -456,7 +463,7 @@ export class TileLoader {
     }
     for (const id of gone) this.unload(id);
     if (gone.length) this.onUnload();
-    this.queue = plan.load.filter((id) => this.state.get(id) === 'idle');
+    this.queue = plan.load.filter((id) => this.state.get(id) === 'idle' && !this.retryTimers.has(id));
     this.pump();
   }
 
@@ -464,6 +471,15 @@ export class TileLoader {
   ensure(ids: string[]): Promise<void> {
     for (const id of ids) this.keep.add(id);
     return Promise.all(ids.map((id) => this.start(id))).then(() => undefined);
+  }
+
+  /** Give every failed tile a fresh set of attempts. The caller runs `update` after this. */
+  retryFailed(): void {
+    for (const [id, s] of this.state) {
+      if (s !== 'failed') continue;
+      this.state.set(id, 'idle');
+      this.attempts.delete(id);
+    }
   }
 
   private pump(): void {
@@ -484,10 +500,30 @@ export class TileLoader {
       .then((joined) => {
         this.state.set(id, joined ? 'ready' : 'idle');
         if (!joined) this.promises.delete(id);
+        else this.attempts.delete(id);
       })
       .catch((e: unknown) => {
         console.error(`tile ${id}:`, e);
-        this.state.set(id, 'failed');
+        this.promises.delete(id);
+        const n = this.attempts.get(id) ?? 0;
+        this.attempts.set(id, n + 1);
+        const delay = TILE_RETRY_MS[n];
+        if (delay === undefined) {
+          this.state.set(id, 'failed');
+          this.onFail(id);
+          return;
+        }
+        this.state.set(id, 'idle');
+        this.retryTimers.set(
+          id,
+          window.setTimeout(() => {
+            this.retryTimers.delete(id);
+            if (this.state.get(id) === 'idle' && this.keep.has(id)) {
+              this.queue.push(id);
+              this.pump();
+            }
+          }, delay),
+        );
       })
       .finally(() => {
         this.active--;

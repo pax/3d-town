@@ -80,6 +80,9 @@ def fetch_town(town_yaml, max_bytes=300_000_000):
     bbox = window_bbox(cfg, e0, n0)
     folder = source_dir(tid)
     folder.mkdir(parents=True, exist_ok=True)
+    kept = _pinned_window(tid, folder, bbox, pieces(bbox))
+    if kept is not None:
+        return kept
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     index, total, requests_made = [], 0, 0
     for r, c, bb, w, h in pieces(bbox):
@@ -116,6 +119,39 @@ def fetch_town(town_yaml, max_bytes=300_000_000):
     (folder / "README.md").write_text(_readme(tid, bbox, index, date))
     log.info("%s: %d pieces, %d requests, %d bytes", tid, len(index), requests_made, sum(p["bytes"] for p in index))
     return index
+
+
+def _same_window(a, b):
+    return len(a) == len(b) and all(abs(x - y) < 1e-6 for x, y in zip(a, b))
+
+
+def _pinned_window(tid, folder, bbox, parts):
+    """Brief 67: a piece file is named by row and column, so it must never get a new bbox. Compare each existing file with its pin.
+    All equal: return None (go on). Some differ and the old window covers the new one: keep the old index.json and return its pieces.
+    Some differ and the old window does not cover: stop with an error."""
+    registry = fetch._read(fetch.SOURCES / "SOURCES.json")
+    bad = []
+    for r, c, bb, w, h in parts:
+        name = f"p{r}_{c}.png"
+        if not (folder / name).exists():
+            continue
+        entry = registry.get(f"mapn-rgbs42s70-{tid}-{name}")
+        if entry is None or not _same_window(entry["bbox_epsg3844"], bb) or list(entry["size_px"]) != [w, h]:
+            bad.append(name)
+    if not bad:
+        return None
+    idx_path = folder / "index.json"
+    old = json.loads(idx_path.read_text()) if idx_path.exists() else None
+    if old:
+        o, n = old["bbox"], bbox
+        if o[0] <= n[0] and o[1] <= n[1] and o[2] >= n[2] and o[3] >= n[3]:
+            log.info("%s: the pinned window %s covers the new scene window %s; the pinned window is reused, index.json is unchanged",
+                     tid, o, list(n))
+            return old["pieces"]
+    raise RuntimeError(f"{tid}: the pinned orthophoto ({', '.join(bad)} in {folder}) does not fit the requested window {list(bbox)}; "
+                       f"pinned window: {old['bbox'] if old else 'unknown (no index.json)'}. A pinned piece never changes its coordinates. "
+                       f"To fetch a new window, move the old folder aside: `mv {folder} {folder}.old-$(date +%F)`, then run "
+                       f"`python -m pipeline aerial-fetch towns/{tid}/town.yaml` again (the pins of the old files stay in SOURCES.json).")
 
 
 def _readme(tid, bbox, index, date):
@@ -167,6 +203,9 @@ class Ortho:
             entry = registry.get(name)
             if digest != p["sha256"] or entry is None or entry["sha256"] != digest:
                 raise RuntimeError(f"{path}: sha256 {digest} does not match index.json / SOURCES.json")
+            if not _same_window(entry["bbox_epsg3844"], p["bbox"]) or list(entry["size_px"]) != [p["w"], p["h"]]:
+                raise RuntimeError(f"{path}: bbox/size in index.json ({p['bbox']}, {p['w']}x{p['h']}) differ from SOURCES.json "
+                                   f"({entry['bbox_epsg3844']}, {entry['size_px']})")
             fetch.pin(fetch.SOURCES / "SOURCES.json", name, entry)       # copy the pin into sources.lock.json when it is missing
             c0, r0 = round((p["bbox"][0] - self.xmin) / self.px), round((self.ymax - p["bbox"][3]) / self.px)
             with Image.open(path) as im:
@@ -638,8 +677,8 @@ def credit_entry(stats):
     """The `manifest.sources` entry of the imagery."""
     return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
             "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
-            "changes": "Roof colours: the family of each roof read from the image (median colour of the roof pixels, trees and shadows masked), "
-                       "set as a palette tone moved toward the sample; no image pixel is stored",
-            "caveat": "the dataset is CC BY 4.0; the display service itself states no licence",
-            **({"changes_trees_green": "Trees and yard green: crown positions and green ground patches read from the image (vegetation mask, shadows "
-                                       "excluded) and drawn as scene geometry; no image pixel is stored"} if stats.get("trees_green") else {})}
+            "changes": "Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
+                       "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat",
+            "caveat": "setul de date are licența CC BY 4.0; serviciul de afișare nu declară o licență proprie",
+            **({"changes_trees_green": "Copaci și verdeața curților: pozițiile coroanelor și petele verzi de teren citite din imagine (mască de vegetație, fără "
+                                       "umbre) și desenate ca geometrie; niciun pixel din imagine nu este păstrat"} if stats.get("trees_green") else {})}

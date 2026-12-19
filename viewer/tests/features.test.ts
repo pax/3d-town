@@ -159,3 +159,33 @@ describe('a building with parts is one group (brief 28)', () => {
     expect(linkReference(index, buildings, 5, groups)).toBe('way/30');
   });
 });
+
+describe('links to a footprint without an OSM building (contract v2.22)', () => {
+  const before = new Map([
+    [1, { osm: 'way/10', kind: 'building' }],
+    [2, { osm: null, src: 'eub/abc-0', kind: 'building' }],
+  ]);
+  it('writes eub/<id> and reads it back through the same index', () => {
+    const index = buildOsmIndex(before);
+    expect(linkReference(index, before, 2)).toBe('eub/abc-0');
+    expect(resolveSelection(index, before, { selectedOsm: 'eub/abc-0' })).toBe(2);
+  });
+  it('still selects the same footprint after a new outline moves its fid', () => {
+    const after = new Map([
+      [1, { osm: 'way/10', kind: 'building' }],
+      [2, { osm: 'way/11', kind: 'building' }],
+      [3, { osm: null, src: 'eub/abc-0', kind: 'building' }],
+    ]);
+    expect(resolveSelection(buildOsmIndex(after), after, { selectedOsm: 'eub/abc-0' })).toBe(3);
+  });
+  it('reads an old bare fid, and gives no selection for a fid that does not exist', () => {
+    const index = buildOsmIndex(before);
+    expect(resolveLink(index, before, new Map(), { selected: 2 })).toEqual({ fid: 2, group: null });
+    expect(resolveLink(index, before, new Map(), { selected: 99 })).toBeNull();
+    expect(resolveLink(index, before, new Map(), { selectedOsm: 'eub/zzz-9' })).toBeNull();
+  });
+  it('falls back to the fid for a release without src', () => {
+    const old = new Map([[5, { osm: null, kind: 'building' }]]);
+    expect(linkReference(buildOsmIndex(old), old, 5)).toBeNull();
+  });
+});

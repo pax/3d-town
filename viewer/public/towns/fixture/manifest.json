@@ -28,6 +28,12 @@
    "path": "buildings.json",
    "sha256": "bb18b13422ec037f66869fbe2ba0758bd94e3de951f79eee3021429bf49c7dfd",
    "bytes": 4259
+  },
+  "info": {
+   "path": "info.json",
+   "sha256": "2778eab91f2d46d480bffa104b06cc3f4d772c39ad83da18261778ff22417e66",
+   "bytes": 488,
+   "gzip_bytes": 315
   }
  },
  "licence": "ODbL 1.0",

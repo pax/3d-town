@@ -22,6 +22,15 @@ def _rect(cx, cy, w, d, angle=0):
     return rotate(box(cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2), angle, origin=(cx, cy))
 
 
+# Brief 80: invented details (v2.21) for three fixture buildings: an address, a POI, a wikipedia tag.
+FIXTURE_INFO = {"schema": 1, "info": {
+    "1": {"addr": [{"street": "Strada Exemplu", "housenumber": "12", "postcode": "500001", "city": "Fixture", "from": "building"}]},
+    "2": {"pois": [{"osm": "node/9100", "name": "Cafeneaua Sintetică", "kind": "amenity=cafe", "addr": "Strada Exemplu 14", "opening_hours": "Mo-Su 08:00-20:00"}],
+          "addr": [{"street": "Strada Exemplu", "housenumber": "14", "from": "node/9100"}]},
+    "5": {"tags": {"historic": "tower", "wikipedia": "ro:Turnul Sintetic", "start_date": "1450"}},
+}}
+
+
 def build_fixture(out_dir, seed=1):
     half, cell = TOWN["size_m"] / 2 + TOWN["buffer_m"], 3.0
     n = int(2 * half / cell)
@@ -61,7 +70,7 @@ def build_fixture(out_dir, seed=1):
     origin = {"lon": LON, "lat": LAT, "east": round(e, 2), "north": round(nn, 2), "elevation": centre}
     sources = [{"name": "Synthetic fixture", "release": "none", "licence": "CC0 (invented geometry)",
                 "credit": "Synthetic data for viewer tests", "url": ""}]
-    return write_release(out_dir, TOWN, origin, layers, buildings, sources, built="2026-01-01T00:00:00Z")
+    return write_release(out_dir, {**TOWN, "_info": FIXTURE_INFO}, origin, layers, buildings, sources, built="2026-01-01T00:00:00Z")
 
 
 TOWN_TILED = {"id": "fixture-tiled", "name": "Fixture, tiled (synthetic)", "size_m": 360, "buffer_m": 0,

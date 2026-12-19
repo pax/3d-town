@@ -5,7 +5,9 @@ size_m: 500          # the detailed scene is a square of this side
 buffer_m: 150        # context ring: buildings as plain grey volumes, terrain apron
 eubucco_region: RO12
 seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 50, zoom: 1.7}   # brief 72: less grey buffer
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
 
 # Roof rules (roofs.md section 10). Inside this radius of the centre a tall untagged building keeps a pitched roof:

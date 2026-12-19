@@ -34,6 +34,7 @@ export function groupFacesByFeature(feature: AttrLike, index: AttrLike | null): 
 
 export interface OsmEntry {
   osm?: string | null;
+  src?: string; // `eub/<EUBUCCO id>`: link key of a record without an OSM reference (contract v2.22)
   kind: string;
   parent?: string;
 }
@@ -74,18 +75,19 @@ export function resolveLink(
 
 const KIND_RANK: Record<string, number> = { landmark: 0, building: 1, context: 2 };
 
-/** OSM reference to `fid`. One OSM way can appear twice (a building cut by the square edge): the detailed one wins, then the lowest `fid`. */
+/** Link key to `fid`: the OSM reference, or `src` (`eub/<id>`) for a record without one. One OSM way can appear twice (a building cut by the square edge): the detailed one wins, then the lowest `fid`. */
 export function buildOsmIndex(buildings: Map<number, OsmEntry>): Map<string, number> {
   const out = new Map<string, number>();
   for (const [fid, b] of buildings) {
-    if (!b.osm) continue;
-    const have = out.get(b.osm);
+    const key = b.osm || b.src;
+    if (!key) continue;
+    const have = out.get(key);
     if (have === undefined) {
-      out.set(b.osm, fid);
+      out.set(key, fid);
       continue;
     }
     const rank = (id: number): number => KIND_RANK[buildings.get(id)?.kind ?? ''] ?? 3;
-    if (rank(fid) < rank(have) || (rank(fid) === rank(have) && fid < have)) out.set(b.osm, fid);
+    if (rank(fid) < rank(have) || (rank(fid) === rank(have) && fid < have)) out.set(key, fid);
   }
   return out;
 }
@@ -102,8 +104,8 @@ export function resolveSelection(
 }
 
 /**
- * The OSM reference that a link writes for building `fid`, or null. Null when the building has no OSM object (EUBUCCO only,
- * `osm: null` in `buildings.json`) or when the reference leads to another `fid` (one way, two pieces): the link then carries the `fid`.
+ * The reference that a link writes for building `fid`, or null: the OSM reference, else `src` (`eub/<id>`, contract v2.22).
+ * Null when the record has neither (a release before v2.22) or when the key leads to another `fid` (one way, two pieces): the link then carries the `fid`.
  */
 export function linkReference(
   index: Map<string, number>,
@@ -112,7 +114,8 @@ export function linkReference(
   groups?: Map<string, unknown>,
 ): string | null {
   if (fid === null) return null;
-  const osm = buildings.get(fid)?.osm;
+  const e = buildings.get(fid);
+  const osm = e?.osm || e?.src;
   // an id that names a group is the link of the whole group: a single piece with that id (the remainder of the outline) links by `fid`
   return osm && index.get(osm) === fid && !groups?.has(osm) ? osm : null;
 }

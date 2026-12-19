@@ -16,12 +16,15 @@ import { TabletopCamera, type SceneExtent } from './camera';
 import { decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
+import { createInfoCard } from './info';
+import { createLayers } from './layers';
+import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
-import type { AerialOff, Overlay, ViewState } from './types';
+import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -39,6 +42,35 @@ function showMessage(title: string, text: string): void {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
+}
+
+/** Named views (v2.24): the menu lists them under "Vederi", below the towns. Idempotent: the menu and the camera are ready in either order. */
+let namedViews: { views: NamedView[]; go: (v: NamedView) => void } | null = null;
+function renderViews(): void {
+  const menu = document.getElementById('town-menu');
+  if (!menu || !namedViews) return;
+  menu.querySelector('#town-views')?.remove();
+  if (!namedViews.views.length) return;
+  const { views, go } = namedViews;
+  const li = document.createElement('li');
+  li.id = 'town-views';
+  const h = document.createElement('div');
+  h.className = 'menu-head';
+  h.textContent = 'Vederi';
+  li.append(h);
+  for (const v of views) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = v.name;
+    b.dataset.view = v.id;
+    b.addEventListener('click', () => {
+      menu.hidden = true;
+      document.getElementById('town-btn')?.setAttribute('aria-expanded', 'false');
+      go(v);
+    });
+    li.append(b);
+  }
+  menu.append(li);
 }
 
 /** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
@@ -84,6 +116,7 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     li.append(b);
     menu.append(li);
   }
+  renderViews();
   const close = (): void => {
     menu.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
@@ -219,6 +252,19 @@ async function start(): Promise<void> {
     renderer.shadowMap.needsUpdate = true;
   }
 
+  const osmIndex = buildOsmIndex(town.buildings);
+  const groups = town.groups;
+  // A link with a selection and no camera: centre the view on the building before any tile is requested.
+  const linkHasCamera = initial.cx !== undefined;
+  if (!linkHasCamera) {
+    const linked = resolveLink(osmIndex, town.buildings, groups, initial);
+    const at = linked === null ? undefined : town.buildings.get(linked.fid)?.centroid;
+    if (at) {
+      initial.cx = at[0];
+      initial.cz = at[1];
+    }
+  }
+
   // The zoom 1 framing is the scene (schema 1) or one tile (schema 2). A tiled scene zooms out to show all of it.
   const frame = m.tiles?.tile_m ?? m.size_m;
   // An area scene zooms out further: at 0.7 the whole 7 km square filled 36 % of the screen width (measured), at 1.2 it fills about 60 %.
@@ -237,8 +283,23 @@ async function start(): Promise<void> {
   const cam = new TabletopCamera(extent);
 
   // ---- state ----
-  const osmIndex = buildOsmIndex(town.buildings);
-  const groups = town.groups;
+  const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups); // brief 80
+  const layersCtl = createLayers({ // brief 81
+    scene,
+    camera: () => cam.camera,
+    canvas,
+    manifest: town.manifest,
+    base: `${root}${townId}`,
+    centre: () => ({ x: cam.view.cx, z: cam.view.cz }),
+    requestRender: () => requestRender(),
+    onChange: (on) => {
+      state.layers = on;
+      scheduleHash();
+    },
+    onLoaded: () => {
+      if (state.selected !== null) layersCtl.showJoined($('card'), selectionFids() ?? []);
+    },
+  });
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -254,7 +315,9 @@ async function start(): Promise<void> {
     winter: !!trails && !!initial.winter,
     tracks: !!tracks && !!initial.tracks,
     route: null,
+    layers: initial.layers,
   };
+  if (initial.layers?.length) layersCtl.setOn(initial.layers);
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
   cam.view = { bearing: state.bearing, tilt: state.tilt, zoom: state.zoom, cx: state.cx, cz: state.cz };
   const resize = (): void => {
@@ -301,6 +364,7 @@ async function start(): Promise<void> {
     clearTimeout(hashTimer);
     hashTimer = 0;
     history.replaceState(null, '', `#${encodeHash(currentState())}`);
+    updateLocate();
   };
   const scheduleHash = (): void => {
     clearTimeout(hashTimer);
@@ -316,6 +380,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
     scheduleSettle();
+    layersCtl.viewMoved();
   };
 
   // ---- tiles and shadow follow the view (schema 2) ----
@@ -350,6 +415,8 @@ async function start(): Promise<void> {
     firstView = false;
     clearTimeout(firstViewTimer);
     log('first view over');
+    void infoCard.load();
+    void layersCtl.load();
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -402,15 +469,17 @@ async function start(): Promise<void> {
     return highlight !== null;
   }
   /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
-  function select(fid: number | null, reveal = false, group: string | null = null): void {
+  function select(fid: number | null, reveal: boolean | 'jump' = false, group: string | null = null): void {
     if (fid !== null) clearRoute();
     if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
     if (fid === null) group = null;
     state.selected = fid;
     state.group = group;
+    if (fid !== null) $('pincard').hidden = true;
     renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
-    if (reveal && fid !== null) revealAboveCard(fid);
+    if (reveal && fid !== null) revealAboveCard(fid, reveal !== 'jump');
+    updateLocate();
     requestRender();
     scheduleHash();
   }
@@ -427,25 +496,57 @@ async function start(): Promise<void> {
     return [rect.left + ((v.x + 1) / 2) * rect.width, rect.top + ((1 - v.y) / 2) * rect.height];
   }
 
-  /** On the phone the card is a bottom sheet. Move the view so that the building sits in the middle of the free area above it. */
+  /**
+   * The free map area (client px): the window minus the top bar, the controls, the credit line and the card
+   * (a bottom sheet on the phone, a side card elsewhere).
+   */
   const phoneLayout = window.matchMedia('(max-width: 600px)');
-  function revealAboveCard(fid: number): void {
-    if (!phoneLayout.matches) return;
+  function freeArea(): { left: number; right: number; top: number; bottom: number } {
+    const card = $('card');
+    const shown = !card.hidden;
+    const rect = card.getBoundingClientRect();
+    return {
+      left: shown && !phoneLayout.matches ? rect.right + 8 : 0,
+      right: $('controls').getBoundingClientRect().left - 8,
+      top: $('town-btn').getBoundingClientRect().bottom + 4,
+      bottom: shown && phoneLayout.matches ? rect.top : $('credit-line').getBoundingClientRect().top,
+    };
+  }
+  const inFree = (p: [number, number], f: ReturnType<typeof freeArea>, pad = 0): boolean => p[0] >= f.left + pad && p[0] <= f.right - pad && p[1] >= f.top + pad && p[1] <= f.bottom - pad;
+  /** Move the view, if needed, so that the building sits in the middle of the free map area. `animate` false: jump. */
+  function revealAboveCard(fid: number, animate = true): void {
     const pos = screenOf(fid);
     if (!pos) return;
-    const free = $('card').getBoundingClientRect().top;
-    const visible = pos[1] > 60 && pos[1] < free - 30 && pos[0] > 0 && pos[0] < window.innerWidth;
-    if (visible) return;
-    const target = Math.max(120, free / 2);
+    const free = freeArea();
+    if (inFree(pos, free, 24)) return;
+    const tx = (free.left + free.right) / 2;
+    const ty = (free.top + free.bottom) / 2;
     const from = { ...cam.view };
-    cam.panByPixels(0, target - pos[1]);
+    // The roof is above the ground point and the view is in perspective: pan, measure again, pan again.
+    for (let i = 0; i < 3; i++) {
+      const p = screenOf(fid);
+      if (!p || Math.hypot(tx - p[0], ty - p[1]) < 3) break;
+      cam.panByPixels(tx - p[0], ty - p[1]);
+    }
+    if (!animate) return;
     const to = { ...cam.view };
     cam.set(from); // go back, then glide to the new centre
     cam.animateTo(to, 250);
   }
+  /** The card offers "Arată clădirea" while the selected roof is outside the free map area. */
+  function updateLocate(): void {
+    const btn = $('card-locate');
+    const pos = state.selected === null ? null : screenOf(state.selected);
+    btn.hidden = pos === null || inFree(pos, freeArea());
+  }
+  $('card-locate').addEventListener('click', () => {
+    if (state.selected !== null) revealAboveCard(state.selected);
+  });
 
   function renderCard(fid: number | null, group: string | null = null): void {
     const card = $('card');
+    infoCard.show();
+    if (fid !== null) void infoCard.load();
     if (fid === null) {
       card.hidden = true;
       return;
@@ -496,6 +597,7 @@ async function start(): Promise<void> {
       }
       dl.append(dt, dd);
     }
+    layersCtl.showJoined(card, group ? (groups.get(group)?.fids ?? [fid]) : [fid]);
   }
   $('card-close').addEventListener('click', () => select(null));
   $('card-back').addEventListener('click', () => {
@@ -628,7 +730,7 @@ async function start(): Promise<void> {
   $('route-close').addEventListener('click', () => selectRoute(null));
 
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
-  function selectFromLink(h: Partial<ViewState>): boolean {
+  function selectFromLink(h: Partial<ViewState>, first = false): boolean {
     if (trails && h.selectedOsm && trails.data.routes[h.selectedOsm]) {
       select(null);
       selectRoute(h.selectedOsm);
@@ -637,7 +739,11 @@ async function start(): Promise<void> {
     clearRoute();
     const asked = !!h.selectedOsm || (h.selected !== undefined && h.selected !== null);
     const sel = resolveLink(osmIndex, town.buildings, groups, h);
-    select(sel?.fid ?? null, true, sel?.group ?? null);
+    // A link without a camera centres the view on the building. A link with a camera keeps it (the card offers "Arată clădirea").
+    const keep = first ? linkHasCamera : h.cx !== undefined;
+    const at = sel && !keep && !first ? town.buildings.get(sel.fid)?.centroid : undefined;
+    if (at) cam.set({ cx: at[0], cz: at[1] });
+    select(sel?.fid ?? null, keep ? false : first ? 'jump' : true, sel?.group ?? null);
     return asked && sel === null;
   }
   const NOT_FOUND = 'Clădirea din link nu există în această ediție.';
@@ -725,6 +831,7 @@ async function start(): Promise<void> {
 
   // ---- layer menu, winter look and legend (area scene) ----
   const layersMenu = $('layers');
+  const layersBtn = $('btn-layers');
   const legendUl = $('trail-legend');
   const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
   const layerBoxes = new Map<LineKind, HTMLInputElement>();
@@ -800,15 +907,10 @@ async function start(): Promise<void> {
   if (trails) {
     // The button exists only in an area scene: a town keeps its ten buttons.
     const want = { winter: !!state.winter, tracks: !!state.tracks };      // `syncLayerState` overwrites the state while the switches are applied
-    const layersBtn = document.createElement('button');
-    layersBtn.id = 'btn-layers';
-    layersBtn.type = 'button';
-    layersBtn.hidden = true;
+    $('trail-menu').hidden = false;
+    layersMenu.setAttribute('aria-label', 'Straturi și iarnă');
     layersBtn.title = layersBtn.ariaLabel = 'Straturi și iarnă';
-    layersBtn.setAttribute('aria-expanded', 'false');
-    layersBtn.setAttribute('aria-controls', 'layers');
     layersBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 8l4 6 3-4 5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
-    $('btn-display').before(layersBtn);
     const have = new Set(Object.values(trails.data.routes).map((r) => r.kind));
     for (const l of LAYERS) {
       const row = layersMenu.querySelector<HTMLElement>(`[data-layer="${l.key}"]`)!;
@@ -844,14 +946,20 @@ async function start(): Promise<void> {
     setWinterLook(false, snowBase);
     if (want.winter) applyWinter(true);
     fillTrailLegend();
-    layersBtn.hidden = false;
     refreshLegend = () => {
       if (!layersMenu.hidden) fillTrailLegend();
     };
+  }
+  if (layersCtl.has) $('info-layers').hidden = false;
+  if (trails || layersCtl.has) {
+    layersBtn.hidden = false;
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
-      if (!layersMenu.hidden) fillTrailLegend();
       layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
+      if (!layersMenu.hidden) {
+        if (trails) fillTrailLegend();
+        if (layersCtl.has) void layersCtl.load();
+      }
     });
     document.addEventListener('pointerdown', (e) => {
       if (!layersMenu.hidden && !layersMenu.contains(e.target as Node) && !layersBtn.contains(e.target as Node)) {
@@ -877,7 +985,8 @@ async function start(): Promise<void> {
   };
   const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
   const creditText = $('credit-text');
-  creditItems(m.sources).forEach((c, i) => {
+  // layer sources: the panel and the pin card name them, not the footer
+  creditItems(m.sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
     if (i) creditText.append(' · ');
     creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
   });
@@ -904,10 +1013,13 @@ async function start(): Promise<void> {
     li.append(strong, `. ${s.credit}. `);
     if (s.licence) {
       li.append('Licență: ');
-      li.append(safe(s.licence_url) ? link(s.licence, s.licence_url) : s.licence);
+      // The manifest keeps the machine tokens of the deploy gate; the panel shows them in Romanian.
+      const lic = s.licence.replace(/\bnone stated\b/g, 'nespecificată').replace(/\bpermission:/g, 'permisiune:');
+      li.append(safe(s.licence_url) ? link(lic, s.licence_url) : lic);
       li.append('. ');
     }
     if (s.changes) li.append(`Modificări: ${s.changes.replace(/[.\s]+$/, '')}. `);
+    if (s.caveat) li.append(`Rezervă: ${s.caveat.replace(/[.\s]+$/, '')}. `);
     if (safe(s.url)) li.append(link('Sursa datelor', s.url));
     list.append(li);
   }
@@ -931,6 +1043,10 @@ async function start(): Promise<void> {
   const home = m.home_camera;
   $('btn-compass').addEventListener('click', () => cam.animateTo({ bearing: 0 }));
   $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: homeX, cz: homeZ }));
+  if (m.views?.length) {
+    namedViews = { views: m.views, go: (v) => cam.animateTo({ bearing: v.bearing, tilt: v.tilt, zoom: v.zoom, cx: v.cx, cz: v.cz }) };
+    renderViews();
+  }
   $('btn-rot-left').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing - 30 }, 300));
   $('btn-rot-right').addEventListener('click', () => cam.animateTo({ bearing: cam.view.bearing + 30 }, 300));
   $('btn-zoom-in').addEventListener('click', () => cam.animateTo({ zoom: cam.view.zoom * 1.4 }, 200));
@@ -944,7 +1060,22 @@ async function start(): Promise<void> {
     clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => (el.hidden = true), ms);
   };
-  $('btn-share').addEventListener('click', async () => {
+  /** A toast that stays until the visitor acts or another toast replaces it. */
+  const toastAction = (text: string, label: string, run: () => void): void => {
+    const el = $('toast');
+    clearTimeout(toastTimer);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'toast-action';
+    btn.textContent = label;
+    btn.addEventListener('click', () => {
+      el.hidden = true;
+      run();
+    });
+    el.replaceChildren(text, btn);
+    el.hidden = false;
+  };
+  const shareLink = async (): Promise<void> => {
     writeHash();
     const url = location.href;
     try {
@@ -961,7 +1092,9 @@ async function start(): Promise<void> {
       ta.remove();
       toast(ok ? 'Linkul a fost copiat.' : 'Nu am putut copia. Copiază adresa din bara browserului.');
     }
-  });
+  };
+  $('btn-share').addEventListener('click', shareLink);
+  $('card-share').addEventListener('click', shareLink);
 
   // ---- pointer input ----
   interface Ptr {
@@ -1096,6 +1229,17 @@ async function start(): Promise<void> {
   }
   const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
   function pickAt(clientX: number, clientY: number): void {
+    const pin = layersCtl.pinAt(clientX, clientY);
+    if (pin) {
+      if (pin.feature.fid !== undefined) {
+        const sel = pickSelection(town.buildings, groups, state.selected === null ? null : { fid: state.selected, group: state.group ?? null }, pin.feature.fid);
+        select(sel?.fid ?? null, true, sel?.group ?? null);
+      } else {
+        select(null);
+        layersCtl.showPin($('pincard'), pin);
+      }
+      return;
+    }
     const t = performance.now();
     const hit = hitAt(clientX, clientY);
     const fid = hit?.fid ?? null;
@@ -1118,6 +1262,23 @@ async function start(): Promise<void> {
     select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
+  const searchCtl = createSearch({ // brief 82
+    buildings: town.buildings,
+    groups,
+    info: infoCard,
+    layers: layersCtl,
+    openBuilding: (fid, group) => {
+      const at = town.buildings.get(fid)?.centroid;
+      if (at) cam.set({ cx: at[0], cz: at[1] });
+      select(fid, true, group);
+    },
+    openPin: (hit) => {
+      cam.set({ cx: hit.feature.xz[0], cz: hit.feature.xz[1] });
+      select(null);
+      layersCtl.showPin($('pincard'), hit);
+    },
+  });
+
   // ---- go ----
   resize();
   window.addEventListener('resize', resize);
@@ -1128,6 +1289,7 @@ async function start(): Promise<void> {
       return;
     }
     endFirstView();
+    layersCtl.setOn(h.layers ?? []);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     if (trails) {
@@ -1149,11 +1311,18 @@ async function start(): Promise<void> {
     if (linkedTile) need.add(linkedTile);
     await town.tiles.ensure([...need]);
     town.tiles.onLoad = onTilesChanged;
+    town.tiles.onFail = (id) => {
+      log('tile failed for good', id);
+      toastAction('Unele detalii ale hărții nu s-au încărcat.', 'Reîncearcă', () => {
+        town.tiles?.retryFailed();
+        settleView();
+      });
+    };
     town.tiles.onUnload = onTilesChanged;
     fitShadow(state.cx, state.cz, 520);
   }
   setOverlayState(state.overlay);
-  if (selectFromLink(initial)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
+  if (selectFromLink(initial, true)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
   renderer.shadowMap.needsUpdate = true;
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
@@ -1210,6 +1379,10 @@ async function start(): Promise<void> {
     fxWindows: (): number => fxWindows.value,
     /** The aerial switches: what the release has and what is on (tests). */
     aerial: (): Town['aerial'] => town.aerial,
+    /** The information layers (brief 81): `layers`, `on()`, `shown(id)`, `screenOfPin(id)`, `set(id, on)` (tests). */
+    layers: layersCtl,
+    /** The search (brief 82): `stats`, `entries()`, `query(q)` (tests). */
+    search: searchCtl,
     /** The distinct vertex colours (sRGB hex) of building `fid` on every mesh that holds it (tests). */
     vertexColours(fid: number): string[] {
       const out = new Set<string>();

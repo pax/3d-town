@@ -8,6 +8,7 @@ forest: true         # wooded ground and instanced trees (natural=wood, landuse=
 eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}   # zoom 1 frames one tile (tile_m), like the 500 m scene
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]   # brief 81: information layers from GISint (pins; `layers-pin`); the deploy gate reads `approval` in the pinned meta file
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
 
 # Town walls: the OSM lines barrier=city_wall and historic=citywalls|castle_wall (brief 16). Published: the walls stood about

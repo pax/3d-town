@@ -1,0 +1,43 @@
+# The fortified church of Viscri (brief 73, docs/specs/landmarks-viscri.md; one landmark record, model `fortified_church`).
+# Lengths are metres in the church frame (u east along the church, v north); heights are above the terrain under each part.
+# Labels (spec): published / plan / photo / assumed. The measures of the brief 73 report replace the plan numbers where OSM
+# disagrees: the tower rectangles are the minimum rectangles of the ring bulges (OSM), not the plan rectangles.
+schema: 1
+foot_m: 0.5               # walls reach down to the lowest terrain under the part minus foot_m
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+viscri_biserica_fortificata:
+  name: Biserica fortificată din Viscri
+  model: fortified_church
+  outline: way/342740064
+  frame_part: way/342740064
+  suppress: [way/342740064, way/342740069, way/342740062]
+  suppress_hull_m: 2.0     # and every building whose representative point lies in the hull of the ring outline plus this buffer
+  expect: {area_m2: 256.8, angle_deg: -1.21, centroid: [-421.16, -60.41]}
+  height_m: 31.0           # the finial of the keep over the keep base
+  eave_m: 8.0
+  colors:
+    wall: "#ECEAE3"        # whitewash (hall, ring, towers)
+    keep: "#8F8372"        # stone
+    timber: "#4A3B2E"
+    roof: "#A8553A"        # tile
+    keep_roof: "#A8553A"
+    finial: "#5C5A55"
+    opening: "#3A332C"
+    low_wall: "#8E8574"
+    low_wall_cap: "#A8553A"
+  keep: {length: 8.8, wall_h: 20.0, gallery_top: 22.5, overhang: 0.6, roof_top: 29.5, finial: 1.5}     # size published (BW), heights assumed
+  hall: {eave_h: 8.0, pitch_deg: 55.0, choir_from_u: 3.0, buttress: {n: 7, size: [1.2, 1.5], h: 6.5}}   # 7 buttresses published; eave and pitch photo
+  ring: {outline: way/342740062, expect_area_m2: 779.0, wall_h: 6.0, eave_h: 2.6, thickness_m: 1.2, cut_grow: 0.25, min_piece_m2: 1.0}
+  gate: {outline: way/342740069, expect_area_m2: 86.1, wall_h: 10.0, gallery_top: 12.0, overhang: 0.5, roof_top: 17.5, finial: 1.2, arch: {w: 2.8, h: 3.2}, slit: [5.0, 6.0]}
+  towers:                  # c: centre, size: [along, across], rot: degrees from +u (all from the OSM ring bulges)
+    "3": {c: [-4.34, -19.12], size: [15.4, 7.74], rot: -14.1, wall_h: 7.5, gallery_top: 10.0, overhang: 0.5, roofs: 2, roof_top: 14.5}     # south fighting house
+    "4": {c: [25.04, 0.86], size: [6.32, 17.35], rot: 2.8, kind: hip, wall_h: 9.0}                                                       # east fighting house
+    "5": {c: [-3.21, 25.19], size: [9.89, 5.59], rot: 4.8, wall_h: 11.0, gallery_top: 13.0, overhang: 0.5, roof_top: 19.0, finial: 1.2}   # north tower
+    "6": {c: [-29.01, 1.97], size: [6.32, 9.34], rot: -0.2, wall_h: 11.0, gallery_top: 13.0, overhang: 0.5, roof_top: 19.0, finial: 1.2} # west tower
+  low_wall:                # draws the OSM barrier=wall lines within max_m of the ring (brief 75)
+    max_m: 40.0            # the nearest wall is 30.9 m from the ring, so the 25 m of the spec would draw nothing
+    h: 1.4
+    t: 0.6
+    cap: 0.15
+    step_m: 8.0

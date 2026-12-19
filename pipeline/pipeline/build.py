@@ -17,6 +17,8 @@ from . import scene as scene_mod
 from . import walls as walls_mod
 from . import forest as forest_mod
 from . import trails as trails_mod
+from . import info as info_mod
+from . import layers as layers_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
@@ -315,7 +317,7 @@ def _build_town(town_yaml, out_dir, cfg):
         b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x, c.y)) <= core_r)
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
-                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"])
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"])
 
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
@@ -404,6 +406,10 @@ def _build_town(town_yaml, out_dir, cfg):
                 forest_points = forest_mod.cap_per_tile(scattered, tiling, forest_mod.MAX_TILE_TREES, seed)
             else:
                 forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
+    outline_tags = {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]}
+    cfg["_info"] = info_mod.build_info(buildings, feats["points"], outline_tags)      # brief 80
+    if cfg.get("layers"):       # brief 81: runs after the scene, because the roof stage sets the final `height_m`
+        cfg["_layers_fn"] = lambda: layers_mod.build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
     if trails is not None:      # lines on the terrain, routes, places, lift supports
         cfg["_trails"] = trail_data = trails_mod.build(trails, terrain, elevation0)
@@ -416,9 +422,11 @@ def _build_town(town_yaml, out_dir, cfg):
                              {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
+    if cfg.get("_layers_fn"):
+        cfg["_layers"] = cfg["_layers_fn"]()
 
     # 7. export
-    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"))
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
@@ -464,8 +472,24 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     return out
 
 
-def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
-    """The `sources` list of the manifest. `dem`, `dem_src`: the GLO-30 tiles (lists). `eub_src` is None without EUBUCCO."""
+def eubucco_changes(buildings):
+    """The EUBUCCO `changes` text from the counts of the build (contract v2.22). A part with a count of 0 is left out.
+    "The footprints are not used" appears only when the build added no EUBUCCO footprint."""
+    matched = sum(b.height_method == "eubucco_estimate" and b.osm is not None for b in buildings)
+    area = sum(b.height_method == "eubucco_area" for b in buildings)
+    added = sum(b.osm is None and bool(b.source) for b in buildings)
+    parts = [f"{label}: {n}" for label, n in (("înălțimi potrivite cu contururi OSM (IoU >= 0,65, unic)", matched),
+                                             ("înălțimi preluate după suprafața de suprapunere", area),
+                                             ("amprente adăugate fără clădire OSM", added)) if n]
+    if not added:
+        parts.append("amprentele nu sunt folosite")
+    text = "; ".join(parts)
+    return text[0].upper() + text[1:]
+
+
+def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings=()):
+    """The `sources` list of the manifest. `dem`, `dem_src`: the GLO-30 tiles (lists). `eub_src` is None without EUBUCCO.
+    `buildings`: the records of the build; the EUBUCCO `changes` text is made from their counts (contract v2.22)."""
     odbl = "https://opendatacommons.org/licenses/odbl/1-0/"
     crs = cfg.get("crs", "EPSG:3844")
     osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
@@ -474,32 +498,32 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
         {"name": "OpenStreetMap", "release": f"Geofabrik {extract}, {osm_src['date']}, sha256 {osm_src['sha256'][:12]}",
          "licence": "ODbL 1.0", "licence_url": odbl, "credit": "© OpenStreetMap contributors",
          "url": "https://www.openstreetmap.org/copyright", "download": osm_url,
-         "changes": "Cropped to the town, footprints clipped and simplified (0.1 m), buildings extruded"},
+         "changes": "Decupat la oraș; amprente tăiate și simplificate (0,1 m); clădiri extrudate"},
     ]
     if eub_src is not None:
         credit.append(
             {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
              "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-             "changes": ("Heights matched to OSM outlines (IoU >= 0.65, unique); the footprints are not used"
-                         + ("; heights transferred by overlap area where the match fails" if cfg.get("eubucco_transfer") else "")
-                         + ("; footprints without an OSM building added" if cfg.get("eubucco_fill") else ""))})
+             "changes": eubucco_changes(buildings)})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
-                  "changes": (f"Resampled to a 10 m grid (5 x 5 grey opening, cubic spline, {crs})" if terrain_src == "glo30"
-                              else "Used only to check GEDTM30 (test T1); no height of the scene comes from it"),
+                  "changes": (f"Reeșantionat pe o grilă de 10 m (deschidere gri 5 x 5, spline cubic, {crs})" if terrain_src == "glo30"
+                              else "Folosit doar pentru a verifica GEDTM30 (testul T1); nicio înălțime din scenă nu vine din el"),
                   "credit": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
                   "url": dem_src[0]["url"]}
     if terrain_src == "gedtm30":
         credit.append({"name": "GEDTM30", "release": f"v1.2, window sha256 {gedtm_src['sha256'][:12]}, ETag {gedtm_src['etag']}",
                        "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-                       "changes": f"Resampled to a 10 m grid (cubic spline, {crs})",
+                       "changes": f"Reeșantionat pe o grilă de 10 m (spline cubic, {crs})",
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
     credit.append(copernicus)
     if cfg.get("_aerial"):
         from .aerial import credit_entry
         credit.append(credit_entry(cfg["_aerial"]))
+    if cfg.get("_layers"):
+        credit.extend(cfg["_layers"]["sources"])
     return credit
 
 
@@ -549,9 +573,11 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra,
                                lifts=trail_data["supports"] if trail_data else ())
     # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
+    if cfg.get("_layers_fn"):
+        cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area")
-    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src)
+    credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
     manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit, trails=trail_data)

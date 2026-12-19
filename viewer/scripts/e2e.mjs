@@ -129,7 +129,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 10 + (manifest.files?.routes ? 1 : 0) && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 11 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -180,12 +180,13 @@ try {
   {
     const { context, page } = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`);
     const s0 = await state(page);
+    // The page records the view at the release, so a glide that ends before the script reads the state still counts.
+    await page.evaluate(() => window.addEventListener('pointerup', () => { window.__atRelease = window.__town.state(); }, { capture: true, once: true }));
     await flick(page, 600, 760);
-    const s1 = await state(page);
-    await page.waitForFunction(([x, z]) => { const s = window.__town.state(); return Math.hypot(s.cx - x, s.cz - z) > 0.5; }, [s1.cx, s1.cz], { timeout: 30000 }).catch(() => {}); // the glide moves the view
-    const s2 = await state(page);
-    check('view glides on after the flick', Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1.cx},${s1.cz} -> ${s2.cx},${s2.cz}`);
     await waitQuiet(page); // the glide has ended
+    const s1 = await page.evaluate(() => window.__atRelease);
+    const s2 = await state(page);
+    check('view glides on after the flick', !!s1 && Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1?.cx},${s1?.cz} -> ${s2.cx},${s2.cz}`);
     const f1 = await frames(page);
     await rafs(page, 12);
     const f2 = await frames(page);
@@ -273,6 +274,8 @@ try {
     await b.context.close();
     const c = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=way/1`);
     const sc = await state(c.page);
+    // wait for the notice text, as the other toast checks do: under load the toast can come after the view settles
+    await c.page.waitForFunction(() => /nu există/.test(document.getElementById('toast')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
     const toastText = (await c.page.isVisible('#toast')) ? await c.page.textContent('#toast') : '';
     check('unknown OSM reference: view loads, no selection, short notice', sc.selected === null && !(await c.page.isVisible('#card')) && /nu există/.test(toastText ?? '') && c.errors.length === 0, `selected=${sc.selected} toast=${toastText} errors=${c.errors.join('|')}`);
     await c.context.close();
@@ -334,7 +337,7 @@ try {
       return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
     });
     const flat = line.text.replace(/\s+/g, ' ').trim();
-    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
     check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
     const osmHref = await page.getAttribute('#credit-text a', 'href');
     check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
@@ -811,6 +814,290 @@ try {
       await w.context.close();
     }
     await v.context.close();
+  }
+
+  // 15. Brief 68: a linked building is visible, the card has its own Share, a failed tile loads again (Brasov only).
+  if (town !== 'brasov') console.log(`SKIP brief 68 checks: they use Brasov links and tile 2_2 (TOWN=${town})`);
+  else {
+    /** The free map area, from the DOM (the same rule as the viewer), and the roof point of the selection. */
+    const reach = (page) => page.evaluate(() => {
+      const r = (id) => document.getElementById(id).getBoundingClientRect();
+      const card = r('card');
+      const phone = innerWidth <= 600;
+      const f = { left: phone ? 0 : card.right + 8, right: r('controls').left - 8, top: r('town-btn').bottom + 4, bottom: phone ? card.top : r('credit-line').top };
+      const pos = window.__town.screenOf(window.__town.state().selected);
+      const sh = document.getElementById('card-share').getBoundingClientRect();
+      const hit = document.elementFromPoint(sh.left + sh.width / 2, sh.top + sh.height / 2);
+      return { f, pos, inside: !!pos && pos[0] >= f.left && pos[0] <= f.right && pos[1] >= f.top && pos[1] <= f.bottom, shareHit: hit?.id === 'card-share' };
+    });
+    for (const [name, width, height, ref] of [['1000x750', 1000, 750, 'way/272864769'], ['390x844', 390, 844, 'way/272883913'], ['844x390', 844, 390, 'way/272864769']]) {
+      const { context, page, errors } = await openView(browser, url, `#t=brasov&s=${ref}`, { viewport: { width, height } });
+      const r = await reach(page);
+      check(`reach ${name}: the roof is inside the free map area`, r.inside, JSON.stringify(r));
+      check(`reach ${name}: the Share button of the card is hit-testable`, r.shareHit);
+      check(`reach ${name}: no "Arată clădirea" action while the roof is in view`, await page.$eval('#card-locate', (e) => e.hidden));
+      await page.click('#card-share');
+      await page.waitForSelector('#toast:not([hidden])', { timeout: 5000 }).catch(() => {});
+      check(`reach ${name}: the card Share copies the link`, /copiat/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
+      check(`reach ${name}: no console errors`, errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    {
+      // A link with a camera keeps it. The card then offers to show the building.
+      const { context, page } = await openView(browser, url, '#t=brasov&b=30&p=45&z=1&c=0,0&s=way/272864769', { viewport: { width: 1000, height: 750 } });
+      const st = await state(page);
+      check('reach: a link with a camera keeps the camera', near(st.cx, 0, 0.06) && near(st.cz, 0, 0.06) && near(st.zoom, 1, 0.002), JSON.stringify(st));
+      const r = await reach(page);
+      check('reach: the roof is outside the free area for that link', !r.inside, JSON.stringify(r.pos));
+      check('reach: the card offers "Arată clădirea"', await page.isVisible('#card-locate'));
+      await page.click('#card-locate');
+      await settle(page);
+      const r2 = await reach(page);
+      check('reach: "Arată clădirea" brings the roof into the free area and hides itself', r2.inside && (await page.$eval('#card-locate', (e) => e.hidden)), JSON.stringify(r2.pos));
+      await context.close();
+    }
+
+    // Tile retry. Tile 2_2 is the centre tile of the home view.
+    const tileState = (page) => page.evaluate(() => window.__town.tiles()['2_2']);
+    {
+      let calls = 0;
+      const { context, page } = await openView(browser, url, '#t=brasov', {}, (p) => p.route('**/tiles/2_2.glb*', (route) => (++calls === 1 ? route.abort() : route.continue())));
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'ready', null, { timeout: 60000 });
+      check('retry: the first request fails, the second succeeds, the tile is ready without user action', calls === 2 && (await tileState(page)) === 'ready' && (await page.evaluate(() => window.__town.overviewShown('2_2'))) === false, `requests ${calls}`);
+      await context.close();
+    }
+    {
+      let calls = 0;
+      let failing = true;
+      const { context, page, errors } = await openView(browser, url, '#t=brasov', {}, (p) => p.route('**/tiles/2_2.glb*', (route) => (failing ? (calls++, route.abort()) : route.continue())));
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'failed', null, { timeout: 60000 });
+      check('retry: every request fails: four attempts, then the tile is failed', calls === 4 && (await tileState(page)) === 'failed', `requests ${calls}`);
+      check('retry: the overview stays', (await page.evaluate(() => window.__town.overviewShown('2_2'))) === true);
+      check('retry: the toast shows the Reîncearcă action', (await page.isVisible('#toast')) && (await page.textContent('#toast-action')) === 'Reîncearcă');
+      const b0 = (await state(page)).bearing;
+      await page.keyboard.press('e');
+      await settle(page);
+      check('retry: the view keeps working', (await state(page)).bearing !== b0);
+      failing = false;
+      await page.click('#toast-action');
+      await page.waitForFunction(() => window.__town.tiles()['2_2'] === 'ready', null, { timeout: 60000 });
+      check('retry: "Reîncearcă" loads the tile', (await tileState(page)) === 'ready' && (await page.$eval('#toast', (e) => e.hidden)));
+      check('retry: only the aborted requests are console errors of the network', errors.every((e) => /2_2|Failed to load resource|ERR_FAILED/.test(e)), errors.join(' | '));
+      await context.close();
+    }
+  }
+  // 18. Brief 72: every control is reachable on a phone, card closed and open (Brasov only: the card needs a known link).
+  // Every child of the controls column is hit-tested, and two extra buttons are added first (briefs 81 and 82 add buttons).
+  if (town !== 'brasov') console.log(`SKIP brief 72 reach checks: they use Brasov links (TOWN=${town})`);
+  else {
+    for (const [name, width, height] of [['390x844', 390, 844], ['844x390', 844, 390]]) {
+      for (const open of [false, true]) {
+        const { context, page, errors } = await openView(browser, url, `#t=brasov${open ? '&s=way/272883913' : ''}`, { viewport: { width, height }, isMobile: true, hasTouch: true });
+        await settle(page);
+        await page.evaluate(() => {
+          for (let i = 0; i < 2; i++) {
+            const b = document.createElement('button');
+            b.id = `extra-${i}`;
+            b.type = 'button';
+            document.getElementById('controls').append(b);
+          }
+        });
+        const res = await page.evaluate(() => [...document.getElementById('controls').children].filter((b) => !b.hidden).map((b) => {
+          const r = b.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { id: b.id, ok: hit === b || b.contains(hit), y1: r.bottom, x0: r.left };
+        }));
+        const bad = res.filter((r) => !r.ok).map((r) => r.id);
+        check(`controls ${name} card ${open ? 'open' : 'closed'}: every child is hit-testable (${res.length}, 2 extra)`, res.length >= 11 && !bad.length, bad.join(','));
+        if (open) {
+          const c = await page.$eval('#card', (e) => { const r = e.getBoundingClientRect(); return { top: r.top, right: r.right }; });
+          const under = res.filter((r) => r.y1 > c.top && r.x0 < c.right).map((r) => r.id);
+          check(`controls ${name} card open: no control lies under the card`, !under.length, under.join(','));
+        }
+        check(`controls ${name} card ${open ? 'open' : 'closed'}: no console errors`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+    }
+  }
+  // 19. Brief 72, contract v2.24: named views in the town menu (the manifest is patched in the route, so no rebuild is needed).
+  if (town === 'fixture-py') console.log('SKIP views');
+  else {
+    const view = { id: 'test', name: 'Vedere de probă', bearing: 100, tilt: 35, zoom: 2, cx: 40, cz: -30 };
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`, {}, (p) => p.route(`**/towns/${town}/manifest.json*`, async (route) => {
+      const res = await route.fetch();
+      const j = await res.json();
+      j.views = [view];
+      await route.fulfill({ response: res, json: j });
+    }));
+    await settle(page);
+    await page.waitForFunction(() => document.getElementById('town-btn').classList.contains('has-menu'), null, { timeout: 5000 }).catch(() => {});
+    if (!(await page.$eval('#town-btn', (e) => e.classList.contains('has-menu')))) console.log('SKIP views: no town menu (one town in the index)');
+    else {
+      await page.click('#town-btn');
+      const head = await page.textContent('#town-views .menu-head');
+      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); return m.lastElementChild.id === 'town-views' && m.querySelector('[data-town]') !== null; });
+      check('views: the menu shows "Vederi" below the towns', head === 'Vederi' && order, `${head} ${order}`);
+      await page.click('[data-view="test"]');
+      await settle(page);
+      const st = await state(page);
+      check('views: a choice moves the camera to the view', near(st.bearing, 100, 0.06) && near(st.tilt, 35, 0.06) && near(st.zoom, 2, 0.002) && near(st.cx, 40, 0.06) && near(st.cz, -30, 0.06), JSON.stringify(st));
+      await page.waitForFunction(() => /b=100/.test(location.hash) && /c=40,-30/.test(location.hash), null, { timeout: 10000 }).catch(() => {}); // the hash is written after a short delay
+      const hash = await page.evaluate(() => location.hash);
+      check('views: the link carries the view', /b=100/.test(hash) && /c=40,-30/.test(hash), hash);
+      check('views: the menu closes and there are no console errors', (await page.$eval('#town-menu', (e) => e.hidden)) && errors.length === 0, errors.join(' | '));
+    }
+    await context.close();
+  }
+  // 17. Addresses and OSM details (brief 80, contract v2.21): a building with an address shows it under the title, loaded after the first view.
+  {
+    let info = null;
+    try { info = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'info.json'), 'utf8')).info; } catch { /* a release without info.json */ }
+    const fidA = info && Object.keys(info).find((k) => info[k].addr?.[0]?.from === 'building' && buildingsFile[k]?.osm && !buildingsFile[k].parent);
+    if (!fidA) console.log('SKIP info card: no info.json or no building with an address');
+    else {
+      const a = info[fidA].addr[0];
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&s=${buildingsFile[fidA].osm}`);
+      await settle(page);
+      await page.waitForFunction(() => document.getElementById('card-addr') && !document.getElementById('card-addr').hidden, null, { timeout: 8000 }).catch(() => {});
+      const text = await page.evaluate(() => document.getElementById('card-addr')?.textContent ?? '');
+      check('info: the card shows the address under the title', text.startsWith(`${a.street} ${a.housenumber}`), text);
+      const hasLink = await page.evaluate(() => [...document.querySelectorAll('#card-osm a')].some((x) => x.href.startsWith('https://www.openstreetmap.org/')));
+      check('info: the Date OSM section links to OpenStreetMap', hasLink);
+      check('info: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+  }
+  // 18. Information layers (brief 81, contract v2.23): menu, link key, free pin and pin card, joined feature on the building card, pin limit.
+  {
+    let L = null;
+    try { L = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'layers.json'), 'utf8')).layers; } catch { /* a release without layers.json */ }
+    if (!L) console.log('SKIP layers: no layers.json');
+    else {
+      const all = L.map((l) => l.id).join(',');
+      const free = L.flatMap((l) => l.features).find((f) => f.fid === undefined && f.coord_quality === 'approx' && f.id.startsWith('BV-'));
+      const joined = L.flatMap((l) => l.features).find((f) => f.fid !== undefined);
+      const view = (f) => `&c=${f.xz[0]},${f.xz[1]}&z=2`;
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=${all}${free ? view(free) : ''}`);
+      await page.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
+      await settle(page);
+      check('layers: the menu button shows', await page.evaluate(() => !document.getElementById('btn-layers').hidden));
+      check('layers: the link turns every layer on', (await page.evaluate(() => window.__town.layers.on())).length === L.length);
+      check('layers: the link keeps l=', page.url().includes(`l=${all}`), page.url());
+      await page.click('#btn-layers');
+      check('layers: the menu has one switch for each layer', (await page.$$('#layers input[type=checkbox]')).length === L.length);
+      await page.click('#btn-layers');
+      for (const l of L.filter((x) => x.geometry !== 'polygon')) {
+        const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
+        check(`layers: ${l.id} draws at most 200 pins`, shown <= 200 && shown === Math.min(l.features.length, 200), `${shown} of ${l.features.length}`);
+      }
+      if (free) {
+        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), free.id);
+        await page.mouse.click(pos[0], pos[1]);
+        await settle(page);
+        const card = await page.evaluate(() => ({ hidden: document.getElementById('pincard').hidden, text: document.getElementById('pincard').textContent, links: [...document.querySelectorAll('#pincard a')].map((a) => a.href) }));
+        check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes('poziție'), card.text.slice(0, 80));
+        check('layers: the pin card links only http(s)', card.links.every((h) => /^https?:/.test(h)));
+        check('layers: the building card is closed', (await state(page)).selected === null);
+        // the click can hit a neighbour pin of the same layer: test the rule, not one label
+        const labels = new Set(L.flatMap((l) => l.features.map((f) => f.kind_label).filter(Boolean)));
+        const slugs = new Set(L.flatMap((l) => l.features.map((f) => f.kind)).filter((k) => !labels.has(k)));
+        check('layers: the pin card shows a Romanian label, never a kind slug', [...labels].some((x) => card.text.includes(` · ${x}`)) && ![...slugs].some((k) => card.text.includes(` · ${k}`)), card.text.slice(0, 120));
+      }
+      if (joined) {
+        await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
+        await settle(page);
+        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), joined.id);
+        await page.mouse.click(pos[0], pos[1]);
+        await settle(page);
+        const st = await state(page);
+        const txt = await page.evaluate(() => document.getElementById('card-layers')?.textContent ?? '');
+        check('layers: a click on a joined pin selects its building', st.selected !== null && !!buildingsFile[st.selected], `selected=${st.selected}`);
+        check('layers: a joined pin stands on its building (xz = centroid)', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz, JSON.stringify([joined.xz, buildingsFile[joined.fid].centroid]));
+        check('layers: the building card lists the joined feature', txt.includes(joined.title), txt.slice(0, 80));
+      }
+      check('layers: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+      // Polygon layers (brief 84, contract v2.27): lines, text tags, the card of a tag, the `around` line in the menu.
+      const polys = L.filter((l) => l.geometry === 'polygon');
+      if (polys.length) {
+        const tagged = polys.flatMap((l) => l.features.filter((f) => f.label).map((f) => ({ l, f })))[0];
+        const around = polys.find((l) => l.around?.length);
+        const { context: c2, page: p2, errors: e2 } = await openView(browser, url, `#t=${town}&l=${polys.map((l) => l.id).join(',')}${tagged ? `&c=${tagged.f.label[0]},${tagged.f.label[2]}&z=2` : ''}`);
+        await p2.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
+        await settle(p2);
+        for (const l of polys) {
+          const want = l.features.reduce((a, f) => a + f.lines.reduce((b, ln) => b + (ln.length - 1), 0), 0);
+          check(`layers: ${l.id} draws ${want} line segments`, (await p2.evaluate((id) => window.__town.layers.lineSegmentCount(id), l.id)) === want);
+        }
+        check('layers: polygon features have no point and no fid', polys.every((l) => l.features.every((f) => f.lines.length > 0 && f.fid === undefined && f.coord_quality === undefined)));
+        if (around) {
+          await p2.click('#btn-layers');
+          const txt = await p2.evaluate(() => document.getElementById('layers').textContent);
+          check('layers: the switch shows the "în:" line of around', txt.includes(`în: ${around.around[0].title}`), txt.slice(0, 120));
+          await p2.click('#btn-layers');
+        }
+        if (tagged) {
+          const pos = await p2.evaluate((id) => window.__town.layers.screenOfPin(id), tagged.f.id);
+          await p2.mouse.click(pos[0], pos[1]);
+          await settle(p2);
+          const card = await p2.evaluate(() => ({ hidden: document.getElementById('pincard').hidden, text: document.getElementById('pincard').textContent }));
+          check('layers: a click on a text tag opens the card', !card.hidden && card.text.includes(tagged.f.title) && card.text.includes(tagged.l.credit) && !card.text.includes('poziție'), card.text.slice(0, 100));
+          check('layers: the card of a polygon shows its Romanian kind label', !tagged.f.kind_label || card.text.includes(`${tagged.l.title} · ${tagged.f.kind_label}`), card.text.slice(0, 100));
+        }
+        check('layers: polygon layers add no console errors', e2.length === 0, e2.join(' | '));
+        await c2.close();
+      }
+    }
+  }
+  // 19. Search (brief 82): a button and the key `/`, an address and a name find a building, a miss says so, Escape closes.
+  {
+    let info = {};
+    try { info = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'info.json'), 'utf8')).info; } catch { /* no info.json: names only */ }
+    const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const fidA = Object.keys(info).find((k) => info[k].addr?.[0]?.from === 'building' && buildingsFile[k] && !buildingsFile[k].parent && /^\d+$/.test(info[k].addr[0].housenumber));
+    const named = Object.entries(buildingsFile).find(([, b]) => b.name && !b.parent && b.centroid);
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+    const list = () => page.evaluate(() => [...document.querySelectorAll('#search-list li')].map((li) => li.textContent));
+    await page.keyboard.press('/');
+    check('search: the key / opens the field', await page.evaluate(() => !document.getElementById('search').hidden && document.activeElement?.id === 'search-input'));
+    check('search: the placeholder is Romanian', (await page.getAttribute('#search-input', 'placeholder')) === 'Caută o adresă sau un nume');
+    await page.keyboard.type('qqzzxx');
+    check('search: a miss says "Nimic găsit"', (await list()).join('|') === 'Nimic găsit', (await list()).join('|'));
+    await page.keyboard.press('Escape');
+    check('search: Escape closes the field', await page.evaluate(() => document.getElementById('search').hidden));
+    if (!fidA) console.log('SKIP search by address: no info.json or no building with an address');
+    else {
+      const a = info[fidA].addr[0];
+      await page.click('#btn-search');
+      await page.fill('#search-input', fold(`${a.street} ${a.housenumber}`));
+      await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0, null, { timeout: 15000 });
+      const items = await list();
+      check('search: the address is found (results are at most 8)', items.length >= 1 && items.length <= 8 && items[0].startsWith(a.street), items.join(' | '));
+      await page.keyboard.press('Enter');
+      await settle(page);
+      const st = await state(page);
+      const rec = info[st.selected];
+      check('search: Enter selects a building with that address and closes the list', !!rec && rec.addr.some((x) => x.street === a.street && x.housenumber === a.housenumber)
+        && (await page.evaluate(() => document.getElementById('search').hidden && !document.getElementById('card').hidden)), `selected=${st.selected}`);
+      if (info[fidA]) {
+        const pos = await page.evaluate((f) => window.__town.screenOf(f), st.selected);
+        check('search: the found building is on screen', !!pos && pos[0] > 0 && pos[0] < 1280 && pos[1] > 0 && pos[1] < 800, JSON.stringify(pos));
+      }
+    }
+    if (named) {
+      const [nf, nb] = named;
+      await page.keyboard.press('/');
+      await page.fill('#search-input', fold(nb.name));
+      await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0);
+      check('search: a name is found, the exact name first', fold((await list())[0]).startsWith(fold(nb.name)), (await list()).join(' | '));
+      await page.keyboard.press('Enter');
+      await settle(page);
+      check('search: a name selects a building', (await state(page)).selected !== null, `want ${nf}`);
+    }
+    check('search: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
   }
 } finally {
   await browser.close();

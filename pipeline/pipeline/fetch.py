@@ -65,11 +65,15 @@ def _merge(registry_path, name, entry):
     old = registry.get(name)
     if old is not None and old["sha256"] != entry["sha256"]:
         raise RuntimeError(f"{name} is pinned with sha256 {old['sha256']}, not {entry['sha256']}")
+    copy = _read(LOCK)
+    held, new = copy.get(name), (old if old is not None else entry)
+    if held is not None and held["sha256"] != new["sha256"]:       # checked before any write: neither file changes
+        raise RuntimeError(f"{name}: {LOCK} pins sha256 {held['sha256']}, but {registry_path} has {new['sha256']}. "
+                           f"The lock in git is the truth for a replay. An update of an input is a deliberate change of the lock in git.")
     if old is None:
         registry[name] = entry
         _write_atomic(registry_path, _dump(registry))
     entry = registry[name]
-    copy = _read(LOCK)
     if copy.get(name) != entry:
         copy[name] = entry
         _write_atomic(LOCK, _dump(copy))
