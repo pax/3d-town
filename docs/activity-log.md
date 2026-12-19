@@ -806,3 +806,10 @@
 - **Hard:** a fixed depth bias broke the lines into dots on the 40 m overview terrain; the bias now grows with the screen scale (6 m + 4 m per pixel, at most 40 m).
 - **Decided:** the winter look is a shader change (no download). The overview whitens the colour that equals the piste palette entry; cost of the clean way (a separate band material): a pipeline change.
 - **Open:** winter bands read weakly at the home zoom; labels overlap near the summit; the phone card hides part of the route; one `fixture-area` phone check fails (also before T04); one Brașov e2e check failed once under load (toast expired) and passed on the next runs. No frame time measured.
+
+### 2026-12-19 — Brief T05: polish batch of the area scene
+
+- **Done:** eight items, one commit each (`98eadf2`..`f7f6538`). Sonnet agent, 55 minutes, 244k tokens. Report `docs/briefs/reports/T05-polish.md`.
+- **Measured:** lift clearance: Postăvarul Expres −0.9 m → 4.0 m and the Ruia platter 1.9 m → 3.6 m, one added support each; the Kanzel platter stays at 2.4 m (all spans under 60 m). Brașov and Sibiu keep their bytes; Poiana Brașov differs from T03 in 4 files. Pipeline tests 583 passed; viewer 87; e2e with 0 failures: `fixture` 92, `fixture-tiled` 102, `brasov` 117, `fixture-area` 122, `poiana-brasov` 135. Chrome on the real GPU (main session): winter look and a route selected by link load without a console error.
+- **Decided:** winter look: the wooded ground stays dark and the bands are white (variant 2 of 3); cost: the scene looks less snowy. Piste lines draw under hiking lines. The legend lists only what the view shows. Labels collide by priority.
+- **Open:** the elevation profile covers the chain (at least 90 % of the route) and the card does not say so; a route named by a link is not framed; touch on the profile is not tested; no frame time measured.

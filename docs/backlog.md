@@ -207,13 +207,12 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Brief T02: `kind: area`, T1 on open ground, 1,000 m tiles, 20 m grid, forest for each tile (2026-12-18).
 - [x] Brief T03: `routes.json`, `places.json`, piste bands, lift supports (2026-12-19).
 - [x] Brief T04: viewer: route lines, layer menu, winter look, route card, labels (2026-12-19). Checked in Chrome on a real GPU (Apple M1 Pro): the scene loads, no console error.
-- [~] (3d-ro-1812-hiking, 2026-12-19, trails) Brief T05: polish batch (gondola cable under the ground, winter bands weak at home zoom, label overlap, elevation profile in the route card, phone card hides the route, legend size).
-- [ ] Brief T06: the owner's own tracks (GPX) as a private heat overlay (`trails.md` §12). Written; starts after T05.
+- [x] Brief T05: polish batch (lift clearance, winter bands, label collision, elevation profile, route framing, legend, fixture) (2026-12-19).
+- [~] (3d-ro-1812-hiking, 2026-12-19, trails) Brief T06: the owner's own tracks (GPX) as a private heat overlay (`trails.md` §12). Written; starts after T05.
 - [ ] The step between the overview and a loaded tile: the overview has no trees (colour differs by 3 to 4 % only). Design task: a canopy texture or a tree fade.
 - [ ] Wider extent: a square of about 16 × 15 km holds the approaches from Brașov, Râșnov and Timișu de Jos (report T01 §A.0). Not measured as a build.
 - [ ] Assumed values to check on the ground or on photos: piste band width (30 m), pylon heights, the snow line of the winter look.
 - [ ] The other 11 towns were not rebuilt on the branch (Brașov and Sibiu keep their bytes).
-- [ ] `fixture-area` e2e: one phone check fails ("the tapped building was in the card area"): the three fixture buildings sit above the card. Move a building in the fixture.
 - [ ] At the merge to `main`: give the contract section `vA.1` its `v2.x` number; add the area to the deploy list.
 - Waits for owner: merge of branch `trails` to `main` (four briefs, towns keep their bytes), then push and upload.
 - Waits for owner: bike trails. OSM holds no bike route around Poiana Brașov. Send GPX files of your own rides or of the community (with the author's permission). Platform tracks (Trailforks, Komoot) need your yes for each use (`CLAUDE.md`).
