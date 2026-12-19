@@ -850,3 +850,11 @@
 - **Overseer at the merge:** regenerated the committed fixtures (`fixture-py`, `fixture-tiled`): only `stats.selections` is new.
 - **Decided:** the lock in git is the truth for a replay. Cost of the alternative (the machine registry wins): a fresh machine can rewrite the tracked lock without notice (audit finding 5).
 - **Not run:** `uv sync` on a fresh machine (network), a real download, a real-town build from an empty cache.
+
+### 2026-12-19 — Brief 72: every control reachable on a phone; named views; a camera for each thumbnail; contract v2.24 (Sonnet; overseer merged)
+
+- **Done:** below 760 px of height the controls column wraps into more columns; with the card open on a phone the column stays above the card; the panels move with it. `views` and `thumb_camera` in `town.yaml` go to the manifest; the town menu lists views under "Vederi"; `thumbs.mjs` uses `thumb_camera`. Hunedoara has two views ("Castelul Corvinilor", "Centrul"); `thumb_camera` for Hunedoara (the castle), Sibiu (z 1.7), Oradea (z 1.8), Viscri (z 2.0, the church on its hill).
+- **Measured (agent):** e2e hit-tests every child of the controls column at 390 × 844 and 844 × 390, card open and closed, with two extra buttons added (14 in all): all reachable. Thumbnails 18.8 to 35.5 KB. Rebuilt Sibiu, Oradea, Viscri, Hunedoara: every `.glb`, `buildings.json`, `info.json` identical; the manifest gains only the new keys.
+- **Checks (overseer):** merged `main`: build, 81 unit tests, Brașov e2e all passed (the agent had not rerun it after the 760 px commit). Looked at the before/after sheets and the two Hunedoara views. Copied the four releases and thumbnails.
+- **Wrong turn (agent):** the first e2e run on Brașov failed once, because WebGL could not start while other sessions loaded the machine; the rerun passed.
+- **Not checked:** a real phone; heights between 390 and 760 px other than the two tested; the open "Straturi" and search panels at 844 × 390.
