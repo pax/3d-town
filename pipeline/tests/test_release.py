@@ -239,7 +239,7 @@ def test_brasov_build_is_valid_and_stable(tmp_path):
     assert manifest["licence"] == "ODbL 1.0" and manifest["licence_url"].startswith("https://opendatacommons.org/licenses/odbl")
     names = {s["name"]: s for s in manifest["sources"]}
     assert names["OpenStreetMap"]["url"] == "https://www.openstreetmap.org/copyright" and "geofabrik" in names["OpenStreetMap"]["download"]
-    assert all(s["licence_url"].startswith("https://") for s in names.values())
+    assert all(s["licence_url"].startswith("https://") for s in names.values() if s["licence"] != "none stated")      # v2.25: a layer without a known public licence has no licence_url
     assert "10 m" in names["GEDTM30"]["changes"]
     assert "CC BY 4.0" in names["GEDTM30"]["licence"] and "doi:10.5281/zenodo.14900180" in names["GEDTM30"]["credit"]
     assert "COPERNICUS" in names["Copernicus DEM GLO-30"]["credit"]
