@@ -562,12 +562,13 @@ function aerialState(manifest: Manifest, buildings: Map<number, Building>): Aeri
   return { has: { roof, trees: !!tg?.trees_kept, green: !!tg?.tint_png_bytes }, on: { roof: true, trees: true, green: true } };
 }
 
-/** How the roof colour of a building was chosen: photo, neighbours, palette (a generated building without a record colour), or other (landmark, context). */
-export type ColourSource = 'photo' | 'neighbour' | 'palette' | 'other';
-export const SOURCE_COLOUR: Record<ColourSource, string> = { photo: '#2d7fd1', neighbour: '#e8962b', palette: '#9aa3a9', other: '#e4e8ea' };
+/** How the roof colour of a building was chosen: photo, neighbours, reviewed (override, contract v2.28), palette (a generated building without a record colour), or other (landmark, context). */
+export type ColourSource = 'photo' | 'neighbour' | 'reviewed' | 'palette' | 'other';
+export const SOURCE_COLOUR: Record<ColourSource, string> = { photo: '#2d7fd1', neighbour: '#e8962b', reviewed: '#2a9d6f', palette: '#9aa3a9', other: '#e4e8ea' };
 export function colourSource(b: Building | undefined): ColourSource {
   if (!b || b.kind !== 'building') return 'other';
   if (!b.roof_colour) return 'palette';
+  if (b.roof_source?.method === 'override') return 'reviewed';
   return b.roof_source?.method.endsWith(':trusted') ? 'photo' : 'neighbour';
 }
 

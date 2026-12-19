@@ -114,8 +114,12 @@ export function sourceRows(b: Building): CardRow[] {
   if (roof) rows.push({ label: 'Acoperiș', value: roof });
   if (b.roof_source) {
     // Never says "culoarea reală": the colour is a family tone moved toward the sample (contract v2.9).
-    const own = b.roof_source.method.endsWith(':trusted');
-    rows.push({ label: 'Culoarea acoperișului', value: own ? 'din ortofoto 2017–2020' : 'după acoperișurile vecine, din ortofoto 2017–2020', hint: 'Nuanța este aproximativă: familia de culoare citită din imagine, nu culoarea reală.' });
+    if (b.roof_source.method === 'override') {
+      rows.push({ label: 'Culoarea acoperișului', value: 'verificată după fotografii', hint: 'Nuanța este aproximativă: mediana țiglei din fotografii publice, nu culoarea reală.' });
+    } else {
+      const own = b.roof_source.method.endsWith(':trusted');
+      rows.push({ label: 'Culoarea acoperișului', value: own ? 'din ortofoto 2017–2020' : 'după acoperișurile vecine, din ortofoto 2017–2020', hint: 'Nuanța este aproximativă: familia de culoare citită din imagine, nu culoarea reală.' });
+    }
   }
   if (typeof b.roof_pitch_deg === 'number' && b.roof_pitch_deg > 0) rows.push({ label: 'Panta acoperișului', value: `≈ ${Math.round(b.roof_pitch_deg)}°` });
   if (typeof b.floor_m === 'number' && b.floor_m > 0.5) rows.push({ label: 'Soclu', value: `≈ ${fmt(b.floor_m)} m` });
