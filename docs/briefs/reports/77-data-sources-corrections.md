@@ -1,6 +1,6 @@
 # Report 77 — `docs/data-sources.md` corrections
 
-Branch `brief-77`. Edited: `docs/data-sources.md`, this report, and one backlog line (marked done; the brief allowed only two files, so the backlog edit is the one deviation, kept to that line).
+Branch `brief-77`. Edited: `docs/data-sources.md` and this report. The backlog line is not changed (the brief allows no edit there); the overseer should mark it done.
 
 ## Changes and sources
 - Section 1 and table row for Google, section 5.8: rule of 2026-12-18 described (not changed); source `CLAUDE.md`. New clauses from report 35: Map Tiles "non-visualization" ban (2026-12-09), §3.3.2(c)(v) ML ban, §16.12, Street View §9.1, Earth terms (2025-06-04), geo permissions.
