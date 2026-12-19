@@ -274,9 +274,9 @@ def low_wall(parts, F, pts_uv, W, color, cap_color, foot):
 
 # ---------------------------------------------------------------- the model
 
-def build_fortified(key, cfg, polys, church, terrain):
+def build_fortified(key, cfg, polys, church, terrain, walls=None):
     """Build the fortified church of the YAML entry `key`. `polys`: {osm id: polygon in scene metres}. Return
-    (Model, suppression zone in scene metres, numbers for the log)."""
+    (Model, suppression zone in scene metres, numbers for the log). `walls`: {osm id: LineString} of the `barrier=wall` ways."""
     P = cfg[key]
     ang = L.check_guard(P["name"], church, church, P["expect"], cfg["guard"])
     F = Frame(church, ang, terrain)
@@ -374,15 +374,13 @@ def build_fortified(key, cfg, polys, church, terrain):
                       "ring": tuple(round(x, 2) for x in F.relief(ring_uv)),
                       "hall_base": round(hb, 2), "keep_base": round(kb, 2)}
 
-    # low walls (the OSM `barrier=wall` lines near the ring, copied into the YAML)
+    # low walls: the OSM `barrier=wall` lines (open or closed) within `max_m` of the ring outline
     W = P.get("low_wall")
     if W:
         zone = Polygon(ring_uv.exterior).buffer(W["max_m"])
         n_w = 0
-        for wid, w in W["lines"].items():
-            ln = _line_uv(F, w["xy"])
-            if abs(ln.length / w["expect_length_m"] - 1) > cfg["guard"]["area_tol"]:
-                raise L.LandmarkError(f"{P['name']}: low wall {wid} has {ln.length:.1f} m, spec {w['expect_length_m']} m")
+        for wid, w in sorted((walls or {}).items()):
+            ln = _line_uv(F, list(w.coords))
             for seg in shapely.get_parts(ln.intersection(zone)):
                 if seg.geom_type == "LineString" and seg.length > 3.0:
                     low_wall(parts, F, np.array(seg.coords), W, col["low_wall"], col["low_wall_cap"], foot)

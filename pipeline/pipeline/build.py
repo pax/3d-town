@@ -302,7 +302,7 @@ def _build_town(town_yaml, out_dir, cfg):
         b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x, c.y)) <= core_r)
 
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
-                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"])
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"])
 
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
 
