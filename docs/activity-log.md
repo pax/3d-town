@@ -932,3 +932,10 @@
 - **Decided (agent, accepted):** the tile colour also goes on 10 castle outlines without a photo (assumed: the photos show tile on every castle roof). To undo, delete their entries.
 - **Done (overseer):** the e2e check "view glides on after the flick" reads the view at `pointerup` in the page. The glide decays by time (tau 120 ms), so under load it could end before the script read the start state (assumed cause of the Sighișoara flake). Fixture and Sighișoara pass.
 - **Done (overseer, for ro3d-meta0):** the credits panel shows the licence tokens "none stated" and "permission:" as "nespecificată" and "permisiune:" (display only).
+
+### 2026-12-19 — Brief 79: Corvin gate tower and Nebojsza tower as landmark towers (Sonnet; overseer merged)
+
+- **Done:** spec `docs/specs/landmarks-hunedoara.md` (overseer); model `castle_tower` in `fortified.py` (one YAML entry and one record for each tower), reusing `tower()` with a new `roof_base: hull` key (default unchanged), so that the notched gate outline gets one apex. `towns/hunedoara/overrides/landmarks.yaml`; the two towers left `heights.json`.
+- **Measured:** wall `#9C8971` and timber `#6E584C` (box medians in Commons photo A); gate tower 35.5 m, Nebojsza 29.0 m (roof top plus finial); 72 and 54 triangles. Full suite 599 passed, 31 skipped (agent); 22 landmark tests on merged `main`. Viscri byte-identical. Hunedoara rebuilt from `b8f6027` by the overseer and copied: 35 records change (the 2 towers become landmarks; 30 roof colours shift by 1 level in one channel, which the agent assumes comes from the aerial stage seeing two buildings fewer; not tested). e2e all passed; first view 2.81 MB; thumbnail 18.9 KB. `layers.json` equals the copy of ro3d-meta0.
+- **Seen:** from the north the scene now reads like photo A: the bridge leads to a stone gate tower with a dark timber gallery and a pyramid roof, with the Buzdugan cone beside it. The spire is broader and lower than in the photo, because it stands on the whole gallery (about 14 m wide).
+- **Decided (agent, accepted):** the Nebojsza tower has no gallery band (photo C), so its wall rises to the photo eave of 20 m.
