@@ -879,3 +879,9 @@
 - **Done:** a `walls:` block: 8.0 m high (assumed: no source found), 3.0 m thick (published, about 3 m at the base, alba24.ro), colour `#9C8B76`. Build: 78 lines, 13,637 m. Copied; new thumbnail (38.0 KB, under 40 KB).
 - **Measured:** overview gzip 366 → 530 KB; tile bytes 7.66 → 8.65 MB; first view 2.72 MB of the 3 MB budget; Alba Iulia e2e all passed. Seen: the star reads in the home view; up close the walls stand free (the real ramparts are earth banks with a masonry face).
 - **Decided:** walls on, at this cost. Cost of the alternative (a bastion model first): the star stays invisible until a spec exists. The margin left in the first view is 0.28 MB.
+
+### 2026-12-19 — Brief 75: landmarks read `barrier=wall` from OSM (Sonnet; overseer merged)
+
+- **Done:** `features.split_features` returns `barrier_walls` (`way/<id>` → line, open or closed); `build.py` passes them to `apply_landmarks` and the `fortified_church` model. The Viscri low wall comes from OSM; the YAML copy and its guard are gone.
+- **Measured:** Viscri landmark tests 15 passed; landmark tests on merged `main` 164 passed, 10 skipped. Sibiu and Brașov byte-identical. Viscri rebuilt from `main` by the overseer: only `overview.glb` and `tiles/0_1.glb` differ (same size, the wall vertices; the agent assumes the 0.01 m rounding of the former copy, not decoded). Copied.
+- **Seen by the agent:** the Brașov `layers.json` in the release differs from a fresh build (two `way/…` features where the release has `node/…`); it comes from the pinned layer copies of ro3d-meta0, not from this change. Told ro3d-meta0.
