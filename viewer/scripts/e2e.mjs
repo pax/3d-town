@@ -777,7 +777,10 @@ try {
         check('layers: a click on a free pin opens its card', !card.hidden && card.text.includes('poziție'), card.text.slice(0, 80));
         check('layers: the pin card links only http(s)', card.links.every((h) => /^https?:/.test(h)));
         check('layers: the building card is closed', (await state(page)).selected === null);
-        check('layers: the pin card shows the Romanian label, not the kind slug', free.kind_label ? card.text.includes(free.kind_label) : !card.text.includes(`· ${free.kind}`), `${free.kind} / ${free.kind_label}`);
+        // the click can hit a neighbour pin of the same layer: test the rule, not one label
+        const labels = new Set(L.flatMap((l) => l.features.map((f) => f.kind_label).filter(Boolean)));
+        const slugs = new Set(L.flatMap((l) => l.features.map((f) => f.kind)).filter((k) => !labels.has(k)));
+        check('layers: the pin card shows a Romanian label, never a kind slug', [...labels].some((x) => card.text.includes(` · ${x}`)) && ![...slugs].some((k) => card.text.includes(` · ${k}`)), card.text.slice(0, 120));
       }
       if (joined) {
         await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
