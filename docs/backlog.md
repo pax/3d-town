@@ -84,7 +84,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Further landmark candidates (`landmarks.md` §15.1): Bastionul Graft, two churches, the "Brașov" sign on Tâmpa, Cetățuia, one shared wall-tower model, the cable car stations.
 - [ ] Style comparison: plain extrusions, pitched roofs, voxels, four bearings each.
 
-- [ ] Viewer e2e: the check "view glides on after the flick" failed once on Sighișoara and passed on two reruns. Make it independent of frame timing.
+- [x] (2026-12-19, overseer) Viewer e2e: the check "view glides on after the flick" failed once on Sighișoara. Cause (assumed): the glide decays by time (tau 120 ms), so under load it ended before the script read the start state. Now the page records the state at `pointerup` and the test compares it with the state after `quiet()`. Fixture and Sighișoara pass.
 
 - [x] Brief 31: deploy script for a static host (`scripts/deploy.sh`, `docs/deploy.md`). Nothing uploaded.
 - [x] First view inside 3 MB in all nine towns (brief 37; measured 1.00 to 2.81 MB at 1280 × 800, 0.48 to 2.09 MB at phone size); e2e check added; windows off under the source overlay.

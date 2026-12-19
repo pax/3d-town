@@ -174,12 +174,13 @@ try {
   {
     const { context, page } = await openView(browser, url, `#t=${town}&b=0&p=50&z=2&c=0,0`);
     const s0 = await state(page);
+    // The page records the view at the release, so a glide that ends before the script reads the state still counts.
+    await page.evaluate(() => window.addEventListener('pointerup', () => { window.__atRelease = window.__town.state(); }, { capture: true, once: true }));
     await flick(page, 600, 760);
-    const s1 = await state(page);
-    await page.waitForFunction(([x, z]) => { const s = window.__town.state(); return Math.hypot(s.cx - x, s.cz - z) > 0.5; }, [s1.cx, s1.cz], { timeout: 30000 }).catch(() => {}); // the glide moves the view
-    const s2 = await state(page);
-    check('view glides on after the flick', Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1.cx},${s1.cz} -> ${s2.cx},${s2.cz}`);
     await waitQuiet(page); // the glide has ended
+    const s1 = await page.evaluate(() => window.__atRelease);
+    const s2 = await state(page);
+    check('view glides on after the flick', !!s1 && Math.hypot(s2.cx - s1.cx, s2.cz - s1.cz) > 0.5, `c ${s1?.cx},${s1?.cz} -> ${s2.cx},${s2.cz}`);
     const f1 = await frames(page);
     await rafs(page, 12);
     const f2 = await frames(page);
