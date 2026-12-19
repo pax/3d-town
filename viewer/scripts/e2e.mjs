@@ -129,7 +129,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 11 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 12 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -984,7 +984,7 @@ try {
       check('layers: the link turns every layer on', (await page.evaluate(() => window.__town.layers.on())).length === L.length);
       check('layers: the link keeps l=', page.url().includes(`l=${all}`), page.url());
       await page.click('#btn-layers');
-      check('layers: the menu has one switch for each layer', (await page.$$('#layers input[type=checkbox]')).length === L.length);
+      check('layers: the menu has one switch for each layer', (await page.$$('#info-layers input[type=checkbox]')).length === L.length);
       await page.click('#btn-layers');
       for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
