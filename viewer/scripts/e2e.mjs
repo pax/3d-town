@@ -871,8 +871,8 @@ try {
         await p2.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
         await settle(p2);
         for (const l of polys) {
-          const want = l.features.reduce((a, f) => a + f.lines.reduce((b, ln) => b + 2 * (ln.length - 1), 0), 0);
-          check(`layers: ${l.id} draws ${want} line vertices`, (await p2.evaluate((id) => window.__town.layers.lineVertices(id), l.id)) === want);
+          const want = l.features.reduce((a, f) => a + f.lines.reduce((b, ln) => b + (ln.length - 1), 0), 0);
+          check(`layers: ${l.id} draws ${want} line segments`, (await p2.evaluate((id) => window.__town.layers.lineSegmentCount(id), l.id)) === want);
         }
         check('layers: polygon features have no point and no fid', polys.every((l) => l.features.every((f) => f.lines.length > 0 && f.fid === undefined && f.coord_quality === undefined)));
         if (around) {

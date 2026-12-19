@@ -138,3 +138,12 @@ def test_polygon_layer_collects_and_sorts():
     recs, around, st = polygon_layer("x", geoms, _Flat(), 100.0, _Id(), 0.0, 0.0)
     assert [r["id"] for r in recs] == ["b"] and [a["id"] for a in around] == ["a"]
     assert st["around"] == 1 and st["vertices"] > 4 and st["simplify_m"] == 2.0
+
+
+def test_changes_text_names_only_the_rules_that_apply():
+    from pipeline.layers import point_changes, polygon_changes
+    assert point_changes([{"coord_quality": "approx"}]) == "Puncte proiectate pe grila scenei"
+    assert point_changes([{"coord_quality": "exact", "lmi": "BV-1"}]) == "Puncte proiectate pe grila scenei și legate de clădiri (cod LMI, poziția punctelor exacte)"
+    assert point_changes([{"coord_quality": "approx", "osm": "way/1"}, {"coord_quality": "approx", "lmi": "X"}]).endswith("(referință OSM, cod LMI)")
+    assert polygon_changes(2.0) == "Contururi decupate la oraș, simplificate la 2 m și așezate pe teren"
+    assert polygon_changes(5.0).endswith("la 5 m și așezate pe teren")

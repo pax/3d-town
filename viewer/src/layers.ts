@@ -1,6 +1,9 @@
 // Brief 81, contract v2.23: information layers (`layers.json`): the "Straturi" menu, the pins, the pin card, the joined features on the building card.
 // Every text goes in with `textContent`. A link comes only from `safeHttp`.
-import { CanvasTexture, Float32BufferAttribute, BufferGeometry, LineBasicMaterial, LineSegments, Points, PointsMaterial, Vector3, type PerspectiveCamera, type OrthographicCamera, type Scene } from 'three';
+import { CanvasTexture, Float32BufferAttribute, BufferGeometry, Points, PointsMaterial, Vector2, Vector3, type PerspectiveCamera, type OrthographicCamera, type Scene } from 'three';
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import type { Manifest } from './types';
 
 export interface LayerFeature {
@@ -65,6 +68,7 @@ export const LAYER_COLOURS = ['#c9473d', '#2d7fd1', '#2f9e6b', '#e8962b', '#8a4f
 export const PIN_LIMIT = 200;
 const PIN_PX = 18;
 const HIT_PX = 14;
+const LINE_PX = 3;
 
 /** `u` when it is an http or https URL, else null. */
 export const safeHttp = (u: string | undefined | null): string | null => (u && /^https?:\/\/[^\s]+$/i.test(u) ? u : null);
@@ -173,7 +177,7 @@ interface Group {
   hollow: Points;
   shown: LayerFeature[];
   /** Polygon layer: the boundary lines (always loaded) and the text tags. */
-  lines?: LineSegments;
+  lines?: LineSegments2;
   tags: { el: HTMLElement; f: LayerFeature }[];
 }
 
@@ -289,7 +293,7 @@ export function createLayers(o: Opts) {
       sw.className = 'swatch';
       sw.style.background = g.colour;
       const name = el('span', g.def.title);
-      const n = el('small', ` ${g.def.count}`);
+      const n = el('small', g.def.geometry === 'polygon' && !g.def.count ? '' : ` ${g.def.count}`);
       name.append(n);
       const around = aroundText(g.def);
       if (around) {
@@ -306,12 +310,15 @@ export function createLayers(o: Opts) {
   /** Contract v2.27: the lines of a polygon layer are one `LineSegments`; each `label` is a DOM text tag. */
   function polygonGroup(g: Group): void {
     const all = g.def.features.flatMap((f) => f.lines ?? []);
-    const geo = new BufferGeometry();
-    geo.setAttribute('position', new Float32BufferAttribute(lineSegments(all), 3));
+    const geo = new LineSegmentsGeometry();
+    geo.setPositions(lineSegments(all));
     // Anti-flicker: the build lifts each vertex 1.5 m above the terrain, so the depth test stays on (the lines sit under the roofs)
     // and no depth offset is needed; `depthWrite` is off so that two lines never cut each other.
-    const mat = new LineBasicMaterial({ color: g.colour, depthWrite: false, transparent: true, opacity: 0.95 });
-    g.lines = new LineSegments(geo, mat);
+    // A WebGL line is 1 px wide and hard to see: `LineSegments2` draws a line 3 px wide.
+    const mat = new LineMaterial({ color: g.colour, linewidth: LINE_PX, depthWrite: false, transparent: true, opacity: 0.95 });
+    const size = new Vector2();
+    g.lines = new LineSegments2(geo, mat);
+    g.lines.onBeforeRender = (r) => mat.resolution.copy(r.getSize(size));
     g.lines.frustumCulled = false;
     g.lines.renderOrder = 40;
     g.lines.visible = false;
@@ -440,8 +447,8 @@ export function createLayers(o: Opts) {
     get layers(): LayerDef[] { return layers; },
     shown: (id: string): number => groups.find((g) => g.def.id === id)?.shown.length ?? 0,
     refresh,
-    /** Polygon layers (tests): the number of line vertices and of visible text tags of a layer. */
-    lineVertices: (id: string): number => groups.find((g) => g.def.id === id)?.lines?.geometry.getAttribute('position')?.count ?? 0,
+    /** Polygon layers (tests): the number of line segments and of visible text tags of a layer. */
+    lineSegmentCount: (id: string): number => groups.find((g) => g.def.id === id)?.lines?.geometry.getAttribute('instanceStart')?.count ?? 0,
     tagCount: (id: string): number => groups.find((g) => g.def.id === id)?.tags.filter((t) => t.el.style.visibility !== 'hidden' && !t.el.hidden).length ?? 0,
   };
 }

@@ -304,6 +304,23 @@ def polygon_layer(lid, geoms, terrain, half, fwd, e0, n0):
     return recs, around, stats
 
 
+def point_changes(feats):
+    """The `changes` text of a point layer source (Romanian): only the join rules that a feature of the layer can use (v2.23)."""
+    rules = []
+    if any(f.get("osm") for f in feats):
+        rules.append("referință OSM")
+    if any(f.get("lmi") for f in feats):
+        rules.append("cod LMI")
+    if any(f["coord_quality"] == "exact" for f in feats):
+        rules.append("poziția punctelor exacte")
+    base = "Puncte proiectate pe grila scenei"
+    return f"{base} și legate de clădiri ({', '.join(rules)})" if rules else base
+
+
+def polygon_changes(simplify_m):
+    return f"Contururi decupate la oraș, simplificate la {simplify_m:g} m și așezate pe teren"
+
+
 def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     """Return {"layers": {"schema": 1, "layers": [...]}, "sources": [manifest source entries], "stats": {...}} for the layers in
     town.yaml, or None without `layers:`. Deterministic."""
@@ -362,7 +379,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
             sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                             "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
                             **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                            "changes": "Poligoane proiectate pe grila scenei, tăiate la caseta scenei și desenate ca linii pe teren"})
+                            "changes": polygon_changes(pst["simplify_m"])})
             stats[lid] = {**pst, "coverage": round(cov, 4), "files": [f["extent"] for f in files],
                           "around_ids": [a["id"] for a in around], "crossing": [r["title"] for r in recs]}
             log.info("layer %s: %d polygons with lines, %d around, %d vertices, lines %d bytes gzip, %d point features skipped", lid,
@@ -397,7 +414,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
         sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                         "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
                         **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                        "changes": "Puncte proiectate pe grila scenei și legate de clădiri (referință OSM, cod LMI, poziția punctelor exacte)"})
+                        "changes": point_changes(feats)})
         stats[lid] = {"in_box": len(recs), "joined": j, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
         log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, len(recs), j, cov * 100)
     return {"layers": {"schema": 1, "layers": out}, "sources": sources, "stats": stats}
