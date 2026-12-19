@@ -1,18 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { decodeHash, encodeHash } from '../src/hash';
-import { featureBody, joinedTo, nearest, qualityText, safeHttp, type LayerDef, type LayerFeature } from '../src/layers';
+import { joinedTo, kindText, nearest, qualityText, safeHttp, type LayerDef, type LayerFeature } from '../src/layers';
 
 const f = (id: string, x: number, z: number, extra: Partial<LayerFeature> = {}): LayerFeature => ({ id, title: id, kind: 'k', coord_quality: 'exact', fields: {}, xz: [x, z], y: 0, ...extra });
 
 describe('layers', () => {
   it('shows kind_label and never the English kind', () => {
-    const l: LayerDef = { id: 'x', title: 'Monumente', licence: '', credit: '', separable: true, count: 0, features: [] };
-    const a = featureBody(f('1', 0, 0, { kind: 'monument', kind_label: 'Monument istoric' }), l, false).textContent!;
-    const b = featureBody(f('2', 0, 0, { kind: 'monument' }), l, false).textContent!;
-    expect(a).toContain('Monumente · Monument istoric');
-    expect(a).not.toContain('monument ');
-    expect(b).toContain('Monumente');
-    expect(b).not.toContain('· monument');
+    const l = { title: 'Monumente' };
+    expect(kindText(f('1', 0, 0, { kind: 'monument', kind_label: 'Monument istoric' }), l)).toBe('Monumente · Monument istoric');
+    expect(kindText(f('2', 0, 0, { kind: 'monument' }), l)).toBe('Monumente');
   });
   it('links only http and https', () => {
     expect(safeHttp('https://a.ro/x')).toBe('https://a.ro/x');

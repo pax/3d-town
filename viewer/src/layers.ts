@@ -67,12 +67,15 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLE
   return e;
 }
 
+/** Layer title and the Romanian label; without a label, the layer title only (contract v2.25). */
+export const kindText = (f: Pick<LayerFeature, 'kind_label'>, layer: Pick<LayerDef, 'title'>): string => (f.kind_label ? `${layer.title} · ${f.kind_label}` : layer.title);
+
 /** The title, kind, fields, quality and link of one feature, as DOM. `withTitle` false: the caller made the title. */
 export function featureBody(f: LayerFeature, layer: LayerDef, big: boolean): HTMLElement {
   const box = el('div');
   box.className = 'feat';
   const head = el(big ? 'h2' : 'strong', f.title);
-  box.append(head, el('p', f.kind_label ? `${layer.title} · ${f.kind_label}` : layer.title));
+  box.append(head, el('p', kindText(f, layer)));
   const dl = el('dl');
   for (const [k, v] of Object.entries(f.fields)) dl.append(el('dt', k), el('dd', v));
   if (dl.children.length) box.append(dl);
