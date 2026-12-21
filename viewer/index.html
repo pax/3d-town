@@ -83,6 +83,10 @@
       <h3>Legendă (ce se vede pe ecran)</h3>
       <ul id="trail-legend"></ul>
     </div>
+    <div id="photo-layer" hidden>
+      <h3>Straturi</h3>
+      <label data-layer="photos"><input type="checkbox" /><span class="swatch"></span><span>Fotografii istorice<small class="photo-n"></small><small class="photo-unplaced" style="display:block"></small></span></label>
+    </div>
     <div id="info-layers" hidden>
       <h3>Straturi</h3>
       <div id="layers-list"></div>
@@ -112,6 +116,7 @@
   </aside>
 
   <aside id="pincard" hidden aria-live="polite"></aside>
+  <aside id="photocard" hidden aria-live="polite" aria-label="Fotografie istorică"></aside>
   <aside id="route-card" hidden aria-live="polite">
     <button id="route-close" type="button" aria-label="Închide fișa traseului">×</button>
     <h2 id="route-title"></h2>

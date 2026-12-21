@@ -51,6 +51,8 @@ export interface Manifest {
     buildings: { path: string; bytes?: number };
     info?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.34: the historical photos. */
+    photos?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.31: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
@@ -160,4 +162,6 @@ export interface ViewState {
   route?: string | null;
   /** Information layers that are on (contract v2.23): the link key `l=`. */
   layers?: string[];
+  /** Id of the open historical photo (contract v2.34): the link key `f=`. */
+  photo?: string | null;
 }

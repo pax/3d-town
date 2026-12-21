@@ -1163,6 +1163,123 @@ try {
     check('search: no console errors', errors.length === 0, errors.join(' | '));
     await context.close();
   }
+  // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
+  {
+    const hasPhotos = !!manifest.files.photos;
+    if (!hasPhotos) {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
+      check('photos: a release without photos.json has no hook data, no row and no marker', (await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0 && document.getElementById('photocard').hidden)));
+      check('photos: no console errors (release without photos)', errors.length === 0, errors.join(' | '));
+      await context.close();
+    } else {
+      const P = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'photos.json'), 'utf8'));
+      const ph = (id) => P.photos.find((p) => p.id === id);
+      const house = P.places.find((p) => p.fid !== undefined && p.photos.length >= 2 && !p.lost);
+      const lost = P.places.find((p) => p.lost && p.xz);
+      const camPhoto = P.photos.find((p) => p.camera && p.camera.bearing !== undefined && p.camera.bearing_from === 'catalogue');
+      const at = (xz, z = 2) => `&c=${xz[0]},${xz[1]}&z=${z}&b=0&p=50`;
+      const { context, page, errors } = await openView(browser, url, `#t=${town}${at(house.xz)}`);
+      await page.waitForFunction(() => window.__town.photos.has, null, { timeout: 15000 });
+      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !page.url().includes('photos'));
+      await page.click('#btn-layers');
+      await page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      const rowText = await page.$eval('#photo-layer', (e) => e.innerText);
+      check('photos: the menu row has the title and the count', !(await page.$eval('#photo-layer', (e) => e.hidden)) && rowText.includes('Fotografii istorice') && rowText.includes(String(P.counts.photos)), rowText.replace(/\n/g, ' | '));
+      check('photos: the menu says how many photos have no known place', P.counts.unplaced === 0 ? true : rowText.includes(`${P.counts.unplaced} fără loc cunoscut`), rowText.replace(/\n/g, ' | '));
+      await page.check('#photo-layer input');
+      await settle(page);
+      check('photos: the switch turns the markers on and writes l=photos', (await page.evaluate(() => window.__town.photos.on())) && page.url().includes('l=photos'), page.url());
+      const banner = P.demo ? await page.$eval('#photo-demo', (e) => (e.hidden ? null : e.textContent)) : 'n/a';
+      check('photos: the demonstration line shows while the layer is on', !P.demo || banner === 'Poziții demonstrative: locurile și unghiurile marcate sunt inventate', String(banner));
+      await page.click('#btn-layers'); // close the menu
+      const key = await page.evaluate((fid) => window.__town.photos.markers().find((m) => m.fid === fid)?.key, house.fid);
+      const nHouse = await page.evaluate((k) => window.__town.photos.markers().find((m) => m.key === k).photos.length, key);
+      check('photos: the marker of a building has its number of photos', (await page.$eval(`.pm[data-key="${key}"]`, (e) => e.textContent)) === String(nHouse), `${nHouse}`);
+      const pos = await page.$eval(`.pm[data-key="${key}"]`, (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      check('photos: the marker is on screen', pos[0] > 0 && pos[0] < 1280 && pos[1] > 0 && pos[1] < 800, JSON.stringify(pos));
+      await page.mouse.click(pos[0], pos[1]);
+      await settle(page);
+      const rows = await page.$$eval('#photocard .photo-row', (b) => b.map((x) => x.dataset.photo));
+      const expectRows = P.photos.filter((p) => P.places.some((pl) => pl.fid === house.fid && pl.photos.includes(p.id)) || p.subject?.fid === house.fid).sort((a, b) => (a.date?.from ?? 1e9) - (b.date?.from ?? 1e9) || (a.id < b.id ? -1 : 1)).map((p) => p.id);
+      check('photos: a marker click opens the list of its photos, oldest first', rows.length === nHouse && JSON.stringify(rows) === JSON.stringify(expectRows), JSON.stringify(rows));
+      check('photos: the list card names the place', (await page.$eval('#photocard h2', (e) => e.textContent)) === house.title);
+      await page.click('#photocard .photo-row');
+      await settle(page);
+      const first = rows[0];
+      check('photos: a row opens the photo and writes f= to the link', (await page.evaluate(() => window.__town.photos.openedId())) === first && page.url().includes(`f=${encodeURIComponent(first)}`), page.url());
+      const text = await page.$eval('#photocard', (e) => e.innerText);
+      check('photos: the card shows the title, the missing image text and the credit', text.includes(ph(first).title) && text.includes('Imaginea nu este încă disponibilă') && (!ph(first).author || text.includes(ph(first).author)), text.slice(0, 120).replace(/\n/g, ' | '));
+      check('photos: the card links back to its place', (await page.$$eval('#photocard .photo-place', (b) => b.map((x) => x.textContent))).includes(house.title));
+      check('photos: the open photo has a strong cone and a marker ring', (await page.evaluate(() => window.__town.photos.strongVisible())) === !!ph(first).camera && (await page.$$('.pm-open')).length >= 1);
+      if (P.demo && ((ph(first).camera?.position === 'demo' || ph(first).camera?.bearing_from === 'demo' || ph(first).subject?.position === 'demo'))) check('photos: an invented value is named on the card', text.includes('poziție demonstrativă (inventată)'), text);
+      // look in the direction of the photo
+      const withBearing = ph(first).camera?.bearing !== undefined;
+      if (withBearing) {
+        await page.click('#photocard .photo-look');
+        await settle(page);
+        const st = await state(page);
+        check('photos: "Privește în direcția fotografiei" turns the view to the bearing at the lowest tilt', near(st.bearing, ph(first).camera.bearing, 1.5) && near(st.tilt, 20, 0.6), `b=${st.bearing} p=${st.tilt} want ${ph(first).camera.bearing}`);
+      }
+      await page.keyboard.press('Escape');
+      await settle(page);
+      check('photos: Escape closes the card and removes f=', (await page.$eval('#photocard', (e) => e.hidden)) && !page.url().includes('f='), page.url());
+      check('photos: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+
+      // a camera photo: the cone is drawn, a click on its camera point opens it
+      if (camPhoto) {
+        const v = await openView(browser, url, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
+        await v.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+        await settle(v.page);
+        check('photos: cones are drawn for the photos with a camera', (await v.page.evaluate(() => window.__town.photos.coneCount())) > 0);
+        const cp = await v.page.evaluate((id) => window.__town.photos.screenOfCamera(id), camPhoto.id);
+        check('photos: the camera point is on screen', !!cp && cp[0] > 0 && cp[0] < 1280 && cp[1] > 0 && cp[1] < 800, JSON.stringify(cp));
+        if (cp) {
+          await v.page.mouse.click(cp[0], cp[1]);
+          await settle(v.page);
+          check('photos: a click on a camera point opens its photo', (await v.page.evaluate(() => window.__town.photos.openedId())) === camPhoto.id);
+        }
+        check('photos: no console errors (camera photo)', v.errors.length === 0, v.errors.join(' | '));
+        await v.context.close();
+      }
+
+      // link f=: an encoded id opens, an unknown id is ignored
+      const target = lost ? P.photos.find((p) => lost.photos.includes(p.id)) : P.photos[0];
+      const l1 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent(target.id)}`);
+      await l1.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(l1.page);
+      check('photos: f= opens the photo, also with the layer off', (await l1.page.evaluate(() => window.__town.photos.openedId())) === target.id && !(await l1.page.$eval('#photocard', (e) => e.hidden)));
+      if (lost) {
+        const t = await l1.page.$eval('#photocard', (e) => e.innerText);
+        check('photos: a lost place says "dispărut" (with the year when known)', t.includes(lost.gone ? `dispărut (${lost.gone})` : 'dispărut'), t.replace(/\n/g, ' | '));
+      }
+      await l1.context.close();
+      const l2 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
+      await l2.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(l2.page);
+      check('photos: an unknown f= is ignored', (await l2.page.$eval('#photocard', (e) => e.hidden)) && (await l2.page.evaluate(() => window.__town.photos.openedId())) === null && l2.errors.length === 0, l2.errors.join(' | '));
+      await l2.context.close();
+
+      // building card: also with the switch off; invented subjects apart
+      const b = await openView(browser, url, `#t=${town}${at(house.xz)}&s=${house.fid}`);
+      await b.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(b.page);
+      const head = await b.page.$eval('#card-photos h3', (e) => e.textContent).catch(() => '');
+      check('photos: the building card has "Fotografii istorice (n)" with the switch off', !(await b.page.evaluate(() => window.__town.photos.on())) && /^Fotografii istorice \(\d+\)$/.test(head), head);
+      await b.page.click('#card-photos .photo-row');
+      await settle(b.page);
+      check('photos: a row of the building card opens the photo', (await b.page.evaluate(() => window.__town.photos.openedId())) !== null && !(await b.page.$eval('#photocard', (e) => e.hidden)));
+      const demoB = P.photos.find((p) => p.subject?.position === 'demo' && p.subject.fid !== undefined && !P.places.some((pl) => pl.fid === p.subject.fid && pl.position !== 'demo'));
+      if (demoB) {
+        await b.page.evaluate((f) => window.__town.select(f, true), demoB.subject.fid);
+        await settle(b.page);
+        const secs = await b.page.$$eval('#card-photos h3', (h) => h.map((x) => x.textContent));
+        check('photos: invented subjects are listed under "Exemplu demonstrativ" only', secs.some((x) => x.startsWith('Exemplu demonstrativ (')) && !secs.some((x) => x.startsWith('Fotografii istorice (')), secs.join(' | '));
+      }
+      check('photos: no console errors (building card)', b.errors.length === 0, b.errors.join(' | '));
+      await b.context.close();
+    }
+  }
 } finally {
   await browser.close();
   await server.close();
