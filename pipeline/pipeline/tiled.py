@@ -231,7 +231,57 @@ def overview_trees(forest_points, coarse, seed, tiling):
 
 
 OVERVIEW_AREA_WATER_MIN_M = 6.0       # an area overview keeps water at least this wide: a river (8 m) stays, a stream (2.5 m) drops out
-OVERVIEW_SOFT_TAPS = (-0.5, 0.0, 0.5)    # an area overview colours a node with the mean of 3 x 3 taps over the cell round it (brief T02, picture note 6)
+
+
+COVER_MPP = 4.0           # an area overview carries its land cover as a texture: metres of ground for one pixel (brief T07, scene contract vA.2)
+COVER_SUPERSAMPLE = 2     # the masks are drawn at this factor and averaged, so that an edge is antialiased
+
+
+def _mask(geom, box, n, ss):
+    """Coverage of `geom` (shapely, local metres, y north) on an n x n grid that covers `box` = (x0, y0, x1, y1), row 0 = north: float32 in [0, 1]."""
+    from PIL import Image, ImageDraw
+    x0, y0, x1, y1 = box
+    k = n * ss / (x1 - x0)
+    im = Image.new("L", (n * ss, n * ss), 0)
+    d = ImageDraw.Draw(im)
+    polys = [p for p in shapely.get_parts(shapely.clip_by_rect(geom, x0, y0, x1, y1)) if p.geom_type == "Polygon" and not p.is_empty]
+    for p in sorted(polys, key=lambda q: -q.area):      # a polygon inside the hole of a larger one is drawn after the hole
+        d.polygon([((x - x0) * k, (y1 - y) * k) for x, y in p.exterior.coords], fill=255)
+        for r in p.interiors:
+            d.polygon([((x - x0) * k, (y1 - y) * k) for x, y in r.coords], fill=0)
+    a = np.asarray(im, np.float32).reshape(n, ss, n, ss).mean((1, 3))
+    return a / 255.0
+
+
+def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPLE):
+    """The land cover of an area overview as an RGBA image over the whole scene square (brief T07). RGB: the colour that a loaded tile shows from above
+    (the bare ground colour of `scene.ground_colour`, covered by the palette colour of green, forest, water and the flat surfaces `flat`, in the order of
+    the tile). Alpha: the wooded share, 255 = forest ground, 0 = anything else, antialiased. Return {"png": bytes, "box": (x0, y0, x1, y1), "mpp": mpp,
+    "wooded_share": share of the square}."""
+    import io
+    from PIL import Image
+    half = terrain.half
+    n = int(round(2 * half / mpp))
+    box = (-half, -half, half, half)
+    acc, acc_a, wood = np.zeros((n, n, 3), np.float32), np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    layers = [(k, cover.get(k)) for k in ("green", "forest", "water")] + [(k, g) for k, g in flat if k != "water"]
+    for key, geom in layers:
+        if geom is None or geom.is_empty:
+            continue
+        m = _mask(geom, box, n, ss)
+        acc = acc * (1 - m)[..., None] + np.asarray(PALETTE[key], np.float32) * m[..., None]
+        acc_a = acc_a * (1 - m) + m
+        wood = wood * (1 - m) + (m if key == "forest" else 0)
+    bare = np.argwhere(acc_a < 0.999)
+    if len(bare):
+        x = -half + (bare[:, 1] + 0.5) * mpp
+        y = half - (bare[:, 0] + 0.5) * mpp
+        g = ground_colour(terrain, x, y, seed).astype(np.float32)
+        acc[bare[:, 0], bare[:, 1]] += g * (1 - acc_a[bare[:, 0], bare[:, 1]])[:, None]
+    rgba = np.dstack([np.clip(np.round(acc), 0, 255), np.round(wood * 255)]).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=True)
+    return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": n, "wooded_share": float(wood.mean())}
 
 
 def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False):
@@ -259,20 +309,17 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         return cols
 
     if area:
-        sharp, step = colour_at, coarse.cell
-
-        def colour_at(x, y):        # noqa: F811 (the mean of the sharp colour over the cell round each node)
-            x, y = np.asarray(x, float), np.asarray(y, float)
-            taps = [sharp(x + a * step, y + b * step).astype(float) for a in OVERVIEW_SOFT_TAPS for b in OVERVIEW_SOFT_TAPS]
-            return np.clip(np.mean(taps, axis=0) + 0.5, 0, 255).astype(np.uint8)
+        def colour_at(x, y):        # noqa: F811 (brief T07: the land cover is a texture; the vertex colour is white and the viewer multiplies the two)
+            return np.full((len(np.asarray(x)), 3), 255, np.uint8)
 
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
     flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
+    cover_tex = cover_texture(terrain, cover, flat, seed) if area else None
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)
-        v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], "SENW", colour_at)
+        v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, (255, 255, 255) if area else PALETTE["terrain"], "SENW", colour_at)
         layer = Layer(False)
         layer.add(v, f, c)
         if (i, j) in trees:       # static forest cones in the `ovb_` node (flat shaded, no NORMAL, gives way to the loaded tile)
@@ -324,4 +371,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         layer.add(np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]), f, c, b.fid)
         kept += 1
     arrays = {k: l.arrays() for k, l in layers.items()}
-    return {"layers": {k: v for k, v in arrays.items() if v is not None}, "normals": normals}, {"buildings": kept}
+    out = {"layers": {k: v for k, v in arrays.items() if v is not None}, "normals": normals}
+    if cover_tex:
+        out["cover"] = cover_tex
+    return out, {"buildings": kept}

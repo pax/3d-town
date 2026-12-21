@@ -223,6 +223,20 @@ function tintMaterial(map: Texture): Material {
   return m;
 }
 
+const coverMaterials = new WeakMap<Texture, Material>();
+
+/** The material of the overview terrain of an area (scene contract vA.2): the terrain material and the land cover texture. The RGB is the ground colour; the alpha is the wooded share. All pieces share it. */
+function coverMaterial(map: Texture): Material {
+  let m = coverMaterials.get(map);
+  if (m) return m;
+  const base = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map });
+  map.anisotropy = 8;
+  if (winterReady) patchWinter(base, 'terrain');
+  m = base;
+  coverMaterials.set(map, m);
+  return m;
+}
+
 /**
  * Take the meshes of a parsed glTF scene: materials, shadows, pick tables. Returns the meshes by layer name.
  * A mesh whose layer can be picked is added to `town.pick`; it joins `town.pickMeshes` while it is visible.
@@ -245,8 +259,9 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       town.stats.triangles += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * count;
       if (FX_WIN && name === 'walls') ensureWallAttribute(g);
       const tint = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null; // contract v2.16: the yard tint of a terrain tile
-      mesh.material = tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
-      if (tint && layerKind(name) === 'terrain') {
+      const cover = !!tint && name.startsWith('ovt_');
+      mesh.material = cover ? coverMaterial(tint) : tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
+      if (tint && !cover && layerKind(name) === 'terrain') {
         const tm = mesh.material as MeshLambertMaterial;
         town.tinted.add(tm);
         if (!town.aerial.on.green) tm.map = null;

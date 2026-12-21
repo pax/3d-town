@@ -669,3 +669,38 @@ def test_an_area_overview_drops_streams_and_keeps_rivers_and_lakes():
 def shapely_union(*g):
     import shapely
     return shapely.unary_union(g)
+
+
+# ---- area overview: the land cover texture (brief T07) -----------------------------------------
+
+def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overview_does_not():
+    import io
+    import struct
+    from PIL import Image
+    from pipeline.export import _glb_v2
+    from pipeline.scene import PALETTE
+    terrain = make_terrain()
+    wood, meadow, pond = box(300, 300, 700, 700), box(-600, -600, -300, -300), box(-100, 200, 100, 400)
+    cover = {"forest": wood, "green": meadow, "water": pond}
+    town_ov, _ = build_overview([], terrain, TILING, cover, 1)
+    assert "cover" not in town_ov
+    ov, _ = build_overview([], terrain, TILING, cover, 1, area=True)
+    tex = ov["cover"]
+    im = np.asarray(Image.open(io.BytesIO(tex["png"])))
+    assert im.shape == (375, 375, 4) and tex["box"] == (-750, -750, 750, 750)          # 1500 m at 4 m for one pixel
+    at = lambda x, y: im[int((750 - y) / 4), int((750 + x) / 4)]                        # local metres (y north) to a pixel
+    assert tuple(at(500, 500)) == (*PALETTE["forest"], 255)                            # wooded: the forest colour and full alpha
+    assert tuple(at(-450, -450)) == (*PALETTE["green"], 0)
+    assert tuple(at(0, 300)) == (*PALETTE["water"], 0)
+    assert at(600, -600)[3] == 0 and tuple(at(600, -600)[:3]) != PALETTE["forest"]      # bare ground: the ground colour, no wooded share
+    edge = at(300, 500)
+    assert 0 < edge[3] < 255                                                           # an edge is antialiased
+    glb = _glb_v2(ov["layers"], ov.get("normals"), cover=tex)
+    jlen, _ = struct.unpack("<I4s", glb[12:20])
+    gltf = json.loads(glb[20:20 + jlen])
+    ovt = [n for n in gltf["nodes"] if n["name"].startswith("ovt_")]
+    assert len(ovt) == 9 and gltf["images"][0]["mimeType"] == "image/png" and len(gltf["materials"]) == 1
+    for n in ovt:
+        prim = gltf["meshes"][n["mesh"]]["primitives"][0]
+        assert "TEXCOORD_0" in prim["attributes"] and prim["material"] == 0
+    assert all("material" not in gltf["meshes"][n["mesh"]]["primitives"][0] for n in gltf["nodes"] if n["name"].startswith("ovs_"))
