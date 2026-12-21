@@ -103,13 +103,16 @@ export function joinedTo(layers: LayerDef[], fids: number[]): { layer: LayerDef;
  * The address text of a layer field, or null (brief 92). It counts only with a street (or a village) name and a house number in the first
  * part before a comma: "Str. Mureşenilor 25", "Piaţa Sfatului 15-16", "Str Bariţiu nr.26, Brașov", "Viscri 163, Bunești".
  * A town alone ("Brașov"), a street without number, a number alone ("52") and a postcode alone do not count.
- * Known limit: "Strada 1 Decembrie 1918" is read as street "Strada 1 Decembrie", number 1918, so a street name that ends in a number passes.
+ * A street named after a date ("Strada 1 Decembrie 1918") does not count: the year is no house number.
  */
 export function validAddress(raw: string | undefined): string | null {
   const text = (raw ?? '').replace(/["„”“]/g, '').replace(/\s+/g, ' ').trim();
   const first = text.split(',')[0]!.trim();
   const m = /^(.*?\p{L}.*?)\s+(?:nr\.?\s*)?(\d+[A-Za-z]?(?:\s*[-/]\s*\d+[A-Za-z]?)?)$/u.exec(first);
-  return m && /\p{L}{3}/u.test(m[1]!) ? text : null;
+  if (!m || !/\p{L}{3}/u.test(m[1]!)) return null;
+  // A street named after a date ("Strada 1 Decembrie 1918", "Bd. 21 Decembrie 1989") has a year, not a house number.
+  if (/^(1[5-9]|20)\d\d$/.test(m[2]!) && /\b(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)$/iu.test(m[1]!)) return null;
+  return text;
 }
 
 /** Short layer names for "adresă din ..." (brief 92). Another layer uses its title. */

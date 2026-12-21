@@ -81,9 +81,9 @@ describe('polygon layers (contract v2.27)', () => {
 
 describe('address on the card (brief 92)', () => {
   it('counts only a street (or village) with a number', () => {
-    for (const ok of ['Str. Mureşenilor 25', 'Piaţa Sfatului 15-16', 'Str Gheorghe Bariţiu nr.26, Brașov', 'Bulevardul Eroilor 5, Brașov', 'Viscri 163, Bunești', 'Strada Lungă 12A'])
+    for (const ok of ['Str. Mureşenilor 25', 'Piaţa Sfatului 15-16', 'Str Gheorghe Bariţiu nr.26, Brașov', 'Bulevardul Eroilor 5, Brașov', 'Viscri 163, Bunești', 'Strada Lungă 12A', 'Strada 1 Decembrie 1918 nr. 7', 'Piața 1 Mai 5'])
       expect(validAddress(ok), ok).toBe(ok);
-    for (const bad of ['Brașov', 'Str. Mureşenilor', '500001', '52', '500001 Brașov', '"Dealul Tâmpa”', 'Str. Lungă, 12', '', undefined])
+    for (const bad of ['Brașov', 'Str. Mureşenilor', '500001', '52', '500001 Brașov', '"Dealul Tâmpa”', 'Str. Lungă, 12', 'Strada 1 Decembrie 1918', 'Bd. 21 Decembrie 1989, Cluj-Napoca', '', undefined])
       expect(validAddress(bad), String(bad)).toBeNull();
   });
   const feat = (id: string, fid: number | undefined, join: LayerFeature['join'], adr: string | undefined): LayerFeature =>
