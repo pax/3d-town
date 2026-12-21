@@ -5,7 +5,7 @@ export interface HomeCamera {
   bearing: number;
   tilt: number;
   zoom: number;
-  /** Scene contract v2.30: the ground point [x, z] of the home view and the start of the orbit target. Default: the origin. */
+  /** Scene contract v2.31: the ground point [x, z] of the home view and the start of the orbit target. Default: the origin. */
   target?: [number, number];
 }
 
@@ -36,7 +36,7 @@ export interface Manifest {
   built: string;
   /** The scene origin: `elevation` is the height above sea level of scene y = 0 (metres). */
   origin?: { elevation?: number };
-  /** Scene contract v2.30: `area` is a mountain scene. Absent: a town. */
+  /** Scene contract v2.31: `area` is a mountain scene. Absent: a town. */
   kind?: 'area';
   size_m: number;
   buffer_m: number;
@@ -51,10 +51,10 @@ export interface Manifest {
     buildings: { path: string; bytes?: number };
     info?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
-    /** Scene contract v2.30: the routes and the places of an area scene. */
+    /** Scene contract v2.31: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
-    /** Scene contract v2.30: the owner's own tracks (private; never in a public release). */
+    /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
     tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
   };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */

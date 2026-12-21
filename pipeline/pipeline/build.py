@@ -169,7 +169,7 @@ def _build_town(town_yaml, out_dir, cfg):
     use_forest = bool(cfg.get("forest", False))
     if use_forest and not tiling:
         raise ValueError("forest needs a tiled scene: set tile_m")
-    kind = cfg.get("kind", "town")      # scene contract v2.30: `area` is a mountain scene (docs/specs/trails.md)
+    kind = cfg.get("kind", "town")      # scene contract v2.31: `area` is a mountain scene (docs/specs/trails.md)
     if kind not in ("town", "area"):
         raise ValueError(f"kind must be town or area, not {kind!r}")
     if kind == "area" and not (tiling and use_forest):

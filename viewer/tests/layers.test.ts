@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeHash, encodeHash } from '../src/hash';
-import { joinedTo, kindText, nearest, qualityText, safeHttp, type LayerDef, type LayerFeature } from '../src/layers';
+import { joinedTo, kindText, nearest, qualityText, safeHttp, withinRows, WITHIN_LIMIT, type LayerDef, type LayerFeature } from '../src/layers';
 
 const f = (id: string, x: number, z: number, extra: Partial<LayerFeature> = {}): LayerFeature => ({ id, title: id, kind: 'k', coord_quality: 'exact', fields: {}, xz: [x, z], y: 0, ...extra });
 
@@ -31,6 +31,29 @@ describe('layers', () => {
     const l = (id: string, features: LayerFeature[]): LayerDef => ({ id, title: id, licence: '', credit: '', separable: true, count: features.length, features });
     const rows = joinedTo([l('x', [f('1', 0, 0, { fid: 7 }), f('2', 0, 0)]), l('y', [f('3', 0, 0, { fid: 8 }), f('4', 0, 0, { fid: 7 })])], [7]);
     expect(rows.map((r) => `${r.layer.id}:${r.feature.id}`)).toEqual(['x:1', 'y:4']);
+  });
+  it('keeps within features out of the identity list and groups them by layer', () => {
+    const l = (id: string, features: LayerFeature[]): LayerDef => ({ id, title: id, licence: '', credit: '', separable: true, count: features.length, features });
+    const ls = [l('x', [f('1', 0, 0, { fid: 7, join: 'osm' }), f('2', 0, 0, { fid: 7, join: 'within' }), f('5', 0, 0, { fid: 9, join: 'within' })]),
+      l('y', [f('3', 0, 0, { fid: 7, join: 'within' }), f('4', 0, 0, { fid: 8, join: 'within' })])];
+    expect(joinedTo(ls, [7]).map((r) => r.feature.id)).toEqual(['1']);
+    const w = withinRows(ls, [7], ['x', 'y'], false);
+    expect(w.groups.map((g) => `${g.layer.id}:${g.rows.map((r) => r.id).join('+')}`)).toEqual(['x:2', 'y:3']);
+    expect(w.total).toBe(2);
+    expect(withinRows(ls, [7, 8, 9], ['y'], false).groups.map((g) => g.layer.id)).toEqual(['y']);      // a layer that is off shows no rows
+    expect(withinRows(ls, [7], [], false).total).toBe(0);
+  });
+  it('shows at most 8 within rows, then all on request; the chosen row stays', () => {
+    const feats = Array.from({ length: 12 }, (_, i) => f(`f${String(i).padStart(2, '0')}`, 0, 0, { fid: 1, join: 'within' }));
+    const ls: LayerDef[] = [{ id: 'x', title: 'x', licence: '', credit: '', separable: true, count: 12, features: feats }];
+    expect(WITHIN_LIMIT).toBe(8);
+    const w = withinRows(ls, [1], ['x'], false);
+    expect(w.total).toBe(12);
+    expect(w.groups[0]!.rows.map((r) => r.id)).toEqual(feats.slice(0, 8).map((r) => r.id));
+    expect(withinRows(ls, [1], ['x'], true).groups[0]!.rows).toHaveLength(12);
+    const r = withinRows(ls, [1], ['x'], false, 'f11').groups[0]!.rows.map((x) => x.id);
+    expect(r).toHaveLength(8);
+    expect(r).toContain('f11');
   });
   it('writes and reads the link key l', () => {
     const s = { town: 't', bearing: 0, tilt: 50, zoom: 1, cx: 0, cz: 0, selected: null, overlay: 'none' as const, layers: ['lmi', 'osm-water'] };

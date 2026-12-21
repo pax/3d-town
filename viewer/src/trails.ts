@@ -1,4 +1,4 @@
-// Routes, piste lines, lift cables and place labels of an area scene (scene contract v2.30, trails.md section 9).
+// Routes, piste lines, lift cables and place labels of an area scene (scene contract v2.31, trails.md section 9).
 // The lines are `LineSegments2` batches: one object for each layer and state, not one for each line.
 import {
   BufferGeometry,

@@ -7,7 +7,7 @@ const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const manifest = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8'));
-const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract v2.30)
+const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract v2.31)
 /** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
@@ -975,7 +975,7 @@ try {
     else {
       const all = L.map((l) => l.id).join(',');
       const free = L.flatMap((l) => l.features).find((f) => f.fid === undefined && f.coord_quality === 'approx' && f.id.startsWith('BV-'));
-      const joined = L.flatMap((l) => l.features).find((f) => f.fid !== undefined);
+      const joined = L.flatMap((l) => l.features).find((f) => f.fid !== undefined && f.join !== 'within');
       const view = (f) => `&c=${f.xz[0]},${f.xz[1]}&z=2`;
       const { context, page, errors } = await openView(browser, url, `#t=${town}&l=${all}${free ? view(free) : ''}`);
       await page.waitForFunction(() => window.__town.layers.layers.length > 0, null, { timeout: 15000 });
@@ -988,7 +988,8 @@ try {
       await page.click('#btn-layers');
       for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
-        check(`layers: ${l.id} draws at most 200 pins`, shown <= 200 && shown === Math.min(l.features.length, 200), `${shown} of ${l.features.length}`);
+        const drawn = l.features.filter((f) => f.fid === undefined).length;      // contract v2.30: a joined feature has no circle
+        check(`layers: ${l.id} draws at most 200 pins, none for a joined feature`, shown <= 200 && shown === Math.min(drawn, 200), `${shown} of ${l.features.length} (${drawn} free)`);
       }
       if (free) {
         const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), free.id);
@@ -1003,19 +1004,46 @@ try {
         const slugs = new Set(L.flatMap((l) => l.features.map((f) => f.kind)).filter((k) => !labels.has(k)));
         check('layers: the pin card shows a Romanian label, never a kind slug', [...labels].some((x) => card.text.includes(` · ${x}`)) && ![...slugs].some((k) => card.text.includes(` · ${k}`)), card.text.slice(0, 120));
       }
-      if (joined) {
+      if (joined) {      // v2.30: a joined feature has no pin; the card of its building lists it
         await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
         await page.reload();
         await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
         await settle(page);
-        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), joined.id);
-        await page.mouse.click(pos[0], pos[1]);
+        check('layers: a joined feature has no pin on screen', await page.evaluate((id) => !window.__town.layers.pinShown(id), joined.id));
+        check('layers: a joined feature keeps xz = centroid and src_xz in the file', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz);
+        await page.goto(`${url}#t=${town}&l=${all}&s=${joined.fid}`);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
         await settle(page);
-        const st = await state(page);
         const txt = await page.evaluate(() => document.getElementById('card-layers')?.textContent ?? '');
-        check('layers: a click on a joined pin selects its building', st.selected !== null && !!buildingsFile[st.selected], `selected=${st.selected}`);
-        check('layers: a joined pin stands on its building (xz = centroid)', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz, JSON.stringify([joined.xz, buildingsFile[joined.fid].centroid]));
         check('layers: the building card lists the joined feature', txt.includes(joined.title), txt.slice(0, 80));
+      }
+      // Brief 91, contract v2.30: the `within` rows of the building card.
+      const perFid = new Map();
+      for (const l of L) for (const f of l.features) if (f.join === 'within') perFid.set(f.fid, (perFid.get(f.fid) ?? 0) + 1);
+      const [wFid, wN] = [...perFid.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+      if (wFid !== undefined) {
+        await page.goto(`${url}#t=${town}&l=${all}&s=${wFid}`);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
+        await settle(page);
+        const rows = () => page.evaluate(() => ({ head: document.querySelector('#card-within h3')?.textContent ?? '', n: document.querySelectorAll('#card-within .within-row').length, more: document.querySelector('#card-within .within-more')?.textContent ?? '' }));
+        let r = await rows();
+        check('layers: the building card has the within part', r.head === 'În această clădire (poziție aproximativă)' && r.n === Math.min(wN, 8), JSON.stringify(r));
+        check('layers: more than 8 within rows give "Arată toate (n)"', wN <= 8 ? r.more === '' : r.more === `Arată toate (${wN})`, JSON.stringify(r));
+        if (wN > 8) {
+          await page.click('#card-within .within-more');
+          r = await rows();
+          check('layers: "Arată toate" shows every row', r.n === wN && r.more === '', JSON.stringify(r));
+        }
+        await page.click('#card-within .within-row');
+        check('layers: a within row opens the feature body', await page.evaluate(() => !!document.querySelector('#card-within .feat dl, #card-within .feat p')));
+        const off = L.find((l) => l.features.some((f) => f.fid === wFid && f.join === 'within'));
+        const offN = off.features.filter((f) => f.fid === wFid && f.join === 'within').length;
+        await page.evaluate((id) => window.__town.layers.set(id, false), off.id);
+        await settle(page);
+        const left = await page.evaluate(() => document.querySelectorAll('#card-within .within-row').length);
+        check('layers: a layer that is off shows no rows', left === Math.min(wN - offN, 8) || wN === offN, `rows left ${left}, expected ${Math.min(wN - offN, 8)}`);
       }
       check('layers: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
