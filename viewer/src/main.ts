@@ -252,7 +252,7 @@ async function start(): Promise<void> {
   const cam = new TabletopCamera(extent);
 
   // ---- state ----
-  const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups); // brief 80
+  const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups, (fids) => layersCtl.addressFor(fids)); // brief 80, 92
   const layersCtl = createLayers({ // brief 81
     scene,
     camera: () => cam.camera,
@@ -266,7 +266,10 @@ async function start(): Promise<void> {
       scheduleHash();
     },
     onLoaded: () => {
-      if (state.selected !== null) layersCtl.showJoined($('card'), selectionFids() ?? []);
+      if (state.selected !== null) {
+        infoCard.show();      // brief 92: the address line can come from a layer feature
+        layersCtl.showJoined($('card'), selectionFids() ?? []);
+      }
     },
   });
   const state: ViewState = {

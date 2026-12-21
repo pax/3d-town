@@ -4,7 +4,7 @@ import type { Building, Group, Manifest } from './types';
 
 export interface InfoAddr { street: string; housenumber: string; postcode?: string; city?: string; from: string }
 export interface InfoPoi { osm: string; name?: string; kind?: string; addr?: string; website?: string; opening_hours?: string }
-export interface InfoRecord { addr?: InfoAddr[]; tags?: Record<string, string>; pois?: InfoPoi[] }
+export interface InfoRecord { addr?: InfoAddr[]; near_street?: string; tags?: Record<string, string>; pois?: InfoPoi[] }
 export type InfoMap = Map<number, InfoRecord>;
 
 /** Romanian labels of the allowlisted tag keys (v2.21), in display order. */
@@ -50,6 +50,14 @@ export function osmLink(osm: string | null | undefined): string | null {
 export const formatAddr = (a: InfoAddr): string =>
   `${a.street} ${a.housenumber}${a.postcode || a.city ? `, ${[a.postcode, a.city].filter(Boolean).join(' ')}` : ''}`;
 
+/** The text of the one address line (brief 92): the OSM address, else the address of a joined layer feature with its source, else the street nearby. */
+export function addressLine(rec: InfoRecord | null, layerAddr: { text: string; source: string; approx: boolean } | null): string | null {
+  const first = rec?.addr?.[0];
+  if (first) return formatAddr(first);
+  if (layerAddr) return `${layerAddr.text}, adresă din ${layerAddr.source}${layerAddr.approx ? ' (aproximativ)' : ''}`;
+  return rec?.near_street ? `lângă ${rec.near_street}` : null;
+}
+
 /** The record that a card shows. A group card takes the record of the main piece; the other pieces add their addresses and POIs. */
 export function recordFor(info: InfoMap, fid: number, group: Group | undefined): InfoRecord | null {
   if (!group) return info.get(fid) ?? null;
@@ -61,13 +69,14 @@ export function recordFor(info: InfoMap, fid: number, group: Group | undefined):
     const r = info.get(f);
     if (!r) continue;
     if (r.tags && !out.tags) out.tags = r.tags;
+    if (r.near_street && !out.near_street) out.near_street = r.near_street;
     for (const a of r.addr ?? []) {
       const k = `${a.street}|${a.housenumber}`;
       if (!seen.has(k)) (out.addr ??= []).push(a), seen.add(k);
     }
     for (const p of r.pois ?? []) (out.pois ??= []).push(p);
   }
-  return out.addr || out.tags || out.pois ? out : null;
+  return out.addr || out.tags || out.pois || out.near_street ? out : null;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLElementTagNameMap[K] {
@@ -124,7 +133,8 @@ export function buildSection(rec: InfoRecord | null, osm: string | null | undefi
 
 /** Owns the info of one release and its parts of the card. `current()` names the card that is open now. */
 export function createInfoCard(card: HTMLElement, base: string, manifest: Manifest, current: () => { fid: number | null; group: string | null },
-                               buildings: Map<number, Building>, groups: Map<string, Group>) {
+                               buildings: Map<number, Building>, groups: Map<string, Group>,
+                               layerAddr: (fids: number[]) => { text: string; source: string; approx: boolean } | null = () => null) {
   let info: InfoMap | null = null;
   let loading: Promise<void> | null = null;
   const addrLine = el('p');
@@ -136,13 +146,15 @@ export function createInfoCard(card: HTMLElement, base: string, manifest: Manife
     card.querySelector('#card-osm')?.remove();
     addrLine.hidden = true;
     const { fid, group } = current();
-    if (fid === null || !info) return;
-    const rec = recordFor(info, fid, group ? groups.get(group) : undefined);
-    const first = rec?.addr?.[0];
-    if (first) {
-      addrLine.textContent = formatAddr(first);
+    if (fid === null) return;
+    const g = group ? groups.get(group) : undefined;
+    const rec = info ? recordFor(info, fid, g) : null;
+    const line = addressLine(rec, layerAddr(g ? g.fids : [fid]));      // layers.json may be here before info.json, or the reverse
+    if (line) {
+      addrLine.textContent = line;
       addrLine.hidden = false;
     }
+    if (!info) return;
     const section = buildSection(rec, group ?? buildings.get(fid)?.osm);
     if (section) {
       const layersPart = card.querySelector('#card-layers'); // brief 81: the layers section comes after the OSM section

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeHash, encodeHash } from '../src/hash';
-import { joinedTo, kindText, nearest, qualityText, safeHttp, withinRows, WITHIN_LIMIT, type LayerDef, type LayerFeature } from '../src/layers';
+import { joinedTo, kindText, layerAddress, validAddress, nearest, qualityText, safeHttp, withinRows, WITHIN_LIMIT, type LayerDef, type LayerFeature } from '../src/layers';
 
 const f = (id: string, x: number, z: number, extra: Partial<LayerFeature> = {}): LayerFeature => ({ id, title: id, kind: 'k', coord_quality: 'exact', fields: {}, xz: [x, z], y: 0, ...extra });
 
@@ -76,5 +76,30 @@ describe('polygon layers (contract v2.27)', () => {
     expect(anchorOf({})).toBeNull();
     expect(aroundText({ around: [{ id: '1', title: 'Municipiul Brașov' }] })).toBe('în: Municipiul Brașov');
     expect(aroundText({})).toBe('');
+  });
+});
+
+describe('address on the card (brief 92)', () => {
+  it('counts only a street (or village) with a number', () => {
+    for (const ok of ['Str. Mureşenilor 25', 'Piaţa Sfatului 15-16', 'Str Gheorghe Bariţiu nr.26, Brașov', 'Bulevardul Eroilor 5, Brașov', 'Viscri 163, Bunești', 'Strada Lungă 12A'])
+      expect(validAddress(ok), ok).toBe(ok);
+    for (const bad of ['Brașov', 'Str. Mureşenilor', '500001', '52', '500001 Brașov', '"Dealul Tâmpa”', 'Str. Lungă, 12', '', undefined])
+      expect(validAddress(bad), String(bad)).toBeNull();
+  });
+  const feat = (id: string, fid: number | undefined, join: LayerFeature['join'], adr: string | undefined): LayerFeature =>
+    ({ id, title: id, kind: 'k', coord_quality: 'exact', fields: adr === undefined ? {} : { Adresă: adr }, xz: [0, 0], y: 0, fid, join });
+  const layer = (id: string, features: LayerFeature[]): LayerDef => ({ id, title: `T ${id}`, licence: '', credit: '', separable: true, count: features.length, features });
+  it('takes identity joins before within, LMI before Overture, and marks within as approximate', () => {
+    const over = layer('overture-places', [feat('o1', 1, 'within', 'Str. B 2'), feat('o2', 1, 'inside', 'Str. O 9, Brașov')]);
+    const lmi = layer('lmi', [feat('l1', 1, 'osm', 'Piaţa Sfatului 5'), feat('l2', 2, 'within', 'Str. W 3')]);
+    expect(layerAddress([over, lmi], [1])).toEqual({ text: 'Piaţa Sfatului 5', source: 'LMI', approx: false });
+    expect(layerAddress([over, lmi], [2])).toEqual({ text: 'Str. W 3', source: 'LMI', approx: true });
+    expect(layerAddress([over], [1])).toEqual({ text: 'Str. O 9, Brașov', source: 'Overture Maps', approx: false });      // identity before the earlier within row
+    expect(layerAddress([over, lmi], [7])).toBeNull();
+  });
+  it('skips a feature whose address is not valid and uses the next one', () => {
+    const lmi = layer('lmi', [feat('l1', 1, 'osm', '52'), feat('l2', 1, 'osm', undefined)]);
+    const other = layer('other', [feat('x', 1, 'within', 'Str. C 4')]);
+    expect(layerAddress([lmi, other], [1])).toEqual({ text: 'Str. C 4', source: 'T other', approx: true });
   });
 });

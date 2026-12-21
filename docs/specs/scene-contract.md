@@ -384,6 +384,16 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Viewer:** no feature that has a `fid` (any `join`) is drawn as a pin; only free features keep a circle (owner, 2026-12-21; this replaces the pin on the roof of v2.25, whose fields stay in `layers.json`). Identity joins stay on the building card under "Straturi de informații". The building card (also the card of a group, for the fids of its pieces) lists these features under "În această clădire (poziție aproximativă)", grouped by layer, at most 8 rows, then "Arată toate (n)". A row opens the feature body. A layer that is off shows no rows. The counts in "Straturi" still count every feature. A search entry of a `within` feature selects the building and opens the card with that row open.
 - **Build stats:** `stats.<layer>.joined` has a `within` count beside `osm`, `lmi`, `inside` and `free`. The `changes` text of the source names the rule.
 
+## v2.31: one address line on the card, `near_street` in `info.json` (proposed 2026-12-21, brief 92)
+
+- **`info.json` record:** new optional key `near_street`: the name of the nearest named street, a string. A record has it only when it has no `addr`. The street is the nearest centreline within 60 m (`STREET_M`, assumed) of the representative point of the building, from the OSM ways with a `name` and a `highway` class of the road surfaces (motorway to service, living street, pedestrian). Paths, footways, steps, cycleways and tracks never count, and a way without a name never counts. A building with no named street within 60 m gets no key. Ties: the lowest name, then the lowest way order. A building that has `near_street` and nothing else now has a record. Two builds of the same inputs give identical bytes.
+- **Viewer, one address line under the title** (`#card-addr`), from the first rule that gives a line:
+  1. `addr[0]` of the record: the OSM address, no source note.
+  2. The `Adresă` field of a layer feature joined to the building (a group card: to any piece). Identity joins (`osm`, `lmi`, `inside`) come before `within`. Order of layers in each class: `lmi`, `overture-places`, the others. Text: `<address>, adresă din <layer>` (`LMI`, `Overture Maps`, else the layer title); for `within` also ` (aproximativ)`. The address counts only when the part before the first comma ends in a house number (`12`, `12A`, `15-16`, `nr.26`) after a name of at least three letters (a street, or a village in a village without street names). A town alone, a street without number, a number alone and a postcode alone do not count. A street name that ends in a number ("Strada 1 Decembrie") with no house number still passes (known limit). The layer switches do not matter: the line reads `layers.json` even when the layer is off.
+  3. `near_street`: `lângă <name>`. Never a number.
+- **Pin card of a free point** (v2.23): the `Adresă` field, when it passes the rule of step 2, shows under the title and not in the field list. No source note: the card names the layer already.
+- The search is unchanged.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.

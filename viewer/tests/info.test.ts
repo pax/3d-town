@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAddr, osmLink, poiKind, recordFor, safeLink } from '../src/info';
+import { addressLine, formatAddr, osmLink, poiKind, recordFor, safeLink } from '../src/info';
 import type { InfoMap } from '../src/info';
 
 describe('safeLink', () => {
@@ -45,5 +45,24 @@ describe('poiKind', () => {
     expect(poiKind('amenity=pharmacy')).toBe('farmacie');
     expect(poiKind('craft=brewery')).toBe('craft=brewery');
     expect(poiKind(undefined)).toBeUndefined();
+  });
+});
+
+describe('address line (brief 92)', () => {
+  const osm = { addr: [{ street: 'Strada Mare', housenumber: '4', from: 'building' }], near_street: 'Strada X' };
+  const lay = { text: 'Piaţa Sfatului 5', source: 'LMI', approx: false };
+  it('takes the OSM address first, with no source note', () => {
+    expect(addressLine(osm, lay)).toBe('Strada Mare 4');
+  });
+  it('then the layer address with its source, then the street nearby', () => {
+    expect(addressLine({ near_street: 'Strada X' }, lay)).toBe('Piaţa Sfatului 5, adresă din LMI');
+    expect(addressLine(null, { ...lay, approx: true })).toBe('Piaţa Sfatului 5, adresă din LMI (aproximativ)');
+    expect(addressLine({ near_street: 'Strada X' }, null)).toBe('lângă Strada X');
+    expect(addressLine({ tags: { name: 'x' } } as never, null)).toBeNull();
+    expect(addressLine(null, null)).toBeNull();
+  });
+  it('a group card takes the street of the first piece that has one', () => {
+    const info: InfoMap = new Map([[1, { tags: { building: 'church' } }], [2, { near_street: 'Strada Y' }]]);
+    expect(recordFor(info, 1, { fids: [1, 2], top: 1 } as never)?.near_street).toBe('Strada Y');
   });
 });

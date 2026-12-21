@@ -99,6 +99,44 @@ export function joinedTo(layers: LayerDef[], fids: number[]): { layer: LayerDef;
   return out;
 }
 
+/**
+ * The address text of a layer field, or null (brief 92). It counts only with a street (or a village) name and a house number in the first
+ * part before a comma: "Str. Mureşenilor 25", "Piaţa Sfatului 15-16", "Str Bariţiu nr.26, Brașov", "Viscri 163, Bunești".
+ * A town alone ("Brașov"), a street without number, a number alone ("52") and a postcode alone do not count.
+ * Known limit: "Strada 1 Decembrie 1918" is read as street "Strada 1 Decembrie", number 1918, so a street name that ends in a number passes.
+ */
+export function validAddress(raw: string | undefined): string | null {
+  const text = (raw ?? '').replace(/["„”“]/g, '').replace(/\s+/g, ' ').trim();
+  const first = text.split(',')[0]!.trim();
+  const m = /^(.*?\p{L}.*?)\s+(?:nr\.?\s*)?(\d+[A-Za-z]?(?:\s*[-/]\s*\d+[A-Za-z]?)?)$/u.exec(first);
+  return m && /\p{L}{3}/u.test(m[1]!) ? text : null;
+}
+
+/** Short layer names for "adresă din ..." (brief 92). Another layer uses its title. */
+const SHORT_LAYER: Record<string, string> = { lmi: 'LMI', 'overture-places': 'Overture Maps' };
+/** The source of an address is chosen in this layer order; others follow in file order. */
+const ADDRESS_FIRST = ['lmi', 'overture-places'];
+
+/**
+ * The address of a layer feature joined to one of the buildings `fids` (brief 92). Identity joins (`osm`, `lmi`, `inside`) come before
+ * `within` (marked approximate); in each class the layer order is LMI, Overture Maps, the rest. The layer switches do not matter.
+ */
+export function layerAddress(layers: LayerDef[], fids: number[]): { text: string; source: string; approx: boolean } | null {
+  const set = new Set(fids);
+  const rank = (l: LayerDef): number => { const i = ADDRESS_FIRST.indexOf(l.id); return i < 0 ? ADDRESS_FIRST.length : i; };
+  const ordered = layers.map((l, i) => ({ l, i })).sort((a, b) => rank(a.l) - rank(b.l) || a.i - b.i).map((x) => x.l);
+  for (const approx of [false, true]) {
+    for (const layer of ordered) {
+      for (const f of layer.features) {
+        if (f.fid === undefined || !set.has(f.fid) || (f.join === 'within') !== approx) continue;
+        const text = validAddress(f.fields['Adresă']);
+        if (text) return { text, source: SHORT_LAYER[layer.id] ?? layer.title, approx };
+      }
+    }
+  }
+  return null;
+}
+
 /** Rows that one building card shows before "Arată toate" (contract v2.30). */
 export const WITHIN_LIMIT = 8;
 
@@ -139,9 +177,16 @@ export function featureBody(f: LayerFeature, layer: LayerDef, big: boolean): HTM
   const box = el('div');
   box.className = 'feat';
   const head = el(big ? 'h2' : 'strong', f.title);
-  box.append(head, el('p', kindText(f, layer)));
+  box.append(head);
+  const addr = big ? validAddress(f.fields['Adresă']) : null;      // brief 92: a pin card shows a valid address under the title
+  if (addr) {
+    const p = el('p', addr);
+    p.id = 'pin-addr';
+    box.append(p);
+  }
+  box.append(el('p', kindText(f, layer)));
   const dl = el('dl');
-  for (const [k, v] of Object.entries(f.fields)) dl.append(el('dt', k), el('dd', v));
+  for (const [k, v] of Object.entries(f.fields)) if (!(addr && k === 'Adresă')) dl.append(el('dt', k), el('dd', v));
   if (dl.children.length) box.append(dl);
   if (!f.lines) box.append(el('p', qualityText(f)));      // a polygon has no point quality
   const href = safeHttp(f.url);
@@ -539,6 +584,7 @@ export function createLayers(o: Opts) {
       fresh = true;
       lastKey = '';
     },
+    addressFor: (fids: number[]) => layerAddress(layers, fids),
     load, set, setOn, on, viewMoved, pinAt, showJoined, showPin, screenOfPin,
     has: !!file,
     get layers(): LayerDef[] { return layers; },
