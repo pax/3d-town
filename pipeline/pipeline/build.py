@@ -561,8 +561,21 @@ def wall_setup(cfg, feats, buildings, terrain_box):
         groups.setdefault(key, []).extend(parts)
     log.info("town walls: %d lines, %.0f m, default height %.1f m, thickness %.1f m; groups (height, thickness): %s", len(lines),
              sum(l.length for l in lines), wc["height_m"], wc["thickness_m"], {k: len(v) for k, v in sorted(groups.items())})
-    return {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb,
-            "groups": [(v, h, t) for (h, t), v in sorted(groups.items())]}
+    out = {"lines": lines, "height_m": float(wc["height_m"]), "thickness_m": float(wc["thickness_m"]), "rgb": rgb,
+           "groups": [(v, h, t) for (h, t), v in sorted(groups.items())]}
+    if wc.get("profile", "wall") == "rampart":      # brief 90: earth rampart with a masonry face; the outer side is away from the centroid of the lines
+        d = walls_mod.RAMPART_DEFAULTS
+        earth = wc.get("earth_colour")
+        out.update(profile="rampart", top_m=float(wc.get("top_m", d["top_m"])), slope_m=float(wc.get("slope_m", d["slope_m"])),
+                   step_m=float(wc.get("step_m", walls_mod.RAMPART_STEP_M)),
+                   earth_rgb=tuple(int(earth.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) if earth else scene_mod.PALETTE["green"],
+                   centre=tuple(shapely.geometry.MultiLineString(lines).centroid.coords[0]))
+        two = sum(1 for it in feats["walls"] if str(it[1].get("two_sided")) == "no")
+        log.info("rampart: %d lines, centre (%.0f, %.0f), outer side away from it; two_sided=no on %d of %d ways",
+                 len(lines), *out["centre"], two, len(feats["walls"]))
+    elif wc.get("profile", "wall") != "wall":
+        raise ValueError(f"walls.profile must be 'wall' or 'rampart', not {wc['profile']!r}")
+    return out
 
 
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
