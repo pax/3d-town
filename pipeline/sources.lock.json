@@ -1567,6 +1567,20 @@
     "sha256": "97392bfe3f0e3b366018ec0684a21b39f61248c484b92543ff32f1b1af4b70c1",
     "url": "gisint:stops/stops.rasnov.20261221.meta.json"
   },
+  "layers/stops.ro.20261221.geojson": {
+    "bytes": 6305433,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "ab4350b1399eeafe3330dea5b8c513d895a798a7509ddc27fca041f746622a29",
+    "url": "gisint:stops/stops.ro.20261221.geojson"
+  },
+  "layers/stops.ro.20261221.meta.json": {
+    "bytes": 1666,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "de8f39bc4b1a4ae3871caf5a69d51290d1bb43b7a1fc57bf9ce4b5cc2274aef3",
+    "url": "gisint:stops/stops.ro.20261221.meta.json"
+  },
   "layers/stops.sibiu.20261221.geojson": {
     "bytes": 3914,
     "date": "2026-12-21",
