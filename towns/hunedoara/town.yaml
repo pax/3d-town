@@ -8,7 +8,7 @@ forest: false
 eubucco_region: RO42
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
-home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+home_camera: {bearing: 30, tilt: 50, zoom: 3.0, target: [-606, 245]}   # owner, 2026-12-21: open on Castelul Corvinilor (the view `castelul`)
 thumb_camera: {bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 245}   # brief 72: the castle (the home view shows no landmark)
 views:   # brief 72, contract v2.24
   - {id: castelul, name: "Castelul Corvinilor", bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 245}   # castle w1327914056: 606 m west, 245 m south of the centre (report 64)

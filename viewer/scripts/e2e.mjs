@@ -41,7 +41,9 @@ const state = (page) => page.evaluate(() => window.__town.state());
 try {
   // 1. Link round trip: set a view by real input, select a building, turn on the overlay, reload.
   {
-    const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+    // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, where the chosen building is.
+    const offHome = !isArea && manifest.home_camera.target ? '&b=30&p=50&z=1&c=0,0' : '';
+    const { context, page, errors } = await openView(browser, url, `#t=${town}${offHome}`);
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, -500); // zoom in
     await page.keyboard.press('e');
