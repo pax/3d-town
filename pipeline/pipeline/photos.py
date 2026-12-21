@@ -183,6 +183,11 @@ class Scene:
             return None
         return {"xz": [round(e, 2), round(-n, 2)], "y": round(self.ground(e, n), 2)}
 
+    def building_by_fid(self, fid):
+        rec = self.b[str(fid)]
+        x, z = rec["centroid"]
+        return {"fid": int(fid), "xz": [round(x, 2), round(z, 2)], "y": round(self.ground(x, -z) + rec["height_m"], 2)}
+
     def building(self, ref):
         """{"fid", "xz", "y"} of an OSM reference: the main piece of a group, else the building. None when the release lacks it."""
         g = self.groups.get(ref)
@@ -210,9 +215,134 @@ def _resolve(scene, refs, latlng, lost, code, bad):
     return None, None
 
 
+
+# ---- demo positions (contract v2.34, owner 2026-12-21) ---------------------------------------------------------------
+
+DEMO_MIN_M, DEMO_MAX_M, DEMO_STEP_M, DEMO_JITTER_DEG = 25.0, 80.0, 12.0, 8.0
+DEMO_ROADS = {"residential", "pedestrian", "living_street", "tertiary", "secondary", "primary", "unclassified", "tertiary_link", "trunk"}
+
+
+def _h(key, salt):
+    """A fixed number from a key: the same key gives the same number in every build; other photos do not change it."""
+    return int(hashlib.sha256(f"{key}|{salt}".encode()).hexdigest()[:12], 16)
+
+
+class Demo:
+    """Invented positions that show how the layer will look. `streets`: named street lines (shapely, scene metres, y = north); `outlines`:
+    building polygons (same frame); `named`: [(fid, x, north)] of the named buildings of the old town. All inputs are sorted here,
+    so that the result depends only on the release and the key."""
+
+    def __init__(self, streets, outlines, named, half, radius_m=700.0):
+        import shapely
+        from shapely.geometry import Point
+        from shapely.ops import unary_union
+        from shapely.prepared import prep
+        self.half = half
+        self.built = prep(unary_union([o.buffer(1.5) for o in outlines])) if outlines else None
+        pts = []
+        for line in streets:
+            n = max(int(line.length // DEMO_STEP_M), 1)
+            for i in range(n + 1):
+                q = line.interpolate(min(i * DEMO_STEP_M, line.length))
+                if abs(q.x) <= half - 5 and abs(q.y) <= half - 5 and not (self.built and self.built.contains(Point(q.x, q.y))):
+                    pts.append((round(q.x, 1), round(q.y, 1)))
+        self.points = sorted(set(pts))
+        self.named = sorted((n for n in named if math.hypot(n[1], n[2]) <= radius_m), key=lambda n: n[0])
+
+    def camera_for(self, key, sub, toward=None):
+        """A street point 25 to 80 m from the subject `(x, north)`, or None. `toward`: a bearing; points within 35 degrees of the line to the subject
+        are not required here (the camera looks at the subject)."""
+        c = [p for p in self.points if DEMO_MIN_M <= math.hypot(p[0] - sub[0], p[1] - sub[1]) <= DEMO_MAX_M]
+        return c[_h(key, "camera") % len(c)] if c else None
+
+    def subject_for(self, key, anchor=None):
+        """A named building, then a camera for it: ((fid, x, north), camera) or None. `anchor` (x, north): choose among the buildings near it."""
+        pool = self.named
+        if anchor is not None:
+            near = sorted(pool, key=lambda n: (math.hypot(n[1] - anchor[0], n[2] - anchor[1]), n[0]))[:5]
+            pool = near or pool
+        if not pool:
+            return None
+        k = _h(key, "subject") % len(pool)
+        for i in range(len(pool)):          # the next building when the first has no street at 25 to 80 m
+            b = pool[(k + i) % len(pool)]
+            cam = self.camera_for(key, (b[1], b[2]))
+            if cam:
+                return b, cam
+        return None
+
+    def jitter(self, key):
+        return (_h(key, "bearing") % 1601) / 100.0 - DEMO_JITTER_DEG       # -8.00 .. +8.00
+
+    def point_for(self, key):
+        """A street point, for a lost place without a position."""
+        return self.points[_h(key, "place") % len(self.points)] if self.points else None
+
+
+def _demo_places(scene, demo, out_places, bad):
+    """A lost place without a position gets a demo point (before the photos use it). Return the number of places changed."""
+    n = 0
+    for pid in sorted(out_places):
+        r = out_places[pid]
+        if r.get("lost") and "xz" not in r:
+            pt = demo.point_for(pid)
+            if pt:
+                r["xz"], r["y"], r["position"], r["approx"] = [pt[0], -pt[1]], round(scene.ground(pt[0], pt[1]), 2), "demo", True
+                n += 1
+    return n
+
+
+def _demo_photo(rec, scene, demo, out_places, xz_of_place):
+    """Fill the missing camera and subject of one photo record (in place). Return True when a value was invented."""
+    key, changed = rec["id"], False
+    cam, sub = rec.get("camera"), rec.get("subject")
+    if sub is None:
+        for pid in rec["places"]:                                   # a place with a position (a demo place included)
+            pl = out_places.get(pid)
+            if pl and pl["type"] == "entity" and "xz" in pl:
+                sub = rec["subject"] = {"xz": pl["xz"], "y": pl["y"], **({"fid": pl["fid"]} if "fid" in pl else {}), "place": pid,
+                                        "position": pl["position"], **({"approx": True} if pl.get("approx") else {})}
+                if pl["position"] == "demo":
+                    changed = True
+                break
+    if sub is None:
+        anchor = None
+        if cam:
+            anchor = (cam["xz"][0], -cam["xz"][1])
+        else:
+            for pid in rec["places"]:
+                pl = out_places.get(pid)
+                if pl and "xz" in pl:                                # a street with a position
+                    anchor = (pl["xz"][0], -pl["xz"][1])
+                    break
+        got = demo.subject_for(key, anchor)
+        if got:
+            b, dcam = got
+            rec_b = scene.building_by_fid(b[0])
+            sub = rec["subject"] = {"xz": rec_b["xz"], "y": rec_b["y"], "fid": b[0], "position": "demo"}
+            changed = True
+            if cam is None:
+                cam = rec["camera"] = {"xz": [dcam[0], -dcam[1]], "y": round(scene.ground(*dcam), 2), "position": "demo"}
+    if cam is None and sub is not None:
+        c = demo.camera_for(key, (sub["xz"][0], -sub["xz"][1]))
+        if c:
+            cam = rec["camera"] = {"xz": [c[0], -c[1]], "y": round(scene.ground(*c), 2), "position": "demo"}
+            changed = True
+    if cam is not None and sub is not None and (cam["position"] == "demo" or "bearing" not in cam):
+        if "bearing" not in cam or cam["bearing_from"] in ("subject", "demo"):
+            d = derived_bearing(cam["xz"], sub["xz"])
+            if d is not None:
+                cam["bearing"] = round((d + demo.jitter(key)) % 360, 1)
+                cam["bearing_from"] = "demo"
+                changed = True
+    if cam is not None and "position" in cam:                       # keep the key order of the contract
+        cam["position"] = cam.pop("position")
+    return changed
+
+
 # ---- the core ----------------------------------------------------------------------------------------------------------
 
-def build_photos(cfg, inventory, places, local_places, local_cameras, scene):
+def build_photos(cfg, inventory, places, local_places, local_cameras, scene, demo=None):
     """Return (doc, report). `doc`: the content of photos.json. `report`: the facts for the data team (see `log_report`).
     `local_places`: {id: {...}} from photo-places.yaml. `local_cameras`: {code: {column: value}} from photo-cameras.csv. Deterministic."""
     cat_places = {p["id"]: p for p in (places.get("entities") or [])}
@@ -360,11 +490,20 @@ def build_photos(cfg, inventory, places, local_places, local_cameras, scene):
                 counts["street"] += 1
             else:
                 counts["unplaced"] += 1
+    counts_real = {"photos": len(out_photos), "camera": counts["camera"], "subject": counts["subject"], "both": counts["both"],
+                   "street": counts["street"], "unplaced": counts["unplaced"]}
+    n_demo = 0
+    if demo is not None:
+        _demo_places(scene, demo, out_places, bad)
+        for rec in out_photos:
+            n_demo += _demo_photo(rec, scene, demo, out_places, None)
     doc = {"schema": 1, "title": "Fotografii istorice", "credit": FILE_CREDIT, "licence": FILE_LICENCE}
     if (cfg.get("photos") or {}).get("approval"):
         doc["approval"] = cfg["photos"]["approval"]
-    doc["counts"] = {"photos": len(out_photos), "camera": counts["camera"], "subject": counts["subject"], "both": counts["both"],
-                     "street": counts["street"], "unplaced": counts["unplaced"]}
+    doc["counts"] = counts_real
+    if demo is not None:
+        doc["demo"] = True
+        doc["counts"]["demo"] = n_demo
     doc["places"] = [out_places[i] for i in sorted(out_places)]
     doc["photos"] = out_photos
     report = {"counts": doc["counts"], "places": len(out_places), "places_placed": sum("xz" in r for r in out_places.values()),
@@ -387,6 +526,8 @@ def _photo_title(p, plist, out_places, cat_places):
 def log_report(rep):
     c = rep["counts"]
     log.info("photos: %d photos; camera %d, subject %d, both %d, street only %d, unplaced %d", c["photos"], c["camera"], c["subject"], c["both"], c["street"], c["unplaced"])
+    if "demo" in c:
+        log.info("photos: demo positions on: %d photos have an invented value (the counts above are real values only)", c["demo"])
     log.info("photos: %d places with photos, %d with a position", rep["places"], rep["places_placed"])
     for pid, n in rep["no_position"]:
         log.warning("photos: place %s has no position (%d photos)", pid, n)
@@ -416,6 +557,35 @@ def read_local(town_dir):
                 if code:
                     cams[code] = {k: v for k, v in row.items() if k and v not in (None, "")}
     return places, cams
+
+
+def demo_from_release(cfg, manifest, bj, half):
+    """The inputs of the demo positions for a real town: the named streets and the building outlines come from the pinned OSM (the same crop as
+    the build: same bounding box, so that the crop on the data disk is reused), the named buildings from buildings.json of the release."""
+    import hashlib as hl
+    from pyproj import Transformer
+    from shapely.geometry import LineString
+    from .features import read_osm, to_local_transformer
+    crs = cfg.get("crs", "EPSG:3844")
+    lon0, lat0 = cfg["centre"]["lon"], cfg["centre"]["lat"]
+    osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
+    pbf, osm_src = fetch.ensure(osm_url, fetch.LICENCES["osm"])           # the pinned file; nothing is fetched when it exists
+    fwd, e0, n0 = to_local_transformer(lon0, lat0, crs)
+    back = Transformer.from_crs(crs, 4326, always_xy=True)
+    m = cfg["size_m"] / 2 + cfg.get("buffer_m", 0) + 60
+    cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+    bbox = (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
+    tag = hl.sha1(",".join(f"{v:.5f}" for v in bbox).encode()).hexdigest()[:6]
+    crop = fetch.crop_osm(pbf, bbox, fetch.WORK / cfg["id"] / f"crop-{osm_src['sha256'][:8]}-{tag}.osm")
+    raw = read_osm(crop, lon0, lat0, crs)
+    streets = []
+    for wid in sorted(raw["ways"]):
+        refs, tg = raw["ways"][wid]
+        if tg.get("name") and tg.get("highway") in DEMO_ROADS and all(r in raw["xy"] for r in refs) and len(refs) >= 2:
+            streets.append(LineString([raw["xy"][r] for r in refs]))
+    outlines = [g for _id, tg, g, _src in raw["polys"] if tg.get("building") and not g.is_empty]
+    named = [(int(fid), r["centroid"][0], -r["centroid"][1]) for fid, r in bj["buildings"].items() if r.get("name") and r.get("kind") != "context"]
+    return Demo(streets, outlines, named, half)
 
 
 def photos_text(doc):
@@ -466,7 +636,8 @@ def run(town_yaml, out=None, repo=None):
     scene = Scene(bj, terrain, to_local, half)
     inv, places, release, _stamp = pinned_catalogue()
     lp, lc = read_local(town_yaml.resolve().parent)
-    doc, rep = build_photos(cfg, inv, places, lp, lc, scene)
+    demo = demo_from_release(cfg, manifest, bj, half) if cfg["photos"].get("demo_positions") else None
+    doc, rep = build_photos(cfg, inv, places, lp, lc, scene, demo)
     log_report(rep)
     write_photos(out, doc, release, manifest)
     (out / "manifest.json").write_text(manifest_text(manifest), encoding="utf-8")

@@ -196,9 +196,9 @@
     },
     "photos": {
       "path": "photos.json",
-      "sha256": "fd79feb0b715806b04096f3f92375b94255c34ccefa27dc3a7ba945c737cdfad",
-      "bytes": 4967,
-      "gzip_bytes": 1219
+      "sha256": "e6a850706b6bd7c8a5356d537a75b73dce5698ee79c1420112f081a237a8f2a7",
+      "bytes": 5844,
+      "gzip_bytes": 1373
     }
   },
   "sources": [
@@ -247,6 +247,7 @@
       "both": 5,
       "street": 1,
       "unplaced": 2,
+      "demo": 7,
       "places": 7,
       "places_placed": 5
     }

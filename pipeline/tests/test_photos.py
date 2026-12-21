@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from pipeline import fetch, photos
-from pipeline.photos import CAMERA_COLS, SUBJECT_COLS, Scene, build_photos, derived_bearing, photos_text
+from pipeline.photos import Demo, CAMERA_COLS, SUBJECT_COLS, Scene, build_photos, derived_bearing, photos_text
 
 REPO = Path(__file__).resolve().parents[2]
 HALF = 100.0
@@ -267,6 +267,79 @@ def test_the_file_keeps_the_approval_and_is_deterministic():
     assert one["approval"] == ap and "approval" not in run(inv, [ent("E")])[0]
     assert photos_text(one) == photos_text(two)
     assert list(one)[:3] == ["schema", "title", "credit"] and [p["id"] for p in one["photos"]] == ["a", "b"]
+
+
+# ---- demo positions ----------------------------------------------------------------------------------------------------
+
+def demo():
+    from shapely.geometry import LineString, box
+    return Demo([LineString([(-95, 0), (95, 0)])], [box(-10, -3, 10, 3)], [(1, 10.0, 20.0), (2, 40.0, -30.0)], HALF)
+
+
+def run_demo(inv, entities=(), streets=(), lc=None):
+    places = {"entities": list(entities), "streets": list(streets)}
+    return build_photos({"photos": {"demo_positions": True}}, inv, places, {}, lc or {}, scene(), demo())[0]
+
+
+def test_demo_real_values_win_and_every_invented_value_is_marked():
+    real = photo("real", camera={**ll(-60, 10), "bearing": 33}, extra={SUBJECT_COLS[2]: "way/2"})
+    inv = [real, photo("none"), photo("cam", camera=ll(5, 5)), photo("sub", extra={SUBJECT_COLS[2]: "way/1"}), photo("ent", entityIds=["E"])]
+    ents = [ent("E")]
+    plain, _ = run(inv, ents)
+    doc = run_demo(inv, ents)
+    assert doc["demo"] is True and "demo" not in plain
+    assert pho(doc, "real") == pho(plain, "real") and pho(doc, "real")["camera"]["bearing_from"] == "catalogue"       # a real value wins
+    for p in doc["photos"]:
+        for k in ("camera", "subject"):
+            before, after = pho(plain, p["id"]).get(k), p.get(k)
+            if after is not None and after != before and not (k == "camera" and before):
+                assert after["position"] == "demo", (p["id"], k)             # an invented value says so
+            if k == "camera" and before and after:
+                assert {x: v for x, v in after.items() if x not in ("bearing", "bearing_from")} == {x: v for x, v in before.items() if x not in ("bearing", "bearing_from")}
+        if "camera" in p and p["camera"].get("bearing_from") == "demo":
+            assert "bearing" in p["camera"]
+    assert all("camera" in p and "subject" in p for p in doc["photos"])
+    assert pho(doc, "cam")["camera"]["position"] == "catalogue" and pho(doc, "cam")["camera"]["bearing_from"] == "demo"      # a real camera, an invented bearing
+    assert pho(doc, "sub")["subject"]["position"] == "catalogue" and pho(doc, "sub")["camera"]["position"] == "demo"
+    c = doc["counts"]
+    assert (c["camera"], c["subject"], c["both"], c["unplaced"]) == (2, 2, 1, 2) and c["demo"] == 4         # real counts; demo counts the photos with an invented value
+    assert doc["counts"]["photos"] == 5
+
+
+def test_demo_cameras_are_25_to_80_m_away_on_the_street_outside_buildings_and_inside_the_box():
+    from shapely.geometry import Point, box
+    inv = [photo(f"p{i:02d}", extra={SUBJECT_COLS[2]: "way/1" if i % 2 else "way/2"}) for i in range(40)] + [photo(f"u{i}") for i in range(20)]
+    doc = run_demo(inv)
+    for p in doc["photos"]:
+        c, s = p["camera"], p["subject"]
+        x, z = c["xz"]
+        assert abs(x) <= HALF and abs(z) <= HALF and not box(-11.5, -4.5, 11.5, 4.5).contains(Point(x, -z))      # outline of 10 x 3 m plus 1.5 m
+        assert abs(z) < 0.01                                                 # on the street (y = 0)
+        d = ((s["xz"][0] - x) ** 2 + (s["xz"][1] - z) ** 2) ** 0.5
+        if p["id"].startswith("p"):
+            assert 25.0 <= d <= 80.0
+        assert abs(((c["bearing"] - derived_bearing(c["xz"], s["xz"]) + 180) % 360) - 180) <= 8.06
+
+
+def test_demo_is_stable_when_a_photo_is_added_and_between_runs():
+    inv = [photo(f"p{i}") for i in range(10)]
+    a = run_demo(inv)
+    b = run_demo(inv + [photo("p-new"), photo("a-new")])
+    assert photos_text(run_demo(inv)) == photos_text(a)
+    for p in a["photos"]:
+        assert pho(b, p["id"]) == p                                           # the new photos move no other photo
+
+
+def test_demo_places_streets_and_lost_places():
+    inv = [photo("st", streetIds=["S"]), photo("lost", entityIds=["L"])]
+    street = {"id": "S", "name": "S", "osm": [], **ll(40, -30), "historicalNames": []}
+    doc = run_demo(inv, [ent("L", gone=1900)], [street])
+    lost = place(doc, "L")
+    assert lost["position"] == "demo" and lost["lost"] and "fid" not in lost and lost["approx"] is True and abs(lost["xz"][1]) < 0.01
+    assert pho(doc, "lost")["subject"]["position"] == "demo" and pho(doc, "lost")["subject"]["place"] == "L" and "fid" not in pho(doc, "lost")["subject"]
+    assert pho(doc, "st")["subject"]["fid"] == 2 and pho(doc, "st")["subject"]["position"] == "demo"         # the named building near the street point
+    assert doc["counts"]["street"] == 1 and doc["counts"]["unplaced"] == 1 and doc["counts"]["demo"] == 2     # real counts
+    assert place(run_demo(inv, [ent("L")], [street]), "L").get("position") is None                           # not lost, no position: left as it is
 
 
 # ---- files and commands ------------------------------------------------------------------------------------------------
