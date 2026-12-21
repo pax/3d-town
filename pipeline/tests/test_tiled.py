@@ -706,7 +706,9 @@ def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overvi
     assert not any(n["name"].startswith("ovt_") for n in gltf["nodes"]) and "images" not in gltf
     town = {"id": "synth", "name": "S", "kind": "area", "size_m": 1500, "buffer_m": 0, "home_camera": {"bearing": 0, "tilt": 50, "zoom": 1}}
     m = write_tiled_release(tmp_path, town, TILING, {"lon": 25.0, "lat": 45.0, "east": 0, "north": 0, "elevation": 600}, ov, {}, [], [], built="x")
-    assert (tmp_path / "overview-cover.png").read_bytes() == ov["cover"]["png"]
+    webp = (tmp_path / "overview-cover.webp").read_bytes()      # lossless WebP of the PNG: the same pixels, alpha 0 included
+    assert webp[:4] == b"RIFF" and webp[8:12] == b"WEBP" and f"{m['files']['overview_cover']['path']}" == "overview-cover.webp"
+    assert (np.asarray(Image.open(io.BytesIO(webp))) == np.asarray(Image.open(io.BytesIO(ov["cover"]["png"])))).all()
     f = m["files"]
     assert f["overview_terrain"]["path"] == "overview-terrain.bin" and f["overview_terrain"]["n"] == 75 and f["overview_cover"]["size"] == 375
     assert f["overview_terrain"]["bytes"] == (tmp_path / "overview-terrain.bin").stat().st_size and f["overview_cover"]["gzip_bytes"] > 0
