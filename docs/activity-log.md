@@ -1111,3 +1111,5 @@
 - **Hard:** the browser test needs the first town of `index.json` in the worktree. Without it the test stops with a timeout after 120 s.
 - **Decided (owner):** use the Trailforks lines as they are, all trails of the map, for a personal tool. The alternative was OSM ways: 99 % of 14 sample trails lie within 20 m of one, so a public version can still use OSM geometry.
 - **Not measured:** frame time on a real GPU or a phone.
+- **Table and upload (same day):** button "Lista traseelor" with filter, sort and links (14 trails have an address). Uploaded to lab.gov2.ro/ro3d behind the login, with `--allow-private` (owner's yes), not in the town menu. The viewer there now runs branch `mtb`: an upload of the viewer from `main` before the merge removes the table.
+- **Where the bytes are (gzip):** release 64.5 MB; first view about 7 MB: `overview.glb` 5.5 MB (terrain 3.3, buildings 2.5), `buildings.json` 1.1 MB. In a sample of 24 tiles the forest positions are about 30 % of the bytes: one cone mesh, but a stored position and size for each tree.
