@@ -14,8 +14,13 @@ import {
   Raycaster,
   Side,
   Sphere,
+  DataTexture,
+  LinearMipmapLinearFilter,
+  SRGBColorSpace,
   Texture,
+  TextureLoader,
   Vector3,
+  Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -157,6 +162,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
+  if (LOOK.ortho.value === 1 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
 }
@@ -191,8 +197,15 @@ export const LOOK = {
   contours: { value: 0 },
   elev: { value: 0 },
   hill: { value: HILL_STRENGTH },
+  /** The ground photo (brief T07 part C): `ortho` 0 or 1, the texture, and its box (x0, z0, width, height) in scene metres. */
+  ortho: { value: 0 },
+  orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
+  orthoBox: { value: new Vector4(0, 0, 1, 1) },
 };
-
+/** The photo is darker than the palette ground under the same light: a gain (assumed from pictures, report T07). */
+const ORTHO_GAIN = 1.25;
+/** With the photo on, the hill shading keeps this share of its strength: the photo has its own shadows. */
+const ORTHO_HILL_SHARE = 0.5;
 let winterReady = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
 /** The kinds that lie on the ground: hill shading and contour lines go on them. */
@@ -236,6 +249,9 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uContours = LOOK.contours;
     sh.uniforms.uElev = LOOK.elev;
     sh.uniforms.uHill = LOOK.hill;
+    sh.uniforms.uOrtho = LOOK.ortho;
+    sh.uniforms.uOrthoMap = LOOK.orthoMap;
+    sh.uniforms.uOrthoBox = LOOK.orthoBox;
     sh.vertexShader = `varying float vSnowY;\nvarying vec3 vWorld;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 wp4 = inverse(viewMatrix) * mvPosition;\n\tvWorld = wp4.xyz;\n\tvSnowY = wp4.y;');
     const body: Record<string, string> = {
       // The ground turns pale and loses colour; more above the snow line. Wooded ground (dark albedo) keeps most of its colour, so that the white bands read against it (brief T05 item 2).
@@ -266,23 +282,49 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
       }`;
     const grainShare = grain === 'cover' ? 'wooded' : grain === 'forest' ? '1.0' : '0.0';
     // Hill shading from the north-west (brief T07 item 3), then the canopy grain, then the contour lines. After `normal_fragment_maps`, where the normal exists.
-    const shade = `${grain ? `{
+    // With the ground photo on (brief T07 part C) the photo replaces the ground colour, and the canopy grain goes (the photo has its trees).
+    const shade = `vec3 nW = inverseTransformDirection(normal, viewMatrix);
+      if (uOrtho > 0.5 && nW.y > 0.25) diffuseColor.rgb = ORTHO_GAIN * texture2D(uOrthoMap, (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw).rgb; // not on the skirt walls of the scene edge
+      ${grain ? `{
         vec2 gdx = dFdx(vWorld.xz);
         vec2 gdy = dFdy(vWorld.xz);
         float gmpp = sqrt(max(dot(gdx, gdx), dot(gdy, gdy)));
         vec3 gt = forestGrain(vWorld.xz, gmpp, ${grain === 'cover' ? '1.0' : '0.0'});
         float gsnow = 1.0 - 0.5 * uWinter;
-        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.0), gt, gsnow), ${grainShare});
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.0), gt, gsnow), ${grainShare} * (1.0 - uOrtho));
       }` : ''}
-      vec3 nW = inverseTransformDirection(normal, viewMatrix);
       float hs = clamp((dot(nW, vec3(-0.5, 0.7071, -0.5)) - 0.7071) / 0.35, -1.0, 1.0);
       diffuseColor.rgb *= 1.0 + uHill * hs;
       ${contours}`;
-    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\n${grain ? GRAIN_GLSL : ''}\n`;
+    const pre = `#define ORTHO_GAIN ${ORTHO_GAIN.toFixed(3)}\nvarying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\n${grain ? GRAIN_GLSL : ''}\n`;
     let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
     if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
     sh.fragmentShader = fs;
   };
+}
+
+/** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
+export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
+  const tex = await new TextureLoader().loadAsync(url);
+  tex.colorSpace = SRGBColorSpace;
+  tex.flipY = false; // row 0 of the image is the north edge, scene z = -north: v = (z - z0) / size
+  tex.generateMipmaps = true;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  const [x0, z0, x1, z1] = box as [number, number, number, number];
+  LOOK.orthoMap.value = tex;
+  LOOK.orthoBox.value.set(x0, z0, x1 - x0, z1 - z0);
+}
+
+/** Turn the ground photo on or off: the shader swaps the ground colour, the hill shading drops to half, the forest cones are not drawn (the photo has its trees). */
+export function setOrthoLook(on: boolean): void {
+  LOOK.ortho.value = on ? 1 : 0;
+  LOOK.hill.value = on ? HILL_STRENGTH * ORTHO_HILL_SHARE : HILL_STRENGTH;
+  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {
+    const m = materials.get(key);
+    if (m) m.visible = !on;
+  }
 }
 
 /** Turn the winter look on or off, for every material at once. `base`: the scene height where the snow is complete. */

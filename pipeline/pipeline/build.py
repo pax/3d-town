@@ -524,6 +524,9 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
     if cfg.get("_aerial"):
         from .aerial import credit_entry
         credit.append(credit_entry(cfg["_aerial"]))
+    elif cfg.get("_ortho"):     # brief T07: the ground photo alone (no roof stage)
+        from .aerial import credit_entry
+        credit.append(credit_entry(cfg["_ortho"]))
     if cfg.get("_layers"):
         credit.extend(cfg["_layers"]["sources"])
     return credit
@@ -592,10 +595,25 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area")
+    ortho = None
+    sw = cfg.get("aerial") or {}
+    if cfg.get("kind") == "area" and sw.get("ground_photo"):      # brief T07 part C: a separate file; a build without the switch has no trace of it
+        from . import aerial as aerial_mod
+        ortho = aerial_mod.ground_photo(cfg["id"], e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)))
+        if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
+            cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
+        else:
+            cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
+        log.info("ortho.webp: %d x %d px, %d bytes", ortho["size"], ortho["size"], len(ortho["webp"]))
+        if sw.get("shift_check"):      # measurement only (report T07): the shift of the image against the OSM building outlines at three places; nothing is shifted
+            import json
+            rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
+            for g in aerial_mod.ground_shift(aerial_mod.Ortho(cfg["id"]), e0, n0, rings):
+                log.info("ortho shift check: %s", json.dumps(g))
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
-    manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit, trails=trail_data)
+    manifest = write_tiled_release(out_dir, cfg, tiling, origin, overview, tiles, buildings, credit, trails=trail_data, ortho=ortho)
     print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, time.time() - t0, origin)
     return manifest
 

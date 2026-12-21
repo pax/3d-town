@@ -704,3 +704,15 @@ def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overvi
         prim = gltf["meshes"][n["mesh"]]["primitives"][0]
         assert "TEXCOORD_0" in prim["attributes"] and prim["material"] == 0
     assert all("material" not in gltf["meshes"][n["mesh"]]["primitives"][0] for n in gltf["nodes"] if n["name"].startswith("ovs_"))
+
+
+def test_the_credit_of_a_ground_photo_says_that_the_pixels_are_kept_and_the_roof_credit_is_unchanged():
+    from pipeline.aerial import credit_entry
+    base = {"image_date": "2017-2020", "fetched": "2026-12-21", "pinned": ["x/p0_0.png#sha256:abc"]}
+    roof = credit_entry({**base, "by_result": {}})
+    assert "niciun pixel din imagine nu este păstrat" in roof["changes"]
+    photo = credit_entry({**base, "ground_photo": {"px_m": 2.0}})
+    assert "ortho.webp" in photo["changes"] and "2 m pe pixel" in photo["changes"] and "niciun pixel" not in photo["changes"]
+    both = credit_entry({**base, "by_result": {}, "ground_photo": {"px_m": 2.0}})
+    assert "ortho.webp" in both["changes"] and "Culorile acoperișurilor" in both["changes"]
+    assert photo["licence"] == "CC BY 4.0" and photo["caveat"].startswith("setul de date")

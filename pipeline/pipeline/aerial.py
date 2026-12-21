@@ -681,12 +681,69 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
             **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
+GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the ground photo of an area scene
+GROUND_QUALITY = 80         # WebP quality
+
+
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY):
+    """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
+    metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
+    `Ortho.px / 2`). Row 0 is the north edge. The image is not shifted to meet the OSM outlines: `fit_shift` measures that (see the report). Return {"webp": bytes,
+    "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side, "quality", "pinned": [...], "date"}."""
+    import io
+    ortho = Ortho(town_id)
+    k = int(round(px_m / ortho.px))
+    n = int(round(size_m / px_m))
+    half = size_m / 2
+    c0, r0 = int(round((e0 - half - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + half)) / ortho.px))
+    if c0 < 0 or r0 < 0 or c0 + n * k > ortho.rgb.shape[1] or r0 + n * k > ortho.rgb.shape[0]:
+        raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene square")
+    out = np.zeros((n, n, 3), np.uint8)
+    for i in range(0, n, 128):          # bands: the float copy of the whole crop would need 2 GB
+        j = min(n, i + 128)
+        band = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + n * k].astype(np.float32)
+        out[i:j] = np.rint(band.reshape(j - i, k, n, k, 3).mean((1, 3))).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
+    return {"webp": buf.getvalue(), "box": (-half, -half, half, half), "px_m": px_m, "size": n, "quality": quality, "pinned": ortho.files, "date": ortho.date}
+
+
+def ground_shift(ortho, e0, n0, rings, groups=3, seed=1, pad_m=80.0):
+    """Brief T07 part C item 5: the shift of the image against the OSM building outlines (`rings`, local metres) at `groups` places, by the fit of brief 34 (`fit_shift`).
+    The outlines are grouped by k-means on their centres, and each fit reads only the crop of the image round its group (the gradient of the whole window needs several GB).
+    Return [{"centre": [x, y], "outlines": n, ...fit_shift result}]."""
+    from types import SimpleNamespace
+    from scipy.cluster.vq import kmeans2
+    centres = np.array([[r.centroid.x, r.centroid.y] for r in rings])
+    _, label = kmeans2(centres, groups, seed=seed, minit="++")
+    h, w = ortho.rgb.shape[:2]
+    out = []
+    for g in range(groups):
+        sel = [r for r, lab in zip(rings, label) if lab == g]
+        if not sel:
+            continue
+        x0, y0, x1, y1 = shapely.total_bounds([r for r in sel])
+        c0, c1 = max(0, int((x0 + e0 - pad_m - ortho.xmin) / ortho.px)), min(w, int(math.ceil((x1 + e0 + pad_m - ortho.xmin) / ortho.px)))
+        r0, r1 = max(0, int((ortho.ymax - (y1 + n0 + pad_m)) / ortho.px)), min(h, int(math.ceil((ortho.ymax - (y0 + n0 - pad_m)) / ortho.px)))
+        sub = SimpleNamespace(rgb=ortho.rgb[r0:r1, c0:c1], px=ortho.px, xmin=ortho.xmin + c0 * ortho.px, ymax=ortho.ymax - r0 * ortho.px)
+        sub.xmax, sub.ymin = sub.xmin + (c1 - c0) * sub.px, sub.ymax - (r1 - r0) * sub.px
+        sub.to_px = lambda x, y, sub=sub: ((np.asarray(x) - sub.xmin) / sub.px, (sub.ymax - np.asarray(y)) / sub.px)
+        c = centres[label == g].mean(0)
+        out.append({"centre": [round(float(c[0])), round(float(c[1]))], "outlines": len(sel), **fit_shift(sub, sel, e0, n0)})
+    return out
+
+
 def credit_entry(stats):
-    """The `manifest.sources` entry of the imagery."""
+    """The `manifest.sources` entry of the imagery. `stats["ground_photo"]` (brief T07): the release holds a down-sampled copy of the image, not only values read from it."""
+    photo = stats.get("ground_photo")
+    changes = ("Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
+               "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat")
+    if photo:
+        changes = (f"Imaginea terenului (stratul „Ortofoto”): ortofotografia redusă la {photo['px_m']:g} m pe pixel și comprimată (WebP), afișată ca textură a terenului; "
+                   "pixelii imaginii sunt păstrați în fișierul ortho.webp" + ("; " + changes if stats.get("by_result") is not None else ""))
     return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
             "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
-            "changes": "Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
-                       "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat",
+            "changes": changes,
             "caveat": "setul de date are licența CC BY 4.0; serviciul de afișare nu declară o licență proprie",
             **({"changes_trees_green": "Copaci și verdeața curților: pozițiile coroanelor și petele verzi de teren citite din imagine (mască de vegetație, fără "
                                        "umbre) și desenate ca geometrie; niciun pixel din imagine nu este păstrat"} if stats.get("trees_green") else {})}

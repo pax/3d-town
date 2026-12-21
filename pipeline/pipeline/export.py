@@ -310,11 +310,12 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
     return manifest
 
 
-def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None, trails=None):
+def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None, trails=None, ortho=None):
     """Write a release of schema 2: `overview.glb`, `tiles/<i>_<j>.glb`, `buildings.json`, `manifest.json`.
     `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
     `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building.
-    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.31)."""
+    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.31).
+    `ortho` (an area scene with `aerial: {ground_photo: true}`, brief T07): the dict of `aerial.ground_photo`; it writes `ortho.webp` (scene contract vA.2)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals"), cover=overview.get("cover")))
@@ -360,6 +361,9 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
             (out / f"{name}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             manifest["files"][name] = {**_ref(out / f"{name}.json"), "gzip_bytes": len(gzip.compress((out / f"{name}.json").read_bytes(), 6))}
         manifest["stats"]["routes"] = {**trails["stats"], "trees": trails.get("trees_removed", 0)}
+    if ortho:
+        (out / "ortho.webp").write_bytes(ortho["webp"])
+        manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"])}
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     if town.get("_info") is not None:
