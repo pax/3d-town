@@ -716,3 +716,49 @@ def test_the_credit_of_a_ground_photo_says_that_the_pixels_are_kept_and_the_roof
     both = credit_entry({**base, "by_result": {}, "ground_photo": {"px_m": 2.0}})
     assert "ortho.webp" in both["changes"] and "Culorile acoperișurilor" in both["changes"]
     assert photo["licence"] == "CC BY 4.0" and photo["caveat"].startswith("setul de date")
+
+
+def test_the_ground_photo_grade_meets_the_palette_and_keeps_the_order_of_tones():
+    """Brief T07 part D item 4a: a bluish photo takes the palette tones on wooded and open ground; the curve is monotone."""
+    from pipeline.aerial import grade_ground
+    rng = np.random.default_rng(1)
+    n = 64
+    ref = np.zeros((n // 2, n // 2, 4), np.uint8)
+    ref[..., :3] = (135, 157, 119)
+    ref[:, : n // 4 + 8, :3] = (86, 120, 76)
+    ref[:, : n // 4 + 8, 3] = 255
+    img = np.zeros((n, n, 3), np.uint8)
+    img[:, : n // 2 + 16] = (62, 80, 87)
+    img[:, n // 2 + 16:] = (83, 100, 98)
+    img = np.clip(img + rng.integers(-6, 7, img.shape), 0, 255).astype(np.uint8)
+    out, g = grade_ground(img, ref)
+    wood = out[:, : n // 2 + 16].reshape(-1, 3).mean(0)
+    assert np.all(np.abs(wood - (86, 120, 76)) < 2.5), wood
+    assert out[..., 1].mean() > out[..., 2].mean() * 0.9 and g["gain"] and len(g["gamma"]) == 3
+    assert all(0.8 <= v <= 1.6 for v in g["gamma"])
+    for k in range(3):        # a brighter pixel stays brighter: the grade does not lose detail
+        a = np.argsort(img[..., k].ravel(), kind="stable")
+        assert np.all(np.diff(out[..., k].ravel()[a].astype(int)) >= 0)
+
+
+def test_the_ground_photo_takes_the_shift_of_the_fit_and_the_mean_shift_weights_the_trusted_fits(monkeypatch):
+    """Brief T07 part D item 4b: the image meets the OSM lines. A stripe 10 m east of the centre moves 2 m west on a shift of +2 m east."""
+    from io import BytesIO
+    from types import SimpleNamespace
+    from PIL import Image
+    from pipeline import aerial
+    e0 = n0 = 1000.0
+    rgb = np.zeros((400, 400, 3), np.uint8)
+    rgb[:, int((e0 + 10 - (e0 - 100)) / 0.5)] = 255          # window 200 m wide, 0.5 m a pixel: the stripe is the column of x = e0 + 10
+    fake = SimpleNamespace(rgb=rgb, px=0.5, xmin=e0 - 100, ymax=n0 + 100, files=["x"], date="2020")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    def column(shift):
+        r = aerial.ground_photo("t", e0, n0, 64.0, px_m=2.0, quality=100, shift=shift)
+        return int(np.argmax(np.asarray(Image.open(BytesIO(r["webp"])).convert("RGB"))[..., 0].sum(0))), r
+    c0, r0 = column((0.0, 0.0))
+    c1, r1 = column((2.0, 0.0))
+    assert c0 - c1 == 1 and r1["shift_m"] == [2.0, 0.0] and r0["grade"] is None
+    groups = [{"trusted": True, "dx": 2.0, "dy": -1.0, "points": 900}, {"trusted": True, "dx": -4.0, "dy": 2.0, "points": 100}, {"trusted": False, "dx": 9.0, "dy": 9.0, "points": 5000}]
+    dx, dy, used = aerial.ground_shift_mean(groups)
+    assert (round(dx, 2), round(dy, 2), used) == (1.4, -0.7, 2)
+    assert aerial.ground_shift_mean([{"trusted": False, "dx": 1.0, "dy": 1.0, "points": 9}]) == (0.0, 0.0, 0)
