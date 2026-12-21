@@ -5,7 +5,7 @@ size_m: 500          # the detailed scene is a square of this side
 buffer_m: 150        # context ring: buildings as plain grey volumes, terrain apron
 eubucco_region: RO11
 seed: 1
-layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 50, zoom: 1.8}   # brief 72: less grey buffer
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
