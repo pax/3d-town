@@ -21,7 +21,7 @@ const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
 /** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
-export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
+export const OSM_REF = /^((node|way|relation)\/\d+|trailforks\/x?\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
 /** `f=` value of a link. Encoded: a photo code can hold an apostrophe or a space (contract v2.34). */
 export const encodePhotoId = (id: string): string => encodeURIComponent(id).replace(/'/g, '%27');

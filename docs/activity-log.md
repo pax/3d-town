@@ -1103,3 +1103,11 @@
 **Measured:** the linear conversion from the scene to WGS84 is at most 0.42 m off over the 2.5 km box. The whole loop with three clicked photos: 0.03 m or less between the tool and the release. pytest 714 passed, 31 skipped (before the merge of brief 95, then only the photo tests); viewer 161 unit tests; e2e of three releases without a failure, `fixture-tiled` again after the review.
 **Hard:** the review found two usability defects that no test showed: a list of two rows, and a "next photo" that jumped back to the first skipped photo under a filter.
 **Decided:** the scene camera is orthographic, so the tool takes two clicks and does not match the view to the photo. Demo positions count as missing and are never exported.
+
+### 2026-12-21 — MTB trails of Brașov on a 13 km scene (branch `mtb`, private)
+
+- **Done:** `scripts/mtb_trails.py`, the command `mtb`, scene `brasov-mtb`, bike routes with grade colour and card (spec `trails.md` §14). The owner saved the Trailforks response; 264 trails, 258 touch the scene.
+- **Measured:** build of 13 × 13 km in 212 s, 169 tiles, 23,795 buildings, 168 MB raw; `overview.glb` 16.8 MB raw against 2.0 MB for the 7 km scene. Too heavy for a public phone release as it is. First view in headless Chromium on localhost: 2.7 to 8.1 s.
+- **Hard:** the browser test needs the first town of `index.json` in the worktree. Without it the test stops with a timeout after 120 s.
+- **Decided (owner):** use the Trailforks lines as they are, all trails of the map, for a personal tool. The alternative was OSM ways: 99 % of 14 sample trails lie within 20 m of one, so a public version can still use OSM geometry.
+- **Not measured:** frame time on a real GPU or a phone.

@@ -691,8 +691,8 @@ async function start(): Promise<void> {
     $('route-card').hidden = false;
     $('route-title').textContent = r.name || (r.kind === 'hiking' ? 'Traseu fără nume' : r.kind === 'piste' ? 'Pârtie fără nume' : 'Instalație fără nume') + (r.ref ? ` ${r.ref}` : '');
     const sym = markSymbol(r.mark);
-    $('route-mark').innerHTML = r.kind === 'hiking' || r.kind === 'bike' ? markSvg(sym) : ''; // markSvg writes fixed colours and shapes only
-    const kindText = r.kind === 'hiking' || r.kind === 'bike' ? `${ROUTE_KINDS[r.kind]}, ${markText(r.mark)}` : (ROUTE_KINDS[r.kind] ?? r.kind);
+    $('route-mark').innerHTML = r.kind === 'hiking' || (r.kind === 'bike' && !r.source) ? markSvg(sym) : ''; // markSvg writes fixed colours and shapes only
+    const kindText = r.kind === 'hiking' || (r.kind === 'bike' && !r.source) ? `${ROUTE_KINDS[r.kind]}, ${markText(r.mark)}` : (ROUTE_KINDS[r.kind] ?? r.kind);
     $('route-kind-text').textContent = kindText;
     const dl = $('route-rows');
     dl.replaceChildren();
@@ -704,9 +704,10 @@ async function start(): Promise<void> {
       dl.append(dt, dd);
     }
     renderProfile(r);
-    $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.`;
+    $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.${r.source ? ` Traseu din ${r.source}, netezit; copie privată.` : ''}`;
     const a = $<HTMLAnchorElement>('route-osm');
-    if (ROUTE_KEY.test(key)) a.href = osmUrl(key);
+    a.hidden = !ROUTE_KEY.test(key);
+    if (!a.hidden) a.href = osmUrl(key);
   }
   /** Frame the selected route (brief T05 item 5). The free area is the screen without the card: above the sheet on a phone, right of the card elsewhere.
    *  A route that is mostly outside it moves into it, and the view zooms out when the route is larger than the free area. */

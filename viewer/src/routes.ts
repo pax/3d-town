@@ -68,6 +68,9 @@ export interface Route {
   network?: string | null;
   mark?: Mark;
   difficulty?: string | null;
+  /** Private MTB trails only (trails.md section 14): the source name and the line colour `#rrggbb`. */
+  source?: string;
+  colour?: string;
   lift?: string;
   len_m: number;
   len_full_m?: number;
@@ -147,6 +150,7 @@ export const LIFT_COLOUR = '#3b444b';
 export function routeColour(r: Route): string {
   if (r.kind === 'piste') return pisteColour(r.difficulty);
   if (r.kind === 'lift') return LIFT_COLOUR;
+  if (r.kind === 'bike' && r.colour && /^#[0-9a-f]{6}$/.test(r.colour)) return r.colour;
   return markColour(r.mark);
 }
 
@@ -278,7 +282,7 @@ export const LIFT_KINDS: Record<string, string> = {
   rope_tow: 'teleschi cu coardă',
   magic_carpet: 'covor rulant',
 };
-export const DIFFICULTIES: Record<string, string> = { novice: 'foarte ușoară', easy: 'ușoară', intermediate: 'medie', advanced: 'dificilă', expert: 'foarte dificilă', freeride: 'liberă (freeride)' };
+export const DIFFICULTIES: Record<string, string> = { novice: 'foarte ușoară', easy: 'ușoară', intermediate: 'medie', advanced: 'dificilă', expert: 'foarte dificilă', freeride: 'liberă (freeride)', access: 'drum sau legătură' };
 export const TERRAIN_NOTE = 'Înălțimi din modelul de teren de 30 m';
 
 export interface RouteRow {
@@ -296,6 +300,7 @@ export function routeRows(r: Route): RouteRow[] {
   rows.push({ label: 'Lungime', value: len });
   if (r.kind === 'hiking' || r.kind === 'bike') {
     if (r.network) rows.push({ label: 'Rețea', value: r.network });
+    if (r.difficulty) rows.push({ label: 'Dificultate', value: DIFFICULTIES[r.difficulty] ?? r.difficulty });
   }
   if (r.kind === 'piste') rows.push({ label: 'Dificultate', value: r.difficulty ? (DIFFICULTIES[r.difficulty] ?? r.difficulty) : 'nemarcată' });
   if (r.kind === 'lift') {

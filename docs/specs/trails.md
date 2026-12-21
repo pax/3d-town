@@ -153,3 +153,12 @@ Each entry names the brief, the measurement and the reason. A line in section 2 
 - **T06: one record for each continuous piece.** `tracks[]` holds one record for each piece of an activity inside the scene (an activity that leaves and enters the square gives several). `activities` counts the activities with at least one piece. The records are sorted by kind, year, coordinates: the order does not depend on file names.
 - **T06: opacity depends on the number of activities.** Section 12 says "low opacity". Rule now: `clamp(1.1 / sqrt(activities), 0.1, 0.5)` (5 activities 0.49, 25: 0.22, 100 and more: 0.11 to 0.1). Reason: at a fixed 0.3 the 200-activity picture saturated on every marked route (report T06, picture 200-summer/massif). Draw order 2.5: over the hiking core (2), under the lift cables (3), so that a pass along a marked route stays visible.
 - **T06: `deploy.sh`.** The flag is `--allow-private`. It lets a release that lists tracks pass the check; `tracks.json` is still excluded from every rsync step.
+
+## 14. MTB trails in a private copy (owner request, 2026-12-21)
+
+- **Input:** map responses of Trailforks that the owner saved from the browser. `scripts/mtb_trails.py` turns them into `trails.geojson` in a folder that git ignores (one smoothing pass; median shift 0.6 m, maximum 8.4 m on 14 trails). No script contacts Trailforks.
+- **Command:** `python -m pipeline mtb <town.yaml> --trails <trails.geojson> --release <release> --out <private copy>`. It clips the trails to the square, drapes them on the terrain of the release, and adds them to `routes.json` of the copy as kind `bike`. It refuses `--out` equal to `--release`. A normal build never reads trails.
+- **Private:** the manifest of the copy has `private: true`, so `scripts/deploy.sh` refuses it. Do not use `--allow-private` for such a copy: that flag holds back `tracks.json` only, and the trails are in `routes.json`.
+- **Record:** key `trailforks/<id>`; `source`, `difficulty` (`easy`, `intermediate`, `advanced`, `expert`, `access`) and `colour` (`#rrggbb`) are extra optional fields of a route. The `osm` field of such a line is empty. The grade words come from the symbols of the site; grade 8 (orange, 2 trails) has no word.
+- **Deviation from section 10:** no `routes-extra.json`. The public release and the private copy are separate folders, and each record names its source, so the trails stay separable.
+- **Scene:** `towns/brasov-mtb/town.yaml`, 13 × 13 km, not in `towns/index.json`.
