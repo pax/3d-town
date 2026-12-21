@@ -81,7 +81,7 @@ export function layerEntries(defs: LayerDef[], on: string[], buildings: Map<numb
     if (!on.includes(def.id)) continue;
     for (const f of def.features) {
       const bt = f.fid !== undefined ? targetOf(f.fid, buildings, groups) : null;
-      const t = (bt && f.join === 'within' ? { ...bt, row: f.id } : bt) ?? { pin: { layer: def, feature: f } };      // v2.29: the card opens with this row
+      const t = (bt && f.join === 'within' ? { ...bt, row: f.id } : bt) ?? { pin: { layer: def, feature: f } };      // v2.30: the card opens with this row
       out.push(makeEntry(f.title, def.title, 'layer', t));
     }
   }

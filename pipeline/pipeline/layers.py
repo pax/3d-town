@@ -188,7 +188,7 @@ WITHIN_MAX_PRECISION_M = 50.0      # assumed value (overseer, 2026-12-21): a poi
 
 def join_all(feats, buildings, outline_tags):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
-    matches: osm, lmi, inside (exact points only), within (any quality, v2.29: located in, not identity). Return the Counter-like dict of joins."""
+    matches: osm, lmi, inside (exact points only), within (any quality, v2.30: located in, not identity). Return the Counter-like dict of joins."""
     order = sorted(buildings, key=lambda b: b.fid)
     by_osm, by_parent, by_code = {}, {}, {}
     for b in order:
@@ -217,7 +217,7 @@ def join_all(feats, buildings, outline_tags):
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
         if hit is None and not ((f.get("precision_m") or 0) > WITHIN_MAX_PRECISION_M):
-            # v2.29: any point in an outline (not a context volume) belongs to the smallest such building; no code or name guard,
+            # v2.30: any point in an outline (not a context volume) belongs to the smallest such building; no code or name guard,
             # because `within` claims the place only
             cov = [i for i in tree.query(f["p"]) if order[i].kind != "context" and polys[i].covers(f["p"])]
             if cov:

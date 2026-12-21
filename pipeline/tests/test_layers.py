@@ -43,7 +43,7 @@ def test_join_rules():
     e = _f(osm="node/7", lmi="X", p=Point(5, 5))                              # inside, approx: never joined by position
     f = _f(osm="node/8", coord_quality="geocoded", p=Point(25, 5))
     n = join_all([a, b, c, d, e, f], bs, {})
-    # e: approx point in building 1 -> within (v2.29); f: geocoded point in building 2 -> within
+    # e: approx point in building 1 -> within (v2.30); f: geocoded point in building 2 -> within
     assert [(x.get("fid"), x.get("join")) for x in (a, b, c, d, e, f)] == [(1, "osm"), (3, "lmi"), (5, "osm"), (1, "inside"), (1, "within"), (2, "within")]
     assert n == {"osm": 2, "lmi": 1, "inside": 1, "within": 2, "free": 0}
 

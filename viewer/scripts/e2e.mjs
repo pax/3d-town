@@ -832,8 +832,8 @@ try {
       await page.click('#btn-layers');
       for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
-        const drawn = l.features.filter((f) => f.join !== 'within').length;      // contract v2.29: a `within` feature has no circle
-        check(`layers: ${l.id} draws at most 200 pins, none for a within feature`, shown <= 200 && shown === Math.min(drawn, 200), `${shown} of ${l.features.length} (${drawn} without within)`);
+        const drawn = l.features.filter((f) => f.fid === undefined).length;      // contract v2.30: a joined feature has no circle
+        check(`layers: ${l.id} draws at most 200 pins, none for a joined feature`, shown <= 200 && shown === Math.min(drawn, 200), `${shown} of ${l.features.length} (${drawn} free)`);
       }
       if (free) {
         const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), free.id);
@@ -848,21 +848,21 @@ try {
         const slugs = new Set(L.flatMap((l) => l.features.map((f) => f.kind)).filter((k) => !labels.has(k)));
         check('layers: the pin card shows a Romanian label, never a kind slug', [...labels].some((x) => card.text.includes(` · ${x}`)) && ![...slugs].some((k) => card.text.includes(` · ${k}`)), card.text.slice(0, 120));
       }
-      if (joined) {
+      if (joined) {      // v2.30: a joined feature has no pin; the card of its building lists it
         await page.goto(`${url}#t=${town}&l=${all}${view(joined)}`);
         await page.reload();
         await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
         await settle(page);
-        const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), joined.id);
-        await page.mouse.click(pos[0], pos[1]);
+        check('layers: a joined feature has no pin on screen', await page.evaluate((id) => !window.__town.layers.pinShown(id), joined.id));
+        check('layers: a joined feature keeps xz = centroid and src_xz in the file', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz);
+        await page.goto(`${url}#t=${town}&l=${all}&s=${joined.fid}`);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
         await settle(page);
-        const st = await state(page);
         const txt = await page.evaluate(() => document.getElementById('card-layers')?.textContent ?? '');
-        check('layers: a click on a joined pin selects its building', st.selected !== null && !!buildingsFile[st.selected], `selected=${st.selected}`);
-        check('layers: a joined pin stands on its building (xz = centroid)', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz, JSON.stringify([joined.xz, buildingsFile[joined.fid].centroid]));
         check('layers: the building card lists the joined feature', txt.includes(joined.title), txt.slice(0, 80));
       }
-      // Brief 91, contract v2.29: the `within` rows of the building card.
+      // Brief 91, contract v2.30: the `within` rows of the building card.
       const perFid = new Map();
       for (const l of L) for (const f of l.features) if (f.join === 'within') perFid.set(f.fid, (perFid.get(f.fid) ?? 0) + 1);
       const [wFid, wN] = [...perFid.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];

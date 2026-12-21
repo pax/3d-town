@@ -99,11 +99,11 @@ export function joinedTo(layers: LayerDef[], fids: number[]): { layer: LayerDef;
   return out;
 }
 
-/** Rows that one building card shows before "Arată toate" (contract v2.29). */
+/** Rows that one building card shows before "Arată toate" (contract v2.30). */
 export const WITHIN_LIMIT = 8;
 
 /**
- * The `within` features (a point in the outline, contract v2.29) of the buildings `fids`, for layers that are on, grouped by layer.
+ * The `within` features (a point in the outline, contract v2.30) of the buildings `fids`, for layers that are on, grouped by layer.
  * `total` counts all of them; with `all` false at most `limit` rows are kept, in layer order then id (the row `reveal` is always kept).
  */
 export function withinRows(layers: LayerDef[], fids: number[], on: string[], all: boolean, reveal: string | null = null, limit = WITHIN_LIMIT): { groups: { layer: LayerDef; rows: LayerFeature[] }[]; total: number } {
@@ -244,7 +244,7 @@ export function createLayers(o: Opts) {
         g.shown = [];
         continue;
       }
-      g.shown = nearest(g.def.features.filter((f) => f.join !== 'within'), c.x, c.z, PIN_LIMIT);      // v2.29: no circle for a `within` feature
+      g.shown = nearest(g.def.features.filter((f) => f.fid === undefined), c.x, c.z, PIN_LIMIT);      // v2.30: no circle on a building; only free features keep one
       for (const [pts, hollow] of [[g.solid, false], [g.hollow, true]] as const) {
         const list = g.shown.filter((f) => (f.coord_quality === 'exact') !== hollow);
         const pos = new Float32Array(list.length * 3);
@@ -452,7 +452,7 @@ export function createLayers(o: Opts) {
   let fresh = false;
   let lastKey = '';
 
-  /** The "Straturi" parts of the building card: the features joined to `fids` by identity, then the `within` rows (contract v2.29). */
+  /** The "Straturi" parts of the building card: the features joined to `fids` by identity, then the `within` rows (contract v2.30). */
   function showJoined(card: HTMLElement, fids: number[]): void {
     card.querySelector('#card-layers')?.remove();
     card.querySelector('#card-within')?.remove();
@@ -544,6 +544,8 @@ export function createLayers(o: Opts) {
     get layers(): LayerDef[] { return layers; },
     shown: (id: string): number => groups.find((g) => g.def.id === id)?.shown.length ?? 0,
     refresh,
+    /** Tests: is the feature `id` drawn as a pin now. */
+    pinShown: (id: string): boolean => groups.some((g) => g.shown.some((f) => f.id === id)),
     /** Polygon layers (tests): the number of line segments and of visible text tags of a layer. */
     lineSegmentCount: (id: string): number => groups.find((g) => g.def.id === id)?.lines?.geometry.getAttribute('instanceStart')?.count ?? 0,
     tagCount: (id: string): number => groups.find((g) => g.def.id === id)?.tags.filter((t) => t.el.style.visibility !== 'hidden' && !t.el.hidden).length ?? 0,
