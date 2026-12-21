@@ -1,5 +1,6 @@
 [
   {"id": "brasov", "name": "Brașov"},
+  {"id": "brasov-mtb", "name": "Brașov MTB", "kind": "area", "tag": "trasee MTB"},
   {"id": "sibiu", "name": "Sibiu"},
   {"id": "oradea", "name": "Oradea"},
   {"id": "sighisoara", "name": "Sighișoara"},
