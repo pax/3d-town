@@ -156,7 +156,7 @@ Each entry names the brief, the measurement and the reason. A line in section 2 
 
 ## 13. Far view (brief T07)
 
-Status: built, 21 December 2026. Report: `docs/briefs/reports/T07-far-view.md`. Contract: `scene-contract.md` section vA.2. Labels: **measured** (a command gave the number) or **assumed** (my choice).
+Status: built, 21 December 2026. Report: `docs/briefs/reports/T07-far-view.md`. Contract: `scene-contract.md` section v2.35. Labels: **measured** (a command gave the number) or **assumed** (my choice).
 
 **Why.** From the home view and wider, the overview showed the land cover as vertex colours on a 40 m grid: the forest edges and the piste bands were blurred, no tree was visible, and the relief was hard to read. A loaded tile showed trees on a square patch with a hard edge.
 
@@ -176,7 +176,7 @@ Status: built, 21 December 2026. Report: `docs/briefs/reports/T07-far-view.md`. 
 - Contour lines: layer "Curbe de nivel", off by default, link token `contours` in `l=`. A line each 50 m, a line each 250 m stronger, from the world height plus `origin.elevation`. Part D changed the width, the strength, the colour and the fade rule.
 - Winter look: the grain contrast is halved.
 
-**Ground photo (part C, a trial).** Layer "Ortofoto", off by default, link token `ortho`. See `scene-contract.md` vA.2 for the file. The photo replaces the ground colour of every ground material (not on the skirt walls); the grain and the forest cones are off; the hill shading keeps half of its strength. Part D replaced the viewer gain of 1.25 by a colour grade and a shift in the pipeline (see below). The release file is a separate file. A build without `aerial: {ground_photo: true}` has no trace of it. The upload of `ortho.webp` needs the owner's yes: AIGA has not confirmed the licence of the service (`docs/data-sources.md`).
+**Ground photo (part C, a trial).** Layer "Ortofoto", off by default, link token `ortho`. See `scene-contract.md` v2.35 for the file. The photo replaces the ground colour of every ground material (not on the skirt walls); the grain and the forest cones are off; the hill shading keeps half of its strength. Part D replaced the viewer gain of 1.25 by a colour grade and a shift in the pipeline (see below). The release file is a separate file. A build without `aerial: {ground_photo: true}` has no trace of it. The upload of `ortho.webp` needs the owner's yes: AIGA has not confirmed the licence of the service (`docs/data-sources.md`).
 
 **Deviations from the brief.**
 - The constant `tiled.OVERVIEW_SOFT_TAPS` and the 3 × 3 stencil of section 11 (T02) are gone: the texture replaces them. The overview forest tone (`forest_tone`, 0.90 and noise) no longer applies to an area.

@@ -35,7 +35,7 @@ export interface Manifest {
   name: string;
   built: string;
   /** The scene origin: `elevation` is the height above sea level of scene y = 0 (metres). */
-  origin?: { elevation?: number };
+  origin?: { elevation?: number; lon?: number; lat?: number; east?: number; north?: number; crs?: string };
   /** Scene contract v2.31: `area` is a mountain scene. Absent: a town. */
   kind?: 'area';
   size_m: number;
@@ -51,10 +51,12 @@ export interface Manifest {
     buildings: { path: string; bytes?: number };
     info?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.34: the historical photos. */
+    photos?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.31: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
-    /** Scene contract vA.2: the ground photo of an area scene (`aerial: {ground_photo: true}`): a WebP over the box `box` = [x0, z0, x1, z1] in scene metres, row 0 = the north edge. Loaded on first use. */
+    /** Scene contract v2.35: the ground photo of an area scene (`aerial: {ground_photo: true}`): a WebP over the box `box` = [x0, z0, x1, z1] in scene metres, row 0 = the north edge. Loaded on first use. */
     ortho?: { path: string; bytes?: number; px_m?: number; size?: number; box?: number[] };
     /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
     tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
@@ -168,4 +170,6 @@ export interface ViewState {
   route?: string | null;
   /** Information layers that are on (contract v2.23): the link key `l=`. */
   layers?: string[];
+  /** Id of the open historical photo (contract v2.34): the link key `f=`. */
+  photo?: string | null;
 }

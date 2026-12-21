@@ -420,7 +420,7 @@ export function setWinterLook(on: boolean, base?: number): void {
   if (base !== undefined) WINTER.base.value = base;
 }
 
-/** True when the overview terrain carries the land cover texture (scene contract vA.2). */
+/** True when the overview terrain carries the land cover texture (scene contract v2.35). */
 export function overviewHasCover(town: Town): boolean {
   let found = false;
   town.root.traverse((o: Object3D) => {
@@ -452,7 +452,7 @@ function tintMaterial(map: Texture): Material {
 
 const coverMaterials = new WeakMap<Texture, Material>();
 
-/** The material of the overview terrain of an area (scene contract vA.2): the terrain material and the land cover texture. The RGB is the ground colour; the alpha is the wooded share. All pieces share it. */
+/** The material of the overview terrain of an area (scene contract v2.35): the terrain material and the land cover texture. The RGB is the ground colour; the alpha is the wooded share. All pieces share it. */
 function coverMaterial(map: Texture): Material {
   let m = coverMaterials.get(map);
   if (m) return m;

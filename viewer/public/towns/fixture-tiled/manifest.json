@@ -193,6 +193,12 @@
       "path": "buildings.json",
       "sha256": "16a3aca542ce267f28522a3400604b67e56f345107e3b65f839746d56c4cbb0b",
       "bytes": 2104
+    },
+    "photos": {
+      "path": "photos.json",
+      "sha256": "a7d5c3ab34e6115aa98c812f48083b7077ee7061f33f915557c1afa4534d258a",
+      "bytes": 5901,
+      "gzip_bytes": 1364
     }
   },
   "sources": [
@@ -212,6 +218,13 @@
       "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
       "credit": "EUBUCCO v0.2 (invented values)",
       "url": "https://eubucco.com"
+    },
+    {
+      "name": "Fotografii istorice (catalog Pixeldust)",
+      "release": "synthetic catalogue",
+      "licence": "none stated",
+      "credit": "Catalogul de fotografii istorice (echipa Pixeldust)",
+      "changes": "Pozițiile proiectate pe grila scenei; clădirile legate după referința OSM; textele sunt cele ale catalogului"
     }
   ],
   "stats": {
@@ -226,6 +239,17 @@
     "by_roof_shape": {
       "skeleton": 6,
       "hipped": 1
+    },
+    "photos": {
+      "photos": 12,
+      "camera": 6,
+      "subject": 8,
+      "both": 5,
+      "street": 1,
+      "unplaced": 2,
+      "demo": 7,
+      "places": 7,
+      "places_placed": 6
     }
   }
 }

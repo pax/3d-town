@@ -1,5 +1,5 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
 
@@ -1211,6 +1211,232 @@ try {
     }
     check('search: no console errors', errors.length === 0, errors.join(' | '));
     await context.close();
+  }
+  // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
+  {
+    const hasPhotos = !!manifest.files.photos;
+    if (!hasPhotos) {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
+      check('photos: a release without photos.json has no hook data, no row and no marker', (await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0 && document.getElementById('photocard').hidden)));
+      check('photos: no console errors (release without photos)', errors.length === 0, errors.join(' | '));
+      await context.close();
+    } else {
+      const P = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'photos.json'), 'utf8'));
+      const ph = (id) => P.photos.find((p) => p.id === id);
+      const house = P.places.find((p) => p.fid !== undefined && p.photos.length >= 2 && !p.lost);
+      const lost = P.places.find((p) => p.lost && p.xz);
+      const camPhoto = P.photos.find((p) => p.camera && p.camera.bearing !== undefined && p.camera.bearing_from === 'catalogue');
+      const at = (xz, z = 2) => `&c=${xz[0]},${xz[1]}&z=${z}&b=0&p=50`;
+      const { context, page, errors } = await openView(browser, url, `#t=${town}${at(house.xz)}`);
+      await page.waitForFunction(() => window.__town.photos.has, null, { timeout: 15000 });
+      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !page.url().includes('photos'));
+      await page.click('#btn-layers');
+      await page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      const rowText = await page.$eval('#photo-layer', (e) => e.innerText);
+      check('photos: the menu row has the title and the count', !(await page.$eval('#photo-layer', (e) => e.hidden)) && rowText.includes('Fotografii istorice') && rowText.includes(String(P.counts.photos)), rowText.replace(/\n/g, ' | '));
+      check('photos: the menu says how many photos have no known place', P.counts.unplaced === 0 ? true : rowText.includes(`${P.counts.unplaced} fără loc cunoscut`), rowText.replace(/\n/g, ' | '));
+      await page.check('#photo-layer input');
+      await settle(page);
+      check('photos: the switch turns the markers on and writes l=photos', (await page.evaluate(() => window.__town.photos.on())) && page.url().includes('l=photos'), page.url());
+      const banner = P.demo ? await page.$eval('#photo-demo', (e) => (e.hidden ? null : e.textContent)) : 'n/a';
+      check('photos: the demonstration line shows while the layer is on', !P.demo || banner === 'Demonstrație: locurile și unghiurile în violet sunt inventate', String(banner));
+      await page.click('#btn-layers'); // close the menu
+      const key = await page.evaluate((fid) => window.__town.photos.markers().find((m) => m.fid === fid)?.key, house.fid);
+      const nHouse = await page.evaluate((k) => window.__town.photos.markers().find((m) => m.key === k).photos.length, key);
+      check('photos: the marker of a building has its number of photos', (await page.$eval(`.pm[data-key="${key}"]`, (e) => e.textContent)) === String(nHouse), `${nHouse}`);
+      const pos = await page.$eval(`.pm[data-key="${key}"]`, (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      check('photos: the marker is on screen', pos[0] > 0 && pos[0] < 1280 && pos[1] > 0 && pos[1] < 800, JSON.stringify(pos));
+      await page.mouse.click(pos[0], pos[1]);
+      await settle(page);
+      const rows = await page.$$eval('#photocard .photo-row', (b) => b.map((x) => x.dataset.photo));
+      const expectRows = P.photos.filter((p) => P.places.some((pl) => pl.fid === house.fid && pl.photos.includes(p.id)) || p.subject?.fid === house.fid).sort((a, b) => (a.date?.from ?? 1e9) - (b.date?.from ?? 1e9) || (a.id < b.id ? -1 : 1)).map((p) => p.id);
+      check('photos: a marker click opens the list of its photos, oldest first', rows.length === nHouse && JSON.stringify(rows) === JSON.stringify(expectRows), JSON.stringify(rows));
+      check('photos: the list card names the place', (await page.$eval('#photocard h2', (e) => e.textContent)) === house.title);
+      await page.click('#photocard .photo-row');
+      await settle(page);
+      const first = rows[0];
+      check('photos: a row opens the photo and writes f= to the link', (await page.evaluate(() => window.__town.photos.openedId())) === first && page.url().includes(`f=${encodeURIComponent(first)}`), page.url());
+      const text = await page.$eval('#photocard', (e) => e.innerText);
+      check('photos: the card shows the title, the missing image text and the credit', text.includes(ph(first).title) && text.includes('Imaginea nu este încă disponibilă') && (!ph(first).author || text.includes(ph(first).author)), text.slice(0, 120).replace(/\n/g, ' | '));
+      check('photos: the card links back to its place', (await page.$$eval('#photocard .photo-place', (b) => b.map((x) => x.textContent))).includes(house.title));
+      check('photos: the open photo has a strong cone and a marker ring', (await page.evaluate(() => window.__town.photos.strongVisible())) === !!ph(first).camera && (await page.$$('.pm-open')).length >= 1);
+      if (P.demo && ((ph(first).camera?.position === 'demo' || ph(first).camera?.bearing_from === 'demo' || ph(first).subject?.position === 'demo'))) check('photos: an invented value is named on the card', text.includes('poziție demonstrativă (inventată)'), text);
+      // look in the direction of the photo
+      const withBearing = ph(first).camera?.bearing !== undefined;
+      if (withBearing) {
+        await page.click('#photocard .photo-look');
+        await settle(page);
+        const st = await state(page);
+        check('photos: "Privește în direcția fotografiei" turns the view to the bearing at the lowest tilt', near(st.bearing, ph(first).camera.bearing, 1.5) && near(st.tilt, 20, 0.6), `b=${st.bearing} p=${st.tilt} want ${ph(first).camera.bearing}`);
+      }
+      await page.keyboard.press('Escape');
+      await settle(page);
+      check('photos: Escape closes the card and removes f=', (await page.$eval('#photocard', (e) => e.hidden)) && !page.url().includes('f='), page.url());
+      check('photos: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+
+      // a camera photo: the cone is drawn, a click on its camera point opens it
+      if (camPhoto) {
+        const v = await openView(browser, url, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
+        await v.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+        await settle(v.page);
+        check('photos: cones are drawn for the photos with a camera', (await v.page.evaluate(() => window.__town.photos.coneCount())) > 0);
+        const cp = await v.page.evaluate((id) => window.__town.photos.screenOfCamera(id), camPhoto.id);
+        check('photos: the camera point is on screen', !!cp && cp[0] > 0 && cp[0] < 1280 && cp[1] > 0 && cp[1] < 800, JSON.stringify(cp));
+        if (cp) {
+          await v.page.mouse.click(cp[0], cp[1]);
+          await settle(v.page);
+          check('photos: a click on a camera point opens its photo', (await v.page.evaluate(() => window.__town.photos.openedId())) === camPhoto.id);
+        }
+        check('photos: no console errors (camera photo)', v.errors.length === 0, v.errors.join(' | '));
+        await v.context.close();
+      }
+
+      // link f=: an encoded id opens, an unknown id is ignored
+      const target = lost ? P.photos.find((p) => lost.photos.includes(p.id)) : P.photos[0];
+      const l1 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent(target.id)}`);
+      await l1.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(l1.page);
+      check('photos: f= opens the photo, also with the layer off', (await l1.page.evaluate(() => window.__town.photos.openedId())) === target.id && !(await l1.page.$eval('#photocard', (e) => e.hidden)));
+      if (lost) {
+        const t = await l1.page.$eval('#photocard', (e) => e.innerText);
+        check('photos: a lost place says "dispărut" (with the year when known)', t.includes(lost.gone ? `dispărut (${lost.gone})` : 'dispărut'), t.replace(/\n/g, ' | '));
+      }
+      await l1.context.close();
+      const l2 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
+      await l2.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(l2.page);
+      check('photos: an unknown f= is ignored', (await l2.page.$eval('#photocard', (e) => e.hidden)) && (await l2.page.evaluate(() => window.__town.photos.openedId())) === null && l2.errors.length === 0, l2.errors.join(' | '));
+      await l2.context.close();
+
+      // building card: also with the switch off; invented subjects apart
+      const b = await openView(browser, url, `#t=${town}${at(house.xz)}&s=${house.fid}`);
+      await b.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
+      await settle(b.page);
+      const head = await b.page.$eval('#card-photos h3', (e) => e.textContent).catch(() => '');
+      check('photos: the building card has "Fotografii istorice (n)" with the switch off', !(await b.page.evaluate(() => window.__town.photos.on())) && /^Fotografii istorice \(\d+\)$/.test(head), head);
+      await b.page.click('#card-photos .photo-row');
+      await settle(b.page);
+      check('photos: a row of the building card opens the photo', (await b.page.evaluate(() => window.__town.photos.openedId())) !== null && !(await b.page.$eval('#photocard', (e) => e.hidden)));
+      const demoB = P.photos.find((p) => p.subject?.position === 'demo' && p.subject.fid !== undefined && !P.places.some((pl) => pl.fid === p.subject.fid && pl.position !== 'demo'));
+      if (demoB) {
+        await b.page.evaluate((f) => window.__town.select(f, true), demoB.subject.fid);
+        await settle(b.page);
+        const secs = await b.page.$$eval('#card-photos h3', (h) => h.map((x) => x.textContent));
+        check('photos: invented subjects are listed under "Exemplu demonstrativ" only', secs.some((x) => x.startsWith('Exemplu demonstrativ (')) && !secs.some((x) => x.startsWith('Fotografii istorice (')), secs.join(' | '));
+      }
+      check('photos: no console errors (building card)', b.errors.length === 0, b.errors.join(' | '));
+      await b.context.close();
+    }
+  }
+
+  // 20. Placement tool for historical photos (brief P03): `?place=photos`, two independent points, persistence, CSV out and back in.
+  if (manifest.files.photos) {
+    const P = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'photos.json'), 'utf8'));
+    const groupsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).groups ?? {};
+    const outDir = process.env.P03_OUT; // a folder for the exported CSV and the points that the tool showed (the loop test)
+    {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+      check('place: without ?place=photos there is no panel and no hook', await page.evaluate(() => !document.getElementById('place-panel') && !window.__town.place));
+      check('place: no console errors (without the tool)', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    {
+      const { context, page, errors } = await openView(browser, url, `?place=photos#t=${town}&l=photos`);
+      await page.waitForFunction(() => window.__town && window.__town.place, null, { timeout: 60000 });
+      await settle(page);
+      check('place: the panel shows and the catalogue layer is off (invented cones must not confuse)', await page.evaluate(() => !!document.getElementById('place-panel') && !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)));
+      const total = P.photos.length;
+      const realCam = P.photos.filter((p) => p.camera && p.camera.position !== 'demo').length;
+      const counts0 = await page.$eval('.pp-counts', (e) => e.textContent);
+      check('place: the counts say placed out of total, a demo position counts as missing', counts0 === `Punct de fotografiere: ${realCam} din ${total}. Subiect: ${P.photos.filter((p) => p.subject && p.subject.position !== 'demo' && !p.subject.place).length} din ${total}.`, counts0);
+      check('place: nothing is prefilled from the invented positions', await page.evaluate(() => Object.keys(window.__town.place.state()).length === 0));
+      await page.selectOption('.pp select', 'nocam');
+      const nNoCam = await page.locator('.pp-row').count();
+      check('place: the filter "fără punct de fotografiere" lists the photos without a real camera point', nNoCam === total - realCam, `${nNoCam}`);
+      const [ca, cb, cc] = [await page.locator('.pp-row').nth(0).getAttribute('data-code'), await page.locator('.pp-row').nth(1).getAttribute('data-code'), await page.locator('.pp-row').nth(2).getAttribute('data-code')];
+      await page.selectOption('.pp select', 'all');
+      await page.fill('.pp input[type=search]', ca);
+      check('place: the text filter finds a photo by its code', (await page.locator('.pp-row').count()) >= 1 && (await page.locator(`.pp-row[data-code="${ca}"]`).count()) === 1);
+      await page.fill('.pp input[type=search]', '');
+      const rows = { nth: (i) => page.locator(`.pp-row[data-code="${[ca, cb, cc][i]}"]`) };
+      const pos = await page.evaluate((f) => window.__town.screenOf(f), fid);
+      const centre = [pos[0], pos[1]];
+      // A: camera on the ground, then the subject on a building
+      await rows.nth(0).click();
+      check('place: choosing a photo arms the camera point first', (await page.evaluate(() => window.__town.place.mode())) === 'cam');
+      const camPx = [centre[0] + 130, centre[1] + 90];
+      await page.mouse.click(camPx[0], camPx[1]);
+      await settle(page);
+      check('place: the first click sets the camera point and arms the subject', (await page.evaluate(() => window.__town.place.mode())) === 'sub' && !!(await page.evaluate((c) => window.__town.place.state()[c]?.cam, ca)));
+      const camScene = await page.evaluate((c) => window.__town.place.sceneOf(window.__town.place.state()[c].cam), ca);
+      const back = await page.evaluate(([x, z]) => window.__town.place.screenOf(x, z), camScene);
+      check('place: the camera point lies under the click (screen distance, px)', Math.hypot(back[0] - camPx[0], back[1] - camPx[1]) < 15, JSON.stringify([back, camPx])); // 15 px: a click on a roof hits the roof, above the ground that this check projects
+      await page.mouse.click(centre[0], centre[1]);
+      await settle(page);
+      const stA = await page.evaluate((c) => window.__town.place.state()[c], ca);
+      const b = buildingsFile[String(fid)];
+      const expectOsm = b.parent && groupsFile[b.parent] && groupsFile[b.parent].fids.length > 1 ? b.parent : b.osm;
+      check('place: a click on a building stores its OSM reference (a group: the id of the group)', !!stA.sub && stA.sub.osm === expectOsm, `${stA.sub?.osm} vs ${expectOsm}`);
+      check('place: the cone is drawn (own group in the scene)', await page.evaluate((c) => window.__town.place.drawn().includes(c), ca));
+      // B: the camera alone, with a direction by hand
+      await rows.nth(1).click();
+      await page.mouse.click(camPx[0] - 60, camPx[1] + 20);
+      await settle(page);
+      await page.keyboard.press('Escape');
+      await page.fill('input[data-act=dir]', '250');
+      await page.dispatchEvent('input[data-act=dir]', 'change');
+      const stB = await page.evaluate((c) => window.__town.place.state()[c], cb);
+      check('place: a camera point can be set alone, with a direction by hand', !!stB.cam && !stB.sub && stB.dir === 250, JSON.stringify(stB));
+      // C: the subject alone, a lost building (point only)
+      await rows.nth(2).click();
+      await page.click('[data-act=set-sub]');
+      await page.check('input[data-act=gone]');
+      await page.mouse.click(centre[0], centre[1]);
+      await settle(page);
+      const stC = await page.evaluate((c) => window.__town.place.state()[c], cc);
+      check('place: "clădirea nu mai există" stores the point only', !!stC.sub && stC.sub.osm === undefined && !stC.cam && stC.gone === true, JSON.stringify(stC));
+      // clear one of the two
+      await rows.nth(0).click();
+      await page.click('[data-act=clear-cam]');
+      const stA2 = await page.evaluate((c) => window.__town.place.state()[c], ca);
+      check('place: clearing the camera point keeps the subject', !stA2.cam && !!stA2.sub);
+      await page.mouse.click(1, 1); // no mode armed here (the subject is set): the click must not change anything
+      await page.click('[data-act=set-cam]');
+      await page.mouse.click(camPx[0], camPx[1]);
+      await settle(page);
+      check('place: a cleared point can be set again', !!(await page.evaluate((c) => window.__town.place.state()[c].cam, ca)));
+      check('place: the counts follow', (await page.$eval('.pp-counts', (e) => e.textContent)).startsWith(`Punct de fotografiere: ${realCam + 2} din`));
+      // export
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.pp-foot button:first-child')]);
+      const tmp = await dl.path();
+      const csvBytes = readFileSync(tmp);
+      const csv = csvBytes.toString('utf8');
+      const lines = csv.replace(/^\uFEFF/, '').trim().split('\r\n');
+      check('place: the export has a BOM, the contract headers and `;`', csvBytes[0] === 0xef && csvBytes[1] === 0xbb && csvBytes[2] === 0xbf && lines[0] === 'Cod inventariere;Lat (punct fotografiere);Lng (punct fotografiere);Direcție (grade);Lat (subiect);Lng (subiect);OSM (subiect)' && dl.suggestedFilename() === 'photo-cameras.csv');
+      check('place: the export has the three photos of the tool and no invented one', lines.length === 4 && !/;demo/.test(csv), `${lines.length - 1} rows`);
+      if (outDir) {
+        writeFileSync(join(outDir, 'photo-cameras.csv'), csvBytes);
+        const shown = await page.evaluate(() => { const pl = window.__town.place; const st = pl.state(); return Object.fromEntries(Object.entries(st).map(([c, e]) => [c, { cam: e.cam && pl.sceneOf(e.cam), sub: e.sub && pl.sceneOf(e.sub), osm: e.sub?.osm }])); });
+        writeFileSync(join(outDir, 'shown.json'), JSON.stringify(shown, null, 1));
+      }
+      // reload keeps the work; the catalogue layer stays off
+      await page.reload();
+      await page.waitForFunction(() => window.__town && window.__town.place, null, { timeout: 60000 });
+      await settle(page);
+      check('place: a reload loses nothing (localStorage)', await page.evaluate(([a, b2, c]) => { const s = window.__town.place.state(); return !!s[a]?.cam && !!s[a]?.sub && !!s[b2]?.cam && !!s[c]?.sub; }, [ca, cb, cc]));
+      // import the same file into an empty tool
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.waitForFunction(() => window.__town && window.__town.place, null, { timeout: 60000 });
+      check('place: the state is empty after the store is cleared', await page.evaluate(() => Object.keys(window.__town.place.state()).length === 0));
+      await page.setInputFiles('.pp-foot input[type=file]', { name: 'photo-cameras.csv', mimeType: 'text/csv', buffer: csvBytes });
+      await page.waitForFunction(() => Object.keys(window.__town.place.state()).length === 3, null, { timeout: 5000 });
+      const again = await page.evaluate(() => window.__town.place.csv());
+      check('place: the exported file loads again and exports the same bytes', again === csv);
+      check('place: no console errors (tool)', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
   }
 } finally {
   await browser.close();

@@ -1,0 +1,39 @@
+# Brief P01, contract v2.34: first draft of the local positions for the places of the Pixeldust catalogue (Brașov).
+# status: proposed everywhere. The catalogue wins over these values when it has its own. The data will change; the draft shows the process.
+# Left out for weak evidence: E-HOTEL-CONTINENTAL, E-HOTEL-COROANA, E-CINEMA-ASTRA, E-BURZENLANDER-HOF, E-BOTH-MULLER, E-SALON-HILD,
+#   E-CASTELUL-DE-APA, E-APEDUCT-TAMPA, E-TELECABINA-TAMPA (two OSM stations), S-GHEORGHIU-DEJ, S-SUISUL-CASTELULUI, S-FANARILOR, S-PICTOR-ANDREESCU,
+#   S-CARAMIDARIEI, S-CAPRIOAREI (no OSM line with this name in the crop).
+# Known conflicts, left out on purpose: E-CASA-JEKELIUS (catalogue: Str. Michael Weiss, LMI: Republicii 17), E-CAZARMA-ARTILERIE ("Cercul Militar" is only an alternative name).
+# Lost places (gone year in the catalogue, or lost: true here) never get a building.
+
+E-BISERICA-NEAGRA: {osm: way/866090450, status: proposed, note: "OSM name, LMI BV-II-m-A-11412.01 and Overture agree"}
+E-POARTA-SCHEI: {osm: way/39201270, status: proposed, note: "OSM landmark model with the same name"}
+E-POARTA-ECATERINEI: {osm: way/39201232, status: proposed, note: "OSM landmark model with the same name"}
+E-BASTIONUL-TESATORILOR: {osm: way/37576374, status: proposed, note: "OSM landmark model with the same name"}
+E-SINAGOGA: {osm: way/270789225, status: proposed, note: "OSM name Sinagoga Beth Israel; the catalogue has the German alt name Israelitischer Tempel"}
+E-BISERICA-SF-MARTIN: {osm: way/272050174, status: proposed, note: "OSM name and LMI BV-II-m-A-11394 (Biserica evanghelica Sf. Martin) agree"}
+E-HANUL-ROSU: {osm: way/271102983, status: proposed, note: "LMI node BV-II-m-A-11318 Hanul Rosu lies in this outline; the name is not in OSM"}
+E-OLIMPIA: {osm: way/271055679, status: proposed, note: "OSM name Cladirea Olimpia, LMI BV-II-m-B-21054; the catalogue entity also covers the rink"}
+E-MODAROM: {osm: way/39035387, status: proposed, note: "OSM and Overture name Modarom; a historic shop may stand on another site"}
+E-LICEUL-UNIREA: {osm: way/287509453, status: proposed, note: "OSM name Colegiul National Unirea; the historic school may stand elsewhere"}
+E-MAGAZINUL-UNIVERSAL: {osm: way/24278716, status: proposed, note: "OSM name STAR, Overture Magazinul Universal Star, Str. Bălcescu 62"}
+E-BANCA-SASEASCA: {osm: way/271099850, status: proposed, note: "LMI BV-II-m-B-11595 Fosta Banca Nationala Saseasca lies in this outline"}
+E-BALCESCU-58-60: {osm: way/271442299, status: proposed, note: "OSM address Bălcescu 58 (the entity is 58-60; no. 60 is way/167235873)"}
+E-LUNGA-56: {osm: way/272858361, status: proposed, note: "OSM address Str. Lungă 56; address match only, the historic numbering may differ"}
+E-SCOALA-GIMNASTICA: {lat: 45.638187, lng: 25.587150, status: proposed, note: "Point of LMI BV-II-m-B-11520 (Fosta scoala de gimnastica si desen, azi Liceu sportiv); the node has no building"}
+E-FUNICULAR-TAMPA: {lost: true, status: proposed, note: "Lost: the catalogue state is demolished, no year of loss; no position yet"}
+E-MONUMENTUL-MILENIULUI: {lost: true, status: proposed, note: "Lost: the catalogue state is demolished, no year of loss; no position yet"}
+S-PIATA-GEORGE-ENESCU: {lat: 45.643261, lng: 25.59033, status: proposed, note: "Middle of the OSM line way/24409279 (Piața George Enescu) inside 800 m of the centre"}
+S-MURESENILOR: {lat: 45.644063, lng: 25.589292, status: proposed, note: "Middle of the OSM line way/747989048 (Strada Mureșenilor) inside 800 m of the centre"}
+S-PIATA-SFATULUI: {lat: 45.642399, lng: 25.588551, status: proposed, note: "Middle of the OSM line way/37650332 (Piața Sfatului) inside 800 m of the centre"}
+S-CASTELULUI: {lat: 45.642142, lng: 25.595602, status: proposed, note: "Middle of the OSM line way/23486230 (Strada Castelului) inside 800 m of the centre"}
+S-NICOLAE-BALCESCU: {lat: 45.64217, lng: 25.593797, status: proposed, note: "Middle of the OSM line way/44955867 (Strada Nicolae Bălcescu) inside 800 m of the centre"}
+S-POLITEHNICII: {lat: 45.643892, lng: 25.594746, status: proposed, note: "Middle of the OSM line way/27335534 (Strada Politehnicii) inside 800 m of the centre"}
+S-DOBROGEANU-GHEREA: {lat: 45.643026, lng: 25.598501, status: proposed, note: "Middle of the OSM line way/279530432 (Strada Constantin Dobrogeanu Gherea) inside 800 m of the centre"}
+S-POARTA-SCHEI: {lat: 45.640301, lng: 25.589042, status: proposed, note: "Middle of the OSM line way/1393267068 (Strada Poarta Schei) inside 800 m of the centre"}
+S-GRIGORAS-DINICU: {lat: 45.640853, lng: 25.590609, status: proposed, note: "Middle of the OSM line way/23486481 (Strada Grigoraș Dinicu) inside 800 m of the centre"}
+S-POSTAVARULUI: {lat: 45.642998, lng: 25.593788, status: proposed, note: "Middle of the OSM line way/243036913 (Strada Postăvarului) inside 800 m of the centre"}
+S-TIBERIU-BREDICEANU: {lat: 45.641234, lng: 25.596126, status: proposed, note: "Middle of the OSM line way/258084716 (Aleea Tiberiu Brediceanu) inside 800 m of the centre"}
+S-LUNGA: {lat: 45.646593, lng: 25.588663, status: proposed, note: "Middle of the OSM line way/362108784 (Strada Lungă) inside 800 m of the centre"}
+S-MICHAEL-WEISS: {lat: 45.643179, lng: 25.59134, status: proposed, note: "Middle of the OSM line way/24830886 (Strada Michael Weiss) inside 800 m of the centre"}
+S-REPUBLICII: {lat: 45.643366, lng: 25.592649, status: proposed, note: "Middle of the OSM line way/23235073 (Strada Republicii) inside 800 m of the centre"}

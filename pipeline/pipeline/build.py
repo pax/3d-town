@@ -142,16 +142,23 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
     return items
 
 
+AERIAL_EXPORT_HOOK = None       # set by `pipeline aerial-export` (aerial_export.hook); None in a normal build
+
+
 def build_town(town_yaml, out_dir=None):
     """Build one town. town.yaml `sources_lock: <file name>` (optional) names the lock copy of this town's pins, in the folder of
     `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
     lock = cfg.get("sources_lock")
-    if not lock:
-        return _build_town(town_yaml, out_dir, cfg)
-    saved, fetch.LOCK = fetch.LOCK, fetch.LOCK.with_name(lock)
+    saved = fetch.LOCK
+    if lock:
+        fetch.LOCK = fetch.LOCK.with_name(lock)
     try:
-        return _build_town(town_yaml, out_dir, cfg)
+        manifest = _build_town(town_yaml, out_dir, cfg)
+        if cfg.get("photos") and not AERIAL_EXPORT_HOOK:       # (`aerial-export` writes no release, so it adds no photos) brief P01, contract v2.34: the same function as the `photos` command, so both give the same bytes
+            from . import photos as photos_mod
+            manifest = photos_mod.run(town_yaml, out_dir or REPO / "viewer/public/towns" / cfg["id"], REPO)
+        return manifest
     finally:
         fetch.LOCK = saved
 
@@ -348,6 +355,8 @@ def _build_town(town_yaml, out_dir, cfg):
     # The sea comes from the coastline, not from a water polygon: without it the tree stage reads dark water as crowns (Constanța, 2026-12-21).
     wet = water if not sea else (sea["geom"] if water is None or water.is_empty else water.union(sea["geom"]))
     aerial_extra = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
+    if AERIAL_EXPORT_HOOK:      # brief 95: `aerial-export` stops the build here and writes the aerial layers
+        return AERIAL_EXPORT_HOOK(cfg, e0, n0, crs, osm_src, buildings, aerial_extra)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)

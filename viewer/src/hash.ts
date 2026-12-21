@@ -30,7 +30,10 @@ const fxPct = (v: number | undefined, max: number): number => Math.min(max, Math
 
 export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
-/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off&l=layers` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
+/** `f=` value of a link. Encoded: a photo code can hold an apostrophe or a space (contract v2.34). */
+export const encodePhotoId = (id: string): string => encodeURIComponent(id).replace(/'/g, '%27');
+
+/** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off&l=layers&f=photo` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [
     `t=${encodeURIComponent(s.town)}`,
@@ -54,6 +57,7 @@ export function encodeHash(s: ViewState): string {
   ];
   const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
   if (ls.length) parts.push(`l=${ls.join(',')}`);
+  if (s.photo) parts.push(`f=${encodePhotoId(s.photo)}`);
   if (s.winter) parts.push('w=1');
   if (s.tracks) parts.push('k=1');
   return parts.join('&');
@@ -116,6 +120,8 @@ export function decodeHash(hash: string): Partial<ViewState> {
   if (Object.keys(fx).length) out.fx = fx;
   const info = l.filter((v) => !layerKeys.includes(v as LineKind) && !(FAR_TOKENS as readonly string[]).includes(v));
   if (info.length) out.layers = info;
+  const f = params.get('f');
+  if (f && f.length <= 200 && !/[\u0000-\u001f]/.test(f)) out.photo = f;      // contract v2.34: an unknown id is ignored when the link opens
   if (params.get('w') === '1') out.winter = true;
   if (params.get('k') === '1') out.tracks = true;
   return out;

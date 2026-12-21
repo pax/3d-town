@@ -126,7 +126,7 @@ def add_tint(glb, tint, node_name="terrain"):
 def add_cover(glb, cover, prefix="ovt_"):
     """Brief T07: give every node whose name starts with `prefix` the same base colour texture (the RGBA PNG `cover["png"]`) and its own TEXCOORD_0. The texture
     covers the local box `cover["box"]` = (x0, y0, x1, y1) (metres, y north), row 0 = the north edge; a vertex outside the box reads the edge texel. The RGB is
-    the colour of the ground; the alpha is the wooded share (scene contract vA.2). The viewer multiplies the vertex colour by the texture."""
+    the colour of the ground; the alpha is the wooded share (scene contract v2.35). The viewer multiplies the vertex colour by the texture."""
     magic, version, _ = struct.unpack("<4sII", glb[:12])
     assert magic == b"glTF" and version == 2
     jlen, _ = struct.unpack("<I4s", glb[12:20])
@@ -315,7 +315,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
     `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building.
     `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.31).
-    `ortho` (an area scene with `aerial: {ground_photo: true}`, brief T07): the dict of `aerial.ground_photo`; it writes `ortho.webp` (scene contract vA.2)."""
+    `ortho` (an area scene with `aerial: {ground_photo: true}`, brief T07): the dict of `aerial.ground_photo`; it writes `ortho.webp` (scene contract v2.35)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals"), cover=overview.get("cover")))
@@ -353,7 +353,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     }
     if town.get("kind") == "area":      # scene contract v2.31: written only for an area
         manifest["kind"] = "area"
-    if overview.get("cover"):       # scene contract vA.2
+    if overview.get("cover"):       # scene contract v2.35
         c = overview["cover"]
         manifest["stats"]["overview_cover"] = {"mpp": c["mpp"], "size": c["size"], "png_bytes": len(c["png"]), "alpha": "wooded", "wooded_share": round(c["wooded_share"], 4)}
     if trails:

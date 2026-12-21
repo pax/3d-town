@@ -133,6 +133,10 @@ for t in towns:
             lic = L.get("licence") or ""
             if (lic == "none stated" or "permission:" in lic) and not L.get("approval"):
                 errs.append(f"layers.json: layer {L['id']} has licence '{lic}' and no approval in its meta file")
+    # Licence gate (contract v2.34): photos.json holds texts of the catalogue team; it needs `approval`
+    pp = os.path.join(root, "photos.json")
+    if os.path.isfile(pp) and not json.load(open(pp, encoding="utf-8")).get("approval"):
+        errs.append("photos.json: no approval (town.yaml photos.approval)")
     names = " ".join(s.get("name", "") for s in m.get("sources", [])).lower()
     # EUBUCCO is required only when a height of the release comes from it (town.yaml heights.source none: no EUBUCCO)
     uses_eubucco = any(k.startswith("eubucco") for k in m.get("stats", {}).get("by_height_method", {}))

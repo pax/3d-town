@@ -13,11 +13,12 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { decodeHash, encodeHash, wrapDeg } from './hash';
+import { TILT_MIN, decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
 import { createLayers } from './layers';
+import { createPhotos } from './photos';
 import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
@@ -293,7 +294,7 @@ async function start(): Promise<void> {
     centre: () => ({ x: cam.view.cx, z: cam.view.cz }),
     requestRender: () => requestRender(),
     onChange: (on) => {
-      state.layers = on;
+      state.layers = [...on, ...(photosCtl.on() ? ['photos'] : [])];
       scheduleHash();
     },
     onLoaded: () => {
@@ -301,6 +302,29 @@ async function start(): Promise<void> {
         infoCard.show();      // brief 92: the address line can come from a layer feature
         layersCtl.showJoined($('card'), selectionFids() ?? []);
       }
+    },
+  });
+  const photosCtl = createPhotos({ // brief P02, contract v2.34
+    scene,
+    camera: () => cam.camera,
+    canvas,
+    manifest: town.manifest,
+    base: `${root}${townId}`,
+    groundAt: (x, z, fallback) => groundHeightAt(town, x, z, fallback),
+    requestRender: () => requestRender(),
+    onChange: ({ on, photo }) => {
+      state.layers = [...layersCtl.on(), ...(on ? ['photos'] : [])];
+      state.photo = photo;
+      scheduleHash();
+    },
+    focus: (x, y, z, zoom, animate) => focusPoint(x, y, z, zoom, animate),
+    look: (bearing, cx, cz) => cam.animateTo({ bearing, tilt: TILT_MIN, cx, cz, zoom: Math.max(cam.view.zoom, 3) }, 700),
+    selectBuilding: (fid) => {
+      const sel = pickSelection(town.buildings, groups, null, fid);
+      select(sel?.fid ?? fid, true, sel?.group ?? null);
+    },
+    onLoaded: () => {
+      if (state.selected !== null) photosCtl.showOnCard($('card'), selectionFids() ?? []);
     },
   });
   const state: ViewState = {
@@ -322,6 +346,7 @@ async function start(): Promise<void> {
     tracks: !!tracks && !!initial.tracks,
     route: null,
     layers: initial.layers,
+    photo: initial.photo ?? null,
   };
   if (initial.layers?.length) layersCtl.setOn(initial.layers);
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
@@ -387,6 +412,7 @@ async function start(): Promise<void> {
     scheduleHash();
     scheduleSettle();
     layersCtl.viewMoved();
+    photosCtl.viewMoved();
   };
 
   // ---- tiles and shadow follow the view (schema 2) ----
@@ -423,6 +449,7 @@ async function start(): Promise<void> {
     log('first view over');
     void infoCard.load();
     void layersCtl.load();
+    void photosCtl.load();
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -481,7 +508,10 @@ async function start(): Promise<void> {
     if (fid === null) group = null;
     state.selected = fid;
     state.group = group;
-    if (fid !== null) $('pincard').hidden = true;
+    if (fid !== null) {
+      $('pincard').hidden = true;
+      photosCtl.closeCard();      // a building card and a photo card never stack
+    }
     renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
     if (reveal && fid !== null) revealAboveCard(fid, reveal !== 'jump');
@@ -508,7 +538,8 @@ async function start(): Promise<void> {
    */
   const phoneLayout = window.matchMedia('(max-width: 600px)');
   function freeArea(): { left: number; right: number; top: number; bottom: number } {
-    const card = $('card');
+    const tool = document.getElementById('place-panel');      // brief P03: the placement tool
+    const card = tool && !tool.hidden ? tool : !$('photocard').hidden ? $('photocard') : $('card');      // the photo card sits over the building card
     const shown = !card.hidden;
     const rect = card.getBoundingClientRect();
     return {
@@ -544,6 +575,26 @@ async function start(): Promise<void> {
     const btn = $('card-locate');
     const pos = state.selected === null ? null : screenOf(state.selected);
     btn.hidden = pos === null || inFree(pos, freeArea());
+  }
+  /** Brief P02: bring the ground point (x, y, z) into the middle of the free map area, zooming in to `zoom` at least. */
+  function focusPoint(x: number, y: number, z: number, zoom: number, animate: boolean): void {
+    const from = { ...cam.view };
+    cam.set({ zoom: Math.max(cam.view.zoom, zoom), cx: x, cz: z });
+    const rect = canvas.getBoundingClientRect();
+    const free = freeArea();
+    const tx = (free.left + free.right) / 2;
+    const ty = (free.top + free.bottom) / 2;
+    for (let i = 0; i < 3; i++) {
+      const v = new Vector3(x, y, z).project(cam.camera);
+      const px = rect.left + ((v.x + 1) / 2) * rect.width;
+      const py = rect.top + ((1 - v.y) / 2) * rect.height;
+      if (Math.hypot(tx - px, ty - py) < 3) break;
+      cam.panByPixels(tx - px, ty - py);
+    }
+    if (!animate) return;
+    const to = { ...cam.view };
+    cam.set(from);
+    cam.animateTo(to, 450);
   }
   $('card-locate').addEventListener('click', () => {
     if (state.selected !== null) revealAboveCard(state.selected);
@@ -603,7 +654,9 @@ async function start(): Promise<void> {
       }
       dl.append(dt, dd);
     }
-    layersCtl.showJoined(card, group ? (groups.get(group)?.fids ?? [fid]) : [fid]);
+    const shownFids = group ? (groups.get(group)?.fids ?? [fid]) : [fid];
+    layersCtl.showJoined(card, shownFids);
+    photosCtl.showOnCard(card, shownFids);
   }
   $('card-close').addEventListener('click', () => select(null));
   $('card-back').addEventListener('click', () => {
@@ -1056,7 +1109,11 @@ async function start(): Promise<void> {
     };
   }
   if (layersCtl.has) $('info-layers').hidden = false;
-  if (trails || layersCtl.has) {
+  if (photosCtl.has) {      // brief P02: the switch row shows when photos.json has loaded; its count comes from the file
+    const photoBox = $('photo-layer').querySelector<HTMLInputElement>('input')!;
+    photoBox.addEventListener('change', () => photosCtl.setOn(photoBox.checked));
+  }
+  if (trails || layersCtl.has || photosCtl.has) {
     layersBtn.hidden = false;
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
@@ -1064,6 +1121,7 @@ async function start(): Promise<void> {
       if (!layersMenu.hidden) {
         if (trails) fillTrailLegend();
         if (layersCtl.has) void layersCtl.load();
+        if (photosCtl.has) void photosCtl.load();
       }
     });
     document.addEventListener('pointerdown', (e) => {
@@ -1314,6 +1372,7 @@ async function start(): Promise<void> {
     else if (k === 'PageDown') cam.set({ tilt: cam.view.tilt - 3 });
     else if (k === 'Escape') {
       if (!panel.hidden) panel.hidden = true;
+      else if (!$('photocard').hidden) photosCtl.close();
       else {
         select(null);
         selectRoute(null);
@@ -1334,7 +1393,22 @@ async function start(): Promise<void> {
     return hit && fid !== null ? { fid, distance: hit.distance } : null;
   }
   const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
+  /** Brief P03: the nearest building or ground point under a screen position, with the OSM reference of the building (a group: the id of the group). */
+  function placeHit(clientX: number, clientY: number): { x: number; y: number; z: number; osm?: string } | null {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
+    raycaster.setFromCamera(ndc, cam.camera);
+    const hit = raycaster.intersectObjects([...town.pickMeshes, ...terrainMeshes(town)], false)[0];
+    if (!hit) return null;
+    const fid = town.pickMeshes.includes(hit.object as Mesh) ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    const sel = fid === null ? null : pickSelection(town.buildings, groups, null, fid);
+    const osm = sel ? sel.group ?? town.buildings.get(sel.fid)?.osm ?? undefined : undefined;
+    return { x: hit.point.x, y: hit.point.y, z: hit.point.z, ...(osm ? { osm } : {}) };
+  }
   function pickAt(clientX: number, clientY: number): void {
+    if (placer?.click(clientX, clientY)) return;      // brief P03: the placement tool uses the click
+    const shot = photosCtl.cameraAt(clientX, clientY);      // the camera point of a historical photo
+    if (shot && photosCtl.openPhoto(shot)) return;
     const pin = layersCtl.pinAt(clientX, clientY);
     if (pin) {
       if (pin.feature.fid !== undefined) {
@@ -1397,6 +1471,7 @@ async function start(): Promise<void> {
     }
     endFirstView();
     layersCtl.setOn(h.layers ?? []);
+    photosCtl.setOn(!!h.layers?.includes('photos'), false);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     if (trails) {
@@ -1413,6 +1488,7 @@ async function start(): Promise<void> {
     }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
+    photosCtl.openLink(h.photo, h.cx === undefined);
   });
   if (town.tiles) {
     // First view: the overview is on screen already. Wait for the tile under the view centre and the tile of a linked
@@ -1437,6 +1513,8 @@ async function start(): Promise<void> {
   }
   setOverlayState(state.overlay);
   if (selectFromLink(initial, true)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
+  if (initial.layers?.includes('photos')) photosCtl.setOn(true, false);
+  photosCtl.openLink(initial.photo, !linkHasCamera);      // waits for photos.json
   renderer.shadowMap.needsUpdate = true;
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
@@ -1449,6 +1527,32 @@ async function start(): Promise<void> {
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
   if (notice) toast(notice, 4500);
+
+  // Brief P03: the placement tool of historical photos. `?place=photos` in the page address loads it; without it, no code of the tool loads.
+  let placer: { click: (x: number, y: number) => boolean } | null = null;
+  if (new URLSearchParams(location.search).get('place') === 'photos') {
+    void (async () => {
+      await photosCtl.load();
+      const data = photosCtl.data;
+      const og = m.origin;
+      if (!data || og?.lon === undefined || og.lat === undefined || og.east === undefined || og.north === undefined) {
+        toast('Această localitate nu are fotografii istorice pentru plasare.', 5000);
+        return;
+      }
+      const mod = await import('./photo-place');
+      const ctl = mod.createPlacer({
+        scene, canvas, townId, origin: { lon: og.lon, lat: og.lat, east: og.east, north: og.north }, photos: data,
+        pick: placeHit, groundAt: (x, z, f) => groundHeightAt(town, x, z, f), requestRender: () => requestRender(),
+        focus: (x, y, z, zoom) => focusPoint(x, y, z, zoom, true),
+        hideLayer: () => { photosCtl.setOn(false); photosCtl.close(); },
+      });
+      placer = ctl;
+      (window as unknown as { __town: Record<string, unknown> }).__town.place = {
+        ...ctl,
+        screenOf: (x: number, z: number) => ctl.screenOf(x, z, cam.camera),
+      };
+    })();
+  }
 
   const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle);
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
@@ -1495,6 +1599,8 @@ async function start(): Promise<void> {
     aerial: (): Town['aerial'] => town.aerial,
     /** The information layers (brief 81): `layers`, `on()`, `shown(id)`, `screenOfPin(id)`, `set(id, on)` (tests). */
     layers: layersCtl,
+    /** The historical photos (brief P02): `data`, `markers()`, `openedId()`, `on()`, `setOn(v)` (tests). */
+    photos: photosCtl,
     /** The search (brief 82): `stats`, `entries()`, `query(q)` (tests). */
     search: searchCtl,
     /** The distinct vertex colours (sRGB hex) of building `fid` on every mesh that holds it (tests). */

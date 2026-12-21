@@ -233,7 +233,7 @@ def overview_trees(forest_points, coarse, seed, tiling):
 OVERVIEW_AREA_WATER_MIN_M = 6.0       # an area overview keeps water at least this wide: a river (8 m) stays, a stream (2.5 m) drops out
 
 
-COVER_MPP = 4.0           # an area overview carries its land cover as a texture: metres of ground for one pixel (brief T07, scene contract vA.2)
+COVER_MPP = 4.0           # an area overview carries its land cover as a texture: metres of ground for one pixel (brief T07, scene contract v2.35)
 COVER_SUPERSAMPLE = 2     # the masks are drawn at this factor and averaged, so that an edge is antialiased
 
 
