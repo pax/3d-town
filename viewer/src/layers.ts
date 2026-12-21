@@ -63,7 +63,7 @@ export function anchorOf(f: Pick<LayerFeature, 'label' | 'lines'>): { xz: [numbe
 }
 
 /** One colour for each layer, by its place in `layers.json`. */
-export const LAYER_COLOURS = ['#c9473d', '#2d7fd1', '#2f9e6b', '#e8962b', '#8a4fbf', '#14919b', '#b5578a', '#6b7a1f'];
+export const LAYER_COLOURS = ['#c9473d', '#2d7fd1', '#2f9e6b', '#e8962b', '#8a4fbf', '#14919b', '#b5578a', '#6b7a1f', '#a65e2e', '#c9a400', '#44546a', '#3a3fa8', '#d02fa5'];      // brief 93: 13, for the 12 layers of a town
 /** A layer with more pins than this shows only the pins nearest to the view centre (measured in the report of brief 81). */
 export const PIN_LIMIT = 200;
 const PIN_PX = 18;
