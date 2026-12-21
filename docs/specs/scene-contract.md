@@ -428,6 +428,16 @@ The briefs and reports T02 to T06 call this section `vA.1`, its placeholder numb
 - **Pin card of a free point** (v2.23): the `Adresă` field, when it passes the rule of step 2, shows under the title and not in the field list. No source note: the card names the layer already.
 - The search is unchanged.
 
+## v2.33: a join mode for each layer (accepted 2026-12-21, brief 93)
+
+- **`JOIN_MODE`** (a table in `pipeline/pipeline/layers.py`; no key in `town.yaml` or in the GISint meta file; the default is `identity`):
+  - `identity`: the rules of v2.23 to v2.30 (`osm`, `lmi`, `inside`, then `within`).
+  - `place`: a hit by `osm`, `lmi` or `inside` is written as `join: "within"`: the feature is located at the building and is not the building (no name, no LMI status, no search title). The `precision_m` limit of v2.30 still applies to a hit by position. An `osm` match that the source made (the source matched the address) is kept whatever `precision_m` says.
+  - `none`: no join. The feature stays free and keeps its circle, also in an outline and also within 5 m of one.
+- **Table:** `stops: none`, `permits: place`, `schools: place`. Every other layer, also an unknown one: `identity`.
+- **Empty cover:** a layer whose files cover 0 % of the town box is left out of `layers.json` (no empty layer in the menu); `layers-pin` warns and pins nothing for it. A layer with no file at all in GISint, or with no pin, still stops the command or the build.
+- **Build stats:** `stats.<layer>.joined` is as before; in a `place` layer the hits count under `within`.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -466,3 +476,4 @@ The briefs and reports T02 to T06 call this section `vA.1`, its placeholder numb
 - v2.30 (2026-12-21, accepted, brief 91): `join` may be `within` (a point in a building outline, any `coord_quality`; location, not identity); no circle for any joined feature; a part "În această clădire (poziție aproximativă)" on the building card. A point outside every outline but at most 5 m (`WITHIN_NEAR_M`, assumed) from one joins the nearest such building by `within` too (a shop point on the pavement by the facade).
 - v2.31 (2026-12-21, track T, merged from branch `trails`; `vA.1` in the T briefs): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`; optional private `tracks.json` and link key `k=`.
 - v2.32 (2026-12-21, accepted, brief 92): one address line on the card (OSM address; else the address of a joined layer feature with its source, `within` marked approximate; else `near_street`); optional `near_street` on an `info.json` record without `addr`. A street named after a date with its year is no address with a number.
+- v2.33 (2026-12-21, accepted, brief 93): a join mode for each layer (`identity`, `place`, `none`) in a table in the pipeline; a layer with 0 % cover is left out.
