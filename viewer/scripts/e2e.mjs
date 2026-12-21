@@ -734,26 +734,63 @@ try {
     const b1 = await tr(page, 'batches');
     check('trails: the layer switch hides the hiking lines and clears their selection', b1.filter((b) => b.name.startsWith('hiking')).every((b) => !b.visible) && b1.find((b) => b.name === 'lift')?.visible !== false && (await tr(page, 'route')) === null);
     check('trails: the link lists the layer that is off', (await hash(page)).includes('l=hiking'), await hash(page));
+    if (!(await page.isHidden('#layers'))) await page.click('#btn-layers'); // the menu has grown with the sliders and may cover the line: close it first
     pos = await tr(page, 'screenOfLine', single.id); // the first click may have framed the route: the view moved
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
     check('trails: a hidden line cannot be picked', (await tr(page, 'route')) === null);
-    await page.click('#btn-layers'); // a click on the map closed the menu
+    if (await page.isHidden('#layers')) await page.click('#btn-layers'); // a click on the map closes the menu (the click may land on the menu itself, which has grown with the sliders)
     await page.check('#layers [data-layer="hiking"] input');
     await page.check('#layers [data-key="winter"] input');
     await settle(page);
     check('trails: the winter switch sets w=1 and the winter class', (await hash(page)).includes('w=1') && (await page.evaluate(() => document.documentElement.classList.contains('winter'))) && (await tr(page, 'winter')) === true);
     // far view (brief T07): the land cover texture on the overview, the layer "Curbe de nivel" and its link token
     check('far view: the overview terrain carries the land cover texture', !manifest.stats?.overview_cover || (await page.evaluate(() => window.__town.look())).cover === true);
-    check('far view: the menu has "Curbe de nivel", off by default', !(await page.$eval('#layers [data-key="contours"]', (e) => e.hidden)) && !(await page.isChecked('#layers [data-key="contours"] input')) && (await page.evaluate(() => window.__town.look())).contours === false);
+    check('far view: the menu has "Curbe de nivel", off by default', !(await page.$eval('#layers [data-key="contours"]', (e) => e.hidden)) && !(await page.isChecked('#layers [data-key="contours"] input')) && (await page.evaluate(() => window.__town.look())).contours === 0);
+    check('far view: the sliders are hidden while their layers are off, and the relief is on at 100 %', (await page.$eval('#layers [data-fx="contours"]', (e) => e.hidden)) && !(await page.$eval('#layers [data-fx="relief"]', (e) => e.hidden)) && (await page.isChecked('#layers [data-key="relief"] input')) && Math.abs((await page.evaluate(() => window.__town.look())).hill - 0.18) < 1e-6);
     await page.check('#layers [data-key="contours"] input');
     await settle(page);
-    check('far view: the switch turns the contour lines on and writes the token contours to l=', (await page.evaluate(() => window.__town.look())).contours === true && /l=[^&]*contours/.test(await hash(page)), await hash(page));
+    check('far view: the switch turns the contour lines on and writes the token contours to l=', (await page.evaluate(() => window.__town.look())).contours === 1 && /l=[^&]*contours/.test(await hash(page)), await hash(page));
     await page.uncheck('#layers [data-key="contours"] input');
     await settle(page);
-    check('far view: the switch turns them off again and the token goes', (await page.evaluate(() => window.__town.look())).contours === false && !(await hash(page)).includes('contours'), await hash(page));
+    check('far view: the switch turns them off again and the token goes', (await page.evaluate(() => window.__town.look())).contours === 0 && !(await hash(page)).includes('contours'), await hash(page));
     await page.check('#layers [data-key="contours"] input');
     await settle(page);
+    // sliders (brief T07 part E): the slider moves the uniform and the link carries the value; the keyboard works; the sliders have a label
+    await page.fill('#layers [data-fx="contours"] input', '60');
+    await page.fill('#layers [data-fx="relief"] input', '150');
+    await settle(page);
+    const lk = await page.evaluate(() => window.__town.look());
+    check('far view: the contour slider moves the uniform (60 % -> 0.6)', Math.abs(lk.contours - 0.6) < 1e-6 && !(await page.$eval('#layers [data-fx="contours"]', (e) => e.hidden)), JSON.stringify(lk));
+    check('far view: the relief slider moves the hill shading (150 % -> 1.5 times)', Math.abs(lk.hill - 0.27) < 1e-6, JSON.stringify(lk));
+    check('far view: the link carries the values: contours:60 and relief:150', /l=[^&]*contours:60/.test(await hash(page)) && /l=[^&]*relief:150/.test(await hash(page)), await hash(page));
+    await page.focus('#layers [data-fx="contours"] input');
+    await page.keyboard.press('ArrowRight');
+    await settle(page);
+    check('far view: the keyboard moves the slider by one step (65 %)', Math.abs((await page.evaluate(() => window.__town.look())).contours - 0.65) < 1e-6 && /contours:65/.test(await hash(page)), await hash(page));
+    check('far view: each slider has an accessible label', (await page.$$eval('#layers .fx input[type="range"]', (els) => els.every((e) => (e.getAttribute('aria-label') ?? '').length > 3))) === true);
+    await page.uncheck('#layers [data-key="relief"] input');
+    await settle(page);
+    check('far view: the relief switch off removes the hill shading and the link says relief:0', (await page.evaluate(() => window.__town.look())).hill === 0 && /relief:0/.test(await hash(page)), await hash(page));
+    await page.check('#layers [data-key="relief"] input');
+    await page.fill('#layers [data-fx="relief"] input', '100');
+    await page.fill('#layers [data-fx="contours"] input', '60');
+    await settle(page);
+    check('far view: relief back at 100 % leaves no token', !(await hash(page)).includes('relief'), await hash(page));
+    if (manifest.files?.ortho) {
+      await page.check('#layers [data-key="ortho"] input');
+      await page.waitForFunction(() => window.__town.look().orthoLoaded && window.__town.look().ortho > 0, null, { timeout: 60000 });
+      await page.fill('#layers [data-fx="ortho"] input', '60');
+      await page.check('#layers [data-fx="orthobw"] input');
+      await settle(page);
+      const lo = await page.evaluate(() => window.__town.look());
+      check('far view: the photo slider mixes the photo (60 %) and the grey switch sets the grey tones', Math.abs(lo.ortho - 0.6) < 1e-6 && lo.orthoBw === 1 && /ortho:60,orthobw/.test(await hash(page)), JSON.stringify(lo) + (await hash(page)));
+      await page.uncheck('#layers [data-fx="orthobw"] input');
+      await page.uncheck('#layers [data-key="ortho"] input');
+      await settle(page);
+      check('far view: the photo switch off: no mix, no token', (await page.evaluate(() => window.__town.look())).ortho === 0 && !(await hash(page)).includes('ortho'), await hash(page));
+    }
+    if (!(await page.isHidden('#layers'))) await page.click('#btn-layers');
     pos = await tr(page, 'screenOfLine', single.id);
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
@@ -761,10 +798,10 @@ try {
     const href = page.url();
     const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await ctx2.newPage();
-    await p2.goto(href.replace(/&l=[^&]*/, '') + (lift ? '&l=lift,contours' : '&l=contours'));
+    await p2.goto(href.replace(/&l=[^&]*/, '') + (lift ? '&l=lift,contours:60,relief:150' : '&l=contours:60,relief:150'));
     await p2.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
     await settle(p2);
-    check('far view: the link restores the contour lines', (await p2.evaluate(() => window.__town.look())).contours === true);
+    check('far view: the link restores the contour lines', Math.abs((await p2.evaluate(() => window.__town.look())).contours - 0.6) < 1e-6 && Math.abs((await p2.evaluate(() => window.__town.look())).hill - 0.27) < 1e-6);
     check('trails: the link restores the selection, the layers and the winter look', (await tr(p2, 'route')) === single.routes[0] && (await tr(p2, 'winter')) === true && (!lift || (await tr(p2, 'layers')).lift === false), `${await tr(p2, 'route')} ${await tr(p2, 'winter')}`);
     check('trails: the restored card shows', await p2.isVisible('#route-card'));
     await p2.reload();

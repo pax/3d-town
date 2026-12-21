@@ -263,7 +263,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Brief T06: own GPX tracks as a private heat overlay (`trails.md` §12; guide `docs/guide/own-tracks.md`), tested with synthetic tracks only (2026-12-19).
 - [ ] Own tracks, left: test with real GPX (type codes, jump rule, 200 m trim circle); FIT and TCX; with `--allow-private` the manifest on the host still lists `tracks.json`; frame time with 200 activities in motion.
 - [x] The step between the overview and a loaded tile: land cover texture and canopy grain (brief T07, `trails.md` §13).
-- [ ] T07 left: frame time and pictures on a real GPU; decide the ortho trial (gain 1.25, a 2 to 4 m shift against OSM, bluish cast); shrink the overview (+322 KB gzip over the 1.0 MB target; UV from the world position would save about 60 KB).
+- [x] T07 follow-up: tree patch edge, contour lines, skirt, photo colour and shift (part D); sliders and grey switch (part E) (2026-12-21, `trails.md` section 13).
+- [ ] T07 left: frame time and pictures on a real GPU; shrink the overview (+322 KB gzip over the 1.0 MB target; UV from the world position would save about 60 KB); `ortho.webp` is 4.2 MB (a lower quality or 3 m for one pixel would cut it); the photo is 4 to 5 m off OSM far from the resort (a shift field needs more outlines or the roads); open ground of the photo is bluer than the palette; a thin dark seam where tile and overview terrain differ in height.
 - Waits for owner: upload of `ortho.webp` (2.49 MB) to a public host. AIGA has not confirmed the licence of the service.
 - [ ] Wider extent: a square of about 16 × 15 km holds the approaches from Brașov, Râșnov and Timișu de Jos (report T01 §A.0). Not measured as a build.
 - [ ] Assumed values to check on the ground or on photos: piste band width (30 m), pylon heights, the snow line of the winter look.

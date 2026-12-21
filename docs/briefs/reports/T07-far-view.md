@@ -43,3 +43,31 @@ Pictures: `.../trails-T07/shots/` with `before/` and `B3/` (after A and B), `B3-
 
 ## Not done
 - Real GPU pictures and frame times. 1 m photo in the viewer. Shift correction of the photo. Winter look on the photo.
+
+# Part D and E (follow-up, 2026-12-21)
+
+The owner saw the result and asked for four fixes (D) and sliders and a grey switch for the ground layers (E). Spec: `docs/specs/trails.md` section 13 ("Part D", "Part E"). Contract: `scene-contract.md` vA.2.
+
+## Part D: four fixes
+1. **Tree patch edge.** A 256 × 256 mask of the loaded tiles (distance to an unloaded neighbour, 180 m) feeds the cone vertex shader (the cone shrinks, staggered by a hash) and the ground shader (the crown pattern comes in). No fade between two loaded tiles; no fade at the scene edge. The overview crowns are now six-sided cones seen from above: dark, light tip, light north-west side, shadow to the south-east. Mean tone against the tile with trees (measured, six points, 160 m): 0.1 to 0.4 % (zoom 0.585), 0.2 to 0.8 % (zoom 0.15). Pictures: `shots/D1/edge-before-after.png` (before above, after below), `shots/D1-winter/edge-crop.png`.
+2. **Contour lines.** 250 m lines about 2 px, strength 0.8; 50 m lines about 1 px, strength 0.45; the 50 m lines go first (gone at 4 px between lines, the 250 m lines at 3 px). Colour from the ground luminance (light tan on forest, dark brown on meadow and snow). Pictures: `shots/D1-contours/`, `shots/D1-winter-contours/`.
+3. **Skirt.** One flat dark tone for every terrain wall (world normal y under 0.25), with no effect on it. Pictures: `shots/D1/skirt.png`, `shots/D1/skirtClose.png` (loaded tiles).
+4. **Ground photo.** (a) Colour graded in the pipeline: gain (2.0, 1.7, 1.4), gamma (1.6, 1.2, 1.6); wooded mean (62, 80, 87) → (86, 120, 76), palette (86, 120, 76); open mean (83, 100, 98) → (130, 155, 92), palette (135, 157, 119). The viewer gain is gone. `ortho.webp` grows from 2.49 MB to 4.22 MB (more contrast to code). (b) Shift: the three fits (+2.0, −1.25) m with 31,966 outline points, (−3.25, +1.0) m with 2,343, (−2.0, −3.25) m with 870, all trusted. One global shift: the mean weighted by points, (+1.55, −1.15) m. **Residual** (fit minus applied, same data): resort (+0.45, −0.10) m; south-east (−4.80, +2.15) m; south-west (−3.55, −2.10) m. The resort is the place that matters (448 of 506 outlines); the far places stay 4 to 5 m off. A field was not used: 44 and 14 outlines are too few (assumed). The image is moved in whole 0.5 m source pixels.
+
+## Part E: sliders and effects
+Menu rows "Relief" (0 to 200 %), "Curbe de nivel" (0 to 100 %), "Ortofoto" (0 to 100 %), switch "Alb-negru". All are uniforms. Link grammar `l=ortho:60,contours,relief:150,orthobw` (viewer only; `trails.md` section 13). Keyboard: range inputs with step 5, `aria-label`, `aria-valuetext`; the global arrow-key pan now ignores a focused range input (the first e2e run showed that the arrow key moved the camera and not the slider). A town shows none of it.
+Pictures: `shots/D1-ortho100/`, `D1-ortho60/`, `D1-ortho30/`, `D1-orthobw/` (home, close, closeIn, side, owner).
+
+## Checks
+- Files that differ between the release with the photo before (`C1`) and after (`D1`): `ortho.webp` and `manifest.json` only (57 files). All other files are byte-identical, so a default build (no photo) is identical to `A1`.
+- Unit tests, tsc, e2e, pytest: see the final report and the activity log.
+
+## Assumed, not measured
+- Contour strengths, colours and the luminance threshold (chosen from pictures). Gamma limits 0.8 to 1.6. `EDGE_FADE_M` 180 m. The cone shadows near an edge do not fade (assumed invisible).
+- Real GPU: still not done.
+
+## What still looks wrong
+- A thin dark seam where the tile terrain and the overview terrain differ in height (the wall shows). It was brown, it is now dark green.
+- The photo: open ground stays bluer than the palette (B 92 against 119); the clearings look yellow-green. The shift is 4 to 5 m off far from the resort. The 4.2 MB file is large.
+- The owner's link at zoom 0.585 loads no tile on 2317 × 1290 (1.59 m per pixel).
+

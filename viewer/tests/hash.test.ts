@@ -93,4 +93,27 @@ describe('hash round trip', () => {
     expect(none.ortho).toBeUndefined();
     expect(decodeHash('#t=x&l=contours').layers).toBeUndefined();
   });
+
+  it('writes and reads the strength of the far-view effects: token:percent, no value = 100 (brief T07 part E)', () => {
+    const h = encodeHash({ ...base, contours: true, ortho: true, fx: { contours: 60, ortho: 30, relief: 150, orthoBw: true } });
+    expect(h).toContain('l=contours:60,ortho:30,orthobw,relief:150');
+    const d = decodeHash(`#${h}`);
+    expect(d.contours).toBe(true);
+    expect(d.ortho).toBe(true);
+    expect(d.fx).toEqual({ contours: 60, ortho: 30, relief: 150, orthoBw: true });
+    expect(d.layers).toBeUndefined();       // none of the tokens is an information layer
+    // 100 is the default: the token has no value. The relief is on by default: only a change is written, and 0 means off.
+    expect(encodeHash({ ...base, contours: true, ortho: true, fx: { contours: 100, ortho: 100, relief: 100 } })).toContain('l=contours,ortho');
+    expect(encodeHash({ ...base, fx: { relief: 100 } })).not.toContain('relief');
+    expect(encodeHash({ ...base, fx: { relief: 0 } })).toContain('l=relief:0');
+    expect(decodeHash('#t=x&l=relief:0').fx).toEqual({ relief: 0 });
+    // the photo options count only when the photo is on
+    expect(encodeHash({ ...base, ortho: false, fx: { ortho: 40, orthoBw: true } })).not.toContain('ortho');
+    // a token without a value, an old link, values out of range, bad values
+    expect(decodeHash('#t=x&l=contours,ortho').fx).toEqual({ contours: 100, ortho: 100 });
+    expect(decodeHash('#t=x&l=ortho:999,contours:150,relief:999').fx).toEqual({ ortho: 100, contours: 100, relief: 200 });
+    expect(decodeHash('#t=x&l=ortho:abc,contours:-5,relief:1.5').contours).toBeUndefined();     // not a token: dropped
+    expect(decodeHash('#t=x&l=osm-water,ortho:60').layers).toEqual(['osm-water']);
+    expect(decodeHash('#t=x&l=lift,osm-water').fx).toBeUndefined();
+  });
 });

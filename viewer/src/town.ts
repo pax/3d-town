@@ -164,7 +164,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
-  if (LOOK.ortho.value === 1 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
+  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
 }
@@ -364,12 +364,13 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
   LOOK.orthoBox.value.set(x0, z0, x1 - x0, z1 - z0);
 }
 
-/** Turn the ground photo on or off: the shader swaps the ground colour, the hill shading drops to half, the forest cones are not drawn (the photo has its trees). */
-export function setOrthoLook(on: boolean): void {
-  LOOK.ortho.value = on ? 1 : 0;
+/** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
+export function setOrthoLook(mix: number, bw = false): void {
+  LOOK.ortho.value = mix;
+  LOOK.orthoBw.value = bw ? 1 : 0;
   for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {
     const m = materials.get(key);
-    if (m) m.visible = !on;
+    if (m) m.visible = mix < 0.7;
   }
 }
 
