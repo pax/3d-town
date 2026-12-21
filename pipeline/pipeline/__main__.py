@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks", "layers-pin"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "layers-pin"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
@@ -43,6 +43,11 @@ def main():
             p.error("tracks needs --gpx <folder>")
         from .tracks import run
         run(a.town, a.gpx, a.release, a.out, a.trim_ends_m, REPO)
+    elif a.command == "aerial-export":      # brief 95: the aerial layers for GISint (--out: parent of aerial-layers/<town>/)
+        from . import build as build_mod
+        from .aerial_export import DEFAULT_OUT, hook
+        build_mod.AERIAL_EXPORT_HOOK = hook(a.out or DEFAULT_OUT)
+        build_mod.build_town(a.town, None)
     elif a.command == "aerial-fetch":
         from .aerial import fetch_town
         fetch_town(a.town)
