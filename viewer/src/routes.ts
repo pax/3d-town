@@ -70,6 +70,7 @@ export interface Route {
   difficulty?: string | null;
   /** Private MTB trails only (trails.md section 14): the source name and the line colour `#rrggbb`. */
   source?: string;
+  url?: string;
   colour?: string;
   lift?: string;
   len_m: number;
@@ -292,6 +293,9 @@ export interface RouteRow {
 
 /** The OSM page of a route key. The key matches `ROUTE_KEY`, so the link is safe. */
 export const osmUrl = (key: string): string => `https://www.openstreetmap.org/${key}`;
+
+/** The page of a private MTB trail at its source. Only a Trailforks trail address passes. */
+export const sourceUrl = (r: Route): string | null => (r.url && /^https:\/\/www\.trailforks\.com\/trails\/[a-z0-9-]+\/$/.test(r.url) ? r.url : null);
 
 /** The rows of the route card. Only the fields that the route has. */
 export function routeRows(r: Route): RouteRow[] {

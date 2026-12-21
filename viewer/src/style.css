@@ -259,3 +259,26 @@ html.winter body, html.winter { --bg: #e8eef3; }
 .pp-foot { display: flex; gap: 6px; flex: none; }
 .pp-tools, .pp-counts, .pp-msg, .pp h2 { flex: none; }
 @media (max-width: 600px) { .pp { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; overflow: auto; border-radius: 14px 14px 0 0; } .pp-list { flex: none; max-height: 18vh; } }
+
+/* Table of the bike trails (trails.md section 14) */
+#trail-list { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); bottom: calc(var(--credit-h, 26px) + 10px); width: min(640px, calc(100vw - 80px)); z-index: 8; display: flex; flex-direction: column; padding: 10px 12px; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,.25); font-size: 13px; }
+#trail-list header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#trail-list h2 { margin: 0; font-size: 16px; }
+#trail-count { color: var(--muted); }
+#trail-list-close { margin-left: auto; width: 36px; height: 36px; border: 0; background: transparent; font-size: 24px; cursor: pointer; }
+#trail-filter { flex: none; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; }
+#trail-list .rows { overflow: auto; margin-top: 8px; }
+#trail-list table { width: 100%; border-collapse: collapse; }
+#trail-list th { position: sticky; top: 0; background: #fff; text-align: left; padding: 0; }
+#trail-list th button { padding: 6px; border: 0; background: transparent; font: inherit; font-weight: 650; cursor: pointer; white-space: nowrap; }
+#trail-list th[aria-sort=ascending] button::after { content: ' ↑'; }
+#trail-list th[aria-sort=descending] button::after { content: ' ↓'; }
+#trail-list td { padding: 6px; border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#trail-list td:first-child { white-space: normal; }
+#trail-list td button { padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+#trail-list tbody tr { cursor: pointer; }
+#trail-list tbody tr:hover { background: rgba(45,127,209,.08); }
+#trail-list tbody tr[aria-current] { background: rgba(45,127,209,.18); }
+#trail-list a { color: var(--accent); }
+@media (max-width: 600px) { #trail-list { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); } }
+#trail-list .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }

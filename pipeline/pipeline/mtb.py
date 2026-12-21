@@ -49,6 +49,8 @@ def add_trails(routes, features, to_local, half, terrain, elevation0):
                "len_m": int(round(sum(float(d[-1]) for d, _z in profs))), "min_m": int(round(float(h.min()))), "max_m": int(round(float(h.max())))}
         if re.fullmatch(r"#[0-9a-f]{6}", p.get("color") or ""):
             rec["colour"] = p["color"]
+        if p.get("url"):
+            rec["url"] = p["url"]
         if len(ids) == 1:       # one piece in the drawing direction of the source: it is its own chain
             up, down = trails.climb_descent(profs)
             rec.update(chain=[[ids[0], 0]], climb_m=int(round(up)), descent_m=int(round(down)))
@@ -75,6 +77,8 @@ def run(town_yaml, trails_file, release, out):
     b = json.dumps(routes, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "routes.json").write_bytes(b)
     manifest.update(id=out.name, private=True)
+    manifest["sources"].append({"name": "Trailforks (MTB trails)", "release": "saved by the owner", "licence": "no open licence; private preview only",
+                                "credit": "Trasee MTB: Trailforks", "url": "https://www.trailforks.com/"})
     manifest["files"]["routes"] = {"path": "routes.json", "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b), "gzip_bytes": len(gzip.compress(b, 6))}
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     log.info("mtb: %d of %d trails touch the scene; routes.json %d bytes in %s", used, len(features), len(b), out)

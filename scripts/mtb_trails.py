@@ -4,7 +4,8 @@
     python3 scripts/mtb_trails.py tmp/trailforks towns/poiana-brasov/private/mtb [--bbox W,S,E,N] [--no-smooth]
 
 Input folder: map responses saved by the owner from the browser (.json, a FeatureCollection with
-`geometry.encodedpath`) and GPX files of the tf-gpx bookmarklet. The script makes no network request.
+`geometry.encodedpath`) and GPX files of the tf-gpx bookmarklet.
+An optional `links.json`, [[trail name, page address], ...], gives the page of each trail. The script makes no network request.
 The output is derived from Trailforks, also after smoothing (docs/specs/trails.md section 10):
 keep it in a private folder and out of a public release.
 """
@@ -64,7 +65,26 @@ def read_gpx(path):
     name = (tag("name")[0].text or path.stem) if tag("name") else path.stem
     for suffix in (" Multi-Use Trail", " Mountain Biking Trail"):   # page title -> trail name
         name = name.split(suffix)[0]
-    yield {"name": name}, [(float(e.get("lon")), float(e.get("lat"))) for e in tag("trkpt")]
+    link = next((e.get("href") for e in tag("link")), None)
+    yield {"name": name, "link": link}, [(float(e.get("lon")), float(e.get("lat"))) for e in tag("trkpt")]
+
+
+def add_links(trails, links):
+    """Set `url` where the address is certain: the address ends in the trail id, or the name occurs once in both lists."""
+    by_name = {}
+    for name, url in links:
+        by_name.setdefault(" ".join(name.split()).casefold(), set()).add(url)
+    urls = {u for us in by_name.values() for u in us}
+    count = {}
+    for p, _ in trails:
+        key = " ".join(p["name"].split()).casefold()
+        count[key] = count.get(key, 0) + 1
+    for p, _ in trails:
+        key = " ".join(p["name"].split()).casefold()
+        own = [u for u in urls if p.get("tf_id") and u.endswith(f"-{p['tf_id']}/")]
+        same = by_name.get(key, set())
+        if own or (count[key] == 1 and len(same) == 1):
+            p["url"] = (own or list(same))[0]
 
 
 def check_map(trails):
@@ -95,8 +115,10 @@ def main():
     a = ap.parse_args()
     box = [float(v) for v in a.bbox.split(",")] if a.bbox else None
 
+    links_file = a.src / "links.json"
+    links = json.loads(links_file.read_text("utf-8")) if links_file.exists() else []
     found = {}   # JSON first: it has the id and the grade, so it wins over a GPX of the same trail name
-    files = sorted(a.src.glob("*.json")) + sorted(a.src.glob("*.gpx"))
+    files = sorted(f for f in a.src.glob("*.json") if f != links_file) + sorted(a.src.glob("*.gpx"))
     for f in files:
         try:
             items = list(read_json(f) if f.suffix == ".json" else read_gpx(f))
@@ -105,6 +127,8 @@ def main():
             continue
         names = {p["name"].casefold() for p, _ in found.values()}
         for p, pts in items:
+            if link := p.pop("link", None):
+                links.append([p["name"], link])
             if len(pts) < 2 or (f.suffix == ".gpx" and p["name"].casefold() in names):
                 continue
             if box and not any(box[0] <= x <= box[2] and box[1] <= y <= box[3] for x, y in pts):
@@ -115,6 +139,7 @@ def main():
 
     trails = [(p | {"len_m": round(length_m(pts))}, pts if a.no_smooth else smooth(pts))
               for p, pts in sorted(found.values(), key=lambda t: t[0]["name"].casefold())]
+    add_links(trails, links)
     a.out.mkdir(parents=True, exist_ok=True)
     fc = {"type": "FeatureCollection", "private": True, "source": "Trailforks (saved by the owner)", "smoothed": not a.no_smooth,
           "features": [{"type": "Feature", "properties": p,
@@ -124,7 +149,7 @@ def main():
     (a.out / "check.svg").write_text(check_map(trails), "utf-8")
     for p, _ in trails:
         print(f'{p["len_m"] / 1000:6.2f} km  {p["name"]}')
-    print(f'{len(trails)} trails -> {a.out}/trails.geojson, check.svg')
+    print(f'{len(trails)} trails, {sum("url" in p for p, _ in trails)} with a link -> {a.out}/trails.geojson, check.svg')
 
 
 if __name__ == "__main__":

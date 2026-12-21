@@ -20,11 +20,12 @@ import { createInfoCard } from './info';
 import { createLayers } from './layers';
 import { createPhotos } from './photos';
 import { createSearch } from './search';
+import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
-import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
+import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -663,10 +664,12 @@ async function start(): Promise<void> {
   });
 
   // ---- routes: selection and card (area scene) ----
+  let trailList: ReturnType<typeof createTrailList> | null = null;
   function clearRoute(): void {
     if (state.route === null) return;
     state.route = null;
     trails?.select(null);
+    trailList?.mark(null);
     $('route-card').hidden = true;
   }
   /** Select a route by its key, or none. A route and a building are never selected together. */
@@ -682,6 +685,7 @@ async function start(): Promise<void> {
     if (state.selected !== null) select(null);
     state.route = key;
     trails.select(key);
+    trailList?.mark(key);
     renderRouteCard(key);
     requestRender();
     scheduleHash();
@@ -706,8 +710,10 @@ async function start(): Promise<void> {
     renderProfile(r);
     $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.${r.source ? ` Traseu din ${r.source}, netezit; copie privată.` : ''}`;
     const a = $<HTMLAnchorElement>('route-osm');
-    a.hidden = !ROUTE_KEY.test(key);
-    if (!a.hidden) a.href = osmUrl(key);
+    const href = ROUTE_KEY.test(key) ? osmUrl(key) : sourceUrl(r);
+    a.hidden = !href;
+    if (href) a.href = href;
+    a.textContent = r.source ? `Vezi pe ${r.source}` : 'Vezi pe OpenStreetMap';
   }
   /** Frame the selected route (brief T05 item 5). The free area is the screen without the card: above the sheet on a phone, right of the card elsewhere.
    *  A route that is mostly outside it moves into it, and the view zooms out when the route is larger than the free area. */
@@ -723,9 +729,11 @@ async function start(): Promise<void> {
     const rect = canvas.getBoundingClientRect();
     const cardRect = $('route-card').getBoundingClientRect();
     const phone = phoneLayout.matches;
+    const list = $('trail-list');
+    const listLeft = list.hidden ? rect.width - 54 : list.getBoundingClientRect().left - rect.left;      // the open table covers the right side
     const free = phone
       ? { l: 8, r: rect.width - 60, t: 56, b: Math.max(120, cardRect.top - rect.top - 12) }
-      : { l: cardRect.right - rect.left + 16, r: rect.width - 70, t: 16, b: rect.height - 40 };
+      : { l: cardRect.right - rect.left + 16, r: listLeft - 16, t: 16, b: rect.height - 40 };
     const project = (): { x: number; y: number }[] =>
       pts.map(([x, y, z]) => {
         const v = new Vector3(x, y, z).project(cam.camera);
@@ -736,7 +744,7 @@ async function start(): Promise<void> {
     });
     const q = project();
     const inside = q.filter((p) => p.x >= free.l && p.x <= free.r && p.y >= free.t && p.y <= free.b).length / q.length;
-    if (inside >= (phone ? 0.95 : 0.5)) return;
+    if (inside >= (phone || !list.hidden ? 0.95 : 0.5)) return;
     const from = { ...cam.view };
     for (let pass = 0; pass < 2; pass++) {      // the ground height under the view centre changes with the pan, so the second pass corrects the first
       const b = bbox(project());
@@ -1029,6 +1037,16 @@ async function start(): Promise<void> {
         layersBtn.setAttribute('aria-expanded', 'false');
       }
     });
+  }
+
+  // ---- table of the bike trails (trails.md section 14) ----
+  if (trails && Object.values(trails.data.routes).some((r) => r.kind === 'bike')) {
+    trailList = createTrailList(trails.data.routes, (key) => {
+      if (!trails!.on.bike) applyLayer('bike', true);
+      selectRoute(key);
+      frameRoute(key);
+    });
+    trailList.mark(state.route ?? null);
   }
 
   // ---- credits ----
