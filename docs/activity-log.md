@@ -951,6 +951,14 @@
 
 ## Area scenes (track T: trails, ski slopes, lifts)
 
+### 2026-12-21 — Brief T07: far view of Poiana Brașov (land cover texture, canopy grain, relief, contour lines, orthophoto trial)
+
+- **Done:** (A) the overview terrain of an area carries a 4 m RGBA land cover texture (alpha = wooded share). (B) shader: canopy grain, hill shading, layer "Curbe de nivel". (C) layer "Ortofoto" from a separate `ortho.webp`, off by default. Spec `trails.md` §13, contract vA.2, report `docs/briefs/reports/T07-far-view.md`.
+- **Measured:** PNG 263,932 B; overview gzip 841,663 → 1,164,219 B. Colour difference overview to tile: 0.2 to 0.5 % at five points. Mean tone of the grain against the tile with trees: 0.3 to 0.9 % (first guess 2.5 to 3.1 %). Fetch: 16 requests, 273.7 MB. `ortho.webp` 2 m: 2.49 MB; 1 m: 8.17 MB. Image shift against OSM outlines: 2.3 to 3.8 m at three places. Brașov and Sibiu: same bytes. Frame time in software GL (home view): 333 ms before, 417 ms after.
+- **Decided:** the vertex colour of the overview is white and the texture holds the full colour (a flat PNG stays small; the alternative, ground variation in vertex colours, needs a division per pixel and a larger PNG). The overview gap tone differs from the tile gap tone, because the overview gap also stands for the cone shadows (measured, not assumed).
+- **Hard:** the owner's close link (zoom 0.585) loads tiles only on a viewport taller than about 1,700 px (`LOAD_MPP` 1.2); the pictures use zoom 1.17 on 1,600 × 1,000.
+- **Not done:** a run on a real GPU in Chrome.
+
 ### 2026-12-18 — Track opened; feasibility of Poiana Brașov measured (brief T01); design written
 
 - **Done:** branch `trails` in the worktree `../3d-town-trails`. Brief and report T01 (Sonnet agent, 18 minutes, 211k tokens). Spec `docs/specs/trails.md`, contract section vA.1, briefs T02 to T04, the trail platform rule in `CLAUDE.md`.

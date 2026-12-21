@@ -153,3 +153,31 @@ Each entry names the brief, the measurement and the reason. A line in section 2 
 - **T06: one record for each continuous piece.** `tracks[]` holds one record for each piece of an activity inside the scene (an activity that leaves and enters the square gives several). `activities` counts the activities with at least one piece. The records are sorted by kind, year, coordinates: the order does not depend on file names.
 - **T06: opacity depends on the number of activities.** Section 12 says "low opacity". Rule now: `clamp(1.1 / sqrt(activities), 0.1, 0.5)` (5 activities 0.49, 25: 0.22, 100 and more: 0.11 to 0.1). Reason: at a fixed 0.3 the 200-activity picture saturated on every marked route (report T06, picture 200-summer/massif). Draw order 2.5: over the hiking core (2), under the lift cables (3), so that a pass along a marked route stays visible.
 - **T06: `deploy.sh`.** The flag is `--allow-private`. It lets a release that lists tracks pass the check; `tracks.json` is still excluded from every rsync step.
+
+## 13. Far view (brief T07)
+
+Status: built, 21 December 2026. Report: `docs/briefs/reports/T07-far-view.md`. Contract: `scene-contract.md` section vA.2. Labels: **measured** (a command gave the number) or **assumed** (my choice).
+
+**Why.** From the home view and wider, the overview showed the land cover as vertex colours on a 40 m grid: the forest edges and the piste bands were blurred, no tree was visible, and the relief was hard to read. A loaded tile showed trees on a square patch with a hard edge.
+
+**Land cover texture (pipeline, part A).**
+- The overview terrain pieces `ovt_<tile>` of an area carry one RGBA texture over the scene square: 4 m for one pixel, 1,750 px for 7 km. RGB is the ground colour that a loaded tile shows from above. Alpha is the wooded share (255 = forest ground). The vertex colour is white.
+- The classes and their order are those of the tile: bare ground (`scene.ground_colour`), `green` with the piste bands, `forest`, water, then the flat overview surfaces. All water polygons enter the texture, also the streams under 6 m wide: a stream is a faint line and does not break into dashes (the 6 m rule of section 11 still applies to the overview geometry `ovs_`).
+- Cost, measured: PNG 263,932 B. Overview gzip 841,663 B → 1,164,219 B (+322,556 B: the PNG and the UV of 49 pieces). This is over the target of section 2 (1.0 MB). The first-view budget of the viewer reads `gzip_bytes` of the manifest, so it accounts for it.
+- Colour difference between the overview and a loaded tile, mean of 9 × 9 pixels at the screen centre, tilt 60°, zoom 0.45 against 3.5 (measured): built ground 0.2 %, wooded ground 0.4 %, meadow 0.5 %, piste band 0.4 %, water 0.3 %. Target: under 2 %.
+- A town builds to the same bytes: Brașov and Sibiu rebuilt, every file equal to the T02 release (the two manifests differ in fields that other branches added: `thumb_camera`, `info`).
+
+**Canopy grain, relief, contour lines (viewer, part B).** All of it is in the shader hook of the winter look (`patchWinter` in `town.ts`). Only an area scene is patched.
+- Grain: one crown for each cell of 14 m (`forest.SPACING_M`), jittered by ±0.4 cell, crown radius 2.6 to 3.8 m (`forest.sizes`). The crown tones are three multipliers of the ground colour, from the cone palette; the ground between the crowns is darker. The overview takes the share from the texture alpha. A loaded tile takes it from the layer `forest` (all wooded); there the crowns are the cone meshes, so the shader draws only the ground between them.
+- The pattern fades to its mean tone where one cell is smaller than 3.5 px, and is gone under 1.5 px (screen derivative of the world position), so that it does not shimmer. At the home view (5.5 m for one pixel) the cell is 2.5 px: the grain is faint.
+- Mean tone, measured: the first constants (gap 0.62, 0.70, 0.66) gave an overview 2.5 to 3.1 % brighter than the tile with its trees. The overview gap tone is now (0.531, 0.606, 0.558) and the tile gap tone stays (0.62, 0.70, 0.66). Six wooded points spread over the scene, 160 m patch, tilt 80°: difference 0.4 to 0.9 % at 2 m for one pixel, 0.3 to 0.8 % when the grain is fully faded (zoom 0.15). Winter look: 1.6 to 2.2 % (the tile has frost on its cones).
+- Patch edge: the edge of the tree patch of the owner's close link is no longer visible as a step of tone. The cones meet blobs of the same mean tone. No fade of the tree instances and no extra tile load was needed.
+- Hill shading: light from the north-west at 45°, `HILL_STRENGTH` = 0.18 at the top of the file (range ±18 % of the tone). It goes on `terrain`, `green`, `forest`, `pistes`, `roads`, `water`, `rails` and the overview surfaces, so that a band and the ground round it keep one tone.
+- Contour lines: layer "Curbe de nivel", off by default, link token `contours` in `l=`. A line each 50 m, a line each 250 m stronger, from the world height plus `origin.elevation`. Width about 1 px (screen derivative); a line fades out when two lines come closer than 7 to 4 px. Colour: light brown in summer, dark blue-grey in winter, stronger in winter.
+- Winter look: the grain contrast is halved, the contour lines are darker.
+
+**Ground photo (part C, a trial).** Layer "Ortofoto", off by default, link token `ortho`. See `scene-contract.md` vA.2 for the file. The photo replaces the ground colour of every ground material (not on the skirt walls); the grain and the forest cones are off; the hill shading keeps half of its strength. The photo gets a gain of 1.25 (assumed from pictures: it is darker than the palette under the same light). The release file is a separate file. A build without `aerial: {ground_photo: true}` has no trace of it. The upload of `ortho.webp` needs the owner's yes: AIGA has not confirmed the licence of the service (`docs/data-sources.md`).
+
+**Deviations from the brief.**
+- The constant `tiled.OVERVIEW_SOFT_TAPS` and the 3 × 3 stencil of section 11 (T02) are gone: the texture replaces them. The overview forest tone (`forest_tone`, 0.90 and noise) no longer applies to an area.
+- The skirt of the overview terrain is white (not the terrain palette colour), so that the texture does not turn it black. In the picture it is dark green, not brown as before.
