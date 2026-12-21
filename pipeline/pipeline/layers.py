@@ -185,7 +185,7 @@ def _other_name(b, title):
 
 def join_all(feats, buildings, outline_tags):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
-    matches: osm, lmi, inside (exact points only). Return the Counter-like dict of joins."""
+    matches: osm, lmi, inside (exact points only), within (any quality, v2.29: located in, not identity). Return the Counter-like dict of joins."""
     order = sorted(buildings, key=lambda b: b.fid)
     by_osm, by_parent, by_code = {}, {}, {}
     for b in order:
@@ -199,7 +199,7 @@ def join_all(feats, buildings, outline_tags):
     largest = lambda bs: max(bs, key=lambda b: (b.poly.area, -b.fid))
     polys = [b.poly for b in order]
     tree = STRtree(polys)
-    n = {"osm": 0, "lmi": 0, "inside": 0, "free": 0}
+    n = {"osm": 0, "lmi": 0, "inside": 0, "within": 0, "free": 0}
     for f in feats:
         hit, how = None, None
         if f.get("osm") and (by_osm.get(f["osm"]) or by_parent.get(f["osm"])):
@@ -213,6 +213,12 @@ def join_all(feats, buildings, outline_tags):
                    and not _other_name(order[i], f.get("title"))]
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
+        if hit is None:
+            # v2.29: any point in an outline (not a context volume) belongs to the smallest such building; no code or name guard,
+            # because `within` claims the place only
+            cov = [i for i in tree.query(f["p"]) if order[i].kind != "context" and polys[i].covers(f["p"])]
+            if cov:
+                hit, how = order[min(cov, key=lambda i: (polys[i].area, order[i].fid))], "within"
         if hit is not None:
             rp = hit.poly.representative_point()
             f["fid"], f["join"], f["top"], f["rp"] = hit.fid, how, hit.height_m, (rp.x, rp.y)
@@ -313,6 +319,8 @@ def point_changes(feats):
         rules.append("cod LMI")
     if any(f["coord_quality"] == "exact" for f in feats):
         rules.append("poziția punctelor exacte")
+    if any(f.get("join") == "within" for f in feats):
+        rules.append("punct aflat în conturul clădirii, fără identitate")
     base = "Puncte proiectate pe grila scenei"
     return f"{base} și legate de clădiri ({', '.join(rules)})" if rules else base
 
