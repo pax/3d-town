@@ -808,6 +808,35 @@ try {
       const hasLink = await page.evaluate(() => [...document.querySelectorAll('#card-osm a')].some((x) => x.href.startsWith('https://www.openstreetmap.org/')));
       check('info: the Date OSM section links to OpenStreetMap', hasLink);
       check('info: no console errors', errors.length === 0, errors.join(' | '));
+      check('address: an OSM address has no source note', !text.includes('adresă din') && !text.startsWith('lângă'), text);
+      await context.close();
+    }
+    // Brief 92, contract v2.31: the address line has a source when it is not the building's own address.
+    let LL = [];
+    try { LL = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'layers.json'), 'utf8')).layers; } catch { /* no layers */ }
+    const plain = (k) => buildingsFile[k]?.osm && !buildingsFile[k].parent && buildingsFile[k].kind !== 'context';
+    const layerHit = LL.flatMap((l) => l.features.map((f) => ({ l, f }))).find(({ f }) => f.fid !== undefined && f.join !== 'within' && plain(String(f.fid))
+      && !info?.[f.fid]?.addr && /\p{L}{3}.*\s\d+[A-Za-z]?$/u.test((f.fields['Adresă'] ?? '').split(',')[0]));
+    if (!layerHit) console.log('SKIP address from a layer: no building with a layer address and no OSM address');
+    else {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&s=${buildingsFile[layerHit.f.fid].osm}`);
+      await settle(page);
+      await page.waitForFunction(() => /adresă din/.test(document.getElementById('card-addr')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => {});
+      const text = await page.evaluate(() => document.getElementById('card-addr')?.textContent ?? '');
+      check('address: a layer address shows with its source', text.includes('adresă din') && text.startsWith(layerHit.f.fields['Adresă'].replace(/["„”“]/g, '').trim().slice(0, 8)), text);
+      check('address: the layer address needs no switch', (await page.evaluate(() => window.__town.layers.on())).length === 0);
+      check('address: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    const streetFid = info && Object.keys(info).find((k) => info[k].near_street && plain(k) && !LL.some((l) => l.features.some((f) => String(f.fid) === k)));
+    if (!streetFid) console.log('SKIP address from a street: no building with near_street');
+    else {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}&s=${buildingsFile[streetFid].osm}`);
+      await settle(page);
+      await page.waitForFunction(() => /^lângă /.test(document.getElementById('card-addr')?.textContent ?? ''), null, { timeout: 8000 }).catch(() => {});
+      const text = await page.evaluate(() => document.getElementById('card-addr')?.textContent ?? '');
+      check('address: the nearest street shows as "lângă ..."', text === `lângă ${info[streetFid].near_street}`, text);
+      check('address: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
     }
   }
