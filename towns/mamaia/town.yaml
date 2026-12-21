@@ -1,16 +1,25 @@
-# Mamaia: the resort strip between the Black Sea and Lake Siutghiol (brief 94).
-# Extent (measured from the pinned OSM extract): buildings between x 788,000 and 791,500 m, y 308,000 and 316,000 m (EPSG:3844); hotels, beach and gondola inside.
+# Mamaia: the resort strip between the Black Sea and Lake Siutghiol (brief 94). Shape B: an area scene (docs/specs/trails.md).
+# Extent (measured from the pinned OSM extract): buildings between x 788,000 and 791,500 m, y 308,000 and 316,000 m (EPSG:3844); hotels, beach and the gondola inside.
+# Shape A (town scene, no `kind`, forest false, terrain cell 10 m) also builds, but its first view is 4.09 MB against the 3 MB budget (overview 3.4 MB gzip).
 id: mamaia
 name: Mamaia
+kind: area
 centre: {lon: 28.62696, lat: 44.24929}   # EPSG:3844 (789750, 312000): the middle of the box above
 size_m: 9000         # 9 x 9 tiles of 1000 m; the box plus 300 m margin is 4.1 km x 8.6 km, so about 90 % of the square is water or empty
 tile_m: 1000
 buffer_m: 0
-forest: false
+forest: true         # the code requires it for an area scene; the scene holds 152 trees, all on land in tile 0_4
 eubucco_region: RO22   # NUTS 2 Sud-Est, as Constanța
 seed: 1
-layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
-home_camera: {bearing: 0, tilt: 50, zoom: 1.0}
-terrain: {source: glo30}   # GEDTM30 refuses this window: NoData over the sea (43,913 of 137,218 cells)
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # overture-places: no GISint file covers the box, the build leaves it out
+# Home view: the camera stands over the sea and looks west over the strip to Lake Siutghiol. The strip runs left (south) to right (north).
+home_camera: {bearing: 270, tilt: 40, zoom: 0.25, target: [-200, 0]}
+views:   # contract v2.24; scene x east, z south from the centre
+  - {id: sud, name: "Sud: Perla și Aqua Magic", bearing: 270, tilt: 45, zoom: 1.2, cx: 900, cz: 3600}
+  - {id: telegondola, name: "Telegondola", bearing: 300, tilt: 35, zoom: 0.9, cx: 100, cz: 2100}
+  - {id: hoteluri, name: "Hotelurile și Cazinoul", bearing: 270, tilt: 45, zoom: 1.5, cx: -250, cz: 1000}
+  - {id: nord, name: "Mamaia Nord", bearing: 270, tilt: 45, zoom: 1.2, cx: -650, cz: -3500}
+# GEDTM30 refuses this window ("the GEDTM30 window holds NoData cells: stop": 43,913 of 137,218 cells over the sea). GLO-30 holds 0 m over the sea.
+terrain: {source: glo30, cell_m: 20}
 eubucco_transfer: true
 eubucco_fill: true
