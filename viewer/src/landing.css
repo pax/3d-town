@@ -20,6 +20,30 @@ html.landing body { background: #fff; }
 #landing-credit a { color: var(--accent); }
 #message-back { color: var(--accent); }
 
+/* Map (brief 96): from 900 px wide. landing.ts sets the position and size of each card; the list below 900 px stays as above. */
+#landing.map { max-width: 1360px; }
+#landing-stage { position: relative; }
+#landing-unplaced { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+#landing.map #landing-list { display: block; position: relative; height: 100%; pointer-events: none; } /* the list must not cover the dots */
+#landing.map #landing-list li { position: absolute; overflow: hidden; pointer-events: auto; }
+#landing.map #landing-list a { height: 100%; }
+#landing.map #landing-list .pic { position: relative; aspect-ratio: 8 / 5; }
+#landing.map #landing-list .tag { position: absolute; top: 4px; left: 4px; margin: 0; padding: 0 6px; font-size: 11px; background: rgba(227, 238, 240, .92); }
+#landing.map #landing-list .name { padding: 4px 0 0; font-size: 14px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#landing.map #landing-list .facts { padding: 0; min-height: 0; font-size: 11px; line-height: 14px; }
+#landing.map #landing-list li.hot a, #landing.map #landing-list li:hover a { outline: 2px solid var(--accent); outline-offset: 0; }
+#landing-svg { position: absolute; left: 0; top: 0; z-index: 0; }
+#landing.map #landing-list li { z-index: 1; }
+#landing-svg .outline { fill: #eef3f5; stroke: #aebcc4; stroke-width: 1; stroke-linejoin: round; }
+#landing-svg .leader { stroke: #7f95a0; stroke-width: 1; }
+#landing-svg .leader.hot { stroke: var(--accent); stroke-width: 2; }
+#landing-svg .dot { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
+#landing-svg .dot.area { fill: #fff; stroke: var(--accent); stroke-width: 2.5; }
+#landing-svg a:hover .dot, #landing-svg .dot.hot, #landing-svg a.hot .dot { stroke: #111; stroke-width: 2; }
+#landing-svg .hit { fill: transparent; cursor: pointer; }
+#landing-svg .dot-name { font: 600 12px/1 system-ui, sans-serif; fill: #34454d; paint-order: stroke; stroke: #fff; stroke-width: 3px; pointer-events: none; }
+#landing-svg .dot-name.hot { fill: #111; }
+
 @media (max-width: 600px) {
   #landing-list { grid-template-columns: 1fr; }
 }
