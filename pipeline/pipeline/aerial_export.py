@@ -28,8 +28,8 @@ LICENCE = ("ODbL 1.0 (decupat și legat de date OpenStreetMap); ortoimagini MApN
            "serviciul nu declară o licență proprie")
 POSITION_NOTE = ("Pozițiile sunt în cadrul OSM: etapa aeriană scoate decalajul imaginii (decalaj de scenă plus câmp pe blocuri de 150 m) înainte de a "
                  "raporta o poziție. Eroarea rămasă este de circa 2 m (estimare, nu o măsurătoare pe puncte de control).")
-NOT_PUBLIC = ("Stratul nu este pentru publicare până când licența serviciului de ortoimagini este confirmată: înregistrarea setului de date de pe "
-              "data.gov.ro spune CC BY 4.0, serviciul nu spune nicio licență.")
+NOT_PUBLIC = ("Licența: proprietarul proiectului a decis la 2026-12-21 să trateze ortoimaginile ca CC BY 4.0, cum spune înregistrarea setului de date "
+              "de pe data.gov.ro; serviciul de hărți nu declară o licență proprie. Imaginea însăși nu se publică, doar datele derivate.")
 
 
 def _hash(*parts):
