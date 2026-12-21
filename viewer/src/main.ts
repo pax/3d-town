@@ -363,6 +363,15 @@ async function start(): Promise<void> {
     cam.resize(w, h);
     requestRender();
   };
+  // An open card keeps its building in view when the window changes (a phone turns, a side panel opens), after the last resize event.
+  // Not at start: a link with a camera keeps its camera.
+  let revealTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(revealTimer);
+    revealTimer = window.setTimeout(() => {
+      if (state.selected !== null && !$('card').hidden) revealAboveCard(state.selected, false);
+    }, 200);
+  });
 
   // ---- render on demand ----
   let pending = false;
