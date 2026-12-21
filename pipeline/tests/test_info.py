@@ -31,3 +31,18 @@ def test_piece_takes_the_outline_and_output_is_deterministic():
     a, b = build_info(bs, {}, outline), build_info(list(reversed(bs)), {}, outline)
     assert info_text(a) == info_text(b)
     assert set(a["info"]) == {"1", "2"} and a["info"]["1"]["tags"] == {"name:de": "Haus"}
+
+
+def test_near_street_brief_92():
+    from shapely import LineString
+    bs = [_b(1, box(0, 0, 10, 10), "way/1", {}), _b(2, box(0, 100, 10, 110), "way/2", {}),
+          _b(3, box(30, 0, 40, 10), "way/3", {"addr:street": "Strada A", "addr:housenumber": "3"})]
+    roads = [("Strada Far", LineString([(-100, 40), (100, 40)])),       # 35 m from building 1
+             ("Strada Near", LineString([(-100, 25), (100, 25)])),       # 20 m from building 1: the nearer named street wins
+             (None, LineString([(-100, 12), (100, 12)])),                # unnamed, nearer still: never used
+             ("", LineString([(-100, 11), (100, 11)]))]
+    info = build_info(bs, {}, {}, roads)["info"]
+    assert info["1"] == {"near_street": "Strada Near"}
+    assert "2" not in info                                              # nothing within 60 m: no record, no field
+    assert "near_street" not in info["3"]                               # an OSM address: no street line
+    assert build_info(bs, {}, {}, roads)["info"] == build_info(list(reversed(bs)), {}, {}, list(reversed(roads)))["info"]
