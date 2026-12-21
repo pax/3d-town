@@ -213,6 +213,15 @@ export function listPhotos(file: PhotosFile, store: Store, filter: Filter, text:
   });
 }
 
+/** The photo after `sel` in the filtered list. `sel` itself may have left the list (it was just placed): the order of the whole list decides,
+ *  so that a skipped photo does not come back before the end of the list. */
+export function nextPhoto(file: PhotosFile, store: Store, filter: Filter, text: string, sel: string | null): PhotoRec | null {
+  const rows = listPhotos(file, store, filter, text);
+  const order = new Map(sortPhotos(file.photos).map((p, i) => [p.id, i] as const));
+  const at = sel === null ? -1 : order.get(sel) ?? -1;
+  return rows.find((p) => order.get(p.id)! > at) ?? rows[0] ?? null;
+}
+
 // ---- the tool ----
 
 /** What a click on the scene gives: the point (scene metres), the OSM reference of the building under it (a group: the id of the group). */
@@ -506,9 +515,7 @@ export function createPlacer(o: PlacerOpts) {
     const nx = el('button', 'Următoarea fotografie din listă');
     nx.type = 'button';
     nx.addEventListener('click', () => {
-      const rows = listPhotos(o.photos, store, filter, text);
-      const i = rows.findIndex((r) => r.id === sel);
-      const next = rows[i + 1] ?? rows[0];
+      const next = nextPhoto(o.photos, store, filter, text, sel);
       if (next) choose(next.id);
     });
     detail.append(nx);

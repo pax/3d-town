@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CSV_HEAD, createProjector, exportBearing, fromCsv, listPhotos, parseCsv, sceneBearing, toCsv, type Store } from '../src/photo-place';
+import { CSV_HEAD, createProjector, exportBearing, fromCsv, listPhotos, nextPhoto, parseCsv, sceneBearing, toCsv, type Store } from '../src/photo-place';
 import type { PhotosFile, PhotoRec } from '../src/photos';
 
 // Brasov origin of the manifest; the grid is pyproj (EPSG:3844 to EPSG:4326, always_xy) of scene (x, z) = (east, -north) offsets, 5 x 5 over the 2.5 km box.
@@ -111,5 +111,8 @@ describe('the list', () => {
   it('a value set in the tool removes the photo from the filter; the text filter matches code and title', () => {
     expect(listPhotos(file, { a: { cam: { lat: 1, lng: 1 } } }, 'nocam', '').map((p) => p.id)).toEqual(['c', 'd']);
     expect(listPhotos(file, {}, 'all', 'TITLE D').map((p) => p.id)).toEqual(['d']);
+    const c = { c: { cam: { lat: 1, lng: 1 } } };
+    expect(nextPhoto(file, c, 'nocam', '', 'c')?.id).toBe('d');      // `c` was just placed and left the list; the skipped `a` does not come back yet
+    expect(nextPhoto(file, c, 'nocam', '', 'd')?.id).toBe('a');      // the end: from the start
   });
 });
