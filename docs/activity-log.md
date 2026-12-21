@@ -1072,3 +1072,11 @@
 - **Hard:** GEDTM30 refuses the window (NoData over the sea), so the scene uses GLO-30. The e2e script stops with a script error in its route section (`single` is undefined): that section needs a hiking route, and Mamaia has 144 cycle lines and one lift. 119 checks pass before the error. The agent's log ended the same way; the overseer first read it as "0 failures", which was wrong. A try with cycle lines in place of hiking lines passed 128 checks and then failed on the batch names and a timeout; reverted.
 - **Decided:** the area shape, because the town shape fails the first-view budget; the cost is that the viewer treats Mamaia as a mountain scene (winter switch, route cards, loud cycle lines, place labels with car parks). Not uploaded: the e2e does not pass and the hotel heights are wrong.
 - **Open:** no aerial image fetched (no trees, palette roofs): the fetch for a 9 km box needs the owner's yes after an estimate.
+
+### 2026-12-21 — Owner decision: the MApN orthophoto is CC BY 4.0; Mamaia aerial; GISint brief (overseer)
+
+- **Decided (owner, in this session):** "yes, treat the aerial photo as CC BY 4.0". Basis: the dataset record on data.gov.ro. No wait for AIGA. The source notes keep the fact that the service states no licence. The owner gave the same decision in the GISint session. The picture itself stays local; only derived facts are published. Cost of the alternative (waiting): no roof colours, trees or green in a public release.
+- **Mamaia aerial:** 25 requests, 205 MB pinned. Roof colours on: 1,126 of 7,930 roofs trusted; one shift (east −3.5, north −3.0 m); build 151 s. With trees and yard green the build is killed (exit 137): the tree stage holds the 18,200 px photo in memory. Off for Mamaia.
+- **Storage of the photo, measured on the pinned windows:** 5 to 8 MB per km² as PNG at 0.5 m; 4.2 km² a request. Scaled: a municipality of 270 km² 1.5 to 2 GB; Brașov county 27 to 43 GB; Romania 1.2 to 1.9 TB.
+- **GISint:** briefed `gisint-2112`; it wants Brașov first, no new fetch, the order green, roof colour, trees after a hand check of 100 crowns. Brief 95 runs.
+- **Hold:** no upload of the viewer or of Brașov from `main` until 3dro-px0 merges `photos-p02` (the preview runs that branch).
