@@ -5,6 +5,8 @@ export interface HomeCamera {
   bearing: number;
   tilt: number;
   zoom: number;
+  /** Scene contract v2.31: the ground point [x, z] of the home view and the start of the orbit target. Default: the origin. */
+  target?: [number, number];
 }
 
 /** A named view of the town menu (contract v2.24). `cx` and `cz` are local metres, as in the link key `c=`. */
@@ -32,6 +34,10 @@ export interface Manifest {
   id: string;
   name: string;
   built: string;
+  /** The scene origin: `elevation` is the height above sea level of scene y = 0 (metres). */
+  origin?: { elevation?: number };
+  /** Scene contract v2.31: `area` is a mountain scene. Absent: a town. */
+  kind?: 'area';
   size_m: number;
   buffer_m: number;
   home_camera: HomeCamera;
@@ -39,7 +45,18 @@ export interface Manifest {
   views?: NamedView[];
   thumb_camera?: HomeCamera & { cx?: number; cz?: number };
   /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */
-  files: { scene?: { path: string }; overview?: { path: string; bytes?: number; gzip_bytes?: number }; buildings: { path: string; bytes?: number }; info?: { path: string; bytes?: number; gzip_bytes?: number }; layers?: { path: string; bytes?: number; gzip_bytes?: number } };
+  files: {
+    scene?: { path: string };
+    overview?: { path: string; bytes?: number; gzip_bytes?: number };
+    buildings: { path: string; bytes?: number };
+    info?: { path: string; bytes?: number; gzip_bytes?: number };
+    layers?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.31: the routes and the places of an area scene. */
+    routes?: { path: string; bytes?: number; gzip_bytes?: number };
+    places?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
+    tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
+  };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */
   tiles?: {
     tile_m: number;
@@ -133,6 +150,14 @@ export interface ViewState {
   overlay: Overlay;
   /** Aerial switches that are off. Absent or empty: all on. */
   off?: AerialOff[];
+  /** Route layers that are off (area scene, `l=`). Absent or empty: all on. */
+  layersOff?: ('hiking' | 'bike' | 'piste' | 'lift')[];
+  /** Winter look (area scene, `w=1`). */
+  winter?: boolean;
+  /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
+  tracks?: boolean;
+  /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
+  route?: string | null;
   /** Information layers that are on (contract v2.23): the link key `l=`. */
   layers?: string[];
 }

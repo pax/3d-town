@@ -6,6 +6,8 @@ This guide takes you from a clone of the repository to a town that you can turn 
 
 The project builds Romanian town centres and one test town outside Romania (Luxembourg, brief 42). A town in another country needs only `town.yaml` keys (`crs`, `osm`, `heights`, section 5.1) and a country where the OSM extract and a height source exist. Read `porting-gaps.md` before you choose a town outside Romania. Read `sources-worldwide.md` for the data that replaces the Romanian sources.
 
+To see your own GPX tracks on a mountain scene, read `own-tracks.md`.
+
 **Status of each step.** Each command has one of these marks:
 
 - **(run)**: we ran the command for this guide on 15 December 2026 (macOS, Apple silicon). The result is next to it.

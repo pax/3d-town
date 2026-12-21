@@ -16,6 +16,8 @@
 
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
 
+  <div id="labels" aria-hidden="true"></div>
+
   <header id="title">
     <button id="town-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
     <ul id="town-menu" hidden aria-label="Orașe"></ul>
@@ -68,9 +70,24 @@
   </section>
 
   <section id="layers" hidden aria-label="Straturi">
-    <h3>Straturi</h3>
-    <div id="layers-list"></div>
-    <p>Cerc plin: poziție exactă. Cerc gol: poziție aproximativă.</p>
+    <div id="trail-menu" hidden>
+      <h3>Straturi</h3>
+      <label data-layer="hiking"><input type="checkbox" checked /> Trasee turistice</label>
+      <label data-layer="piste"><input type="checkbox" checked /> Pârtii</label>
+      <label data-layer="lift"><input type="checkbox" checked /> Instalații pe cablu</label>
+      <label data-layer="bike"><input type="checkbox" checked /> Biciclete</label>
+      <label data-key="tracks" hidden><input type="checkbox" /> Urmele mele</label>
+      <div id="track-kinds" hidden></div>
+      <h3>Anotimp</h3>
+      <label data-key="winter"><input type="checkbox" /> Iarnă</label>
+      <h3>Legendă (ce se vede pe ecran)</h3>
+      <ul id="trail-legend"></ul>
+    </div>
+    <div id="info-layers" hidden>
+      <h3>Straturi</h3>
+      <div id="layers-list"></div>
+      <p>Cerc plin: poziție exactă. Cerc gol: poziție aproximativă.</p>
+    </div>
   </section>
 
   <section id="legend" hidden aria-label="Legenda sursei înălțimii">
@@ -95,6 +112,15 @@
   </aside>
 
   <aside id="pincard" hidden aria-live="polite"></aside>
+  <aside id="route-card" hidden aria-live="polite">
+    <button id="route-close" type="button" aria-label="Închide fișa traseului">×</button>
+    <h2 id="route-title"></h2>
+    <p id="route-kind"><span id="route-mark"></span><span id="route-kind-text"></span></p>
+    <dl id="route-rows"></dl>
+    <div id="route-profile" hidden></div>
+    <p id="route-note"></p>
+    <p><a id="route-osm" target="_blank" rel="noopener noreferrer">Vezi pe OpenStreetMap</a></p>
+  </aside>
 
   <footer id="credit-line"><span id="credit-text"></span></footer>
 

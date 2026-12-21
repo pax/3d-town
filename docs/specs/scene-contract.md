@@ -375,6 +375,40 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Layer record, optional:** `"geometry": "polygon"` (absent means points) and `"around": [{"id", "title", "kind_label"?}]`.
 - **Viewer:** a polygon layer has a switch in "Straturi" like a point layer (off by default). Lines are thin, one colour for each layer, drawn over the terrain and under the buildings' roofs. A `label` is a small text tag with the title; a click on it opens the same card as a pin (title, kind label, fields, link, credit). `around` features appear as one line in the layer's switch ("în: Municipiul Brașov").
 - **Budget:** the lines of one layer add at most 100 KB gzip to `layers.json` for a 2.5 km town; else the simplification grows to 5 m and the build log says so.
+## v2.31: area scenes — routes, pistes, lifts, places (accepted 2026-12-18, track T; spec `docs/specs/trails.md`)
+
+The briefs and reports T02 to T06 call this section `vA.1`, its placeholder number on the branch `trails`. Every key below is optional; a scene without `kind: area` builds to the same bytes as before.
+
+- **`town.yaml`:** `kind: town | area` (default `town`). `terrain.cell_m` (default 10): the grid step of the tile terrain; the overview cell is 2 × `cell_m`. `home_camera.target: [x, z]` (default the origin). For `kind: area`: check T1 runs on open ground, T7 is information, the forest has a cap for each tile and no release cap, the overview has no forest cones (`trails.md` §2 to §4).
+- **`manifest.json`:** `kind` (absent = `town`); `files.routes` and `files.places` (`path`, `sha256`, `bytes`, `gzip_bytes`); `stats.routes`: `{lines, line_km, by_kind: {hiking, piste, lift, bike}, trees}`; `home_camera.target`.
+- **Tile layers:** `pistes` (draped piste bands, meadow tone, 0.10 m over the terrain, vertex colours, not pickable; the viewer recolours it in the winter look) and `lifts` (support prisms, flat shaded, no NORMAL, not pickable). Overview: `ovs_<tile>` also holds the piste bands.
+- **`routes.json`** (schema 1). Coordinates are scene coordinates `[x, y, z]` in metres, rounded to 0.1 m, flat in one array; `y` is the terrain height, or the cable height for a lift.
+
+```json
+{
+  "schema": 1,
+  "lines": {
+    "12": {"kind": "hiking", "osm": "way/123", "xyz": [0.0, 12.3, -40.0, 9.1, 13.0, -52.4], "len_m": 15.4, "routes": ["relation/456"]}
+  },
+  "routes": {
+    "relation/456": {"kind": "hiking", "name": "Poiana Brașov – Vf. Postăvaru", "ref": null, "network": "lwn",
+      "mark": {"colour": "red", "shape": "cross", "osmc": "red:white:red_cross"},
+      "len_m": 6400, "len_full_m": 6400, "min_m": 1020, "max_m": 1780,
+      "chain": [[12, 0], [13, 1]], "climb_m": 790, "descent_m": 30, "lines": [12, 13]},
+    "way/789": {"kind": "piste", "name": "Lupului", "ref": "1", "difficulty": "advanced", "len_m": 2843, "min_m": 1050, "max_m": 1757, "lines": [20]},
+    "way/790": {"kind": "lift", "lift": "gondola", "name": "Postăvarul Expres", "len_m": 2070, "rise_m": 640, "clearance_min_m": 3.5, "lines": [31]}
+  }
+}
+```
+
+  - `lines[].kind`: `hiking`, `bike`, `piste`, `lift`. A line id is an integer as a string, stable for the same pinned inputs. `routes` on a line lists the route keys in display order.
+  - A route key is the OSM reference of the relation, or of the way when no relation groups it. `min_m` and `max_m` are absolute elevations (not scene `y`).
+  - `chain`, `climb_m`, `descent_m`, `len_full_m`, `ref`, `mark` are optional.
+- **`places.json`** (schema 1): `{"schema": 1, "places": [{"kind": "peak", "name": "Postăvaru", "osm": "node/26862744", "ele_m": 1799, "xyz": [778.0, 430.0, 1221.0]}]}`. `kind`: `peak, saddle, hut, shelter, spring, viewpoint, cave, station, parking`. `ele_m` is the OSM `ele` tag and is absent without it; `xyz[1]` is the terrain height in the scene.
+- **`tracks.json`** (schema 1, optional, private): `{"schema": 1, "private": true, "source": "owner GPX", "activities": N, "tracks": [{"kind": "ride", "year": 2025, "xyz": [...]}]}`. It holds the own tracks of the owner, clipped to the scene square, draped on the terrain, in scene coordinates like `routes.json`. No name, no time stamp, no activity id. `kind`: `ride`, `hike`, `run`, `ski`, `other`. The `tracks` command adds `files.tracks` (with `private: true`) to the manifest of its own copy of the release. A release without `files.tracks` is public. `scripts/deploy.sh` never sends `tracks.json` and refuses a release that lists it without `--allow-private`. The viewer shows the layer **Urmele mele** only when `files.tracks` exists; link key `k=1`.
+- **Viewer URL:** `l=` lists the route layers that are off (`hiking`, `piste`, `lift`, `bike`); `w=1` is the winter look; `s=` may hold a route key.
+- **`towns/index.json`:** an entry may carry `kind: "area"`.
+- **As built (brief T03; reasons in `trails.md` §11):** `len_m` is the horizontal length. `stats.routes.by_kind` counts lines; `line_km_by_kind` gives the km for each kind; `trees` is the number of forest trees that the piste bands removed. `len_full_m` exists only when the crop holds every member way of the relation. A place has a name. Routes on a shared line are ordered: a route with a mark first, then by network (`lwn`, `rwn`, `nwn`, `iwn`), then by OSM number. A ski relation gives a line to each member way, also without `piste:type`; only a way with `piste:type` has a band. A piste band has a gap where a road, a square or water crosses it.
 
 ## v2.30: layer points inside a building outline, `join: "within"` (proposed 2026-12-21, brief 91)
 
@@ -420,3 +454,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.28 (2026-12-19, accepted, brief 78): `roof_source.method` may be `"override"` (a reviewed roof colour from `overrides/heights.json`); `roof_shape` may be `pyramidal` or `hipped` from a reviewed roof shape. No other field changes. Viewer: the card says "verificată după fotografii", and the colour overlay has a fifth class "Verificată după fotografii" (`colourSource` = `reviewed`).
 - v2.29 (2026-12-21, brief 90): `walls:` in `town.yaml` takes `profile: wall` (default, the ribbon, unchanged bytes) or `rampart`, with `top_m` [6], `slope_m` [10], `earth_colour` [palette green] and `step_m` [6] beside `height_m` and `colour` (the colour of the masonry face). A rampart has a vertical face on the outer side (the side away from the centroid of all wall lines of the town), a flat top at ground + `height_m`, and an inner earth slope that falls to the ground. Same layer `walls_city`, flat shading, no NORMAL, per-vertex colours (face and earth). No manifest or viewer change.
 - v2.30 (2026-12-21, accepted, brief 91): `join` may be `within` (a point in a building outline, any `coord_quality`; location, not identity); no circle for any joined feature; a part "În această clădire (poziție aproximativă)" on the building card. A point outside every outline but at most 5 m (`WITHIN_NEAR_M`, assumed) from one joins the nearest such building by `within` too (a shop point on the pavement by the facade).
+- v2.31 (2026-12-21, track T, merged from branch `trails`; `vA.1` in the T briefs): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`; optional private `tracks.json` and link key `k=`.

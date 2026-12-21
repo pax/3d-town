@@ -587,3 +587,85 @@ def test_two_builds_of_the_same_pinned_inputs_give_the_same_bytes(town, tmp_path
     for rel in files:
         assert (a / rel).read_bytes() == (b / rel).read_bytes(), str(rel)
     assert ma["schema"] == 2
+
+
+# ---- area scene (brief T02, docs/specs/trails.md) ----------------------------------------------------------
+
+def test_the_tile_cap_thins_only_the_dense_tiles_and_ignores_the_other_tiles():
+    wood = box(-700, -700, 700, 700)
+    pts = forest.scatter(wood, 14.0, seed=1, max_trees=None)
+    assert len(pts) > 3 * forest.TREE_TRIS * 1000 // forest.TREE_TRIS        # the uncapped scatter holds more than the release cap would
+    capped = forest.cap_per_tile(pts, TILING, 1000, 1)
+    owner = np.array([TILING.index(x, y) for x, y in capped])
+    counts = {ij: int(((owner[:, 0] == ij[0]) & (owner[:, 1] == ij[1])).sum()) for ij in TILING.all()}
+    assert max(counts.values()) == 1000 and min(counts.values()) > 0
+    assert {tuple(p) for p in capped} <= {tuple(p) for p in pts}
+    # a tile under the cap keeps every tree; the result does not change when another tile changes
+    small = forest.cap_per_tile(pts, TILING, 10_000, 1)
+    assert np.array_equal(small, pts)
+    again = forest.cap_per_tile(pts, TILING, 1000, 1)
+    assert np.array_equal(again, capped)
+    assert forest.MAX_TILE_TREES == 6000
+    assert len(forest.scatter(wood, 14.0, seed=1, max_trees=None)) == len(pts)       # no release cap with None
+
+
+def test_the_manifest_has_kind_only_for_an_area_and_an_area_overview_has_no_forest_cones(tmp_path):
+    terrain, buildings, surfaces, pts = synthetic_scene()
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], pts, 1, TILING)
+    origin = {"lon": 25.0, "lat": 45.0, "east": 0, "north": 0, "elevation": 600}
+    base = {"id": "synth", "name": "Synthetic", "size_m": 1500, "buffer_m": 0, "home_camera": {"bearing": 30, "tilt": 50, "zoom": 1.0}}
+    with_cones, _ = build_overview(buildings, terrain, TILING, {}, 1, surfaces, None, None, None, (), pts)
+    without, _ = build_overview(buildings, terrain, TILING, {}, 1, surfaces, None, None, None, (), None)
+    assert any(k.startswith("ovb_") for k in with_cones["layers"]) and not any(k.startswith("ovb_") for k in without["layers"])
+    m_town = write_tiled_release(tmp_path / "t", base, TILING, origin, without, tiles, buildings, [], built="x")
+    m_area = write_tiled_release(tmp_path / "a", {**base, "kind": "area", "home_camera": {**base["home_camera"], "target": [100, -200]}},
+                                 TILING, origin, without, tiles, buildings, [], built="x")
+    assert "kind" not in m_town and m_area["kind"] == "area" and m_area["home_camera"]["target"] == [100, -200]
+
+
+def test_an_area_town_yaml_needs_tiles_and_forest_and_a_cell_that_divides_the_half_size(tmp_path):
+    import yaml
+    from pipeline.build import build_town
+    cfg = {"id": "x", "name": "X", "centre": {"lon": 25.5, "lat": 45.5}, "size_m": 1500, "buffer_m": 0, "home_camera": {"bearing": 0, "tilt": 50, "zoom": 1}}
+    for extra, msg in (({"kind": "mountain", "tile_m": 500, "forest": True}, "kind must be"),
+                       ({"kind": "area"}, "kind area needs"),
+                       ({"kind": "area", "tile_m": 500, "forest": True, "terrain": {"cell_m": 7}}, "cell_m")):
+        p = tmp_path / "town.yaml"
+        p.write_text(yaml.safe_dump({**cfg, **extra}))
+        with pytest.raises(ValueError, match=msg):
+            build_town(p, tmp_path / "out")
+
+
+def test_a_soft_area_overview_blends_the_forest_edge_over_one_cell_instead_of_a_stair():
+    terrain = make_terrain()
+    cover = {"forest": box(-300, -750, 140, 750)}        # the edge lies between the nodes x = 130 (wood) and x = 150 (open); the nodes lie at 10 + 20 k
+
+    def row(soft):
+        ov, _ = build_overview([], terrain, TILING, cover, 1, area=soft)
+        v, _f, c, *_ = ov["layers"]["ovt_1_1"]           # the centre tile: x -250..250, z -250..250
+        line = {round(float(x)): int(g) for (x, _y, z), g in zip(v, c[:, 1]) if abs(z - 10) < 1e-6}
+        return [line[x] for x in (90, 110, 130, 150, 170, 190)]
+    sharp, soft = row(False), row(True)
+    steps = lambda r: [abs(b - a) for a, b in zip(r, r[1:])]
+    assert max(steps(sharp)) > 20 and steps(sharp).count(max(steps(sharp))) == 1        # one jump of the two tones
+    assert max(steps(soft)) < 0.8 * max(steps(sharp))                                    # split over two nodes
+    assert sorted(row(False)) == sorted(sharp)                                          # no state kept between calls
+
+
+def test_an_area_overview_drops_streams_and_keeps_rivers_and_lakes():
+    terrain = make_terrain()
+    stream, river, lake = box(-700, -1.25, 700, 1.25), box(-700, 100, 700, 108), box(300, 300, 400, 400)
+    surfaces = [("water", "water", shapely_union(stream, river, lake), 0.05)]
+    def area_of(a):
+        ov, _ = build_overview([], terrain, TILING, {}, 1, surfaces, area=a)
+        return sum(len(ov["layers"][k][1]) for k in ov["layers"] if k.startswith("ovs_"))
+    from pipeline.tiled import overview_surfaces
+    kept = dict(overview_surfaces(surfaces, None, 6.0))["water"]
+    assert not kept.intersects(box(-700, -1.25, 700, 1.25).buffer(-0.01)) and kept.contains(box(-690, 101, 690, 107)) and kept.contains(box(310, 310, 390, 390))
+    assert dict(overview_surfaces(surfaces, None))["water"].intersects(stream)         # the town rule keeps the stream
+    assert area_of(True) > 0 and area_of(True) < area_of(False)
+
+
+def shapely_union(*g):
+    import shapely
+    return shapely.unary_union(g)

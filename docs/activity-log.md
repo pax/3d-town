@@ -948,3 +948,66 @@
 - **Seen:** the home view shows a green star of banks with a brick edge; it reads as a fort. Weak: wide banks bury a small building or trees at the inner foot in places; the slopes are one flat green; creases at convex corners.
 - **Process:** the agent stopped twice on usage limits and once for the detached disk; it resumed from its worktree each time. The run of 2026-12-19 lost no work because the code was committed in small chunks.
 - **Also (2026-12-21):** `main` pushed on the owner's yes (origin `89f8466`). The preview upload still waits.
+
+## Area scenes (track T: trails, ski slopes, lifts)
+
+### 2026-12-18 — Track opened; feasibility of Poiana Brașov measured (brief T01); design written
+
+- **Done:** branch `trails` in the worktree `../3d-town-trails`. Brief and report T01 (Sonnet agent, 18 minutes, 211k tokens). Spec `docs/specs/trails.md`, contract section vA.1, briefs T02 to T04, the trail platform rule in `CLAUDE.md`.
+- **Measured (report T01, 6 km window at 25.558 E, 45.580 N):** 21 hiking relations (93.7 km inside, 60.8 km unique) and 7 ski relations; no bike route, no `mtb:scale`, no `sac_scale` on 127 km of paths; 44 piste ways, all lines, 18.4 km, 62 % inside forest polygons; 11 lift lines, 31 pylons; forest 92.3 % of the window; relief 1,026 m. GLO-30 minus GEDTM30: +15.6 m in forest, +3.2 m outside. Summit: GEDTM30 1,780 m, GLO-30 opened 1,754 m, published 1,799 m. Build 6.5 km / 500 m tiles: 71 s, 169 tiles, overview 2.99 MB gzip, first view 3.05 MB (over the 3.0 MB budget), 10,000 trees for about 198,000 wanted.
+- **Hard:** check T1 stops every GEDTM30 build on a forested mountain (−15.0 m median against GLO-30). The build crop holds no route relation.
+- **Decided (owner):** same repo, new scene kind; first extent about 6 × 6 km; bike sources beyond OSM are the owner's tracks, club maps and platform tracks.
+- **Decided (this session), each with the cost of the alternative:**
+  - GEDTM30 stays the terrain; T1 compares open ground only for an area scene. Alternative GLO-30: the summit 44 m low and the canopy in the ground.
+  - 7 km scene on 1,000 m tiles (the size must be an odd multiple). Alternative 500 m: 169 tiles; 2,000 m: tiles of 4.5 to 6 MB.
+  - Routes, piste lines and lift cables are polylines in `routes.json`, drawn by the viewer at constant screen width. Alternative draped strips in the tiles: invisible at massif zoom, cut at each tile border.
+  - Piste bands are buffered lines (15 m half width, assumed) that cut the forest.
+  - No release-wide tree cap for an area; a cap for each tile.
+  - Platform tracks (Trailforks, Komoot) stay derived data after simplification: the owner's yes for each use, a separate file. The first release uses OSM only.
+- **Assumed, not measured:** the 1,000 m tile size, the 20 m grid, piste width, pylon heights.
+
+### 2026-12-18 — Brief T02: the area scene builds (kind, T1 on open ground, 20 m grid, forest for each tile)
+
+- **Done:** `kind: area`, `terrain.cell_m`, `home_camera.target`, a forest cap for each tile, an overview without cones on 40 m terrain. `towns/poiana-brasov/town.yaml`: 7 km, 49 tiles of 1,000 m, GEDTM30. Sonnet agent, 84 minutes, 306k tokens. Report `docs/briefs/reports/T02-area-scale.md`.
+- **Measured:** T1 on open ground −3.2 m (6,113 of 73,231 cells; the town rule gave −15.0 m). Cell 20 m against 10 m: tiles 13.8 MB against 34.4 MB gzip, largest tile 393 KB against 882 KB, build 39 s against 86 s; the pictures show no difference. Overview 790 KB gzip. Trees 225,719 (densest tile 5,100; the cap of 6,000 does not bind). First view at home 823 KB gzip; views with tiles 2.1 to 2.4 MB. Brașov and Sibiu: all 31 release files keep their sha256. Pipeline tests 553 passed; viewer 58; e2e Brașov 117, Poiana Brașov 110.
+- **Hard:** `uv` without the environment variables makes a 435 MB `.venv` on the internal disk (twice). `pnpm build` copies linked releases into `viewer/dist`.
+- **Decided:** cell 20 m stays. Overview water narrower than 6 m drops out (streams broke into dashes; cost: no stream at massif zoom). Overview colours use a 3 × 3 mean (it removes the stair at forest edges). Zoom floor of an area 1.2 × tile / size.
+- **Open:** the step between overview and loaded tile is the missing trees, not the colour (3 to 4 %): a design task. The home view is the agent's choice from four pictures. The other 11 towns were not rebuilt.
+
+### 2026-12-19 — Brief T03: routes, pistes, lifts and places in the pipeline
+
+- **Done:** `pipeline/pipeline/trails.py`; `routes.json`, `places.json`, tile layers `pistes` and `lifts`; the bands cut the forest; `fixture-area`; the preview draws the lines. Sonnet agent, 51 minutes, 364k tokens. Report `docs/briefs/reports/T03-routes-pipeline.md`.
+- **Measured:** in the 6 km square the reader finds what report T01 counted (21 hiking and 7 ski relations, 11 lifts, 31 pylons, 8 peaks; 60.8 km of hiking line). The 7 km release: 223 lines, 108.2 km, 63 routes (24 hiking, 28 piste, 11 lift); 20 of 24 hiking routes have a chain with climb and descent. `len_m` within 0.8 % of T01 for all 28 relations. Bands 513,846 m², 64.5 % was wooded; 1,869 trees removed. `routes.json` 50 KB gzip, `places.json` 1 KB, overview 842 KB, largest tile 419 KB, home view 876 KB. Brașov (28 files) and Sibiu (3 files) keep their bytes. Tests 582 passed.
+- **Hard:** report T01 was wrong about the crop: it already holds the route relations, with only the member ways inside the box. So `len_full_m` exists for 9 of 24 hiking routes. Three ways of ski relations carry no `piste:type`; without them Sulinar was 30 % short.
+- **Open:** the gondola cable (Postăvarul Expres) runs up to 0.9 m under the ground on a 474 m span between mapped pylons; the cause is not separated (missing pylons, assumed 12 m height, 30 m terrain). Band width, pylon heights and the tree margin are assumed.
+
+### 2026-12-19 — Brief T04: the viewer shows routes, slopes, lifts and labels
+
+- **Done:** `viewer/src/routes.ts` and friends: lines of constant screen width (`LineSegments2`), layer menu with the winter switch, route picking and card, legend, peak and hut labels, link keys `l=`, `w=1`, `s=<route key>`. Sonnet agent, 75 minutes, 268k tokens. Report `docs/briefs/reports/T04-routes-viewer.md`.
+- **Measured:** home view 95 to 101 draw calls and about 143,000 triangles with all layers (T02: 65 and 71,610). Lines hidden by terrain within 30 m: 0 to 0.3 % at home and massif views, at most 3.8 % in a low view across ridges. Unit tests 80; e2e passes on `fixture`, `fixture-tiled`, `brasov`, `poiana-brasov` (130 checks). Chrome on a real GPU (Apple M1 Pro): loads, no console error (checked by the main session).
+- **Hard:** a fixed depth bias broke the lines into dots on the 40 m overview terrain; the bias now grows with the screen scale (6 m + 4 m per pixel, at most 40 m).
+- **Decided:** the winter look is a shader change (no download). The overview whitens the colour that equals the piste palette entry; cost of the clean way (a separate band material): a pipeline change.
+- **Open:** winter bands read weakly at the home zoom; labels overlap near the summit; the phone card hides part of the route; one `fixture-area` phone check fails (also before T04); one Brașov e2e check failed once under load (toast expired) and passed on the next runs. No frame time measured.
+
+### 2026-12-19 — Brief T05: polish batch of the area scene
+
+- **Done:** eight items, one commit each (`98eadf2`..`f7f6538`). Sonnet agent, 55 minutes, 244k tokens. Report `docs/briefs/reports/T05-polish.md`.
+- **Measured:** lift clearance: Postăvarul Expres −0.9 m → 4.0 m and the Ruia platter 1.9 m → 3.6 m, one added support each; the Kanzel platter stays at 2.4 m (all spans under 60 m). Brașov and Sibiu keep their bytes; Poiana Brașov differs from T03 in 4 files. Pipeline tests 583 passed; viewer 87; e2e with 0 failures: `fixture` 92, `fixture-tiled` 102, `brasov` 117, `fixture-area` 122, `poiana-brasov` 135. Chrome on the real GPU (main session): winter look and a route selected by link load without a console error.
+- **Decided:** winter look: the wooded ground stays dark and the bands are white (variant 2 of 3); cost: the scene looks less snowy. Piste lines draw under hiking lines. The legend lists only what the view shows. Labels collide by priority.
+- **Open:** the elevation profile covers the chain (at least 90 % of the route) and the card does not say so; a route named by a link is not framed; touch on the profile is not tested; no frame time measured.
+
+### 2026-12-19 — Brief T06: own GPX tracks as a private heat overlay
+
+- **Done:** command `python -m pipeline tracks` (GPX and gzip GPX, standard library), `tracks.json`, viewer layer "Urmele mele" (`k=1`, filter by kind), upload guard in `scripts/deploy.sh`, `docs/guide/own-tracks.md`. Commits `3161b31`..`a2df516`. Sonnet agent, 50 minutes, 242k tokens. Report `docs/briefs/reports/T06-own-tracks.md`. Tested with synthetic tracks only: no real track exists in the project.
+- **Measured:** a build without the command is byte-identical to the T05 release; Brașov and Sibiu keep their bytes. 200 synthetic activities: `tracks.json` 1.39 MB (502 KB gzip), 66,359 points, about 0.4 M triangles in one draw call. Tests: pipeline 616 passed; viewer 90; e2e passes on six releases. Chrome on the real GPU (main session): the layer draws, no console error.
+- **Hard:** heat under the 3 px hiking line was invisible: the layer draws above the hiking core. A fixed opacity saturated at 200 activities: opacity is now `clamp(1.1 / sqrt(n), 0.1, 0.5)`.
+- **Decided:** the end trim is a circle of 200 m around the first and the last sample, not a cut of the ends; it also hides a pass near home in mid-activity; cost: 9 of 200 synthetic activities vanish whole. The command writes a new release folder and never changes the public one. `deploy.sh` refuses a release with tracks without `--allow-private`, and never sends `tracks.json`.
+- **Open:** real Strava or watch GPX is not tested (type codes, jumps, the trim radius). FIT and TCX are not read. With `--allow-private` the manifest on the host would still list `tracks.json`. No frame time on a GPU with the layer in motion.
+
+### 2026-12-19 — `main` merged into `trails` (preparation of the final merge)
+
+- **Done:** merge commit `a96e9ce` (main at `892eb49`), follow-up `d95f902` (two e2e checks). 13 files had conflicts (27 hunks); each keeps both sides. Sonnet agent, 46 minutes.
+- **Measured:** pipeline tests 656 passed; viewer 119. Sibiu from the merged code equals Sibiu from `main` (5 files). Poiana Brașov: 53 of 54 files equal the T05 release; `manifest.json` differs and `info.json` is new, both from the information layers of `main`. e2e, 0 failures: `fixture` 108, `fixture-tiled` 112, `fixture-area` 133, `poiana-brasov` 146 (merged build 152), `brasov` 193 on the current release of `main`.
+- **Hard:** both sides used the link key `l=` (trails: route layers that are off; main: information layers that are on). The id sets do not overlap, so one `l=` now carries both; route ids go to the off list on decode. Not tested on a scene that has both kinds (none exists).
+- **Decided:** one layers button and one menu for both features; in an area it has the mountain icon and the label "Straturi și iarnă".
+- **Open:** `main` moved to `5cb5f21` during the merge: a second, smaller merge comes before the final one. A cleaner link key (for example `r=` for route layers) is an option before any area link is public.

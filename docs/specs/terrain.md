@@ -115,7 +115,7 @@ Put them in `manifest.json` → `sources` and in the viewer credits.
 
 | # | Check | Limit |
 |---|---|---|
-| T1 | The saved window has no NoData and its median is within ±10 m of the GLO-30 median | stop on failure |
+| T1 | The saved window has no NoData and its median is within ±10 m of the GLO-30 median. For a scene with `kind: area` the medians use open ground only (`docs/specs/trails.md` §3) | stop on failure |
 | T2 | `origin.elevation` within 584 … 590 m for Brașov | stop on failure (measured 586.0 m) |
 | T3 | Every building: no outline sample point lies below `z_base` minus 0.01 m, and the wall bottom lies under the terrain at every outline sample | 0 violations |
 | T4 | Every draped vertex lies between `terrain_h + 0.04 m` and `terrain_h + 0.12 m` | 0 violations |

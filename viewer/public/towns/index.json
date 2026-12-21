@@ -12,5 +12,6 @@
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},
   {"id": "fagaras", "name": "Făgăraș"},
-  {"id": "viscri", "name": "Viscri"}
+  {"id": "viscri", "name": "Viscri"},
+  {"id": "poiana-brasov", "name": "Poiana Brașov", "kind": "area"}
 ]

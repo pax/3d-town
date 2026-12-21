@@ -181,3 +181,61 @@ def test_a_t7_failure_is_a_warning_with_the_count(caplog):
     with caplog.at_level(logging.WARNING, logger="pipeline"):
         t7_report(bs, {b.fid: (0.0, 1.0, 0.0) for b in bs})
     assert not caplog.records
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="pipeline"):      # an area scene: information, no warning
+        t7_report(bs, bases, area=True)
+    assert not any(r.levelno >= logging.WARNING for r in caplog.records) and any("information" in r.message for r in caplog.records)
+
+
+# ---- area scene: T1 on open ground, terrain.cell_m (brief T02, docs/specs/trails.md section 3) -------------------------
+
+def _area_rasters(tmp_path, canopy=22.0):
+    """A 60 x 60 cell hillside. GLO-30 lies `canopy` m higher in the wooded west 60 %, 1 m higher elsewhere."""
+    from pipeline.features import to_local_transformer
+    from pyproj import Transformer
+    _, e0, n0 = to_local_transformer(25.589, 45.642)
+    base = 600 + np.add.outer(np.arange(60) * 0.5, np.arange(60) * 0.2)
+    glo = base + 1.0
+    glo[:, :36] += canopy - 1.0            # the west 60 % carries the canopy
+    write_raster(tmp_path / "gedtm.tif", base)
+    write_raster(tmp_path / "glo.tif", glo)
+    # the west part of the raster as a polygon in local metres: columns 0..35 of the window that starts at lon 25.58
+    x_split = Transformer.from_crs(4326, 3844, always_xy=True).transform(25.58 + 36 / 3600, 45.642)[0] - e0
+    wood = box(-1e5, -1e5, x_split, 1e5)
+    return e0, n0, wood
+
+
+def test_t1_on_open_ground_ignores_the_canopy_under_the_wooded_polygons(tmp_path):
+    e0, n0, wood = _area_rasters(tmp_path)
+    with pytest.raises(RuntimeError, match="T1"):            # the town rule: all cells, the median shift passes 10 m
+        load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo.tif", e0, n0, 400.0, 10.0)
+    z = load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo.tif", e0, n0, 400.0, 10.0, open_ground=wood)
+    assert z.shape == (81, 81)
+    # open ground only: the difference is the 1 m of the open east
+    from pipeline.terrain import t1_open_ground
+    import rasterio
+    with rasterio.open(tmp_path / "gedtm.tif") as a, rasterio.open(tmp_path / "glo.tif") as b:
+        diff, used, limit, *_ = t1_open_ground(a.read(1).astype(float), a.transform, b.read(1).astype(float), b.transform, e0, n0, 400.0, "EPSG:3844", wood)
+    assert diff == pytest.approx(-1.0, abs=0.01) and used >= 200 and limit == 10.0
+
+
+def test_t1_on_open_ground_still_stops_a_wrong_source_and_falls_back_to_all_cells_when_there_is_no_open_ground(tmp_path, caplog):
+    e0, n0, wood = _area_rasters(tmp_path)
+    write_raster(tmp_path / "glo_bad.tif", 600 + np.add.outer(np.arange(60) * 0.5, np.arange(60) * 0.2) + 30)
+    with pytest.raises(RuntimeError, match="T1"):
+        load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo_bad.tif", e0, n0, 400.0, 10.0, open_ground=wood)
+    # all the square is wooded: fewer than 200 open cells, all cells are compared with the limit of 25 m (the shift stays inside 25 m: the fallback only needs to run)
+    everything = box(-1e6, -1e6, 1e6, 1e6)
+    with caplog.at_level("WARNING", logger="pipeline"):
+        load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo.tif", e0, n0, 400.0, 10.0, open_ground=everything)
+    assert any("open-ground cells" in r.message for r in caplog.records)
+
+
+def test_the_grid_step_is_free_and_the_nodes_follow_it(tmp_path):
+    e0, n0, wood = _area_rasters(tmp_path)
+    z10 = load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo.tif", e0, n0, 400.0, 10.0, open_ground=wood)
+    z20 = load_terrain("gedtm30", tmp_path / "gedtm.tif", tmp_path / "glo.tif", e0, n0, 400.0, 20.0, open_ground=wood)
+    assert z10.shape == (81, 81) and z20.shape == (41, 41)
+    assert np.allclose(z20, z10[::2, ::2], atol=0.01)                 # the same surface at every second node of the finer grid (a plane)
+    t = Terrain(400.0, 20.0, z20, float(z20[20, 20]))
+    assert t.n == 40 and np.allclose(t.axis / 20.0, np.round(t.axis / 20.0))

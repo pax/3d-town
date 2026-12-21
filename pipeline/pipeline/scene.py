@@ -31,6 +31,8 @@ PALETTE = {
     "tram": (96, 94, 96),             # a tram strip on the road: darker than the road, thin
     "rail_land": (150, 148, 132),     # landuse=railway: a quiet ground tone
     "wall_city": (176, 166, 148),     # town walls: weathered stone (assumed colour)
+    "piste": (132, 160, 112),         # a piste band (area scene, trails.md section 6): the meadow tone; the viewer turns it white in the winter look
+    "lift": (112, 112, 116),          # a lift support (trails.md section 7): grey
 }
 PLASTER = [(228, 208, 164), (234, 218, 186), (216, 176, 138), (206, 192, 164),
            (238, 228, 204), (200, 172, 124), (222, 196, 150), (190, 180, 160)]

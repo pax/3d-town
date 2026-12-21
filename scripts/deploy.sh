@@ -19,10 +19,11 @@ Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [
   --towns-only    send the towns, not the viewer
   --index         with --towns: also send the town menu (towns/index.json)
   --no-build      reuse viewer/dist (the build check is skipped; for tests only)
+  --allow-private send a release that lists private files (own tracks). tracks.json itself is never sent.
 USAGE
 }
 
-GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1
+GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1 ALLOW_PRIVATE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --go) GO=1 ;;
@@ -31,6 +32,7 @@ while [ $# -gt 0 ]; do
     --towns-only) VIEWER=0 ;;
     --index) INDEX_FORCE=1 ;;
     --no-build) BUILD=0 ;;
+    --allow-private) ALLOW_PRIVATE=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown flag: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -96,7 +98,7 @@ if [ "$VIEWER" = 1 ]; then
 fi
 if [ "$TOWNS" = 1 ]; then
   # Per town: every file of the manifest exists with the right size and sha256; the manifest names OSM, EUBUCCO (when a height uses it) and a terrain source with licence.
-  python3 - "$TOWNS_DIR" $SEL <<'PY' || fail "a town release is not consistent (see above)."
+  ALLOW_PRIVATE=$ALLOW_PRIVATE python3 - "$TOWNS_DIR" $SEL <<'PY' || fail "a town release is not consistent (see above)."
 import hashlib, json, os, sys
 d, towns = sys.argv[1], sys.argv[2:]
 bad = 0
@@ -104,6 +106,9 @@ tot_raw = tot_gz = 0
 for t in towns:
     root = os.path.join(d, t)
     m = json.load(open(os.path.join(root, "manifest.json")))
+    # Own tracks are private (trails.md section 12): a release that lists them, or holds tracks.json, is refused without --allow-private.
+    if os.environ.get("ALLOW_PRIVATE") != "1" and (m["files"].get("tracks") or m.get("private") or os.path.exists(os.path.join(root, "tracks.json"))):
+        print(f"{t:12} REFUSED: the release has private tracks (files.tracks or tracks.json). Use a public release, or --allow-private (tracks.json is never sent)."); bad += 1; continue
     files = list(m["files"].values()) + list((m.get("tiles") or {}).get("list", []))
     errs = []
     raw = gz = 0
@@ -176,7 +181,7 @@ fi
 # Each file goes to the same relative path in the site folder. The backup folder ../3d-town-backup-<date>/ is outside the site folder.
 # --delay-updates: rsync puts the files of one step in place at the end of the step.
 COMMON=(-rlRcz --delay-updates --chmod=D755,F644 --itemize-changes '--out-format=%i %10l %n%L' --info=stats1 -h
-        --backup "--backup-dir=../3d-town-backup-$STAMP" --exclude .DS_Store --exclude '*.map')
+        --backup "--backup-dir=../3d-town-backup-$STAMP" --exclude .DS_Store --exclude '*.map' --exclude tracks.json)
 if [ "$GO" != 1 ]; then COMMON+=(--dry-run); fi
 
 step() { # step <label> <rsync args...>

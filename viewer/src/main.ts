@@ -21,7 +21,9 @@ import { createLayers } from './layers';
 import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundNear, loadTown, setAerial, setOverlay, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
+import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
+import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -174,6 +176,28 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
+  // An area scene (contract v2.31): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
+  let trails: Trails | null = null;
+  if (m.kind === 'area' && m.files.routes) {
+    try {
+      const tr = await loadTrails(`${root}${townId}`, { routes: m.files.routes, ...(m.files.places ? { places: m.files.places } : {}) }, `?v=${encodeURIComponent(m.built)}`);
+      trails = new Trails(tr.data, tr.places, $('labels'));
+      loadMs = performance.now() - t0;
+    } catch (e) {
+      console.error('routes:', e);
+      notice = 'Traseele nu s-au putut încărca.';
+    }
+  }
+  // The owner's own tracks (private release only): a heat layer, off until the owner turns it on. A failure leaves the scene without it.
+  let tracks: TracksLayer | null = null;
+  if (trails && m.files.tracks) {
+    try {
+      tracks = new TracksLayer(await loadTracks(`${root}${townId}`, m.files.tracks));
+    } catch (e) {
+      console.error('tracks:', e);
+      notice = notice ?? 'Urmele nu s-au putut încărca.';
+    }
+  }
   document.title = `${m.name} 3D`;
   $('town-name').textContent = m.name;
 
@@ -181,6 +205,8 @@ async function start(): Promise<void> {
   const scene = new Scene();
   scene.background = new Color('#dfe6ea');
   scene.add(town.root);
+  if (trails) scene.add(trails.group);
+  if (tracks) scene.add(tracks.group);
   scene.add(new HemisphereLight(0xeaf2ff, 0x8a8f7a, 0.95));
   scene.add(new AmbientLight(0xffffff, 0.35));
 
@@ -209,7 +235,7 @@ async function start(): Promise<void> {
   // follows the view: it covers what the screen shows, and is fitted again when the view has moved or changed zoom.
   const shadowFit = { cx: 0, cz: 0, half: 0 };
   function fitShadow(cx: number, cz: number, half: number): void {
-    const ty = extent.targetY ?? (town.bounds.min.y + town.bounds.max.y) / 2;
+    const ty = (area ? groundHeightAt(town, cx, cz, extent.targetY) : extent.targetY) ?? (town.bounds.min.y + town.bounds.max.y) / 2;
     const reach = half * 1.2 + 500; // the box also holds the relief and the tall buildings along the light
     const dist = half * 1.5 + 400;
     sun.target.position.set(cx, ty, cz);
@@ -241,10 +267,15 @@ async function start(): Promise<void> {
 
   // The zoom 1 framing is the scene (schema 1) or one tile (schema 2). A tiled scene zooms out to show all of it.
   const frame = m.tiles?.tile_m ?? m.size_m;
+  // An area scene zooms out further: at 0.7 the whole 7 km square filled 36 % of the screen width (measured), at 1.2 it fills about 60 %.
+  const area = m.kind === 'area';
+  const [homeX, homeZ] = m.home_camera.target ?? [0, 0]; // contract v2.31: the home view looks at this ground point
   const extent: SceneExtent = {
     panHalf: (m.size_m + m.buffer_m) / 2,
     sizeM: frame,
-    ...(m.tiles ? { zoomMin: (0.7 * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? 0, initial.cz ?? 0, 300) } : {}),
+    ...(m.tiles ? { zoomMin: ((area ? 1.2 : 0.7) * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? homeX, initial.cz ?? homeZ, 300) } : {}),
+    // An area scene has 1,000 m of relief: the orbit target follows the terrain under the view centre, also after a pan.
+    ...(area ? { groundAt: (x: number, z: number) => groundHeightAt(town, x, z, extent.targetY) } : {}),
     minY: town.bounds.min.y,
     maxY: town.bounds.max.y + 60, // allow for tall buildings above the terrain
     radius: R + 60,
@@ -274,12 +305,16 @@ async function start(): Promise<void> {
     bearing: initial.bearing ?? m.home_camera.bearing,
     tilt: initial.tilt ?? m.home_camera.tilt,
     zoom: initial.zoom ?? m.home_camera.zoom,
-    cx: initial.cx ?? 0,
-    cz: initial.cz ?? 0,
+    cx: initial.cx ?? homeX,
+    cz: initial.cz ?? homeZ,
     selected: null,
     group: null,
     overlay: initial.overlay ?? 'none',
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
+    layersOff: trails ? (initial.layersOff ?? []) : [],
+    winter: !!trails && !!initial.winter,
+    tracks: !!tracks && !!initial.tracks,
+    route: null,
     layers: initial.layers,
   };
   if (initial.layers?.length) layersCtl.setOn(initial.layers);
@@ -303,7 +338,10 @@ async function start(): Promise<void> {
     pending = true;
     requestAnimationFrame(() => {
       pending = false;
+      trails?.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
+      tracks?.update(cam.width, cam.height);
       renderer.render(scene, cam.camera);
+      trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
       frames++;
       $('needle').style.transform = `rotate(${-cam.view.bearing}deg)`;
     });
@@ -315,6 +353,7 @@ async function start(): Promise<void> {
     ...state,
     // The link names the building by its OSM reference, if that reference leads back to the same fid.
     selectedOsm: state.group ?? linkReference(osmIndex, town.buildings, state.selected, groups),
+    route: state.route ?? null,
     bearing: wrapDeg(cam.view.bearing),
     tilt: cam.view.tilt,
     zoom: cam.view.zoom,
@@ -331,7 +370,13 @@ async function start(): Promise<void> {
     clearTimeout(hashTimer);
     hashTimer = window.setTimeout(writeHash, 200);
   };
+  let refreshLegend: (() => void) | null = null;      // set when the layer menu exists: the legend follows the view
+  let legendTimer = 0;
   cam.onChange = () => {
+    if (refreshLegend) {
+      clearTimeout(legendTimer);
+      legendTimer = window.setTimeout(refreshLegend, 250);
+    }
     requestRender();
     scheduleHash();
     scheduleSettle();
@@ -379,6 +424,12 @@ async function start(): Promise<void> {
   const selectedTile = (): string | null => (state.selected === null ? null : (town.buildings.get(state.selected)?.tile ?? null));
   function settleView(): void {
     settleTimer = 0;
+    if (trails) {
+      trails.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
+      tracks?.update(cam.width, cam.height);
+      trails.refreshOcclusion(cam.camera, terrainMeshes(town));
+      requestRender();
+    }
     const tiles = town.tiles;
     if (!tiles) return;
     const g = viewGround();
@@ -396,6 +447,7 @@ async function start(): Promise<void> {
   /** A tile has joined or left the scene: draw it, light it, and show the selection on the faces that are visible now. */
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
+    if (trails) trails.refreshOcclusion(cam.camera, terrainMeshes(town));
     if (state.selected !== null) setHighlight(selectionFids());
     requestRender();
   }
@@ -418,6 +470,7 @@ async function start(): Promise<void> {
   }
   /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
   function select(fid: number | null, reveal: boolean | 'jump' = false, group: string | null = null): void {
+    if (fid !== null) clearRoute();
     if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
     if (fid === null) group = null;
     state.selected = fid;
@@ -553,8 +606,137 @@ async function start(): Promise<void> {
     if (parent && g && state.selected !== null) select(state.selected, false, parent);
   });
 
+  // ---- routes: selection and card (area scene) ----
+  function clearRoute(): void {
+    if (state.route === null) return;
+    state.route = null;
+    trails?.select(null);
+    $('route-card').hidden = true;
+  }
+  /** Select a route by its key, or none. A route and a building are never selected together. */
+  function selectRoute(key: string | null): void {
+    if (!trails) return;
+    const r = key ? trails.data.routes[key] : undefined;
+    if (!key || !r) {
+      clearRoute();
+      requestRender();
+      scheduleHash();
+      return;
+    }
+    if (state.selected !== null) select(null);
+    state.route = key;
+    trails.select(key);
+    renderRouteCard(key);
+    requestRender();
+    scheduleHash();
+  }
+  function renderRouteCard(key: string): void {
+    const r = trails!.data.routes[key]!;
+    $('route-card').hidden = false;
+    $('route-title').textContent = r.name || (r.kind === 'hiking' ? 'Traseu fără nume' : r.kind === 'piste' ? 'Pârtie fără nume' : 'Instalație fără nume') + (r.ref ? ` ${r.ref}` : '');
+    const sym = markSymbol(r.mark);
+    $('route-mark').innerHTML = r.kind === 'hiking' || r.kind === 'bike' ? markSvg(sym) : ''; // markSvg writes fixed colours and shapes only
+    const kindText = r.kind === 'hiking' || r.kind === 'bike' ? `${ROUTE_KINDS[r.kind]}, ${markText(r.mark)}` : (ROUTE_KINDS[r.kind] ?? r.kind);
+    $('route-kind-text').textContent = kindText;
+    const dl = $('route-rows');
+    dl.replaceChildren();
+    for (const row of routeRows(r)) {
+      const dt = document.createElement('dt');
+      dt.textContent = row.label;
+      const dd = document.createElement('dd');
+      dd.textContent = row.value;
+      dl.append(dt, dd);
+    }
+    renderProfile(r);
+    $('route-note').textContent = r.kind === 'lift' ? '' : `${TERRAIN_NOTE}.`;
+    const a = $<HTMLAnchorElement>('route-osm');
+    if (ROUTE_KEY.test(key)) a.href = osmUrl(key);
+  }
+  /** Frame the selected route (brief T05 item 5). The free area is the screen without the card: above the sheet on a phone, right of the card elsewhere.
+   *  A route that is mostly outside it moves into it, and the view zooms out when the route is larger than the free area. */
+  function frameRoute(key: string): void {
+    const r = trails?.data.routes[key];
+    if (!trails || !r) return;
+    const pts: [number, number, number][] = [];
+    for (const id of r.lines) {
+      const l = trails.data.lines[String(id)];
+      if (l) for (let i = 0; i + 2 < l.xyz.length; i += 3) pts.push([l.xyz[i]!, l.xyz[i + 1]!, l.xyz[i + 2]!]);
+    }
+    if (!pts.length) return;
+    const rect = canvas.getBoundingClientRect();
+    const cardRect = $('route-card').getBoundingClientRect();
+    const phone = phoneLayout.matches;
+    const free = phone
+      ? { l: 8, r: rect.width - 60, t: 56, b: Math.max(120, cardRect.top - rect.top - 12) }
+      : { l: cardRect.right - rect.left + 16, r: rect.width - 70, t: 16, b: rect.height - 40 };
+    const project = (): { x: number; y: number }[] =>
+      pts.map(([x, y, z]) => {
+        const v = new Vector3(x, y, z).project(cam.camera);
+        return { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
+      });
+    const bbox = (q: { x: number; y: number }[]) => ({
+      x0: Math.min(...q.map((p) => p.x)), x1: Math.max(...q.map((p) => p.x)), y0: Math.min(...q.map((p) => p.y)), y1: Math.max(...q.map((p) => p.y)),
+    });
+    const q = project();
+    const inside = q.filter((p) => p.x >= free.l && p.x <= free.r && p.y >= free.t && p.y <= free.b).length / q.length;
+    if (inside >= (phone ? 0.95 : 0.5)) return;
+    const from = { ...cam.view };
+    for (let pass = 0; pass < 2; pass++) {      // the ground height under the view centre changes with the pan, so the second pass corrects the first
+      const b = bbox(project());
+      const fit = Math.min((free.r - free.l) / Math.max(b.x1 - b.x0, 1), (free.b - free.t) / Math.max(b.y1 - b.y0, 1)) * 0.92;
+      if (pass === 0 && fit < 1) cam.set({ zoom: cam.view.zoom * fit });
+      const c = bbox(project());
+      cam.panByPixels((free.l + free.r) / 2 - (c.x0 + c.x1) / 2, (free.t + free.b) / 2 - (c.y0 + c.y1) / 2);
+    }
+    const to = { ...cam.view };
+    cam.set(from);
+    cam.animateTo(to, 350);
+  }
+  /** The elevation profile of a route with a chain. A hover or a touch on it marks the point on the route in the scene. */
+  let profile: Profile | null = null;
+  function renderProfile(r: Route): void {
+    const host = $('route-profile');
+    profile = routeProfile(r, trails!.data.lines, m.origin?.elevation ?? 0);
+    host.hidden = !profile;
+    host.innerHTML = profile ? profileSvg(profile) : ''; // profileSvg writes numbers and fixed text only
+    trails!.probe(null);
+  }
+  function probeAt(e: PointerEvent): void {
+    const svg = $('route-profile').querySelector('svg');
+    if (!profile || !svg) return;
+    const rect = svg.getBoundingClientRect();
+    const vx = ((e.clientX - rect.left) / rect.width) * PROFILE_BOX.w;
+    const i = profileIndexAt(profile, (vx - PROFILE_BOX.l) / (PROFILE_BOX.w - PROFILE_BOX.l - PROFILE_BOX.r));
+    const [px, py] = profilePoint(profile, i);
+    const cur = svg.querySelector('#route-profile-cursor')!;
+    cur.setAttribute('x1', String(px));
+    cur.setAttribute('x2', String(px));
+    cur.setAttribute('visibility', 'visible');
+    const d = svg.querySelector('#route-profile-dot')!;
+    d.setAttribute('cx', String(px));
+    d.setAttribute('cy', String(py));
+    d.setAttribute('visibility', 'visible');
+    trails!.probe(profile.pts[i]!);
+    requestRender();
+  }
+  function probeEnd(): void {
+    $('route-profile').querySelectorAll('#route-profile-cursor, #route-profile-dot').forEach((el) => el.setAttribute('visibility', 'hidden'));
+    trails?.probe(null);
+    requestRender();
+  }
+  $('route-profile').addEventListener('pointermove', probeAt);
+  $('route-profile').addEventListener('pointerdown', probeAt);
+  $('route-profile').addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && probeEnd()); // a touch keeps its mark until the route changes
+  $('route-close').addEventListener('click', () => selectRoute(null));
+
   /** Select the building that a link names. An unknown reference gives no selection and a short notice. */
   function selectFromLink(h: Partial<ViewState>, first = false): boolean {
+    if (trails && h.selectedOsm && trails.data.routes[h.selectedOsm]) {
+      select(null);
+      selectRoute(h.selectedOsm);
+      return false;
+    }
+    clearRoute();
     const asked = !!h.selectedOsm || (h.selected !== undefined && h.selected !== null);
     const sel = resolveLink(osmIndex, town.buildings, groups, h);
     // A link without a camera centres the view on the building. A link with a camera keeps it (the card offers "Arată clădirea").
@@ -647,15 +829,137 @@ async function start(): Promise<void> {
     });
   }
 
-  // ---- layers menu (contract v2.23) ----
+  // ---- layer menu, winter look and legend (area scene) ----
   const layersMenu = $('layers');
   const layersBtn = $('btn-layers');
-  if (layersCtl.has) {
+  const legendUl = $('trail-legend');
+  const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
+  const layerBoxes = new Map<LineKind, HTMLInputElement>();
+  const winterBox = layersMenu.querySelector<HTMLInputElement>('[data-key="winter"] input')!;
+  const tracksRow = layersMenu.querySelector<HTMLElement>('[data-key="tracks"]')!;
+  const tracksBox = tracksRow.querySelector('input')!;
+  const tracksKinds = $('track-kinds');
+  const tracksKindBoxes = new Map<string, HTMLInputElement>();
+  function fillTrailLegend(): void {
+    legendUl.replaceChildren();
+    if (!trails) return;
+    const onScreen = trails.routesOnScreen(cam.camera);      // only the routes that are in the view now
+    const visible = (r: Route, key: string): boolean => trails!.on[r.kind] && onScreen.has(key);
+    if (trails.on.hiking) {
+      for (const k of legendMarks(trails.data.routes, visible)) {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.innerHTML = markSvg(k.symbol);
+        li.append(span.firstElementChild!, k.text);
+        legendUl.append(li);
+      }
+    }
+    if (trails.on.piste) {
+      for (const p of pisteLegend(trails.data.routes, visible)) {
+        const li = document.createElement('li');
+        const bar = document.createElement('span');
+        bar.className = 'bar';
+        bar.style.background = p.colour;
+        li.append(bar, p.label);
+        legendUl.append(li);
+      }
+    }
+  }
+  function syncLayerState(): void {
+    if (!trails) return;
+    state.layersOff = LAYERS.map((l) => l.key).filter((k) => !trails!.on[k]);
+    state.winter = trails.winter;
+    state.tracks = !!tracks?.isOn();
+  }
+  /** The layer "Urmele mele" (own tracks): on or off, and the kinds shown. */
+  function applyTracks(on: boolean): void {
+    if (!tracks) return;
+    tracks.setOn(on);
+    tracksBox.checked = on;
+    tracksKinds.hidden = !on || tracksKindBoxes.size < 2;
+    syncLayerState();
+    requestRender();
+    scheduleHash();
+  }
+  function applyLayer(kind: LineKind, on: boolean): void {
+    if (!trails) return;
+    trails.setLayer(kind, on);
+    layerBoxes.get(kind)!.checked = on;
+    if (!on && state.route && trails.data.routes[state.route]?.kind === kind) selectRoute(null);
+    fillTrailLegend();
+    syncLayerState();
+    requestRender();
+    scheduleHash();
+  }
+  function applyWinter(on: boolean): void {
+    if (!trails) return;
+    trails.setWinter(on);
+    setWinterLook(on, snowBase);
+    scene.background = new Color(on ? '#e8eef3' : '#dfe6ea');
+    document.documentElement.classList.toggle('winter', on);
+    winterBox.checked = on;
+    fillTrailLegend();
+    syncLayerState();
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+    scheduleHash();
+  }
+  if (trails) {
+    // The button exists only in an area scene: a town keeps its ten buttons.
+    const want = { winter: !!state.winter, tracks: !!state.tracks };      // `syncLayerState` overwrites the state while the switches are applied
+    $('trail-menu').hidden = false;
+    layersMenu.setAttribute('aria-label', 'Straturi și iarnă');
+    layersBtn.title = layersBtn.ariaLabel = 'Straturi și iarnă';
+    layersBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 8l4 6 3-4 5 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    const have = new Set(Object.values(trails.data.routes).map((r) => r.kind));
+    for (const l of LAYERS) {
+      const row = layersMenu.querySelector<HTMLElement>(`[data-layer="${l.key}"]`)!;
+      row.hidden = !have.has(l.key);
+      const box = row.querySelector('input')!;
+      layerBoxes.set(l.key, box);
+      box.addEventListener('change', () => applyLayer(l.key, box.checked));
+    }
+    winterBox.addEventListener('change', () => applyWinter(winterBox.checked));
+    for (const k of state.layersOff ?? []) {
+      trails.setLayer(k, false);
+      layerBoxes.get(k)!.checked = false;
+    }
+    if (tracks) {
+      tracksRow.hidden = false;
+      tracksBox.addEventListener('change', () => applyTracks(tracksBox.checked));
+      // A filter by kind, only when the file holds more than one kind.
+      for (const k of trackKindsIn(tracks.data.tracks)) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = true;
+        label.append(box, `${k.label} (${k.n})`);
+        box.addEventListener('change', () => {
+          tracks!.setKinds(TRACK_KINDS.filter((t) => tracksKindBoxes.get(t.key)?.checked).map((t) => t.key));
+          requestRender();
+        });
+        tracksKindBoxes.set(k.key, box);
+        tracksKinds.append(label);
+      }
+      if (want.tracks) applyTracks(true);
+    }
+    setWinterLook(false, snowBase);
+    if (want.winter) applyWinter(true);
+    fillTrailLegend();
+    refreshLegend = () => {
+      if (!layersMenu.hidden) fillTrailLegend();
+    };
+  }
+  if (layersCtl.has) $('info-layers').hidden = false;
+  if (trails || layersCtl.has) {
     layersBtn.hidden = false;
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
       layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
-      if (!layersMenu.hidden) void layersCtl.load();
+      if (!layersMenu.hidden) {
+        if (trails) fillTrailLegend();
+        if (layersCtl.has) void layersCtl.load();
+      }
     });
     document.addEventListener('pointerdown', (e) => {
       if (!layersMenu.hidden && !layersMenu.contains(e.target as Node) && !layersBtn.contains(e.target as Node)) {
@@ -738,7 +1042,7 @@ async function start(): Promise<void> {
   // ---- buttons ----
   const home = m.home_camera;
   $('btn-compass').addEventListener('click', () => cam.animateTo({ bearing: 0 }));
-  $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: 0, cz: 0 }));
+  $('btn-home').addEventListener('click', () => cam.animateTo({ bearing: home.bearing, tilt: home.tilt, zoom: home.zoom, cx: homeX, cz: homeZ }));
   if (m.views?.length) {
     namedViews = { views: m.views, go: (v) => cam.animateTo({ bearing: v.bearing, tilt: v.tilt, zoom: v.zoom, cx: v.cx, cz: v.cz }) };
     renderViews();
@@ -904,20 +1208,26 @@ async function start(): Promise<void> {
     else if (k === 'PageDown') cam.set({ tilt: cam.view.tilt - 3 });
     else if (k === 'Escape') {
       if (!panel.hidden) panel.hidden = true;
-      else select(null);
+      else {
+        select(null);
+        selectRoute(null);
+      }
     } else handled = false;
     if (handled) e.preventDefault();
   });
 
   // ---- picking ----
   const raycaster = new Raycaster();
-  function fidAt(clientX: number, clientY: number): number | null {
+  /** The building under a screen point and the distance of the hit along the ray. */
+  function hitAt(clientX: number, clientY: number): { fid: number; distance: number } | null {
     const rect = canvas.getBoundingClientRect();
     const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
     raycaster.setFromCamera(ndc, cam.camera);
     const hit = raycaster.intersectObjects(town.pickMeshes, false)[0];
-    return hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    const fid = hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    return hit && fid !== null ? { fid, distance: hit.distance } : null;
   }
+  const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
   function pickAt(clientX: number, clientY: number): void {
     const pin = layersCtl.pinAt(clientX, clientY);
     if (pin) {
@@ -931,9 +1241,24 @@ async function start(): Promise<void> {
       return;
     }
     const t = performance.now();
-    const fid = fidAt(clientX, clientY);
+    const hit = hitAt(clientX, clientY);
+    const fid = hit?.fid ?? null;
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
+    if (trails) {
+      // The nearer hit wins; a line within 8 px wins over the terrain (trails.md section 9).
+      const rect = canvas.getBoundingClientRect();
+      const lh = trails.pick(clientX - rect.left, clientY - rect.top, cam.camera, rect.width, rect.height, terrainMeshes(town));
+      if (lh) {
+        const lineDepth = lh.point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
+        if (!hit || lineDepth <= hit.distance + 1) {
+          selectRoute(stepRoute(lh.line.routes, state.route ?? null));
+          if (state.route) frameRoute(state.route);
+          return;
+        }
+      }
+    }
     const sel = fid === null ? null : pickSelection(town.buildings, groups, state.selected === null ? null : { fid: state.selected, group: state.group ?? null }, fid);
+    if (!sel) selectRoute(null);
     select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
@@ -968,6 +1293,11 @@ async function start(): Promise<void> {
     layersCtl.setOn(h.layers ?? []);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
+    if (trails) {
+      for (const l of LAYERS) if (layerBoxes.has(l.key)) applyLayer(l.key, !(h.layersOff ?? []).includes(l.key));
+      applyWinter(!!h.winter);
+      if (tracks) applyTracks(!!h.tracks);
+    }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
   });
@@ -1083,6 +1413,45 @@ async function start(): Promise<void> {
       textures: renderer.info.memory.textures,
       heap: (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? null,
     }),
+    /** Area scene (tests and measurements): layer states, the selected route, labels, line batches. */
+    tracks: tracks
+      ? {
+          on: (): boolean => tracks!.isOn(),
+          kinds: (): string[] => tracks!.kindsOn(),
+          pieces: (): number => tracks!.data.tracks.length,
+          segments: (): number => tracks!.segments,
+          /** Objects in the layer: one batch, one draw call. */
+          objects: (): number => tracks!.group.children.length,
+          activities: (): number => tracks!.data.activities,
+          kindRows: (): number => tracksKinds.querySelectorAll('input').length,
+        }
+      : null,
+    trails: trails
+      ? {
+          layers: (): Record<string, boolean> => ({ ...trails!.on }),
+          winter: (): boolean => trails!.winter,
+          route: (): string | null => state.route ?? null,
+          labels: (): string[] => trails!.labelsShown(),
+          batches: (): { name: string; visible: boolean }[] => trails!.group.children.map((c) => ({ name: c.name, visible: c.visible })),
+          lineIds: (): string[] => Object.keys(trails!.data.lines),
+          /** The routes that have a vertex in the view now (the legend), and the legend rows that show. */
+          onScreen: (): string[] => [...trails!.routesOnScreen(cam.camera)],
+          legendRows: (): number => legendUl.children.length,
+          /** Screen point (client px) of the middle vertex of line `id`, or null when it is off screen. */
+          screenOfLine(id: number): [number, number] | null {
+            const l = trails!.data.lines[String(id)];
+            if (!l) return null;
+            const rect = canvas.getBoundingClientRect();
+            const i = Math.floor(l.xyz.length / 6) * 3;
+            const v = new Vector3(l.xyz[i]!, l.xyz[i + 1]! + (l.kind === 'lift' ? 0 : 2), l.xyz[i + 2]!).project(cam.camera);
+            const x = ((v.x + 1) / 2) * rect.width;
+            const y = ((1 - v.y) / 2) * rect.height;
+            return x > 0 && x < rect.width && y > 0 && y < rect.height ? [rect.left + x, rect.top + y] : null;
+          },
+          /** Line length on screen that the terrain hides, by the distance to the occluder (measurement for the report). */
+          visibility: (step = 40, biasM?: number): Record<string, number> => trails!.visibilityStats(cam.camera, terrainMeshes(town), step, biasM),
+        }
+      : null,
     /** Make the tile loader ask for these tiles now (tests). */
     settle: settleView,
   };

@@ -19,7 +19,7 @@ from .scene import PALETTE, Layer, _to_scene, add_building, building_roof_color,
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -35,6 +35,7 @@ OVERVIEW_TREE_EVERY = 4           # the overview draws one forest tree out of th
 OVERVIEW_TREE_SCALE = 1.5
 OVERVIEW_FOREST_DARK = 0.90       # the forest tone in the overview is this much darker, with a noise of +-OVERVIEW_FOREST_NOISE (brief 29)
 OVERVIEW_FOREST_NOISE = 0.10
+LIFT_SINK_M = 0.5                 # a support reaches this far under the ground at its centre: a slope does not open a gap under it
 OVERVIEW_SURFACE_DY_M = 0.15      # roads and water lie this far above the coarse terrain (the viewer adds a depth offset)
 
 
@@ -54,11 +55,12 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None, lifts=()):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
     ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
-    `water` layer, pier prisms in `piers`)."""
+    `water` layer, pier prisms in `piers`). `lifts`: [(x, north, side, y_ground, y_top)], the supports of an area scene (layer `lifts`, one square
+    prism each, in the tile that holds its centre; trails.md section 7)."""
     grid = {ij: _new_layers() for ij in tiling.all()}
     normals = {ij: {} for ij in tiling.all()}
     for (i, j), layers in grid.items():
@@ -89,6 +91,10 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
     for d in decks:       # a deck belongs to the tile of its middle point, whole
         by_id[tiling.id(*tiling.index(*d["mid"]))]["bridges"].add(*d["mesh"])
+    for x, n, side, y_ground, y_top in lifts:     # a support: a square prism from just under the ground to the cable height
+        h = side / 2
+        by_id[tiling.id(*tiling.index(x, n))]["lifts"].add(
+            *sea_mod.prism(shapely.box(x - h, n - h, x + h, n + h), y_ground - LIFT_SINK_M, y_top, PALETTE["lift"], PALETTE["lift"]))
     if walls and walls["lines"]:
         for (i, j), layers in grid.items():
             x0, y0, x1, y1 = tiling.local_box(i, j)
@@ -162,7 +168,7 @@ def extrude(ring, z_bottom, z_top, wall_rgb, roof_rgb):
     return verts, np.array(faces), cols
 
 
-def overview_surfaces(surfaces, main_roads=None):
+def overview_surfaces(surfaces, main_roads=None, water_min_m=None):
     """The surfaces that the overview draws: main roads (opened by half the minimum width, so that narrow streets
     drop out), large pedestrian areas and all water. `surfaces`: (layer, colour key, geometry, dy) as in
     `build_tiles`. Return [(colour key, geometry)]."""
@@ -172,6 +178,8 @@ def overview_surfaces(surfaces, main_roads=None):
             by_key[key] = geom
     out = []
     r = OVERVIEW_ROAD_MIN_WIDTH_M / 2
+    if "piste" in by_key:      # an area scene: the piste bands stay in the overview (trails.md section 6)
+        out.append(("piste", by_key["piste"].simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if main_roads is not None:      # by class (brief 16): a main road stays whatever its mapped width
         if not main_roads.is_empty:
             out.append(("road", main_roads.simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
@@ -185,7 +193,10 @@ def overview_surfaces(surfaces, main_roads=None):
     if "rail" in by_key:      # railways stay at far zoom, drawn wider than the 3 m of a track
         out.append(("rail", by_key["rail"].buffer(OVERVIEW_RAIL_WIDEN_M, cap_style="flat").simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "water" in by_key:
-        out.append(("water", by_key["water"].simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+        water = by_key["water"]
+        if water_min_m:     # an area scene: only water that a circle of `water_min_m` fits in (rivers, lakes), not streams
+            water = water.buffer(-water_min_m / 2).buffer(water_min_m / 2)
+        out.append(("water", water.simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     return [(k, g) for k, g in out if not g.is_empty]
 
 
@@ -219,13 +230,19 @@ def overview_trees(forest_points, coarse, seed, tiling):
     return out
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None):
+OVERVIEW_AREA_WATER_MIN_M = 6.0       # an area overview keeps water at least this wide: a river (8 m) stays, a stream (2.5 m) drops out
+OVERVIEW_SOFT_TAPS = (-0.5, 0.0, 0.5)    # an area overview colours a node with the mean of 3 x 3 taps over the cell round it (brief T02, picture note 6)
+
+
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
     `ov_<tile>` with plain volumes of the other buildings, and, with `walls`, a node `ovw_<tile>` with the town walls.
     The viewer hides all of them when the tile itself has loaded. `main_roads`: the geometry of the roads of the main
-    classes (`features.MAIN_ROADS`); without it the width rule applies. Return ({"layers", "normals"}, stats)."""
+    classes (`features.MAIN_ROADS`); without it the width rule applies. `area` (an area scene): each node takes the mean colour of a 3 x 3 stencil
+    over the coarse cell round it, so that the land cover edges blend over one cell, not in stairs of one cell; and water narrower than
+    `OVERVIEW_AREA_WATER_MIN_M` drops out (a stream of 2.5 m draped on 40 m cells breaks into dashes). Return ({"layers", "normals"}, stats)."""
     from .terrain import Terrain
     sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
     coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
@@ -241,9 +258,17 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
                     cols[inside] = np.clip(cols[inside] * forest_tone(x[inside], y[inside], seed)[:, None], 0, 255).astype(np.uint8)
         return cols
 
+    if area:
+        sharp, step = colour_at, coarse.cell
+
+        def colour_at(x, y):        # noqa: F811 (the mean of the sharp colour over the cell round each node)
+            x, y = np.asarray(x, float), np.asarray(y, float)
+            taps = [sharp(x + a * step, y + b * step).astype(float) for a in OVERVIEW_SOFT_TAPS for b in OVERVIEW_SOFT_TAPS]
+            return np.clip(np.mean(taps, axis=0) + 0.5, 0, 255).astype(np.uint8)
+
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
-    flat = overview_surfaces(surfaces, main_roads)
+    flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)

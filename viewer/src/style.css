@@ -26,9 +26,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #town-menu button[aria-current] { font-weight: 700; background: rgba(45,127,209,.18); }
 
 #controls { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: max(var(--gap), env(safe-area-inset-right)); display: flex; flex-direction: column; gap: 6px; }
-#controls button, #card-close, #card-share, #panel-close { width: var(--btn); height: var(--btn); border: 0; border-radius: 10px; background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.2); display: grid; place-items: center; cursor: pointer; padding: 0; font: inherit; }
-#controls button:hover, #card-close:hover, #card-share:hover { background: #fff; }
-#controls button:focus-visible, #card-close:focus-visible, #card-share:focus-visible, #panel-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#controls button, #card-close, #card-share, #route-close, #panel-close { width: var(--btn); height: var(--btn); border: 0; border-radius: 10px; background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.2); display: grid; place-items: center; cursor: pointer; padding: 0; font: inherit; }
+#controls button:hover, #card-close:hover, #card-share:hover, #route-close:hover { background: #fff; }
+#controls button:focus-visible, #card-close:focus-visible, #card-share:focus-visible, #route-close:focus-visible, #panel-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #controls button[aria-pressed='true'] { outline: 3px solid var(--accent); }
 #controls svg { width: 26px; height: 26px; }
 #needle { transform-origin: 12px 12px; transform-box: view-box; }
@@ -45,12 +45,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #legend .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
 #legend .n { margin-left: auto; padding-left: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-#card, #pincard { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); top: 56px; width: min(340px, calc(100vw - 80px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
-#card h2, #pincard h2 { margin: 0 72px 2px 0; font-size: 18px; }
-#card p, #pincard p { margin: 2px 0; }
+#card, #route-card, #pincard { position: fixed; left: max(var(--gap), env(safe-area-inset-left)); top: 56px; width: min(340px, calc(100vw - 80px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+#card h2, #route-card h2, #pincard h2 { margin: 0 72px 2px 0; font-size: 18px; }
+#card p, #route-card p, #pincard p { margin: 2px 0; }
 #card-close { position: sticky; float: right; z-index: 1; top: -6px; margin: -6px -8px 0 0; width: 32px; height: 32px; font-size: 22px; box-shadow: 0 0 0 4px var(--panel); background: var(--panel); }
 #card-share { position: sticky; float: right; z-index: 1; top: -6px; margin: -6px 4px 0 0; width: 32px; height: 32px; box-shadow: 0 0 0 4px var(--panel); background: var(--panel); }
 #card-share svg { width: 20px; height: 20px; pointer-events: none; }
+#route-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; font-size: 22px; box-shadow: none; background: transparent; }
 #card-locate { margin: 4px 0 0; padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 #toast #toast-action { margin-left: 12px; padding: 2px 8px; border: 0; border-radius: 999px; background: #fff; color: #1f2a30; font: inherit; font-weight: 600; cursor: pointer; }
 #card-kind { color: var(--muted); font-size: 13px; }
@@ -59,9 +60,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #card-back { margin-top: 10px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 #card-method { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff; }
 #card-note { color: var(--muted); font-size: 13px; }
-#card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; }
-#card dt { color: var(--muted); }
-#card dd { margin: 0; overflow-wrap: anywhere; }
+#card dl, #route-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; }
+#card dt, #route-card dt { color: var(--muted); }
+#card dd, #route-card dd { margin: 0; overflow-wrap: anywhere; }
 #card dd small { display: block; color: var(--muted); font-size: 12px; }
 
 #credit-line { position: fixed; left: 0; right: 0; bottom: 0; padding: 4px max(10px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); font-size: 11.5px; line-height: 1.4; color: #33414a; background: rgba(255,255,255,.7); pointer-events: none; }
@@ -89,11 +90,46 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #toast { position: fixed; left: 50%; bottom: calc(var(--credit-h, 26px) + 22px); transform: translateX(-50%); background: #1f2a30; color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 14px; z-index: 6; }
 
 @media (max-width: 600px) {
-  #card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #card, #route-card { top: auto; left: 0; right: 0; bottom: var(--credit-h, 26px); width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   #legend { bottom: auto; top: 56px; }
   #display, #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); }
   #display:not([hidden]) ~ #legend, #layers:not([hidden]) ~ #legend { display: none; }   /* the open menu covers the legend on a narrow screen */
   #credit-line { font-size: 11px; }
+}
+
+/* Area scene: layer menu, route card, place labels (viewer brief T04) */
+#layers { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); right: calc(max(var(--gap), env(safe-area-inset-right)) + var(--btn) + 8px); width: 330px; max-width: calc(100vw - 80px); max-height: calc(100vh - 80px); overflow: auto; background: var(--panel); border-radius: 10px; padding: 8px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); font-size: 14px; z-index: 7; }
+#layers h3 { margin: 8px 0 2px; font-size: 13px; }
+#layers label { display: flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; }
+#layers input { width: 20px; height: 20px; accent-color: var(--accent); }
+#track-kinds { margin-left: 28px; }
+#trail-legend { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+#trail-legend li { display: flex; align-items: center; gap: 8px; line-height: 1.7; }
+#trail-legend svg { flex: none; width: 18px; height: 18px; }
+#trail-legend .bar { flex: none; width: 18px; height: 4px; border-radius: 2px; }
+#route-card { z-index: 6; }
+#route-kind { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-top: 6px !important; }
+#route-profile { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+#route-profile svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: crosshair; }
+#route-profile text { font-size: 10px; fill: var(--muted); }
+#route-profile .axis { stroke: var(--line); stroke-width: 1; }
+#route-profile .area { fill: rgba(40, 110, 170, .16); }
+#route-profile .line { fill: none; stroke: #286eaa; stroke-width: 1.6; stroke-linejoin: round; }
+#route-profile .ext { fill: #286eaa; }
+#route-profile .cursor { stroke: #e0662b; stroke-width: 1; }
+#route-profile .dot { fill: #e0662b; stroke: #fff; stroke-width: 1.5; }
+#route-note { color: var(--muted); font-size: 12px; margin-top: 8px !important; }
+#route-card a { color: var(--accent); font-size: 13px; }
+#labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.place { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1.25; color: #1f2a30; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; padding: 0 2px 6px; will-change: transform; }
+.place small { margin-left: 4px; font-weight: 500; color: #4a5860; font-size: 11px; }
+.place::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #1f2a30; box-shadow: 0 0 0 1.5px #fff; }
+.place-peak::after { border-radius: 0; transform: rotate(45deg); }
+.place-hut { color: #6e3b14; }
+.place-hut::after { background: #8b4a1a; }
+html.winter body, html.winter { --bg: #e8eef3; }
+@media (max-width: 600px) {
+  #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); max-height: calc(100vh - 110px); }
 }
 /* brief 80: address and "Date OSM" on the card */
 #card-addr { font-size: 14px; margin-top: 0 !important; }
