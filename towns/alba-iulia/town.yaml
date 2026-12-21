@@ -21,3 +21,11 @@ walls:
   height_m: 8.0
   thickness_m: 3.0
   colour: "#9C8B76"
+  # Brief 90: earth ramparts with a masonry face. Measured in the pinned MApN orthophoto (0.5 m px), on three bastions (boxes in
+  # EPSG:3844 px of p0_0.png: A x1500-1900 y200-600, B x1000-1400 y1500-1900, C x1480-1980 y1980-2380): the grass bank between a face
+  # line and the next line inside it is 23 to 24 m wide at right angles (A 24, B 23, B 23, C 24 m). The split is assumed: a flat top of 8 m
+  # and an inner slope of 16 m (1 : 2 for 8 m of height; an image from above cannot show the slope).
+  profile: rampart
+  top_m: 8.0
+  slope_m: 16.0
+  earth_colour: "#789860"
