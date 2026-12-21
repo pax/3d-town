@@ -1096,3 +1096,10 @@
 - **Hard:** after `main` took the photo layer, `aerial-export` ran the photo stage after the hook and failed on a missing manifest; in the main checkout it would have rewritten the photos of the local release. Fixed: the photo stage is skipped for `aerial-export`. Merge conflict in `__main__.py` (command list), resolved by hand.
 - **Seen (overseer):** the overview picture (green in yards and on the slope, none on roofs or streets; roof points in outlines) and one sheet of 25 crops.
 - **Open:** only 6 roofs are in the family "deschis" (not checked). Position error 2 m is assumed. Tree detection needs a size or shadow rule before the layer is shown.
+
+### 2026-12-21 — Historical photos: placement tool (brief P03, Sonnet; overseer merged)
+
+**Done:** `?place=photos` opens a panel: choose a photo, click the camera point, click the subject, export `photo-cameras.csv`; the `photos` command reads it. A separate chunk of 12 kB, loaded only in this mode. The work stays in the browser (localStorage) until the export.
+**Measured:** the linear conversion from the scene to WGS84 is at most 0.42 m off over the 2.5 km box. The whole loop with three clicked photos: 0.03 m or less between the tool and the release. pytest 714 passed, 31 skipped (before the merge of brief 95, then only the photo tests); viewer 161 unit tests; e2e of three releases without a failure, `fixture-tiled` again after the review.
+**Hard:** the review found two usability defects that no test showed: a list of two rows, and a "next photo" that jumped back to the first skipped photo under a filter.
+**Decided:** the scene camera is orthographic, so the tool takes two clicks and does not match the view to the photo. Demo positions count as missing and are never exported.
