@@ -10,6 +10,7 @@ TAG_ALLOW = ("name:ro", "name:hu", "name:de", "old_name", "alt_name", "official_
              "building:architecture", "opening_hours", "description", "inscription")
 POI_KEYS = ("amenity", "shop", "tourism", "office", "craft", "healthcare", "historic")      # a node with `name` or one of these is a POI
 POI_MAX = 20
+STREET_M = 60.0       # brief 92: the nearest named street counts within this distance of the representative point (assumed)
 TOL_M = 0.5
 
 
@@ -57,9 +58,12 @@ def _osm_num(ref):
     return int(ref.rsplit("/", 1)[1])
 
 
-def build_info(buildings, points, outline_tags):
+def build_info(buildings, points, outline_tags, named_roads=()):
     """Return {"schema": 1, "info": {fid: record}} for `buildings` (Building list). `points`: {"node/<id>": ((x, y), tags)} (features.py).
-    `outline_tags`: {OSM id: tags} of the outlines, for a piece with a `parent` and for a landmark without tags. Deterministic."""
+    `outline_tags`: {OSM id: tags} of the outlines, for a piece with a `parent` and for a landmark without tags.
+    `named_roads`: [(name, centreline)] of the named streets (features.py); a record without an address gets `near_street`. Deterministic."""
+    roads = sorted(((n, ln) for n, ln in named_roads if n), key=lambda r: (r[0], r[1].wkb))
+    road_tree = STRtree([ln for _, ln in roads]) if roads else None
     polys = [b.poly for b in sorted(buildings, key=lambda b: b.fid)]
     order = sorted(buildings, key=lambda b: b.fid)
     tree = STRtree(polys)
@@ -92,6 +96,11 @@ def build_info(buildings, points, outline_tags):
         tags = _tags(own) or _tags(outline)
         if addr:
             rec["addr"] = addr
+        elif road_tree is not None:
+            pt = b.poly.representative_point()
+            near = road_tree.query(pt, predicate="dwithin", distance=STREET_M)
+            if len(near):
+                rec["near_street"] = roads[min(near, key=lambda i: (roads[i][1].distance(pt), i))][0]
         if tags:
             rec["tags"] = tags
         if pois:
