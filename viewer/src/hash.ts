@@ -28,7 +28,7 @@ export const FX_DEFAULT = 100;
 export const FX_MAX = { contours: 100, ortho: 100, relief: 200 } as const;
 const fxPct = (v: number | undefined, max: number): number => Math.min(max, Math.max(0, Math.round(v ?? FX_DEFAULT)));
 
-export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
+export const OSM_REF = /^((node|way|relation)\/\d+|trailforks\/x?\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
 /** `f=` value of a link. Encoded: a photo code can hold an apostrophe or a space (contract v2.34). */
 export const encodePhotoId = (id: string): string => encodeURIComponent(id).replace(/'/g, '%27');

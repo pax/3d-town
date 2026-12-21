@@ -131,7 +131,7 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 12 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 13 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
@@ -278,7 +278,8 @@ try {
     const sc = await state(c.page);
     // wait for the notice text, as the other toast checks do: under load the toast can come after the view settles
     await c.page.waitForFunction(() => /nu există/.test(document.getElementById('toast')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
-    const toastText = (await c.page.isVisible('#toast')) ? await c.page.textContent('#toast') : '';
+    // The notice shows for 4.5 s from the first frame. A large area scene settles later than that, so read the text, not the visibility.
+    const toastText = await c.page.textContent('#toast');
     check('unknown OSM reference: view loads, no selection, short notice', sc.selected === null && !(await c.page.isVisible('#card')) && /nu există/.test(toastText ?? '') && c.errors.length === 0, `selected=${sc.selected} toast=${toastText} errors=${c.errors.join('|')}`);
     await c.context.close();
     const d = await openView(browser, url, `#t=${town}&b=30&p=50&z=2&c=0,0&s=987654321`);

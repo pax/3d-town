@@ -1,0 +1,15 @@
+# Brașov MTB: a wide area scene (kind: area, docs/specs/trails.md) from Bartolomeu and Tâmpa to Postăvaru and Piatra Mare.
+# A personal trail map: it is not in viewer/public/towns/index.json. The MTB trails come from `python -m pipeline mtb` into a private copy.
+# Centre and size: a 13 km square touches 258 of the 264 trails of the owner's list (measured 2026-12-21); 11 km touches 240, 15 km 261.
+id: brasov-mtb
+name: Brașov MTB
+kind: area
+centre: {lon: 25.5850, lat: 45.6050}
+size_m: 13000        # an odd multiple of tile_m (13 x 1000)
+tile_m: 1000
+buffer_m: 0
+forest: true
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 180, tilt: 35, zoom: 0.14, target: [0, 0]}
+terrain: {source: gedtm30, cell_m: 20}

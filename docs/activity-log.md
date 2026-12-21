@@ -1120,6 +1120,29 @@
 **Hard:** the review found two usability defects that no test showed: a list of two rows, and a "next photo" that jumped back to the first skipped photo under a filter.
 **Decided:** the scene camera is orthographic, so the tool takes two clicks and does not match the view to the photo. Demo positions count as missing and are never exported.
 
+### 2026-12-21 — Brief T07 merged to `main` and pushed (owner: "yes")
+
+- **Done:** two merges of `main` into `trails`, then the merge `a79fda0` on `main`, pushed (`8ad735e..0167b4f`, with the commits of the other sessions). The far-view contract section is **v2.35** (`vA.2` in the brief). The author thinned the contour lines after the agent's part D (`608a883`: about 1 px for 50 m, 1.5 px for 250 m, less bright on wooded ground), judged on a picture. Poiana Brașov is rebuilt on `main` with the default settings (no photo).
+- **Measured:** on the branch after the first merge: pipeline 722 passed, 31 skipped (full run); after the second merge, 86 passed in the trails, tiled and terrain files. Viewer 163 passed. e2e passes on `fixture`, `fixture-tiled`, `fixture-area`, `poiana-brasov` on the branch, and on `fixture`, `fixture-area`, `poiana-brasov` on `main`.
+- **Open:** no frame time on a real GPU; sliders not checked at phone width; winter look not rechecked after the crown change; the photo is 4 to 5 m off far from the resort; no upload.
+### 2026-12-21 — MTB trails of Brașov on a 13 km scene (branch `mtb`, private)
+
+- **Done:** `scripts/mtb_trails.py`, the command `mtb`, scene `brasov-mtb`, bike routes with grade colour and card (spec `trails.md` §14). The owner saved the Trailforks response; 264 trails, 258 touch the scene.
+- **Measured:** build of 13 × 13 km in 212 s, 169 tiles, 23,795 buildings, 168 MB raw; `overview.glb` 16.8 MB raw against 2.0 MB for the 7 km scene. Too heavy for a public phone release as it is. First view in headless Chromium on localhost: 2.7 to 8.1 s.
+- **Hard:** the browser test needs the first town of `index.json` in the worktree. Without it the test stops with a timeout after 120 s.
+- **Decided (owner):** use the Trailforks lines as they are, all trails of the map, for a personal tool. The alternative was OSM ways: 99 % of 14 sample trails lie within 20 m of one, so a public version can still use OSM geometry.
+- **Not measured:** frame time on a real GPU or a phone.
+- **Table and upload (same day):** button "Lista traseelor" with filter, sort and links (14 trails have an address). Uploaded to lab.gov2.ro/ro3d behind the login, with `--allow-private` (owner's yes), not in the town menu. The viewer there now runs branch `mtb`: an upload of the viewer from `main` before the merge removes the table.
+- **Where the bytes are (gzip):** release 64.5 MB; first view about 7 MB: `overview.glb` 5.5 MB (terrain 3.3, buildings 2.5), `buildings.json` 1.1 MB. In a sample of 24 tiles the forest positions are about 30 % of the bytes: one cone mesh, but a stored position and size for each tree.
+
+### 2026-12-22 — Preview deploy with everything; landing map tried twice and set aside
+
+- **Done:** `main` pushed (`0167b4f..85e61c1`) and uploaded to `lab.gov2.ro/ro3d` on the owner's word ("wait for `3d-mtb` then push and deploy with everything"; then "wait to be done" for the landing): the viewer of `85e61c1`, 16 releases, the menu with 17 entries, and `thumb.webp` of `brasov-mtb`. Host backup `3d-town-backup-20261222-0020`. Earlier the same evening: Mamaia uploaded (data and menu); `brasov-mtb` listed in the menu on the owner's word (private scene, Trailforks lines; see the backlog caution); Mamaia's landing tag is "litoral"; a 12 km Brașov orthophoto window cut into XYZ tiles for GISint (`scripts/aerial_tiles.py`, local only).
+- **Measured:** viewer unit tests 169 passed; e2e ALL PASSED on `fixture`, `brasov` (first view 2.76 MB) and `poiana-brasov` (1.59 MB). A second dry run after the upload lists 0 files. The site answers 401 without the login; the pages behind it were not viewed.
+- **Hard:** (1) With 17 places the town menu was taller than an 800 px window and the views below it could not be clicked: the menu now scrolls (`max-height`). (2) `poiana-brasov` failed "unknown OSM reference" twice: the notice shows for 4.5 s from the first frame and the scene settles later, so the test saw a hidden toast. The test now reads the text. Not a viewer fault. (3) The full deploy cannot send `brasov-mtb` through the local symlink (rsync wants to replace the host folder with a link): send the other towns with `--towns … --index`, and that scene with `TOWN3D_TOWNS_DIR=…/work/mtb --towns brasov-mtb --towns-only --allow-private`.
+- **Decided:** the landing stays the card grid. Brief 96 (leader lines) was a misreading of the owner's wish; brief 97 (cut-out models at their positions) was the right reading but the owner did not like the result. Cost: two agent runs. Both branches are kept. Wrong turn recorded: I merged brief 96 before the owner had seen a picture; show the picture first for a visual change.
+
+
 ### 2026-12-21 — Brief T08: smaller area scenes (Sonnet agent, branch `t08-lean`)
 
 **Done:** (A) the overview terrain of an area is a height grid (`overview-terrain.bin`, `uint16` at 0.1 m) and the viewer builds the pieces `ovt_<tile>`; the land cover texture is its own file `overview-cover.png`. (B) the tiles of an area hold no forest tree: the viewer scatters them from a hash lattice, the layer `forest` and the masks of the other layers (`manifest.forest`). Contract v2.36 and v2.37 (proposed). Report `docs/briefs/reports/T08-lean-area.md`.

@@ -68,6 +68,10 @@ export interface Route {
   network?: string | null;
   mark?: Mark;
   difficulty?: string | null;
+  /** Private MTB trails only (trails.md section 14): the source name and the line colour `#rrggbb`. */
+  source?: string;
+  url?: string;
+  colour?: string;
   lift?: string;
   len_m: number;
   len_full_m?: number;
@@ -147,6 +151,7 @@ export const LIFT_COLOUR = '#3b444b';
 export function routeColour(r: Route): string {
   if (r.kind === 'piste') return pisteColour(r.difficulty);
   if (r.kind === 'lift') return LIFT_COLOUR;
+  if (r.kind === 'bike' && r.colour && /^#[0-9a-f]{6}$/.test(r.colour)) return r.colour;
   return markColour(r.mark);
 }
 
@@ -278,7 +283,7 @@ export const LIFT_KINDS: Record<string, string> = {
   rope_tow: 'teleschi cu coardă',
   magic_carpet: 'covor rulant',
 };
-export const DIFFICULTIES: Record<string, string> = { novice: 'foarte ușoară', easy: 'ușoară', intermediate: 'medie', advanced: 'dificilă', expert: 'foarte dificilă', freeride: 'liberă (freeride)' };
+export const DIFFICULTIES: Record<string, string> = { novice: 'foarte ușoară', easy: 'ușoară', intermediate: 'medie', advanced: 'dificilă', expert: 'foarte dificilă', freeride: 'liberă (freeride)', access: 'drum sau legătură' };
 export const TERRAIN_NOTE = 'Înălțimi din modelul de teren de 30 m';
 
 export interface RouteRow {
@@ -289,6 +294,9 @@ export interface RouteRow {
 /** The OSM page of a route key. The key matches `ROUTE_KEY`, so the link is safe. */
 export const osmUrl = (key: string): string => `https://www.openstreetmap.org/${key}`;
 
+/** The page of a private MTB trail at its source. Only a Trailforks trail address passes: a slug page, or `goto/trail/<id>`. */
+export const sourceUrl = (r: Route): string | null => (r.url && /^https:\/\/www\.trailforks\.com\/(trails\/[a-z0-9-]+|goto\/trail\/\d+)\/?$/.test(r.url) ? r.url : null);
+
 /** The rows of the route card. Only the fields that the route has. */
 export function routeRows(r: Route): RouteRow[] {
   const rows: RouteRow[] = [];
@@ -296,6 +304,7 @@ export function routeRows(r: Route): RouteRow[] {
   rows.push({ label: 'Lungime', value: len });
   if (r.kind === 'hiking' || r.kind === 'bike') {
     if (r.network) rows.push({ label: 'Rețea', value: r.network });
+    if (r.difficulty) rows.push({ label: 'Dificultate', value: DIFFICULTIES[r.difficulty] ?? r.difficulty });
   }
   if (r.kind === 'piste') rows.push({ label: 'Dificultate', value: r.difficulty ? (DIFFICULTIES[r.difficulty] ?? r.difficulty) : 'nemarcată' });
   if (r.kind === 'lift') {
