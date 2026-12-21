@@ -345,7 +345,9 @@ def _build_town(town_yaml, out_dir, cfg):
         main_road = main_road.difference(deck_area)
     if sea:
         main_road = main_road.difference(sea["geom"])
-    aerial_extra = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, water, green, merged("forest"))
+    # The sea comes from the coastline, not from a water polygon: without it the tree stage reads dark water as crowns (Constanța, 2026-12-21).
+    wet = water if not sea else (sea["geom"] if water is None or water.is_empty else water.union(sea["geom"]))
+    aerial_extra = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
     # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
