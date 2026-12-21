@@ -410,11 +410,11 @@ def _build_town(town_yaml, out_dir, cfg):
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood_all.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
-            if kind == "area":      # trails.md section 4: no release cap, a cap for each tile
-                scattered = forest_mod.scatter(free, forest_mod.SPACING_M, seed, max_trees=None)
-                scattered, removed = trails_mod.cut_trees(scattered, bands)
-                band_stats.update(trees_before=len(scattered) + removed, trees_removed=removed)
-                forest_points = forest_mod.cap_per_tile(scattered, tiling, forest_mod.MAX_TILE_TREES, seed)
+            if kind == "area":      # trails.md section 4 and scene contract v2.37: the viewer scatters the trees; the reference rule gives the numbers (no tree is stored)
+                zone = bands.buffer(trails_mod.TREE_MARGIN_M) if bands is not None else None
+                forest_points, _sizes, removed = forest_mod.scatter_lattice(free, tiling, forest_mod.SPACING_M, seed, forest_mod.MAX_TILE_TREES, zone)
+                band_stats.update(trees_before=len(forest_points) + removed, trees_removed=removed)
+                cfg["_forest_rule"] = {"mode": "viewer", "spacing_m": forest_mod.SPACING_M, "seed": seed, "cap_per_tile": forest_mod.MAX_TILE_TREES}
             else:
                 forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     outline_tags = {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]}
@@ -597,7 +597,8 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     """Tiles, overview and release of schema 2."""
     main_road, walls, sea, decks, aerial_extra = extra
     trail_data = cfg.get("_trails")
-    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], forest_points, seed, tiling, walls, sea, decks, aerial_extra,
+    stored = np.zeros((0, 2)) if cfg.get("_forest_rule") else forest_points      # an area stores no tree (v2.37)
+    tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], stored, seed, tiling, walls, sea, decks, aerial_extra,
                                lifts=trail_data["supports"] if trail_data else ())
     # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
     if cfg.get("_layers_fn"):
@@ -696,9 +697,8 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
     print(f"tiles total: {sum(k['bytes'] for k in t)} bytes ({sum(k['gzip_bytes'] for k in t)} gzip)")
     print(f"overview: {ov_stats['buildings']} building volumes")
     if manifest.get("kind") == "area":
-        per = [k["tree_instances"] for k in t]
-        print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles; densest tile {max(per, default=0)} "
-              f"(cap {forest_mod.MAX_TILE_TREES} for each tile), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
+        print(f"forest: {len(forest_points)} trees by the reference rule, none stored (the viewer scatters them), {len(forest_points) * forest_mod.TREE_TRIS} triangles; "
+              f"cap {forest_mod.MAX_TILE_TREES} for each tile, one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
     else:
         print(f"forest: {len(forest_points)} trees, {len(forest_points) * forest_mod.TREE_TRIS} triangles "
               f"(budget {forest_mod.MAX_TREE_TRIS}), one tree for {forest_mod.SPACING_M ** 2:.0f} m2")

@@ -30,6 +30,7 @@ import type { Material } from 'three';
 import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
+import { addViewerForest } from './forest-scatter';
 import { gridNormals, loadCoverTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Overlay } from './types';
@@ -797,6 +798,7 @@ export class TileLoader {
       return false;
     }
     group.name = `tile_${id}`;
+    if (this.town.manifest.forest?.mode === 'viewer') addViewerForest(group, this.refs.get(id)!.bounds, this.town.manifest.forest); // scene contract v2.37
     const before = this.town.stats.triangles;
     ingest(this.town, group, this.bfile);
     this.groups.set(id, { group, triangles: this.town.stats.triangles - before });

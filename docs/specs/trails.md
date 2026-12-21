@@ -32,7 +32,7 @@ Targets (assumed): overview at most 1.0 MB gzip; a tile at most 0.8 MB gzip; the
 ## 4. Forest
 
 - Far view: the wooded ground tone only (the forest layer and the overview terrain colour).
-- Near view: instanced trees in each tile, as today (`forest_trees`, 24 bytes for each tree).
+- Near view: instanced trees in each tile (`forest_trees`). Since brief T08 the tile file holds no tree: the viewer scatters them from the layers of the tile and the rule of `manifest.forest` (scene contract v2.37). Density, sizes, the cap for each tile and the cut along the bands are the rules below and in section 6. The overview terrain of an area is a height grid, not nodes of the GLB (scene contract v2.36).
 - **An area scene has no release-wide tree cap.** The cap is per tile: nominal spacing (14 m), at most 6,000 instances in a 1 km tile (assumed; about 36,000 triangles). The viewer shows trees only in loaded tiles, so the tile rule of the viewer limits the drawn triangles.
 - Trees and the forest ground do not cover a piste band (§6).
 

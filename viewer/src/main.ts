@@ -6,6 +6,7 @@ import {
   HemisphereLight,
   Mesh,
   PCFShadowMap,
+  Intersection,
   Raycaster,
   Scene,
   Vector2,
@@ -22,6 +23,7 @@ import { createPhotos } from './photos';
 import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
+import { forestStats } from './forest-scatter';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setWinterLook, HILL_STRENGTH, LOOK, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
@@ -524,8 +526,9 @@ async function start(): Promise<void> {
   function screenOf(fid: number): [number, number] | null {
     const b = town.buildings.get(fid);
     if (!b?.centroid) return null;
-    const ray = new Raycaster(new Vector3(b.centroid[0], 2000, b.centroid[1]), new Vector3(0, -1, 0));
-    const hit = ray.intersectObjects(town.pickMeshes, false)[0];
+    // A little off the centroid: the centroid of a gabled or hipped roof lies on the ridge, an edge that two triangles share, and a click there can miss both by a rounding error (brief T08).
+    const down = (dx: number, dz: number): Intersection | undefined => new Raycaster(new Vector3(b.centroid![0] + dx, 2000, b.centroid![1] + dz), new Vector3(0, -1, 0)).intersectObjects(town.pickMeshes, false)[0];
+    const hit = down(0.37, 0.23) ?? down(0, 0);
     if (!hit) return null;
     const v = hit.point.clone().project(cam.camera);
     const rect = canvas.getBoundingClientRect();
@@ -1618,6 +1621,8 @@ async function start(): Promise<void> {
     look: (): { contours: number; cover: boolean; ortho: number; orthoBw: number; hill: number; orthoLoaded: boolean } => ({ contours: LOOK.contours.value, cover: overviewHasCover(town), ortho: LOOK.ortho.value, orthoBw: LOOK.orthoBw.value, hill: LOOK.hill.value, orthoLoaded: !!orthoLoad }),
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
+    /** Cost of the trees that the viewer made for the tiles loaded so far (scene contract v2.37). */
+    forest: () => ({ ...forestStats }),
     /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */
     overviewShown: (id: string): boolean | null => town.tiles?.overviewShown(id) ?? null,
     /** Layer names of the meshes that picking sees now. */

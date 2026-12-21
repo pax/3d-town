@@ -64,6 +64,8 @@ export interface Manifest {
     /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
     tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
   };
+  /** Scene contract v2.37 (area scene): the tiles hold no forest tree; the viewer scatters them with this rule. Absent: the tiles hold their trees (`forest_trees`). */
+  forest?: { mode: 'viewer'; spacing_m: number; seed: number; cap_per_tile: number };
   /** Schema 2: square tiles of the detailed scene. Bounds are scene coordinates [x0, z0, x1, z1]. */
   tiles?: {
     tile_m: number;

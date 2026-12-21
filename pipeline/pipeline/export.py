@@ -359,6 +359,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     }
     if town.get("kind") == "area":      # scene contract v2.31: written only for an area
         manifest["kind"] = "area"
+    if town.get("_forest_rule"):      # scene contract v2.37: the viewer scatters the forest trees of an area
+        manifest["forest"] = town["_forest_rule"]
     if grid:      # scene contract v2.36
         manifest["files"]["overview_terrain"] = {**_ref(out / "overview-terrain.bin"), "gzip_bytes": len(gzip.compress((out / "overview-terrain.bin").read_bytes(), 6)),
                                                  "n": grid["h"].shape[0] - 1, "cell_m": grid["cell"]}

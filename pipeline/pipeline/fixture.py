@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 from pyproj import Transformer
-from shapely import Polygon, LineString, box
+from shapely import Polygon, LineString, box, unary_union
 from shapely.affinity import rotate, translate
 
 from . import forest
@@ -253,12 +253,14 @@ def build_area_fixture(out_dir, seed=1):
     road = LineString([(-178, 70), (178, 70)]).buffer(3, cap_style="flat")      # the band leaves a gap where the road crosses it (as in build.py)
     surfaces = [("roads", "road", road, 0.10), ("green", "green", _rect(-60, -10, 24, 18), 0.05), ("forest", "forest", wood, 0.05),
                 ("pistes", "piste", bands.difference(road), 0.10)]
-    points, removed = trails.cut_trees(forest.scatter(wood_all, 9.0, seed, 300), bands)
+    road_free = wood_all.difference(road).difference(unary_union([b.poly for b in buildings]).buffer(forest.MARGIN_BUILDING_M))      # the rule of v2.37: the viewer scatters the trees
+    points, _sizes, removed = forest.scatter_lattice(road_free, tiling, 9.0, seed, 300, bands.buffer(trails.TREE_MARGIN_M))
     data["trees_removed"] = removed
-    tiles, _ = build_tiles(buildings, terrain, surfaces, [], points, seed, tiling, lifts=data["supports"])
+    tiles, _ = build_tiles(buildings, terrain, surfaces, [], np.zeros((0, 2)), seed, tiling, lifts=data["supports"])
     overview, _ = build_overview(buildings, terrain, tiling, {"forest": wood, "green": bands}, seed, surfaces, area=True)
     e, nn = Transformer.from_crs(4326, 3844, always_xy=True).transform(LON, LAT)
     origin = {"lon": LON, "lat": LAT, "east": round(e, 2), "north": round(nn, 2), "elevation": 600.0}
     sources = [{"name": "OpenStreetMap", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
                 "credit": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright", "changes": "Invented geometry, no real data"}]
-    return write_tiled_release(out_dir, TOWN_AREA, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z", trails=data)
+    town = {**TOWN_AREA, "_forest_rule": {"mode": "viewer", "spacing_m": 9.0, "seed": seed, "cap_per_tile": 300}}
+    return write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z", trails=data)

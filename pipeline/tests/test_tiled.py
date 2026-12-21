@@ -768,3 +768,44 @@ def test_the_ground_photo_takes_the_shift_of_the_fit_and_the_mean_shift_weights_
     dx, dy, used = aerial.ground_shift_mean(groups)
     assert (round(dx, 2), round(dy, 2), used) == (1.4, -0.7, 2)
     assert aerial.ground_shift_mean([{"trusted": False, "dx": 1.0, "dy": 1.0, "points": 9}]) == (0.0, 0.0, 0)
+
+
+# ---- area: the viewer makes the forest trees (brief T08 part B, scene contract v2.37) ---------------------------
+
+def test_the_scatter_hash_has_the_values_that_the_viewer_checks():
+    for (a, b, k, seed), want in forest.GOLDEN_HASH.items():
+        assert int(forest.hash32(a, b, k, seed)) == want
+    assert forest.hash32(np.array([1, 2, 3]), np.array([-1, 0, 5]), 3, 7).dtype == np.uint32
+
+
+def test_the_lattice_does_not_depend_on_the_box_and_a_tile_holds_the_trees_that_stand_in_it():
+    whole = forest.lattice((-300, -300, 300, 300), 14.0, 1)
+    left = forest.lattice((-300, -300, 0, 300), 14.0, 1)
+    right = forest.lattice((0, -300, 300, 300), 14.0, 1)
+    assert len(left[0]) + len(right[0]) == len(whole[0])
+    assert np.allclose(np.sort(np.concatenate([left[0][:, 0], right[0][:, 0]])), np.sort(whole[0][:, 0]))
+    assert 1750 < len(whole[0]) < 1950                      # 600 m x 600 m at one tree for 14 m x 14 m: 1,837
+    assert whole[2].min() >= 2.6 and whole[2].max() <= 3.8 and whole[3].min() >= 7 and whole[3].max() <= 12
+    assert np.array_equal(whole[0], forest.lattice((-300, -300, 300, 300), 14.0, 1)[0]) and not np.array_equal(whole[0], forest.lattice((-300, -300, 300, 300), 14.0, 2)[0])
+
+
+def test_the_reference_scatter_keeps_the_trees_on_free_ground_outside_the_cut_and_under_the_cap():
+    wood, band = box(-700, -700, 700, 700), box(-30, -700, 30, 700)
+    pts, size, removed = forest.scatter_lattice(wood, TILING, 14.0, 1, None, band)
+    assert removed > 0 and not (np.abs(pts[:, 0]) < 30).any() and len(size) == len(pts)
+    capped, _s, _r = forest.scatter_lattice(wood, TILING, 14.0, 1, 100, band)
+    owner = np.array([TILING.index(x, y) for x, y in capped])
+    assert max(np.sum((owner == o).all(axis=1)) for o in {tuple(o) for o in owner}) == 100
+
+
+def test_an_area_release_stores_no_forest_tree_and_names_the_rule(tmp_path):
+    import json
+    from pipeline.fixture import build_area_fixture
+    m = build_area_fixture(tmp_path)
+    assert m["forest"] == {"mode": "viewer", "spacing_m": 9.0, "seed": 1, "cap_per_tile": 300}
+    assert all(t["tree_instances"] == 0 for t in m["tiles"]["list"])
+    for t in m["tiles"]["list"]:
+        jlen, _ = struct.unpack("<I4s", (tmp_path / t["path"]).read_bytes()[12:20])
+        gltf = json.loads((tmp_path / t["path"]).read_bytes()[20:20 + jlen])
+        assert not any(n.get("name") == "forest_trees" for n in gltf["nodes"])
+    assert m["stats"]["routes"]["trees"] > 0                # the numbers come from the reference rule: the wood lies under the piste, the band removes trees
