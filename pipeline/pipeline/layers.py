@@ -18,6 +18,7 @@ from shapely import box as sbox
 from shapely.ops import unary_union
 
 from . import fetch
+from .tiles import halves
 
 log = logging.getLogger("pipeline")
 
@@ -37,8 +38,8 @@ def town_box(cfg):
     fwd = Transformer.from_crs(4326, crs, always_xy=True)
     back = Transformer.from_crs(crs, 4326, always_xy=True)
     e0, n0 = fwd.transform(lon0, lat0)
-    half = cfg["size_m"] / 2 + cfg.get("buffer_m", 0)
-    cs = [back.transform(e0 + sx * half, n0 + sy * half) for sx in (-1, 1) for sy in (-1, 1)]
+    hx, hy = (h / 2 + cfg.get("buffer_m", 0) for h in halves(cfg["size_m"]))
+    cs = [back.transform(e0 + sx * hx, n0 + sy * hy) for sx in (-1, 1) for sy in (-1, 1)]
     return (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
 
 
@@ -275,7 +276,8 @@ def _line_parts(g):
 def polygon_record(g, shape, terrain, half, simplify_m):
     """One polygon feature (`g`: GeoJSON feature, `shape`: its geometry in local metres, y north) as a v2.27 record, or ("around", rec)
     when the polygon holds the whole box without a boundary inside it, or None when it does not touch the box."""
-    area = sbox(-half, -half, half, half)
+    hx, hy = halves(half)
+    area = sbox(-hx, -hy, hx, hy)
     if not shape.intersects(area):
         return None
     pr = g["properties"]
@@ -297,7 +299,7 @@ def polygon_record(g, shape, terrain, half, simplify_m):
     if pr.get("url"):
         rec["url"] = pr["url"]
     rec["lines"] = lines
-    inner = sbox(-half + LABEL_EDGE_M, -half + LABEL_EDGE_M, half - LABEL_EDGE_M, half - LABEL_EDGE_M)
+    inner = sbox(-hx + LABEL_EDGE_M, -hy + LABEL_EDGE_M, hx - LABEL_EDGE_M, hy - LABEL_EDGE_M)
     clip = shape.intersection(area)
     if not clip.is_empty:
         rp = clip.representative_point()
@@ -363,7 +365,8 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     if not ids:
         return None
     box = town_box(cfg)
-    half = cfg["size_m"] / 2 + cfg.get("buffer_m", 0)
+    hx, hy = (h / 2 + cfg.get("buffer_m", 0) for h in halves(cfg["size_m"]))
+    half = hx if hx == hy else (hx, hy)
     out, sources, stats = [], [], {}
     for lid in ids:
         cands = _pinned_candidates(lid)
@@ -401,7 +404,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
                     continue
                 e, n_ = fwd.transform(ll[0], ll[1])
                 x, y = e - e0, n_ - n0
-                if abs(x) > half or abs(y) > half:
+                if abs(x) > hx or abs(y) > hy:
                     continue
                 pr = g["properties"]
                 seen[g["id"]] = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"], "coord_quality": pr["coord_quality"],

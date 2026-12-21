@@ -7,11 +7,14 @@
 import { BufferAttribute, BufferGeometry, ImageBitmapLoader, Mesh, MeshBasicMaterial, SRGBColorSpace, Texture, TextureLoader } from 'three';
 
 export interface OverviewGrid {
-  /** Cells on each side: the grid has n + 1 nodes on each side. */
+  /** Cells in x: the grid has n + 1 nodes in x. */
   n: number;
+  /** Cells in y (v2.38): the grid has ny + 1 nodes in y. For a square, ny = n. */
+  ny: number;
   cell: number;
-  /** The grid covers -half .. +half on both axes. */
+  /** The grid covers -half .. +half in x and -halfY .. +halfY in y (north). A square has halfY = half. */
   half: number;
+  halfY: number;
   /** Scene Y of the lower edge of the skirts. */
   skirtBottom: number;
   /** Node heights, row j = node at north -half + j * cell (south first), column i = east -half + i * cell. */
@@ -26,24 +29,25 @@ export function parseOverviewGrid(buf: ArrayBuffer): OverviewGrid {
   const dv = new DataView(buf);
   if (buf.byteLength < HEADER_BYTES || String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'OTG1') throw new Error('overview-terrain.bin: not a height grid');
   const n = dv.getUint16(4, true);
+  const ny = dv.getUint16(6, true) || n; // 0: a square (v2.36)
   const cell = dv.getFloat32(8, true);
   const half = dv.getFloat32(12, true);
   const offset = dv.getFloat32(16, true);
   const scale = dv.getFloat32(20, true);
   const skirtBottom = dv.getFloat32(24, true);
-  const count = (n + 1) * (n + 1);
+  const count = (n + 1) * (ny + 1);
   if (buf.byteLength !== HEADER_BYTES + 2 * count) throw new Error('overview-terrain.bin: wrong size');
   const q = new Uint16Array(buf.slice(HEADER_BYTES)); // the file is little endian; so is every browser we run on
   const h = new Float32Array(count);
   for (let k = 0; k < count; k++) h[k] = offset + q[k]! * scale;
-  return { n, cell, half, skirtBottom, h };
+  return { n, ny, cell, half, halfY: ny === n ? half : (ny * cell) / 2, skirtBottom, h };
 }
 
 /** Vertex normals of the whole grid surface (the triangles `a b d` and `b c d` of each cell, summed by area), so that neighbouring pieces light a shared border alike. */
 export function gridNormals(g: OverviewGrid): Float32Array {
-  const { n, cell, h } = g;
+  const { n, ny, cell, h } = g;
   const w = n + 1;
-  const nr = new Float32Array(3 * w * w);
+  const nr = new Float32Array(3 * w * (ny + 1));
   // A triangle of two cell edges has the normal (-dy/dx * c, c * c, ...): written out for the two triangles of a cell, z = -north.
   const add = (k: number, x: number, y: number, z: number): void => {
     nr[3 * k] = nr[3 * k]! + x;
@@ -58,7 +62,7 @@ export function gridNormals(g: OverviewGrid): Float32Array {
     add(kb, x, y, z);
     add(kc, x, y, z);
   };
-  for (let j = 0; j < n; j++) {
+  for (let j = 0; j < ny; j++) {
     for (let i = 0; i < n; i++) {
       const a = j * w + i, b = a + 1, d = a + w, c = d + 1;
       const x0 = i * cell, x1 = x0 + cell, z0 = -j * cell, z1 = z0 - cell; // the offset of the grid origin does not change a normal
@@ -66,7 +70,7 @@ export function gridNormals(g: OverviewGrid): Float32Array {
       tri(b, c, d, x1, z0, x1, z1, x0, z1);
     }
   }
-  for (let k = 0; k < w * w; k++) {
+  for (let k = 0; k < w * (ny + 1); k++) {
     const l = Math.hypot(nr[3 * k]!, nr[3 * k + 1]!, nr[3 * k + 2]!) || 1;
     nr[3 * k] = nr[3 * k]! / l;
     nr[3 * k + 1] = nr[3 * k + 1]! / l;
@@ -80,10 +84,10 @@ export function gridNormals(g: OverviewGrid): Float32Array {
  * sides (it closes the gap beside a loaded neighbour, and the outer edge of the scene). `map`: the land cover texture, or null.
  */
 export function overviewPiece(g: OverviewGrid, normals: Float32Array, id: string, bounds: readonly number[], map: Texture | null): Mesh {
-  const { n, cell, half, h, skirtBottom } = g;
+  const { n, cell, half, halfY, h, skirtBottom } = g;
   const w = n + 1;
   const i0 = Math.round((bounds[0]! + half) / cell), i1 = Math.round((bounds[2]! + half) / cell);
-  const j0 = Math.round((half - bounds[3]!) / cell), j1 = Math.round((half - bounds[1]!) / cell); // the file's row j lies at scene z = half - j * cell, so the south edge (larger z) is row j0
+  const j0 = Math.round((halfY - bounds[3]!) / cell), j1 = Math.round((halfY - bounds[1]!) / cell); // the file's row j lies at scene z = halfY - j * cell, so the south edge (larger z) is row j0
   const gw = i1 - i0 + 1, gh = j1 - j0 + 1;
   const skirtSegments = 2 * (i1 - i0) + 2 * (j1 - j0);
   const count = gw * gh + 4 * skirtSegments;
@@ -97,7 +101,7 @@ export function overviewPiece(g: OverviewGrid, normals: Float32Array, id: string
     nor[3 * v + 1] = ny;
     nor[3 * v + 2] = nz;
     uv[2 * v] = (x + half) / (2 * half);
-    uv[2 * v + 1] = (half + z) / (2 * half);
+    uv[2 * v + 1] = (halfY + z) / (2 * halfY);
     col[3 * v] = col[3 * v + 1] = col[3 * v + 2] = shade;
   };
   // The grid nodes of the tile.
@@ -105,7 +109,7 @@ export function overviewPiece(g: OverviewGrid, normals: Float32Array, id: string
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
       const k = j * w + i;
-      put(local(j, i), -half + i * cell, h[k]!, half - j * cell, normals[3 * k]!, normals[3 * k + 1]!, normals[3 * k + 2]!, 255);
+      put(local(j, i), -half + i * cell, h[k]!, halfY - j * cell, normals[3 * k]!, normals[3 * k + 1]!, normals[3 * k + 2]!, 255);
     }
   }
   let f = 0;
@@ -120,7 +124,7 @@ export function overviewPiece(g: OverviewGrid, normals: Float32Array, id: string
   let v = gw * gh;
   const quad = (pj: number, pi: number, qj: number, qi: number, nx: number, nz: number): void => {
     const kp = pj * w + pi, kq = qj * w + qi;
-    const px = -half + pi * cell, pz = half - pj * cell, qx = -half + qi * cell, qz = half - qj * cell;
+    const px = -half + pi * cell, pz = halfY - pj * cell, qx = -half + qi * cell, qz = halfY - qj * cell;
     put(v, px, skirtBottom, pz, nx, 0, nz, SKIRT_SHADE);
     put(v + 1, qx, skirtBottom, qz, nx, 0, nz, SKIRT_SHADE);
     put(v + 2, qx, h[kq]!, qz, nx, 0, nz, SKIRT_SHADE);

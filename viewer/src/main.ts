@@ -28,6 +28,7 @@ import { forestStats } from './forest-scatter';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setWinterLook, HILL_STRENGTH, LOOK, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
+import { sceneSides } from './types';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -270,14 +271,17 @@ async function start(): Promise<void> {
   }
 
   // The zoom 1 framing is the scene (schema 1) or one tile (schema 2). A tiled scene zooms out to show all of it.
-  const frame = m.tiles?.tile_m ?? m.size_m;
+  const [sceneW, sceneD] = sceneSides(m.size_m);
+  const frame = m.tiles?.tile_m ?? Math.max(sceneW, sceneD);
   // An area scene zooms out further: at 0.7 the whole 7 km square filled 36 % of the screen width (measured), at 1.2 it fills about 60 %.
   const area = m.kind === 'area';
   const [homeX, homeZ] = m.home_camera.target ?? [0, 0]; // contract v2.31: the home view looks at this ground point
   const extent: SceneExtent = {
-    panHalf: (m.size_m + m.buffer_m) / 2,
+    panHalf: (sceneW + m.buffer_m) / 2,
+    panHalfZ: (sceneD + m.buffer_m) / 2,
     sizeM: frame,
-    ...(m.tiles ? { zoomMin: ((area ? 1.2 : 0.7) * frame) / m.size_m, targetY: groundNear(town, initial.cx ?? homeX, initial.cz ?? homeZ, 300) } : {}),
+    // The whole scene fits at the lowest zoom: its depth on the short screen side, or its width on the long one (a landscape screen of 1.6 : 1). A square gives the old value.
+    ...(m.tiles ? { zoomMin: ((area ? 1.2 : 0.7) * frame) / Math.max(sceneD, sceneW / 1.6), targetY: groundNear(town, initial.cx ?? homeX, initial.cz ?? homeZ, 300) } : {}),
     // An area scene has 1,000 m of relief: the orbit target follows the terrain under the view centre, also after a pan.
     ...(area ? { groundAt: (x: number, z: number) => groundHeightAt(town, x, z, extent.targetY) } : {}),
     minY: town.bounds.min.y,
@@ -1016,7 +1020,7 @@ async function start(): Promise<void> {
     syncLayerState();
     scheduleHash();
     if (on) {
-      const [x0, y0, x1, y1] = file.box ?? [-m.size_m / 2, -m.size_m / 2, m.size_m / 2, m.size_m / 2]; // local box (y north): scene z = -north
+      const [x0, y0, x1, y1] = file.box ?? [-sceneW / 2, -sceneD / 2, sceneW / 2, sceneD / 2]; // local box (y north): scene z = -north
       orthoLoad ??= loadOrtho(`${root}${townId}/${file.path}?v=${encodeURIComponent(m.built)}`, [x0!, -y1!, x1!, -y0!]);
       try {
         await orthoLoad;

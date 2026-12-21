@@ -10,6 +10,7 @@ from shapely import LineString, MultiPolygon, Polygon, Point
 from shapely.ops import polygonize, unary_union
 
 from . import walls as walls_mod
+from .tiles import halves
 
 log = logging.getLogger("pipeline")
 
@@ -171,6 +172,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
            "walls": [], "named_roads": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
            "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
+    hx, hy = halves(half)
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("leisure") in NO_CROWN_LEISURE or tg.get("amenity") == "fountain":     # brief 46: no aerial crown or yard green on it
@@ -270,7 +272,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
             out["no_crown"].append(Point(*raw["xy"][nid]).buffer(FOUNTAIN_POINT_M))
         if tg.get("natural") == "tree":
             x, y = raw["xy"][nid]
-            if abs(x) <= half and abs(y) <= half:
+            if abs(x) <= hx and abs(y) <= hy:
                 out["trees"].append((x, y))
     return out
 

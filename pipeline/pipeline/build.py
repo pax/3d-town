@@ -29,7 +29,7 @@ from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_onl
 from .scene import Building, build_scene
 from .terrain import Terrain, load_terrain
 from .tiled import assign_tiles, build_overview, build_tiles
-from .tiles import Tiling
+from .tiles import Tiling, halves
 
 log = logging.getLogger("pipeline")
 REPO = Path(__file__).resolve().parents[2]
@@ -50,7 +50,8 @@ def _osm_sort_key(osm, seq, eub_id=""):
 def _make_items(feats, half_ctx):
     """Repair footprints, filter by the representative point, attach parts. Return outline items
     and part items (each a dict with osm, tags, poly)."""
-    clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
+    hcx, hcy = halves(half_ctx)
+    clip = box(-hcx, -hcy, hcx, hcy)
 
     def pieces(raw, small_tower=False):
         out = []
@@ -59,7 +60,7 @@ def _make_items(feats, half_ctx):
                 p = shapely.make_valid(p.simplify(0.1, preserve_topology=True))
                 for q in repair(p):
                     rp = q.representative_point()
-                    if abs(rp.x) <= half_ctx and abs(rp.y) <= half_ctx:
+                    if abs(rp.x) <= hcx and abs(rp.y) <= hcy:
                         # keep the footprint inside the terrain: no volumes beyond the apron
                         for r in repair(q.intersection(clip), MIN_TOWER_M2 if small_tower else MIN_PIECE_M2):
                             out.append({"osm": oid, "tags": {**tags, "building": "tower"} if small_tower else tags, "poly": r,
@@ -120,7 +121,8 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
     """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
     machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
     back = Transformer.from_crs(3035, crs, always_xy=True)
-    clip = box(-half_ctx, -half_ctx, half_ctx, half_ctx)
+    hcx, hcy = halves(half_ctx)
+    clip = box(-hcx, -hcy, hcx, hcy)
     items = []
     for j in eubucco_only(osm_polys_3035, rows):
         r = rows[j]
@@ -128,7 +130,7 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
         g = shapely.make_valid(g.simplify(FILL_SIMPLIFY_M, preserve_topology=True))
         for q in repair(g):
             rp = q.representative_point()
-            if abs(rp.x) > half_ctx or abs(rp.y) > half_ctx:
+            if abs(rp.x) > hcx or abs(rp.y) > hcy:
                 continue
             for k, piece in enumerate(repair(q.intersection(clip), MIN_PIECE_M2)):
                 items.append({
@@ -168,7 +170,13 @@ def _build_town(town_yaml, out_dir, cfg):
     town_dir = Path(town_yaml).resolve().parent
     tid, seed = cfg["id"], cfg.get("seed", 1)
     size, buf = cfg["size_m"], cfg["buffer_m"]
-    half_det, half_ctx = size / 2, size / 2 + buf
+    if isinstance(size, list):       # a rectangle [width, depth] (scene contract v2.38, brief T09): an area scene only
+        if len(size) != 2 or cfg.get("kind") != "area":
+            raise ValueError("size_m may be a pair [width, depth] for an area scene only")
+        size = tuple(float(v) for v in size)
+    sx, sy = halves(size)
+    half_det = (sx / 2, sy / 2) if sx != sy else sx / 2
+    half_ctx = (sx / 2 + buf, sy / 2 + buf) if sx != sy else sx / 2 + buf
     # tile_m: tiled release (scene contract v2). forest: wooded ground and instanced trees.
     tiling = Tiling(size, cfg["tile_m"]) if cfg.get("tile_m") else None
     if tiling and buf:
@@ -182,8 +190,8 @@ def _build_town(town_yaml, out_dir, cfg):
     if kind == "area" and not (tiling and use_forest):
         raise ValueError("kind area needs a tiled scene with forest: set tile_m and forest: true")
     cell_m = float((cfg.get("terrain") or {}).get("cell_m", CELL_M))
-    if cell_m <= 0 or abs(size / 2 / cell_m - round(size / 2 / cell_m)) > 1e-9:
-        raise ValueError(f"terrain.cell_m {cell_m} must divide half the scene size {size / 2}")
+    if cell_m <= 0 or any(abs(v / 2 / cell_m - round(v / 2 / cell_m)) > 1e-9 for v in (sx, sy)):
+        raise ValueError(f"terrain.cell_m {cell_m} must divide half the scene size {size}")
     lon0, lat0 = cfg["centre"]["lon"], cfg["centre"]["lat"]
     # town.yaml keys of brief 42 (docs/guide/porting-gaps.md); each default gives the behaviour of the Romanian towns
     crs = cfg.get("crs", "EPSG:3844")                                   # the metric grid of the scene (any projected CRS in metres)
@@ -208,13 +216,14 @@ def _build_town(town_yaml, out_dir, cfg):
     fwd, e0, n0 = to_local_transformer(lon0, lat0, crs)
     back = Transformer.from_crs(crs, 4326, always_xy=True)
     # GLO-30: every tile that touches the terrain window (gap 4; one tile for all Romanian towns)
-    half_ter = half_ctx + (0.0 if tiling else TERRAIN_EXTRA_M)     # a tiled scene ends at its tile edge
-    mt = half_ter + 150
-    cst = [back.transform(e0 + sx * mt, n0 + sy * mt) for sx in (-1, 1) for sy in (-1, 1)]
+    extra = 0.0 if tiling else TERRAIN_EXTRA_M     # a tiled scene ends at its tile edge
+    half_ter = half_ctx + extra if not isinstance(half_ctx, tuple) else tuple(h + extra for h in half_ctx)
+    htx, hty = halves(half_ter)
+    cst = [back.transform(e0 + ax * (htx + 150), n0 + ay * (hty + 150)) for ax in (-1, 1) for ay in (-1, 1)]
     dem, dem_src = fetch.ensure_dem_tiles(
         (min(c[0] for c in cst), min(c[1] for c in cst), max(c[0] for c in cst), max(c[1] for c in cst)))
-    m = half_ctx + 60
-    corners = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+    hcx, hcy = halves(half_ctx)
+    corners = [back.transform(e0 + ax * (hcx + 60), n0 + ay * (hcy + 60)) for ax in (-1, 1) for ay in (-1, 1)]
     bbox = (min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners))
     # the crop name holds the bbox: a wider scene of the same town must not reuse a smaller crop
     box_tag = hashlib.sha1(",".join(f"{v:.5f}" for v in bbox).encode()).hexdigest()[:6]
@@ -233,7 +242,7 @@ def _build_town(town_yaml, out_dir, cfg):
     to3035 = Transformer.from_crs(crs, 3035, always_xy=True)
     def p3035(poly):
         return shapely.transform(poly, lambda c: np.column_stack(to3035.transform(c[:, 0] + e0, c[:, 1] + n0)))
-    corners35 = [to3035.transform(e0 + sx * (half_ctx + 100), n0 + sy * (half_ctx + 100)) for sx in (-1, 1) for sy in (-1, 1)]
+    corners35 = [to3035.transform(e0 + ax * (hcx + 100), n0 + ay * (hcy + 100)) for ax in (-1, 1) for ay in (-1, 1)]
     box35 = (min(c[0] for c in corners35), min(c[1] for c in corners35), max(c[0] for c in corners35), max(c[1] for c in corners35))
     if height_source == "eubucco":
         rows = load_eubucco(eub, box35)
@@ -280,8 +289,7 @@ def _build_town(town_yaml, out_dir, cfg):
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
     gedtm_path = None
     if terrain_src == "gedtm30":
-        m = half_ter + 150      # square, buffer, 20 m and a margin for the resampling
-        cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+        cs = [back.transform(e0 + ax * (htx + 150), n0 + ay * (hty + 150)) for ax in (-1, 1) for ay in (-1, 1)]      # the scene, the buffer, 20 m and a margin for the resampling
         gedtm_path, gedtm_src = fetch.ensure_gedtm30(
             tid, (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)))
     elif gedtm_path is None and terrain_src != "glo30":
@@ -299,15 +307,16 @@ def _build_town(town_yaml, out_dir, cfg):
     probe = Terrain(half_ter, cell_m, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
     terrain = Terrain(half_ter, cell_m, elev, elevation0)
-    terrain_box = box(-half_ter, -half_ter, half_ter, half_ter)
+    terrain_box = box(-htx, -hty, htx, hty)
     sea = sea_setup(raw, feats, terrain, terrain_box, elevation0, sea_level)
 
     # buildings -> contract records
+    hdx, hdy = halves(half_det)
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0, it.get("eub_id", "")))
     buildings = []
     for k, it in enumerate(final, start=1):
         c = it.get("anchor", it["poly"]).representative_point()
-        ctx = abs(c.x) > half_det or abs(c.y) > half_det
+        ctx = abs(c.x) > hdx or abs(c.y) > hdy
         buildings.append(Building(
             fid=k, osm=it["osm"], poly=it["poly"], kind="context" if ctx else "building",
             name=it["tags"].get("name") or parent_name.get(it.get("parent")), tags=it["tags"], height_m=it["height_m"], levels=it["levels"],

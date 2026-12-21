@@ -1,6 +1,6 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
 interface Entry { id: string; name: string; kind?: string; tag?: string } // tag: the label of an area entry (default "zonă montană")
-interface Facts { size_m?: number; stats?: { buildings?: number; selections?: number } }
+interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
 
 const nf = new Intl.NumberFormat('ro-RO');
 
@@ -9,9 +9,10 @@ export function factsLine(m: Facts | null): string {
   if (!m) return '';
   const parts: string[] = [];
   const s = m.size_m;
-  if (typeof s === 'number' && s > 0) {
-    const side = s >= 1000 ? `${nf.format(s / 1000)} km` : `${nf.format(s)} m`;
-    parts.push(`${side} × ${side}`);
+  const sides = typeof s === 'number' ? [s, s] : Array.isArray(s) && s.length === 2 ? s : null; // a rectangle is [width, depth] (v2.38)
+  if (sides && sides.every((v) => v > 0)) {
+    const len = (v: number): string => (v >= 1000 ? `${nf.format(v / 1000)} km` : `${nf.format(v)} m`);
+    parts.push(`${len(sides[0]!)} × ${len(sides[1]!)}`);
   }
   const n = m.stats?.selections ?? m.stats?.buildings; // `selections` (v2.22): what a visitor can select; rows include context and pieces
   if (typeof n === 'number' && n > 0) parts.push(`${nf.format(n)} clădiri`);

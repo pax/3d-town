@@ -247,19 +247,31 @@ COVER_SUPERSAMPLE = 2     # the masks are drawn at this factor and averaged, so 
 
 
 def _mask(geom, box, n, ss):
-    """Coverage of `geom` (shapely, local metres, y north) on an n x n grid that covers `box` = (x0, y0, x1, y1), row 0 = north: float32 in [0, 1]."""
+    """Coverage of `geom` (shapely, local metres, y north) on a grid that covers `box` = (x0, y0, x1, y1), row 0 = north: float32 in [0, 1]. `n`: the pixels on each side
+    of a square, or `(nx, ny)` of a rectangle."""
     from PIL import Image, ImageDraw
     x0, y0, x1, y1 = box
-    k = n * ss / (x1 - x0)
-    im = Image.new("L", (n * ss, n * ss), 0)
+    nx, ny = n if isinstance(n, tuple) else (n, n)
+    k = nx * ss / (x1 - x0)
+    im = Image.new("L", (nx * ss, ny * ss), 0)
     d = ImageDraw.Draw(im)
     polys = [p for p in shapely.get_parts(shapely.clip_by_rect(geom, x0, y0, x1, y1)) if p.geom_type == "Polygon" and not p.is_empty]
     for p in sorted(polys, key=lambda q: -q.area):      # a polygon inside the hole of a larger one is drawn after the hole
         d.polygon([((x - x0) * k, (y1 - y) * k) for x, y in p.exterior.coords], fill=255)
         for r in p.interiors:
             d.polygon([((x - x0) * k, (y1 - y) * k) for x, y in r.coords], fill=0)
-    a = np.asarray(im, np.float32).reshape(n, ss, n, ss).mean((1, 3))
+    a = np.asarray(im, np.float32).reshape(ny, ss, nx, ss).mean((1, 3))
     return a / 255.0
+
+
+COVER_MAX_PX = 8192       # the longest side of the cover texture (the common limit of a GPU texture): a wider scene takes a coarser pixel (scene contract v2.38)
+
+
+def cover_mpp(hx, hy, mpp=COVER_MPP):
+    """The ground metres for one pixel of the cover texture: `mpp`, doubled until the long side has at most COVER_MAX_PX pixels. A scene up to 32 km keeps 4 m."""
+    while 2 * max(hx, hy) / mpp > COVER_MAX_PX:
+        mpp *= 2
+    return mpp
 
 
 def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPLE):
@@ -269,28 +281,29 @@ def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPL
     "wooded_share": share of the square}."""
     import io
     from PIL import Image
-    half = terrain.half
-    n = int(round(2 * half / mpp))
-    box = (-half, -half, half, half)
-    acc, acc_a, wood = np.zeros((n, n, 3), np.float32), np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    hx, hy = terrain.hx, terrain.hy
+    mpp = cover_mpp(hx, hy, mpp)
+    nx, ny = int(round(2 * hx / mpp)), int(round(2 * hy / mpp))
+    box = (-hx, -hy, hx, hy)
+    acc, acc_a, wood = np.zeros((ny, nx, 3), np.float32), np.zeros((ny, nx), np.float32), np.zeros((ny, nx), np.float32)
     layers = [(k, cover.get(k)) for k in ("green", "forest", "water")] + [(k, g) for k, g in flat if k != "water"]
     for key, geom in layers:
         if geom is None or geom.is_empty:
             continue
-        m = _mask(geom, box, n, ss)
+        m = _mask(geom, box, (nx, ny), ss)
         acc = acc * (1 - m)[..., None] + np.asarray(PALETTE[key], np.float32) * m[..., None]
         acc_a = acc_a * (1 - m) + m
         wood = wood * (1 - m) + (m if key == "forest" else 0)
     bare = np.argwhere(acc_a < 0.999)
     if len(bare):
-        x = -half + (bare[:, 1] + 0.5) * mpp
-        y = half - (bare[:, 0] + 0.5) * mpp
+        x = -hx + (bare[:, 1] + 0.5) * mpp
+        y = hy - (bare[:, 0] + 0.5) * mpp
         g = ground_colour(terrain, x, y, seed).astype(np.float32)
         acc[bare[:, 0], bare[:, 1]] += g * (1 - acc_a[bare[:, 0], bare[:, 1]])[:, None]
     rgba = np.dstack([np.clip(np.round(acc), 0, 255), np.round(wood * 255)]).astype(np.uint8)
     buf = io.BytesIO()
     Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=True)
-    return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": n, "wooded_share": float(wood.mean())}
+    return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": nx if nx == ny else [nx, ny], "wooded_share": float(wood.mean())}
 
 
 def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False):
@@ -304,8 +317,8 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     `OVERVIEW_AREA_WATER_MIN_M` drops out (a stream of 2.5 m draped on 40 m cells breaks into dashes). An area has no `ovt_` nodes: the coarse terrain
     leaves as `out["grid"]` (the heights, see `overview_grid`) and the land cover as `out["cover"]`. Return ({"layers", "normals"[, "cover", "grid"]}, stats)."""
     from .terrain import Terrain
-    sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
-    coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
+    coarse = Terrain((terrain.hx, terrain.hy), terrain.cell * OVERVIEW_STEP,
+                     terrain.h[np.ix_(np.arange(0, terrain.ny + 1, OVERVIEW_STEP), np.arange(0, terrain.nx + 1, OVERVIEW_STEP))], 0.0)
 
     def colour_at(x, y):
         cols = ground_colour(terrain, x, y, seed)
@@ -383,5 +396,5 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         out["cover"] = cover_tex
     if area:      # the same nodes and the same skirt drop as `Terrain.tile_mesh` made (the skirt reaches SKIRT_DROP_M under the lowest coarse node)
         from .terrain import SKIRT_DROP_M
-        out["grid"] = {"h": coarse.h, "half": coarse.half, "cell": coarse.cell, "skirt_bottom": float(coarse.h.min()) - SKIRT_DROP_M}
+        out["grid"] = {"h": coarse.h, "half": (coarse.hx, coarse.hy), "cell": coarse.cell, "skirt_bottom": float(coarse.h.min()) - SKIRT_DROP_M}
     return out, {"buildings": kept}

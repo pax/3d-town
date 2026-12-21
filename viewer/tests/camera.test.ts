@@ -37,3 +37,19 @@ describe('area scene target', () => {
     expect(new Vector3(50, 120, 0).project(cam.camera).y).not.toBeCloseTo(0, 2);
   });
 });
+
+describe('a rectangular scene (v2.38)', () => {
+  it('limits the view centre to the width in x and to the depth in z', () => {
+    const cam = new TabletopCamera({ ...ext, panHalf: 31500, panHalfZ: 9500 });
+    cam.set({ cx: 99999, cz: 99999 });
+    expect([cam.view.cx, cam.view.cz]).toEqual([31500, 9500]);
+    cam.set({ cx: -99999, cz: -99999 });
+    expect([cam.view.cx, cam.view.cz]).toEqual([-31500, -9500]);
+  });
+
+  it('keeps one limit for both axes when panHalfZ is absent', () => {
+    const cam = new TabletopCamera(ext);
+    cam.set({ cx: 5000, cz: -5000 });
+    expect([cam.view.cx, cam.view.cz]).toEqual([325, -325]);
+  });
+});

@@ -97,13 +97,15 @@ try {
     check('zoom capped at 8', (await state(page)).zoom === 8);
     for (let i = 0; i < 120; i++) await page.keyboard.press('-');
     const mf0 = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
-    const zoomFloor = mf0.tiles ? ((mf0.kind === 'area' ? 1.2 : 0.7) * mf0.tiles.tile_m) / mf0.size_m : 0.5; // a tiled scene zooms out to show all of it
+    const [w0, d0] = [].concat(mf0.size_m, mf0.size_m); // a number is a square, a pair is [width, depth] (v2.38)
+    const zoomFloor = mf0.tiles ? ((mf0.kind === 'area' ? 1.2 : 0.7) * mf0.tiles.tile_m) / Math.max(d0, w0 / 1.6) : 0.5; // a tiled scene zooms out to show all of it
     check(`zoom floor at ${zoomFloor}`, near((await state(page)).zoom, zoomFloor, 1e-6));
     for (let i = 0; i < 80; i++) await page.keyboard.press('ArrowRight');
     const s = await state(page);
     const mf = await (await page.request.get(`${url}towns/${town}/manifest.json`)).json();
-    const limit = (mf.size_m + mf.buffer_m) / 2;
-    check('pan limited to the scene', Math.abs(s.cx) <= limit + 0.01 && Math.abs(s.cz) <= limit + 0.01, `c=${s.cx},${s.cz}, limit ${limit}`);
+    const [mw, md] = [].concat(mf.size_m, mf.size_m);
+    const limit = (mw + mf.buffer_m) / 2, limitZ = (md + mf.buffer_m) / 2;
+    check('pan limited to the scene', Math.abs(s.cx) <= limit + 0.01 && Math.abs(s.cz) <= limitZ + 0.01, `c=${s.cx},${s.cz}, limit ${limit}, ${limitZ}`);
     for (let i = 0; i < 5; i++) await page.keyboard.press('e'); // 350 + 25 -> wraps
     const w = (await state(page)).bearing;
     check('bearing wraps through 360', w >= 0 && w < 360 && near(w, 15, 0.5), `bearing=${w}`);
@@ -396,7 +398,7 @@ try {
   //     and free their geometry; the tile of a linked building loads even from afar.
   {
     const mf = await (await fetch(`${url}towns/${town}/manifest.json`)).json();
-    const farZoom = mf.tiles ? (0.7 * mf.tiles.tile_m) / mf.size_m : 1;
+    const farZoom = mf.tiles ? (0.7 * mf.tiles.tile_m) / Math.max(...[].concat(mf.size_m)) : 1;
     const farMpp = mf.tiles ? (1.2 * mf.tiles.tile_m) / farZoom / 800 : 0; // metres for one pixel on the 1280 x 800 screen
     if (!mf.tiles || farMpp <= 1.6) console.log(`SKIP detail levels: ${town} ${mf.tiles ? `shows detail even at its lowest zoom (${farMpp.toFixed(2)} m per pixel)` : 'is a single file'}`);
     else {
@@ -678,7 +680,7 @@ try {
     const shared = lineList.find((l) => l.kind === 'hiking' && l.routes.length >= 2 && l.len_m > 100);
     const lift = lineList.find((l) => l.kind === 'lift');
     const mid = (l) => { const i = Math.floor(l.xyz.length / 6) * 3; return [l.xyz[i], l.xyz[i + 2]]; };
-    const zoom = isArea && manifest.size_m > 1000 ? 0.9 : 1.4;
+    const zoom = isArea && Math.max(...[].concat(manifest.size_m)) > 1000 ? 0.9 : 1.4;
     const viewAt = (l, extra = '') => `#t=${town}&b=${manifest.home_camera.bearing}&p=55&z=${zoom}&c=${mid(l).map((v) => v.toFixed(1)).join(',')}${extra}`;
     const hash = (page) => page.evaluate(() => location.hash);
     const tr = (page, fn, arg) => page.evaluate(([f, a]) => window.__town.trails[f](a), [fn, arg]);

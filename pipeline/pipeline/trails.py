@@ -15,6 +15,7 @@ from shapely import LineString, Point, box
 from shapely.ops import unary_union
 
 from .features import parse_number
+from .tiles import halves
 
 log = logging.getLogger("pipeline")
 
@@ -127,7 +128,8 @@ def collect(raw, half):
             it["routes"] = [f"way/{wid}"]
             meta[f"way/{wid}"] = {"kind": "lift", "tags": tags, "members": [wid], "complete": False}
     # bands (section 6): a flat buffer round each piste line; a mapped piste area is added as it is
-    scene = box(-half, -half, half, half)
+    hx, hy = halves(half)
+    scene = box(-hx, -hy, hx, hy)
     parts = []
     for (kind, wid), it in sorted(items.items()):
         if kind == "piste" and it["tags"].get("piste:type") in PISTE_TYPES:
@@ -359,7 +361,8 @@ def _lift(it, terrain, raw, half):
             q = line.interpolate(total * k / n)
             verts.append((total * k / n, q.x, q.y, pylon_h, True))
             n_gen += 1
-    verts = sorted(v for v in verts if abs(v[1]) <= half and abs(v[2]) <= half)
+    hx, hy = halves(half)
+    verts = sorted(v for v in verts if abs(v[1]) <= hx and abs(v[2]) <= hy)
     if len(verts) < 2:
         return None
 
@@ -430,10 +433,11 @@ def _place_kind(tg):
 def places_of(raw, half, terrain):
     """The point features for labels (section 8): named only, inside the scene, sorted by kind and name, a station way and its node merged."""
     found = []      # (kind rank, name, node before way, osm, record)
+    hx, hy = halves(half)
 
     def add(osm, tg, x, y, order):
         kind, name = _place_kind(tg), tg.get("name")
-        if kind is None or not name or abs(x) > half or abs(y) > half:
+        if kind is None or not name or abs(x) > hx or abs(y) > hy:
             return
         rec = {"kind": kind, "name": name, "osm": osm}
         ele = parse_number(tg.get("ele"))
@@ -463,7 +467,8 @@ def build(coll, terrain, elevation0):
     """Return {"routes": content of routes.json, "places": content of places.json, "supports": [(x, north, side, ground, top)],
     "stats": {...}, "lifts": [(item, numbers)] for the log, "lines": the line objects with their profiles (tests, preview)}."""
     raw, half, meta = coll["raw"], coll["half"], coll["meta"]
-    scene = box(-half, -half, half, half)
+    hx, hy = halves(half)
+    scene = box(-hx, -hy, hx, hy)
     lines, lifts_info, supports = [], [], []
     for it in coll["items"]:
         if it["kind"] == "lift":

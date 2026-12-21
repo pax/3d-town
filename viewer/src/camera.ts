@@ -10,8 +10,9 @@ export interface CameraView {
 }
 
 export interface SceneExtent {
-  /** Half-size of the area the view centre may reach (metres). */
+  /** Half-size of the area the view centre may reach (metres): in x, and in z too unless `panHalfZ` is set (a rectangular scene, v2.38). */
   panHalf: number;
+  panHalfZ?: number;
   /** Size in metres that sets the zoom 1.0 framing: the scene side, or the tile side of a tiled scene. */
   sizeM: number;
   /** The lowest zoom. Default 0.5; a tiled scene sets a lower one so that the whole scene fits. */
@@ -76,12 +77,13 @@ export class TabletopCamera {
 
   private clamp(v: CameraView): CameraView {
     const p = this.ext.panHalf;
+    const pz = this.ext.panHalfZ ?? p;
     return {
       bearing: wrapDeg(v.bearing),
       tilt: MathUtils.clamp(v.tilt, TILT_MIN, TILT_MAX),
       zoom: MathUtils.clamp(v.zoom, this.ext.zoomMin ?? ZOOM_MIN_DEFAULT, ZOOM_MAX),
       cx: MathUtils.clamp(v.cx, -p, p),
-      cz: MathUtils.clamp(v.cz, -p, p),
+      cz: MathUtils.clamp(v.cz, -pz, pz),
     };
   }
 

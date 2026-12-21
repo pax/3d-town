@@ -193,6 +193,8 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
     point lies outside it is a context volume and is always flat, so it gets no roof allowance. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
     height_m, eave_hint, levels, height_method, height_source. Items without a known height are
     returned in `pending`; with finish=True they receive the type median or the default."""
+    if half_det is not None and not isinstance(half_det, (tuple, list)):
+        half_det = (half_det, half_det)      # a number is a square; a pair is (half width, half depth), brief T09
     known_by_type, pending = defaultdict(list), []
     for k, it in enumerate(items):
         tags = it["tags"]
@@ -213,7 +215,7 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})
         elif levels and 0 < levels <= 60:
             rp = it["poly"].representative_point()
-            context = half_det is not None and (abs(rp.x) > half_det or abs(rp.y) > half_det)
+            context = half_det is not None and (abs(rp.x) > half_det[0] or abs(rp.y) > half_det[1])
             pitched = not context and not is_flat(it["poly"], tags)
             eave = levels * LEVEL_M
             it.update(height_m=eave + (ROOF_ALLOWANCE if pitched else 0.0), eave_hint=eave if pitched else None,

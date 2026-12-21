@@ -240,6 +240,21 @@
       44.182593
     ]
   },
+  "gedtm30_fagaras-mountains_window.tif": {
+    "bytes": 5298293,
+    "date": "2026-12-21",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "935f39486d4a07cb0f387e0c3ec0ad513141984149f164cd7da927305d0aa819",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.300689,
+      45.508893,
+      25.113422,
+      45.684665
+    ]
+  },
   "gedtm30_fagaras-piece_window.tif": {
     "bytes": 1927434,
     "date": "2026-12-21",
@@ -388,6 +403,21 @@
       45.582153,
       25.477705,
       45.598446
+    ]
+  },
+  "gedtm30_rect-small_window.tif": {
+    "bytes": 254609,
+    "date": "2026-12-21",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "8aef254c1621e8128a617e11f888977a22f9be94874fde0a6aff3e856acfcd9f",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.587404,
+      45.565912,
+      24.732535,
+      45.614042
     ]
   },
   "gedtm30_sibiu_window.tif": {

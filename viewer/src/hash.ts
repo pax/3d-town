@@ -3,7 +3,7 @@ import { LAYERS, type LineKind } from './routes';
 
 export const TILT_MIN = 20;
 export const TILT_MAX = 80;
-export const ZOOM_MIN = 0.05;     // the lowest zoom a link can ask for; each scene sets its own limit (SceneExtent.zoomMin)
+export const ZOOM_MIN = 0.02;     // the lowest zoom a link can ask for (a rectangular scene of 63 km needs 0.03, v2.38); each scene sets its own limit (SceneExtent.zoomMin)
 export const ZOOM_MIN_DEFAULT = 0.5;
 export const ZOOM_MAX = 8;
 

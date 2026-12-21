@@ -349,7 +349,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
         **{k: town[k] for k in ("views", "thumb_camera") if town.get(k)},
-        "tiles": {"tile_m": tiling.tile_m, "grid": [tiling.n, tiling.n], "list": tile_refs},
+        "tiles": {"tile_m": tiling.tile_m, "grid": [tiling.nx, tiling.ny], "list": tile_refs},
         "files": {"overview": {**_ref(out / "overview.glb"), "gzip_bytes": len(gzip.compress((out / "overview.glb").read_bytes(), 6))},
                   "buildings": _ref(out / "buildings.json")},
         "sources": sources,
@@ -363,7 +363,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         manifest["forest"] = town["_forest_rule"]
     if grid:      # scene contract v2.36
         manifest["files"]["overview_terrain"] = {**_ref(out / "overview-terrain.bin"), "gzip_bytes": len(gzip.compress((out / "overview-terrain.bin").read_bytes(), 6)),
-                                                 "n": grid["h"].shape[0] - 1, "cell_m": grid["cell"]}
+                                                 "n": grid["h"].shape[1] - 1, **({"ny": grid["h"].shape[0] - 1} if grid["h"].shape[0] != grid["h"].shape[1] else {}), "cell_m": grid["cell"]}
         if overview.get("cover"):
             c = overview["cover"]
             manifest["files"]["overview_cover"] = {**_ref(out / "overview-cover.png"), "gzip_bytes": len(gzip.compress(c["png"], 6)), "box": list(c["box"]), "mpp": c["mpp"], "size": c["size"]}

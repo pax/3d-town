@@ -38,7 +38,8 @@ export interface Manifest {
   origin?: { elevation?: number; lon?: number; lat?: number; east?: number; north?: number; crs?: string };
   /** Scene contract v2.31: `area` is a mountain scene. Absent: a town. */
   kind?: 'area';
-  size_m: number;
+  /** The side of a square scene, or `[width, depth]` of a rectangle (scene contract v2.38). */
+  size_m: number | [number, number];
   buffer_m: number;
   home_camera: HomeCamera;
   /** v2.24: named views for the town menu, and the camera of the thumbnail (used by the thumbnail script only). */
@@ -52,8 +53,8 @@ export interface Manifest {
     info?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.36 (area scene): the overview terrain as a height grid, and the land cover texture as a PNG. The GLB has no `ovt_` nodes then. */
-    overview_terrain?: { path: string; bytes?: number; gzip_bytes?: number; n?: number; cell_m?: number };
-    overview_cover?: { path: string; bytes?: number; gzip_bytes?: number; mpp?: number; size?: number };
+    overview_terrain?: { path: string; bytes?: number; gzip_bytes?: number; n?: number; ny?: number; cell_m?: number };
+    overview_cover?: { path: string; bytes?: number; gzip_bytes?: number; mpp?: number; size?: number | [number, number] };
     /** Scene contract v2.34: the historical photos. */
     photos?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.31: the routes and the places of an area scene. */
@@ -177,4 +178,9 @@ export interface ViewState {
   layers?: string[];
   /** Id of the open historical photo (contract v2.34): the link key `f=`. */
   photo?: string | null;
+}
+
+/** The width (east) and the depth (north) of the scene in metres: both are `size_m` for a square (scene contract v2.38). */
+export function sceneSides(size: number | readonly number[]): [number, number] {
+  return typeof size === 'number' ? [size, size] : [size[0]!, size[1]!];
 }

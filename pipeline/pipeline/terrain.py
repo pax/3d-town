@@ -11,6 +11,8 @@ import shapely
 from shapely import STRtree
 import trimesh
 
+from .tiles import halves
+
 log = logging.getLogger("pipeline")
 SKIRT_DROP_M = 10.0
 SKIRT_SHADE = 0.8
@@ -22,20 +24,35 @@ PLINTH_CAP_M = 5.0     # section 11: the floor of a steep plot rises at most thi
 
 class Terrain:
     def __init__(self, half, cell, elevations, origin_elevation):
-        """`elevations` has shape (n+1, n+1), indexed [row=y, col=x], n = 2*half/cell."""
-        self.half, self.cell = half, cell
-        self.n = int(round(2 * half / cell))
-        assert elevations.shape == (self.n + 1, self.n + 1)
+        """`half`: half the side of a square scene, or `(half_x, half_y)` of a rectangle (scene contract v2.38). `elevations` has shape (ny+1, nx+1), indexed
+        [row=y, col=x], nx = 2*half_x/cell. `half` and `n` exist for a square only; a rectangle uses `hx`, `hy`, `nx`, `ny`."""
+        self.hx, self.hy = halves(half)
+        self.cell = cell
+        self.nx, self.ny = int(round(2 * self.hx / cell)), int(round(2 * self.hy / cell))
+        assert elevations.shape == (self.ny + 1, self.nx + 1)
         self.h = (elevations - origin_elevation).astype(np.float64)
         self.origin_elevation = origin_elevation
-        self.axis = -half + cell * np.arange(self.n + 1)
+        self.axis = -self.hx + cell * np.arange(self.nx + 1)
+        self.axis_y = -self.hy + cell * np.arange(self.ny + 1)
+
+    @property
+    def half(self):
+        if self.hx != self.hy:
+            raise ValueError("a rectangular terrain has no single `half`: use hx and hy")
+        return self.hx
+
+    @property
+    def n(self):
+        if self.nx != self.ny:
+            raise ValueError("a rectangular terrain has no single `n`: use nx and ny")
+        return self.nx
 
     def height(self, x, y):
         """Barycentric height. Every cell splits along the diagonal from its north-west node to its
         south-east node: triangle (a, b, d) in the south-west, (b, c, d) in the north-east."""
-        x = np.clip(np.asarray(x, float), -self.half, self.half - 1e-9)
-        y = np.clip(np.asarray(y, float), -self.half, self.half - 1e-9)
-        gx, gy = (x + self.half) / self.cell, (y + self.half) / self.cell
+        x = np.clip(np.asarray(x, float), -self.hx, self.hx - 1e-9)
+        y = np.clip(np.asarray(y, float), -self.hy, self.hy - 1e-9)
+        gx, gy = (x + self.hx) / self.cell, (y + self.hy) / self.cell
         i, j = np.floor(gx).astype(int), np.floor(gy).astype(int)
         fx, fy = gx - i, gy - j
         ha, hb = self.h[j, i], self.h[j, i + 1]
@@ -53,8 +70,7 @@ class Terrain:
 
     def triangles_xy(self):
         """All terrain triangles as an array (T, 3, 2), same order as the mesh faces."""
-        ax = self.axis
-        X0, Y0 = np.meshgrid(ax[:-1], ax[:-1])
+        X0, Y0 = np.meshgrid(self.axis[:-1], self.axis_y[:-1])
         X1, Y1 = X0 + self.cell, Y0 + self.cell
         a, b, c, d = (np.stack([X, Y], -1).reshape(-1, 2) for X, Y in
                       ((X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)))
@@ -62,23 +78,23 @@ class Terrain:
 
     def mesh(self, color):
         """Scene-space mesh (x, y_up, z = -north) with a vertical skirt round the edge."""
-        n = self.n
-        X, Y = np.meshgrid(self.axis, self.axis)
+        nx, ny = self.nx, self.ny
+        X, Y = np.meshgrid(self.axis, self.axis_y)
         verts = np.column_stack([X.ravel(), self.h.ravel(), -Y.ravel()])
-        idx = np.arange((n + 1) ** 2).reshape(n + 1, n + 1)
+        idx = np.arange((ny + 1) * (nx + 1)).reshape(ny + 1, nx + 1)
         a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
         faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3),
                                 np.stack([b, c, d], -1).reshape(-1, 3)])
         cols = np.tile(np.array(color, np.uint8), (len(verts), 1))
         # skirt: counter-clockwise walk of the border nodes, outward-facing quads
-        border = ([(0, i) for i in range(n)] + [(j, n) for j in range(n)] +
-                  [(n, i) for i in range(n, 0, -1)] + [(j, 0) for j in range(n, 0, -1)])
+        border = ([(0, i) for i in range(nx)] + [(j, nx) for j in range(ny)] +
+                  [(ny, i) for i in range(nx, 0, -1)] + [(j, 0) for j in range(ny, 0, -1)])
         nodes = [(j, i) for j, i in border]
         bottom = float(self.h.min()) - SKIRT_DROP_M
         sv, sf = [], []
         for (j0, i0), (j1, i1) in zip(nodes, nodes[1:] + nodes[:1]):
             k = len(sv)
-            p, q = verts[j0 * (n + 1) + i0], verts[j1 * (n + 1) + i1]
+            p, q = verts[j0 * (nx + 1) + i0], verts[j1 * (nx + 1) + i1]
             sv += [(p[0], bottom, p[2]), (q[0], bottom, q[2]), tuple(q), tuple(p)]
             sf += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
         sv, sf = np.array(sv), np.array(sf) + len(verts)
@@ -89,10 +105,10 @@ class Terrain:
         """Vertices and faces of the whole grid without skirt (the same triangulation as `mesh`), and the vertex
         normals of that surface. Built once."""
         if getattr(self, "_grid_cache", None) is None:
-            n = self.n
-            X, Y = np.meshgrid(self.axis, self.axis)
+            nx, ny = self.nx, self.ny
+            X, Y = np.meshgrid(self.axis, self.axis_y)
             verts = np.column_stack([X.ravel(), self.h.ravel(), -Y.ravel()])
-            idx = np.arange((n + 1) ** 2).reshape(n + 1, n + 1)
+            idx = np.arange((ny + 1) * (nx + 1)).reshape(ny + 1, nx + 1)
             a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]
             faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
             normals = np.asarray(trimesh.Trimesh(verts, faces, process=False).vertex_normals)
@@ -103,7 +119,7 @@ class Terrain:
         """Vertical skirt quads along consecutive border nodes (j, i), facing `normal`. `bottom` None: each quad reaches
         `drop` metres under the lower of its two border nodes."""
         verts = self._grid()[0]
-        n = self.n
+        n = self.nx
         sv, sf = [], []
         for (j0, i0), (j1, i1) in nodes:
             k = len(sv)
@@ -122,12 +138,12 @@ class Terrain:
         gives an (N, 3) colour array for local points instead of the plain colour. `inner`: sides that get a short
         skirt of `inner_drop` metres, for the border to a neighbour that is not loaded (it can lie lower, L2). Return
         scene vertices, faces, colours and normals."""
-        n, cell, half = self.n, self.cell, self.half
-        i0, i1 = int(round((x0 + half) / cell)), int(round((x1 + half) / cell))
-        j0, j1 = int(round((y0 + half) / cell)), int(round((y1 + half) / cell))
+        nx, cell = self.nx, self.cell
+        i0, i1 = int(round((x0 + self.hx) / cell)), int(round((x1 + self.hx) / cell))
+        j0, j1 = int(round((y0 + self.hy) / cell)), int(round((y1 + self.hy) / cell))
         verts, _, normals = self._grid()
         jj, ii = np.meshgrid(np.arange(j0, j1 + 1), np.arange(i0, i1 + 1), indexing="ij")
-        node = jj * (n + 1) + ii
+        node = jj * (nx + 1) + ii
         local = np.arange(node.size).reshape(node.shape)
         a, b, c, d = local[:-1, :-1], local[:-1, 1:], local[1:, 1:], local[1:, :-1]
         faces = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3), np.stack([b, c, d], -1).reshape(-1, 3)])
@@ -252,7 +268,8 @@ def t1_open_ground(gedtm, tf, glo, glo_tf, e0, n0, half, crs, wood):
     lon, lat = rasterio.transform.xy(tf, rows.ravel(), cols.ravel())
     x, y = Transformer.from_crs(4326, crs, always_xy=True).transform(np.asarray(lon), np.asarray(lat))
     x, y = x - e0, y - n0
-    inside = (np.abs(x) <= half) & (np.abs(y) <= half)
+    hx, hy = halves(half)
+    inside = (np.abs(x) <= hx) & (np.abs(y) <= hy)
     gr, gc = rasterio.transform.rowcol(glo_tf, lon, lat)
     gr, gc = np.clip(np.asarray(gr), 0, glo.shape[0] - 1), np.clip(np.asarray(gc), 0, glo.shape[1] - 1)
     g, o = gedtm.ravel(), glo[gr, gc]
@@ -287,8 +304,8 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:38
         if source != "glo30":
             raise ValueError("source gedtm30 needs a GEDTM30 window")
         back = Transformer.from_crs(crs, 4326, always_xy=True)
-        m = half + 150
-        cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+        hx, hy = halves(half)
+        cs = [back.transform(e0 + sx * (hx + 150), n0 + sy * (hy + 150)) for sx in (-1, 1) for sy in (-1, 1)]
         bounds = (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
         glo, glo_tf = read_window(glo_path, bounds)
         gedtm = None
@@ -318,9 +335,10 @@ def load_terrain(source, window_path, glo_path, e0, n0, half, cell, crs="EPSG:38
         arr, src_tf = grey_opening(glo, size=5), glo_tf
     else:
         raise ValueError(f"terrain.source must be gedtm30 or glo30, not {source!r}")
-    n = int(round(2 * half / cell))
-    dst_tf = Affine(cell, 0, e0 - half - cell / 2, 0, -cell, n0 + half + cell / 2)
-    out = np.full((n + 1, n + 1), np.nan)
+    hx, hy = halves(half)
+    nx, ny = int(round(2 * hx / cell)), int(round(2 * hy / cell))
+    dst_tf = Affine(cell, 0, e0 - hx - cell / 2, 0, -cell, n0 + hy + cell / 2)
+    out = np.full((ny + 1, nx + 1), np.nan)
     reproject(arr, out, src_transform=src_tf, src_crs="EPSG:4326", dst_transform=dst_tf, dst_crs=crs,
               resampling=Resampling.cubic_spline, dst_nodata=np.nan)
     if not np.isfinite(out).all():

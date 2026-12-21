@@ -59,4 +59,34 @@ describe('overview terrain grid (scene contract v2.36)', () => {
     }
     for (let k = 0; k < piece.geometry.index!.count; k++) expect(piece.geometry.index!.getX(k)).toBeLessThan(pos.count);
   });
+
+  it('reads a rectangular grid (v2.38): ny in the second header field, half the depth from ny and the cell', () => {
+    const nx = 6, ny = 2, w = nx + 1;
+    const buf = new ArrayBuffer(28 + 2 * w * (ny + 1));
+    const dv = new DataView(buf);
+    'OTG1'.split('').forEach((c, k) => dv.setUint8(k, c.charCodeAt(0)));
+    dv.setUint16(4, nx, true);
+    dv.setUint16(6, ny, true);
+    dv.setFloat32(8, 40, true);
+    dv.setFloat32(12, (nx * 40) / 2, true);
+    dv.setFloat32(16, 0, true);
+    dv.setFloat32(20, 0.1, true);
+    dv.setFloat32(24, -20, true);
+    for (let j = 0; j <= ny; j++) for (let i = 0; i < w; i++) dv.setUint16(28 + 2 * (j * w + i), Math.round((10 * j + i) / 0.1), true);
+    const g = parseOverviewGrid(buf);
+    expect([g.n, g.ny, g.half, g.halfY]).toEqual([6, 2, 120, 40]);
+    expect(g.h.length).toBe(21);
+    expect(gridNormals(g).length).toBe(63);
+    const piece = overviewPiece(g, gridNormals(g), '2_0', [0, -40, 80, 40], null); // the east half of the depth: x 0 .. 80, z -40 .. 40
+    piece.geometry.computeBoundingBox();
+    const box = piece.geometry.boundingBox!;
+    expect([box.min.x, box.max.x, box.min.z, box.max.z]).toEqual([0, 80, -40, 40]);
+    const pos = piece.geometry.getAttribute('position'), uv = piece.geometry.getAttribute('uv');
+    expect(pos.count).toBe(3 * 3 + 4 * 8);
+    for (let k = 0; k < uv.count; k++) {
+      expect(uv.getX(k)).toBeCloseTo((pos.getX(k) + 120) / 240, 6);
+      expect(uv.getY(k)).toBeCloseTo((pos.getZ(k) + 40) / 80, 6);
+    }
+    expect([pos.getX(0), pos.getY(0), pos.getZ(0)]).toEqual([0, 3, 40]); // the south-west node: column 3, row 0 (the south edge)
+  });
 });
