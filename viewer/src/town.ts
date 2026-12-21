@@ -156,28 +156,87 @@ function materialFor(name: string, hasColour: boolean): Material {
     m.polygonOffsetUnits = offset;
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
-  if (winterReady) patchWinter(m, kind);
+  if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
   materials.set(key, m);
   return m;
 }
 
-// ---- winter look (area scene, trails.md section 9): a colour change in the shader, no new download ----
+// ---- winter look and far view (area scene, trails.md sections 9 and 13): colour changes in the shader, no new download ----
 
-/** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour. */
+/** Hill shading (brief T07): the largest change of the tone on a steep slope, as a fraction of the tone. The light comes from the north-west (a map convention). */
+export const HILL_STRENGTH = 0.18;
+/** Canopy grain (brief T07): one crown for each cell of `GRAIN.cell` metres, as the forest scatter of the pipeline (`forest.SPACING_M`), crown radius as `forest.sizes`. The tones are
+ * multipliers of the wooded ground colour: the crowns have the tones of the tree cones, the ground between them is darker. `fade`: the pattern is complete from this many
+ * pixels for one cell, and gone (the mean tone) under the first number. */
+export const GRAIN = {
+  cell: 14,
+  rMin: 2.6,
+  rMax: 3.8,
+  /** The ground between the crowns. `gapTile`: in a loaded tile (the cones are meshes, and they cast shadows). `gap`: in the overview texture, where it also stands for the shadow of the cones: measured so that the mean tone equals the tile (report T07). */
+  gapTile: [0.62, 0.7, 0.66],
+  gap: [0.531, 0.606, 0.558],
+  crowns: [[0.72, 0.84, 0.82], [0.8, 0.89, 0.88], [0.92, 0.97, 0.94]],
+  fade: [1.5, 3.5],
+};
+/** The share of the ground that the crowns cover: mean disc area over the cell area (a little less for overlaps). */
+const GRAIN_COVER = (Math.PI * ((GRAIN.rMax ** 3 - GRAIN.rMin ** 3) / (3 * (GRAIN.rMax - GRAIN.rMin)))) / (GRAIN.cell * GRAIN.cell) * 0.96;
+/** The mean tone of the grain: what the ground shows where the cells are too small to see. */
+export const GRAIN_MEAN = [0, 1, 2].map((k) => GRAIN_COVER * (GRAIN.crowns[0]![k]! + GRAIN.crowns[1]![k]! + GRAIN.crowns[2]![k]!) / 3 + (1 - GRAIN_COVER) * GRAIN.gap[k]!);
+
+
+/** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour.
+ * `contours`: 0 or 1 (layer "Curbe de nivel"); `elev`: the height of the scene zero above the sea. */
 export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
-let winterReady = false;
-const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs'];
+export const LOOK = {
+  contours: { value: 0 },
+  elev: { value: 0 },
+  hill: { value: HILL_STRENGTH },
+};
 
-function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): void {
+let winterReady = false;
+const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
+/** The kinds that lie on the ground: hill shading and contour lines go on them. */
+const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails'];
+
+const v3 = (a: number[]): string => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
+const GRAIN_GLSL = `
+float gh21(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+// The tone of the canopy at a ground point p (metres): crown discs of the tree cones on the darker ground between them. mpp: metres of ground for one pixel.
+vec3 forestGrain(vec2 p, float mpp, float crowns) {
+  vec2 ci = floor(p / ${GRAIN.cell.toFixed(1)});
+  float d1 = 1e9;
+  vec2 best = ci;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 c = ci + vec2(float(i), float(j));
+    vec2 pt = (c + 0.5 + (vec2(gh21(c), gh21(c + 17.3)) - 0.5) * 0.8) * ${GRAIN.cell.toFixed(1)};
+    float d = distance(p, pt);
+    if (d < d1) { d1 = d; best = c; }
+  }
+  float r = mix(${GRAIN.rMin.toFixed(2)}, ${GRAIN.rMax.toFixed(2)}, gh21(best + 3.1));
+  float t = gh21(best + 7.7);
+  vec3 crown = t < 0.34 ? ${v3(GRAIN.crowns[0]!)} : t < 0.67 ? ${v3(GRAIN.crowns[1]!)} : ${v3(GRAIN.crowns[2]!)};
+  float w = max(mpp, 0.05);
+  float inside = (1.0 - smoothstep(r - w, r + w, d1)) * crowns;
+  vec3 tone = mix(crowns > 0.5 ? ${v3(GRAIN.gap)} : ${v3(GRAIN.gapTile)}, crown, inside);
+  float amp = smoothstep(${GRAIN.fade[0]!.toFixed(2)}, ${GRAIN.fade[1]!.toFixed(2)}, ${GRAIN.cell.toFixed(1)} / mpp);
+  return mix(${v3(GRAIN_MEAN)}, tone, amp);
+}`;
+
+/** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null): void {
   if (!WINTER_KINDS.includes(kind)) return;
-  const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : 'ground';
-  m.customProgramCacheKey = () => `winter-${mode}`;
+  const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
+  const relief = RELIEF_KINDS.includes(kind);
+  m.customProgramCacheKey = () => `winter-${mode}-${grain ?? 'none'}`;
   m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
     sh.uniforms.uWinter = WINTER.amount;
     sh.uniforms.uSnowBase = WINTER.base;
     sh.uniforms.uSnowRamp = WINTER.ramp;
     sh.uniforms.uPiste = WINTER.piste;
-    sh.vertexShader = `varying float vSnowY;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSnowY = (inverse(viewMatrix) * mvPosition).y;');
+    sh.uniforms.uContours = LOOK.contours;
+    sh.uniforms.uElev = LOOK.elev;
+    sh.uniforms.uHill = LOOK.hill;
+    sh.vertexShader = `varying float vSnowY;\nvarying vec3 vWorld;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 wp4 = inverse(viewMatrix) * mvPosition;\n\tvWorld = wp4.xyz;\n\tvSnowY = wp4.y;');
     const body: Record<string, string> = {
       // The ground turns pale and loses colour; more above the snow line. Wooded ground (dark albedo) keeps most of its colour, so that the white bands read against it (brief T05 item 2).
       ground: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
@@ -192,8 +251,37 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): 
       // The overview mesh holds roads, water and the piste bands in one colour attribute: only the colour of the bands turns white.
       ovs: `float isBand = 1.0 - step(0.035, distance(diffuseColor.rgb, uPiste));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.995, 1.0), uWinter * isBand);`,
+      flat: '',
     };
-    sh.fragmentShader = `varying float vSnowY;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\n${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${body[mode]!}`);
+    // Contour lines (brief T07 item 4): the world height gives the line, the screen derivative gives the width (1 px) and the fade where two lines come closer than 4 px.
+    const contours = `if (uContours > 0.5) {
+        float ch = vWorld.y + uElev;
+        float cfw = max(fwidth(ch), 1e-4);
+        float d50 = abs(fract(ch / 50.0 - 0.5) - 0.5) * 50.0;
+        float d250 = abs(fract(ch / 250.0 - 0.5) - 0.5) * 250.0;
+        float a50 = (1.0 - smoothstep(0.4, 1.4, d50 / cfw)) * smoothstep(4.0, 7.0, 50.0 / cfw);
+        float a250 = (1.0 - smoothstep(0.5, 1.7, d250 / cfw)) * smoothstep(4.0, 7.0, 250.0 / cfw);
+        float ca = max(0.26 * a50, 0.5 * a250) * (1.0 + 0.7 * uWinter);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.66, 0.5, 0.3), vec3(0.12, 0.15, 0.22), uWinter), min(ca, 0.85));
+      }`;
+    const grainShare = grain === 'cover' ? 'wooded' : grain === 'forest' ? '1.0' : '0.0';
+    // Hill shading from the north-west (brief T07 item 3), then the canopy grain, then the contour lines. After `normal_fragment_maps`, where the normal exists.
+    const shade = `${grain ? `{
+        vec2 gdx = dFdx(vWorld.xz);
+        vec2 gdy = dFdy(vWorld.xz);
+        float gmpp = sqrt(max(dot(gdx, gdx), dot(gdy, gdy)));
+        vec3 gt = forestGrain(vWorld.xz, gmpp, ${grain === 'cover' ? '1.0' : '0.0'});
+        float gsnow = 1.0 - 0.5 * uWinter;
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.0), gt, gsnow), ${grainShare});
+      }` : ''}
+      vec3 nW = inverseTransformDirection(normal, viewMatrix);
+      float hs = clamp((dot(nW, vec3(-0.5, 0.7071, -0.5)) - 0.7071) / 0.35, -1.0, 1.0);
+      diffuseColor.rgb *= 1.0 + uHill * hs;
+      ${contours}`;
+    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\n${grain ? GRAIN_GLSL : ''}\n`;
+    let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
+    if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
+    sh.fragmentShader = fs;
   };
 }
 
@@ -201,6 +289,16 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): 
 export function setWinterLook(on: boolean, base?: number): void {
   WINTER.amount.value = on ? 1 : 0;
   if (base !== undefined) WINTER.base.value = base;
+}
+
+/** True when the overview terrain carries the land cover texture (scene contract vA.2). */
+export function overviewHasCover(town: Town): boolean {
+  let found = false;
+  town.root.traverse((o: Object3D) => {
+    const mesh = o as Mesh;
+    if (mesh.isMesh && (o.name || o.parent?.name || '').startsWith('ovt_') && (mesh.material as MeshLambertMaterial).map) found = true;
+  });
+  return found;
 }
 
 /** The terrain meshes that are drawn now: the overview pieces that no loaded tile has replaced, and the terrain of the loaded tiles. */
@@ -231,7 +329,7 @@ function coverMaterial(map: Texture): Material {
   if (m) return m;
   const base = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map });
   map.anisotropy = 8;
-  if (winterReady) patchWinter(base, 'terrain');
+  if (winterReady) patchWinter(base, 'terrain', 'cover');
   m = base;
   coverMaterials.set(map, m);
   return m;

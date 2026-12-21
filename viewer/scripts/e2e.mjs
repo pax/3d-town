@@ -743,6 +743,17 @@ try {
     await page.check('#layers [data-key="winter"] input');
     await settle(page);
     check('trails: the winter switch sets w=1 and the winter class', (await hash(page)).includes('w=1') && (await page.evaluate(() => document.documentElement.classList.contains('winter'))) && (await tr(page, 'winter')) === true);
+    // far view (brief T07): the land cover texture on the overview, the layer "Curbe de nivel" and its link token
+    check('far view: the overview terrain carries the land cover texture', !manifest.stats?.overview_cover || (await page.evaluate(() => window.__town.look())).cover === true);
+    check('far view: the menu has "Curbe de nivel", off by default', !(await page.$eval('#layers [data-key="contours"]', (e) => e.hidden)) && !(await page.isChecked('#layers [data-key="contours"] input')) && (await page.evaluate(() => window.__town.look())).contours === false);
+    await page.check('#layers [data-key="contours"] input');
+    await settle(page);
+    check('far view: the switch turns the contour lines on and writes the token contours to l=', (await page.evaluate(() => window.__town.look())).contours === true && /l=[^&]*contours/.test(await hash(page)), await hash(page));
+    await page.uncheck('#layers [data-key="contours"] input');
+    await settle(page);
+    check('far view: the switch turns them off again and the token goes', (await page.evaluate(() => window.__town.look())).contours === false && !(await hash(page)).includes('contours'), await hash(page));
+    await page.check('#layers [data-key="contours"] input');
+    await settle(page);
     pos = await tr(page, 'screenOfLine', single.id);
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
@@ -750,9 +761,10 @@ try {
     const href = page.url();
     const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await ctx2.newPage();
-    await p2.goto(href.replace(/&l=[^&]*/, '') + (lift ? '&l=lift' : ''));
+    await p2.goto(href.replace(/&l=[^&]*/, '') + (lift ? '&l=lift,contours' : '&l=contours'));
     await p2.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
     await settle(p2);
+    check('far view: the link restores the contour lines', (await p2.evaluate(() => window.__town.look())).contours === true);
     check('trails: the link restores the selection, the layers and the winter look', (await tr(p2, 'route')) === single.routes[0] && (await tr(p2, 'winter')) === true && (!lift || (await tr(p2, 'layers')).lift === false), `${await tr(p2, 'route')} ${await tr(p2, 'winter')}`);
     check('trails: the restored card shows', await p2.isVisible('#route-card'));
     await p2.reload();

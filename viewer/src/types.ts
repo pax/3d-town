@@ -54,6 +54,8 @@ export interface Manifest {
     /** Scene contract v2.31: the routes and the places of an area scene. */
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract vA.2: the ground photo of an area scene (`aerial: {ground_photo: true}`): a WebP over the box `box` = [x0, z0, x1, z1] in scene metres, row 0 = the north edge. Loaded on first use. */
+    ortho?: { path: string; bytes?: number; px_m?: number; size?: number; box?: number[] };
     /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
     tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
   };
@@ -154,6 +156,10 @@ export interface ViewState {
   layersOff?: ('hiking' | 'bike' | 'piste' | 'lift')[];
   /** Winter look (area scene, `w=1`). */
   winter?: boolean;
+  /** The layer "Curbe de nivel" is on (area scene): the token `contours` in `l=`. */
+  contours?: boolean;
+  /** The layer "Ortofoto" is on (area scene with `files.ortho`): the token `ortho` in `l=`. */
+  ortho?: boolean;
   /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
   tracks?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */

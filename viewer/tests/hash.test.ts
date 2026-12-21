@@ -78,4 +78,19 @@ describe('hash round trip', () => {
       expect(d.selected).toBeUndefined();
     }
   });
+
+  it('writes the far-view switches as tokens of l=, next to the layers, and reads them back (brief T07)', () => {
+    const h = encodeHash({ ...base, layersOff: ['lift'], layers: ['osm-water'], contours: true, ortho: true });
+    expect(h).toContain('l=lift,osm-water,contours,ortho');
+    const d = decodeHash(`#${h}`);
+    expect(d.contours).toBe(true);
+    expect(d.ortho).toBe(true);
+    expect(d.layersOff).toEqual(['lift']);
+    expect(d.layers).toEqual(['osm-water']);       // the tokens are not information layers
+    expect(encodeHash({ ...base, contours: false })).not.toContain('contours');
+    const none = decodeHash('#t=x&l=lift');
+    expect(none.contours).toBeUndefined();
+    expect(none.ortho).toBeUndefined();
+    expect(decodeHash('#t=x&l=contours').layers).toBeUndefined();
+  });
 });

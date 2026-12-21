@@ -21,7 +21,7 @@ import { createLayers } from './layers';
 import { createSearch } from './search';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, setWinterLook, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, overviewHasCover, setWinterLook, LOOK, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, routeRows, stepRoute, type LineKind } from './routes';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
@@ -316,6 +316,7 @@ async function start(): Promise<void> {
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
     layersOff: trails ? (initial.layersOff ?? []) : [],
     winter: !!trails && !!initial.winter,
+    contours: !!trails && !!initial.contours,
     tracks: !!tracks && !!initial.tracks,
     route: null,
     layers: initial.layers,
@@ -839,6 +840,8 @@ async function start(): Promise<void> {
   const snowBase = town.bounds.min.y + 0.25 * (town.bounds.max.y - town.bounds.min.y); // the snow is complete from here (assumed: a quarter of the relief above the base)
   const layerBoxes = new Map<LineKind, HTMLInputElement>();
   const winterBox = layersMenu.querySelector<HTMLInputElement>('[data-key="winter"] input')!;
+  const contoursRow = layersMenu.querySelector<HTMLElement>('[data-key="contours"]')!;
+  const contoursBox = contoursRow.querySelector('input')!;
   const tracksRow = layersMenu.querySelector<HTMLElement>('[data-key="tracks"]')!;
   const tracksBox = tracksRow.querySelector('input')!;
   const tracksKinds = $('track-kinds');
@@ -872,6 +875,7 @@ async function start(): Promise<void> {
     if (!trails) return;
     state.layersOff = LAYERS.map((l) => l.key).filter((k) => !trails!.on[k]);
     state.winter = trails.winter;
+    state.contours = contoursBox.checked;
     state.tracks = !!tracks?.isOn();
   }
   /** The layer "Urmele mele" (own tracks): on or off, and the kinds shown. */
@@ -894,6 +898,15 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
   }
+  /** The layer "Curbe de nivel": contour lines in the terrain shader (brief T07). */
+  function applyContours(on: boolean): void {
+    if (!trails) return;
+    LOOK.contours.value = on ? 1 : 0;
+    contoursBox.checked = on;
+    syncLayerState();
+    requestRender();
+    scheduleHash();
+  }
   function applyWinter(on: boolean): void {
     if (!trails) return;
     trails.setWinter(on);
@@ -909,7 +922,7 @@ async function start(): Promise<void> {
   }
   if (trails) {
     // The button exists only in an area scene: a town keeps its ten buttons.
-    const want = { winter: !!state.winter, tracks: !!state.tracks };      // `syncLayerState` overwrites the state while the switches are applied
+    const want = { winter: !!state.winter, tracks: !!state.tracks, contours: !!state.contours };      // `syncLayerState` overwrites the state while the switches are applied
     $('trail-menu').hidden = false;
     layersMenu.setAttribute('aria-label', 'Straturi și iarnă');
     layersBtn.title = layersBtn.ariaLabel = 'Straturi și iarnă';
@@ -923,6 +936,9 @@ async function start(): Promise<void> {
       box.addEventListener('change', () => applyLayer(l.key, box.checked));
     }
     winterBox.addEventListener('change', () => applyWinter(winterBox.checked));
+    contoursRow.hidden = false;
+    LOOK.elev.value = m.origin?.elevation ?? 0;
+    contoursBox.addEventListener('change', () => applyContours(contoursBox.checked));
     for (const k of state.layersOff ?? []) {
       trails.setLayer(k, false);
       layerBoxes.get(k)!.checked = false;
@@ -948,6 +964,7 @@ async function start(): Promise<void> {
     }
     setWinterLook(false, snowBase);
     if (want.winter) applyWinter(true);
+    if (want.contours) applyContours(true); // after the layer loop above: `syncLayerState` reads the layer switches
     fillTrailLegend();
     refreshLegend = () => {
       if (!layersMenu.hidden) fillTrailLegend();
@@ -1299,6 +1316,7 @@ async function start(): Promise<void> {
     if (trails) {
       for (const l of LAYERS) if (layerBoxes.has(l.key)) applyLayer(l.key, !(h.layersOff ?? []).includes(l.key));
       applyWinter(!!h.winter);
+      applyContours(!!h.contours);
       if (tracks) applyTracks(!!h.tracks);
     }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
@@ -1398,6 +1416,8 @@ async function start(): Promise<void> {
       }
       return [...out];
     },
+    /** The far-view switches and what the overview carries (area scene, tests): contour lines on, and the land cover texture on the overview terrain. */
+    look: (): { contours: boolean; cover: boolean } => ({ contours: LOOK.contours.value === 1, cover: overviewHasCover(town) }),
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
     /** True when the overview pieces of tile `id` are visible (schema 2), false after the tile has loaded. */
