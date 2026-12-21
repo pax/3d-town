@@ -591,14 +591,48 @@ try {
     await page.waitForLoadState('networkidle');
     await tl.done();
     const ids = await page.$$eval('#landing-list a', (as) => as.map((a) => a.dataset.town));
-    check('landing lists the towns of index.json, in order', ids.join() === index.map((t) => t.id).join(), ids.join());
+    // Brief 96: from 900 px wide the cards follow the map (clockwise), so the set is compared, and the list below 900 px keeps the order of index.json.
+    check('landing lists the towns of index.json', [...ids].sort().join() === index.map((t) => t.id).sort().join(), ids.join());
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
     const names = await page.$$eval('#landing-list .name', (ns) => ns.map((n) => n.textContent));
-    check('landing cards show the town names', names.join() === index.map((t) => t.name).join(), names.join());
+    check('landing cards show the town names', [...names].sort().join() === index.map((t) => t.name).sort().join(), names.join());
     check('landing requests no .glb', !tl.entries.some((e) => /\.glb(\?|$)/.test(e.url)), tl.entries.filter((e) => /\.glb/.test(e.url)).map((e) => e.path).join());
     check('landing loads no scene code (main chunk)', !tl.entries.some((e) => /\/(main-[^/]*\.js|src\/main\.ts)/.test(e.path)), tl.entries.map((e) => e.path).join(' '));
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
     console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
+    // Map (brief 96): 1280 x 800 shows every place as a card with a line and a dot; no card overlaps another or covers a dot.
+    check('landing map: the map mode is on at 1280 px', await page.$eval('#landing', (e) => e.classList.contains('map')));
+    const geo = await page.evaluate(() => {
+      const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
+      return {
+        cards: [...document.querySelectorAll('#landing-list li')].map((li) => ({ id: li.querySelector('a').dataset.town, ...r(li) })),
+        dots: [...document.querySelectorAll('#landing-svg a[data-town]')].map((a) => ({ id: a.dataset.town, ...r(a.querySelector('.dot')) })),
+        lines: [...document.querySelectorAll('#landing-svg .leader')].map((l) => l.dataset.town),
+      };
+    });
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    let overlaps = 0, covered = 0;
+    geo.cards.forEach((c, i) => { geo.cards.slice(i + 1).forEach((d) => { if (hit(c, d)) overlaps++; }); geo.dots.forEach((d) => { if (hit(c, d)) covered++; }); });
+    check('landing map: 16 cards, no two overlap', geo.cards.length === index.length && overlaps === 0, `${geo.cards.length} cards, ${overlaps} overlaps`);
+    check('landing map: no card covers a dot', covered === 0, `${covered}`);
+    check('landing map: each card has a line and a dot', geo.cards.every((c) => geo.lines.includes(c.id) && geo.dots.some((d) => d.id === c.id)));
+    // Keyboard: Tab reaches every card.
+    await page.evaluate(() => document.activeElement?.blur());
+    const tabbed = new Set();
+    for (let i = 0; i < index.length + 2; i++) { await page.keyboard.press('Tab'); const t = await page.evaluate(() => document.activeElement?.closest('#landing-list a')?.dataset.town); if (t) tabbed.add(t); }
+    check('landing map: Tab reaches every place', tabbed.size === index.length, `${tabbed.size}`);
+    // Hover on a card lights its line and its dot.
+    const hov = geo.cards[0].id;
+    await page.hover(`#landing-list a[data-town="${hov}"]`);
+    check('landing map: hover on a card lights its line and dot', (await page.$$eval(`#landing-svg .hot[data-town="${hov}"]`, (e) => e.length)) >= 2);
+    await page.mouse.move(2, 2);
+    // A click on a dot opens the town (the dot with the most room round it).
+    const lone = geo.dots.map((d) => ({ d, near: Math.min(...geo.dots.filter((o) => o !== d).map((o) => Math.hypot(o.x - d.x, o.y - d.y))) })).sort((a, b) => b.near - a.near)[0].d;
+    await page.click(`#landing-svg a[data-town="${lone.id}"] .hit`);
+    await page.waitForFunction((id) => location.hash === `#t=${id}`, lone.id);
+    check('landing map: a click on a dot opens its town', true, lone.id);
+    await page.goBack();
+    await page.waitForSelector('#landing-list a');
     const first = ids[0];
     check('landing card links to #t=<id>', (await page.getAttribute(`#landing-list a[data-town="${first}"]`, 'href')) === `#t=${first}`);
     // a card opens its town
@@ -621,7 +655,31 @@ try {
     const boxes = await page.$$eval('#landing-list a', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
     check('phone: cards in one column, at least 44 px high', boxes.every((b) => b[0] === boxes[0][0]) && boxes.every((b) => b[2] >= 44), JSON.stringify(boxes[0]));
     check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    check('phone: no map, no svg, cards in the order of index.json', !(await page.$('#landing-svg')) && !(await page.$eval('#landing', (e) => e.classList.contains('map'))) && (await page.$$eval('#landing-list a', (as) => as.map((a) => a.dataset.town))).join() === index.map((t) => t.id).join());
     await context.close();
+    // phone from the start: the outline file is not requested; a missing manifest leaves a card and no script error
+    {
+      const ph = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      const pp = await ph.newPage();
+      const reqs = [];
+      pp.on('request', (r) => reqs.push(r.url()));
+      await pp.goto(url);
+      await pp.waitForSelector('#landing-list a');
+      await pp.waitForLoadState('networkidle');
+      check('phone: the outline file is not requested', !reqs.some((u) => u.includes('landing-outline')), reqs.filter((u) => u.includes('landing-outline')).join());
+      await ph.close();
+      const mc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const mp = await mc.newPage();
+      const perr = [];
+      mp.on('pageerror', (e) => perr.push(String(e)));
+      await mp.route(`**/towns/${index[index.length - 1].id}/manifest.json`, (r) => r.fulfill({ status: 404, body: '' }));
+      await mp.route('**/landing-outline.json', (r) => r.fulfill({ status: 404, body: '' }));
+      await mp.goto(url);
+      await mp.waitForSelector('#landing-list a');
+      await mp.waitForLoadState('networkidle');
+      check('landing: a missing manifest and a missing outline leave every card and no script error', (await mp.$$eval('#landing-list a, #landing-unplaced a', (as) => as.length)) === index.length && perr.length === 0, perr.join(' | '));
+      await mc.close();
+    }
     // a shared link with camera values opens the town as before
     const link = await openView(browser, url, `#t=${town}&b=100&p=30&z=3&c=20,20`);
     const ls = await state(link.page);
