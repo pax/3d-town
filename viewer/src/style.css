@@ -132,7 +132,7 @@ html.winter body, html.winter { --bg: #e8eef3; }
   #layers { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); max-height: calc(100vh - 110px); }
 }
 /* brief 80: address and "Date OSM" on the card */
-#card-addr { font-size: 14px; margin-top: 0 !important; }
+#card-addr, #pin-addr { font-size: 14px; margin-top: 0 !important; }
 #card-osm { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
 #card-osm summary { cursor: pointer; font-weight: 600; }
 #card-osm dl { border-top: 0; margin-top: 6px; padding-top: 0; }

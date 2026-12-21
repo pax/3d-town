@@ -28,6 +28,7 @@ SMALL_TOWER_VALUES = ("lighthouse", "tower", "chimney")      # man_made values o
 WALL_TAGS = ({"barrier": {"city_wall"}, "historic": {"citywalls", "castle_wall"}})    # town walls: lines, not buildings
 PLAZA_ROADS = {"pedestrian", "footway", "path", "steps", "cycleway"}
 # Trails (brief 29): a path, footway, track or steps line that runs through wooded or green ground is drawn narrow, in an earth tone.
+NO_STREET = {"footway", "path", "steps", "cycleway", "track"}      # brief 92: a way of these classes is no street name for the card
 TRAIL_KINDS = {"path", "footway", "steps", "track"}
 TRAIL_WIDTH_M = {"path": 1.2, "footway": 1.2, "steps": 1.2, "track": 2.0}     # a track keeps a wider strip: a vehicle uses it (assumed)
 TRAIL_SHARE = 0.5               # a line is a trail when at least this share of its length lies inside the wooded (or green) ground
@@ -167,7 +168,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     only for a town that draws walls (tiled, with `walls:`). Without it, and for a wider polygon, the polygon stays a building.
     With `pistes` (an area scene), a path, footway, steps or track line that carries `piste:type` draws no earth strip: the piste band is its ground (trails.md section 6)."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
-           "walls": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
+           "walls": [], "named_roads": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
            "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     for oid, tg, geom, src in raw["polys"]:
@@ -230,6 +231,8 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
                 # the ground surface under a deck is cut out in build.py, after the merge: the surfaces elsewhere stay as they were
             else:
                 out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
+            if tg.get("name") and hw not in NO_STREET:      # brief 92: a named street for the card ("lângă ..."), not a path or steps
+                out["named_roads"].append((tg["name"], ln))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             if hw in TRAIL_KINDS and not _is_bridge(tg):
                 if not (pistes and tg.get("piste:type")):

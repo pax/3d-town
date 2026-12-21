@@ -407,7 +407,7 @@ def _build_town(town_yaml, out_dir, cfg):
             else:
                 forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     outline_tags = {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]}
-    cfg["_info"] = info_mod.build_info(buildings, feats["points"], outline_tags)      # brief 80
+    cfg["_info"] = info_mod.build_info(buildings, feats["points"], outline_tags, feats["named_roads"])      # brief 80
     if cfg.get("layers"):       # brief 81: runs after the scene, because the roof stage sets the final `height_m`
         cfg["_layers_fn"] = lambda: layers_mod.build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0)
     walls = wall_setup(cfg, feats, buildings, terrain_box)
