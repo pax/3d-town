@@ -292,7 +292,8 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     The viewer hides all of them when the tile itself has loaded. `main_roads`: the geometry of the roads of the main
     classes (`features.MAIN_ROADS`); without it the width rule applies. `area` (an area scene): each node takes the mean colour of a 3 x 3 stencil
     over the coarse cell round it, so that the land cover edges blend over one cell, not in stairs of one cell; and water narrower than
-    `OVERVIEW_AREA_WATER_MIN_M` drops out (a stream of 2.5 m draped on 40 m cells breaks into dashes). Return ({"layers", "normals"}, stats)."""
+    `OVERVIEW_AREA_WATER_MIN_M` drops out (a stream of 2.5 m draped on 40 m cells breaks into dashes). An area has no `ovt_` nodes: the coarse terrain
+    leaves as `out["grid"]` (the heights, see `overview_grid`) and the land cover as `out["cover"]`. Return ({"layers", "normals"[, "cover", "grid"]}, stats)."""
     from .terrain import Terrain
     sel = np.arange(0, terrain.n + 1, OVERVIEW_STEP)
     coarse = Terrain(terrain.half, terrain.cell * OVERVIEW_STEP, terrain.h[np.ix_(sel, sel)], 0.0)
@@ -308,10 +309,6 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
                     cols[inside] = np.clip(cols[inside] * forest_tone(x[inside], y[inside], seed)[:, None], 0, 255).astype(np.uint8)
         return cols
 
-    if area:
-        def colour_at(x, y):        # noqa: F811 (brief T07: the land cover is a texture; the vertex colour is white and the viewer multiplies the two)
-            return np.full((len(np.asarray(x)), 3), 255, np.uint8)
-
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
     flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
@@ -319,13 +316,14 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)
-        v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, (255, 255, 255) if area else PALETTE["terrain"], "SENW", colour_at)
-        layer = Layer(False)
-        layer.add(v, f, c)
+        if not area:      # an area carries its overview terrain as a height grid, and the viewer builds the pieces (scene contract v2.36)
+            v, f, c, n = coarse.tile_mesh(x0, y0, x1, y1, PALETTE["terrain"], "SENW", colour_at)
+            layer = Layer(False)
+            layer.add(v, f, c)
+            layers[f"ovt_{tid}"] = layer
+            normals[f"ovt_{tid}"] = n
         if (i, j) in trees:       # static forest cones in the `ovb_` node (flat shaded, no NORMAL, gives way to the loaded tile)
             layers.setdefault(f"ovb_{tid}", Layer(False)).add(*trees[(i, j)])
-        layers[f"ovt_{tid}"] = layer
-        normals[f"ovt_{tid}"] = n
         roads = Layer(False)
         for key, geom in flat:
             part = shapely.clip_by_rect(geom, x0, y0, x1, y1)
@@ -374,4 +372,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     out = {"layers": {k: v for k, v in arrays.items() if v is not None}, "normals": normals}
     if cover_tex:
         out["cover"] = cover_tex
+    if area:      # the same nodes and the same skirt drop as `Terrain.tile_mesh` made (the skirt reaches SKIRT_DROP_M under the lowest coarse node)
+        from .terrain import SKIRT_DROP_M
+        out["grid"] = {"h": coarse.h, "half": coarse.half, "cell": coarse.cell, "skirt_bottom": float(coarse.h.min()) - SKIRT_DROP_M}
     return out, {"buildings": kept}

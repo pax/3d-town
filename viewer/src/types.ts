@@ -51,6 +51,9 @@ export interface Manifest {
     buildings: { path: string; bytes?: number };
     info?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.36 (area scene): the overview terrain as a height grid, and the land cover texture as a PNG. The GLB has no `ovt_` nodes then. */
+    overview_terrain?: { path: string; bytes?: number; gzip_bytes?: number; n?: number; cell_m?: number };
+    overview_cover?: { path: string; bytes?: number; gzip_bytes?: number; mpp?: number; size?: number };
     /** Scene contract v2.34: the historical photos. */
     photos?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.31: the routes and the places of an area scene. */

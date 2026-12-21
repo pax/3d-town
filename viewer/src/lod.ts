@@ -57,12 +57,13 @@ export interface FirstViewBudget {
 
 /** Budget for the tiles of a schema 2 manifest, after the overview and `buildings.json`. Estimates, in bytes. */
 export function firstViewBudget(m: {
-  files: { overview?: { bytes?: number; gzip_bytes?: number }; buildings: { bytes?: number }; routes?: { bytes?: number; gzip_bytes?: number }; places?: { bytes?: number; gzip_bytes?: number } };
+  files: { overview?: { bytes?: number; gzip_bytes?: number }; buildings: { bytes?: number }; routes?: { bytes?: number; gzip_bytes?: number }; places?: { bytes?: number; gzip_bytes?: number };
+    overview_terrain?: { bytes?: number; gzip_bytes?: number }; overview_cover?: { bytes?: number; gzip_bytes?: number } };
   tiles?: { list: { id: string; bytes: number; gzip_bytes?: number }[] };
 }, limit = FIRST_VIEW_BYTES): FirstViewBudget {
   const gz = (f: { bytes?: number; gzip_bytes?: number }): number => Math.ceil((f.gzip_bytes ?? (f.bytes ?? 0) * 0.4) * GZIP_MARGIN);
   // an area scene also loads `routes.json` and `places.json` before the first frame
-  const spent = SHELL_BYTES + (m.files.overview ? gz(m.files.overview) : 0) + (m.files.routes ? gz(m.files.routes) : 0) + (m.files.places ? gz(m.files.places) : 0) + Math.ceil((m.files.buildings.bytes ?? 0) * BUILDINGS_GZIP_RATIO);
+  const spent = SHELL_BYTES + (m.files.overview ? gz(m.files.overview) : 0) + (m.files.routes ? gz(m.files.routes) : 0) + (m.files.places ? gz(m.files.places) : 0) + (m.files.overview_terrain ? gz(m.files.overview_terrain) : 0) + (m.files.overview_cover ? gz(m.files.overview_cover) : 0) + Math.ceil((m.files.buildings.bytes ?? 0) * BUILDINGS_GZIP_RATIO);
   const cost = new Map<string, number>();
   for (const t of m.tiles?.list ?? []) cost.set(t.id, gz(t));
   return { bytes: limit - spent, cost };

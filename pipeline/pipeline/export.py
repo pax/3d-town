@@ -318,7 +318,13 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     `ortho` (an area scene with `aerial: {ground_photo: true}`, brief T07): the dict of `aerial.ground_photo`; it writes `ortho.webp` (scene contract v2.35)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
-    (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals"), cover=overview.get("cover")))
+    grid = overview.get("grid")       # an area (scene contract v2.36): the terrain is a height grid and the land cover is a PNG, both next to the GLB
+    (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals"), cover=None if grid else overview.get("cover")))
+    if grid:
+        from .overview_grid import pack
+        (out / "overview-terrain.bin").write_bytes(pack(grid["h"], grid["half"], grid["cell"], grid["skirt_bottom"]))
+        if overview.get("cover"):
+            (out / "overview-cover.png").write_bytes(overview["cover"]["png"])
     tile_refs = []
     for (i, j), t in sorted(tiles.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         tid = tiling.id(i, j)
@@ -353,6 +359,12 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     }
     if town.get("kind") == "area":      # scene contract v2.31: written only for an area
         manifest["kind"] = "area"
+    if grid:      # scene contract v2.36
+        manifest["files"]["overview_terrain"] = {**_ref(out / "overview-terrain.bin"), "gzip_bytes": len(gzip.compress((out / "overview-terrain.bin").read_bytes(), 6)),
+                                                 "n": grid["h"].shape[0] - 1, "cell_m": grid["cell"]}
+        if overview.get("cover"):
+            c = overview["cover"]
+            manifest["files"]["overview_cover"] = {**_ref(out / "overview-cover.png"), "gzip_bytes": len(gzip.compress(c["png"], 6)), "box": list(c["box"]), "mpp": c["mpp"], "size": c["size"]}
     if overview.get("cover"):       # scene contract v2.35
         c = overview["cover"]
         manifest["stats"]["overview_cover"] = {"mpp": c["mpp"], "size": c["size"], "png_bytes": len(c["png"]), "alpha": "wooded", "wooded_share": round(c["wooded_share"], 4)}

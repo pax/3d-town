@@ -30,6 +30,7 @@ import type { Material } from 'three';
 import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
+import { gridNormals, loadCoverTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Overlay } from './types';
 
@@ -538,12 +539,22 @@ export async function loadTown(base: string, version: string): Promise<Town> {
   const sceneFile = tiled ? manifest.files.overview : manifest.files.scene;
   if (!sceneFile) throw new Error('Datele orașului nu sunt valide.');
   const q = `?v=${encodeURIComponent(manifest.built)}`;
-  const [glb, bfile] = await Promise.all([
+  // scene contract v2.36: an area overview has its terrain as a height grid and its land cover as a PNG next to the GLB
+  const gridFile = tiled ? manifest.files.overview_terrain : undefined;
+  const coverFile = gridFile ? manifest.files.overview_cover : undefined;
+  const [glb, bfile, gridBytes, coverTex] = await Promise.all([
     fetchBinary(`${base}/${sceneFile.path}${q}`, sceneFile.path),
     fetchJson<BuildingsFile>(`${base}/${manifest.files.buildings.path}${q}`),
+    gridFile ? fetchBinary(`${base}/${gridFile.path}${q}`, gridFile.path) : Promise.resolve(null),
+    coverFile ? loadCoverTexture(`${base}/${coverFile.path}${q}`) : Promise.resolve(null),
   ]);
   const gltf = await new GLTFLoader().parseAsync(glb, `${base}/`);
   const root = gltf.scene;
+  if (gridBytes && manifest.tiles) {
+    const grid = parseOverviewGrid(gridBytes);
+    const normals = gridNormals(grid);
+    for (const t of manifest.tiles.list) root.add(overviewPiece(grid, normals, t.id, t.bounds, coverTex));
+  }
 
   const buildings = new Map<number, Building>();
   for (const [k, v] of Object.entries(bfile.buildings)) buildings.set(Number(k), v);
@@ -557,7 +568,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
     pick: [],
     pickByMesh: new Map(),
     pickMeshes: [],
-    stats: { triangles: 0, bytes: glb.byteLength },
+    stats: { triangles: 0, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0) },
     overlay: 'none',
     aerial: aerialState(manifest, buildings),
     aerialTrees: new Set(),

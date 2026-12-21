@@ -636,20 +636,23 @@ def test_an_area_town_yaml_needs_tiles_and_forest_and_a_cell_that_divides_the_ha
             build_town(p, tmp_path / "out")
 
 
-def test_a_soft_area_overview_blends_the_forest_edge_over_one_cell_instead_of_a_stair():
+def test_an_area_overview_has_its_terrain_as_a_height_grid_and_a_town_overview_keeps_the_nodes():
+    """Brief T08 part A (scene contract v2.36): no `ovt_` node in an area overview; `grid` holds the coarse heights, the bytes round-trip within half a step and are stable."""
+    from pipeline.overview_grid import HEADER, pack, unpack
     terrain = make_terrain()
-    cover = {"forest": box(-300, -750, 140, 750)}        # the edge lies between the nodes x = 130 (wood) and x = 150 (open); the nodes lie at 10 + 20 k
-
-    def row(soft):
-        ov, _ = build_overview([], terrain, TILING, cover, 1, area=soft)
-        v, _f, c, *_ = ov["layers"]["ovt_1_1"]           # the centre tile: x -250..250, z -250..250
-        line = {round(float(x)): int(g) for (x, _y, z), g in zip(v, c[:, 1]) if abs(z - 10) < 1e-6}
-        return [line[x] for x in (90, 110, 130, 150, 170, 190)]
-    sharp, soft = row(False), row(True)
-    steps = lambda r: [abs(b - a) for a, b in zip(r, r[1:])]
-    assert max(steps(sharp)) > 20 and steps(sharp).count(max(steps(sharp))) == 1        # one jump of the two tones
-    assert max(steps(soft)) < 0.8 * max(steps(sharp))                                    # split over two nodes
-    assert sorted(row(False)) == sorted(sharp)                                          # no state kept between calls
+    town_ov, _ = build_overview([], terrain, TILING, {}, 1)
+    assert sum(k.startswith("ovt_") for k in town_ov["layers"]) == 9 and "grid" not in town_ov
+    ov, _ = build_overview([], terrain, TILING, {}, 1, area=True)
+    assert not any(k.startswith("ovt_") for k in ov["layers"]) and not any(k.startswith("ovt_") for k in ov["normals"])
+    g = ov["grid"]
+    assert g["half"] == 750 and g["cell"] == 2 * terrain.cell and g["h"].shape == (terrain.n // 2 + 1,) * 2
+    assert np.array_equal(g["h"], terrain.h[::2, ::2]) and g["skirt_bottom"] == pytest.approx(float(g["h"].min()) - 10.0)
+    data = pack(g["h"], g["half"], g["cell"], g["skirt_bottom"])
+    assert len(data) == HEADER.size + 2 * g["h"].size and data == pack(g["h"], g["half"], g["cell"], g["skirt_bottom"])
+    back = unpack(data)
+    assert back["n"] == g["h"].shape[0] - 1 and back["half"] == 750 and np.abs(back["h"] - g["h"]).max() <= 0.05 + 1e-6
+    steep = np.array([[0.0, 9000.0], [0.0, 1.0]])       # a relief over 6.5 km does not fit 0.1 m steps: the scale doubles
+    assert unpack(pack(steep, 40, 80, -10))["h"].max() == pytest.approx(9000, abs=0.2)
 
 
 def test_an_area_overview_drops_streams_and_keeps_rivers_and_lakes():
@@ -673,7 +676,7 @@ def shapely_union(*g):
 
 # ---- area overview: the land cover texture (brief T07) -----------------------------------------
 
-def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overview_does_not():
+def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overview_does_not(tmp_path):
     import io
     import struct
     from PIL import Image
@@ -695,15 +698,18 @@ def test_the_area_overview_carries_its_land_cover_as_a_texture_and_a_town_overvi
     assert at(600, -600)[3] == 0 and tuple(at(600, -600)[:3]) != PALETTE["forest"]      # bare ground: the ground colour, no wooded share
     edge = at(300, 500)
     assert 0 < edge[3] < 255                                                           # an edge is antialiased
-    glb = _glb_v2(ov["layers"], ov.get("normals"), cover=tex)
+    # the texture is a file of its own (v2.36), and the GLB has neither the `ovt_` nodes nor an image
+    ov, _ = build_overview([], terrain, TILING, cover, 1, [("roads", "road", box(-700, 50, 700, 62), 0.1)], area=True)      # a GLB needs a mesh (a road wide enough for the overview)
+    glb = _glb_v2(ov["layers"], ov.get("normals"))
     jlen, _ = struct.unpack("<I4s", glb[12:20])
     gltf = json.loads(glb[20:20 + jlen])
-    ovt = [n for n in gltf["nodes"] if n["name"].startswith("ovt_")]
-    assert len(ovt) == 9 and gltf["images"][0]["mimeType"] == "image/png" and len(gltf["materials"]) == 1
-    for n in ovt:
-        prim = gltf["meshes"][n["mesh"]]["primitives"][0]
-        assert "TEXCOORD_0" in prim["attributes"] and prim["material"] == 0
-    assert all("material" not in gltf["meshes"][n["mesh"]]["primitives"][0] for n in gltf["nodes"] if n["name"].startswith("ovs_"))
+    assert not any(n["name"].startswith("ovt_") for n in gltf["nodes"]) and "images" not in gltf
+    town = {"id": "synth", "name": "S", "kind": "area", "size_m": 1500, "buffer_m": 0, "home_camera": {"bearing": 0, "tilt": 50, "zoom": 1}}
+    m = write_tiled_release(tmp_path, town, TILING, {"lon": 25.0, "lat": 45.0, "east": 0, "north": 0, "elevation": 600}, ov, {}, [], [], built="x")
+    assert (tmp_path / "overview-cover.png").read_bytes() == ov["cover"]["png"]
+    f = m["files"]
+    assert f["overview_terrain"]["path"] == "overview-terrain.bin" and f["overview_terrain"]["n"] == 75 and f["overview_cover"]["size"] == 375
+    assert f["overview_terrain"]["bytes"] == (tmp_path / "overview-terrain.bin").stat().st_size and f["overview_cover"]["gzip_bytes"] > 0
 
 
 def test_the_credit_of_a_ground_photo_says_that_the_pixels_are_kept_and_the_roof_credit_is_unchanged():

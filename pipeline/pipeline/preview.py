@@ -148,6 +148,12 @@ def render_area(release_dir, out_dir, bearings=(180, 0), pitch=60):
     rel, out = Path(release_dir), Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     tris, cols, _ = load_triangles(rel / "overview.glb")
+    if (rel / "overview-terrain.bin").exists():      # scene contract v2.36: the terrain is a height grid, white as the overview pieces were
+        from .overview_grid import unpack
+        from .terrain import Terrain
+        g = unpack((rel / "overview-terrain.bin").read_bytes())
+        v, f, _c = Terrain(g["half"], g["cell"], g["h"], 0.0).mesh((255, 255, 255))
+        tris, cols = np.concatenate([v[f], tris]), np.concatenate([np.ones((len(f), 3)), cols])
     routes = json.loads((rel / "routes.json").read_text(encoding="utf-8"))
     lines = route_lines(routes)
     render(tris, cols, 0, 0, out / "plan.png", "plan view", size=(12, 12), lines=lines)
