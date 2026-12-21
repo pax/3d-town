@@ -438,7 +438,7 @@ The briefs and reports T02 to T06 call this section `vA.1`, its placeholder numb
 - **Empty cover:** a layer whose files cover 0 % of the town box is left out of `layers.json` (no empty layer in the menu); `layers-pin` warns and pins nothing for it. A layer with no file at all in GISint, or with no pin, still stops the command or the build.
 - **Build stats:** `stats.<layer>.joined` is as before; in a `place` layer the hits count under `within`.
 
-## v2.34: historical photos, `photos.json` (proposed 2026-12-21, briefs P01 to P03)
+## v2.34: historical photos, `photos.json` (accepted 2026-12-21, briefs P01 to P03)
 
 Input: the JSON files of the photo catalogue Pixeldust (another team; `public/data/inventory.json` and `places.json`, fields in its `docs/DATA-DICTIONARY.md`). The first data set is a proof of concept: the catalogue is incomplete, and later versions replace it. The rules below therefore accept a missing value everywhere, and use a better value as soon as it exists.
 
@@ -515,4 +515,4 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - v2.31 (2026-12-21, track T, merged from branch `trails`; `vA.1` in the T briefs): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`; optional private `tracks.json` and link key `k=`.
 - v2.32 (2026-12-21, accepted, brief 92): one address line on the card (OSM address; else the address of a joined layer feature with its source, `within` marked approximate; else `near_street`); optional `near_street` on an `info.json` record without `addr`. A street named after a date with its year is no address with a number.
 - v2.33 (2026-12-21, accepted, brief 93): a join mode for each layer (`identity`, `place`, `none`) in a table in the pipeline; a layer with 0 % cover is left out.
-- v2.34 (2026-12-21, proposed, briefs P01 to P03): optional `photos.json` from the photo catalogue Pixeldust; `photos` in `town.yaml`; commands `photos-pin` and `photos`; two independent positions on a photo, `camera` (with bearing and field of view) and `subject`; link key `f=`; deploy gate on `approval`.
+- v2.34 (2026-12-21, accepted, briefs P01 to P03): optional `photos.json` from the photo catalogue Pixeldust; `photos` in `town.yaml`; commands `photos-pin` and `photos`; two independent positions on a photo, `camera` (with bearing and field of view) and `subject`; link key `f=`; deploy gate on `approval`.

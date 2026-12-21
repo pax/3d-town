@@ -2,6 +2,12 @@
 
 ## Pilot: Brașov square
 
+### 2026-12-21 — Historical photos: import, viewer layer, demo on the preview
+
+**Done:** contract v2.34; briefs P01 (pipeline) and P02 (viewer) on branch `photos-p02`. Brașov with the layer is on the preview (owner's yes of 2026-12-21); 6 files sent. Data: the Pixeldust catalogue, 113 photos: 36 with a proposed subject from our match file, 25 with a street only, 52 without a place, 0 with a camera point. The demo invents the missing values (`demo_positions`). `photos` runs in about 3 s; `photos.json` is 50 kB (10.8 kB gzip) and loads after the first view.
+**Hard:** the first demo rule used the photo id, so four photos of one inn stood on four buildings: now one demo position for each place. A demo photo made a proposed marker look confirmed. `deploy.sh` with a symlinked town folder would send the symlink: the dry run showed it; use `TOWN3D_TOWNS_DIR` with real folders. Three browser pages with software GL at once hang.
+**Decided:** camera and subject are two independent positions (owner). A catalogue value always wins over a local one. Markers also on joined buildings (an exception to v2.30): else nobody finds the photos. No perspective camera: the button gives the direction, not the picture. Checks: viewer 150 unit tests, e2e of `fixture-tiled` and `brasov` pass after the merge of `main`; the full pytest ran once before the review changes (712 passed, 1 failed, fixed), then only the related tests.
+
 ### 2026-12-10 — Contract, briefs and overseer setup
 
 - **Done:** `CLAUDE.md`, scene contract v1, briefs 01–03, backlog, initial commit `0c89e8b`. Three agents started in separate worktrees (two Sonnet, one Opus).
