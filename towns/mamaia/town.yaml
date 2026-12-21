@@ -23,3 +23,4 @@ views:   # contract v2.24; scene x east, z south from the centre
 terrain: {source: glo30, cell_m: 20}
 eubucco_transfer: true
 eubucco_fill: true
+aerial: {roof_colour: true}   # photo fetched 2026-12-21 (25 requests, owner's yes). Trees and yard green are off: the tree stage holds the whole 18,200 px photo in memory and the build is killed (exit 137); it needs a pass by tile.
