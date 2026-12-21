@@ -359,6 +359,7 @@ export function createLayers(o: Opts) {
     const list = menu.querySelector('#layers-list')!;
     list.replaceChildren();
     groups.forEach((g) => {
+      if (!g.def.count && !aroundText(g.def)) return;      // brief 93: a layer with nothing in this town has no menu row (a polygon layer with an "around" line keeps it)
       const label = el('label');
       const box = el('input');
       box.type = 'checkbox';

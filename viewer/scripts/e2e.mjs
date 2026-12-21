@@ -1013,7 +1013,11 @@ try {
       check('layers: the link turns every layer on', (await page.evaluate(() => window.__town.layers.on())).length === L.length);
       check('layers: the link keeps l=', page.url().includes(`l=${all}`), page.url());
       await page.click('#btn-layers');
-      check('layers: the menu has one switch for each layer', (await page.$$('#info-layers input[type=checkbox]')).length === L.length);
+      const listed = L.filter((l) => l.count > 0 || (l.around && l.around.length));      // brief 93: a layer with nothing in the town has no row
+      check('layers: the menu has one switch for each layer that holds something', (await page.$$('#info-layers input[type=checkbox]')).length === listed.length);
+      const stops = L.find((l) => l.id === 'stops'), permits = L.find((l) => l.id === 'permits'), schools = L.find((l) => l.id === 'schools');
+      if (stops) check('layers: a stop is never joined (contract v2.33)', stops.features.every((f) => f.fid === undefined));
+      for (const l of [permits, schools]) if (l) check(`layers: ${l.id} joins only by within (contract v2.33)`, l.features.every((f) => f.fid === undefined || f.join === 'within'), JSON.stringify(l.features.filter((f) => f.fid !== undefined && f.join !== 'within').slice(0, 2)));
       await page.click('#btn-layers');
       for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
@@ -1072,7 +1076,8 @@ try {
         await page.evaluate((id) => window.__town.layers.set(id, false), off.id);
         await settle(page);
         const left = await page.evaluate(() => document.querySelectorAll('#card-within .within-row').length);
-        check('layers: a layer that is off shows no rows', left === Math.min(wN - offN, 8) || wN === offN, `rows left ${left}, expected ${Math.min(wN - offN, 8)}`);
+        const want = wN > 8 ? wN - offN : Math.min(wN - offN, 8);      // brief 93: after "Arată toate" the card keeps every row
+        check('layers: a layer that is off shows no rows', left === want || wN === offN, `rows left ${left}, expected ${want}`);
       }
       check('layers: no console errors', errors.length === 0, errors.join(' | '));
       await context.close();
