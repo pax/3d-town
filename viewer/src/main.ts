@@ -535,7 +535,8 @@ async function start(): Promise<void> {
    */
   const phoneLayout = window.matchMedia('(max-width: 600px)');
   function freeArea(): { left: number; right: number; top: number; bottom: number } {
-    const card = !$('photocard').hidden ? $('photocard') : $('card');      // the photo card sits over the building card
+    const tool = document.getElementById('place-panel');      // brief P03: the placement tool
+    const card = tool && !tool.hidden ? tool : !$('photocard').hidden ? $('photocard') : $('card');      // the photo card sits over the building card
     const shown = !card.hidden;
     const rect = card.getBoundingClientRect();
     return {
@@ -1289,7 +1290,20 @@ async function start(): Promise<void> {
     return hit && fid !== null ? { fid, distance: hit.distance } : null;
   }
   const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
+  /** Brief P03: the nearest building or ground point under a screen position, with the OSM reference of the building (a group: the id of the group). */
+  function placeHit(clientX: number, clientY: number): { x: number; y: number; z: number; osm?: string } | null {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1));
+    raycaster.setFromCamera(ndc, cam.camera);
+    const hit = raycaster.intersectObjects([...town.pickMeshes, ...terrainMeshes(town)], false)[0];
+    if (!hit) return null;
+    const fid = town.pickMeshes.includes(hit.object as Mesh) ? fidOfHit(town, hit.object, hit.faceIndex) : null;
+    const sel = fid === null ? null : pickSelection(town.buildings, groups, null, fid);
+    const osm = sel ? sel.group ?? town.buildings.get(sel.fid)?.osm ?? undefined : undefined;
+    return { x: hit.point.x, y: hit.point.y, z: hit.point.z, ...(osm ? { osm } : {}) };
+  }
   function pickAt(clientX: number, clientY: number): void {
+    if (placer?.click(clientX, clientY)) return;      // brief P03: the placement tool uses the click
     const shot = photosCtl.cameraAt(clientX, clientY);      // the camera point of a historical photo
     if (shot && photosCtl.openPhoto(shot)) return;
     const pin = layersCtl.pinAt(clientX, clientY);
@@ -1403,6 +1417,32 @@ async function start(): Promise<void> {
   const firstFrame = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   $('loading').hidden = true;
   if (notice) toast(notice, 4500);
+
+  // Brief P03: the placement tool of historical photos. `?place=photos` in the page address loads it; without it, no code of the tool loads.
+  let placer: { click: (x: number, y: number) => boolean } | null = null;
+  if (new URLSearchParams(location.search).get('place') === 'photos') {
+    void (async () => {
+      await photosCtl.load();
+      const data = photosCtl.data;
+      const og = m.origin;
+      if (!data || og?.lon === undefined || og.lat === undefined || og.east === undefined || og.north === undefined) {
+        toast('Această localitate nu are fotografii istorice pentru plasare.', 5000);
+        return;
+      }
+      const mod = await import('./photo-place');
+      const ctl = mod.createPlacer({
+        scene, canvas, townId, origin: { lon: og.lon, lat: og.lat, east: og.east, north: og.north }, photos: data,
+        pick: placeHit, groundAt: (x, z, f) => groundHeightAt(town, x, z, f), requestRender: () => requestRender(),
+        focus: (x, y, z, zoom) => focusPoint(x, y, z, zoom, true),
+        hideLayer: () => { photosCtl.setOn(false); photosCtl.close(); },
+      });
+      placer = ctl;
+      (window as unknown as { __town: Record<string, unknown> }).__town.place = {
+        ...ctl,
+        screenOf: (x: number, z: number) => ctl.screenOf(x, z, cam.camera),
+      };
+    })();
+  }
 
   const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle);
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({

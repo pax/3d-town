@@ -2,6 +2,7 @@
 The input is the photo catalogue of another team (Pixeldust). A build reads only the pinned copies in `sources/photos/`."""
 import gzip
 import hashlib
+import io
 import json
 import logging
 import math
@@ -560,11 +561,13 @@ def read_local(town_dir):
     cams = {}
     pc = ov / "photo-cameras.csv"
     if pc.exists():
-        with open(pc, encoding="utf-8-sig", newline="") as f:
-            for row in csv.DictReader(f):
-                code = (row.get(CAMERA_COLS[0]) or "").strip()
-                if code:
-                    cams[code] = {k: v for k, v in row.items() if k and v not in (None, "")}
+        text = pc.read_text(encoding="utf-8-sig")
+        head = text.split("\n", 1)[0]
+        delim = ";" if head.count(";") >= head.count(",") else ","   # the placement tool writes `;`, a spreadsheet may write `,`
+        for row in csv.DictReader(io.StringIO(text, newline=""), delimiter=delim):
+            code = (row.get(CAMERA_COLS[0]) or "").strip()
+            if code:
+                cams[code] = {k.strip(): v for k, v in row.items() if k and v not in (None, "")}
     return places, cams
 
 

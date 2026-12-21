@@ -395,6 +395,22 @@ def test_read_local_files(tmp_path):
     assert photos.read_local(tmp_path / "none") == ({}, {})
 
 
+def test_read_local_cameras_as_the_placement_tool_writes_them(tmp_path):
+    """Brief P03: `;` separator, decimal point, UTF-8 with a BOM, CRLF, an apostrophe in the code; a comma file reads the same."""
+    ov = tmp_path / "overrides"
+    ov.mkdir()
+    head = ";".join(["Cod inventariere", *CAMERA_COLS[1:], *SUBJECT_COLS])
+    body = "1_SBT_0007_anii'70;45.64;25.59;120.5;45.641;25.591;way/9\r\n2_X;;;;45.6;25.5;\r\n"
+    f = ov / "photo-cameras.csv"
+    f.write_bytes(("\ufeff" + head + "\r\n" + body).encode("utf-8"))
+    _, semi = photos.read_local(tmp_path)
+    assert semi["1_SBT_0007_anii'70"][CAMERA_COLS[3]] == "120.5" and semi["1_SBT_0007_anii'70"][SUBJECT_COLS[2]] == "way/9"
+    assert semi["2_X"] == {CAMERA_COLS[0]: "2_X", SUBJECT_COLS[0]: "45.6", SUBJECT_COLS[1]: "25.5"}
+    f.write_text(f.read_text(encoding="utf-8-sig").replace(";", ","), encoding="utf-8")
+    _, com = photos.read_local(tmp_path)
+    assert com == semi
+
+
 def fake_release(root, with_photos=None):
     root.mkdir(parents=True)
     data = b"glb"
