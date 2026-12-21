@@ -438,6 +438,39 @@ The briefs and reports T02 to T06 call this section `vA.1`, its placeholder numb
 - **Empty cover:** a layer whose files cover 0 % of the town box is left out of `layers.json` (no empty layer in the menu); `layers-pin` warns and pins nothing for it. A layer with no file at all in GISint, or with no pin, still stops the command or the build.
 - **Build stats:** `stats.<layer>.joined` is as before; in a `place` layer the hits count under `within`.
 
+## v2.34: historical photos, `photos.json` (proposed 2026-12-21, briefs P01 to P03)
+
+Input: the JSON files of the photo catalogue Pixeldust (another team; `public/data/inventory.json` and `places.json`, fields in its `docs/DATA-DICTIONARY.md`). The first data set is a proof of concept: the catalogue is incomplete, and later versions replace it. The rules below therefore accept a missing value everywhere, and use a better value as soon as it exists.
+
+Each photo can have two independent positions (owner, 2026-12-21): the **camera** (where the photographer stood) and the **subject** (the building or the place in the photo). One can exist without the other, and one never overwrites the other. The goal is to have both for every photo.
+
+- **`town.yaml`:** optional `photos: {source: pixeldust, approval?: {by, date, scope, note}}`. Absent = no photos.
+- **Commands:** `photos-pin <town.yaml>` copies the two files to `sources/photos/` and pins them by sha256 (root: env `PIXELDUST_DATA`, default `~/devbox/pixeldust/public/data`). `photos <town.yaml> [--out <release>]` writes only `photos.json` and its manifest entries into an existing release, so that new catalogue data needs no full build. `build` calls the same function: both ways give identical bytes of `photos.json`.
+- **Local files**, both optional, in `towns/<id>/overrides/`:
+  - `photo-places.yaml`: `{<place id>: {osm?, lat?, lng?, lost?, status: proposed|checked, note}}`, for entities (`E-…`) and streets (`S-…`).
+  - `photo-cameras.csv`: columns `Cod inventariere`, `Lat (punct fotografiere)`, `Lng (punct fotografiere)`, `Direcție (grade)`, the exact headers of the catalogue workbook, then `Lat (subiect)`, `Lng (subiect)`, `OSM (subiect)`. The workbook does not have the last three yet; a column that the catalogue does not know arrives in the `extra` of its JSON under its header text, and the command reads these three there. Every value is optional. The placement tool (brief P03) writes this format.
+  - A value of the catalogue always wins over a local value. The command lists the local values that the catalogue has replaced.
+- **Release file:** optional `photos.json`, listed in `manifest.files.photos` = `{path, sha256, bytes, gzip_bytes}`. The viewer loads it after the first view. Shape: `{"schema": 1, "title", "credit", "licence", "approval"?, "counts": {"photos", "camera", "subject", "both", "street", "unplaced"}, "places": [...], "photos": [...]}`, both lists sorted by `id`.
+- **Place record:** `{"id", "type": "entity"|"street", "title", "alt"?, "built"?, "gone"?, "lost"?: true, "fid"?, "xz"?, "y"?, "position"?: "catalogue"|"local", "approx"?: true, "photos": [<photo id>, ...]}`.
+  - Position, first rule that gives one: catalogue `osm`, catalogue `lat`/`lng`, local `osm`, local `lat`/`lng`. An `osm` value that is a building or the `parent` of a group gives the `fid` (a group: its `main` piece), `xz` = centroid and `y` = top of the building. A point gives `xz` and `y` = terrain height. No join by position.
+  - `lost` is true when `gone` has a year or the local file says so. A lost place never gets a `fid`: the building that stands there now is another building.
+  - A street, and a local value with `status: proposed`, has `approx: true`.
+  - A place without a photo is left out. A place without a position stays in the list without `xz`.
+- **Photo record:** `{"id", "title", "date"?: {"text", "from", "to", "precision"}, "author"?, "credit"?, "licence"?, "url"?, "places": [...], "camera"?: {"xz", "y", "bearing"?, "bearing_from"?: "catalogue"|"local"|"subject", "fov"?, "position": "catalogue"|"local"}, "subject"?: {"xz", "y", "fid"?, "place"?, "position": "catalogue"|"local", "approx"?: true}}`.
+  - `subject`: first rule that gives one: the subject of the photo in the catalogue, the subject of the photo in the local file (each: OSM reference, else point), the first linked entity with a position (`place` = its id). A street is never a subject: it stays a link in `places`. An OSM reference resolves as for a place record; a reference to a building that stands now is wrong for a lost building, so the person gives a point there.
+  - `counts`: `camera`, `subject` and `both` count photos with these positions; `street` counts photos with neither, but with a street that has a position; `unplaced` counts the rest.
+  - `camera` is the point where the photographer stood. `bearing` is in degrees, 0 = north, clockwise; the ground direction in the scene is `(sin b, -cos b)`. Without a bearing, the direction from the camera to the subject is used (`bearing_from: "subject"`). `fov` is the horizontal field of view in degrees; the catalogue has no such column yet, so the key is absent and the viewer draws an assumed 50°.
+  - A camera point outside the town box is dropped and counted in the log.
+  - `title`: the description, else the address with the old street name, else the title of the first place, else "Fotografie fără descriere".
+  - Never exported: the old file name (`oldName`, `oldNameClean`), `search`, `flags`, `extra`, `row`, and any unknown field.
+  - `image` is a reserved key. The proof of concept writes no picture and no link to one.
+- **Licence gate:** `scripts/deploy.sh` refuses a release that has `photos.json` without `approval`. The gate covers the texts too: they are the work of the catalogue team.
+- **Viewer:** a switch "Fotografii istorice" in "Straturi", id `photos` in the link key `l=`, off by default. Link key `f=<photo id>` opens a photo.
+  - A place marker carries its number of photos, also on a place joined to a building. This is an exception to v2.30 (no circle on a joined feature): without a marker nobody finds the buildings that have photos. Marker styles: standing, lost ("dispărut"), approximate (hollow).
+  - A photo with a `camera` has a point and a view cone on the ground. When it also has a `subject`, a thin line joins the two points while the photo is open.
+  - The building card lists the photos of the building under "Fotografii istorice (n)", oldest first, undated last, also when the switch is off.
+  - The menu says how many photos have no position.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -477,3 +510,4 @@ The briefs and reports T02 to T06 call this section `vA.1`, its placeholder numb
 - v2.31 (2026-12-21, track T, merged from branch `trails`; `vA.1` in the T briefs): `kind: area`, `terrain.cell_m`, `home_camera.target`; `routes.json`, `places.json`; layers `pistes` and `lifts`; link keys `l=` and `w=`; optional private `tracks.json` and link key `k=`.
 - v2.32 (2026-12-21, accepted, brief 92): one address line on the card (OSM address; else the address of a joined layer feature with its source, `within` marked approximate; else `near_street`); optional `near_street` on an `info.json` record without `addr`. A street named after a date with its year is no address with a number.
 - v2.33 (2026-12-21, accepted, brief 93): a join mode for each layer (`identity`, `place`, `none`) in a table in the pipeline; a layer with 0 % cover is left out.
+- v2.34 (2026-12-21, proposed, briefs P01 to P03): optional `photos.json` from the photo catalogue Pixeldust; `photos` in `town.yaml`; commands `photos-pin` and `photos`; two independent positions on a photo, `camera` (with bearing and field of view) and `subject`; link key `f=`; deploy gate on `approval`.
