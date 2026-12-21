@@ -1190,7 +1190,7 @@ try {
       await settle(page);
       check('photos: the switch turns the markers on and writes l=photos', (await page.evaluate(() => window.__town.photos.on())) && page.url().includes('l=photos'), page.url());
       const banner = P.demo ? await page.$eval('#photo-demo', (e) => (e.hidden ? null : e.textContent)) : 'n/a';
-      check('photos: the demonstration line shows while the layer is on', !P.demo || banner === 'Poziții demonstrative: locurile și unghiurile marcate sunt inventate', String(banner));
+      check('photos: the demonstration line shows while the layer is on', !P.demo || banner === 'Demonstrație: locurile și unghiurile în violet sunt inventate', String(banner));
       await page.click('#btn-layers'); // close the menu
       const key = await page.evaluate((fid) => window.__town.photos.markers().find((m) => m.fid === fid)?.key, house.fid);
       const nHouse = await page.evaluate((k) => window.__town.photos.markers().find((m) => m.key === k).photos.length, key);

@@ -30,7 +30,7 @@ export interface PhotosFile {
 /** The horizontal field of view that the viewer assumes when a photo has none, and the length of a view cone (metres; assumed, set by eye). */
 export const DEFAULT_FOV = 50;
 export const CONE_M = 40;
-export const DEMO_LINE = 'Poziții demonstrative: locurile și unghiurile marcate sunt inventate';
+export const DEMO_LINE = 'Demonstrație: locurile și unghiurile în violet sunt inventate';
 export const DEMO_TEXT = 'poziție demonstrativă (inventată)';
 export const NO_IMAGE = 'Imaginea nu este încă disponibilă';
 const COLOUR_REAL = '#9a5b13';
@@ -98,7 +98,7 @@ export function buildMarkers(file: PhotosFile): Marker[] {
     if (!m.photos.includes(photo)) m.photos.push(photo);
     if (pl && !m.places.includes(pl)) m.places.push(pl);
     if (!demo) m.realSource = true;
-    if (!approx) m.allApprox = false;
+    if (!approx && !demo) m.allApprox = false;      // an invented value never makes a marker look confirmed
     if (pl?.lost) {
       m.lost = true;
       if (pl.gone && !m.gone) m.gone = pl.gone;
@@ -118,7 +118,7 @@ export function buildMarkers(file: PhotosFile): Marker[] {
   }
   return [...out.values()].map((m) => ({
     key: m.key, xz: m.xz, y: m.y, fid: m.fid, places: m.places, photos: m.photos,
-    lost: m.lost, approx: m.approx && m.allApprox, demo: !m.realSource, gone: m.gone,
+    lost: m.lost, approx: m.approx && m.allApprox && m.realSource, demo: !m.realSource, gone: m.gone,
     title: m.places[0]?.title ?? 'Fotografii la această clădire',
   })).sort((a, b) => a.photos.length - b.photos.length || (a.key < b.key ? -1 : 1));
 }
