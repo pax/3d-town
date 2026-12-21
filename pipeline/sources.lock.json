@@ -489,6 +489,20 @@
     "sha256": "d6eae5d0f2c544bf689fb3b9a46dbf23c0f1e8433b78a9021780946f80b4dfb4",
     "url": "gisint:lmi/lmi.ro.20261219e.meta.json"
   },
+  "layers/lmi.ro.20261221.geojson": {
+    "bytes": 8644041,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "76eb6aa1bd04e3d1b108f3814b3f4dbe92396303bcb79a4748932e7c8a6f5157",
+    "url": "gisint:lmi/lmi.ro.20261221.geojson"
+  },
+  "layers/lmi.ro.20261221.meta.json": {
+    "bytes": 3913,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "e091fda30c8e156e9384a87f665bdbb7e3ce6d3084a0abc76bdb5b8e92bd05ea",
+    "url": "gisint:lmi/lmi.ro.20261221.meta.json"
+  },
   "layers/neighbourhoods.constanta.20261219c.geojson": {
     "bytes": 8631,
     "date": "2026-12-19",
@@ -614,6 +628,20 @@
     "licence": "see the meta file",
     "sha256": "1fc37e691a81086524fb26c78804f8ff06b5b34796a5aa81c33a4032d0a9c951",
     "url": "gisint:overture-places/overture-places.alba-iulia.20261219b.meta.json"
+  },
+  "layers/overture-places.alba-iulia.20261221.geojson": {
+    "bytes": 195086,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "4cfb1ade0a91f13a627e55d3f2ad00a188059e41e187dece47762965eb6cc963",
+    "url": "gisint:overture-places/overture-places.alba-iulia.20261221.geojson"
+  },
+  "layers/overture-places.alba-iulia.20261221.meta.json": {
+    "bytes": 2752,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "b0b5d5718e09fc0f71f10fb05033bbf4b9bac43c6d9c3e75abd888dc1f2c577a",
+    "url": "gisint:overture-places/overture-places.alba-iulia.20261221.meta.json"
   },
   "layers/overture-places.brasov.20261218.geojson": {
     "bytes": 740783,
@@ -951,6 +979,20 @@
     "sha256": "6af9dde51344fd3d943a5cee6574d707a97d6dcc2f63d1abf9dbb0e4d74d22ec",
     "url": "gisint:protected-areas/protected-areas.ro.20261219.meta.json"
   },
+  "layers/protected-areas.ro.20261221.geojson": {
+    "bytes": 19279610,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "468f85141918cba7cc2b896c2b3d8fe8678f7f681a4a56fa21acc22ea6589a7a",
+    "url": "gisint:protected-areas/protected-areas.ro.20261221.geojson"
+  },
+  "layers/protected-areas.ro.20261221.meta.json": {
+    "bytes": 2343,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "95e94ede15d030491ecae664bb166b324bbfecad6b38d8915c4a3ce63d37a54c",
+    "url": "gisint:protected-areas/protected-areas.ro.20261221.meta.json"
+  },
   "layers/uat-ancpi.ro.20261219.geojson": {
     "bytes": 19714721,
     "date": "2026-12-19",
@@ -964,6 +1006,20 @@
     "licence": "see the meta file",
     "sha256": "6ceb2158e904352c21609930ccf165e271238a69dbb9be7958d44f18822fac74",
     "url": "gisint:uat-ancpi/uat-ancpi.ro.20261219.meta.json"
+  },
+  "layers/uat-ancpi.ro.20261221.geojson": {
+    "bytes": 19737400,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "04af10ad946ea86a91c0b5e1ef39407a3f5b6e8587e7e1313f67f8332077809f",
+    "url": "gisint:uat-ancpi/uat-ancpi.ro.20261221.geojson"
+  },
+  "layers/uat-ancpi.ro.20261221.meta.json": {
+    "bytes": 2119,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "b720a148d2d2d98a6b9474ff51f78491f30bf9838a2253541822317801589bb6",
+    "url": "gisint:uat-ancpi/uat-ancpi.ro.20261221.meta.json"
   },
   "mapn-rgbs42s70-alba-iulia-p0_0.png": {
     "bbox_epsg3844": [
