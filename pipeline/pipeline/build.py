@@ -155,7 +155,7 @@ def build_town(town_yaml, out_dir=None):
         fetch.LOCK = fetch.LOCK.with_name(lock)
     try:
         manifest = _build_town(town_yaml, out_dir, cfg)
-        if cfg.get("photos"):       # brief P01, contract v2.34: the same function as the `photos` command, so both give the same bytes
+        if cfg.get("photos") and not AERIAL_EXPORT_HOOK:       # (`aerial-export` writes no release, so it adds no photos) brief P01, contract v2.34: the same function as the `photos` command, so both give the same bytes
             from . import photos as photos_mod
             manifest = photos_mod.run(town_yaml, out_dir or REPO / "viewer/public/towns" / cfg["id"], REPO)
         return manifest
