@@ -433,6 +433,20 @@
     "sha256": "a7d44c07a7fbf4bfc25638c54e7226688bb52dae83088df9ae2a8ec0a707235e",
     "url": "gisint:cismele-mymaps/cismele-mymaps.ro.20261219b.meta.json"
   },
+  "layers/hospitals.ro.20261221b.geojson": {
+    "bytes": 445743,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "829bf99fdb3b999324f350a62bf24d637913c7473c8f0ae267747a16f82e4776",
+    "url": "gisint:hospitals/hospitals.ro.20261221b.geojson"
+  },
+  "layers/hospitals.ro.20261221b.meta.json": {
+    "bytes": 1586,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "675200c5fdabafb8bdbb8f08b46b352abcee75c3668624f496d36d2d6aa6fcaf",
+    "url": "gisint:hospitals/hospitals.ro.20261221b.meta.json"
+  },
   "layers/lmi.ro.20261219.geojson": {
     "bytes": 8248224,
     "date": "2026-12-19",
@@ -1343,6 +1357,20 @@
     "sha256": "bceb05d955c4dbda34de3804f5bed403bfe261a2afb637a7739b856ff626ac0c",
     "url": "gisint:overture-places/overture-places.viscri.20261221.meta.json"
   },
+  "layers/permits.cluj-napoca.20261221.geojson": {
+    "bytes": 1039013,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "217ee9c90d20586d71825fe072da11c7cec15f66b874ede845745d7b5396f31d",
+    "url": "gisint:permits/permits.cluj-napoca.20261221.geojson"
+  },
+  "layers/permits.cluj-napoca.20261221.meta.json": {
+    "bytes": 3736,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "36c5225640b3b144098ec1e6de1a3e8b607345fbbfef053379aac73e5144c268",
+    "url": "gisint:permits/permits.cluj-napoca.20261221.meta.json"
+  },
   "layers/protected-areas.ro.20261219.geojson": {
     "bytes": 19138974,
     "date": "2026-12-19",
@@ -1370,6 +1398,230 @@
     "licence": "see the meta file",
     "sha256": "95e94ede15d030491ecae664bb166b324bbfecad6b38d8915c4a3ce63d37a54c",
     "url": "gisint:protected-areas/protected-areas.ro.20261221.meta.json"
+  },
+  "layers/rail-stations.ro.20261221.geojson": {
+    "bytes": 1004803,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "28c9bf92bdab6c1ed34e091bce46accd62d17b26e0ee48e8073eab3ca6d0bb72",
+    "url": "gisint:rail-stations/rail-stations.ro.20261221.geojson"
+  },
+  "layers/rail-stations.ro.20261221.meta.json": {
+    "bytes": 2049,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "3c6550944936c80201f023e23fd3ccaf8e0e1fd4725aec1e53a4ba70e6f12200",
+    "url": "gisint:rail-stations/rail-stations.ro.20261221.meta.json"
+  },
+  "layers/schools.ro.20261221c.geojson": {
+    "bytes": 7746119,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "27b8bbebeceec24f7559bc3624fe09673c34387971579aeac3a97bc0e0d6bc0b",
+    "url": "gisint:schools/schools.ro.20261221c.geojson"
+  },
+  "layers/schools.ro.20261221c.meta.json": {
+    "bytes": 3209,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "6c7484624ec833236b43b84dffcfc8c5ed16102a41014ce39a17d7a6a95f85d9",
+    "url": "gisint:schools/schools.ro.20261221c.meta.json"
+  },
+  "layers/stops.alba-iulia.20261221.geojson": {
+    "bytes": 3291,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "466dd2d4a59a7b3fca406aa031b31ad8f425fbb9f4449612be0a229323d308af",
+    "url": "gisint:stops/stops.alba-iulia.20261221.geojson"
+  },
+  "layers/stops.alba-iulia.20261221.meta.json": {
+    "bytes": 1684,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "fe99311d86f488912c5a34773334c72bd23f2ee737ca5027df91070c3f87e855",
+    "url": "gisint:stops/stops.alba-iulia.20261221.meta.json"
+  },
+  "layers/stops.brasov.20261221.geojson": {
+    "bytes": 19657,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "1665d8b9029e0f727bca50e6a131fef0bfa8c78dea9cb269332807fa9170fe74",
+    "url": "gisint:stops/stops.brasov.20261221.geojson"
+  },
+  "layers/stops.brasov.20261221.meta.json": {
+    "bytes": 1683,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "f80667603a96d455e7c03cc142e16ba1118bf827257e4be0ccaad35f8cee756e",
+    "url": "gisint:stops/stops.brasov.20261221.meta.json"
+  },
+  "layers/stops.cluj.20261221.geojson": {
+    "bytes": 14806,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "3c8e89cdcda10aa9c615be675dccfab5210ca0693f1e3918edd94a164babd9b0",
+    "url": "gisint:stops/stops.cluj.20261221.geojson"
+  },
+  "layers/stops.cluj.20261221.meta.json": {
+    "bytes": 1681,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "07899f7e55cbb883ea28fc7629d0071a5f2a3deba54a624c383c7597431bbd2b",
+    "url": "gisint:stops/stops.cluj.20261221.meta.json"
+  },
+  "layers/stops.constanta.20261221.geojson": {
+    "bytes": 4017,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "6aa4d94b8e6233cbb8072c020cf60ff69d45b0a818f1e4e42b4aa3cabeaf8d10",
+    "url": "gisint:stops/stops.constanta.20261221.geojson"
+  },
+  "layers/stops.constanta.20261221.meta.json": {
+    "bytes": 1685,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "998d31ac5ec492263a0a5297068b7a2af7a47d4a04bf42c4dcbea03211798d11",
+    "url": "gisint:stops/stops.constanta.20261221.meta.json"
+  },
+  "layers/stops.fagaras.20261221.geojson": {
+    "bytes": 4836,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "f89cd5925a13b3f0b5a08cb6b9a16a2b5cd09ce4fd82a66e57e86628d1ef0da2",
+    "url": "gisint:stops/stops.fagaras.20261221.geojson"
+  },
+  "layers/stops.fagaras.20261221.meta.json": {
+    "bytes": 1683,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "c7e02566d76b67f03354562e2f28196ace4e39fa855c8c0bf5a476fc92ff1908",
+    "url": "gisint:stops/stops.fagaras.20261221.meta.json"
+  },
+  "layers/stops.hunedoara.20261221.geojson": {
+    "bytes": 6859,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "af0f11839541a509f0f548bb81109bcf4e8831e8b5483b0e411377a2575d99d4",
+    "url": "gisint:stops/stops.hunedoara.20261221.geojson"
+  },
+  "layers/stops.hunedoara.20261221.meta.json": {
+    "bytes": 1685,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "95aae1904348f6151ee458f6f73156a9d3cd0987ccee0791399de829578b6e01",
+    "url": "gisint:stops/stops.hunedoara.20261221.meta.json"
+  },
+  "layers/stops.iasi.20261221.geojson": {
+    "bytes": 12739,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "3bdb0c3d40ff094e853989f1888154d80b826f1c9624bd5796f251507fbf328e",
+    "url": "gisint:stops/stops.iasi.20261221.geojson"
+  },
+  "layers/stops.iasi.20261221.meta.json": {
+    "bytes": 1681,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "36565794469331b01f99e0e302e50f6ee7fb0b18718c846e5ec26090e639b74b",
+    "url": "gisint:stops/stops.iasi.20261221.meta.json"
+  },
+  "layers/stops.oradea.20261221.geojson": {
+    "bytes": 2051,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "3dfc49770cea147a9a976564d2769887d010133092eb0488fe5f2ed08d291d04",
+    "url": "gisint:stops/stops.oradea.20261221.geojson"
+  },
+  "layers/stops.oradea.20261221.meta.json": {
+    "bytes": 1682,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "da2c84394a72d70a78c78c85621bafa953a0a877a9a63cecf690456473e4305e",
+    "url": "gisint:stops/stops.oradea.20261221.meta.json"
+  },
+  "layers/stops.ploiesti.20261221.geojson": {
+    "bytes": 12972,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "01eb5fd22833100b4acd8f2d610d7a03013a4b97e465e45a1c2f41b4d31d8f07",
+    "url": "gisint:stops/stops.ploiesti.20261221.geojson"
+  },
+  "layers/stops.ploiesti.20261221.meta.json": {
+    "bytes": 1685,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "9d07d202cd40f420f699b1d7878622ee659fe8c82ff195b07f06650119b36596",
+    "url": "gisint:stops/stops.ploiesti.20261221.meta.json"
+  },
+  "layers/stops.rasnov.20261221.geojson": {
+    "bytes": 5102,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "e0c6c3d941b09dfe18c0995cbf728d2519393d5bd843fefb11af4a59a52567c0",
+    "url": "gisint:stops/stops.rasnov.20261221.geojson"
+  },
+  "layers/stops.rasnov.20261221.meta.json": {
+    "bytes": 1682,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "97392bfe3f0e3b366018ec0684a21b39f61248c484b92543ff32f1b1af4b70c1",
+    "url": "gisint:stops/stops.rasnov.20261221.meta.json"
+  },
+  "layers/stops.sibiu.20261221.geojson": {
+    "bytes": 3914,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "8b058b8da327d60a93b2f666de56ca5904b6e5870455e7af444d95a3d3af9342",
+    "url": "gisint:stops/stops.sibiu.20261221.geojson"
+  },
+  "layers/stops.sibiu.20261221.meta.json": {
+    "bytes": 1681,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "1b03df904e86abb9bfc87a047b81c3baca0a68ba7ec9f23c8d07ede87b13db96",
+    "url": "gisint:stops/stops.sibiu.20261221.meta.json"
+  },
+  "layers/stops.sighisoara.20261221.geojson": {
+    "bytes": 4192,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "2cb6b48de692f4caa5c48c6a925a9c5539d50b8977027a6392d74901d4ac6c7c",
+    "url": "gisint:stops/stops.sighisoara.20261221.geojson"
+  },
+  "layers/stops.sighisoara.20261221.meta.json": {
+    "bytes": 1686,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "1652850f8fa953f860c86c70e5ac2e59f00b33cc4fd1d49c6621dc5c86c653c3",
+    "url": "gisint:stops/stops.sighisoara.20261221.meta.json"
+  },
+  "layers/stops.timisoara.20261221.geojson": {
+    "bytes": 19031,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "5f72e9ee398085c19a9ec87ef717015fd6d35521e3a661eb3b163619d40f8f4a",
+    "url": "gisint:stops/stops.timisoara.20261221.geojson"
+  },
+  "layers/stops.timisoara.20261221.meta.json": {
+    "bytes": 1686,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "57fc7ffcf560ad0dcfc90f01df9c4606a5138607691b8e1f02157c7119f7e9cc",
+    "url": "gisint:stops/stops.timisoara.20261221.meta.json"
+  },
+  "layers/stops.viscri.20261221.geojson": {
+    "bytes": 48,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "7ed28207a58f1423aa2435a86f6d2e4a3081df1fa6bdcbbcaf6ab4a345500b2f",
+    "url": "gisint:stops/stops.viscri.20261221.geojson"
+  },
+  "layers/stops.viscri.20261221.meta.json": {
+    "bytes": 1682,
+    "date": "2026-12-21",
+    "licence": "see the meta file",
+    "sha256": "490552b88f3dee2449b793815936707b95722d4e52e51afdb45a0ba7c2753cef",
+    "url": "gisint:stops/stops.viscri.20261221.meta.json"
   },
   "layers/uat-ancpi.ro.20261219.geojson": {
     "bytes": 19714721,

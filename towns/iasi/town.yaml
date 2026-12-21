@@ -7,7 +7,7 @@ buffer_m: 0          # a tiled scene has no context ring
 forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
 eubucco_region: RO21
 seed: 1
-layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods]
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 23 report)

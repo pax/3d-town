@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decodeHash, encodeHash } from '../src/hash';
-import { joinedTo, kindText, layerAddress, validAddress, nearest, qualityText, safeHttp, withinRows, WITHIN_LIMIT, type LayerDef, type LayerFeature } from '../src/layers';
+import { LAYER_COLOURS, joinedTo, kindText, layerAddress, validAddress, nearest, qualityText, safeHttp, withinRows, WITHIN_LIMIT, type LayerDef, type LayerFeature } from '../src/layers';
 
 const f = (id: string, x: number, z: number, extra: Partial<LayerFeature> = {}): LayerFeature => ({ id, title: id, kind: 'k', coord_quality: 'exact', fields: {}, xz: [x, z], y: 0, ...extra });
 
@@ -101,5 +101,12 @@ describe('address on the card (brief 92)', () => {
     const lmi = layer('lmi', [feat('l1', 1, 'osm', '52'), feat('l2', 1, 'osm', undefined)]);
     const other = layer('other', [feat('x', 1, 'within', 'Str. C 4')]);
     expect(layerAddress([lmi, other], [1])).toEqual({ text: 'Str. C 4', source: 'T other', approx: true });
+  });
+});
+
+describe('layer colours (brief 93)', () => {
+  it('has a distinct colour for each of up to 12 layers of a town', () => {
+    expect(new Set(LAYER_COLOURS).size).toBe(LAYER_COLOURS.length);
+    expect(LAYER_COLOURS.length).toBeGreaterThanOrEqual(12);
   });
 });
