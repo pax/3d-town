@@ -1,7 +1,7 @@
 """Brief 81, contract v2.23: layers.json (file choice and joins)."""
 from shapely import Point, box
 
-from pipeline.layers import join_all, layers_text, licence_url, pick
+from pipeline.layers import JOIN_MODE, join_all, layers_text, licence_url, pick
 from pipeline.scene import Building
 
 BOX = (25.0, 45.0, 25.1, 45.1)
@@ -188,3 +188,34 @@ def test_changes_text_names_only_the_rules_that_apply():
     assert point_changes([{"coord_quality": "approx", "osm": "way/1"}, {"coord_quality": "approx", "lmi": "X"}]).endswith("(referință OSM, cod LMI)")
     assert polygon_changes(2.0) == "Contururi decupate la oraș, simplificate la 2 m și așezate pe teren"
     assert polygon_changes(5.0).endswith("la 5 m și așezate pe teren")
+
+
+def test_join_mode_table():
+    assert JOIN_MODE == {"stops": "none", "permits": "place", "schools": "place"}
+    assert JOIN_MODE.get("rail-stations", "identity") == "identity" and JOIN_MODE.get("unknown-layer", "identity") == "identity"
+
+
+def test_mode_none_keeps_a_stop_free():
+    bs = [_b(1, box(0, 0, 10, 10), "way/1")]
+    a = _f(osm="way/1", coord_quality="exact", p=Point(5, 5))       # in the outline, with an osm match
+    b = _f(coord_quality="exact", p=Point(11, 5))                    # 1 m from the facade: the 5 m rule must not apply
+    n = join_all([a, b], bs, {}, "none")
+    assert "fid" not in a and "fid" not in b and n["free"] == 2 and n["within"] == 0
+    assert join_all([_f(coord_quality="exact", p=Point(11, 5))], bs, {})["within"] == 1      # identity: joined
+
+
+def test_mode_place_writes_within_and_keeps_the_building():
+    bs = [_b(1, box(0, 0, 10, 10), "way/1", {"name": "Casa X"}), _b(2, box(20, 0, 30, 10), "way/2", {"ref:RO:LMI": "BV-1"})]
+    a = _f(osm="way/1", coord_quality="geocoded", precision_m=400, p=Point(500, 500))     # an osm match is kept with a large precision
+    b = _f(lmi="BV-1", p=Point(500, 500))
+    c = _f(osm="node/7", coord_quality="exact", p=Point(5, 5))                              # inside -> within
+    d = _f(coord_quality="geocoded", precision_m=400, p=Point(25, 5))                        # by position: the precision limit applies
+    e = _f(coord_quality="geocoded", precision_m=100, p=Point(500, 500))
+    n = join_all([a, b, c, d, e], bs, {}, "place")
+    assert [(x.get("fid"), x.get("join")) for x in (a, b, c, d, e)] == [(1, "within"), (2, "within"), (1, "within"), (None, None), (None, None)]
+    assert n == {"osm": 0, "lmi": 0, "inside": 0, "within": 3, "free": 2}
+    assert bs[0].tags == {"name": "Casa X"}
+
+
+def test_pick_ignores_a_file_set_with_no_cover():
+    assert pick([_c("alba-iulia", [23.0, 46.0, 23.1, 46.1])], "town", BOX) == ([], 0.0)

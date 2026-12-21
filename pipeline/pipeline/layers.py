@@ -65,7 +65,8 @@ def pick(cands, town_id, box):
     for g, cov in scored:
         if cov >= COVER_OK:
             return g, cov
-    return max(scored, key=lambda s: s[1])
+    best = max(scored, key=lambda s: s[1])
+    return best if best[1] > 0 else ([], 0.0)      # a file set with no cover of the box is no file set
 
 
 def _gisint_candidates(root, layer_id):
@@ -88,9 +89,14 @@ def pin_layers(cfg, root=None):
     layers_dir().mkdir(parents=True, exist_ok=True)
     report = []
     for lid in cfg.get("layers") or []:
-        files, cov = pick(_gisint_candidates(root, lid), cfg["id"], box)
-        if not files:
+        cands = _gisint_candidates(root, lid)
+        files, cov = pick(cands, cfg["id"], box)
+        if not cands:
             raise RuntimeError(f"layer {lid}: no file in {root}/index.json")
+        if not files:
+            log.warning("layer %s: no file covers the town box; not pinned", lid)
+            report.append({"layer": lid, "files": [], "coverage": 0.0})
+            continue
         if cov < COVER_OK:
             log.warning("layer %s: the files %s cover only %.0f %% of the town box", lid, [f["extent"] for f in files], cov * 100)
         for f in files:
@@ -188,7 +194,12 @@ WITHIN_NEAR_M = 5.0      # assumed (half a narrow street): a point this close to
 WITHIN_MAX_PRECISION_M = 50.0      # assumed value (overseer, 2026-12-21): a point that GISint marks as off by more than this joins by no position
 
 
-def join_all(feats, buildings, outline_tags):
+# Contract v2.33: how a layer joins its features to buildings. `identity` (default): osm, lmi, inside, then within. `place`: a hit
+# by osm, lmi or inside is written as `within` (the feature is located at the building, it is not the building). `none`: no join.
+JOIN_MODE = {"stops": "none", "permits": "place", "schools": "place"}
+
+
+def join_all(feats, buildings, outline_tags, mode="identity"):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
     matches: osm, lmi, inside (exact points only), within (any quality, v2.30: located in, not identity). Return the Counter-like dict of joins."""
     order = sorted(buildings, key=lambda b: b.fid)
@@ -207,7 +218,9 @@ def join_all(feats, buildings, outline_tags):
     n = {"osm": 0, "lmi": 0, "inside": 0, "within": 0, "free": 0}
     for f in feats:
         hit, how = None, None
-        if f.get("osm") and (by_osm.get(f["osm"]) or by_parent.get(f["osm"])):
+        if mode == "none":
+            pass
+        elif f.get("osm") and (by_osm.get(f["osm"]) or by_parent.get(f["osm"])):
             hit, how = largest(by_osm.get(f["osm"]) or by_parent[f["osm"]]), "osm"
         elif f.get("lmi") and by_code.get(f["lmi"]):
             hit, how = largest(by_code[f["lmi"]]), "lmi"
@@ -218,7 +231,9 @@ def join_all(feats, buildings, outline_tags):
                    and not _other_name(order[i], f.get("title"))]
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
-        if hit is None and not ((f.get("precision_m") or 0) > WITHIN_MAX_PRECISION_M):
+        if mode == "place" and hit is not None:
+            how = "within"      # an osm match of the source is kept whatever `precision_m` says: the source matched the address
+        if hit is None and mode != "none" and not ((f.get("precision_m") or 0) > WITHIN_MAX_PRECISION_M):
             # v2.30: any point in an outline (not a context volume) belongs to the smallest such building; no code or name guard,
             # because `within` claims the place only
             cov = [i for i in tree.query(f["p"]) if order[i].kind != "context" and polys[i].covers(f["p"])]
@@ -351,9 +366,13 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     half = cfg["size_m"] / 2 + cfg.get("buffer_m", 0)
     out, sources, stats = [], [], {}
     for lid in ids:
-        files, cov = pick(_pinned_candidates(lid), cfg["id"], box)
-        if not files:
+        cands = _pinned_candidates(lid)
+        files, cov = pick(cands, cfg["id"], box)
+        if not cands:
             raise RuntimeError(f"layer {lid} is not pinned: run `python -m pipeline layers-pin {cfg['id']}/town.yaml`")
+        if not files:
+            log.warning("layer %s: no pinned file covers the town box; the layer is left out", lid)
+            continue
         if cov < COVER_OK:
             log.warning("layer %s covers only %.0f %% of the town box (files: %s)", lid, cov * 100, [f["extent"] for f in files])
         seen, feats, meta0, rel = {}, [], None, []
@@ -406,7 +425,7 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
                      pst["in_box"], pst["around"], pst["vertices"], pst["lines_gzip"], skipped)
             continue
         feats = sorted(seen.values(), key=lambda f: f["id"])
-        j = join_all(feats, buildings, outline_tags)
+        j = join_all(feats, buildings, outline_tags, JOIN_MODE.get(lid, "identity"))
         recs = []
         for f in feats:
             px, py = f["rp"] if "fid" in f else (f["x"], f["y"])      # v2.25: a joined pin stands on the building
