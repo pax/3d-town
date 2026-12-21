@@ -313,11 +313,11 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
         float cfw = max(fwidth(ch), 1e-4);
         float d50 = abs(fract(ch / 50.0 - 0.5) - 0.5) * 50.0;
         float d250 = abs(fract(ch / 250.0 - 0.5) - 0.5) * 250.0;
-        float a50 = (1.0 - smoothstep(0.4, 1.2, d50 / cfw)) * smoothstep(4.0, 6.0, 50.0 / cfw);
-        float a250 = (1.0 - smoothstep(0.5, 1.5, d250 / cfw)) * smoothstep(3.0, 5.0, 250.0 / cfw);
+        float a50 = (1.0 - smoothstep(0.15, 0.6, d50 / cfw)) * smoothstep(4.0, 6.0, 50.0 / cfw);
+        float a250 = (1.0 - smoothstep(0.3, 0.9, d250 / cfw)) * smoothstep(3.0, 5.0, 250.0 / cfw);
         float lg = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-        vec3 lineCol = mix(vec3(0.95, 0.86, 0.62), vec3(0.3, 0.17, 0.06), smoothstep(0.1, 0.22, lg));
-        float ca = max(0.45 * a50, 0.8 * a250) * uContours;
+        vec3 lineCol = mix(vec3(0.80, 0.74, 0.50), vec3(0.3, 0.17, 0.06), smoothstep(0.1, 0.22, lg));
+        float ca = max(0.38 * a50, 0.75 * a250) * uContours;
         diffuseColor.rgb = mix(diffuseColor.rgb, lineCol, min(ca, 0.9));
       }`;
     const grainShare = grain === 'cover' ? 'wooded' : grain === 'forest' ? '1.0' : '0.0';
