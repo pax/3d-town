@@ -339,7 +339,10 @@ def test_demo_places_streets_and_lost_places():
     assert pho(doc, "lost")["subject"]["position"] == "demo" and pho(doc, "lost")["subject"]["place"] == "L" and "fid" not in pho(doc, "lost")["subject"]
     assert pho(doc, "st")["subject"]["fid"] == 2 and pho(doc, "st")["subject"]["position"] == "demo"         # the named building near the street point
     assert doc["counts"]["street"] == 1 and doc["counts"]["unplaced"] == 1 and doc["counts"]["demo"] == 2     # real counts
-    assert place(run_demo(inv, [ent("L")], [street]), "L").get("position") is None                           # not lost, no position: left as it is
+    two = run_demo([photo("a", entityIds=["L"]), photo("b", entityIds=["L"])], [ent("L")])                   # not lost, no position: one demo building for all its photos
+    assert place(two, "L")["position"] == "demo" and "fid" in place(two, "L")
+    assert pho(two, "a")["subject"] == pho(two, "b")["subject"] and pho(two, "a")["subject"]["position"] == "demo"
+    assert two["counts"]["subject"] == 0 and two["counts"]["unplaced"] == 2
 
 
 # ---- files and commands ------------------------------------------------------------------------------------------------

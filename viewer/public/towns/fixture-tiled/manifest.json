@@ -196,9 +196,9 @@
     },
     "photos": {
       "path": "photos.json",
-      "sha256": "e6a850706b6bd7c8a5356d537a75b73dce5698ee79c1420112f081a237a8f2a7",
-      "bytes": 5844,
-      "gzip_bytes": 1373
+      "sha256": "a7d5c3ab34e6115aa98c812f48083b7077ee7061f33f915557c1afa4534d258a",
+      "bytes": 5901,
+      "gzip_bytes": 1364
     }
   },
   "sources": [
@@ -249,7 +249,7 @@
       "unplaced": 2,
       "demo": 7,
       "places": 7,
-      "places_placed": 5
+      "places_placed": 6
     }
   }
 }

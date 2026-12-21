@@ -19,7 +19,7 @@ PIXELDUST_DEFAULT = Path.home() / "devbox/pixeldust/public/data"
 FILES = ("inventory", "places")
 SOURCE_NAME = "Fotografii istorice (catalog Pixeldust)"
 FILE_CREDIT = "Catalogul de fotografii istorice (echipa Pixeldust)"
-FILE_LICENCE = "Licență nestabilită; textele se publică numai cu aprobare"     # the catalogue has no licence yet (brief P01)
+FILE_LICENCE = "Licență nestabilită"     # the catalogue has no licence yet (brief P01)
 CAMERA_COLS = ("Cod inventariere", "Lat (punct fotografiere)", "Lng (punct fotografiere)", "Direcție (grade)")
 SUBJECT_COLS = ("Lat (subiect)", "Lng (subiect)", "OSM (subiect)")
 NO_TITLE = "Fotografie fără descriere"
@@ -279,12 +279,21 @@ class Demo:
         return self.points[_h(key, "place") % len(self.points)] if self.points else None
 
 
-def _demo_places(scene, demo, out_places, bad):
-    """A lost place without a position gets a demo point (before the photos use it). Return the number of places changed."""
+def _demo_places(scene, demo, out_places, cat_places):
+    """An entity without a position gets a demo one before the photos use it, so that all its photos share it: a lost place a street point,
+    another place a named building (near its street when that has a position). Return the number of places changed."""
     n = 0
     for pid in sorted(out_places):
         r = out_places[pid]
-        if r.get("lost") and "xz" not in r:
+        if r["type"] != "entity" or "xz" in r:
+            continue
+        if not r.get("lost"):
+            st = out_places.get(cat_places[pid].get("streetId")) or {}
+            got = demo.subject_for(pid, (st["xz"][0], -st["xz"][1]) if "xz" in st else None)
+            if got:
+                r.update(scene.building_by_fid(got[0][0]), position="demo", approx=True)
+                n += 1
+        else:
             pt = demo.point_for(pid)
             if pt:
                 r["xz"], r["y"], r["position"], r["approx"] = [pt[0], -pt[1]], round(scene.ground(pt[0], pt[1]), 2), "demo", True
@@ -494,7 +503,7 @@ def build_photos(cfg, inventory, places, local_places, local_cameras, scene, dem
                    "street": counts["street"], "unplaced": counts["unplaced"]}
     n_demo = 0
     if demo is not None:
-        _demo_places(scene, demo, out_places, bad)
+        _demo_places(scene, demo, out_places, cat_places)
         for rec in out_photos:
             n_demo += _demo_photo(rec, scene, demo, out_places, None)
     doc = {"schema": 1, "title": "Fotografii istorice", "credit": FILE_CREDIT, "licence": FILE_LICENCE}

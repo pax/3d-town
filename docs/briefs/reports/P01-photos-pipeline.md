@@ -70,3 +70,8 @@ Bearings are the line to the subject plus a fixed jitter of -8 to +8 degrees.
 - `test_brasov_build_is_valid_and_stable` builds Brașov through `build_town`, so the `build` hook ran there (500 m scene: many local points fall outside that box and are logged, no crash).
 - Places left out of `photo-places.yaml` for weak evidence: E-HOTEL-CONTINENTAL, E-HOTEL-COROANA, E-CINEMA-ASTRA, E-BURZENLANDER-HOF, E-BOTH-MULLER, E-SALON-HILD, E-CASTELUL-DE-APA, E-APEDUCT-TAMPA, E-TELECABINA-TAMPA (two OSM stations, name and place disagree), S-GHEORGHIU-DEJ (no name), S-SUISUL-CASTELULUI (my name match gave Str. Castelului), S-FANARILOR, S-PICTOR-ANDREESCU, S-CARAMIDARIEI, S-CAPRIOAREI (no OSM line with this name in the crop). Conflicts left out on purpose: E-CASA-JEKELIUS, E-CAZARMA-ARTILERIE. Weak but included: E-LUNGA-56 (address match only), E-MODAROM, E-LICEUL-UNIREA, E-HANUL-ROSU, E-OLIMPIA (the entity also covers the rink).
 - Pins write to the shared `sources/` on /Volumes/geana (stamp 20261221T163819Z) and to `pipeline/sources.lock.json` in this branch.
+
+## After the review (overseer, 2026-12-21)
+
+- An entity without a position now gets one demo position in its place record, and all its photos share it. Before, the four photos of the Burzenländer Hof stood on different buildings. The `places placed` number with demo is now 45 of 51; the real counts are unchanged.
+- The `licence` text of `photos.json` is "Licență nestabilită".
