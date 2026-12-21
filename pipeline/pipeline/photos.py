@@ -600,7 +600,7 @@ def write_photos(out, doc, release_text, manifest):
                                    "gzip_bytes": len(gzip.compress(data, 6))}
     rep = doc["counts"]
     manifest.setdefault("stats", {})["photos"] = {**rep, "places": len(doc["places"]), "places_placed": sum("xz" in p for p in doc["places"])}
-    src = {"name": SOURCE_NAME, "release": release_text, "licence": FILE_LICENCE, "credit": FILE_CREDIT,
+    src = {"name": SOURCE_NAME, "release": release_text, "licence": "none stated", "credit": FILE_CREDIT,
            "changes": "Pozițiile proiectate pe grila scenei; clădirile legate după referința OSM; textele sunt cele ale catalogului"}
     srcs = [s for s in manifest.get("sources", []) if s.get("name") != SOURCE_NAME]
     manifest["sources"] = srcs + [src]
