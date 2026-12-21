@@ -43,7 +43,7 @@ def main():
             p.error("tracks needs --gpx <folder>")
         from .tracks import run
         run(a.town, a.gpx, a.release, a.out, a.trim_ends_m, REPO)
-    elif a.command == "aerial-export":      # brief 95: the aerial layers for GISint (--out: parent of aerial-layers/<town>/)
+    elif a.command == "aerial-export":      # brief 95: the aerial layers for GISint (--out: the folder that gets <town>/)
         from . import build as build_mod
         from .aerial_export import DEFAULT_OUT, hook
         build_mod.AERIAL_EXPORT_HOOK = hook(a.out or DEFAULT_OUT)

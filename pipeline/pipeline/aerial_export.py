@@ -1,7 +1,7 @@
 """Brief 95: export the aerial-derived layers (yard green, roof colour, tree crowns) as GISint point/polygon layers.
 
 `python -m pipeline aerial-export towns/<id>/town.yaml --out <dir>` runs the build up to the aerial stages (a hook in `build.py`: nothing
-after it runs: no roofs, no scene, no release is written) and writes `<dir>/aerial-layers/<town>/<layer>.<town>.<YYYYMMDD>.geojson` + `.meta.json`.
+after it runs: no roofs, no scene, no release is written) and writes `<dir>/<town>/<layer>.<town>.<YYYYMMDD>.geojson` + `.meta.json`.
 Positions are in the OSM frame: the aerial stage already removes its shift (scene shift plus the per-block field) before it reports a position.
 """
 import datetime
@@ -148,11 +148,13 @@ def export(cfg, e0, n0, crs, osm_src, buildings, aerial_extra, out_dir, validati
     day = (today or datetime.date.today()).strftime("%Y%m%d")
     image_date, retrieved = st["image_date"], st["fetched"]
     fwd = Transformer.from_crs(crs, 4326, always_xy=True)
-    folder = Path(out_dir) / "aerial-layers" / tid
+    folder = Path(out_dir) / tid
     common = {"licence": LICENCE, "credit": f"© contribuitorii OpenStreetMap (ODbL); {CREDIT}", "separable": True,
               "retrieved": retrieved, "sources": _sources(retrieved, osm_src["date"])}
     method = f"{aerial.METHOD} (culoare), trees_green/1 (arbori, verde)"
     common_notes = f"Metoda: {method}. {POSITION_NOTE} Imaginea: {image_date}. {NOT_PUBLIC}"
+    note_file = Path(out_dir) / f"{tid}.trees-validation.txt"      # the result of the hand check, written by the person who looked (brief 95 step 4)
+    validation = validation or (note_file.read_text(encoding="utf-8").strip() if note_file.exists() else None)
     res = {}
     layers = [
         ("aerial-green", "Verdeață nemapată din ortofoto (zone verzi fără cartare OSM)", green_features((aerial_extra or {}).get("yard"), fwd, e0, n0, image_date),
@@ -171,7 +173,10 @@ def export(cfg, e0, n0, crs, osm_src, buildings, aerial_extra, out_dir, validati
         res[layer] = (gj, meta)
         log.info("aerial-export %s: %d features, %d bytes, %s", layer, meta["count"], meta["bytes"], gj)
     side = Path(out_dir) / f"aerial-stats.{tid}.json"      # for the picture and contact-sheet scripts: the shift and the field
-    side.write_text(json.dumps({"e0": e0, "n0": n0, "crs": crs, "aerial": {k: v for k, v in st.items() if k in ("shift_m", "shift_field", "fit", "fetched", "image_date")}}))
+    near = [[[round(x, 2), round(y, 2)] for x, y in p.exterior.coords] for b in buildings if abs(b.poly.centroid.x) < 400 and abs(b.poly.centroid.y) < 400
+            for p in shapely.get_parts(b.poly) if p.geom_type == "Polygon"]       # the outlines near the centre, for the overview picture
+    side.write_text(json.dumps({"e0": e0, "n0": n0, "crs": crs, "outlines": near,
+                                "aerial": {k: v for k, v in st.items() if k in ("shift_m", "shift_field", "fit", "fetched", "image_date")}}))
     return res
 
 
