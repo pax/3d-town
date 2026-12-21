@@ -1119,3 +1119,9 @@
 **Measured:** the linear conversion from the scene to WGS84 is at most 0.42 m off over the 2.5 km box. The whole loop with three clicked photos: 0.03 m or less between the tool and the release. pytest 714 passed, 31 skipped (before the merge of brief 95, then only the photo tests); viewer 161 unit tests; e2e of three releases without a failure, `fixture-tiled` again after the review.
 **Hard:** the review found two usability defects that no test showed: a list of two rows, and a "next photo" that jumped back to the first skipped photo under a filter.
 **Decided:** the scene camera is orthographic, so the tool takes two clicks and does not match the view to the photo. Demo positions count as missing and are never exported.
+
+### 2026-12-21 — Brief T07 merged to `main` and pushed (owner: "yes")
+
+- **Done:** two merges of `main` into `trails`, then the merge `a79fda0` on `main`, pushed (`8ad735e..0167b4f`, with the commits of the other sessions). The far-view contract section is **v2.35** (`vA.2` in the brief). The author thinned the contour lines after the agent's part D (`608a883`: about 1 px for 50 m, 1.5 px for 250 m, less bright on wooded ground), judged on a picture. Poiana Brașov is rebuilt on `main` with the default settings (no photo).
+- **Measured:** on the branch after the first merge: pipeline 722 passed, 31 skipped (full run); after the second merge, 86 passed in the trails, tiled and terrain files. Viewer 163 passed. e2e passes on `fixture`, `fixture-tiled`, `fixture-area`, `poiana-brasov` on the branch, and on `fixture`, `fixture-area`, `poiana-brasov` on `main`.
+- **Open:** no frame time on a real GPU; sliders not checked at phone width; winter look not rechecked after the crown change; the photo is 4 to 5 m off far from the resort; no upload.
