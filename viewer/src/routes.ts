@@ -1,4 +1,4 @@
-// Pure helpers for the routes of an area scene (scene contract vA.1, trails.md section 9). No Three.js import, so tests stay light.
+// Pure helpers for the routes of an area scene (scene contract v2.30, trails.md section 9). No Three.js import, so tests stay light.
 
 export type LineKind = 'hiking' | 'bike' | 'piste' | 'lift';
 /** The route layers of the layer menu, in menu order. */
@@ -10,7 +10,7 @@ export const LAYERS: { key: LineKind; label: string }[] = [
 ];
 
 export type TrackKind = 'ride' | 'hike' | 'run' | 'ski' | 'other';
-/** The kinds of own tracks, in filter order (scene contract vA.1, trails.md section 12). */
+/** The kinds of own tracks, in filter order (scene contract v2.30, trails.md section 12). */
 export const TRACK_KINDS: { key: TrackKind; label: string }[] = [
   { key: 'ride', label: 'Bicicletă' },
   { key: 'hike', label: 'Drumeție' },

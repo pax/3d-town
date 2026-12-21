@@ -267,7 +267,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     """Write a release of schema 2: `overview.glb`, `tiles/<i>_<j>.glb`, `buildings.json`, `manifest.json`.
     `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
     `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building.
-    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract vA.1)."""
+    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.30)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
     (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals")))
@@ -303,7 +303,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
-    if town.get("kind") == "area":      # scene contract vA.1: written only for an area
+    if town.get("kind") == "area":      # scene contract v2.30: written only for an area
         manifest["kind"] = "area"
     if trails:
         for name, content in (("routes", trails["routes"]), ("places", trails["places"])):

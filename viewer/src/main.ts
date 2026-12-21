@@ -176,7 +176,7 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
-  // An area scene (contract vA.1): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
+  // An area scene (contract v2.30): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
   let trails: Trails | null = null;
   if (m.kind === 'area' && m.files.routes) {
     try {
@@ -269,7 +269,7 @@ async function start(): Promise<void> {
   const frame = m.tiles?.tile_m ?? m.size_m;
   // An area scene zooms out further: at 0.7 the whole 7 km square filled 36 % of the screen width (measured), at 1.2 it fills about 60 %.
   const area = m.kind === 'area';
-  const [homeX, homeZ] = m.home_camera.target ?? [0, 0]; // contract vA.1: the home view looks at this ground point
+  const [homeX, homeZ] = m.home_camera.target ?? [0, 0]; // contract v2.30: the home view looks at this ground point
   const extent: SceneExtent = {
     panHalf: (m.size_m + m.buffer_m) / 2,
     sizeM: frame,

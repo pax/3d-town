@@ -7,7 +7,7 @@ const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const manifest = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8'));
-const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract vA.1)
+const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract v2.30)
 /** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
