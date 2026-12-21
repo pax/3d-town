@@ -49,8 +49,9 @@ def add_trails(routes, features, to_local, half, terrain, elevation0):
                "len_m": int(round(sum(float(d[-1]) for d, _z in profs))), "min_m": int(round(float(h.min()))), "max_m": int(round(float(h.max())))}
         if re.fullmatch(r"#[0-9a-f]{6}", p.get("color") or ""):
             rec["colour"] = p["color"]
-        if p.get("url"):
-            rec["url"] = p["url"]
+        url = p.get("url") or (f"https://www.trailforks.com/goto/trail/{int(p['tf_id'])}" if p.get("tf_id") else None)
+        if url:      # the id page of the site (owner's saved trail list, 2026-12-21); a saved slug address wins
+            rec["url"] = url
         if len(ids) == 1:       # one piece in the drawing direction of the source: it is its own chain
             up, down = trails.climb_descent(profs)
             rec.update(chain=[[ids[0], 0]], climb_m=int(round(up)), descent_m=int(round(down)))

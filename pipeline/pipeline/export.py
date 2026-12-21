@@ -55,11 +55,12 @@ def _add_instance_meshes(scene, instances):
         scene.add_geometry(mesh, node_name=name, geom_name=name)
 
 
-def _glb_v2(layers, normals=None, instances=None, tint=None):
+def _glb_v2(layers, normals=None, instances=None, tint=None, cover=None):
     """Like `_glb`, for a tile or the overview. `normals`: {layer: (N, 3)} replaces the computed vertex normals (a
     tile border needs the normals of the whole surface). `instances`: {layer: (verts, faces, colours, translations,
     scales)}: a prototype mesh that the file repeats with EXT_mesh_gpu_instancing. `tint`: None, or {"png": bytes, "box": (x0, y0, x1, y1)}
-    (brief 48): the yard tint texture of the `terrain` layer, see `add_tint`."""
+    (brief 48): the yard tint texture of the `terrain` layer, see `add_tint`. `cover` (an area overview, brief T07): None, or {"png": bytes, "box": (x0, y0, x1, y1)},
+    the land cover texture of every `ovt_` node, see `add_cover`."""
     normals, instances = normals or {}, instances or {}
     no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_")) or n == "lifts"}      # overview volumes and surfaces and the lift supports: the viewer flat-shades them
     scene = trimesh.Scene()
@@ -79,6 +80,7 @@ def _glb_v2(layers, normals=None, instances=None, tint=None):
     glb = scene.export(file_type="glb", include_normals=None)      # a mesh writes NORMAL when its normals are cached
     for name, (_v, _f, _c, trans, scales) in instances.items():
         glb = add_instancing(glb, name, trans, scales)
+    glb = add_cover(glb, cover) if cover else glb
     return add_tint(glb, tint) if tint else glb
 
 
@@ -112,6 +114,51 @@ def add_tint(glb, tint, node_name="terrain"):
     gltf["textures"] = [{"sampler": 0, "source": 0}]
     gltf["materials"] = [{"name": "terrain_tint", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 1.0}}]
     prim["material"] = 0
+    gltf["buffers"][0]["byteLength"] = len(binary)
+    j = json.dumps(gltf, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    binary += b"\0" * (-len(binary) % 4)
+    total = 12 + 8 + len(j) + 8 + len(binary)
+    return (struct.pack("<4sII", b"glTF", 2, total) + struct.pack("<I4s", len(j), b"JSON") + j +
+            struct.pack("<I4s", len(binary), b"BIN\0") + bytes(binary))
+
+
+def add_cover(glb, cover, prefix="ovt_"):
+    """Brief T07: give every node whose name starts with `prefix` the same base colour texture (the RGBA PNG `cover["png"]`) and its own TEXCOORD_0. The texture
+    covers the local box `cover["box"]` = (x0, y0, x1, y1) (metres, y north), row 0 = the north edge; a vertex outside the box reads the edge texel. The RGB is
+    the colour of the ground; the alpha is the wooded share (scene contract v2.35). The viewer multiplies the vertex colour by the texture."""
+    magic, version, _ = struct.unpack("<4sII", glb[:12])
+    assert magic == b"glTF" and version == 2
+    jlen, _ = struct.unpack("<I4s", glb[12:20])
+    gltf = json.loads(glb[20:20 + jlen])
+    off = 20 + jlen
+    blen, _ = struct.unpack("<I4s", glb[off:off + 8])
+    binary = bytearray(glb[off + 8:off + 8 + blen])
+    x0, y0, x1, y1 = cover["box"]
+
+    def push(data, **kw):
+        while len(binary) % 4:
+            binary.append(0)
+        gltf["bufferViews"].append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(data), **kw})
+        binary.extend(data)
+        return len(gltf["bufferViews"]) - 1
+
+    gltf["images"] = [{"bufferView": push(bytes(cover["png"])), "mimeType": "image/png"}]
+    gltf["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}]
+    gltf["textures"] = [{"sampler": 0, "source": 0}]
+    gltf["materials"] = [{"name": "overview_cover", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 1.0}}]
+    for node in gltf["nodes"]:
+        if not str(node.get("name", "")).startswith(prefix):
+            continue
+        prim = gltf["meshes"][node["mesh"]]["primitives"][0]
+        pos = gltf["accessors"][prim["attributes"]["POSITION"]]
+        view = gltf["bufferViews"][pos["bufferView"]]
+        start = view["byteOffset"] + pos.get("byteOffset", 0)
+        v = np.frombuffer(bytes(binary[start:start + pos["count"] * 12]), np.float32).reshape(-1, 3)
+        uv = np.column_stack([(v[:, 0] - x0) / (x1 - x0), (y1 + v[:, 2]) / (y1 - y0)]).astype(np.float32)      # scene z = -north
+        gltf["accessors"].append({"bufferView": push(uv.tobytes(), target=34962), "componentType": 5126, "count": len(uv), "type": "VEC2"})
+        prim["attributes"]["TEXCOORD_0"] = len(gltf["accessors"]) - 1
+        prim["material"] = 0
     gltf["buffers"][0]["byteLength"] = len(binary)
     j = json.dumps(gltf, separators=(",", ":")).encode()
     j += b" " * (-len(j) % 4)
@@ -263,14 +310,15 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
     return manifest
 
 
-def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None, trails=None):
+def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, buildings, sources, built=None, trails=None, ortho=None):
     """Write a release of schema 2: `overview.glb`, `tiles/<i>_<j>.glb`, `buildings.json`, `manifest.json`.
     `overview`: {"layers": layers, "normals": ..}; `tiles`: {(i, j): {"layers": .., "normals": .., "instances": ..}}.
     `buildings`: Building list; `Building.tile` (set by the caller) names the tile of each building.
-    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.31)."""
+    `trails` (an area scene): the dict of `trails.build` plus `trees_removed`; it writes `routes.json` and `places.json` (scene contract v2.31).
+    `ortho` (an area scene with `aerial: {ground_photo: true}`, brief T07): the dict of `aerial.ground_photo`; it writes `ortho.webp` (scene contract v2.35)."""
     out = Path(out_dir)
     (out / "tiles").mkdir(parents=True, exist_ok=True)
-    (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals")))
+    (out / "overview.glb").write_bytes(_glb_v2(overview["layers"], overview.get("normals"), cover=overview.get("cover")))
     tile_refs = []
     for (i, j), t in sorted(tiles.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         tid = tiling.id(i, j)
@@ -305,11 +353,18 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     }
     if town.get("kind") == "area":      # scene contract v2.31: written only for an area
         manifest["kind"] = "area"
+    if overview.get("cover"):       # scene contract v2.35
+        c = overview["cover"]
+        manifest["stats"]["overview_cover"] = {"mpp": c["mpp"], "size": c["size"], "png_bytes": len(c["png"]), "alpha": "wooded", "wooded_share": round(c["wooded_share"], 4)}
     if trails:
         for name, content in (("routes", trails["routes"]), ("places", trails["places"])):
             (out / f"{name}.json").write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             manifest["files"][name] = {**_ref(out / f"{name}.json"), "gzip_bytes": len(gzip.compress((out / f"{name}.json").read_bytes(), 6))}
         manifest["stats"]["routes"] = {**trails["stats"], "trees": trails.get("trees_removed", 0)}
+    if ortho:
+        (out / "ortho.webp").write_bytes(ortho["webp"])
+        manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"]),
+                                      "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {})}
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     if town.get("_info") is not None:

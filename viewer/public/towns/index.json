@@ -5,7 +5,7 @@
   {"id": "sighisoara", "name": "Sighișoara"},
   {"id": "cluj", "name": "Cluj-Napoca"},
   {"id": "constanta", "name": "Constanța"},
-  {"id": "mamaia", "name": "Mamaia", "kind": "area"},
+  {"id": "mamaia", "name": "Mamaia", "kind": "area", "tag": "litoral"},
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
   {"id": "ploiesti", "name": "Ploiești"},

@@ -1,5 +1,5 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
-interface Entry { id: string; name: string; kind?: string }
+interface Entry { id: string; name: string; kind?: string; tag?: string } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number; stats?: { buildings?: number; selections?: number } }
 
 const nf = new Intl.NumberFormat('ro-RO');
@@ -65,7 +65,7 @@ export async function showLanding(root: string): Promise<void> {
     if (t.kind === 'area') {
       const tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = 'zonă montană';
+      tag.textContent = t.tag ?? 'zonă montană'; // an area that is not a mountain names itself in index.json (Mamaia: "litoral")
       a.append(tag);
     }
     a.append(facts);

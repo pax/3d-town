@@ -18,6 +18,7 @@ describe('trail table', () => {
     expect(keys('', 'climb_m', 1)).toBe('acb');
     expect(keys('', 'climb_m', -1)).toBe('cab');
   });
+  it('keeps only the trails in view when a set is given', () => expect(trailRows(routes, '', 'name', 1, new Set(['a', 'd'])).map((x) => x.key)).toEqual(['a']));
   it('sorts by grade, not by the letters of the grade', () => expect(keys('', 'difficulty', 1)).toBe('abc'));
   it('filters by name without accents and by grade', () => {
     expect(keys('timan', 'name', 1)).toBe('a');
@@ -25,6 +26,7 @@ describe('trail table', () => {
   });
   it('accepts only a Trailforks trail address', () => {
     expect(sourceUrl(t('x', { url: 'https://www.trailforks.com/trails/im-n/' }))).toBe('https://www.trailforks.com/trails/im-n/');
+    expect(sourceUrl(t('x', { url: 'https://www.trailforks.com/goto/trail/170564' }))).toBe('https://www.trailforks.com/goto/trail/170564');
     expect(sourceUrl(t('x', { url: 'javascript:alert(1)' }))).toBeNull();
   });
 });

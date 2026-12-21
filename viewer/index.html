@@ -79,6 +79,13 @@
       <label data-layer="piste"><input type="checkbox" checked /> Pârtii</label>
       <label data-layer="lift"><input type="checkbox" checked /> Instalații pe cablu</label>
       <label data-layer="bike"><input type="checkbox" checked /> Biciclete</label>
+      <label data-key="relief" hidden><input type="checkbox" checked /> Relief</label>
+      <div class="fx" data-fx="relief" hidden><input type="range" min="0" max="200" step="5" value="100" aria-label="Intensitatea reliefului" /><output>100%</output></div>
+      <label data-key="contours" hidden><input type="checkbox" /> Curbe de nivel</label>
+      <div class="fx" data-fx="contours" hidden><input type="range" min="0" max="100" step="5" value="100" aria-label="Intensitatea curbelor de nivel" /><output>100%</output></div>
+      <label data-key="ortho" hidden><input type="checkbox" /> Ortofoto</label>
+      <div class="fx" data-fx="ortho" hidden><input type="range" min="0" max="100" step="5" value="100" aria-label="Cât se vede ortofotografia" /><output>100%</output></div>
+      <label class="fx" data-fx="orthobw" hidden><input type="checkbox" /> Alb-negru</label>
       <label data-key="tracks" hidden><input type="checkbox" /> Urmele mele</label>
       <div id="track-kinds" hidden></div>
       <h3>Anotimp</h3>
@@ -133,6 +140,7 @@
   <section id="trail-list" hidden aria-label="Lista traseelor">
     <header><h2>Trasee</h2><span id="trail-count" role="status"></span><button id="trail-list-close" type="button" aria-label="Închide lista">×</button></header>
     <input id="trail-filter" type="search" placeholder="Caută nume sau dificultate" aria-label="Caută nume sau dificultate" autocomplete="off" />
+    <label id="trail-in-view-row"><input id="trail-in-view" type="checkbox" /> Doar traseele din imagine</label>
     <div class="rows"><table><thead><tr></tr></thead><tbody></tbody></table></div>
   </section>
 

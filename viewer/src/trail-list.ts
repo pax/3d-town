@@ -15,8 +15,8 @@ export const COLUMNS: { key: SortKey; label: string }[] = [
   { key: 'max_m', label: 'Alt. max.' },
 ];
 
-/** The rows that hold every word of `query` in the name or the grade, sorted. A row without a value for the sort column comes last in both directions. */
-export function trailRows(routes: Record<string, Route>, query: string, sort: SortKey, dir: 1 | -1): TrailRow[] {
+/** The rows that hold every word of `query` in the name or the grade, and are in `only` when it is given, sorted. A row without a value for the sort column comes last in both directions. */
+export function trailRows(routes: Record<string, Route>, query: string, sort: SortKey, dir: 1 | -1, only?: ReadonlySet<string>): TrailRow[] {
   const words = fold(query).split(/\s+/).filter(Boolean);
   const value = (r: Route): number | string | null => {
     if (sort === 'name') return r.name || null;
@@ -26,7 +26,7 @@ export function trailRows(routes: Record<string, Route>, query: string, sort: So
   const byName = (a: TrailRow, b: TrailRow): number => (a.r.name ?? '').localeCompare(b.r.name ?? '', 'ro') || a.key.localeCompare(b.key);
   return Object.entries(routes)
     .map(([key, r]) => ({ key, r }))
-    .filter(({ r }) => r.kind === 'bike')
+    .filter(({ key, r }) => r.kind === 'bike' && (!only || only.has(key)))
     .filter(({ r }) => { const text = fold(`${r.name ?? ''} ${DIFFICULTIES[r.difficulty ?? ''] ?? ''}`); return words.every((w) => text.includes(w)); })
     .sort((a, b) => {
       const x = value(a.r);
@@ -37,12 +37,14 @@ export function trailRows(routes: Record<string, Route>, query: string, sort: So
     });
 }
 
-/** Fill `#trail-list` and wire its button. Return `mark`, which marks the row of the selected trail. */
-export function createTrailList(routes: Record<string, Route>, onPick: (key: string) => void): { mark: (key: string | null) => void } {
+/** Fill `#trail-list` and wire its button. `inView`: the keys of the routes drawn in the view now. Return `mark`, which marks the row of the selected
+ *  trail, and `refresh`, which the viewer calls when the view has settled (the filter "in view" follows the map). */
+export function createTrailList(routes: Record<string, Route>, onPick: (key: string) => void, inView: () => ReadonlySet<string>): { mark: (key: string | null) => void; refresh: () => void } {
   const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
   const box = $('trail-list');
   const btn = $<HTMLButtonElement>('btn-trails');
   const input = $<HTMLInputElement>('trail-filter');
+  const viewBox = $<HTMLInputElement>('trail-in-view');
   const body = box.querySelector('tbody')!;
   const head = box.querySelector('thead tr')!;
   let sort: SortKey = 'name';
@@ -54,7 +56,7 @@ export function createTrailList(routes: Record<string, Route>, onPick: (key: str
     for (const tr of body.rows) tr.toggleAttribute('aria-current', tr.dataset.key === key);
   };
   const render = (): void => {
-    const rows = trailRows(routes, input.value, sort, dir);
+    const rows = trailRows(routes, input.value, sort, dir, viewBox.checked ? inView() : undefined);
     $('trail-count').textContent = `${rows.length} trasee, ${formatLen(rows.reduce((s, x) => s + x.r.len_m, 0))}`;
     body.replaceChildren(...rows.map(({ key, r }) => {
       const tr = document.createElement('tr');
@@ -115,6 +117,7 @@ export function createTrailList(routes: Record<string, Route>, onPick: (key: str
     if (e.key === 'Escape') { show(false); btn.focus(); }
   });
   input.addEventListener('input', render);
+  viewBox.addEventListener('change', render);
   body.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const key = t.closest('tr')?.dataset.key;
@@ -122,5 +125,5 @@ export function createTrailList(routes: Record<string, Route>, onPick: (key: str
     if (window.matchMedia('(max-width: 900px)').matches) show(false); // no room for the table and the map together
     onPick(key);
   });
-  return { mark };
+  return { mark, refresh: () => { if (!box.hidden && viewBox.checked) render(); } };
 }
