@@ -78,4 +78,11 @@ describe('index', () => {
     expect(e[0]!.target).toEqual({ fid: 1, group: null });
     expect('pin' in e[1]!.target).toBe(true);
   });
+  it('a within feature selects the building and names its row', () => {
+    const buildings = new Map<number, Building>([[1, b({ name: 'Biserica Neagră' })]]);
+    const def = { id: 'l', title: 'Monumente', features: [{ id: 'w', title: 'Casa Parohială', fid: 1, join: 'within' }] } as unknown as LayerDef;
+    const e = layerEntries([def], ['l'], buildings, new Map());
+    expect(e[0]!.target).toEqual({ fid: 1, group: null, row: 'w' });
+    expect(buildings.get(1)!.name).toBe('Biserica Neagră');
+  });
 });

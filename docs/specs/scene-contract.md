@@ -376,6 +376,14 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Viewer:** a polygon layer has a switch in "Straturi" like a point layer (off by default). Lines are thin, one colour for each layer, drawn over the terrain and under the buildings' roofs. A `label` is a small text tag with the title; a click on it opens the same card as a pin (title, kind label, fields, link, credit). `around` features appear as one line in the layer's switch ("în: Municipiul Brașov").
 - **Budget:** the lines of one layer add at most 100 KB gzip to `layers.json` for a 2.5 km town; else the simplification grows to 5 m and the build log says so.
 
+## v2.29: layer points inside a building outline, `join: "within"` (proposed 2026-12-21, brief 91)
+
+- **Join rule 4, after `osm`, `lmi` and `inside`:** a feature of any `coord_quality` whose source point lies in the outline of a building joins that building with `join: "within"`. Candidate: the smallest outline that covers the point (ties: the lowest fid), as for `inside`. A building of `kind: context` is no candidate. The LMI-code and name guards of v2.25 do not apply. A point in no candidate outline stays free.
+- **Meaning:** `within` says "the point is located in this building". It is not identity: the building gets no name, no LMI status and no search title from the feature. Example (Brașov): `BV-II-m-A-1142`, the parish house, is `within` the Black Church; the church does not become that monument.
+- **Position:** as for the other joins (v2.25). `xz` is the representative point of the building, `y` is the top of the building, `src_xz` keeps the source point. `osm`, `lmi` and `inside` features are unchanged.
+- **Viewer:** a `within` feature has no pin (no circle). The building card (also the card of a group, for the fids of its pieces) lists these features under "În această clădire (poziție aproximativă)", grouped by layer, at most 8 rows, then "Arată toate (n)". A row opens the feature body. A layer that is off shows no rows. The counts in "Straturi" still count every feature. A search entry of a `within` feature selects the building and opens the card with that row open.
+- **Build stats:** `stats.<layer>.joined` has a `within` count beside `osm`, `lmi`, `inside` and `free`. The `changes` text of the source names the rule.
+
 ## Changes
 
 - v1.1 (2026-12-10): `terrain.source` in `town.yaml`; landmarks allowed in the buffer ring; `roof_shape` values listed; `height_source` shape for landmarks. The schema number stays 1: the viewer needs no change.
@@ -410,3 +418,4 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - v2.26 (2026-12-19): the `changes` and `caveat` texts of `manifest.sources` are in Romanian (the viewer showed English inside Romanian sentences). No field changes.
 - v2.27 (2026-12-19): polygon layers (`uat-ancpi`, `protected-areas`, `neighbourhoods`) as draped lines with labels in `layers.json`; `geometry` and `around` on a layer record.
 - v2.28 (2026-12-19, accepted, brief 78): `roof_source.method` may be `"override"` (a reviewed roof colour from `overrides/heights.json`); `roof_shape` may be `pyramidal` or `hipped` from a reviewed roof shape. No other field changes. Viewer: the card says "verificată după fotografii", and the colour overlay has a fifth class "Verificată după fotografii" (`colourSource` = `reviewed`).
+- v2.29 (2026-12-21, proposed, brief 91): `join` may be `within` (a point in a building outline, any `coord_quality`; location, not identity); no pin for it; a part "În această clădire (poziție aproximativă)" on the building card.

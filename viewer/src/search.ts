@@ -5,7 +5,7 @@ import { formatAddr, poiKind, type InfoMap } from './info';
 import type { LayerDef, LayerFeature } from './layers';
 
 export type Kind = 'name' | 'addr' | 'poi' | 'layer';
-export type Target = { fid: number; group: string | null } | { pin: { layer: LayerDef; feature: LayerFeature } };
+export type Target = { fid: number; group: string | null; row?: string } | { pin: { layer: LayerDef; feature: LayerFeature } };
 export interface Entry { text: string; sub: string; kind: Kind; norm: string; words: string[]; target: Target }
 
 export const MAX_RESULTS = 8;
@@ -80,7 +80,8 @@ export function layerEntries(defs: LayerDef[], on: string[], buildings: Map<numb
   for (const def of defs) {
     if (!on.includes(def.id)) continue;
     for (const f of def.features) {
-      const t = (f.fid !== undefined ? targetOf(f.fid, buildings, groups) : null) ?? { pin: { layer: def, feature: f } };
+      const bt = f.fid !== undefined ? targetOf(f.fid, buildings, groups) : null;
+      const t = (bt && f.join === 'within' ? { ...bt, row: f.id } : bt) ?? { pin: { layer: def, feature: f } };      // v2.29: the card opens with this row
       out.push(makeEntry(f.title, def.title, 'layer', t));
     }
   }
@@ -92,7 +93,7 @@ interface Opts {
   groups: Map<string, Group>;
   info: { load: () => Promise<void>; map: () => InfoMap | null };
   layers: { load: () => Promise<void>; layers: LayerDef[]; on: () => string[] };
-  openBuilding: (fid: number, group: string | null) => void;
+  openBuilding: (fid: number, group: string | null, row?: string) => void;
   openPin: (hit: { layer: LayerDef; feature: LayerFeature }) => void;
 }
 
@@ -203,7 +204,7 @@ export function createSearch(o: Opts) {
     if (!e) return;
     close();
     if ('pin' in e.target) o.openPin(e.target.pin);
-    else o.openBuilding(e.target.fid, e.target.group);
+    else o.openBuilding(e.target.fid, e.target.group, e.target.row);
   }
 
   function open(): void {

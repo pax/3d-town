@@ -24,7 +24,7 @@ export interface LayerFeature {
   src_xz?: [number, number];
   y: number;
   fid?: number;
-  join?: 'osm' | 'lmi' | 'inside';
+  join?: 'osm' | 'lmi' | 'inside' | 'within';
   /** Polygon layers (contract v2.27): the boundary lines inside the town box, each a list of [x, y, z] in scene metres. */
   lines?: [number, number, number][][];
   /** Polygon layers: the place of the text tag, [x, y, z]. */
@@ -91,12 +91,38 @@ export function nearest(features: LayerFeature[], cx: number, cz: number, limit:
 /** Layer ids of a link that the release has, in link order. */
 export const knownLayers = (ids: string[] | undefined, have: LayerDef[]): string[] => (ids ?? []).filter((id) => have.some((l) => l.id === id));
 
-/** The features joined to the buildings `fids`, by layer order then id. */
+/** The features joined to the buildings `fids` by identity (`osm`, `lmi`, `inside`), by layer order then id. */
 export function joinedTo(layers: LayerDef[], fids: number[]): { layer: LayerDef; feature: LayerFeature }[] {
   const set = new Set(fids);
   const out: { layer: LayerDef; feature: LayerFeature }[] = [];
-  for (const layer of layers) for (const feature of layer.features) if (feature.fid !== undefined && set.has(feature.fid)) out.push({ layer, feature });
+  for (const layer of layers) for (const feature of layer.features) if (feature.fid !== undefined && feature.join !== 'within' && set.has(feature.fid)) out.push({ layer, feature });
   return out;
+}
+
+/** Rows that one building card shows before "Arată toate" (contract v2.29). */
+export const WITHIN_LIMIT = 8;
+
+/**
+ * The `within` features (a point in the outline, contract v2.29) of the buildings `fids`, for layers that are on, grouped by layer.
+ * `total` counts all of them; with `all` false at most `limit` rows are kept, in layer order then id (the row `reveal` is always kept).
+ */
+export function withinRows(layers: LayerDef[], fids: number[], on: string[], all: boolean, reveal: string | null = null, limit = WITHIN_LIMIT): { groups: { layer: LayerDef; rows: LayerFeature[] }[]; total: number } {
+  const set = new Set(fids);
+  const groups: { layer: LayerDef; rows: LayerFeature[] }[] = [];
+  let total = 0;
+  for (const layer of layers) {
+    if (!on.includes(layer.id)) continue;
+    const rows = layer.features.filter((f) => f.join === 'within' && f.fid !== undefined && set.has(f.fid));
+    if (rows.length) groups.push({ layer, rows });
+    total += rows.length;
+  }
+  if (all || total <= limit) return { groups, total };
+  const hasReveal = reveal !== null && groups.some((g) => g.rows.some((f) => f.id === reveal));
+  let left = limit - (hasReveal ? 1 : 0);
+  const kept = groups
+    .map((g) => ({ layer: g.layer, rows: g.rows.filter((f) => (f.id === reveal ? hasReveal : left-- > 0)) }))
+    .filter((g) => g.rows.length);
+  return { groups: kept, total };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLElementTagNameMap[K] {
@@ -218,7 +244,7 @@ export function createLayers(o: Opts) {
         g.shown = [];
         continue;
       }
-      g.shown = nearest(g.def.features, c.x, c.z, PIN_LIMIT);
+      g.shown = nearest(g.def.features.filter((f) => f.join !== 'within'), c.x, c.z, PIN_LIMIT);      // v2.29: no circle for a `within` feature
       for (const [pts, hollow] of [[g.solid, false], [g.hollow, true]] as const) {
         const list = g.shown.filter((f) => (f.coord_quality === 'exact') !== hollow);
         const pos = new Float32Array(list.length * 3);
@@ -260,6 +286,7 @@ export function createLayers(o: Opts) {
     if (box) box.checked = value;
     refresh();
     o.onChange(on());
+    o.onLoaded();      // the `within` rows of the building card follow the switches
   }
   /** Set all layers at once, from a link. Ids that the release lacks are ignored. Before the load, the ids wait. */
   function setOn(ids: string[]): void {
@@ -276,6 +303,7 @@ export function createLayers(o: Opts) {
       }
     }
     refresh();
+    o.onLoaded();
   }
 
   function buildMenu(): void {
@@ -418,17 +446,80 @@ export function createLayers(o: Opts) {
     return [rect.left + ((vec.x + 1) / 2) * rect.width, rect.top + ((1 - vec.y) / 2) * rect.height];
   }
 
-  /** The "Straturi" part of the building card: the features joined to `fids`. */
+  /** The row of a `within` feature that the search chose: it shows, open, on the next card. */
+  let reveal: string | null = null;
+  let showAll = false;
+  let fresh = false;
+  let lastKey = '';
+
+  /** The "Straturi" parts of the building card: the features joined to `fids` by identity, then the `within` rows (contract v2.29). */
   function showJoined(card: HTMLElement, fids: number[]): void {
     card.querySelector('#card-layers')?.remove();
+    card.querySelector('#card-within')?.remove();
+    const key = fids.join(',');
+    if (key !== lastKey) {      // another building: the short list again, and the chosen row only when the search has just set it
+      if (!fresh) reveal = null;
+      showAll = false;
+      lastKey = key;
+      fresh = false;
+    }
     const rows = joinedTo(layers, fids);
-    if (!rows.length) return;
-    const d = el('details');
-    d.id = 'card-layers';
-    d.open = true;
-    d.append(el('summary', 'Straturi de informații'));
-    for (const r of rows) d.append(featureBody(r.feature, r.layer, false));
-    card.append(d);
+    if (rows.length) {
+      const d = el('details');
+      d.id = 'card-layers';
+      d.open = true;
+      d.append(el('summary', 'Straturi de informații'));
+      for (const r of rows) d.append(featureBody(r.feature, r.layer, false));
+      card.append(d);
+    }
+    const w = withinRows(layers, fids, on(), showAll, reveal);
+    if (!w.total) return;
+    const part = el('section');
+    part.id = 'card-within';
+    part.append(el('h3', 'În această clădire (poziție aproximativă)'));
+    for (const g of w.groups) {
+      part.append(el('h4', g.layer.title));
+      const ul = el('ul');
+      for (const f of g.rows) {
+        const li = el('li');
+        const b = el('button', f.title);
+        b.type = 'button';
+        b.className = 'within-row';
+        b.dataset.feature = f.id;
+        b.setAttribute('aria-expanded', 'false');
+        const kind = el('small', f.kind_label ?? '');
+        const open = (): void => {
+          const body = li.querySelector('.feat');
+          if (body) {
+            body.remove();
+            b.setAttribute('aria-expanded', 'false');
+            return;
+          }
+          li.append(featureBody(f, g.layer, false));
+          const c = el('p', g.layer.credit);
+          c.className = 'credit';
+          li.lastElementChild!.append(c);
+          b.setAttribute('aria-expanded', 'true');
+        };
+        b.addEventListener('click', open);
+        li.append(b, ' ', kind);
+        ul.append(li);
+        if (f.id === reveal) open();
+      }
+      part.append(ul);
+    }
+    const shown = w.groups.reduce((a, g) => a + g.rows.length, 0);
+    if (shown < w.total) {
+      const more = el('button', `Arată toate (${w.total})`);
+      more.type = 'button';
+      more.className = 'within-more';
+      more.addEventListener('click', () => {
+        showAll = true;
+        showJoined(card, fids);
+      });
+      part.append(more);
+    }
+    card.append(part);
   }
 
   function showPin(card: HTMLElement, hit: { layer: LayerDef; feature: LayerFeature }): void {
@@ -442,6 +533,12 @@ export function createLayers(o: Opts) {
   }
 
   return {
+    /** Search chose a `within` feature: its row opens on the next building card (null: none). */
+    revealRow: (id: string | null): void => {
+      reveal = id;
+      fresh = true;
+      lastKey = '';
+    },
     load, set, setOn, on, viewMoved, pinAt, showJoined, showPin, screenOfPin,
     has: !!file,
     get layers(): LayerDef[] { return layers; },
