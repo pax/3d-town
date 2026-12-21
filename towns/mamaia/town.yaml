@@ -1,0 +1,16 @@
+# Mamaia: the resort strip between the Black Sea and Lake Siutghiol (brief 94).
+# Extent (measured from the pinned OSM extract): buildings between x 788,000 and 791,500 m, y 308,000 and 316,000 m (EPSG:3844); hotels, beach and gondola inside.
+id: mamaia
+name: Mamaia
+centre: {lon: 28.62696, lat: 44.24929}   # EPSG:3844 (789750, 312000): the middle of the box above
+size_m: 9000         # 9 x 9 tiles of 1000 m; the box plus 300 m margin is 4.1 km x 8.6 km, so about 90 % of the square is water or empty
+tile_m: 1000
+buffer_m: 0
+forest: false
+eubucco_region: RO22   # NUTS 2 Sud-Est, as Constanța
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 0, tilt: 50, zoom: 1.0}
+terrain: {source: glo30}   # GEDTM30 refuses this window: NoData over the sea (43,913 of 137,218 cells)
+eubucco_transfer: true
+eubucco_fill: true
