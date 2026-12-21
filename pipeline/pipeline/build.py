@@ -147,11 +147,15 @@ def build_town(town_yaml, out_dir=None):
     `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
     lock = cfg.get("sources_lock")
-    if not lock:
-        return _build_town(town_yaml, out_dir, cfg)
-    saved, fetch.LOCK = fetch.LOCK, fetch.LOCK.with_name(lock)
+    saved = fetch.LOCK
+    if lock:
+        fetch.LOCK = fetch.LOCK.with_name(lock)
     try:
-        return _build_town(town_yaml, out_dir, cfg)
+        manifest = _build_town(town_yaml, out_dir, cfg)
+        if cfg.get("photos"):       # brief P01, contract v2.34: the same function as the `photos` command, so both give the same bytes
+            from . import photos as photos_mod
+            manifest = photos_mod.run(town_yaml, out_dir or REPO / "viewer/public/towns" / cfg["id"], REPO)
+        return manifest
     finally:
         fetch.LOCK = saved
 

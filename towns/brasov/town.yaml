@@ -10,6 +10,7 @@ seed: 1
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}   # zoom 1 frames one tile (tile_m), like the 500 m scene
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # brief 81: information layers from GISint (pins; `layers-pin`); the deploy gate reads `approval` in the pinned meta file
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
+photos: {source: pixeldust}   # brief P01, contract v2.34: historical photos of the Pixeldust catalogue; no `approval` yet, so the deploy gate refuses the release
 
 # Town walls: the OSM lines barrier=city_wall and historic=citywalls|castle_wall (brief 16). Published: the walls stood about
 # 12 m high and 4.3 m thick at the base (Lonely Planet; turism.brasovcity.ro). OSM tags most remains historic=ruins.

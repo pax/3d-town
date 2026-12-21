@@ -7,11 +7,11 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks", "layers-pin"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "tracks", "layers-pin", "photos-pin", "photos"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
-    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>)")
+    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos`: the existing release to update")
     p.add_argument("--gpx", type=Path, help="tracks: folder with the GPX files (.gpx, .gpx.gz)")
     p.add_argument("--release", type=Path, help="tracks: the public release to copy (default viewer/public/towns/<id>)")
     p.add_argument("--trim-ends-m", type=float, default=200.0, help="tracks: erase this radius around the start and the end of each activity")
@@ -50,6 +50,12 @@ def main():
         import yaml
         from .layers import pin_layers
         pin_layers(yaml.safe_load(a.town.read_text(encoding="utf-8")))
+    elif a.command == "photos-pin":
+        from .photos import pin_photos
+        pin_photos()
+    elif a.command == "photos":
+        from .photos import run as run_photos
+        run_photos(a.town, a.out, REPO)
     elif a.command == "preview":
         from .preview import render_area, render_release
         if (a.town / "routes.json").exists():      # an area release: the overview with the route lines

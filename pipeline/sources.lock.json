@@ -1957,6 +1957,20 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=506593.00,505392.00,508193.00,506992.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
+  "photos/inventory.20261221T163819Z.json": {
+    "bytes": 143925,
+    "date": "20261221",
+    "licence": "not stated by the catalogue team; see `approval` in town.yaml",
+    "sha256": "0dcfb3ed3ff4dae31b1c0de432099daf8673fad3922ee9fa862f92b16f6fdd6a",
+    "url": "pixeldust:public/data/inventory.json"
+  },
+  "photos/places.20261221T163819Z.json": {
+    "bytes": 21223,
+    "date": "20261221",
+    "licence": "not stated by the catalogue team; see `approval` in town.yaml",
+    "sha256": "9c25b40e70fa79fb0eec72b2faa743bc29c15a202d1274bc86b7d81424cdf457",
+    "url": "pixeldust:public/data/places.json"
+  },
   "romania-latest.osm.pbf": {
     "bytes": 335114886,
     "date": "2026-12-10",
