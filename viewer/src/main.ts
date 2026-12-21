@@ -942,7 +942,8 @@ async function start(): Promise<void> {
     groups,
     info: infoCard,
     layers: layersCtl,
-    openBuilding: (fid, group) => {
+    openBuilding: (fid, group, row) => {
+      layersCtl.revealRow(row ?? null);      // brief 91: a `within` feature opens its row on the card
       const at = town.buildings.get(fid)?.centroid;
       if (at) cam.set({ cx: at[0], cz: at[1] });
       select(fid, true, group);

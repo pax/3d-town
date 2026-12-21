@@ -43,8 +43,9 @@ def test_join_rules():
     e = _f(osm="node/7", lmi="X", p=Point(5, 5))                              # inside, approx: never joined by position
     f = _f(osm="node/8", coord_quality="geocoded", p=Point(25, 5))
     n = join_all([a, b, c, d, e, f], bs, {})
-    assert [(x.get("fid"), x.get("join")) for x in (a, b, c, d, e, f)] == [(1, "osm"), (3, "lmi"), (5, "osm"), (1, "inside"), (None, None), (None, None)]
-    assert n == {"osm": 2, "lmi": 1, "inside": 1, "free": 2}
+    # e: approx point in building 1 -> within (v2.30); f: geocoded point in building 2 -> within
+    assert [(x.get("fid"), x.get("join")) for x in (a, b, c, d, e, f)] == [(1, "osm"), (3, "lmi"), (5, "osm"), (1, "inside"), (1, "within"), (2, "within")]
+    assert n == {"osm": 2, "lmi": 1, "inside": 1, "within": 2, "free": 0}
 
 
 def test_text_keeps_field_order():
@@ -55,11 +56,11 @@ def test_text_keeps_field_order():
 def test_inside_skips_a_building_with_another_lmi_code():
     church = _b(1, box(0, 0, 10, 10), "way/1", {"ref:RO:LMI": "BV-II-m-A-1"})
     plain = _b(2, box(30, 0, 40, 10), "way/2")
-    a = _f(osm="node/7", lmi="BV-II-m-A-2", coord_quality="exact", p=Point(5, 5))       # another code: free pin
+    a = _f(osm="node/7", lmi="BV-II-m-A-2", coord_quality="exact", p=Point(5, 5))       # another code: not `inside`; located in the outline: within
     b = _f(osm="node/7", lmi="BV-II-m-A-1", coord_quality="exact", p=Point(5, 5))       # same code: joins
     c = _f(osm="node/8", coord_quality="exact", p=Point(35, 5))                           # no code on the building: joins
     join_all([a, b, c], [church, plain], {})
-    assert [x.get("fid") for x in (a, b, c)] == [None, 1, 2]
+    assert [x.get("join") for x in (a, b, c)] == ["within", "lmi", "inside"]      # a: another code, so not `inside`, but located in the outline
     assert b["rp"] == (5.0, 5.0)
 
 
@@ -79,7 +80,37 @@ def test_inside_skips_a_named_building_with_another_name():
            coord_quality="exact", p=Point(5, 5))                                          # Brașov: the parish-house node in the Black Church
     b = _f(osm="node/8", title="Palatul Brukenthal", coord_quality="exact", p=Point(35, 5))  # a distinctive word in common: joins
     join_all([a, b], [church, palace], {})
-    assert [x.get("fid") for x in (a, b)] == [None, 2]
+    assert [(x.get("fid"), x.get("join")) for x in (a, b)] == [(1, "within"), (2, "inside")]      # a is located in the church, not the church
+
+
+def test_within_is_location_not_identity():
+    church = _b(1, box(0, 0, 10, 10), "way/1")
+    church.name = "Biserica Neagră"
+    inner = _b(2, box(2, 2, 4, 4), "way/2")                                   # a smaller outline covers the point: it wins
+    ctx = _b(3, box(30, 0, 40, 10), "way/3")
+    ctx.kind = "context"
+    a = _f(osm="node/7", lmi="BV-II-m-A-1142", title="Casa Parohiala Evanghelica", coord_quality="exact", p=Point(8, 8))   # name guard refuses inside
+    b = _f(p=Point(3, 3))
+    c = _f(p=Point(35, 5))                                                    # only a context volume covers it: free
+    d = _f(p=Point(50, 50))
+    n = join_all([a, b, c, d], [church, inner, ctx], {})
+    assert [(x.get("fid"), x.get("join")) for x in (a, b, c, d)] == [(1, "within"), (2, "within"), (None, None), (None, None)]
+    assert n["within"] == 2 and n["free"] == 2 and n["inside"] == 0
+    assert church.name == "Biserica Neagră" and not church.tags              # the building keeps its identity
+
+
+def test_within_needs_a_precise_point():
+    b = _b(1, box(0, 0, 10, 10), "way/1")
+    a, c, d, e = _f(p=Point(5, 5), precision_m=450), _f(p=Point(5, 5), precision_m=20), _f(p=Point(5, 5)), _f(p=Point(5, 5), precision_m=None)
+    join_all([a, c, d, e], [b], {})
+    assert [x.get("join") for x in (a, c, d, e)] == [None, "within", "within", "within"]
+
+
+def test_within_tie_takes_the_lowest_fid():
+    a, b = _b(9, box(0, 0, 10, 10), "way/9"), _b(4, box(0, 0, 10, 10), "way/4")
+    f = _f(p=Point(5, 5))
+    join_all([f], [a, b], {})
+    assert (f["fid"], f["join"]) == (4, "within")
 
 
 # ---- brief 84, contract v2.27: polygon layers ----
