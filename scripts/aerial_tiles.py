@@ -1,9 +1,9 @@
 """Cut a pinned orthophoto window into web-mercator map tiles (z/x/y), for a local background map (GISint test, owner 2026-12-21).
 
 Input: a folder written by `python -m pipeline aerial-fetch` (PNG pieces and index.json, EPSG:3844, 0.5 m pixels).
-Output: <out>/{z}/{x}/{y}.jpg (256 px, XYZ scheme) and <out>/metadata.json. No network. Local use only: the tiles are the photo itself.
+Output: <out>/{z}/{x}/{y}.jpg or .webp (256 px, XYZ scheme) and <out>/metadata.json. No network. Local use only: the tiles are the photo itself.
 
-    python scripts/aerial_tiles.py <pinned folder> <out folder> [--zmin 12] [--zmax 18] [--quality 85]
+    python scripts/aerial_tiles.py <pinned folder> <out folder> [--zmin 12] [--zmax 18] [--quality 85] [--format webp]
 
 Needs rasterio (the pipeline environment has it). Memory stays small: the pieces are read through a VRT, tile by tile.
 """
@@ -55,13 +55,14 @@ def main():
     ap.add_argument("--zmin", type=int, default=12)
     ap.add_argument("--zmax", type=int, default=18)
     ap.add_argument("--quality", type=int, default=85)
+    ap.add_argument("--format", choices=["jpg", "webp"], default="jpg", help="webp: with alpha, clear where the photo has no pixel")
     a = ap.parse_args()
     index = json.loads((a.src / "index.json").read_text(encoding="utf-8"))
     vrt_path = a.out / "source.vrt"
     a.out.mkdir(parents=True, exist_ok=True)
     vrt_path.write_text(vrt_xml(index, a.src.resolve()), encoding="utf-8")
     counts, total = {}, 0
-    with rasterio.open(vrt_path) as src, WarpedVRT(src, crs="EPSG:3857", resampling=Resampling.bilinear) as w:
+    with rasterio.open(vrt_path) as src, WarpedVRT(src, crs="EPSG:3857", resampling=Resampling.bilinear, add_alpha=True) as w:
         bx0, by0, bx1, by1 = w.bounds
         for z in range(a.zmin, a.zmax + 1):
             s = 2 * HALF / 2 ** z
@@ -77,15 +78,20 @@ def main():
                     r0, r1 = round((ty1 - iy1) / px), round((ty1 - iy0) / px)
                     if c1 <= c0 or r1 <= r0:
                         continue
-                    part = w.read(indexes=(1, 2, 3), window=from_bounds(ix0, iy0, ix1, iy1, transform=w.transform),
-                                  out_shape=(3, r1 - r0, c1 - c0), resampling=Resampling.average if z < a.zmax else Resampling.bilinear)
-                    if not part.any():      # outside the photo
+                    part = w.read(indexes=(1, 2, 3, 4), window=from_bounds(ix0, iy0, ix1, iy1, transform=w.transform),
+                                  out_shape=(4, r1 - r0, c1 - c0), resampling=Resampling.average if z < a.zmax else Resampling.bilinear)
+                    if not part[3].any():      # outside the photo
                         continue
-                    rgb = np.zeros((3, 256, 256), dtype=np.uint8)
-                    rgb[:, r0:r1, c0:c1] = part
-                    f = a.out / str(z) / str(x) / f"{y}.jpg"
+                    rgba = np.zeros((4, 256, 256), dtype=np.uint8)
+                    rgba[:, r0:r1, c0:c1] = part
+                    rgba[3] = np.where(rgba[3] >= 128, 255, 0)      # a hard edge: no dark fringe from averaged alpha
+                    rgba[:3, rgba[3] == 0] = 0
+                    f = a.out / str(z) / str(x) / f"{y}.{a.format}"
                     f.parent.mkdir(parents=True, exist_ok=True)
-                    Image.fromarray(np.moveaxis(rgb, 0, -1)).save(f, "JPEG", quality=a.quality, optimize=True)
+                    if a.format == "webp":
+                        Image.fromarray(np.moveaxis(rgba, 0, -1), "RGBA").save(f, "WEBP", quality=a.quality, method=4)
+                    else:
+                        Image.fromarray(np.moveaxis(rgba[:3], 0, -1)).save(f, "JPEG", quality=a.quality, optimize=True)
                     n += 1
                     total += f.stat().st_size
             counts[z] = n
@@ -93,11 +99,11 @@ def main():
         from pyproj import Transformer
         t = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True)
         (lon0, lat0), (lon1, lat1) = t.transform(bx0, by0), t.transform(bx1, by1)
-    meta = {"name": a.out.name, "format": "jpg", "scheme": "xyz", "tile_px": 256, "minzoom": a.zmin, "maxzoom": a.zmax,
+    meta = {"name": a.out.name, "format": a.format, "scheme": "xyz", "tile_px": 256, "minzoom": a.zmin, "maxzoom": a.zmax,
             "bounds": [round(lon0, 6), round(lat0, 6), round(lon1, 6), round(lat1, 6)], "tiles": counts, "bytes": total,
             "attribution": CREDIT, "image_date": "2017-2020", "source_crs": index["crs"], "source_px_m": index["px_m"],
             "notes": "Local copy for tests. The dataset record on data.gov.ro states CC BY 4.0; the map service states no licence. "
-                     "The image is offset from OSM by a few metres; not corrected here. Tiles that the window covers in part have black corners."}
+                     "The image is offset from OSM by a few metres; not corrected here. Tiles that the window covers in part are clear there (webp) or black (jpg)."}
     (a.out / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False))
 
