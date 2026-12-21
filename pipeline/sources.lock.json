@@ -2979,6 +2979,294 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=579671.50,382223.50,581271.50,383823.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
+  "mapn-rgbs42s70-poiana-brasov-p0_0.png": {
+    "bbox_epsg3844": [
+      540110.0,
+      455288.0,
+      541885.0,
+      457063.0
+    ],
+    "bytes": 16116756,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "152d2b0582897c04f6849f052156e5a5e7acb34c21e683cc02f696e7ac41067d",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=540110.00,455288.00,541885.00,457063.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p0_1.png": {
+    "bbox_epsg3844": [
+      541885.0,
+      455288.0,
+      543660.0,
+      457063.0
+    ],
+    "bytes": 15779104,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a14559849c8b57676f9b6f88d51f187b9022a2d49393578f9cea88fea510c8e7",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541885.00,455288.00,543660.00,457063.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p0_2.png": {
+    "bbox_epsg3844": [
+      543660.0,
+      455288.0,
+      545435.0,
+      457063.0
+    ],
+    "bytes": 15765902,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7a82424a2087ef1377aaa7d010656dc7a818eff570225e61a6ed5e1203fae003",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=543660.00,455288.00,545435.00,457063.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p0_3.png": {
+    "bbox_epsg3844": [
+      545435.0,
+      455288.0,
+      547210.0,
+      457063.0
+    ],
+    "bytes": 15573681,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "23d7b08c41afa41a552875fa23d937edb048859f22b5314368a2f86f0198d56d",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,455288.00,547210.00,457063.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p1_0.png": {
+    "bbox_epsg3844": [
+      540110.0,
+      453513.0,
+      541885.0,
+      455288.0
+    ],
+    "bytes": 15729170,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f5c2a7521c34da7e15f1606c083ecd702e57c56b4cf25758010cfe7e7fc09b55",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=540110.00,453513.00,541885.00,455288.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p1_1.png": {
+    "bbox_epsg3844": [
+      541885.0,
+      453513.0,
+      543660.0,
+      455288.0
+    ],
+    "bytes": 15668352,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2115d06568c3a53689982a8b8c6caa68a8af7b429c28257ac7253830fc608236",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541885.00,453513.00,543660.00,455288.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p1_2.png": {
+    "bbox_epsg3844": [
+      543660.0,
+      453513.0,
+      545435.0,
+      455288.0
+    ],
+    "bytes": 17253420,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "494e2870c7470a3e07a03c7d2508d9fa9b114087094b06345a2eed81811d75fb",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=543660.00,453513.00,545435.00,455288.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p1_3.png": {
+    "bbox_epsg3844": [
+      545435.0,
+      453513.0,
+      547210.0,
+      455288.0
+    ],
+    "bytes": 16758693,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9455d2d68e9eaed2a154fbe597a9374061e55f9022ec7e7a8cae077d74713a4b",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,453513.00,547210.00,455288.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p2_0.png": {
+    "bbox_epsg3844": [
+      540110.0,
+      451738.0,
+      541885.0,
+      453513.0
+    ],
+    "bytes": 16961227,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8d906102726cfc1d2d61caaaadc4f0e5d2f3a18fd408b3f39ec09f9e45a7b5a4",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=540110.00,451738.00,541885.00,453513.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p2_1.png": {
+    "bbox_epsg3844": [
+      541885.0,
+      451738.0,
+      543660.0,
+      453513.0
+    ],
+    "bytes": 17185111,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "4c41f150a24222c2a79aceb1897b37d6697e740c8e5a1ff3ad3ffea45a5901d7",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541885.00,451738.00,543660.00,453513.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p2_2.png": {
+    "bbox_epsg3844": [
+      543660.0,
+      451738.0,
+      545435.0,
+      453513.0
+    ],
+    "bytes": 19687070,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "1c20033bf4a961f41a3417eeca420dd3f831b0f1fcd6e5efb9f839be7b4a4c9c",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=543660.00,451738.00,545435.00,453513.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p2_3.png": {
+    "bbox_epsg3844": [
+      545435.0,
+      451738.0,
+      547210.0,
+      453513.0
+    ],
+    "bytes": 17934357,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ea74b2c08c31a5e4bbb0e02d07a60e8fa67e1b0240f98362f6d322fcb287814f",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,451738.00,547210.00,453513.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p3_0.png": {
+    "bbox_epsg3844": [
+      540110.0,
+      449963.0,
+      541885.0,
+      451738.0
+    ],
+    "bytes": 18037591,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "29d2714966eb3595d41eddc4a796721ec71dc47f888e90e129c43b2367ffd2e6",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=540110.00,449963.00,541885.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p3_1.png": {
+    "bbox_epsg3844": [
+      541885.0,
+      449963.0,
+      543660.0,
+      451738.0
+    ],
+    "bytes": 19455565,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a8f06bfa582d66051a6d0a6c1cddd1a1b59b48842edc9a3f77b21cab909ed7da",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541885.00,449963.00,543660.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p3_2.png": {
+    "bbox_epsg3844": [
+      543660.0,
+      449963.0,
+      545435.0,
+      451738.0
+    ],
+    "bytes": 18667507,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7f7fc40ef731b73a981bb0a563fcbf8383a0936accecff42cb6742fe5bc47c7a",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=543660.00,449963.00,545435.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-poiana-brasov-p3_3.png": {
+    "bbox_epsg3844": [
+      545435.0,
+      449963.0,
+      547210.0,
+      451738.0
+    ],
+    "bytes": 17151325,
+    "date": "2026-12-21",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c4b43fce0bcc37c75826c99e43607294b82431cb8bf2f1c41b639ca907124e99",
+    "size_px": [
+      3550,
+      3550
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,449963.00,547210.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
   "mapn-rgbs42s70-rasnov-p0_0.png": {
     "bbox_epsg3844": [
       535683.0,

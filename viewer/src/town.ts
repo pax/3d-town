@@ -14,8 +14,15 @@ import {
   Raycaster,
   Side,
   Sphere,
+  DataTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  RedFormat,
+  SRGBColorSpace,
   Texture,
+  TextureLoader,
   Vector3,
+  Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -156,28 +163,132 @@ function materialFor(name: string, hasColour: boolean): Material {
     m.polygonOffsetUnits = offset;
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
-  if (winterReady) patchWinter(m, kind);
+  if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
+  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
 }
 
-// ---- winter look (area scene, trails.md section 9): a colour change in the shader, no new download ----
+// ---- winter look and far view (area scene, trails.md sections 9 and 13): colour changes in the shader, no new download ----
 
-/** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour. */
+/** Hill shading (brief T07): the largest change of the tone on a steep slope, as a fraction of the tone. The light comes from the north-west (a map convention). */
+export const HILL_STRENGTH = 0.18;
+/** Canopy grain (brief T07): one crown for each cell of `GRAIN.cell` metres, as the forest scatter of the pipeline (`forest.SPACING_M`), crown radius as `forest.sizes`. The tones are
+ * multipliers of the wooded ground colour: the crowns are darker than the ground between them, as the tree cones are. `fade`: the pattern is complete from this many
+ * pixels for one cell, and gone (the mean tone) under the first number. */
+export const GRAIN = {
+  cell: 14,
+  rMin: 2.6,
+  rMax: 3.8,
+  /** The ground between the crowns. `gapTile`: in a loaded tile (the cones are meshes, and they cast shadows). `gap`: in the overview texture, where it also stands for the shadow of the cones: measured so that the mean tone equals the tile (report T07). */
+  gapTile: [0.62, 0.7, 0.66],
+  gap: [0.6, 0.68, 0.63],
+  crowns: [[0.4, 0.46, 0.45], [0.45, 0.51, 0.5], [0.5, 0.56, 0.55]],
+  fade: [1.5, 3.5],
+};
+/** The share of the ground that the crowns cover: mean disc area over the cell area (a little less for overlaps). */
+const GRAIN_COVER = (Math.PI * ((GRAIN.rMax ** 3 - GRAIN.rMin ** 3) / (3 * (GRAIN.rMax - GRAIN.rMin)))) / (GRAIN.cell * GRAIN.cell) * 0.96;
+/** The mean tone of the grain: what the ground shows where the cells are too small to see. */
+export const GRAIN_MEAN = [0, 1, 2].map((k) => GRAIN_COVER * (GRAIN.crowns[0]![k]! + GRAIN.crowns[1]![k]! + GRAIN.crowns[2]![k]!) / 3 + (1 - GRAIN_COVER) * GRAIN.gap[k]!);
+
+
+/** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour.
+ * `contours`: 0 or 1 (layer "Curbe de nivel"); `elev`: the height of the scene zero above the sea. */
 export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
+export const LOOK = {
+  /** Strength of the contour lines, 0 (off) to 1 (brief T07 part E). */
+  contours: { value: 0 },
+  elev: { value: 0 },
+  /** Strength of the hill shading: `HILL_STRENGTH` times the share of the layer "Relief" (0 to 2). */
+  hill: { value: HILL_STRENGTH },
+  /** The ground photo (brief T07 parts C and E): `ortho` the mix of the photo and the stylised ground, 0 (off) to 1; `orthoBw` 1 = grey tones; the texture, and its box (x0, z0, width, height) in scene metres. */
+  ortho: { value: 0 },
+  orthoBw: { value: 0 },
+  orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
+  orthoBox: { value: new Vector4(0, 0, 1, 1) },
+  /** The tiles that are loaded (brief T07 part D item 1): R = metres to the nearest edge that borders a tile that is not loaded, as a share of `EDGE_FADE_M` (0 at the edge, 1 from `EDGE_FADE_M` inwards); box in scene metres. */
+  loaded: { value: new DataTexture(new Uint8Array([255]), 1, 1, RedFormat) as Texture },
+  loadedBox: { value: new Vector4(0, 0, 1, 1) },
+};
+/** The tree cones shrink to nothing, and the crown pattern of the overview comes in, over this distance from an edge of the loaded set. */
+export const EDGE_FADE_M = 180;
+/** With the photo fully on, the hill shading keeps this share of its strength: the photo has its own shadows. */
+const ORTHO_HILL_SHARE = 0.5;
+/** The tone of the scene edge wall (a flat dark green, before the light): the texture does not stripe it, and the layers do not touch it. */
+const SKIRT_TONE = [0.1, 0.14, 0.09];
 let winterReady = false;
-const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs'];
+const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
+/** The kinds that lie on the ground: hill shading and contour lines go on them. */
+const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails'];
 
-function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): void {
+const v3 = (a: number[]): string => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
+/** Shape of the crowns in the overview (brief T07 part D item 1): a crown seen from above is a six-sided cone, light on the north-west side and in the tip, dark on the south-east side and at the rim; it casts a shadow to the south-east. */
+export const CROWN = { tip: 0.5, lit: 0.3, shadow: 0.3, shadowComp: 1.02 };
+const GRAIN_GLSL = `
+float gh21(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+// The tone of the canopy at a ground point p (metres): crown discs of the tree cones on the darker ground between them. mpp: metres of ground for one pixel.
+// crowns: 1 = the pattern of the overview (crowns and their shadows), 0 = only the ground between the cones of a loaded tile; between the two near the edge of the loaded set.
+vec3 forestGrain(vec2 p, float mpp, float crowns) {
+  vec2 ci = floor(p / ${GRAIN.cell.toFixed(1)});
+  float d1 = 1e9;
+  vec2 best = ci;
+  vec2 bpt = p;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 c = ci + vec2(float(i), float(j));
+    vec2 pt = (c + 0.5 + (vec2(gh21(c), gh21(c + 17.3)) - 0.5) * 0.8) * ${GRAIN.cell.toFixed(1)};
+    float d = distance(p, pt);
+    if (d < d1) { d1 = d; best = c; bpt = pt; }
+  }
+  float r = mix(${GRAIN.rMin.toFixed(2)}, ${GRAIN.rMax.toFixed(2)}, gh21(best + 3.1)) * 1.1;
+  float t = gh21(best + 7.7);
+  vec3 crown = t < 0.34 ? ${v3(GRAIN.crowns[0]!)} : t < 0.67 ? ${v3(GRAIN.crowns[1]!)} : ${v3(GRAIN.crowns[2]!)};
+  vec2 o = (p - bpt) / r;
+  float hx = 0.8660254 / cos(mod(atan(o.y, o.x) + gh21(best + 1.3) * 1.0472, 1.0472) - 0.5236);      // six sides, turned by a hash
+  float len = min(length(o) / hx, 1.0);
+  crown *= 1.0 + ${CROWN.tip.toFixed(3)} * ((1.0 - len) - 0.3333) + ${CROWN.lit.toFixed(3)} * dot(o, vec2(-0.7071, -0.7071));
+  float w = max(mpp, 0.05);
+  float inside = 1.0 - smoothstep(r - w, r + w, d1 / hx);
+  float ds = distance(p, bpt + vec2(0.7071, 0.7071) * r * 0.85);
+  float shade = (1.0 - smoothstep(r * 0.9 - w, r * 0.9 + w, ds)) * (1.0 - inside) * crowns;
+  vec3 ground = mix(${v3(GRAIN.gapTile)}, ${v3(GRAIN.gap)}, crowns) * (1.0 - ${CROWN.shadow.toFixed(3)} * shade) * mix(1.0, ${CROWN.shadowComp.toFixed(3)}, crowns);
+  vec3 tone = mix(ground, crown, inside * crowns);
+  float amp = smoothstep(${GRAIN.fade[0]!.toFixed(2)}, ${GRAIN.fade[1]!.toFixed(2)}, ${GRAIN.cell.toFixed(1)} / mpp);
+  return mix(${v3(GRAIN_MEAN)}, tone, amp);
+}`;
+
+/** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null): void {
   if (!WINTER_KINDS.includes(kind)) return;
-  const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : 'ground';
-  m.customProgramCacheKey = () => `winter-${mode}`;
+  const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
+  const relief = RELIEF_KINDS.includes(kind);
+  const instanced = kind === 'forest_trees';
+  m.customProgramCacheKey = () => `winter-${mode}-${grain ?? 'none'}${instanced ? '-fade' : ''}${kind === 'terrain' ? '-skirt' : ''}`;
   m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
     sh.uniforms.uWinter = WINTER.amount;
     sh.uniforms.uSnowBase = WINTER.base;
     sh.uniforms.uSnowRamp = WINTER.ramp;
     sh.uniforms.uPiste = WINTER.piste;
-    sh.vertexShader = `varying float vSnowY;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvSnowY = (inverse(viewMatrix) * mvPosition).y;');
+    sh.uniforms.uContours = LOOK.contours;
+    sh.uniforms.uElev = LOOK.elev;
+    sh.uniforms.uHill = LOOK.hill;
+    sh.uniforms.uOrtho = LOOK.ortho;
+    sh.uniforms.uOrthoBw = LOOK.orthoBw;
+    sh.uniforms.uOrthoMap = LOOK.orthoMap;
+    sh.uniforms.uOrthoBox = LOOK.orthoBox;
+    sh.uniforms.uLoaded = LOOK.loaded;
+    sh.uniforms.uLoadedBox = LOOK.loadedBox;
+    // Tree cones (brief T07 parts D and E): they shrink where the loaded set ends (per cone, staggered by a hash) and when the photo comes in (40 to 70 %).
+    const treeScale = mode === 'trees'
+      ? `\n\tfloat tsc = 1.0 - smoothstep(0.4, 0.7, uOrtho);\n${instanced ? `#ifdef USE_INSTANCING
+\tvec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+\tfloat ef = texture2D(uLoaded, (ip.xz - uLoadedBox.xy) / uLoadedBox.zw).r;
+\tfloat th = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453) * 0.5;
+\ttsc *= smoothstep(th, th + 0.5, ef);
+#endif\n` : ''}\ttransformed *= tsc;`
+      : '';
+    sh.vertexShader = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uOrtho;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${sh.vertexShader}`
+      .replace('#include <project_vertex>', '#include <project_vertex>\n\tvec4 wp4 = inverse(viewMatrix) * mvPosition;\n\tvWorld = wp4.xyz;\n\tvSnowY = wp4.y;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>${treeScale}`);
     const body: Record<string, string> = {
       // The ground turns pale and loses colour; more above the snow line. Wooded ground (dark albedo) keeps most of its colour, so that the white bands read against it (brief T05 item 2).
       ground: `float snow = uWinter * mix(0.3, 1.0, smoothstep(uSnowBase, uSnowBase + uSnowRamp, vSnowY));
@@ -192,15 +303,131 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string): 
       // The overview mesh holds roads, water and the piste bands in one colour attribute: only the colour of the bands turns white.
       ovs: `float isBand = 1.0 - step(0.035, distance(diffuseColor.rgb, uPiste));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.995, 1.0), uWinter * isBand);`,
+      flat: '',
     };
-    sh.fragmentShader = `varying float vSnowY;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\n${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${body[mode]!}`);
+    // Contour lines (brief T07 item 4, part D item 2): the world height gives the line, the screen derivative gives the width (about 1 px, 1.5 px for the lines every 250 m) and the fade where two
+    // lines come closer. The lines every 50 m go first when the view is far (gone at 4 px between two lines, complete from 6 px); the lines every 250 m stay down to 3 px. The colour follows the ground: a
+    // light tan line on dark ground (wooded), a dark brown line on light ground (meadow, snow). `uContours` is the strength.
+    const contours = `if (uContours > 0.001) {
+        float ch = vWorld.y + uElev;
+        float cfw = max(fwidth(ch), 1e-4);
+        float d50 = abs(fract(ch / 50.0 - 0.5) - 0.5) * 50.0;
+        float d250 = abs(fract(ch / 250.0 - 0.5) - 0.5) * 250.0;
+        float a50 = (1.0 - smoothstep(0.15, 0.6, d50 / cfw)) * smoothstep(4.0, 6.0, 50.0 / cfw);
+        float a250 = (1.0 - smoothstep(0.3, 0.9, d250 / cfw)) * smoothstep(3.0, 5.0, 250.0 / cfw);
+        float lg = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        vec3 lineCol = mix(vec3(0.80, 0.74, 0.50), vec3(0.3, 0.17, 0.06), smoothstep(0.1, 0.22, lg));
+        float ca = max(0.38 * a50, 0.75 * a250) * uContours;
+        diffuseColor.rgb = mix(diffuseColor.rgb, lineCol, min(ca, 0.9));
+      }`;
+    const grainShare = grain === 'cover' ? 'wooded' : grain === 'forest' ? '1.0' : '0.0';
+    const crownShare = grain === 'cover' ? '1.0' : '(1.0 - smoothstep(0.0, 0.8, texture2D(uLoaded, (vWorld.xz - uLoadedBox.xy) / uLoadedBox.zw).r))';
+    // Hill shading from the north-west (brief T07 item 3), then the canopy grain, then the contour lines. After `normal_fragment_maps`, where the normal exists.
+    // The ground photo (brief T07 parts C and E) mixes with the ground colour by `uOrtho`; the canopy grain gives way in the same share (the photo has its trees).
+    // The scene edge wall (a wall of the terrain mesh) has one flat dark tone and no effect (brief T07 part D item 3).
+    const effects = `{
+        vec3 photo = texture2D(uOrthoMap, (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho);
+      }
+      ${grain ? `{
+        vec2 gdx = dFdx(vWorld.xz);
+        vec2 gdy = dFdy(vWorld.xz);
+        float gmpp = sqrt(max(dot(gdx, gdx), dot(gdy, gdy)));
+        vec3 gt = forestGrain(vWorld.xz, gmpp, ${crownShare});
+        float gsnow = 1.0 - 0.5 * uWinter;
+        diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.0), gt, gsnow), ${grainShare} * (1.0 - uOrtho));
+      }` : ''}
+      float hs = clamp((dot(nW, vec3(-0.5, 0.7071, -0.5)) - 0.7071) / 0.35, -1.0, 1.0);
+      diffuseColor.rgb *= 1.0 + uHill * (1.0 - ${(1 - ORTHO_HILL_SHARE).toFixed(2)} * uOrtho) * hs;
+      ${contours}`;
+    const shade = `vec3 nW = inverseTransformDirection(normal, viewMatrix);
+      ${kind === 'terrain' ? `if (nW.y < 0.25) diffuseColor.rgb = ${v3(SKIRT_TONE)}; else {\n${effects}\n}` : effects}`;
+    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
+    let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
+    if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
+    sh.fragmentShader = fs;
   };
+}
+
+/** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
+export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
+  const tex = await new TextureLoader().loadAsync(url);
+  tex.colorSpace = SRGBColorSpace;
+  tex.flipY = false; // row 0 of the image is the north edge, scene z = -north: v = (z - z0) / size
+  tex.generateMipmaps = true;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  const [x0, z0, x1, z1] = box as [number, number, number, number];
+  LOOK.orthoMap.value = tex;
+  LOOK.orthoBox.value.set(x0, z0, x1 - x0, z1 - z0);
+}
+
+/** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
+export function setOrthoLook(mix: number, bw = false): void {
+  LOOK.ortho.value = mix;
+  LOOK.orthoBw.value = bw ? 1 : 0;
+  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {
+    const m = materials.get(key);
+    if (m) m.visible = mix < 0.7;
+  }
+}
+
+/** Fill the mask of the loaded tiles (`LOOK.loaded`): for each texel in a loaded tile, the distance to the nearest tile that is not loaded, as a share of `EDGE_FADE_M`. A scene edge is not an edge of the loaded set. */
+const MASK_N = 256;
+export function setLoadedMask(tiles: { bounds: [number, number, number, number]; loaded: boolean }[]): void {
+  if (!tiles.length) return;
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const t of tiles) {
+    x0 = Math.min(x0, t.bounds[0]); z0 = Math.min(z0, t.bounds[1]); x1 = Math.max(x1, t.bounds[2]); z1 = Math.max(z1, t.bounds[3]);
+  }
+  const w = x1 - x0, h = z1 - z0;
+  const data = new Uint8Array(MASK_N * MASK_N);
+  const unloaded = tiles.filter((t) => !t.loaded);
+  for (const t of tiles) {
+    if (!t.loaded) continue;
+    const near = unloaded.filter((u) => u.bounds[0] < t.bounds[2] + EDGE_FADE_M && u.bounds[2] > t.bounds[0] - EDGE_FADE_M && u.bounds[1] < t.bounds[3] + EDGE_FADE_M && u.bounds[3] > t.bounds[1] - EDGE_FADE_M);
+    const i0 = Math.max(0, Math.floor(((t.bounds[0] - x0) / w) * MASK_N)), i1 = Math.min(MASK_N, Math.ceil(((t.bounds[2] - x0) / w) * MASK_N));
+    const j0 = Math.max(0, Math.floor(((t.bounds[1] - z0) / h) * MASK_N)), j1 = Math.min(MASK_N, Math.ceil(((t.bounds[3] - z0) / h) * MASK_N));
+    for (let j = j0; j < j1; j++) {
+      const z = z0 + ((j + 0.5) / MASK_N) * h;
+      for (let i = i0; i < i1; i++) {
+        const x = x0 + ((i + 0.5) / MASK_N) * w;
+        if (x < t.bounds[0] || x >= t.bounds[2] || z < t.bounds[1] || z >= t.bounds[3]) continue;
+        let d = EDGE_FADE_M;
+        for (const u of near) {
+          const dx = Math.max(u.bounds[0] - x, 0, x - u.bounds[2]);
+          const dz = Math.max(u.bounds[1] - z, 0, z - u.bounds[3]);
+          d = Math.min(d, Math.hypot(dx, dz));
+        }
+        data[j * MASK_N + i] = Math.round((d / EDGE_FADE_M) * 255);
+      }
+    }
+  }
+  const tex = new DataTexture(data, MASK_N, MASK_N, RedFormat);
+  tex.minFilter = tex.magFilter = LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  (LOOK.loaded.value as Texture).dispose();
+  LOOK.loaded.value = tex;
+  LOOK.loadedBox.value.set(x0, z0, w, h);
 }
 
 /** Turn the winter look on or off, for every material at once. `base`: the scene height where the snow is complete. */
 export function setWinterLook(on: boolean, base?: number): void {
   WINTER.amount.value = on ? 1 : 0;
   if (base !== undefined) WINTER.base.value = base;
+}
+
+/** True when the overview terrain carries the land cover texture (scene contract v2.35). */
+export function overviewHasCover(town: Town): boolean {
+  let found = false;
+  town.root.traverse((o: Object3D) => {
+    const mesh = o as Mesh;
+    if (mesh.isMesh && (o.name || o.parent?.name || '').startsWith('ovt_') && (mesh.material as MeshLambertMaterial).map) found = true;
+  });
+  return found;
 }
 
 /** The terrain meshes that are drawn now: the overview pieces that no loaded tile has replaced, and the terrain of the loaded tiles. */
@@ -220,6 +447,20 @@ function tintMaterial(map: Texture): Material {
   const m = (materialFor('terrain', true) as MeshLambertMaterial).clone();
   m.map = map;
   m.userData.tint = map;
+  return m;
+}
+
+const coverMaterials = new WeakMap<Texture, Material>();
+
+/** The material of the overview terrain of an area (scene contract v2.35): the terrain material and the land cover texture. The RGB is the ground colour; the alpha is the wooded share. All pieces share it. */
+function coverMaterial(map: Texture): Material {
+  let m = coverMaterials.get(map);
+  if (m) return m;
+  const base = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map });
+  map.anisotropy = 8;
+  if (winterReady) patchWinter(base, 'terrain', 'cover');
+  m = base;
+  coverMaterials.set(map, m);
   return m;
 }
 
@@ -245,8 +486,9 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       town.stats.triangles += ((g.index ? g.index.count : g.getAttribute('position').count) / 3) * count;
       if (FX_WIN && name === 'walls') ensureWallAttribute(g);
       const tint = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null; // contract v2.16: the yard tint of a terrain tile
-      mesh.material = tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
-      if (tint && layerKind(name) === 'terrain') {
+      const cover = !!tint && name.startsWith('ovt_');
+      mesh.material = cover ? coverMaterial(tint) : tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
+      if (tint && !cover && layerKind(name) === 'terrain') {
         const tm = mesh.material as MeshLambertMaterial;
         town.tinted.add(tm);
         if (!town.aerial.on.green) tm.map = null;
@@ -550,6 +792,7 @@ export class TileLoader {
     this.town.root.add(group);
     // the overview pieces of this tile give way to the detail
     this.setOverview(id, false);
+    this.updateMask();
     refreshPick(this.town);
     this.onLoad(id);
     return true;
@@ -589,7 +832,13 @@ export class TileLoader {
     this.promises.delete(id);
     this.state.set(id, 'idle');
     this.setOverview(id, true);
+    this.updateMask();
     refreshPick(this.town);
+  }
+
+  /** Tell the shaders which tiles are loaded: the cones and the crown pattern fade at an edge that borders a tile that is not loaded. */
+  private updateMask(): void {
+    setLoadedMask([...this.refs.values()].map((t) => ({ bounds: t.bounds as [number, number, number, number], loaded: this.groups.has(t.id) })));
   }
 }
 

@@ -951,6 +951,22 @@
 
 ## Area scenes (track T: trails, ski slopes, lifts)
 
+### 2026-12-21 — Brief T07: far view of Poiana Brașov (land cover texture, canopy grain, relief, contour lines, orthophoto trial)
+
+- **Done:** (A) the overview terrain of an area carries a 4 m RGBA land cover texture (alpha = wooded share). (B) shader: canopy grain, hill shading, layer "Curbe de nivel". (C) layer "Ortofoto" from a separate `ortho.webp`, off by default. Spec `trails.md` §13, contract vA.2, report `docs/briefs/reports/T07-far-view.md`.
+- **Measured:** PNG 263,932 B; overview gzip 841,663 → 1,164,219 B. Colour difference overview to tile: 0.2 to 0.5 % at five points. Mean tone of the grain against the tile with trees: 0.3 to 0.9 % (first guess 2.5 to 3.1 %). Fetch: 16 requests, 273.7 MB. `ortho.webp` 2 m: 2.49 MB; 1 m: 8.17 MB. Image shift against OSM outlines: 2.3 to 3.8 m at three places. Brașov and Sibiu: same bytes. Frame time in software GL (home view): 333 ms before, 417 ms after.
+- **Decided:** the vertex colour of the overview is white and the texture holds the full colour (a flat PNG stays small; the alternative, ground variation in vertex colours, needs a division per pixel and a larger PNG). The overview gap tone differs from the tile gap tone, because the overview gap also stands for the cone shadows (measured, not assumed).
+- **Hard:** the owner's close link (zoom 0.585) loads tiles only on a viewport taller than about 1,700 px (`LOAD_MPP` 1.2); the pictures use zoom 1.17 on 1,600 × 1,000.
+- **Not done:** a run on a real GPU in Chrome.
+
+### 2026-12-21 — Brief T07 follow-up: four fixes (part D) and sliders for the ground layers (part E)
+
+- **Done:** (D1) the tree patch edge fades over 180 m: a mask of the loaded tiles drives the cone scale and the ground crown pattern; the overview crowns are dark six-sided cones with a north-west light and a shadow. (D2) contour lines: 250 m lines 2 px and strong, 50 m lines 1 px, the 50 m lines go first, colour from the ground luminance. (D3) the skirt is one flat dark tone. (D4) the photo is graded in the pipeline (gain, gamma) and shifted by the mean fit; the viewer gain is gone. (E) sliders for "Relief", "Curbe de nivel", "Ortofoto", switch "Alb-negru", link values `token:percent`. Spec `trails.md` section 13, contract vA.2, report `docs/briefs/reports/T07-far-view.md` (part D and E).
+- **Measured:** mean tone overview against tile 0.1 to 0.8 % after the crown change. Grade: wooded (62, 80, 87) → (86, 120, 76), palette (86, 120, 76). Fits at three places: (+2.0, -1.25), (-3.25, +1.0), (-2.0, -3.25) m; applied (+1.55, -1.15) m; residual at the far places 4 to 5 m. `ortho.webp` 2.49 → 4.22 MB.
+- **Decided:** one global shift, not a field (44 and 14 outlines outside the resort are too few; the alternative could pull the resort off). A distance mask texture for the edge fade, not a per-cone attribute (cone geometry is shared between tiles; the ground shader needs the same number). The link grammar `token:percent` stays in the viewer (the scene does not depend on it).
+- **Hard:** the first e2e run failed twice. The layer menu had grown and covered the route that the test clicked; and the global arrow-key pan took the keys of a focused slider (fixed in `main.ts`: a range input keeps its keys). The owner's link at zoom 0.585 loads no tile on 2317 x 1290 (1.59 m per pixel, `LOAD_MPP` 1.2).
+- **Not done:** a run on a real GPU; a shift field; the cone shadows do not fade at an edge.
+
 ### 2026-12-18 — Track opened; feasibility of Poiana Brașov measured (brief T01); design written
 
 - **Done:** branch `trails` in the worktree `../3d-town-trails`. Brief and report T01 (Sonnet agent, 18 minutes, 211k tokens). Spec `docs/specs/trails.md`, contract section vA.1, briefs T02 to T04, the trail platform rule in `CLAUDE.md`.

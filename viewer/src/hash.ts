@@ -21,6 +21,13 @@ const r = (v: number, d: number): string => String(Number(v.toFixed(d)));
 const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
 /** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
+/** Switches of the far view that the link `l=` carries as tokens, next to the information layers (they are on when named). */
+export const FAR_TOKENS = ['contours', 'ortho', 'orthobw', 'relief'] as const;
+/** The default strength (percent) of a far-view effect. A token without a value means this. Ranges: `FX_MAX`. */
+export const FX_DEFAULT = 100;
+export const FX_MAX = { contours: 100, ortho: 100, relief: 200 } as const;
+const fxPct = (v: number | undefined, max: number): number => Math.min(max, Math.max(0, Math.round(v ?? FX_DEFAULT)));
+
 export const OSM_REF = /^((node|way|relation)\/\d+|eub\/[A-Za-z0-9_.-]+)$/;
 
 /** `f=` value of a link. Encoded: a photo code can hold an apostrophe or a space (contract v2.34). */
@@ -40,7 +47,15 @@ export function encodeHash(s: ViewState): string {
   else if (s.selected !== null) parts.push(`s=${s.selected}`);
   if (s.overlay !== 'none') parts.push(`o=${s.overlay}`);
   if (s.off?.length) parts.push(`x=${s.off.join(',')}`);
-  const ls = [...(s.layersOff ?? []), ...(s.layers ?? [])]; // route kinds that are off (area scene) and information layers that are on: disjoint ids, one key
+  const fx = s.fx ?? {};
+  const tok = (name: string, v: number | undefined, max: number): string => (fxPct(v, max) === FX_DEFAULT ? name : `${name}:${fxPct(v, max)}`);
+  const far = [
+    ...(s.contours ? [tok('contours', fx.contours, FX_MAX.contours)] : []),
+    ...(s.ortho ? [tok('ortho', fx.ortho, FX_MAX.ortho)] : []),
+    ...(s.ortho && fx.orthoBw ? ['orthobw'] : []),
+    ...(fx.relief !== undefined && fxPct(fx.relief, FX_MAX.relief) !== FX_DEFAULT ? [`relief:${fxPct(fx.relief, FX_MAX.relief)}`] : []),   // on by default: only a change is written (0 = off)
+  ];
+  const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
   if (ls.length) parts.push(`l=${ls.join(',')}`);
   if (s.photo) parts.push(`f=${encodePhotoId(s.photo)}`);
   if (s.winter) parts.push('w=1');
@@ -80,10 +95,30 @@ export function decodeHash(hash: string): Partial<ViewState> {
   const off = (params.get('x') ?? '').split(',').filter((v, i, a): v is AerialOff => AERIAL_OFF.includes(v as AerialOff) && a.indexOf(v) === i);
   if (off.length) out.off = off;
   const layerKeys = LAYERS.map((l) => l.key);
-  const l = (params.get('l') ?? '').split(',').filter((v, i, a) => /^[a-z0-9-]{1,40}$/.test(v) && a.indexOf(v) === i);
+  // A token is `id` or `id:percent` (brief T07 part E). The value counts for the far-view tokens only; a token without a value means 100.
+  const raw = (params.get('l') ?? '').split(',').filter((v) => /^[a-z0-9-]{1,40}(:\d{1,3})?$/.test(v));
+  const value = new Map<string, number | undefined>();
+  for (const t of raw) {
+    const [id, v] = t.split(':') as [string, string | undefined];
+    if (!value.has(id)) value.set(id, v === undefined ? undefined : Number(v));
+  }
+  const l = [...value.keys()];
   const layersOff = l.filter((v): v is LineKind => layerKeys.includes(v as LineKind));
   if (layersOff.length) out.layersOff = layersOff;
-  const info = l.filter((v) => !layerKeys.includes(v as LineKind));
+  const fx: NonNullable<ViewState['fx']> = {};
+  const pick = (id: 'contours' | 'ortho' | 'relief'): number | undefined => (value.has(id) ? fxPct(value.get(id), FX_MAX[id]) : undefined);
+  if (l.includes('contours')) {
+    out.contours = true;
+    fx.contours = pick('contours');
+  }
+  if (l.includes('ortho')) {
+    out.ortho = true;
+    fx.ortho = pick('ortho');
+  }
+  if (l.includes('orthobw')) fx.orthoBw = true;
+  if (l.includes('relief')) fx.relief = pick('relief');
+  if (Object.keys(fx).length) out.fx = fx;
+  const info = l.filter((v) => !layerKeys.includes(v as LineKind) && !(FAR_TOKENS as readonly string[]).includes(v));
   if (info.length) out.layers = info;
   const f = params.get('f');
   if (f && f.length <= 200 && !/[\u0000-\u001f]/.test(f)) out.photo = f;      // contract v2.34: an unknown id is ignored when the link opens

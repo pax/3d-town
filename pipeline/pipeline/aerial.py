@@ -681,12 +681,124 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
             **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
+GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the ground photo of an area scene
+GROUND_QUALITY = 80         # WebP quality
+
+
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None):
+    """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
+    metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
+    `Ortho.px / 2`). Row 0 is the north edge.
+    `shift` (east, north) in metres (brief T07 part D): the shift that `fit_shift` finds, that is, the image shows what lies at the OSM position plus `shift`. The crop starts that far
+    away, in whole source pixels, so that the image meets the OSM lines. `reference` (brief T07 part D): the RGBA array of the overview land cover texture (alpha = wooded share).
+    With it, the photo gets a colour grade (`grade_ground`) so that the wooded and the open ground have the palette tones. Return {"webp": bytes,
+    "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side, "quality", "pinned": [...], "date", "shift_m", "grade"}."""
+    import io
+    ortho = Ortho(town_id)
+    k = int(round(px_m / ortho.px))
+    n = int(round(size_m / px_m))
+    half = size_m / 2
+    c0, r0 = int(round((e0 - half + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + half + shift[1])) / ortho.px))
+    if c0 < 0 or r0 < 0 or c0 + n * k > ortho.rgb.shape[1] or r0 + n * k > ortho.rgb.shape[0]:
+        raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene square")
+    out = np.zeros((n, n, 3), np.uint8)
+    for i in range(0, n, 128):          # bands: the float copy of the whole crop would need 2 GB
+        j = min(n, i + 128)
+        band = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + n * k].astype(np.float32)
+        out[i:j] = np.rint(band.reshape(j - i, k, n, k, 3).mean((1, 3))).astype(np.uint8)
+    grade = None
+    if reference is not None:
+        out, grade = grade_ground(out, reference)
+    buf = io.BytesIO()
+    Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
+    return {"webp": buf.getvalue(), "box": (-half, -half, half, half), "px_m": px_m, "size": n, "quality": quality, "pinned": ortho.files, "date": ortho.date,
+            "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade}
+
+
+GRADE_WOODED = 200          # alpha of the land cover texture from this value: wooded ground
+GRADE_GAMMA = (0.8, 1.6)    # limits of the tone curve exponent
+
+
+def grade_ground(img, reference):
+    """Brief T07 part D item 4a: colour of the ground photo. The photo is bluish and dark (measured on Poiana Brașov: wooded ground R 62 G 80 B 87 against the palette
+    forest 86 120 76). For each channel, `y = 255 * (gain * x / 255) ** gamma`: the two numbers are chosen so that the mean of the wooded ground of `img` meets the mean of the
+    wooded ground of `reference` (the overview land cover texture, RGBA, alpha = wooded share) and, as far as the limits of gamma allow, the mean of the open ground meets
+    the open palette too. The curve is smooth and monotone: no detail of the photo is lost. Return (graded image, {"gain", "gamma", "wooded": {...}, "open": {...}} as measured)."""
+    from PIL import Image as _I
+    n = img.shape[0]
+    ref = np.dstack([np.asarray(_I.fromarray(np.ascontiguousarray(reference[..., k])).resize((n, n), _I.BILINEAR)) for k in range(4)]).astype(np.float64)      # each channel alone: PIL resizes RGBA with premultiplied alpha
+    wood = ref[..., 3] >= GRADE_WOODED
+    opn = ~wood
+    x = img.astype(np.float64)
+    xw, xo = x[wood].mean(0), x[opn].mean(0) if opn.any() else x[wood].mean(0)
+    tw, to = ref[wood][:, :3].mean(0), (ref[opn][:, :3].mean(0) if opn.any() else ref[wood][:, :3].mean(0))
+    gain, gamma = np.ones(3), np.ones(3)
+    for k in range(3):
+        g = (np.log(tw[k]) - np.log(to[k])) / (np.log(xw[k]) - np.log(xo[k])) if abs(np.log(xw[k]) - np.log(xo[k])) > 0.02 else 1.0
+        g = float(np.clip(g, *GRADE_GAMMA))
+        gamma[k] = g
+        lo, hi = 0.2, 6.0       # the mean of the curve is not the curve of the mean: the gain is found by bisection, so that the wooded mean meets its target (90 % of the scene)
+        xs = x[wood][::7, k]
+        for _ in range(40):
+            gain[k] = (lo + hi) / 2
+            if (255.0 * np.power(np.clip(gain[k] * xs / 255.0, 0, 1), g)).mean() < tw[k]:
+                lo = gain[k]
+            else:
+                hi = gain[k]
+    y = np.clip(255.0 * np.power(np.clip(gain * x / 255.0, 0, 1), gamma), 0, 255)
+    out = np.rint(y).astype(np.uint8)
+    rep = lambda a: [round(float(v), 1) for v in a]
+    return out, {"gain": rep(gain), "gamma": rep(gamma), "before": {"wooded": rep(xw), "open": rep(xo)},
+                 "after": {"wooded": rep(y[wood].mean(0)), "open": rep(y[opn].mean(0)) if opn.any() else None},
+                 "palette": {"wooded": rep(tw), "open": rep(to)}}
+
+
+def ground_shift_mean(groups):
+    """Brief T07 part D item 4b: one shift for the whole image, the mean of the trusted fits of `ground_shift` weighted by their outline points. Return (east, north, used groups)
+    or (0, 0, 0) when no fit is trusted."""
+    ok = [g for g in groups if g["trusted"]]
+    if not ok:
+        return 0.0, 0.0, 0
+    w = np.array([g["points"] for g in ok], float)
+    return float(np.average([g["dx"] for g in ok], weights=w)), float(np.average([g["dy"] for g in ok], weights=w)), len(ok)
+
+
+def ground_shift(ortho, e0, n0, rings, groups=3, seed=1, pad_m=80.0):
+    """Brief T07 part C item 5: the shift of the image against the OSM building outlines (`rings`, local metres) at `groups` places, by the fit of brief 34 (`fit_shift`).
+    The outlines are grouped by k-means on their centres, and each fit reads only the crop of the image round its group (the gradient of the whole window needs several GB).
+    Return [{"centre": [x, y], "outlines": n, ...fit_shift result}]."""
+    from types import SimpleNamespace
+    from scipy.cluster.vq import kmeans2
+    centres = np.array([[r.centroid.x, r.centroid.y] for r in rings])
+    _, label = kmeans2(centres, groups, seed=seed, minit="++")
+    h, w = ortho.rgb.shape[:2]
+    out = []
+    for g in range(groups):
+        sel = [r for r, lab in zip(rings, label) if lab == g]
+        if not sel:
+            continue
+        x0, y0, x1, y1 = shapely.total_bounds([r for r in sel])
+        c0, c1 = max(0, int((x0 + e0 - pad_m - ortho.xmin) / ortho.px)), min(w, int(math.ceil((x1 + e0 + pad_m - ortho.xmin) / ortho.px)))
+        r0, r1 = max(0, int((ortho.ymax - (y1 + n0 + pad_m)) / ortho.px)), min(h, int(math.ceil((ortho.ymax - (y0 + n0 - pad_m)) / ortho.px)))
+        sub = SimpleNamespace(rgb=ortho.rgb[r0:r1, c0:c1], px=ortho.px, xmin=ortho.xmin + c0 * ortho.px, ymax=ortho.ymax - r0 * ortho.px)
+        sub.xmax, sub.ymin = sub.xmin + (c1 - c0) * sub.px, sub.ymax - (r1 - r0) * sub.px
+        sub.to_px = lambda x, y, sub=sub: ((np.asarray(x) - sub.xmin) / sub.px, (sub.ymax - np.asarray(y)) / sub.px)
+        c = centres[label == g].mean(0)
+        out.append({"centre": [round(float(c[0])), round(float(c[1]))], "outlines": len(sel), **fit_shift(sub, sel, e0, n0)})
+    return out
+
+
 def credit_entry(stats):
-    """The `manifest.sources` entry of the imagery."""
+    """The `manifest.sources` entry of the imagery. `stats["ground_photo"]` (brief T07): the release holds a down-sampled copy of the image, not only values read from it."""
+    photo = stats.get("ground_photo")
+    changes = ("Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
+               "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat")
+    if photo:
+        changes = (f"Imaginea terenului (stratul „Ortofoto”): ortofotografia redusă la {photo['px_m']:g} m pe pixel și comprimată (WebP), afișată ca textură a terenului; "
+                   "pixelii imaginii sunt păstrați în fișierul ortho.webp" + ("; " + changes if stats.get("by_result") is not None else ""))
     return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
             "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
-            "changes": "Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
-                       "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat",
+            "changes": changes,
             "caveat": "setul de date are licența CC BY 4.0; serviciul de afișare nu declară o licență proprie",
             **({"changes_trees_green": "Copaci și verdeața curților: pozițiile coroanelor și petele verzi de teren citite din imagine (mască de vegetație, fără "
                                        "umbre) și desenate ca geometrie; niciun pixel din imagine nu este păstrat"} if stats.get("trees_green") else {})}
