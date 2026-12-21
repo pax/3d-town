@@ -13,7 +13,8 @@ Read first: contract v2.34, v2.23, v2.30; `viewer/src/layers.ts` (pins, menu row
 5. **"Privește în direcția fotografiei"** on a photo with a bearing: the camera turns to that bearing at the lowest tilt, with the centre a little in front of the camera point. The scene camera is orthographic: this gives the direction, not the exact picture. Do not add a perspective camera.
 6. **Link key `f=<photo id>`** opens a photo. Encode it: a code can hold an apostrophe (`1_SLM_0022_anii'70`). An unknown id is ignored.
 7. Texts from the catalogue are data: write them with `textContent`, never as HTML. A `url` passes `safeHttp`.
-8. **Tests:** unit tests for sorting, the cone direction, the link round trip; e2e on `fixture-tiled` for the switch, a marker click, the building card section, a camera photo, `f=`. The existing e2e passes on `fixture` and `fixture-tiled`.
+8. **Demo positions**: the line on the screen, the card text and the style by contract. The line must also stand on the phone and must not hide other controls.
+9. **Tests:** unit tests for sorting, the cone direction, the link round trip; e2e on `fixture-tiled` for the switch, a marker click, the building card section, a camera photo, `f=`. The existing e2e passes on `fixture` and `fixture-tiled`.
 
 UI text is Romanian: short sentences, one term for each concept ("fotografie", not "poză" or "imagine", for the record).
 

@@ -444,7 +444,7 @@ Input: the JSON files of the photo catalogue Pixeldust (another team; `public/da
 
 Each photo can have two independent positions (owner, 2026-12-21): the **camera** (where the photographer stood) and the **subject** (the building or the place in the photo). One can exist without the other, and one never overwrites the other. The goal is to have both for every photo.
 
-- **`town.yaml`:** optional `photos: {source: pixeldust, approval?: {by, date, scope, note}}`. Absent = no photos.
+- **`town.yaml`:** optional `photos: {source: pixeldust, approval?: {by, date, scope, note}, demo_positions?: true}`. Absent = no photos.
 - **Commands:** `photos-pin <town.yaml>` copies the two files to `sources/photos/` and pins them by sha256 (root: env `PIXELDUST_DATA`, default `~/devbox/pixeldust/public/data`). `photos <town.yaml> [--out <release>]` writes only `photos.json` and its manifest entries into an existing release, so that new catalogue data needs no full build. `build` calls the same function: both ways give identical bytes of `photos.json`.
 - **Local files**, both optional, in `towns/<id>/overrides/`:
   - `photo-places.yaml`: `{<place id>: {osm?, lat?, lng?, lost?, status: proposed|checked, note}}`, for entities (`E-…`) and streets (`S-…`).
@@ -464,6 +464,11 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
   - `title`: the description, else the address with the old street name, else the title of the first place, else "Fotografie fără descriere".
   - Never exported: the old file name (`oldName`, `oldNameClean`), `search`, `flags`, `extra`, `row`, and any unknown field.
   - `image` is a reserved key. The proof of concept writes no picture and no link to one.
+- **Demo positions** (owner, 2026-12-21, to show the catalogue team how the layer will look): with `demo_positions: true`, each photo without a camera or without a subject gets an invented one, with `"position": "demo"` (an invented bearing: `"bearing_from": "demo"`).
+  - A real value, from the catalogue or a local file, always wins; the demo fills only what is missing. The invented values are a fixed function of the photo id: two builds are identical, and a new photo does not move the others.
+  - Subject known: the camera stands 25 to 80 m away on a street, looks at the subject, and is not inside a building. Subject unknown: a named building near a street of the old town, then the camera by the same rule. A photo linked to a street uses that street. A lost place without a position gets a demo point, and its place record too (`"position": "demo"`).
+  - The file has `"demo": true` and `counts.demo` (photos with at least one invented value); the other counts count real values only. The invented values are never written to a local file or an export.
+  - Viewer: while the layer is on and `demo` is true, a line on the screen says "Poziții demonstrative: locurile și unghiurile marcate sunt inventate". The card of a photo or a place with an invented value says "poziție demonstrativă (inventată)". A demo marker and cone have their own style. A building card lists a photo with a demo subject only under the heading "Exemplu demonstrativ".
 - **Licence gate:** `scripts/deploy.sh` refuses a release that has `photos.json` without `approval`. The gate covers the texts too: they are the work of the catalogue team.
 - **Viewer:** a switch "Fotografii istorice" in "Straturi", id `photos` in the link key `l=`, off by default. Link key `f=<photo id>` opens a photo.
   - A place marker carries its number of photos, also on a place joined to a building. This is an exception to v2.30 (no circle on a joined feature): without a marker nobody finds the buildings that have photos. Marker styles: standing, lost ("dispărut"), approximate (hollow).
