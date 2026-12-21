@@ -99,6 +99,13 @@ def test_within_is_location_not_identity():
     assert church.name == "Biserica Neagră" and not church.tags              # the building keeps its identity
 
 
+def test_within_needs_a_precise_point():
+    b = _b(1, box(0, 0, 10, 10), "way/1")
+    a, c, d, e = _f(p=Point(5, 5), precision_m=450), _f(p=Point(5, 5), precision_m=20), _f(p=Point(5, 5)), _f(p=Point(5, 5), precision_m=None)
+    join_all([a, c, d, e], [b], {})
+    assert [x.get("join") for x in (a, c, d, e)] == [None, "within", "within", "within"]
+
+
 def test_within_tie_takes_the_lowest_fid():
     a, b = _b(9, box(0, 0, 10, 10), "way/9"), _b(4, box(0, 0, 10, 10), "way/4")
     f = _f(p=Point(5, 5))

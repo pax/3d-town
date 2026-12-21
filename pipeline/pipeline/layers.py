@@ -183,6 +183,9 @@ def _other_name(b, title):
     return bool(name) and not (_words(name) & _words(title))
 
 
+WITHIN_MAX_PRECISION_M = 50.0      # assumed value (overseer, 2026-12-21): a point that GISint marks as off by more than this joins by no position
+
+
 def join_all(feats, buildings, outline_tags):
     """Set `fid` and `join` on each feature dict (keys `osm`, `lmi`, `coord_quality`, `p` = Point in local metres). First rule that
     matches: osm, lmi, inside (exact points only), within (any quality, v2.29: located in, not identity). Return the Counter-like dict of joins."""
@@ -213,7 +216,7 @@ def join_all(feats, buildings, outline_tags):
                    and not _other_name(order[i], f.get("title"))]
             if ins:
                 hit, how = order[min(ins, key=lambda i: (polys[i].area, order[i].fid))], "inside"
-        if hit is None:
+        if hit is None and not ((f.get("precision_m") or 0) > WITHIN_MAX_PRECISION_M):
             # v2.29: any point in an outline (not a context volume) belongs to the smallest such building; no code or name guard,
             # because `within` claims the place only
             cov = [i for i in tree.query(f["p"]) if order[i].kind != "context" and polys[i].covers(f["p"])]
