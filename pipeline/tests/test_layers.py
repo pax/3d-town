@@ -106,6 +106,16 @@ def test_within_needs_a_precise_point():
     assert [x.get("join") for x in (a, c, d, e)] == [None, "within", "within", "within"]
 
 
+def test_within_takes_a_point_by_the_facade_to_the_nearest_building():
+    a, b = _b(1, box(0, 0, 10, 10), "way/1"), _b(2, box(14, 0, 24, 10), "way/2")
+    ctx = _b(3, box(-12, 0, -2, 10), "way/3")
+    ctx.kind = "context"
+    near_a, near_b, far, by_ctx, vague = _f(p=Point(11.5, 5)), _f(p=Point(12.5, 5)), _f(p=Point(5, 16)), _f(p=Point(-1.5, 5)), _f(p=Point(11, 5), precision_m=450)
+    join_all([near_a, near_b, far, by_ctx, vague], [a, b, ctx], {})
+    # 1.5 m from a; 1.5 m from b; 6 m away: free; 0.5 m from a context volume but 1.5 m from a: a; a vague point: free
+    assert [(x.get("fid"), x.get("join")) for x in (near_a, near_b, far, by_ctx, vague)] == [(1, "within"), (2, "within"), (None, None), (1, "within"), (None, None)]
+
+
 def test_within_tie_takes_the_lowest_fid():
     a, b = _b(9, box(0, 0, 10, 10), "way/9"), _b(4, box(0, 0, 10, 10), "way/4")
     f = _f(p=Point(5, 5))

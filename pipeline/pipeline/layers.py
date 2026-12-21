@@ -183,6 +183,8 @@ def _other_name(b, title):
     return bool(name) and not (_words(name) & _words(title))
 
 
+_FREE_DIST = []
+WITHIN_NEAR_M = 5.0      # assumed (half a narrow street): a point this close to an outline joins it by `within`
 WITHIN_MAX_PRECISION_M = 50.0      # assumed value (overseer, 2026-12-21): a point that GISint marks as off by more than this joins by no position
 
 
@@ -222,12 +224,19 @@ def join_all(feats, buildings, outline_tags):
             cov = [i for i in tree.query(f["p"]) if order[i].kind != "context" and polys[i].covers(f["p"])]
             if cov:
                 hit, how = order[min(cov, key=lambda i: (polys[i].area, order[i].fid))], "within"
+            else:       # a point on the pavement by the facade: the nearest outline within WITHIN_NEAR_M (overseer, 2026-12-21)
+                near = [(polys[i].distance(f["p"]), order[i].fid, i) for i in tree.query(f["p"].buffer(WITHIN_NEAR_M)) if order[i].kind != "context"]
+                near = [t for t in near if t[0] <= WITHIN_NEAR_M]
+                if near:
+                    hit, how = order[min(near)[2]], "within"
         if hit is not None:
             rp = hit.poly.representative_point()
             f["fid"], f["join"], f["top"], f["rp"] = hit.fid, how, hit.height_m, (rp.x, rp.y)
             n[how] += 1
         else:
             n["free"] += 1
+            if polys and os.environ.get("LAYERS_FREE_DIST"):       # debug: how far the free points lie from the nearest outline
+                _FREE_DIST.append(round(float(polys[int(tree.nearest(f["p"]))].distance(f["p"])), 1))
     return n
 
 
