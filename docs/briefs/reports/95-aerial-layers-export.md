@@ -38,7 +38,7 @@ The aerial stage fits the photo to the OSM outlines (scene shift, then a field o
 ## Checks
 
 - Normal build of Brașov (`build --out .../work/brief-95/build-brasov`, 202 s) with the changed code: `overview.glb`, `buildings.json`, `layers.json`, `info.json` and all 25 tiles are byte-identical to `/Users/pax/xdev/l/3d-town/viewer/public/towns/brasov/`.
-- Tests: PYTEST_COUNTS_PLACEHOLDER
+- Tests: full suite 690 passed, 31 skipped (20 min; no flake this time); new file 4 passed.
 
 ## Hand check of 100 crowns (seed 95, `random.Random(95).sample`)
 
@@ -73,4 +73,4 @@ Share of trees: 51 % (unclear counted as not trees; at most 59 % if every unclea
 
 ## For GISint
 
-Copy from `/Volumes/geana/NAS-devbox/3d-cities/work/aerial-layers/brasov/` (six files: three `.geojson` and three `.meta.json`; pin each by the SHA-256 in its meta). Code commit: COMMIT_PLACEHOLDER (branch `brief-95` of `/Users/pax/xdev/l/3d-town`, worktree `.claude/worktrees/agent-aded61230b247a18a`).
+Copy from `/Volumes/geana/NAS-devbox/3d-cities/work/aerial-layers/brasov/` (six files: three `.geojson` and three `.meta.json`; pin each by the SHA-256 in its meta). Code commit: ced2a08 or the commit that adds this line (see the branch head) (branch `brief-95` of `/Users/pax/xdev/l/3d-town`, worktree `.claude/worktrees/agent-aded61230b247a18a`).
