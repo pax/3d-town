@@ -195,6 +195,21 @@
       45.65469
     ]
   },
+  "gedtm30_bucegi_window.tif": {
+    "bytes": 1571735,
+    "date": "2026-12-21",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "126b2dd7e4f3a470442500c9ca5fbb928336e46a67aac50dfedc12cbab2e6b30",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.316183,
+      45.337612,
+      25.564197,
+      45.512256
+    ]
+  },
   "gedtm30_cluj_window.tif": {
     "bytes": 9211,
     "date": "2026-12-14",
@@ -223,6 +238,21 @@
       44.165686,
       28.670277,
       44.182593
+    ]
+  },
+  "gedtm30_fagaras-piece_window.tif": {
+    "bytes": 1927434,
+    "date": "2026-12-21",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "94ef010e3dc7997ad1a3a19da611c0da6aa3c51d6c7c851d861c752e0153d093",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.522675,
+      45.493667,
+      24.796859,
+      45.68617
     ]
   },
   "gedtm30_fagaras_window.tif": {
@@ -283,6 +313,21 @@
       47.04941,
       21.936727,
       47.060054
+    ]
+  },
+  "gedtm30_piatra-craiului_window.tif": {
+    "bytes": 1546295,
+    "date": "2026-12-21",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "5cab0dbb1c708f8aa5daa828ee1d6b562407f1cf33e268f1027615da530559e6",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.081356,
+      45.422865,
+      25.329025,
+      45.597001
     ]
   },
   "gedtm30_ploiesti_window.tif": {

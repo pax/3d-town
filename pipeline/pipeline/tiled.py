@@ -55,6 +55,15 @@ def assign_tiles(buildings, tiling: Tiling):
     return counts
 
 
+def _clip(geom, x0, y0, x1, y1):
+    """`shapely.clip_by_rect`. A sliver that GEOS refuses ("Invalid number of points in LinearRing", Bucegi) is cut with a full intersection of the repaired geometry.
+    A sound geometry takes the first path, so no other release changes."""
+    try:
+        return shapely.clip_by_rect(geom, x0, y0, x1, y1)
+    except shapely.errors.GEOSException:
+        return shapely.intersection(shapely.make_valid(geom), shapely.box(x0, y0, x1, y1))
+
+
 def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None, lifts=()):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
@@ -73,7 +82,7 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
         for layer, key, geom, dy in surfaces:
             if geom is None or geom.is_empty:
                 continue
-            part = shapely.clip_by_rect(geom, x0, y0, x1, y1)
+            part = _clip(geom, x0, y0, x1, y1)
             if not part.is_empty:
                 v, f = terrain.drape(part, dy)
                 layers[layer].add(v, f, PALETTE[key])

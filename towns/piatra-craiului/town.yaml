@@ -1,0 +1,17 @@
+# Piatra Craiului: an area scene (kind: area, docs/specs/trails.md; brief T09).
+# Centre and size: chosen from OSM (report T09 part A): a 19 km square holds 97 % of the 199 km of local hiking-route ways that touch the ridge
+# (21 km: 100 %; 17 km: 94 %). It holds the main ridge (La Om 2,238 m to Piatra Mică), Zărnești, Plaiul Foii, Curmătura, Brusturet.
+# Outside: Podu Dâmboviței and Rucăr (south), the Moieciu side, the Bran town, the E8 stretch west of Plaiul Foii.
+id: piatra-craiului
+name: Piatra Craiului
+kind: area
+centre: {lon: 25.2050, lat: 45.5100}
+size_m: 19000        # an odd multiple of tile_m (19 x 1000)
+tile_m: 1000
+buffer_m: 0
+forest: true
+eubucco_region: RO12   # Zărnești lies in Brașov county; the Argeș side holds no village
+seed: 1
+home_camera: {bearing: 310, tilt: 40, zoom: 0.13, target: [500, -1500]}   # the camera stands south-east of the ridge and looks north-west; the target lies on the ridge near La Om
+layers: [osm-water, uat-ancpi, protected-areas]   # information layers from GISint (contract v2.23, v2.27); the national park border comes from protected-areas
+terrain: {source: gedtm30, cell_m: 20}
