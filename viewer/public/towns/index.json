@@ -8,6 +8,7 @@
   {"id": "sighisoara", "name": "Sighișoara"},
   {"id": "cluj", "name": "Cluj-Napoca"},
   {"id": "constanta", "name": "Constanța", "related": ["constanta-port", "mamaia"]},
+  {"id": "constanta-port", "name": "Constanța — Portul", "kind": "area", "tag": "port"},
   {"id": "mamaia", "name": "Mamaia", "kind": "area", "tag": "litoral"},
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
@@ -23,6 +24,5 @@
   {"id": "viscri", "name": "Viscri"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
-  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
-  {"id": "constanta-port", "name": "Constanța — Portul", "kind": "area", "tag": "port", "draft": true}
+  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"}
 ]

@@ -600,6 +600,15 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - v2.38 (2026-12-22, track T, brief T09, proposed): an area scene may be a rectangle: `size_m` as `[width, depth]`, `tiles.grid` `[nx, ny]`, `overview-terrain.bin` with `ny` at offset 6, the cover texture at most 8,192 px on the long side; the viewer limits follow the rectangle.
 - v2.40 (2026-12-22, accepted, brief 100): `aerial.ground_grade` (`palette`, `none`, `neutral`), `files.ortho.grade.mode`, `files.ortho.nodata_share`; `files.ortho.size` as `[width, height]` for a rectangle.
 
+## v2.42: ground photo by tile, and the highlight bend of the neutral grade (brief 105, 2026-12-22)
+
+- **`town.yaml`: `aerial.ground_tiles_px_m`** (number, optional): for `kind: area` with `ground_photo: true`. Absent: no tile photos. It must be a whole number of source pixels (0.5 m), and the tile must be a whole number of its pixels.
+- **Files.** `ortho-tiles/<tile id>.webp`, one for each scene tile, on the exact tile square (`tiles.list[].bounds`), row 0 north. A tile fully without photo has no file.
+- **Manifest.** `files.ortho.tiles`: `{px_m, files: {<tile id>: {path, sha256, bytes}}}`. The key is absent without tile photos.
+- **Place and colour** are those of `ortho.webp`: the same shift, tone curve and no-data areas. No tile has its own grade.
+- **Viewer.** With the layer "Ortofoto" on, the ground of a loaded detail tile samples its tile photo. Until it is ready, when it fails, and in the far view, the ground samples `ortho.webp`. With the layer off no tile photo is loaded. `?orthotiles=0` in the page address keeps the whole-scene photo only (for a comparison).
+- **`ground_grade: neutral`** (v2.40) bends the tones above `grade.knee` (140 of 255), when the curve would pass 255. Pale ground keeps its detail. A release built before this version has no `knee`.
+
 ## v2.41: related scenes in `towns/index.json` (brief 104, 2026-12-22)
 
 - **`towns/index.json`:** an entry may carry `related: ["<id>", ...]`, the ids of scenes that cover the same ground. The viewer shows the link in both directions when either entry names the other; a draft or an unknown id is not shown. The menu section "În apropiere" opens the other scene on the same EPSG:3844 point (`origin.east`/`north` plus the camera target, `z = -north`) when it lies inside that scene's `size_m` box, and at its home view otherwise.
@@ -614,3 +623,4 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - **The markings are a drawing convention, not data.** OSM holds `lane_markings` on 1 to 3 % of the road km. The lines come from the class, `lanes` and `oneway`. Rule table: no line on service, living_street, pedestrian, track, link roads, stone or earth roads, bridges, or where `lane_markings=no`; `oneway` yes with `lanes` >= 2: dashed lane lines; two-way with `lanes` = 1: none; two-way with `lanes` >= 4: double solid; otherwise by class: motorway and trunk double solid, primary solid single, secondary and tertiary dashed, residential and unclassified dashed only when `lanes` >= 2 is tagged. Dash 3 m on, 6 m off. Line width 0.25 m (double: two lines of 0.25 m with a 0.25 m gap). Each line stops 8 m before a node that another carriageway uses (two ways of one class that meet end to end are one street, not a junction). No zebra crossings.
 - **Viewer:** a release with `manifest.roads` shows the row "Drumuri" beside "Ortofoto" in the menu, on by default. It hides `roads_top` and `road_marks` (in a town: the pavements and markings; in an area scene: the carriageways over the photo too). The state is not in the link.
 - **Size (measured, brief 107 report):** the two layers add 3.8 % (Poiana Brașov) and 7.5 % (Constanța) to the tile bytes; 1 tile in each scene grows by more than 10 %.
+- v2.42 (2026-12-22, accepted, brief 105): `aerial.ground_tiles_px_m`, `ortho-tiles/`, `files.ortho.tiles`; `grade.knee` in the neutral grade.

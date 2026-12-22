@@ -112,6 +112,7 @@ for t in towns:
     if os.environ.get("ALLOW_PRIVATE") != "1" and (m["files"].get("tracks") or m.get("private") or os.path.exists(os.path.join(root, "tracks.json"))):
         print(f"{t:12} REFUSED: the release has private tracks (files.tracks or tracks.json). Use a public release, or --allow-private (tracks.json is never sent)."); bad += 1; continue
     files = list(m["files"].values()) + list((m.get("tiles") or {}).get("list", []))
+    files += (((m["files"].get("ortho") or {}).get("tiles") or {}).get("files") or {}).values()     # one ground photo for each tile (contract v2.42)
     errs = []
     raw = gz = 0
     for f in files:
