@@ -273,8 +273,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Brief T05: polish batch (lift clearance, winter bands, label collision, elevation profile, route framing, legend, fixture) (2026-12-19).
 - [x] Brief T06: own GPX tracks as a private heat overlay (`trails.md` §12; guide `docs/guide/own-tracks.md`), tested with synthetic tracks only (2026-12-19).
 - [ ] Own tracks, left: test with real GPX (type codes, jump rule, 200 m trim circle); FIT and TCX; with `--allow-private` the manifest on the host still lists `tracks.json`; frame time with 200 activities in motion.
-- [x] Brief 108: encrypted layer of own popular segments for friends, six area scenes, link key `h=` (contract v2.44 proposed; branch `friends-layer`, 2026-12-22; not merged, not on the host).
-- [ ] Waits for owner: friends layer — merge, upload with `deploy.sh --friends`, look at `clusters-outside.geojson` before the first link, judge the colours against the trail marks (report 108).
+- [x] Brief 108: encrypted layer of own popular segments for friends, six area scenes, link key `h=` (contract v2.44; merged to local `main` 2026-12-22; not on the host).
+- [ ] Waits for owner: friends layer — the yes for the upload (`deploy.sh --friends`; the viewer goes too), and whether the pistes and lift bases of Poiana Brașov may show (they are hidden now as places of repeated starts).
 - [x] The step between the overview and a loaded tile: land cover texture and canopy grain (brief T07, `trails.md` §13).
 - [x] T07 follow-up: tree patch edge, contour lines, skirt, photo colour and shift (part D); sliders and grey switch (part E) (2026-12-21, `trails.md` section 13).
 - [ ] T07 left: frame time and pictures on a real GPU; shrink the overview (+322 KB gzip over the 1.0 MB target; UV from the world position would save about 60 KB); `ortho.webp` is 4.2 MB (a lower quality or 3 m for one pixel would cut it); the photo is 4 to 5 m off OSM far from the resort (a shift field needs more outlines or the roads); open ground of the photo is bluer than the palette; a thin dark seam where tile and overview terrain differ in height.

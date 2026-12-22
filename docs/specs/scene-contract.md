@@ -614,7 +614,7 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - **`towns/index.json`:** an entry may carry `related: ["<id>", ...]`, the ids of scenes that cover the same ground. The viewer shows the link in both directions when either entry names the other; a draft or an unknown id is not shown. The menu section "În apropiere" opens the other scene on the same EPSG:3844 point (`origin.east`/`north` plus the camera target, `z = -north`) when it lies inside that scene's `size_m` box, and at its home view otherwise.
 - v2.42 (2026-12-22, accepted, brief 105): `aerial.ground_tiles_px_m`, `ortho-tiles/`, `files.ortho.tiles`; `grade.knee` in the neutral grade.
 
-## v2.44: area scenes — the friends layer (proposed 2026-12-22, brief 108; v2.43 is taken by the draft of brief 107)
+## v2.44: area scenes — the friends layer (accepted 2026-12-22, brief 108)
 
 The layer shows the popular segments of the owner's own tracks to people who have a link with a key. The viewer is public, so the data file is encrypted. No manifest lists it.
 
