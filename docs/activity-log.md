@@ -1291,3 +1291,10 @@
 - **How:** the style is code, not pixels of his sheets: tile rows, broken stones, hatching and grass marks are fixed to the model in metres; a second render pass gives contours with an uneven, slightly shaky pen; shade is lavender-grey, sun is cream; the neighbours fade into the paper. `build.py` puts the surface kind in the vertex alpha.
 - **Hard:** pen width must follow the angle of a face (one derivative for each direction); with one width for both, thin strokes became bricks on oblique walls. Pen width also follows the scale, or the ink fills the picture on a phone.
 - **Decided:** the page says "In the manner of Radu Oltean, not a work by him". His approval covers an experiment; a public version needs his yes. Not measured: frame time on a phone or a weak GPU (the page draws only when the view changes).
+
+### 2026-12-23 — Biertan: both versions on the preview host (session 3d-monuments)
+
+- **Done:** owner: "publish both versions on lab.gov2.ro", then "can't we put it inside ro3d". The folder is `lab.gov2.ro/ro3d/biertan/` (`index.html`, `drawing.html`), behind the login of `ro3d`. The claude.ai page is deleted on the owner's word.
+- **Measured:** at the first address, `/biertan/` without a login (public for a few minutes, now 404), both pages loaded in a browser in 3.6 s without errors, from one host only; the GLB is 0.72 MB compressed. After the move: files identical by checksum, 401 without a login. Not tested after the move: the pages behind the login.
+- **Hard:** `ro3d/.htaccess` keeps `.glb` and `.js` for a year. `site/.htaccess` sets `no-cache` for this folder, because its file names do not change with the content.
+- **Upload again:** `rsync -rlzc --chmod=D755,F644 --exclude .DS_Store site/ <target>/biertan/`. `scripts/deploy.sh` does not know this folder and does not delete it.
