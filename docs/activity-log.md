@@ -1267,3 +1267,4 @@
 - **Measured:** pytest 765 passed, 31 skipped; vitest 201; e2e passes on `fixture` and `fixture-area`; `friends-e2e.mjs` passes. `.bin` 22 to 181 KB.
 - **Hard:** `vite build` copies `public/friends` into `dist/`, so the viewer upload would have sent the files without the flag. The upload step now excludes the folder. The existing e2e needs the real release of the first town in `index.json`.
 - **Decided:** the key stays in the address bar only; `boot.ts` puts it back after each link in the page. The alternative, a memory in the script, loses it at each reload.
+- **Review (2026-12-22):** the counts could not be read among the trail marks, which use the same colours. The marks, the bike trails and the pistes now start off for a friends link. Merged to local `main`; the friends e2e, 201 Vitest tests and the type check pass. No key and no plain file is in git.
