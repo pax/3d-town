@@ -133,6 +133,7 @@ from pipeline.layers import polygon_layer, polygon_record
 
 class _Flat:
     half = 100.0
+    cell = 10.0
 
     def height(self, x, y):
         return np.full(np.shape(x), 10.0) + 0.1 * np.asarray(x)
@@ -179,6 +180,22 @@ def test_polygon_layer_collects_and_sorts():
     recs, around, st = polygon_layer("x", geoms, _Flat(), 100.0, _Id(), 0.0, 0.0)
     assert [r["id"] for r in recs] == ["b"] and [a["id"] for a in around] == ["a"]
     assert st["around"] == 1 and st["vertices"] > 4 and st["simplify_m"] == 2.0
+
+
+def test_the_sample_step_grows_to_half_the_cell_only_over_budget_and_on_a_coarse_mesh(monkeypatch):
+    """Brief T10: the step is 5 m; over the budget at the fallback tolerance it becomes half the terrain cell (20 m mesh: 10 m; 10 m mesh: no change)."""
+    from pipeline import layers
+    geoms = {"a": _g("a", [(-90, -90), (90, -90), (90, 90), (-90, 90), (-90, -90)])}
+
+    class Cell20(_Flat):
+        cell = 20.0
+    ok = polygon_layer("x", geoms, Cell20(), 100.0, _Id(), 0.0, 0.0)[2]
+    assert ok["sample_m"] == 5.0 and ok["simplify_m"] == 2.0                  # under the budget: nothing changes
+    monkeypatch.setattr(layers, "LINE_BUDGET_GZIP", 100)
+    coarse = polygon_layer("x", geoms, Cell20(), 100.0, _Id(), 0.0, 0.0)[2]
+    fine = polygon_layer("x", geoms, _Flat(), 100.0, _Id(), 0.0, 0.0)[2]
+    assert (coarse["sample_m"], coarse["simplify_m"]) == (10.0, 5.0) and coarse["vertices"] < ok["vertices"] * 0.6
+    assert fine["sample_m"] == 5.0 and fine["vertices"] == ok["vertices"]     # a 10 m mesh keeps 5 m
 
 
 def test_changes_text_names_only_the_rules_that_apply():
