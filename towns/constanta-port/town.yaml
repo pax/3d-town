@@ -1,11 +1,13 @@
 # Constanța — Portul (brief 100): the whole Port of Constanța as one area scene, a rectangle (scene contract v2.38). `towns/constanta/` stays as it is.
 # Extent (measured from the pinned OSM extract, EPSG:3844): port land, basins, piers and breakwaters x 789,600 to 797,500, y 291,300 to 305,500; the old town and the Casino (792,650 / 303,770) lie inside.
-# The box x 789,500 to 798,500, y 291,000 to 306,000 holds 17,849 building centroids (measured). 9 x 15 tiles of 1000 m.
+# The best box is a rectangle x 789,500 to 798,500, y 291,000 to 306,000 (17,849 building centroids, 9 x 15 tiles). It does not build: the sea code takes a square terrain only
+# (`sea.py` lower_under and shore_clamp, `terrain.half`; IndexError, see the report). So the scene is a square of 13,000 m: x 787,500 to 800,500, y 293,000 to 306,000.
+# It drops the south breakwaters at y 291,300 to 293,000 and holds the Agigea lock (y 295,400) and the main breakwater (x 797,438).
 id: constanta-port
 name: Constanța — Portul
 kind: area
-centre: {lon: 28.67242, lat: 44.12626}   # EPSG:3844 (794000, 298500)
-size_m: [9000, 15000]     # width (east) and depth (north), each an odd multiple of tile_m
+centre: {lon: 28.67299, lat: 44.13524}   # EPSG:3844 (794000, 299500)
+size_m: 13000             # 13 x 13 tiles of 1000 m
 tile_m: 1000
 buffer_m: 0
 forest: true              # the code requires it for an area scene
