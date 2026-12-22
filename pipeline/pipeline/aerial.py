@@ -703,6 +703,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     `grade_mode` (town.yaml `aerial.ground_grade`): "palette" (default: `grade_ground`, needs `reference`), "none" (the pixels as fetched) or "neutral" (`grade_neutral`: one white balance
     and a mild tone curve for the whole image, no pull to the palette). Where the service has no photo (flat 253 grey, `nodata_mask`) the pixels take the palette water colour in every mode
     and do not count in the grade; the share is in "nodata_share". The default mode on a scene without nodata gives the same bytes as before.
+    "cut": what `ground_tiles` needs to cut tile images with the same crop, grade and no-data areas (not for the manifest),
     "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side (a square scene) or [width, depth] (a rectangle, `size_m` a pair; WebP allows 16,383 px a side), "quality", "pinned": [...], "date", "shift_m", "grade"}."""
     import io
     ortho = Ortho(town_id)
@@ -741,13 +742,94 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         grade = {"mode": "none"}
     else:
         raise ValueError(f"aerial.ground_grade must be palette, none or neutral, not {grade_mode!r}")
+    curve = grade.pop("_curve", None) if grade else None
     if nodata.any():
         out[nodata] = NODATA_FILL
     buf = io.BytesIO()
     Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
     return {"webp": buf.getvalue(), "box": (-hx, -hy, hx, hy), "px_m": px_m, "size": nx if nx == ny else [nx, ny], "quality": quality, "pinned": ortho.files, "date": ortho.date,
             "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade,
+            "cut": {"c0": c0, "r0": r0, "undo": undo, "curve": curve, "nodata": nodata, "px_m": px_m},
             **({"nodata_share": round(float(nodata.mean()), 4)} if nodata.any() else {})}
+
+
+class _Pieces:
+    """Brief 105: a window of the pinned orthophoto, read from the piece files that it crosses; the last CACHE pieces stay in memory. The pixels are those of `Ortho.rgb`
+    (the same gain). The hashes are not checked again: `ground_photo` has read every piece through `Ortho` before."""
+
+    CACHE = 12      # a row of 1 km tiles crosses two rows of five pieces at most on the widest scene so far
+
+    def __init__(self, town_id):
+        self.folder = source_dir(town_id)
+        idx = json.loads((self.folder / "index.json").read_text())
+        self.xmin, self.ymin, self.xmax, self.ymax = idx["bbox"]
+        self.px = idx["px_m"]
+        self.gain = GRADE.get(town_id)
+        self.parts = [(round((p["bbox"][0] - self.xmin) / self.px), round((self.ymax - p["bbox"][3]) / self.px), p["w"], p["h"], p["file"]) for p in idx["pieces"]]
+        self.cache = {}
+
+    def _piece(self, name):
+        a = self.cache.pop(name, None)
+        if a is None:
+            with Image.open(self.folder / name) as im:
+                a = np.asarray(im.convert("RGB"))
+        self.cache[name] = a              # the order of the dict is the order of use
+        while len(self.cache) > self.CACHE:
+            del self.cache[next(iter(self.cache))]
+        return a
+
+    def window(self, c0, r0, w, h):
+        out = np.zeros((h, w, 3), np.uint8)
+        for pc, pr, pw, ph, name in self.parts:
+            x0, y0, x1, y1 = max(c0, pc), max(r0, pr), min(c0 + w, pc + pw), min(r0 + h, pr + ph)
+            if x0 < x1 and y0 < y1:
+                out[y0 - r0:y1 - r0, x0 - c0:x1 - c0] = self._piece(name)[y0 - pr:y1 - pr, x0 - pc:x1 - pc]
+        if self.gain:
+            out = np.clip(np.rint(out * np.array(self.gain, np.float32)), 0, 255).astype(np.uint8)
+        return out
+
+
+def ground_tiles(town_id, cut, tiling, px_m, quality=GROUND_QUALITY):
+    """Brief 105: the ground photo of each scene tile at `px_m`, on the exact tile square, row 0 north. `cut` is `ground_photo(...)["cut"]`: the crop origin (the shift), the tone
+    curve and the no-data mask of the whole-scene photo, so that the tiles and the whole photo agree in place and colour. No tile gets its own grade. Return {tile id: WebP bytes};
+    a tile that has no photo at all has no entry. A pixel is without photo when the whole-scene mask says so, or when the service left it empty next to such an area."""
+    import io
+    pieces = _Pieces(town_id)
+    n, k = tiling.tile_m / px_m, px_m / pieces.px
+    if abs(n - round(n)) > 1e-9 or abs(k - round(k)) > 1e-9 or round(k) < 1:
+        raise ValueError(f"aerial.ground_tiles_px_m {px_m}: the tile ({tiling.tile_m} m) and the pixel must be whole numbers of source pixels ({pieces.px} m)")
+    n, k = int(round(n)), int(round(k))
+    if n > 16383:
+        raise RuntimeError(f"ground photo tile of {n} px: WebP allows 16,383 px a side")
+    nodata, undo, curve = cut["nodata"], cut["undo"], cut["curve"]
+    near = ndimage.binary_dilation(nodata, np.ones((3, 3), bool))
+    at = lambda i, size: np.minimum(((i * n + np.arange(n) + 0.5) * px_m / cut["px_m"]).astype(int), size - 1)     # whole-photo pixel of each tile pixel
+    out = {}
+    for i, j in tiling.all():
+        sel = np.ix_(at(j, nodata.shape[0]), at(i, nodata.shape[1]))
+        mask = nodata[sel]
+        if mask.all():
+            continue
+        src = pieces.window(cut["c0"] + i * n * k, cut["r0"] + j * n * k, n * k, n * k)
+        img = np.zeros((n, n, 3), np.uint8)
+        hole = np.zeros((n, n), bool)
+        for a in range(0, n, 256):          # bands, as in `ground_photo`
+            b = min(n, a + 256)
+            band = src[a * k:b * k].astype(np.float32)
+            if undo is not None:
+                band = np.minimum(band / undo, 255.0)
+            mean = np.rint(band.reshape(b - a, k, n, k, 3).mean((1, 3))).astype(np.uint8)
+            hole[a:b] = ((band.min(2) >= NODATA_MIN) & (band.max(2) - band.min(2) <= NODATA_SPREAD)).reshape(b - a, k, n, k).mean((1, 3)) > 0.5
+            img[a:b] = mean if curve is None else np.rint(_tone(mean.astype(np.float64), *curve)).astype(np.uint8)
+        fill = mask | (hole & near[sel])
+        if fill.all():
+            continue
+        img[fill] = NODATA_FILL
+        buf = io.BytesIO()
+        Image.fromarray(img, "RGB").save(buf, "WEBP", quality=quality, method=6)
+        out[tiling.id(i, j)] = buf.getvalue()
+        log.debug("ortho tile %s: %d bytes, %.1f %% without photo", tiling.id(i, j), len(out[tiling.id(i, j)]), 100 * fill.mean())
+    return out
 
 
 NODATA_MIN, NODATA_SPREAD = 250.0, 3.0      # the service paints a flat grey (253, 253, 253) outside its coverage (measured: 32 % of the window of constanta-port-v2)
@@ -767,6 +849,11 @@ def nodata_mask(empty, px_m):
     return keep[lab]
 
 
+def _tone(x, gain, gamma):
+    """The tone curve of both grades: `y = 255 * (gain * x / 255) ** gamma`, clipped to 0..255."""
+    return np.clip(255.0 * np.power(np.clip(gain * x / 255.0, 0, 1), gamma), 0, 255)
+
+
 NEUTRAL_TARGET, NEUTRAL_GAMMA, NEUTRAL_SPREAD, NEUTRAL_TOP, NEUTRAL_MIN = 232.0, 0.9, 20.0, 0.10, 1000
 
 
@@ -783,9 +870,9 @@ def grade_neutral(img, valid):
     pale = base[lum >= np.quantile(lum, 1.0 - NEUTRAL_TOP)]
     m = pale.mean(0)
     gain = np.clip(NEUTRAL_TARGET / m, 0.6, 2.0)
-    y = np.clip(255.0 * np.power(np.clip(gain * x / 255.0, 0, 1), NEUTRAL_GAMMA), 0, 255)
+    y = _tone(x, gain, NEUTRAL_GAMMA)
     rep = lambda a, d=1: [round(float(t), d) for t in a]
-    return np.rint(y).astype(np.uint8), {"mode": "neutral", "gain": rep(gain, 3), "gamma": NEUTRAL_GAMMA, "pale_before": rep(m), "pale_pixels": int(len(pale)),
+    return np.rint(y).astype(np.uint8), {"mode": "neutral", "_curve": (gain, NEUTRAL_GAMMA), "gain": rep(gain, 3), "gamma": NEUTRAL_GAMMA, "pale_before": rep(m), "pale_pixels": int(len(pale)),
                                           "mean_before": rep(v.mean(0)), "mean_after": rep(y[valid].mean(0))}
 
 
@@ -821,10 +908,10 @@ def grade_ground(img, reference, valid=None):
                 lo = gain[k]
             else:
                 hi = gain[k]
-    y = np.clip(255.0 * np.power(np.clip(gain * x / 255.0, 0, 1), gamma), 0, 255)
+    y = _tone(x, gain, gamma)
     out = np.rint(y).astype(np.uint8)
     rep = lambda a: [round(float(v), 1) for v in a]
-    return out, {"gain": rep(gain), "gamma": rep(gamma), "before": {"wooded": rep(xw), "open": rep(xo)},
+    return out, {"_curve": (gain, gamma), "gain": rep(gain), "gamma": rep(gamma), "before": {"wooded": rep(xw), "open": rep(xo)},
                  "after": {"wooded": rep(y[wood].mean(0)), "open": rep(y[opn].mean(0)) if opn.any() else None},
                  "palette": {"wooded": rep(tw), "open": rep(to)}}
 

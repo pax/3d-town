@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 from shapely.geometry import Polygon, box
 
 from pipeline import aerial
@@ -431,3 +432,71 @@ def test_nodata_mask_measures_the_region_in_square_metres():
             empty = np.zeros((n, n), np.float32)
             empty[:int(side / px), :int(side / px)] = 1.0
             assert aerial.nodata_mask(empty, px).any() == hole
+
+
+# ---- brief 105: a ground photo for each tile ----------------------------------------------------------------
+
+def _tile_window(tmp_path, monkeypatch, gain=None):
+    """A pinned window of 700 m x 700 m at 0.5 m in two pieces, for a scene of 600 m with tiles of 200 m at (350, 350): tile (i, j) covers the source pixels from 100 + 400 i, 100 + 400 j.
+    The colour changes slowly, so that WebP keeps it. The service is empty (253) east of x = 430; tile (0, 0) has one marker stripe."""
+    import json
+    from types import SimpleNamespace
+    from PIL import Image
+    from pipeline import aerial
+    x, y = np.meshgrid(np.arange(1400), np.arange(1400))
+    rgb = np.dstack([60 + x // 12, 60 + y // 12, np.full_like(x, 100)]).astype(np.uint8)
+    rgb[:, 860:] = 253                        # from x = 430: the east 40 pixels of column 1 and all of column 2 (x 450 to 650)
+    rgb[100:140, 100:500] = 200               # the north edge of tile (0, 0): row 0 of its image
+    folder = tmp_path / "t"
+    folder.mkdir()
+    parts = []
+    for name, c0, c1 in (("p0_0.png", 0, 700), ("p0_1.png", 700, 1400)):
+        Image.fromarray(rgb[:, c0:c1]).save(folder / name)
+        parts.append({"file": name, "bbox": [c0 * 0.5, 0.0, c1 * 0.5, 700.0], "w": c1 - c0, "h": 1400})
+    (folder / "index.json").write_text(json.dumps({"bbox": [0.0, 0.0, 700.0, 700.0], "px_m": 0.5, "pieces": parts}))
+    monkeypatch.setattr(aerial, "source_dir", lambda town_id: folder)
+    whole = np.clip(np.rint(rgb * np.array(gain or [1, 1, 1], np.float32)), 0, 255).astype(np.uint8)
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: SimpleNamespace(rgb=whole, px=0.5, xmin=0.0, ymax=700.0, files=["x"], date="2020"))
+    if gain:
+        monkeypatch.setitem(aerial.GRADE, "t", gain)
+    return aerial
+
+
+def _webp(data):
+    from io import BytesIO
+    from PIL import Image
+    return np.asarray(Image.open(BytesIO(data)).convert("RGB")).astype(float)
+
+
+def test_ground_tiles_lie_on_the_tile_squares_with_row_0_north_and_a_tile_without_photo_has_no_file(tmp_path, monkeypatch):
+    from pipeline.tiles import Tiling
+    aerial = _tile_window(tmp_path, monkeypatch)
+    whole = aerial.ground_photo("t", 350.0, 350.0, 600.0, px_m=2.0, quality=100, grade_mode="none")
+    tiles = aerial.ground_tiles("t", whole["cut"], Tiling(600.0, 200.0), 0.5, quality=100)
+    assert sorted(tiles) == ["0_0", "0_1", "0_2", "1_0", "1_1", "1_2"]          # the column x 450 to 650 is empty
+    a = _webp(tiles["0_0"])
+    assert a.shape == (400, 400, 3)
+    assert np.abs(a[10, 200] - 200).max() <= 4 and np.abs(a[60, 200, 2] - 100) <= 4            # the marker is at the north edge
+    b = _webp(tiles["0_1"])                                                                     # the next tile to the south starts 400 source pixels further down
+    assert abs(b[200, 200, 1] - (60 + (100 + 400 + 200) // 12)) <= 4 and abs(b[200, 200, 0] - (60 + 300 // 12)) <= 4
+    assert np.abs(_webp(tiles["1_0"])[200, 399] - aerial.NODATA_FILL).max() <= 4               # x = 430 to 450: the hole takes the water colour
+    shifted = aerial.ground_photo("t", 350.0, 350.0, 600.0, px_m=2.0, quality=100, grade_mode="none", shift=(2.0, -2.0))
+    s = _webp(aerial.ground_tiles("t", shifted["cut"], Tiling(600.0, 200.0), 0.5, quality=100)["0_1"])
+    assert abs(s[200, 200, 0] - (60 + (300 + 4) // 12)) <= 4 and abs(s[200, 200, 1] - (60 + (700 + 4) // 12)) <= 4
+
+
+@pytest.mark.parametrize("mode", ["neutral", "palette", "none"])
+def test_a_ground_tile_has_the_colour_of_the_whole_photo(tmp_path, monkeypatch, mode):
+    from pipeline.tiles import Tiling
+    aerial = _tile_window(tmp_path, monkeypatch, gain=[0.9, 0.8, 0.85])
+    ref = None
+    if mode == "palette":
+        ref = np.zeros((64, 64, 4), np.uint8)
+        ref[..., :3], ref[:, :32, 3] = (110, 140, 100), 255
+    r = aerial.ground_photo("t", 350.0, 350.0, 600.0, px_m=2.0, quality=100, grade_mode=mode, reference=ref)
+    assert "_curve" not in (r["grade"] or {})
+    whole = _webp(r["webp"])
+    tile = _webp(aerial.ground_tiles("t", r["cut"], Tiling(600.0, 200.0), 0.5, quality=100)["1_1"])
+    mean4 = tile.reshape(100, 4, 100, 4, 3).mean((1, 3))                  # 4 x 4 tile pixels = 1 pixel of the whole photo
+    diff = np.abs(mean4 - whole[100:200, 100:200])[:, :90]                # west of the empty area
+    assert diff.mean() < 1.5 and np.percentile(diff, 99) <= 4, (diff.mean(), diff.max())
