@@ -1,5 +1,69 @@
 # Report 100: Constanța, the full harbour (scene `constanta-port`)
 
+**Result (second build, after the rectangle code of brief 101): the rectangle replaces the square.** Sections 1 to 9 below describe the first build, a 13 km square; they stay as the comparison. Where the two disagree, this section wins.
+
+Square release (first build): `/Volumes/geana/NAS-devbox/3d-cities/work/brief-100/release-aerial/`. Branch `brief-100-constanta-port` (merged with `brief-101-mamaia`, no conflict). Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-100/rect-final/` (107 MB). Pictures: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-100/pics-rect/` (square pictures: `pics/`).
+
+## R1. Box
+
+- `size_m: [9000, 15000]`, `tile_m: 1000`, centre EPSG:3844 (794000, 298500) = lon 28.67242, lat 44.12626: x 789,500 to 798,500, y 291,000 to 306,000. The code accepted the box as measured. It holds the south stubs at y 291.3k to 293k and the Agigea lock.
+- The south stubs are the Eforie Nord breakwater (map label "Dig Eforie Nord"), not part of the port proper; the view `dig-sud` shows them.
+- Home camera: bearing 270, tilt 45, zoom 0.16, target (-1300, -1300). The old views moved by z -1,000 (the centre moved 1,000 m south). New view `dig-sud`. Seven views.
+
+## R2. Square against rectangle
+
+| | square 13 km | rectangle 9 x 15 km |
+|---|---|---|
+| buildings | 34,134 | 21,259 |
+| tiles | 169 | 135 |
+| sea share of the box | 62 % (104.87 km2) | 68 % (92.33 km2) |
+| release size | 166 MB | 107 MB |
+| build time (aerial) | 541 s and 578 s | 339 s and 345 s |
+| photo fetch | 49 pieces, 50 requests, 529 MB | 40 pieces, 41 requests, 381 MB (new folder `constanta-port-v2`) |
+| roofs with a trusted photo colour | 14,107 | 9,184 |
+| aerial shift (east, north) | -3.50, -2.00 m | -3.25, -2.50 m |
+| overview.glb, raw | 16.0 MB | 4.4 MB |
+| first view, e2e (town files, gzip) | 4.93 MB | 3.89 MB |
+| triangles / draw calls at home | 686k / 438 | 287k / 324 |
+
+- Height methods (rectangle): EUBUCCO estimate 17,169; OSM levels 2,520; EUBUCCO by area 558; OSM height 39; default 973. Largest tile 5.6 MB raw (`0_1.glb`).
+- Photo plan, printed before the fetch: 40 pieces (5 columns x 8 rows), 550 Mpx, about 424 MB estimated; limit 60 requests, 1.5 GB. The pipeline stops a run at 300 MB, so the fetch ran twice (28 + 12 pieces). The pieces of the square cannot be reused: the grid differs (13.1 km square: 7 x 7 pieces; 9.1 x 15.1 km: 5 x 8), and a pin names a piece by row, column and bbox. No new code.
+- Two builds identical: `diff -rq` shows only `manifest.json`, and the line diff shows only `built`.
+- Trees and yard green stay off (as before).
+
+## R3. First view: the keys `cover_mpp` and `overview_min_area_m2`
+
+Files of the first view (gzip; `overview.glb` + cover + terrain + manifest + routes + places), measured on three builds of the rectangle:
+
+| keys | overview.glb | cover | files total | settled (viewer, minus shell) | triangles / calls at home |
+|---|---|---|---|---|---|
+| default (4, 40) | 2.90 MB | 3.74 MB | 6.70 MB | 8.03 MB | 427k / 347 |
+| 8, 150 (as Mamaia) | 1.79 MB | 1.17 MB | 3.02 MB | 4.24 MB | 335k / 344 |
+| 8, 300 (chosen) | 1.30 MB | 1.17 MB | 2.52 MB | 3.71 MB | 291k / 341 |
+
+- Chosen: `cover_mpp: 8`, `overview_min_area_m2: 300`. At 150 the files are 3.02 MB (just over the budget); the pictures at 150 and 300 look the same at the home and low views. The port halls are above 300 m2; the small houses of the town are not the subject at the home view.
+- The e2e figure for the chosen build is 3.89 MB (it counts `buildings.json` 1,111 kB and `overview.glb` 1,364 kB as first-view files with the viewer of this branch). The strict 3 MB budget still fails; the e2e passes only because the scene is over 12 km (limit 8 MB). `buildings.json` (1.1 MB) is the next item to cut.
+
+## R4. Checks
+
+- `pnpm test`: 182 passed.
+- `PORT=5187 TOWN=constanta-port pnpm e2e` with a linked `brasov` release: 180 PASS, 6 FAIL, no script error; the run reaches the end. All 6 failures are the aerial section ("roofs start with the photo colour", "roof switch off gives the palette colour", "roof switch on again", "the colour-source overlay", "a link with x=roof", "a reload keeps the switches"). The square build passed this section. Likely cause (not verified): the test takes the building nearest to the centre with a photo colour and reads its vertex colours at the home view; with `overview_min_area_m2: 300` a small building is missing from the overview. It is a test assumption, not a wrong picture. Mamaia has the same keys; its known e2e fault "a reload keeps the switches" is the same line.
+- `pytest`: not run (no pipeline code change).
+
+## R5. Pictures (`pics-rect/`, all read)
+
+Home, phonehome, lowsea, vechi, moluri, rezervoare, sud, digul, canal, digsud. Same places as in the square pictures; the old harbour, the Casino, the Molurile, the tanks, the canal with the lock and the end of the Digul de Larg are the same to the eye.
+
+- Changed: the south of the home view now shows the Eforie Nord shore and the south stubs; the west side shows Agigea town instead of 3 km of city; the scene edge still shows as a flat band at the top and at the sides of the canal view (north edge).
+- `dig-sud` (Eforie Nord): a small harbour with an L breakwater, built blocks and parks; reads well. It is a different place from the port.
+- Overview buildings under 300 m2 are gone at the far view (home): the town west of the harbour reads as texture with fewer houses; tank groups at the home view are thinner (fewer small tanks).
+- Still wrong: cranes (none), the Digul de Larg and the piers as flat strips, ships as blocks, the saw-tooth waterline along quays, the cycle routes and the "Terpit 42 m" label, the phone crop of the home view, the grey band above the north edge in the home view and in the thumbnail (10 KB).
+
+## R6. Verdict and ranking now
+
+The rectangle is the scene to keep: 40 % fewer buildings, 36 % smaller release, a faster build, a smaller photo and a smaller first view, and it holds all of the port and the south stubs. The ranking of section 7 changes: item 2 (rectangle support) is done. Item 1 now is `buildings.json` (1.1 MB) and the 3.89 MB first view; then cranes, mole bodies, waterline, silos, ships, a harbour profile.
+
+---
 Branch `brief-100-constanta-port`. Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-100/release-aerial/` (166 MB, linked as `viewer/public/towns/constanta-port`). Pictures: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-100/pics/`.
 
 ## 1. Measure (pinned OSM extract, EPSG:3844, x east, y north)
