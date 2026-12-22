@@ -260,6 +260,9 @@ POLYGON_LAYERS = {"uat-ancpi", "protected-areas", "neighbourhoods"}      # contr
 LINE_SIMPLIFY_M, LINE_SIMPLIFY_FALLBACK_M, LINE_SAMPLE_M, LINE_LIFT_M = 2.0, 5.0, 5.0, 1.5
 LABEL_EDGE_M = 30.0
 LINE_BUDGET_GZIP = 100_000
+# Brief T10: a sample step finer than the terrain mesh only adds points (Faragas: 123,000 points per layer at 5 m on a 20 m mesh). The tolerance does
+# little there (5 m to 20 m saves 3 %); the step does. Half the cell keeps every line above the ground (measured: 20 m, a full cell, sinks it by up to 1.2 m).
+LINE_SAMPLE_CELL_SHARE = 0.5
 
 
 def _line_parts(g):
@@ -273,7 +276,7 @@ def _line_parts(g):
     return []
 
 
-def polygon_record(g, shape, terrain, half, simplify_m):
+def polygon_record(g, shape, terrain, half, simplify_m, sample_m=None):
     """One polygon feature (`g`: GeoJSON feature, `shape`: its geometry in local metres, y north) as a v2.27 record, or ("around", rec)
     when the polygon holds the whole box without a boundary inside it, or None when it does not touch the box."""
     hx, hy = halves(half)
@@ -287,7 +290,7 @@ def polygon_record(g, shape, terrain, half, simplify_m):
     cut = shape.boundary.intersection(area)
     lines = []
     for ln in _line_parts(cut):
-        ln = shapely.segmentize(ln.simplify(simplify_m), LINE_SAMPLE_M)
+        ln = shapely.segmentize(ln.simplify(simplify_m), sample_m or LINE_SAMPLE_M)
         xy = np.asarray(ln.coords)
         if len(xy) < 2:
             continue
@@ -310,7 +313,8 @@ def polygon_record(g, shape, terrain, half, simplify_m):
 
 def polygon_layer(lid, geoms, terrain, half, fwd, e0, n0):
     """The records of a polygon layer. `geoms`: {id: GeoJSON feature} in WGS 84. Return (records, around, stats). Simplification 2 m;
-    5 m when the lines of the layer exceed LINE_BUDGET_GZIP gzip."""
+    5 m when the lines of the layer exceed LINE_BUDGET_GZIP gzip; then, if they still do, the sample step grows from 5 m to half the terrain cell
+    (a 20 m mesh: 10 m; a 10 m mesh: no change)."""
     from shapely.geometry import shape as to_shape
 
     def proj(c):
@@ -321,21 +325,26 @@ def polygon_layer(lid, geoms, terrain, half, fwd, e0, n0):
     for fid in sorted(geoms):
         s = shapely.transform(to_shape(geoms[fid]["geometry"]), proj)
         shapes[fid] = s.buffer(0) if not s.is_valid else s
-    tol = LINE_SIMPLIFY_M
+    tol, step = LINE_SIMPLIFY_M, LINE_SAMPLE_M
     while True:
         recs, around = [], []
         for fid, s in shapes.items():
-            r = polygon_record(geoms[fid], s, terrain, half, tol)
+            r = polygon_record(geoms[fid], s, terrain, half, tol, step)
             if r is None:
                 continue
             (recs if r[0] == "lines" else around).append(r[1])
         size = len(gzip.compress(json.dumps([r["lines"] for r in recs], separators=(",", ":")).encode(), 6))
-        if size <= LINE_BUDGET_GZIP or tol >= LINE_SIMPLIFY_FALLBACK_M:
+        coarse = max(LINE_SAMPLE_M, LINE_SAMPLE_CELL_SHARE * terrain.cell)
+        if size <= LINE_BUDGET_GZIP or (tol >= LINE_SIMPLIFY_FALLBACK_M and step >= coarse):
             break
-        log.info("layer %s: lines are %d bytes gzip (over %d): simplification grows to %g m", lid, size, LINE_BUDGET_GZIP, LINE_SIMPLIFY_FALLBACK_M)
-        tol = LINE_SIMPLIFY_FALLBACK_M
+        if tol < LINE_SIMPLIFY_FALLBACK_M:
+            log.info("layer %s: lines are %d bytes gzip (over %d): simplification grows to %g m", lid, size, LINE_BUDGET_GZIP, LINE_SIMPLIFY_FALLBACK_M)
+            tol = LINE_SIMPLIFY_FALLBACK_M
+        else:
+            log.info("layer %s: lines are %d bytes gzip (over %d) at %g m: the sample step grows to %g m", lid, size, LINE_BUDGET_GZIP, tol, coarse)
+            step = coarse
     stats = {"in_box": len(recs), "around": len(around), "vertices": sum(len(l) for r in recs for l in r["lines"]), "lines_gzip": size,
-             "simplify_m": tol, "labels": sum(1 for r in recs if "label" in r)}
+             "simplify_m": tol, "sample_m": step, "labels": sum(1 for r in recs if "label" in r)}
     return recs, around, stats
 
 

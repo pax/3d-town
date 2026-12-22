@@ -22,6 +22,7 @@ import {
   Texture,
   TextureLoader,
   Vector3,
+  Vector2,
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
@@ -166,7 +167,8 @@ function materialFor(name: string, hasColour: boolean): Material {
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
-  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
+  if (orthoRoofReady && (kind === 'roofs' || kind === 'ov')) patchOrthoRoof(m as MeshLambertMaterial);
+  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees' || kind === 'aerial_trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
 }
@@ -206,8 +208,13 @@ export const LOOK = {
   /** The ground photo (brief T07 parts C and E): `ortho` the mix of the photo and the stylised ground, 0 (off) to 1; `orthoBw` 1 = grey tones; the texture, and its box (x0, z0, width, height) in scene metres. */
   ortho: { value: 0 },
   orthoBw: { value: 0 },
+  /** Brief 102: the share of the photo on the drawn surfaces (roads, plazas, rails, water, overview surfaces). 1 = the photo is under them too (area scenes always); 0 = they stay drawn and the photo fills the gaps (the default of a town). */
+  orthoFlat: { value: 1 },
   orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
   orthoBox: { value: new Vector4(0, 0, 1, 1) },
+  /** Brief 103 (trial): the photo also on flat roofs. `orthoRoof` 1 = on; `orthoLean` = metres of shift in x and z for each metre of roof height (the photo is not a true orthophoto); zero = off. */
+  orthoRoof: { value: 1 },
+  orthoLean: { value: new Vector2(0, 0) },
   /** The tiles that are loaded (brief T07 part D item 1): R = metres to the nearest edge that borders a tile that is not loaded, as a share of `EDGE_FADE_M` (0 at the edge, 1 from `EDGE_FADE_M` inwards); box in scene metres. */
   loaded: { value: new DataTexture(new Uint8Array([255]), 1, 1, RedFormat) as Texture },
   loadedBox: { value: new Vector4(0, 0, 1, 1) },
@@ -219,6 +226,10 @@ const ORTHO_HILL_SHARE = 0.5;
 /** The tone of the scene edge wall (a flat dark green, before the light): the texture does not stripe it, and the layers do not touch it. */
 const SKIRT_TONE = [0.1, 0.14, 0.09];
 let winterReady = false;
+/** The ground photo also goes on flat roofs (brief 103): area scenes with a photo only; a town keeps its roof colours (brief 102). */
+let orthoRoofReady = false;
+/** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
+let areaScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
 /** The kinds that lie on the ground: hill shading and contour lines go on them. */
 const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails'];
@@ -261,10 +272,11 @@ vec3 forestGrain(vec2 p, float mpp, float crowns) {
 /** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
 function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null): void {
   if (!WINTER_KINDS.includes(kind)) return;
+  if (!areaScene && (kind === 'forest_trees' || kind === 'trees')) return; // a town: the cones and trees keep their material; `setOrthoLook` hides them
   const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
   const relief = RELIEF_KINDS.includes(kind);
   const instanced = kind === 'forest_trees';
-  m.customProgramCacheKey = () => `winter-${mode}-${grain ?? 'none'}${instanced ? '-fade' : ''}${kind === 'terrain' ? '-skirt' : ''}`;
+  m.customProgramCacheKey = () => `winter-${mode}-${grain ?? 'none'}${instanced ? '-fade' : ''}${kind === 'terrain' ? '-skirt' : ''}${areaScene ? '' : '-town'}`;
   m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
     sh.uniforms.uWinter = WINTER.amount;
     sh.uniforms.uSnowBase = WINTER.base;
@@ -275,6 +287,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uHill = LOOK.hill;
     sh.uniforms.uOrtho = LOOK.ortho;
     sh.uniforms.uOrthoBw = LOOK.orthoBw;
+    sh.uniforms.uOrthoFlat = LOOK.orthoFlat;
     sh.uniforms.uOrthoMap = LOOK.orthoMap;
     sh.uniforms.uOrthoBox = LOOK.orthoBox;
     sh.uniforms.uLoaded = LOOK.loaded;
@@ -328,9 +341,11 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     // The ground photo (brief T07 parts C and E) mixes with the ground colour by `uOrtho`; the canopy grain gives way in the same share (the photo has its trees).
     // The scene edge wall (a wall of the terrain mesh) has one flat dark tone and no effect (brief T07 part D item 3).
     const effects = `{
-        vec3 photo = texture2D(uOrthoMap, (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        vec2 ouv = (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw;
+        float oin = step(0.0, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.0);      // outside the photo (the context ring of a town): the drawn ground
+        vec3 photo = texture2D(uOrthoMap, ouv).rgb;
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
-        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho);
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
       }
       ${grain ? `{
         vec2 gdx = dFdx(vWorld.xz);
@@ -344,11 +359,35 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
       diffuseColor.rgb *= 1.0 + uHill * (1.0 - ${(1 - ORTHO_HILL_SHARE).toFixed(2)} * uOrtho) * hs;
       ${contours}`;
     const shade = `vec3 nW = inverseTransformDirection(normal, viewMatrix);
-      ${kind === 'terrain' ? `if (nW.y < 0.25) diffuseColor.rgb = ${v3(SKIRT_TONE)}; else {\n${effects}\n}` : effects}`;
-    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
+      ${kind === 'terrain' ? `if (nW.y < 0.25) { ${areaScene ? `diffuseColor.rgb = ${v3(SKIRT_TONE)};` : ''} } else {\n${effects}\n}` : effects}`;
+    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoFlat;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
     let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
     if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
     sh.fragmentShader = fs;
+  };
+}
+
+/** Brief 103 (trial): a flat roof (world normal up) takes the ground photo with the share of the ground (`uOrtho`) when `uOrthoRoof` is 1. Walls and pitched roofs keep their colour.
+ * The photo is sampled at x, z of the fragment plus `uOrthoLean` times its height above the scene zero (the harbour is flat at sea level; assumed). The overview volumes (`ov`) have
+ * flat normals from the shader, so the same rule works there. */
+function patchOrthoRoof(m: MeshLambertMaterial): void {
+  m.customProgramCacheKey = () => 'ortho-roof';
+  m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
+    sh.uniforms.uOrtho = LOOK.ortho;
+    sh.uniforms.uOrthoBw = LOOK.orthoBw;
+    sh.uniforms.uOrthoMap = LOOK.orthoMap;
+    sh.uniforms.uOrthoBox = LOOK.orthoBox;
+    sh.uniforms.uOrthoRoof = LOOK.orthoRoof;
+    sh.uniforms.uOrthoLean = LOOK.orthoLean;
+    sh.vertexShader = `varying vec3 vWorld;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvWorld = (inverse(viewMatrix) * mvPosition).xyz;');
+    const pre = 'varying vec3 vWorld;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoRoof;\nuniform vec2 uOrthoLean;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\n';
+    sh.fragmentShader = `${pre}${sh.fragmentShader}`.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (uOrtho > 0.001 && uOrthoRoof > 0.5) {
+        float flatRoof = smoothstep(0.96, 0.98, inverseTransformDirection(normal, viewMatrix).y);
+        vec3 photo = texture2D(uOrthoMap, (vWorld.xz + uOrthoLean * vWorld.y - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * flatRoof);
+      }`);
   };
 }
 
@@ -367,10 +406,11 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
 }
 
 /** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
-export function setOrthoLook(mix: number, bw = false): void {
+export function setOrthoLook(mix: number, bw = false, roof = true): void {
+  LOOK.orthoRoof.value = roof ? 1 : 0;
   LOOK.ortho.value = mix;
   LOOK.orthoBw.value = bw ? 1 : 0;
-  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {
+  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false', 'aerial_trees:true', 'aerial_trees:false']) {
     const m = materials.get(key);
     if (m) m.visible = mix < 0.7;
   }
@@ -449,6 +489,7 @@ function tintMaterial(map: Texture): Material {
   const m = (materialFor('terrain', true) as MeshLambertMaterial).clone();
   m.map = map;
   m.userData.tint = map;
+  if (winterReady) patchWinter(m, 'terrain', null); // `clone` does not copy the shader patch (brief 102: a town tile with a yard tint)
   return m;
 }
 
@@ -534,7 +575,9 @@ export function refreshPick(town: Town): void {
 /** Load one release folder: manifest, then the scene (schema 1: `scene.glb`; schema 2: `overview.glb`, tiles on demand) and `buildings.json`. */
 export async function loadTown(base: string, version: string): Promise<Town> {
   const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`, true);
-  winterReady = manifest.kind === 'area'; // only an area scene gets the winter shader; a town keeps its materials
+  areaScene = manifest.kind === 'area';
+  winterReady = areaScene || !!manifest.files.ortho; // an area scene gets the winter shader; a town only when it has the ground photo (brief 102)
+  orthoRoofReady = areaScene && !!manifest.files.ortho;
   if (manifest.schema !== 1 && manifest.schema !== 2) throw new Error('Această ediție a hărții nu este acceptată de viewer.');
   const tiled = manifest.schema === 2 && !!manifest.tiles;
   const sceneFile = tiled ? manifest.files.overview : manifest.files.scene;

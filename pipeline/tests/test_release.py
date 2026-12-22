@@ -408,3 +408,48 @@ def test_built_follows_source_date_epoch_and_two_builds_have_equal_bytes(tmp_pat
     assert (a / "manifest.json").read_bytes() == (b / "manifest.json").read_bytes()
     monkeypatch.delenv("SOURCE_DATE_EPOCH")
     assert export._built_now() != "2023-11-14T22:13:20Z"
+
+
+# ---- brief 102: the ground photo in a town scene ----
+
+def _fake_ortho():
+    return {"webp": b"RIFFfake", "box": (-250.0, -250.0, 250.0, 250.0), "px_m": 0.5, "size": 1000, "quality": 80, "pinned": ["p0_0.png"], "date": "2026-01-01",
+            "shift_m": [0.0, 0.0], "grade": None}
+
+
+def test_a_town_without_the_ground_photo_switch_has_no_ortho(tmp_path):
+    from pipeline.build import _ground_photo
+    assert _ground_photo({"id": "x", "size_m": 500, "aerial": {"roof_colour": True}}, [], 0.0, 0.0) is None
+    assert _ground_photo({"id": "x", "size_m": 500}, [], 0.0, 0.0) is None
+    build_fixture(tmp_path)
+    assert not (tmp_path / "ortho.webp").exists() and "ortho" not in json.loads((tmp_path / "manifest.json").read_text())["files"]
+
+
+def test_the_ground_photo_of_a_town_takes_half_a_metre_up_to_2_km_and_a_metre_up_to_4_km(monkeypatch):
+    from pipeline import aerial, build
+    seen = []
+    monkeypatch.setattr(aerial, "ground_photo", lambda tid, e0, n0, size, px_m=None, **kw: seen.append((size, px_m)) or _fake_ortho())
+    for size in (500, 2000, 3500):
+        r = build._ground_photo({"id": "t", "size_m": size, "aerial": {"ground_photo": True, "ground_shift": False}}, [], 0.0, 0.0)
+        assert r["webp"]
+    build._ground_photo({"id": "t", "size_m": 3500, "aerial": {"ground_photo": True, "ground_shift": False, "ground_px_m": 2}}, [], 0.0, 0.0)
+    assert seen == [(500, 0.5), (2000, 0.5), (3500, 1.0), (3500, 2.0)]
+
+
+def test_a_schema_1_release_writes_ortho_webp_and_the_manifest_entry(tmp_path):
+    from pipeline import fixture
+    import pipeline.export as ex
+    orig = ex.write_release
+    seen = {}
+    def wr(*a, **k):
+        seen["ortho"] = _fake_ortho()
+        return orig(*a, **k, ortho=seen["ortho"])
+    fixture.write_release = wr
+    try:
+        m = fixture.build_fixture(tmp_path)
+    finally:
+        fixture.write_release = orig
+    assert (tmp_path / "ortho.webp").read_bytes() == b"RIFFfake"
+    f = m["files"]["ortho"]
+    assert f["path"] == "ortho.webp" and f["px_m"] == 0.5 and f["size"] == 1000 and f["box"] == [-250.0, -250.0, 250.0, 250.0]
+    assert json.loads((tmp_path / "manifest.json").read_text())["files"]["ortho"]["bytes"] == 8

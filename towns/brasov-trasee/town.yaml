@@ -1,0 +1,15 @@
+# Brașov, trasee montane: the public hiking map of Brașov (owner request 2026-12-21, "extend the Poiana Brașov scene to Tâmpa and Pietrele lui Solomon").
+# The same 13 km square as `brasov-mtb`, from Bartolomeu and Tâmpa to Postăvaru and Piatra Mare, with OpenStreetMap routes only (no Trailforks data).
+id: brasov-trasee
+name: Brașov — trasee montane
+kind: area
+centre: {lon: 25.5850, lat: 45.6050}
+size_m: 13000        # an odd multiple of tile_m (13 x 1000)
+tile_m: 1000
+buffer_m: 0
+forest: true
+layers: [osm-water, uat-ancpi, protected-areas, huts]   # information layers from GISint (contract v2.23, v2.27); off by default in the viewer
+eubucco_region: RO12
+seed: 1
+home_camera: {bearing: 180, tilt: 35, zoom: 0.14, target: [0, 0]}
+terrain: {source: gedtm30, cell_m: 20}

@@ -447,9 +447,10 @@ def _build_town(town_yaml, out_dir, cfg):
         cfg["_layers"] = cfg["_layers_fn"]()
 
     # 7. export
+    ortho = _ground_photo(cfg, buildings, e0, n0)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
-    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"))
+    manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"), ortho=ortho)
     print_summary(manifest, buildings, layers, time.time() - t0, bases)
     return manifest
 
@@ -602,6 +603,41 @@ def wall_setup(cfg, feats, buildings, terrain_box):
     return out
 
 
+def _town_ground_px(size_m):
+    """Brief 102: metres for one pixel of the ground photo of a town: the image has at most 4096 px a side (0.5 m up to 2 km, 1 m up to 4 km)."""
+    return 0.5 if max(size_m if isinstance(size_m, (list, tuple)) else [size_m]) <= 2000 else 1.0      # size_m may be a pair (a rectangle, v2.38)
+
+
+def _ground_photo(cfg, buildings, e0, n0, overview=None):
+    """The ground photo (`aerial: {ground_photo: true}`): area scene (brief T07 part C) or town scene, schema 1 or 2 (brief 102). Return None without the switch."""
+    ortho = None
+    sw = cfg.get("aerial") or {}
+    if sw.get("ground_photo"):      # brief T07 part C: a separate file; a build without the switch has no trace of it
+        from . import aerial as aerial_mod
+        import io
+        import json
+        from PIL import Image
+        shift = (0.0, 0.0)
+        groups = []
+        if sw.get("ground_shift", True):      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
+            rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
+            groups = aerial_mod.ground_shift(aerial_mod.Ortho(aerial_mod.source_id(cfg)), e0, n0, rings) if len(rings) >= 3 else []
+            for g in groups:
+                log.info("ortho shift check: %s", json.dumps(g))
+            dx, dy, used = aerial_mod.ground_shift_mean(groups)
+            shift = (dx, dy)
+            log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
+        reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview and overview.get("cover") else None
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"))
+        ortho["fits"] = [{k: g[k] for k in ("centre", "outlines", "dx", "dy", "points", "trusted")} for g in groups]
+        if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
+            cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
+        else:
+            cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
+        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", *(ortho["size"] if isinstance(ortho["size"], list) else (ortho["size"], ortho["size"])), len(ortho["webp"]), json.dumps(ortho["grade"]))
+    return ortho
+
+
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
@@ -617,31 +653,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area",
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
-    ortho = None
-    sw = cfg.get("aerial") or {}
-    if cfg.get("kind") == "area" and sw.get("ground_photo"):      # brief T07 part C: a separate file; a build without the switch has no trace of it
-        from . import aerial as aerial_mod
-        import io
-        import json
-        from PIL import Image
-        shift = (0.0, 0.0)
-        groups = []
-        if sw.get("ground_shift", True):      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
-            rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
-            groups = aerial_mod.ground_shift(aerial_mod.Ortho(aerial_mod.source_id(cfg)), e0, n0, rings) if len(rings) >= 3 else []
-            for g in groups:
-                log.info("ortho shift check: %s", json.dumps(g))
-            dx, dy, used = aerial_mod.ground_shift_mean(groups)
-            shift = (dx, dy)
-            log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
-        reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"))
-        ortho["fits"] = [{k: g[k] for k in ("centre", "outlines", "dx", "dy", "points", "trusted")} for g in groups]
-        if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
-            cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
-        else:
-            cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
-        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", *(ortho["size"] if isinstance(ortho["size"], list) else (ortho["size"], ortho["size"])), len(ortho["webp"]), json.dumps(ortho["grade"]))
+    ortho = _ground_photo(cfg, buildings, e0, n0, overview)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}

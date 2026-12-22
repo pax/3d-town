@@ -23,6 +23,7 @@ import shapely
 from shapely import LineString, Point, box
 
 from . import trails
+from .tiles import halves
 
 log = logging.getLogger("pipeline")
 
@@ -152,7 +153,8 @@ def process_activity(segments, half, terrain, trim_m=TRIM_ENDS_M):
     geom = shapely.union_all(lines) if len(lines) > 1 else lines[0]
     if trim_m > 0:
         geom = geom.difference(_circle(first, trim_m).union(_circle(last, trim_m)))
-    geom = geom.intersection(box(-half, -half, half, half))
+    hx, hy = halves(half)
+    geom = geom.intersection(box(-hx, -hy, hx, hy))
     out = []
     for g in shapely.get_parts(geom):
         if g.geom_type != "LineString" or g.length < MIN_PIECE_M:
@@ -223,20 +225,21 @@ def load_terrain_of(town_yaml, manifest):
 
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
     crs = cfg.get("crs", "EPSG:3844")
-    size = cfg["size_m"]
-    half = size / 2
+    sx, sy = halves(cfg["size_m"])
+    hx, hy = sx / 2, sy / 2
+    half = hx if hx == hy else (hx, hy)       # a rectangle (contract v2.38) keeps both half sides
     cell_m = float((cfg.get("terrain") or {}).get("cell_m", 10))
     fwd, e0, n0 = to_local_transformer(cfg["centre"]["lon"], cfg["centre"]["lat"], crs)
     back = Transformer.from_crs(crs, 4326, always_xy=True)
     src = (cfg.get("terrain") or {}).get("source", "gedtm30")
 
     def window(m):
-        cs = [back.transform(e0 + sx * m, n0 + sy * m) for sx in (-1, 1) for sy in (-1, 1)]
+        cs = [back.transform(e0 + ux * (hx + m), n0 + uy * (hy + m)) for ux in (-1, 1) for uy in (-1, 1)]
         return (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
 
-    dem, _ = fetch.ensure_dem_tiles(window(half + 150))
+    dem, _ = fetch.ensure_dem_tiles(window(150))
     if src == "gedtm30":
-        gedtm_path, _ = fetch.ensure_gedtm30(cfg["id"], window(half + 150))
+        gedtm_path, _ = fetch.ensure_gedtm30(cfg["id"], window(150))
     else:
         pinned = fetch.SOURCES / f"gedtm30_{cfg['id']}_window.tif"
         gedtm_path = pinned if pinned.exists() else None

@@ -374,7 +374,7 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **Feature record (polygon layer):** `{"id", "title", "kind", "kind_label"?, "fields", "url"?, "lines": [[[x, y, z], ...], ...], "label": [x, y, z]?}`. `label` is the representative point of the clipped polygon when it lies inside the box at more than 30 m from the box edge. No `fid`, no join to buildings.
 - **Layer record, optional:** `"geometry": "polygon"` (absent means points) and `"around": [{"id", "title", "kind_label"?}]`.
 - **Viewer:** a polygon layer has a switch in "Straturi" like a point layer (off by default). Lines are thin, one colour for each layer, drawn over the terrain and under the buildings' roofs. A `label` is a small text tag with the title; a click on it opens the same card as a pin (title, kind label, fields, link, credit). `around` features appear as one line in the layer's switch ("în: Municipiul Brașov").
-- **Budget:** the lines of one layer add at most 100 KB gzip to `layers.json` for a 2.5 km town; else the simplification grows to 5 m and the build log says so.
+- **Budget:** the lines of one layer add at most 100 KB gzip to `layers.json` for a 2.5 km town; else the simplification grows to 5 m and the build log says so. If the lines still exceed 100 KB gzip, the sample step grows from 5 m to half the terrain cell (brief T10; a 20 m mesh: 10 m; a 10 m mesh: no change), and the log says so. The step matters most: in the 63 km scene of Făgăraș the tolerance 5 m to 20 m saves 3 % of the bytes, the step 5 m to 10 m saves 48 %. A step of a whole cell sinks the line up to 1.2 m under the mesh. No key changes.
 ## v2.31: area scenes — routes, pistes, lifts, places (accepted 2026-12-18, track T; spec `docs/specs/trails.md`)
 
 The briefs and reports T02 to T06 call this section `vA.1`, its placeholder number on the branch `trails`. Every key below is optional; a scene without `kind: area` builds to the same bytes as before.
@@ -465,6 +465,17 @@ Every key below is optional. A scene with `size_m` as one number builds to the s
 - **Tiles.** Tile `(i, j)` has `i` in `0 .. nx - 1` from the west edge and `j` in `0 .. ny - 1` from the north edge. Ids and bounds are as before; the outer skirt is on the sides of the tiles that touch the edge of the rectangle.
 - **Viewer.** The view centre is limited to `±(width + buffer_m) / 2` in x and `±(depth + buffer_m) / 2` in z. The lowest zoom is `k * tile_m / max(depth, width / 1.6)` with `k` = 1.2 for an area (0.7 for a town): the whole depth fits the short side of the screen, or the whole width fits the long side of a 1.6 : 1 screen. A square gives the old value. `home_camera` is as before. A viewer that reads only a number in `size_m` cannot show a rectangle.
 - **Not changed:** towns; `routes.json`, `places.json`, `layers.json`; the tiles; the forest rule of v2.37; the winter look.
+
+## v2.39: town scenes — the optional ground photo (proposed 2026-12-22, brief 102 trial; the author gives the final number at the merge)
+
+Every key below is optional. A town scene without `aerial: {ground_photo: true}` builds to the same bytes as before (measured on Sibiu: all files identical). This version extends the ground photo of v2.35 from `kind: area` to town scenes, schema 1 and schema 2.
+
+- **`town.yaml`.** `aerial: {ground_photo: true, ground_px_m: N}` is allowed in a town. Default off. `ground_px_m` defaults to 0.5 for a scene up to 2 km and to 1 for a scene up to 4 km, so that the image has at most 4,096 px on a side (Sibiu 500 m: 1,000 px; Constanța 1.5 km: 3,000 px; Făgăraș Combinat 3.5 km: 3,500 px). An area keeps its default of 2 m. `ground_shift` works as in v2.35 (the buildings of the town give the fit).
+- **Files.** `ortho.webp` and `manifest.files.ortho` have the shape of v2.35 (`path, sha256, bytes, px_m, size, quality, box, shift_m, fits`). It covers the scene square (`size_m`), not the context ring. Schema 1 and schema 2 both write the file next to the manifest. A town has no land cover texture: the photo keeps its raw colours (`grade` is absent).
+- **Credits.** As in v2.35: `manifest.sources` names the imagery and says that the pixels are kept.
+- **Viewer.** The rows "Ortofoto", its strength and "Alb-negru" are in the display menu of a town, only when `files.ortho` exists. The link state is `l=ortho[:percent],orthobw`, as in v2.35. The first view does not load the file. A town has no contour lines and no hill shading in this layer.
+- **What takes the photo (default).** The terrain, the green, the forest ground (in tiles and in the overview). The drawn roads, plazas, rails and water keep their colour: the photo shows in the gaps. A debug flag `?orthoflat=1` in the page address puts the photo under them too. Roofs, walls, landmarks, bridges and piers never take it. The 3D trees of a town (`trees`, `forest_trees`, `aerial_trees`) are hidden at a strength of 70 % or more, (the rule of an area, extended to `aerial_trees`).
+- **Not changed:** the tiles, `buildings.json`, every other file; earlier sections.
 
 ## v2.30: layer points inside a building outline, `join: "within"` (proposed 2026-12-21, brief 91)
 
