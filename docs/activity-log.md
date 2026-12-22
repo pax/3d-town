@@ -1245,3 +1245,11 @@
 - **Hard:** the review found a fault that no test showed: the no-data rule counted 2,000 output pixels. That is 8,000 m² at 2 m per pixel, but 500 m² at the 0.5 m of a town photo, so a white hall roof could turn into sea colour. The limit is now 8,000 m², with a test at 0.5, 1 and 2 m.
 - **Decided:** the default stays `palette`, so no existing scene changes. The neutral grade was tuned on the harbour only: look at a picture before a town uses it.
 - **Parked (owner, relayed by 3dro-1812-2: "the rooftops experiment still renders glitches, let's park it for now"):** the photo on flat roofs of brief 103. The rule works for each roof face, so in dense old blocks some faces take the photo and their neighbours do not. No roof takes the photo now, and the menu has no switch. The code stays behind `?orthoroof=1`. The harbour halls looked better with it, so the trial is kept and not removed.
+
+### 2026-12-22 — Related scenes link published; neutral grade in the two town photos
+
+- **Done:** brief 104 merged (`85c312f`), `main` pushed (`a7ac2d1`) and the viewer and the menu uploaded on the owner's "yes please, publish". The same viewer carries the parked photo-on-roofs switch (session 3dro-2212-outdoors, on the owner's "let's park it for now") and `aerial.ground_grade` (v2.40). `constanta` and `fagaras-combinat` rebuilt with `ground_grade: neutral` and uploaded (`020c3a3`). Host backups `3d-town-backup-20261222-1926` and `-2006`.
+- **Measured:** vitest 196; e2e ALL PASSED on fixture, brasov (first view 2.76 MB), constanta (2.89 MB); the host menu holds 25 of 26 entries (the draft left out), counted before the upload; a second dry run lists 0 files. Jump error Brașov to `brasov-trasee` 0.04 m (agent). Neutral grade: Combinat gain about 1.55 (the photo was dark), Constanța about 0.92; no `nodata_share` in either manifest.
+- **Hard:** only one real pair overlaps today (Brașov and its area scenes), so the other links open the home view. Six releases in the main checkout are symlinks to geana: with the disk unmounted they would drop from the host menu (3d-mtb's caution).
+- **Decided:** two releases stay two releases; the link carries the place. The viewer upload went once, after both other sessions said nothing of theirs had to wait.
+
