@@ -19,5 +19,12 @@ terrain: {source: glo30, cell_m: 20}
 eubucco_transfer: true
 eubucco_fill: true
 # No `aerial:` block: the aerial stage takes a square window and a single number for size_m; see the report.
-# Home view: the camera stands over the sea east of the port and looks west. Provisional; tuned from the pictures.
-home_camera: {bearing: 270, tilt: 45, zoom: 0.2, target: [-1500, 1000]}
+# Home view: the camera stands over the sea east of the port and looks west; the whole port (Agigea canal to the old harbour) is in the frame (zoom 0.14 measured from the pictures, brief 100).
+home_camera: {bearing: 270, tilt: 45, zoom: 0.14, target: [-1300, -300]}
+views:   # contract v2.24; scene x east, z south from the centre (794000, 299500)
+  - {id: vechi, name: "Portul vechi și Cazinoul", bearing: 300, tilt: 45, zoom: 1.5, cx: -1100, cz: -4200}
+  - {id: moluri, name: "Molurile 2 la 5", bearing: 270, tilt: 45, zoom: 0.9, cx: -1500, cz: -1000}
+  - {id: rezervoare, name: "Rezervoare și silozuri", bearing: 300, tilt: 45, zoom: 2.2, cx: -2100, cz: -2800}
+  - {id: sud, name: "Constanța Sud", bearing: 300, tilt: 40, zoom: 1.0, cx: -1300, cz: 3600}
+  - {id: digul, name: "Digul de Larg (capătul sudic)", bearing: 45, tilt: 40, zoom: 1.2, cx: 3300, cz: 3400}
+  - {id: canal, name: "Canalul și ecluza Agigea", bearing: 270, tilt: 45, zoom: 1.5, cx: -4100, cz: 4100}
