@@ -1181,3 +1181,11 @@
 - **Done:** `aerial: {ground_photo: true}` in `towns/poiana-brasov/town.yaml`; rebuild on `main` (69.7 s); upload of this one release with `scripts/deploy.sh --go --towns poiana-brasov --towns-only`. Host backup `3d-town-backup-20261222-1146`.
 - **Measured:** the dry run before the upload listed two files only: `ortho.webp` (4,219,632 B, new) and `manifest.json`. So the host held the same far-view build without the photo. A dry run after the upload lists no file. e2e on `poiana-brasov`: ALL PASSED. The host answers 401 without the login; the page behind it was not viewed.
 - **Decided (owner):** publish the photo on the private preview although AIGA has not confirmed that the CC BY 4.0 licence of the dataset covers the image service. The credit line and the caveat are in the manifest and in the "Detalii" panel.
+
+### 2026-12-22 — Mountain huts and shelters as a layer (3d-mtb)
+
+- **Done:** GISint layer `huts` (`huts.ro.20261222`, 490 points in Romania, OSM ODbL with 3 Wikidata joins, brief 28 of GISint) pinned and added to `layers` of Poiana Brașov, Brașov MTB, Piatra Craiului, Bucegi and Munții Făgăraș; the five releases rebuilt (78, 224, 217, 244, 461 s) and swapped in, thumbnails kept. Features per scene: 6, 12, 22, 36, 37 (the same counts as GISint's report).
+- **Hard:** 32 of the 36 Bucegi huts are joined to a building outline, and v2.30 draws no pin for a joined feature, so the layer showed 4 pins. Fixed in the viewer: an area scene keeps the pin of a joined feature (contract v2.30, exception noted). e2e follows the rule.
+- **Measured:** e2e `poiana-brasov` 186, `bucegi` 201, `brasov` 255, `fixture-tiled` 160 passed; vitest 182.
+- **Decided:** no merge of the hut pins with the OSM hut labels of `places.json`: the layer is off by default, and its pin opens the card with the details. For the 88 OSM chalets with no `ele`, GISint admits one only near a hiking route or with hut tags (my advice; a terrain height does not show that a chalet is a mountain hut).
+

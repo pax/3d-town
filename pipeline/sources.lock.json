@@ -537,6 +537,20 @@
     "sha256": "675200c5fdabafb8bdbb8f08b46b352abcee75c3668624f496d36d2d6aa6fcaf",
     "url": "gisint:hospitals/hospitals.ro.20261221b.meta.json"
   },
+  "layers/huts.ro.20261222.geojson": {
+    "bytes": 205151,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "a8e482e2854946afe9203b54c8fc7c4d741c423fb5f43c6c0793f5135800fbef",
+    "url": "gisint:huts/huts.ro.20261222.geojson"
+  },
+  "layers/huts.ro.20261222.meta.json": {
+    "bytes": 2587,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "32c799fab1f129cecce12badd68f4682359f5c1ba882b32a89787c476b22f38d",
+    "url": "gisint:huts/huts.ro.20261222.meta.json"
+  },
   "layers/lmi.ro.20261219.geojson": {
     "bytes": 8248224,
     "date": "2026-12-19",

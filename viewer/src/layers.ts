@@ -292,7 +292,8 @@ export function createLayers(o: Opts) {
         g.shown = [];
         continue;
       }
-      g.shown = nearest(g.def.features.filter((f) => f.fid === undefined), c.x, c.z, PIN_LIMIT);      // v2.30: no circle on a building; only free features keep one
+      // v2.30: no circle on a building in a town; an area scene keeps it, because a hut or a shelter is a few pixels wide there
+      g.shown = nearest(o.manifest.kind === 'area' ? g.def.features : g.def.features.filter((f) => f.fid === undefined), c.x, c.z, PIN_LIMIT);
       for (const [pts, hollow] of [[g.solid, false], [g.hollow, true]] as const) {
         const list = g.shown.filter((f) => (f.coord_quality === 'exact') !== hollow);
         const pos = new Float32Array(list.length * 3);

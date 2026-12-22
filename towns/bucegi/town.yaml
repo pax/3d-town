@@ -13,5 +13,5 @@ forest: true
 eubucco_region: RO31   # Sinaia and Bușteni lie in Prahova county (NUTS 2 Sud-Muntenia)
 seed: 1
 home_camera: {bearing: 300, tilt: 40, zoom: 0.12, target: [800, -1500]}   # the camera stands south-east of the plateau and looks north-west; the target lies between Omu and Babele
-layers: [osm-water, uat-ancpi, protected-areas]
+layers: [osm-water, uat-ancpi, protected-areas, huts]
 terrain: {source: gedtm30, cell_m: 20}

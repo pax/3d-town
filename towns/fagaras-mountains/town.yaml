@@ -13,5 +13,5 @@ forest: true
 eubucco_region: RO12   # the north side (Sibiu and Brașov counties) holds the villages; the south side (Argeș, Vâlcea) has few buildings and takes the default height
 seed: 1
 home_camera: {bearing: 180, tilt: 50, zoom: 0.032, target: [0, 0]}   # the camera stands north of the crest and looks south at the whole massif (the zoom floor of the scene is 0.0305)
-layers: [osm-water, uat-ancpi, protected-areas]
+layers: [osm-water, uat-ancpi, protected-areas, huts]
 terrain: {source: gedtm30, cell_m: 20}

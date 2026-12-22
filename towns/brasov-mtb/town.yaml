@@ -9,6 +9,7 @@ size_m: 13000        # an odd multiple of tile_m (13 x 1000)
 tile_m: 1000
 buffer_m: 0
 forest: true
+layers: [huts]   # information layer from GISint (contract v2.23): mountain huts, shelters, Salvamont points; off by default in the viewer
 eubucco_region: RO12
 seed: 1
 home_camera: {bearing: 180, tilt: 35, zoom: 0.14, target: [0, 0]}

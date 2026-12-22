@@ -1088,8 +1088,8 @@ try {
       await page.click('#btn-layers');
       for (const l of L.filter((x) => x.geometry !== 'polygon')) {
         const shown = await page.evaluate((id) => window.__town.layers.shown(id), l.id);
-        const drawn = l.features.filter((f) => f.fid === undefined).length;      // contract v2.30: a joined feature has no circle
-        check(`layers: ${l.id} draws at most 200 pins, none for a joined feature`, shown <= 200 && shown === Math.min(drawn, 200), `${shown} of ${l.features.length} (${drawn} free)`);
+        const drawn = isArea ? l.features.length : l.features.filter((f) => f.fid === undefined).length;      // contract v2.30: a joined feature has no circle, except in an area scene
+        check(`layers: ${l.id} draws at most 200 pins, ${isArea ? 'joined features too (area)' : 'none for a joined feature'}`, shown <= 200 && shown === Math.min(drawn, 200), `${shown} of ${l.features.length} (${drawn} free)`);
       }
       if (free) {
         const pos = await page.evaluate((id) => window.__town.layers.screenOfPin(id), free.id);
@@ -1109,7 +1109,8 @@ try {
         await page.reload();
         await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden && window.__town.layers.layers.length > 0, null, { timeout: 60000 });
         await settle(page);
-        check('layers: a joined feature has no pin on screen', await page.evaluate((id) => !window.__town.layers.pinShown(id), joined.id));
+        if (isArea) check('layers: a joined feature keeps its pin in an area scene', await page.evaluate((id) => window.__town.layers.pinShown(id), joined.id));
+        else check('layers: a joined feature has no pin on screen', await page.evaluate((id) => !window.__town.layers.pinShown(id), joined.id));
         check('layers: a joined feature keeps xz = centroid and src_xz in the file', Math.hypot(joined.xz[0] - buildingsFile[joined.fid].centroid[0], joined.xz[1] - buildingsFile[joined.fid].centroid[1]) < 0.02 && !!joined.src_xz);
         await page.goto(`${url}#t=${town}&l=${all}&s=${joined.fid}`);
         await page.reload();
