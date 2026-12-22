@@ -1298,3 +1298,13 @@
 - **Measured:** at the first address, `/biertan/` without a login (public for a few minutes, now 404), both pages loaded in a browser in 3.6 s without errors, from one host only; the GLB is 0.72 MB compressed. After the move: files identical by checksum, 401 without a login. Not tested after the move: the pages behind the login.
 - **Hard:** `ro3d/.htaccess` keeps `.glb` and `.js` for a year. `site/.htaccess` sets `no-cache` for this folder, because its file names do not change with the content.
 - **Upload again:** `rsync -rlzc --chmod=D755,F644 --exclude .DS_Store site/ <target>/biertan/`. `scripts/deploy.sh` does not know this folder and does not delete it.
+
+### 2026-12-23 — Biertan: grounded and detailed versions, and a painted view (session 3d-monuments)
+
+- **Done:** `build2.py` writes a second model (`biertan-2.glb`, 5.0 MB, 188,878 triangles); three new pages use it: `index-2.html` (plain, with surfaces, trees, hills), `drawing-2.html` (same style, grounded), `plate.html` (painted view after the Gherla and castle illustrations). `index.html`, `drawing.html` and `biertan.glb` are unchanged. Not uploaded.
+- **Measured:** two owner's photos solved against the first model's heights held fixed (`fit_photos2.py`): height residual 0.37 m rms (winter photo, 13.5 px/m) and 0.79 m rms (north-west photo, 9.7 px/m; worst point 15 px, 35 px sideways at the north stair turret). The north-west photo gives the old town hall (6 m above the churchyard), the west wall, the stairway and the houses on the square.
+- **Floating parts:** each foot now follows `ground()`. The first test was blind: it filled the hollow of the whole ring wall and passed a belfry lifted by 3 m. The test now takes each part alone; it finds a lifted belfry, stairway and walls, and finds nothing in the model.
+- **Hard:** outlines speckled steep roofs, because depth samples rounded unevenly; samples now snap to whole pixels. L-shaped and courtyard buildings are cut into wings.
+- **Assumed:** heights and colours of the village houses, the scattered trees, the people and the sheep; ground levels between the walls (about 1 m). The Weavers' tower and the gate tower still have heights by eye.
+- **Sources:** OSM (ODbL), GEDTM30 v1.2 terrain (CC BY 4.0; 30 m grid, read as one small window). The owner's photos in `tmp/images/biertan/` have no known author: used for measuring only, not published.
+- **Speed:** 61 frames/s while turning at 2600 × 1800 on this Mac (screen limit) for all three pages. No phone tested.
