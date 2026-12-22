@@ -164,3 +164,46 @@ def test_cover_pixel_and_smallest_overview_building_are_set_by_two_keys_and_defa
     cover2, ids2 = ov(cover_mpp_m=8.0, min_area_m2=150.0)
     assert cover2["mpp"] == 8.0 and cover2["size"] == [188, 62] and ids2 == {2}         # a coarser pixel and no volume under 150 m2
     assert ov(cover_mpp_m=4.0, min_area_m2=40.0)[0]["png"] == cover["png"]
+
+
+# ---- brief T10: the `tracks` clip, the `mtb` clip and the sliver fallback of `tiled._clip` on a rectangle ----
+
+def test_the_tracks_clip_follows_a_rectangle_and_a_square_gives_the_same_pieces_as_a_pair():
+    from pipeline.tracks import process_activity
+    t = make_terrain()
+    seg = [np.column_stack([np.linspace(-900, 900, 361), np.full(361, 100.0)]), np.column_stack([np.zeros(161), np.linspace(-400, 400, 161)])]       # one across, one along; 5 m steps
+    wide = process_activity([seg[0]], (750.0, 250.0), t, trim_m=0)
+    tall = process_activity([seg[1]], (750.0, 250.0), t, trim_m=0)
+    assert len(wide) == 1 and wide[0][:, 0].min() < -740 and wide[0][:, 0].max() > 740 and wide[0][:, 0].min() >= -750.1       # all 1500 m of the width
+    assert len(tall) == 1 and tall[0][:, 1].min() >= -250.1 and tall[0][:, 1].max() <= 250.1 and tall[0][:, 1].max() > 240      # cut at the depth, not at 750
+    sq = process_activity(seg, 250.0, t, trim_m=0)
+    pair = process_activity(seg, (250.0, 250.0), t, trim_m=0)
+    assert [p.tolist() for p in sq] == [p.tolist() for p in pair]
+
+
+def test_the_mtb_clip_follows_a_rectangle():
+    from pipeline.mtb import add_trails
+
+    class Flat:
+        def height(self, x, y):
+            return np.asarray(x) * 0.0
+    fs = [{"properties": {"name": "A", "tf_id": 1}, "geometry": {"coordinates": [[-900, 100], [900, 100]]}},
+          {"properties": {"name": "B", "tf_id": 2}, "geometry": {"coordinates": [[0, 100], [0, 600]]}}]
+    routes = {"schema": 1, "lines": {}, "routes": {}}
+    assert add_trails(routes, fs, lambda lon, lat: (lon, lat), (750.0, 250.0), Flat(), 0.0) == 2
+    assert routes["routes"]["trailforks/1"]["len_m"] == 1500 and routes["routes"]["trailforks/2"]["len_m"] == 150     # 750 m each side; 250 - 100 m deep
+
+
+def test_the_clip_of_a_sliver_falls_back_to_the_full_intersection(monkeypatch):
+    import shapely
+    from pipeline import tiled
+    g = box(-10, -10, 30, 30)
+
+    def boom(*a, **k):
+        raise shapely.errors.GEOSException("Invalid number of points in LinearRing")
+    monkeypatch.setattr(tiled.shapely, "clip_by_rect", boom)
+    out = tiled._clip(g, 0, 0, 20, 20)
+    assert out.equals(box(0, 0, 20, 20))
+    bow = shapely.Polygon([(0, 0), (30, 30), (30, 0), (0, 30)])        # a bow tie: invalid, repaired before the cut
+    out = tiled._clip(bow, 0, 0, 20, 20)
+    assert out.is_valid and 0 < out.area < 400

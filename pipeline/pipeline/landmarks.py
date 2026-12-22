@@ -1501,7 +1501,7 @@ def add_sign(path, buildings, points, terrain):
     if not P or P["node"] not in points:
         return buildings
     (x, y), _tags = points[P["node"]]
-    if abs(x) > terrain.half - 1 or abs(y) > terrain.half - 1:
+    if abs(x) > terrain.hx - 1 or abs(y) > terrain.hy - 1:
         return buildings
     model, foot = sign_model(P, terrain, (x, y))
     fid = max((b.fid for b in buildings), default=0) + 1

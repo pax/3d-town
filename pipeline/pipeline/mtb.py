@@ -16,6 +16,7 @@ import numpy as np
 from shapely import box
 
 from . import trails
+from .tiles import halves
 from .tracks import load_terrain_of
 
 log = logging.getLogger("pipeline")
@@ -26,7 +27,8 @@ GRADES = {3: "easy", 4: "intermediate", 9: "advanced", 10: "expert", 1: "access"
 
 def add_trails(routes, features, to_local, half, terrain, elevation0):
     """Add the trails to the content of `routes.json` (changed in place). Return the number of trails that touch the scene."""
-    scene, used = box(-half, -half, half, half), 0
+    hx, hy = halves(half)
+    scene, used = box(-hx, -hy, hx, hy), 0
     nid = max((int(k) for k in routes["lines"]), default=-1) + 1
     for n, f in enumerate(features):
         p = f["properties"]
