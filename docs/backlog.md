@@ -318,8 +318,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Biertan from the Oltean sheet: experiment built in `experiments/biertan/` (activity log, 2026-12-23).
 - [ ] Waits for owner: before the drawn version of Biertan (`experiments/biertan/site/drawing.html`) goes public (it is behind the login at `lab.gov2.ro/ro3d/biertan/` since 2026-12-23), ask Radu Oltean; his approval so far is for an experiment.
 - [x] Biertan, second round: grounded geometry, details, painted view (`index-2.html`, `drawing-2.html`, `plate.html`; activity log, 2026-12-23).
-- [ ] Waits for owner: upload the three new Biertan pages to `ro3d/biertan/`? The author and the licence of the two photos used for measuring are not known.
-- [ ] Biertan, next: a photo from the south-west to fix the Weavers' tower and the gate tower; then a `biertan` town with the parts as a `fortified_church` instance.
+- [ ] Waits for owner: upload the five linked Biertan pages to `ro3d/biertan/`? The authors and the licences of the four photos used for measuring are not known.
+- [ ] Biertan, next: a photo from the south-west to fix the Weavers' tower; then a `biertan` town with the parts as a `fortified_church` instance.
 - [ ] Râșnov citadel from two aerial photos (`tmp/images/rasnov/`): same method; the source and the licence of the photos are not known.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 

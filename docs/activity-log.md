@@ -1308,3 +1308,11 @@
 - **Assumed:** heights and colours of the village houses, the scattered trees, the people and the sheep; ground levels between the walls (about 1 m). The Weavers' tower and the gate tower still have heights by eye.
 - **Sources:** OSM (ODbL), GEDTM30 v1.2 terrain (CC BY 4.0; 30 m grid, read as one small window). The owner's photos in `tmp/images/biertan/` have no known author: used for measuring only, not published.
 - **Speed:** 61 frames/s while turning at 2600 × 1800 on this Mac (screen limit) for all three pages. No phone tested.
+
+### 2026-12-23 — Biertan: two aerial photos, and a bar that links the versions (session 3d-monuments)
+
+- **Done:** `fit_photos3.py` solves the two aerial photos of the owner (`tmp/images/radu-oltean/1.*` and `2.Biertan_fortified-church-min.jpeg`) with a pinhole camera. `build2.py` now has: the south-east side of the middle wall 2-3 m further out, its top level at -7.1 m, blind arches and brick coping in the south, bare rubble in the east, the ground inside the wall 2-3 m higher, a white gate tower, bastion and passage. `site/versions.js` puts one bar on all five pages: the versions and a link to ro3d. A link carries the camera, so that two versions show the same view.
+- **Measured:** joint fit 7.2 px rms (about 1 m). Gate tower: top -8.2, eave -11.6, foot -19.3 (+- 0.7 to 1.0 m; the model had the eave at -12.4). Long house eave -13.3. Lard tower top 9.5 (the model has 10.1).
+- **Hard:** the gate tower was first taken for the Lard tower, and the fit failed. Without the winter photo as an anchor, the outer wall came out up to 5 m too low. Wall heights therefore come from the winter photo (almost level), and the aerial photos give the plan.
+- **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
+- **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Not uploaded.
