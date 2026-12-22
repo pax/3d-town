@@ -1,0 +1,13 @@
+# Report 104: related scenes
+
+Branch `brief-104` (main merged in at a758979 or later; no conflict).
+
+- Data: `"related": [ids]` on `constanta` (constanta-port, mamaia), `brasov` (brasov-trasee, poiana-brasov, brasov-mtb), `fagaras` (fagaras-combinat, mandra, calbor, sona). The `constanta-port` entry is untouched. Order: brasov-trasee and poiana-brasov follow brasov-mtb; fagaras-combinat, mandra, calbor, sona follow fagaras. Contract line: v2.41.
+- Menu: section "În apropiere" between the towns and "Vederi" (`viewer/src/main.ts`, `renderRelated`). Drafts are filtered out; no section when empty.
+- Jump: the scene that is open converts. On the click it fetches the manifest of the other scene (`jumpTo`), computes the point in `viewer/src/related.ts` (`jumpView`), writes a normal hash (`t b p z c`) and reloads. East = origin.east + x, north = origin.north - z (contract: `z = -(north - origin.north)`; also `photo-place.ts` dN = -z). Bearing kept. Tilt = home tilt of the other scene. Zoom keeps the ground width (width is proportional to frame/zoom, frame = tile_m or the longer side), clamped to the other scene's zoom floor and 8. Outside the `size_m` box (square or pair): home view (`#t=<id>`). Missing or broken manifest: home view.
+- Measured (real, Brașov at z=2 to brasov-trasee): error 0.036 m (rounding of `c=` to 0.1 m), zoom 2 -> 4, tilt 50 -> 35. Synthetic fixture copies: 0.000 m.
+- Real boxes do not overlap for Constanța/Mamaia and Făgăraș/Combinat (Combinat covers 477.0-480.5 km north, Făgăraș 482.1-483.6 km; Mamaia starts 2 km north of the Constanța box). Those two pairs always open the home view. Brașov to its two area scenes does overlap.
+- Landing: done (`viewer/src/landing.ts`, `landing.css`): "vezi și: X, Y" under the card, outside the card link. To keep the card checks right, e2e selectors for landing cards became `a[data-town]` (6 lines).
+- main.ts: import line from `./related`; `relatedState`, `renderRelated`, `jumpTo` before `setupTownMenu`; `IndexEntry` type in setupTownMenu; `renderRelated()` call before `renderViews()`; 4 lines after `new TabletopCamera` (`hereFrame`, `here`, `relatedState`). e2e.mjs: one block "104." appended before the final `finally`, plus the 6 landing selectors.
+- Pictures in `/Volumes/geana/NAS-devbox/3d-cities/work/brief-104/`: menu-desk.png, menu-phone.png (section reachable at the end of the scrolling menu), brasov-trasee-before/after.png (same Piața Sfatului, church and square in the same place), fagaras-combinat-before/after.png (home view, outside the box).
+- Not measured: the jump with a tilt different from the target's home tilt looks different by design.
