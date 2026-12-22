@@ -19,7 +19,7 @@ from .scene import PALETTE, Layer, _to_scene, add_building, building_roof_color,
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts", "roads_top", "road_marks")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints

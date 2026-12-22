@@ -25,7 +25,7 @@ import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setWinterLook, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
@@ -1243,6 +1243,13 @@ async function start(): Promise<void> {
     });
     applyFx();
     if (initial.ortho) void applyOrtho(true);
+  }
+  if (m.roads?.style === 'detailed') {      // brief 107 (experiment): a switch "Drumuri" beside "Ortofoto", on by default (no link state)
+    const roadsRow = document.createElement('label');
+    roadsRow.dataset.key = 'roads-detail';
+    roadsRow.innerHTML = '<input type="checkbox" checked /> Drumuri (marcaje, trotuare)';
+    roadsRow.querySelector('input')!.addEventListener('change', (e) => { setRoadDetail((e.target as HTMLInputElement).checked); requestRender(); });
+    orthoRow.after(roadsRow);
   }
   if (layersCtl.has) $('info-layers').hidden = false;
   if (photosCtl.has) {      // brief P02: the switch row shows when photos.json has loaded; its count comes from the file

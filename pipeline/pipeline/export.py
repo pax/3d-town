@@ -379,6 +379,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
                   "by_height_method": dict(Counter(b.height_method for b in buildings)),
                   "by_roof_shape": dict(Counter(b.roof_shape for b in buildings))},
     }
+    if town.get("_roads_detailed"):      # brief 107 (experiment): written only with the flag
+        manifest["roads"] = {"style": "detailed"}
     if town.get("kind") == "area":      # scene contract v2.31: written only for an area
         manifest["kind"] = "area"
     if town.get("_forest_rule"):      # scene contract v2.37: the viewer scatters the forest trees of an area

@@ -32,6 +32,11 @@ PALETTE = {
     "rail_land": (150, 148, 132),     # landuse=railway: a quiet ground tone
     "wall_city": (176, 166, 148),     # town walls: weathered stone (assumed colour)
     "piste": (132, 160, 112),         # a piste band (area scene, trails.md section 6): the meadow tone; the viewer turns it white in the winter look
+    "road_asphalt": (104, 106, 112),  # brief 107 (experiment): the carriageway, darker and a little cool
+    "road_sett": (176, 162, 142),     # paved stone: warmer and lighter
+    "road_earth": (148, 126, 96),     # an unpaved road: earth
+    "pavement": (192, 188, 180),      # a pavement rim, 1.5 m
+    "road_mark": (244, 244, 240),     # a marking line (the viewer draws it unlit and slightly transparent)
     "lift": (112, 112, 116),          # a lift support (trails.md section 7): grey
 }
 PLASTER = [(228, 208, 164), (234, 218, 186), (216, 176, 138), (206, 192, 164),

@@ -38,6 +38,7 @@ export interface Manifest {
   origin?: { elevation?: number; lon?: number; lat?: number; east?: number; north?: number; crs?: string };
   /** Scene contract v2.31: `area` is a mountain scene. Absent: a town. */
   kind?: 'area';
+  roads?: { style: 'detailed' }; // brief 107 (experiment): the release carries the layers roads_top and road_marks
   /** The side of a square scene, or `[width, depth]` of a rectangle (scene contract v2.38). */
   size_m: number | [number, number];
   buffer_m: number;
