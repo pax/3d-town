@@ -18,7 +18,9 @@ layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-a
 terrain: {source: glo30, cell_m: 20}
 eubucco_transfer: true
 eubucco_fill: true
-# No `aerial:` block: the aerial stage takes a square window and a single number for size_m; see the report.
+# Aerial stage: roof colour only (the 13 km square needs 49 pieces, 530 MB; fetched 2026-12-22 within the limit of brief 100). Trees and yard green stay off: the tree stage holds the whole photo
+# (26,200 px here) and the Mamaia build was killed with 18,200 px. The grade is the one of `constanta` (same flight, brief 50): assumed, not measured for this box.
+aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}}
 # Home view: the camera stands over the sea east of the port and looks west; the whole port (Agigea canal to the old harbour) is in the frame (zoom 0.14 measured from the pictures, brief 100).
 home_camera: {bearing: 270, tilt: 45, zoom: 0.14, target: [-1300, -300]}
 views:   # contract v2.24; scene x east, z south from the centre (794000, 299500)
