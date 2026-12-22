@@ -41,3 +41,6 @@ towns/*/private/
 *.gpx
 *.gpx.gz
 !pipeline/tests/**/*.gpx
+
+# friends layer: encrypted files of own tracks (brief 108). The key and the plain files stay outside the repository.
+/viewer/public/friends/

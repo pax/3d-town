@@ -137,6 +137,17 @@ node scripts/deploy-smoke.mjs https://example.org/3d/ brasov,sibiu
 
 The script prints one JSON line for each town and exits with 1 on a failure. It reads the transfer sizes from the browser.
 
+## The friends layer
+
+The files `viewer/public/friends/<id>.bin` hold the popular segments of the owner's tracks, encrypted (scene contract v2.44). Without the flag `--friends`, the script sends no file of `friends/`.
+
+1. Make the `.bin` files in the checkout that deploys. Run `python -m pipeline friends` for each scene, then `node scripts/friends-pack.mjs`.
+2. Do a dry run: `scripts/deploy.sh --viewer-only --friends`.
+3. Upload: `scripts/deploy.sh --viewer-only --friends --go`.
+
+A link for a friend is the scene link plus `&h=` plus the line in the key file. Send it only to people that you trust.
+To end the access, pack with `--new-key` and upload again. The old files go to the backup folder on the host, which is outside the site folder.
+
 ## The `.htaccess` file
 
 The template is `scripts/htaccess.template`. The script uploads it as `.htaccess` in the site folder. It replaces an existing `.htaccess` there (the backup folder keeps the old one). Use a folder for this site only.

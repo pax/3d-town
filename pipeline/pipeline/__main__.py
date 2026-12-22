@@ -7,12 +7,13 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "mtb", "layers-pin", "photos-pin", "photos"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "friends", "mtb", "layers-pin", "photos-pin", "photos"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
-    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos`: the existing release to update")
+    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos`: the existing release to update; for `friends`: a private folder")
     p.add_argument("--gpx", type=Path, help="tracks: folder with the GPX files (.gpx, .gpx.gz)")
+    p.add_argument("--segments", type=Path, nargs="+", help="friends: segments.geojson files of trackheat --friends")
     p.add_argument("--trails", type=Path, help="mtb: trails.geojson of scripts/mtb_trails.py")
     p.add_argument("--release", type=Path, help="tracks, mtb: the public release to copy (default viewer/public/towns/<id>)")
     p.add_argument("--trim-ends-m", type=float, default=200.0, help="tracks: erase this radius around the start and the end of each activity")
@@ -44,6 +45,11 @@ def main():
             p.error("tracks needs --gpx <folder>")
         from .tracks import run
         run(a.town, a.gpx, a.release, a.out, a.trim_ends_m, REPO)
+    elif a.command == "friends":
+        if not (a.segments and a.out):
+            p.error("friends needs --segments <segments.geojson ...> and --out <private folder>")
+        from .friends import run
+        run(a.town, a.segments, a.out)
     elif a.command == "mtb":
         if not (a.trails and a.release and a.out):
             p.error("mtb needs --trails <trails.geojson>, --release <folder> and --out <private copy>")

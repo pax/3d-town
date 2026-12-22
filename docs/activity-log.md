@@ -1260,3 +1260,10 @@
 - **Hard:** my first bend worked on each channel alone and tinted the balanced greys again; an existing test caught it. All channels now take the same bend.
 - **Uploaded:** `constanta-port` (247 files of the manifest, 154 MB) and the menu, next to Constanța (owner's yes). Host backup `3d-town-backup-20261222-2138`. Not the viewer: it would carry the saturation slider, which waits for the owner. The host viewer shows the 2 m photo until then; the tile photos are already on the host.
 - **Decided:** knee at 140: 170 leaves more white, 110 makes pale ground flat. One tone curve for the whole photo and the tiles; a grade for each tile would show steps. The towns with the neutral grade (`constanta`, `fagaras-combinat`) need a rebuild (session 3dro-1812-2).
+
+### 2026-12-22 — Encrypted layer of own tracks for friends (brief 108, branch `friends-layer`)
+
+- **Done:** `pipeline friends`, `friends-pack.mjs`, the viewer layer "Trasee parcurse", `deploy.sh --friends`, contract v2.44 (proposed), real files for six scenes. Not merged, not on the host. Report: `docs/briefs/reports/108-friends-layer.md`.
+- **Measured:** pytest 765 passed, 31 skipped; vitest 201; e2e passes on `fixture` and `fixture-area`; `friends-e2e.mjs` passes. `.bin` 22 to 181 KB.
+- **Hard:** `vite build` copies `public/friends` into `dist/`, so the viewer upload would have sent the files without the flag. The upload step now excludes the folder. The existing e2e needs the real release of the first town in `index.json`.
+- **Decided:** the key stays in the address bar only; `boot.ts` puts it back after each link in the page. The alternative, a memory in the script, loses it at each reload.

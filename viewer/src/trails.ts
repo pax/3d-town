@@ -136,7 +136,7 @@ export interface LineHit {
 
 const bias = { value: 0 };
 
-function lineMaterial(width: number, opacity = 1): LineMaterial {
+export function lineMaterial(width: number, opacity = 1): LineMaterial {
   const m = new LineMaterial({ linewidth: width, vertexColors: true, transparent: true, opacity, worldUnits: false, depthTest: true, depthWrite: false });
   m.vertexShader = m.vertexShader
     .replace('#include <clipping_planes_pars_vertex>', '#include <clipping_planes_pars_vertex>\n\t\tuniform float uBias;')

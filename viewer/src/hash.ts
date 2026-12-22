@@ -35,6 +35,19 @@ export const OSM_REF = /^((node|way|relation)\/\d+|trailforks\/x?\d+|eub\/[A-Za-
 /** `f=` value of a link. Encoded: a photo code can hold an apostrophe or a space (contract v2.34). */
 export const encodePhotoId = (id: string): string => encodeURIComponent(id).replace(/'/g, '%27');
 
+/** The key of the friends layer in a link (`h=`, contract v2.44). It is not part of the view state: only the address bar holds it. */
+export function readKey(hash: string): string | null {
+  const h = new URLSearchParams(hash.replace(/^#/, '')).get('h');
+  return h && /^[A-Za-z0-9_-]{1,100}$/.test(h) ? h : null;
+}
+
+/** `hash` (no leading `#`) with the key `key`, or without a key for null. */
+export function withKey(hash: string, key: string | null): string {
+  const parts = hash.split('&').filter((p) => p !== '' && !p.startsWith('h='));
+  if (key) parts.push(`h=${key}`);
+  return parts.join('&');
+}
+
 /** Encode the state as `t=..&b=..&p=..&z=..&c=x,z&s=osm-or-fid&o=overlay&x=switches-off&l=layers&f=photo` (no leading `#`). The OSM reference wins: a `fid` shifts when the OSM input changes. */
 export function encodeHash(s: ViewState): string {
   const parts = [

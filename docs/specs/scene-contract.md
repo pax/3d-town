@@ -613,3 +613,21 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 
 - **`towns/index.json`:** an entry may carry `related: ["<id>", ...]`, the ids of scenes that cover the same ground. The viewer shows the link in both directions when either entry names the other; a draft or an unknown id is not shown. The menu section "În apropiere" opens the other scene on the same EPSG:3844 point (`origin.east`/`north` plus the camera target, `z = -north`) when it lies inside that scene's `size_m` box, and at its home view otherwise.
 - v2.42 (2026-12-22, accepted, brief 105): `aerial.ground_tiles_px_m`, `ortho-tiles/`, `files.ortho.tiles`; `grade.knee` in the neutral grade.
+
+## v2.44: area scenes — the friends layer (proposed 2026-12-22, brief 108; v2.43 is taken by the draft of brief 107)
+
+The layer shows the popular segments of the owner's own tracks to people who have a link with a key. The viewer is public, so the data file is encrypted. No manifest lists it.
+
+- **Scenes:** `brasov-mtb`, `poiana-brasov`, `mamaia`, `piatra-craiului`, `bucegi`, `fagaras-mountains`. Never `brasov`. The `friends` command, `friends-pack.mjs` and `deploy.sh` refuse any other scene.
+- **Input:** `segments.geojson` files of `trackheat segments --friends` (`gis-toolbench`), for each scene the normal kinds and `--kind ski`. A file without `"audience": "friends"` is refused. So is a file of another area (`parameters.area`).
+- **Step 1, plain file:** `python -m pipeline friends <town.yaml> --segments F [F ...] --out <private folder>` writes `<id>.json`: `{"schema": 1, "segments": [{"n": {"run": 3, "ride": 5}, "xyz": [...]}]}`. The command cuts each line to the scene box, step by step, so that a line that crosses itself stays one piece. It puts a vertex at least every 10 m and drapes the line on the terrain. `xyz` has the coordinates of `routes.json`. `n` counts activities by type: `run`, `ride`, `hike`, `ski`, `other` (each other kind counts as `other`). The file has no id, no year and no date. A folder inside a git repository is refused.
+- **Step 2, release file:** `node scripts/friends-pack.mjs --plain <folder> --key <file> [--out public/friends] [--new-key]` writes `viewer/public/friends/<id>.bin` (git ignores the folder): the bytes `F3DT`, the version byte 1, a random IV of 12 bytes, then AES-256-GCM of the gzip JSON with its tag. The scene id (UTF-8) is additional authenticated data. One key of 32 bytes serves all scenes. It is one base64url line in a private file (mode 600) outside each git repository; the script makes it when it is missing. Each run packs all plain files and removes the other `.bin` files.
+- **Link key:** `h=<base64url key>` in the URL hash. A browser does not send the hash to the server. The key is not part of the view state.
+- **Viewer:** only with `h`, in an area scene, the viewer loads its friends module and `friends/<id>.bin` (`cache: no-cache`). A missing file, a wrong key or a broken file give no layer and no message on the page, only one `console.debug`. Without `h` there is no request and no text in the page.
+  - `h` stays in the address bar. It goes along on each scene change and on the index of towns. The copy-link button leaves it out. The viewer puts it nowhere else.
+  - A change of `h` in an open page reloads the page.
+  - Layer row **Trasee parcurse**, on by default. One switch for each type that occurs. The count of a segment is the sum over the types that are on; 0 hides the segment. Five classes (1–2, 3–5, 6–12, 13–30, over 30) set the width (2 to 6 px) and the colour; the menu has the legend. A tap within 8 px of a segment shows its counts by type in a toast.
+  - The tourist marks, the bike trails and the pistes start off when the layer loads, because their colours are the colours of the counts. A link with `l=` keeps its own choice.
+- **Deploy:** `scripts/deploy.sh` never sends `friends/` without `--friends`. With it, each file in the folder must be `<id>.bin` of the six scenes and start with `F3DT`; else the script stops. No JSON goes out from that folder.
+- **Limit:** a person who has the link can read and copy the data. To end the access, run step 2 with `--new-key` and upload the files again. An old copy of a file stays readable with the old key.
+
