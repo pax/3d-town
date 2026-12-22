@@ -230,6 +230,13 @@ let winterReady = false;
 let orthoRoofReady = false;
 /** Brief 103 is parked (owner, 2026-12-22: "still renders glitches"): no roof takes the photo and the menu has no switch, unless the page address has `?orthoroof=1`. */
 export const ORTHO_ROOF_TRIAL = new URLSearchParams(globalThis.location?.search ?? '').get('orthoroof') === '1';
+/** Brief 105 (trial): a photo for each detail tile (`files.ortho.tiles`). `?orthotiles=0` keeps the whole-scene photo only. */
+export const ORTHO_TILES_TRIAL = new URLSearchParams(globalThis.location?.search ?? '').get('orthotiles') !== '0';
+/** The photo that a material samples: the whole scene (the `LOOK` uniforms) or one tile. */
+type PhotoUniforms = { map: { value: Texture }; box: { value: Vector4 } };
+const scenePhoto: PhotoUniforms = { map: LOOK.orthoMap, box: LOOK.orthoBox };
+/** A tile material of a roof also keeps the scene photo: a building may reach over the tile square. */
+const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1e9, 1e9, 1, 1) } };
 /** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
 let areaScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
@@ -272,7 +279,7 @@ vec3 forestGrain(vec2 p, float mpp, float crowns) {
 }`;
 
 /** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
-function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null): void {
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null, photoOf: PhotoUniforms = scenePhoto): void {
   if (!WINTER_KINDS.includes(kind)) return;
   if (!areaScene && (kind === 'forest_trees' || kind === 'trees')) return; // a town: the cones and trees keep their material; `setOrthoLook` hides them
   const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
@@ -290,8 +297,8 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uOrtho = LOOK.ortho;
     sh.uniforms.uOrthoBw = LOOK.orthoBw;
     sh.uniforms.uOrthoFlat = LOOK.orthoFlat;
-    sh.uniforms.uOrthoMap = LOOK.orthoMap;
-    sh.uniforms.uOrthoBox = LOOK.orthoBox;
+    sh.uniforms.uOrthoMap = photoOf.map;
+    sh.uniforms.uOrthoBox = photoOf.box;
     sh.uniforms.uLoaded = LOOK.loaded;
     sh.uniforms.uLoadedBox = LOOK.loadedBox;
     // Tree cones (brief T07 parts D and E): they shrink where the loaded set ends (per cone, staggered by a hash) and when the photo comes in (40 to 70 %).
@@ -344,7 +351,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     // The scene edge wall (a wall of the terrain mesh) has one flat dark tone and no effect (brief T07 part D item 3).
     const effects = `{
         vec2 ouv = (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw;
-        float oin = step(0.0, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.0);      // outside the photo (the context ring of a town): the drawn ground
+        float oin = step(-1e-5, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.00001);      // outside the photo (the context ring of a town): the drawn ground
         vec3 photo = texture2D(uOrthoMap, ouv).rgb;
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
         diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
@@ -372,36 +379,60 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
 /** Brief 103 (trial): a flat roof (world normal up) takes the ground photo with the share of the ground (`uOrtho`) when `uOrthoRoof` is 1. Walls and pitched roofs keep their colour.
  * The photo is sampled at x, z of the fragment plus `uOrthoLean` times its height above the scene zero (the harbour is flat at sea level; assumed). The overview volumes (`ov`) have
  * flat normals from the shader, so the same rule works there. */
-function patchOrthoRoof(m: MeshLambertMaterial): void {
+function patchOrthoRoof(m: MeshLambertMaterial, tile: PhotoUniforms = NO_TILE): void {
   m.customProgramCacheKey = () => 'ortho-roof';
   m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
     sh.uniforms.uOrtho = LOOK.ortho;
     sh.uniforms.uOrthoBw = LOOK.orthoBw;
     sh.uniforms.uOrthoMap = LOOK.orthoMap;
     sh.uniforms.uOrthoBox = LOOK.orthoBox;
+    sh.uniforms.uTileMap = tile.map;
+    sh.uniforms.uTileBox = tile.box;
     sh.uniforms.uOrthoRoof = LOOK.orthoRoof;
     sh.uniforms.uOrthoLean = LOOK.orthoLean;
     sh.vertexShader = `varying vec3 vWorld;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvWorld = (inverse(viewMatrix) * mvPosition).xyz;');
-    const pre = 'varying vec3 vWorld;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoRoof;\nuniform vec2 uOrthoLean;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\n';
+    const pre = 'varying vec3 vWorld;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoRoof;\nuniform vec2 uOrthoLean;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform sampler2D uTileMap;\nuniform vec4 uTileBox;\n';
     sh.fragmentShader = `${pre}${sh.fragmentShader}`.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (uOrtho > 0.001 && uOrthoRoof > 0.5) {
         float flatRoof = smoothstep(0.96, 0.98, inverseTransformDirection(normal, viewMatrix).y);
-        vec3 photo = texture2D(uOrthoMap, (vWorld.xz + uOrthoLean * vWorld.y - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        vec2 rp = vWorld.xz + uOrthoLean * vWorld.y;
+        vec2 tuv = (rp - uTileBox.xy) / uTileBox.zw;
+        vec3 photo = mix(texture2D(uOrthoMap, (rp - uOrthoBox.xy) / uOrthoBox.zw).rgb, texture2D(uTileMap, tuv).rgb, step(0.0, min(tuv.x, tuv.y)) * step(max(tuv.x, tuv.y), 1.0));
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
         diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * flatRoof);
       }`);
   };
 }
 
-/** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
-export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
-  const tex = await new TextureLoader().loadAsync(url);
+function photoTexture(tex: Texture): Texture {
   tex.colorSpace = SRGBColorSpace;
   tex.flipY = false; // row 0 of the image is the north edge, scene z = -north: v = (z - z0) / size
   tex.generateMipmaps = true;
   tex.minFilter = LinearMipmapLinearFilter;
-  tex.anisotropy = 8;
+  tex.anisotropy = 8;      // the wrap stays at the default: clamped edges
   tex.needsUpdate = true;
+  return tex;
+}
+
+/** Brief 105: a copy of a shared tile material that samples the photo of one tile, or null when the material of this layer has no photo. The program is the same (same cache key). */
+function photoMaterial(src: MeshLambertMaterial, name: string, photo: PhotoUniforms): MeshLambertMaterial | null {
+  const kind = layerKind(name);
+  const ground = winterReady && kind !== 'ovs' && RELIEF_KINDS.includes(kind);
+  if (!ground && !(orthoRoofReady && kind === 'roofs')) return null;
+  const data = src.userData;
+  src.userData = {}; // `clone` copies userData through JSON; a tint texture must not go that way
+  const m = src.clone();
+  src.userData = data;
+  m.userData = { ...data };
+  m.map = src.map;
+  if (ground) patchWinter(m, kind, kind === 'forest' ? 'forest' : null, photo);
+  else patchOrthoRoof(m, photo);
+  return m;
+}
+
+/** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
+export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
+  const tex = photoTexture(await new TextureLoader().loadAsync(url));
   const [x0, z0, x1, z1] = box as [number, number, number, number];
   LOOK.orthoMap.value = tex;
   LOOK.orthoBox.value.set(x0, z0, x1 - x0, z1 - z0);
@@ -690,6 +721,11 @@ export class TileLoader {
   private readonly groups = new Map<string, { group: Object3D; triangles: number }>();
   /** Tiles that may stay in memory (`update`). A tile that finishes loading outside this set is dropped. */
   private keep = new Set<string>();
+  /** Brief 105: the tile photos that are wanted (in load or shown), and the meshes whose material they replaced. */
+  private readonly photos = new Map<string, { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] }>();
+  private photosOn = false;
+  /** Called when a tile photo is on the ground. */
+  onPhoto: () => void = () => {};
   /** Called after a tile has joined the scene. */
   onLoad: (id: string) => void = () => {};
   /** Called after tiles have left the scene. */
@@ -852,8 +888,77 @@ export class TileLoader {
     this.setOverview(id, false);
     this.updateMask();
     refreshPick(this.town);
+    if (this.photosOn) this.loadPhoto(id);
     this.onLoad(id);
     return true;
+  }
+
+  /** Brief 105: the layer "Ortofoto" is on or off. On: each loaded tile gets its photo. Off: the tile photos leave the memory. */
+  setPhotos(on: boolean): void {
+    on = on && ORTHO_TILES_TRIAL && !!this.town.manifest.files.ortho?.tiles;
+    if (on === this.photosOn) return;
+    this.photosOn = on;
+    if (on) for (const id of this.groups.keys()) this.loadPhoto(id);
+    else for (const id of [...this.photos.keys()]) this.dropPhoto(id);
+  }
+
+  /** The tiles whose photo is on the ground, and the pixels of each image. Tests and measurements read it. */
+  photoList(): { id: string; width: number; height: number }[] {
+    return [...this.photos].flatMap(([id, p]) => (p.texture ? [{ id, width: (p.texture.image as { width: number }).width, height: (p.texture.image as { height: number }).height }] : []));
+  }
+
+  /** Until the photo is ready, and when it fails, the tile samples the whole-scene photo. */
+  private loadPhoto(id: string): void {
+    const file = this.town.manifest.files.ortho?.tiles?.files[id];
+    if (!file || this.photos.has(id)) return; // a tile without photo has no file
+    const entry: { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] } = { texture: null, swapped: [] };
+    this.photos.set(id, entry);
+    new TextureLoader()
+      .loadAsync(`${this.base}/${file.path}${this.query}`)
+      .then((tex) => {
+        if (this.photos.get(id) !== entry) {
+          tex.dispose(); // the tile or the layer went away while the photo loaded
+          return;
+        }
+        this.town.stats.bytes += file.bytes ?? 0;
+        this.showPhoto(id, entry, photoTexture(tex));
+        this.onPhoto();
+      })
+      .catch((e: unknown) => console.error(`ortho tile ${id}:`, e));
+  }
+
+  private showPhoto(id: string, entry: { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] }, tex: Texture): void {
+    const [x0, z0, x1, z1] = this.refs.get(id)!.bounds as [number, number, number, number];
+    const uniforms = { map: { value: tex }, box: { value: new Vector4(x0, z0, x1 - x0, z1 - z0) } };
+    entry.texture = tex;
+    const copies = new Map<MeshLambertMaterial, MeshLambertMaterial | null>();
+    this.groups.get(id)!.group.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      const shared = mesh.material as MeshLambertMaterial;
+      let copy = copies.get(shared);
+      if (copy === undefined) copies.set(shared, (copy = photoMaterial(shared, o.name || o.parent?.name || '', uniforms)));
+      if (!copy) return;
+      mesh.material = copy;
+      entry.swapped.push({ mesh, shared });
+      if (this.town.tinted.delete(shared)) this.town.tinted.add(copy);
+    });
+  }
+
+  private dropPhoto(id: string): void {
+    const entry = this.photos.get(id);
+    if (!entry) return;
+    this.photos.delete(id);
+    for (const { mesh, shared } of entry.swapped) {
+      const copy = mesh.material as MeshLambertMaterial;
+      if (this.town.tinted.delete(copy)) {
+        shared.map = copy.map;
+        this.town.tinted.add(shared);
+      }
+      mesh.material = shared;
+      copy.dispose();
+    }
+    entry.texture?.dispose();
   }
 
   /** True when the overview pieces of tile `id` (`ov_`, `ovt_`, `ovs_`, `ovl_`) are all visible. Tests read it. */
@@ -870,6 +975,7 @@ export class TileLoader {
   private unload(id: string): void {
     const entry = this.groups.get(id);
     if (!entry) return;
+    this.dropPhoto(id); // first: `disposeTree` must see the shared materials
     this.town.root.remove(entry.group);
     entry.group.traverse((o) => {
       const mesh = o as Mesh;

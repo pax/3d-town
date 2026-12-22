@@ -61,7 +61,15 @@ export interface Manifest {
     routes?: { path: string; bytes?: number; gzip_bytes?: number };
     places?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.35: the ground photo of an area scene (`aerial: {ground_photo: true}`): a WebP over the box `box` = [x0, z0, x1, z1] in scene metres, row 0 = the north edge. Loaded on first use. */
-    ortho?: { path: string; bytes?: number; px_m?: number; size?: number; box?: number[] };
+    ortho?: {
+      path: string;
+      bytes?: number;
+      px_m?: number;
+      size?: number;
+      box?: number[];
+      /** Brief 105 (trial): a photo for each detail tile, on the tile square; a tile without photo has no entry. */
+      tiles?: { px_m: number; files: Record<string, { path: string; bytes?: number; sha256?: string }> };
+    };
     /** Scene contract v2.31: the owner's own tracks (private; never in a public release). */
     tracks?: { path: string; bytes?: number; gzip_bytes?: number; sha256?: string; private?: boolean };
   };

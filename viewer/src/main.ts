@@ -1032,6 +1032,7 @@ async function start(): Promise<void> {
       LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
     }
     setOrthoLook(orthoBox.checked && orthoReady ? fxLevel.ortho / 100 : 0, orthoBwBox.checked, orthoRoofBox.checked);
+    town.tiles?.setPhotos(orthoBox.checked && orthoReady);
     fxRows.contours.hidden = !contoursBox.checked;
     fxRows.relief.hidden = !reliefBox.checked;
     fxRows.ortho.hidden = fxRows.orthobw.hidden = !orthoBox.checked;
@@ -1606,6 +1607,7 @@ async function start(): Promise<void> {
     if (linkedTile) need.add(linkedTile);
     await town.tiles.ensure([...need]);
     town.tiles.onLoad = onTilesChanged;
+    town.tiles.onPhoto = requestRender;
     town.tiles.onFail = (id) => {
       log('tile failed for good', id);
       toastAction('Unele detalii ale hărții nu s-au încărcat.', 'Reîncearcă', () => {
@@ -1722,6 +1724,8 @@ async function start(): Promise<void> {
     /** The far-view switches and what the overview carries (area scene, tests): contour lines on, and the land cover texture on the overview terrain. */
     look: (): { contours: number; cover: boolean; ortho: number; orthoBw: number; hill: number; orthoLoaded: boolean; orthoRoof: number; lean: number[] } => ({ contours: LOOK.contours.value, cover: overviewHasCover(town), ortho: LOOK.ortho.value, orthoBw: LOOK.orthoBw.value, hill: LOOK.hill.value, orthoLoaded: !!orthoLoad, orthoRoof: LOOK.orthoRoof.value, lean: [LOOK.orthoLean.value.x, LOOK.orthoLean.value.y] }),
     setLean: (x: number, z: number): void => { LOOK.orthoLean.value.set(x, z); requestRender(); },
+    /** Brief 105: the tile photos that are on the ground. */
+    tilePhotos: (): { id: string; width: number; height: number }[] => town.tiles?.photoList() ?? [],
     /** Tile states (schema 2), or null. */
     tiles: (): Record<string, string> | null => (town.tiles ? Object.fromEntries(town.tiles.state) : null),
     /** Cost of the trees that the viewer made for the tiles loaded so far (scene contract v2.37). */
