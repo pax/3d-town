@@ -1,0 +1,16 @@
+id: calbor
+name: Calbor
+centre: {lon: 24.9007, lat: 45.8684}   # centre of the 1500 m square that holds all 423 OSM buildings of the village (grid search, brief 98; nothing is cut). The church of Sf. Nicolae (way 123456645) lies 40 m east and 45 m north of the centre; a second church (way 123456648) 90 m west and 400 m north
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 50, zoom: 2.0, cx: 40, cz: -45}   # brief 98: the church
+terrain: {source: gedtm30}
+# eubucco_transfer off: 100 % of the untagged buildings match one to one. eubucco_fill off: 7.9 % of the EUBUCCO area has no OSM outline (under 10 %, measured, brief 98).
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}
