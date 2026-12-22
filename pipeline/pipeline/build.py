@@ -641,7 +641,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
         else:
             cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
-        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", ortho["size"], ortho["size"], len(ortho["webp"]), json.dumps(ortho["grade"]))
+        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", *(ortho["size"] if isinstance(ortho["size"], list) else (ortho["size"], ortho["size"])), len(ortho["webp"]), json.dumps(ortho["grade"]))
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
