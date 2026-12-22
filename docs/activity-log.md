@@ -1188,4 +1188,5 @@
 - **Hard:** 32 of the 36 Bucegi huts are joined to a building outline, and v2.30 draws no pin for a joined feature, so the layer showed 4 pins. Fixed in the viewer: an area scene keeps the pin of a joined feature (contract v2.30, exception noted). e2e follows the rule.
 - **Measured:** e2e `poiana-brasov` 186, `bucegi` 201, `brasov` 255, `fixture-tiled` 160 passed; vitest 182.
 - **Decided:** no merge of the hut pins with the OSM hut labels of `places.json`: the layer is off by default, and its pin opens the card with the details. For the 88 OSM chalets with no `ele`, GISint admits one only near a hiking route or with hut tags (my advice; a terrain height does not show that a chalet is a mountain hut).
+- **Published (owner: "yes please"):** e2e first: `piatra-craiului` 182, `fagaras-mountains` 188, `brasov-mtb` 190 passed. `main` pushed (`8f7d136`). Uploaded the viewer of `8f7d136` and the five scenes; the rebuilt tiles were byte-identical, so rsync sent only `layers.json`, the manifests and the viewer files. Host backup `3d-town-backup-20261222-1337`.
 
