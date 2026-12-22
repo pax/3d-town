@@ -31,7 +31,7 @@ All three fit in 4096 px. Build times: Sibiu 28 s, Constanța 45 s, Făgăraș a
 
 ## Tests
 
-- pytest `tests/test_release.py`: 14 passed (3 new). Full run: see the last section.
+- pytest `tests/test_release.py`: 14 passed (3 new). Full run: 740 passed, 31 skipped (26 min).
 - vitest: 15 files, 183 tests passed (1 new in `tests/hash.test.ts`).
 - `pnpm build`: strict tsc and Vite pass.
 - e2e (`scripts/e2e.mjs`, new block 16): `fixture`, `fixture-tiled` and `sibiu` (main release, no file): ALL PASSED. The new checks: a town without the file has no ortho row and no ortho in the link; a copy of the fixture with a one-pixel image (`fixture-ortho`, made and removed by the script) loads nothing at first view, shows the row in the display menu, loads the file once over an off/on cycle, writes `l=ortho:50,orthobw`, and restores 30 % from a link. The `THREE.WebGLRenderer: Error creating WebGL context` line in the log appears in every run, also in the runs that pass (assumed: a check of the no-WebGL path; not investigated).
