@@ -797,10 +797,32 @@ try {
       await page.check('#layers [data-key="ortho"] input');
       await page.waitForFunction(() => window.__town.look().orthoLoaded && window.__town.look().ortho > 0, null, { timeout: 60000 });
       await page.fill('#layers [data-fx="ortho"] input', '60');
-      await page.check('#layers [data-fx="orthobw"] input');
+      check('far view: the saturation slider shows with the photo, at 100 %, and the link has no token', (await page.isVisible('#layers [data-fx="orthosat"]')) && (await page.evaluate(() => window.__town.look().orthoBw)) === 0 && !(await hash(page)).includes('orthosat'), await hash(page));
+      for (const [v, bw] of [[50, 0.5], [0, 1], [100, 0]]) {
+        await page.fill('#layers [data-fx="orthosat"] input', String(v));
+        await settle(page);
+        const lv = await page.evaluate(() => window.__town.look());
+        check(`far view: saturation ${v} % sets the grey mix to ${bw}, the link and the output follow`, near(lv.orthoBw, bw, 1e-6) && near(lv.ortho, 0.6, 1e-6) && (v === 100 ? !(await hash(page)).includes('orthosat') : (await hash(page)).includes(`orthosat:${v}`)) && (await page.textContent('#layers [data-fx="orthosat"] output')) === `${v}%`, JSON.stringify(lv) + (await hash(page)));
+      }
+      await page.fill('#layers [data-fx="orthosat"] input', '0');
       await settle(page);
-      const lo = await page.evaluate(() => window.__town.look());
-      check('far view: the photo slider mixes the photo (60 %) and the grey switch sets the grey tones', Math.abs(lo.ortho - 0.6) < 1e-6 && lo.orthoBw === 1 && /ortho:60,orthobw/.test(await hash(page)), JSON.stringify(lo) + (await hash(page)));
+      {
+        const lo = await page.evaluate(() => window.__town.look());
+        check('far view: the photo slider mixes the photo (60 %) and saturation 0 sets the grey tones', Math.abs(lo.ortho - 0.6) < 1e-6 && lo.orthoBw === 1 && /ortho:60,orthosat:0/.test(await hash(page)), JSON.stringify(lo) + (await hash(page)));
+        // a reload restores the value; an old link with orthobw opens grey
+        const here = new URL(page.url());
+        for (const [label, frag] of [['reload', here.hash], ['old orthobw link', '#t=' + new URLSearchParams(here.hash.slice(1)).get('t') + '&l=ortho:60,orthobw']]) {
+          const rc = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+          const rp = await rc.newPage();
+          await rp.goto(here.origin + here.pathname + here.search + frag);
+          await rp.waitForFunction(() => window.__town?.look?.().ortho > 0, null, { timeout: 60000 });
+          await settle(rp);
+          if (await rp.isHidden('#layers')) await rp.click('#btn-layers');
+          check(`far view: ${label}: the photo opens at saturation 0 (grey), the slider shows 0`, (await rp.evaluate(() => window.__town.look().orthoBw)) === 1 && (await rp.inputValue('#layers [data-fx="orthosat"] input')) === '0', await hash(rp));
+          if (label === 'old orthobw link') check('far view: the old link is rewritten with orthosat:0', /orthosat:0/.test(await hash(rp)) && !/orthobw/.test(await hash(rp)), await hash(rp));
+          await rc.close();
+        }
+      }
       // brief 103 is parked: no roof takes the photo and the switch is hidden, unless the address has ?orthoroof=1
       check('far view: roofs keep their colour and the roof switch is hidden (parked)', (await page.evaluate(() => window.__town.look())).orthoRoof === 0 && (await page.isHidden('#layers [data-fx="orthoroof"]')) && !(await hash(page)).includes('orthoroof'), await hash(page));
       {
@@ -817,7 +839,6 @@ try {
         check('far view: with ?orthoroof=1 the switch off sets the uniform to 0 and the link says orthoroof:0', (await rp.evaluate(() => window.__town.look())).orthoRoof === 0 && /orthoroof:0/.test(await hash(rp)), await hash(rp));
         await rctx.close();
       }
-      await page.uncheck('#layers [data-fx="orthobw"] input');
       await page.uncheck('#layers [data-key="ortho"] input');
       await settle(page);
       check('far view: the photo switch off: no mix, no token', (await page.evaluate(() => window.__town.look())).ortho === 0 && !(await hash(page)).includes('ortho'), await hash(page));
@@ -1503,11 +1524,25 @@ try {
       await page.uncheck('#display [data-key="ortho"] input');
       await page.check('#display [data-key="ortho"] input');
       await page.fill('#display [data-fx="ortho"] input', '50');
-      await page.check('#display [data-fx="orthobw"] input');
+      await page.fill('#display [data-fx="orthosat"] input', '50');
+      await settle(page);
+      check('town photo: saturation 50 % sets the grey mix to 0.5 and the link says orthosat:50', near((await page.evaluate(() => window.__town.look().orthoBw)), 0.5, 1e-6) && /ortho:50,orthosat:50/.test(await hash(page)), await hash(page));
+      await page.fill('#display [data-fx="orthosat"] input', '100');
+      await settle(page);
+      check('town photo: saturation 100 % is colour and writes no token', (await page.evaluate(() => window.__town.look().orthoBw)) === 0 && !(await hash(page)).includes('orthosat'), await hash(page));
+      await page.fill('#display [data-fx="orthosat"] input', '0');
       await settle(page);
       const lk = await page.evaluate(() => window.__town.look());
-      check('town photo: the switch loads the file once; the slider and the grey switch work', count.n === 1 && near(lk.ortho, 0.5, 1e-6) && lk.orthoBw === 1 && lk.hill === 0 && lk.contours === 0, JSON.stringify(lk) + ` requests ${count.n}`);
-      check('town photo: the link carries the photo and its strength', /ortho:50,orthobw/.test(await hash(page)), await hash(page));
+      check('town photo: the switch loads the file once; the slider and saturation 0 work', count.n === 1 && near(lk.ortho, 0.5, 1e-6) && lk.orthoBw === 1 && lk.hill === 0 && lk.contours === 0, JSON.stringify(lk) + ` requests ${count.n}`);
+      check('town photo: the link carries the photo, its strength and the saturation', /ortho:50,orthosat:0/.test(await hash(page)), await hash(page));
+      {
+        const { context: c3, page: p3 } = await openView(browser, url, `#t=${copy}&l=ortho:50,orthobw`);
+        await p3.waitForFunction(() => window.__town.look().orthoLoaded, null, { timeout: 60000 });
+        await settle(p3);
+        if (await p3.isHidden('#display')) await p3.click('#btn-display');
+        check('town photo: an old orthobw link opens grey and the slider shows 0', (await p3.evaluate(() => window.__town.look().orthoBw)) === 1 && (await p3.inputValue('#display [data-fx="orthosat"] input')) === '0' && /orthosat:0/.test(await p3.evaluate(() => location.hash)), await p3.evaluate(() => location.hash));
+        await c3.close();
+      }
       await context.close();
       const { context: c2, page: p2, errors: e2 } = await openView(browser, url, `#t=${copy}&l=ortho:30`);
       await p2.waitForFunction(() => window.__town.look().orthoLoaded, null, { timeout: 60000 });
