@@ -40,26 +40,34 @@ def source_dir(town_id):
     return fetch.SOURCES / "mapn-rgbs42s70" / town_id
 
 
+def source_id(cfg):
+    """Name of the pinned set (folder and SOURCES.json keys): the town id, or `aerial.source` when a town needs a second window (brief 101)."""
+    return (cfg.get("aerial") or {}).get("source") or cfg["id"]
+
+
 def window_bbox(cfg, e0, n0):
-    """EPSG:3844 window (xmin, ymin, xmax, ymax) of the fetch: the scene square plus the margin, on a 0.5 m pixel grid."""
-    half = cfg["size_m"] / 2 + cfg["buffer_m"] + float((cfg.get("aerial") or {}).get("margin_m", DEFAULT_MARGIN_M))
-    n = 2 * math.ceil(half / PX_M)                  # pixels per side (even), from the centre outwards
-    xmin, ymin = round(e0 / PX_M) * PX_M - n / 2 * PX_M, round(n0 / PX_M) * PX_M - n / 2 * PX_M
-    return xmin, ymin, xmin + n * PX_M, ymin + n * PX_M
+    """EPSG:3844 window (xmin, ymin, xmax, ymax) of the fetch: the scene (a square, or a rectangle when `size_m` is a pair) plus the margin, on a 0.5 m pixel grid."""
+    margin = cfg["buffer_m"] + float((cfg.get("aerial") or {}).get("margin_m", DEFAULT_MARGIN_M))
+    sx, sy = (cfg["size_m"] if isinstance(cfg["size_m"], (list, tuple)) else (cfg["size_m"], cfg["size_m"]))
+    nx, ny = (2 * math.ceil((s / 2 + margin) / PX_M) for s in (sx, sy))       # pixels per side (even), from the centre outwards
+    xmin, ymin = round(e0 / PX_M) * PX_M - nx / 2 * PX_M, round(n0 / PX_M) * PX_M - ny / 2 * PX_M
+    return xmin, ymin, xmin + nx * PX_M, ymin + ny * PX_M
 
 
 def pieces(bbox):
-    """Cut the window into the fewest equal pieces of at most MAX_PX pixels a side. Return [(r, c, (xmin, ymin, xmax, ymax), w, h)]."""
+    """Cut the window into the fewest equal pieces of at most MAX_PX pixels a side (columns and rows count separately for a rectangle).
+    Return [(r, c, (xmin, ymin, xmax, ymax), w, h)]."""
     xmin, ymin, xmax, ymax = bbox
-    n = int(round((xmax - xmin) / PX_M))
-    k = math.ceil(n / MAX_PX)
-    edges = [round(i * n / k) for i in range(k + 1)]          # pixel edges
+    nx, ny = int(round((xmax - xmin) / PX_M)), int(round((ymax - ymin) / PX_M))
+    kx, ky = math.ceil(nx / MAX_PX), math.ceil(ny / MAX_PX)
+    ex = [round(i * nx / kx) for i in range(kx + 1)]          # pixel edges
+    ey = [round(i * ny / ky) for i in range(ky + 1)]
     out = []
-    for r in range(k):                                         # r from the north
-        for c in range(k):
-            x0, x1 = xmin + edges[c] * PX_M, xmin + edges[c + 1] * PX_M
-            y1, y0 = ymax - edges[r] * PX_M, ymax - edges[r + 1] * PX_M
-            out.append((r, c, (x0, y0, x1, y1), edges[c + 1] - edges[c], edges[r + 1] - edges[r]))
+    for r in range(ky):                                        # r from the north
+        for c in range(kx):
+            x0, x1 = xmin + ex[c] * PX_M, xmin + ex[c + 1] * PX_M
+            y1, y0 = ymax - ey[r] * PX_M, ymax - ey[r + 1] * PX_M
+            out.append((r, c, (x0, y0, x1, y1), ex[c + 1] - ex[c], ey[r + 1] - ey[r]))
     return out
 
 
@@ -75,7 +83,7 @@ def fetch_town(town_yaml, max_bytes=300_000_000):
     import yaml
     from pathlib import Path
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
-    tid = cfg["id"]
+    tid = source_id(cfg)
     _, e0, n0 = to_local_transformer(cfg["centre"]["lon"], cfg["centre"]["lat"])
     bbox = window_bbox(cfg, e0, n0)
     folder = source_dir(tid)

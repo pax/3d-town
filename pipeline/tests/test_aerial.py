@@ -332,3 +332,19 @@ def test_ortho_refuses_an_index_bbox_that_differs_from_the_pin(tmp_path, monkeyp
     idx_path.write_text(json.dumps(idx))
     with pytest.raises(RuntimeError, match="differ from SOURCES.json"):
         aerial.Ortho("tt")
+
+
+def test_window_of_a_rectangle_is_the_rectangle_plus_margin_and_a_square_keeps_its_window():
+    """Brief 101: `size_m` may be a pair. A square gives the window and the pieces of before (pinned names r_c)."""
+    sq = aerial.window_bbox({"size_m": 9000, "buffer_m": 0, "aerial": {}}, 789750.06, 311999.96)
+    assert sq == (785200.0, 307450.0, 794300.0, 316550.0)                       # the pinned window of Mamaia (brief 94)
+    assert aerial.window_bbox({"size_m": [9000, 9000], "buffer_m": 0, "aerial": {}}, 789750.06, 311999.96) == sq
+    ps = aerial.pieces(sq)
+    assert len(ps) == 25 and ps[0][2] == (785200.0, 314730.0, 787020.0, 316550.0) and (ps[0][3], ps[0][4]) == (3640, 3640)    # p0_0 of the pin
+    bb = aerial.window_bbox({"size_m": [5000, 15000], "buffer_m": 0, "aerial": {}}, 790000.0, 313300.0)
+    assert bb == (787450.0, 305750.0, 792550.0, 320850.0)
+    rp = aerial.pieces(bb)
+    assert len(rp) == 24 and {c for _, c, *_ in rp} == {0, 1, 2} and {r for r, *_ in rp} == set(range(8))
+    assert all(w <= aerial.MAX_PX and h <= aerial.MAX_PX for _, _, _, w, h in rp)
+    assert sum(w * h for _, _, _, w, h in rp) == 10200 * 30200
+    assert aerial.source_id({"id": "mamaia"}) == "mamaia" and aerial.source_id({"id": "mamaia", "aerial": {"source": "mamaia-v2"}}) == "mamaia-v2"
