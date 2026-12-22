@@ -60,7 +60,9 @@ command -v python3 >/dev/null || { echo "python3 is not installed." >&2; exit 1;
 [ -f "$TOWNS_DIR/index.json" ] || { echo "No $TOWNS_DIR/index.json. Is the disk with the releases mounted?" >&2; exit 1; }
 
 # ---- town list -------------------------------------------------------------
-# The town menu lists every non-fixture town of index.json that has a release here.
+# The town menu lists every non-fixture town of index.json that has a release here and is not a draft.
+# A draft ("draft": true in index.json) is not approved for the menu: a full deploy skips it and the host's menu omits it.
+# It can still be sent by name with --towns; it is then reachable by its address only.
 ALL_TOWNS="$(python3 - "$TOWNS_DIR" <<'PY'
 import json, os, sys
 d = sys.argv[1]
@@ -77,7 +79,7 @@ if [ -n "$ONLY_TOWNS" ]; then
     echo "$ALL_TOWNS" | grep -qx "$t" || { echo "Unknown town: $t (not in index.json, or no manifest.json)." >&2; exit 1; }
   done
 else
-  SEL="$ALL_TOWNS"
+  SEL="$(python3 -c 'import json,sys; d={t["id"] for t in json.load(open(sys.argv[1])) if t.get("draft") is True}; print("\n".join(t for t in sys.argv[2:] if t not in d))' "$TOWNS_DIR/index.json" $ALL_TOWNS)"   # a full deploy skips drafts
 fi
 [ "$TOWNS" = 1 ] && [ -z "$SEL" ] && { echo "No town to send." >&2; exit 1; }
 
@@ -170,7 +172,7 @@ fi
 python3 - "$TOWNS_DIR" $ALL_TOWNS > "$STAGE/gen/towns/index.json" <<'PY'
 import json, os, sys
 d, keep = sys.argv[1], set(sys.argv[2:])
-print(json.dumps([t for t in json.load(open(os.path.join(d, "index.json"))) if t["id"] in keep], ensure_ascii=False, indent=2))
+print(json.dumps([t for t in json.load(open(os.path.join(d, "index.json"))) if t["id"] in keep and t.get("draft") is not True], ensure_ascii=False, indent=2))
 PY
 ln -s "$TOWNS_DIR" "$STAGE/towns"   # the stage path towns/<id> is the real release folder
 SEND_INDEX=0
