@@ -5,14 +5,14 @@ Branch `brief-100-constanta-port`. Release: `/Volumes/geana/NAS-devbox/3d-cities
 ## 1. Measure (pinned OSM extract, EPSG:3844, x east, y north)
 
 - Port land (`industrial=port`, `landuse=industrial`): x 790,645 to 797,438, y 293,728 to 303,778. Constanța Sud - Agigea: y 293,728 to 296,424.
-- Main breakwater "Digul de Larg": x 792,683 to 797,438, y 295,702 to 303,313 (31 km of way in the extract, see note); 37 breakwater ways in all, from y 291,339 (south) to y 308,971 (Mamaia, not part of the port).
+- Main breakwater "Digul de Larg": x 792,683 to 797,438, y 295,702 to 303,313; 37 breakwater ways in all, from y 291,339 (south) to y 308,971 (Mamaia, not part of the port).
 - Piers: 27 ways; the Molurile 2, 3, 4, 5 at x 791,500 to 793,620, y 300,042 to 301,967. 26 `man_made=crane` nodes (7 on the Sud quay at x 792,700, y 295,500 to 296,330). 42 silos, 729 storage tanks in the crop. Agigea lock gates: 4 ways at x 789,781 to 790,115, y 295,400 to 295,474. 8 shipyard ways (y 302,500 to 302,840).
 - Old town: Piața Ovidiu (792,648 / 303,768), the Casino (792,889 / 303,707), the Tomis marina breakwaters at y 304,100 to 304,530.
 - Best box (a rectangle): x 789,500 to 798,500, y 291,000 to 306,000, 17,849 building centroids (9 x 15 tiles of 1 km).
 
 ## 2. Shape decision
 
-- `kind: area`, `tile_m: 1000`, `terrain: glo30, cell_m: 20`. Reason: GEDTM30 has NoData over the sea (same as Mamaia). A town scene of 13 km has 169 tiles of 500 m (676) and fails the first view by a wide margin; not built.
+- `kind: area`, `tile_m: 1000`, `terrain: glo30, cell_m: 20`. Reason: GEDTM30 has NoData over the sea (same as Mamaia). A town scene of 13 km has 676 tiles of 500 m and fails the first view by a wide margin; not built.
 - The rectangle (9,000 x 15,000) does NOT build. The first build stopped at `sea.py` `lower_under`: `IndexError: boolean index did not match indexed array along axis 0; size of axis is 751 but size of corresponding boolean axis is 451`. Cause: `lower_under` and `shore_clamp` use `np.meshgrid(terrain.axis, terrain.axis)` (need `terrain.axis_y` for y), and `build.sea_setup` returns `terrain.half`, which raises for a rectangle. The aerial stage also takes a square (`window_bbox`: `cfg["size_m"] / 2`) and `ground_photo` takes one number.
 - Built instead: a square of 13,000 m (13 x 13 = 169 tiles), centre EPSG:3844 (794000, 299500) = lon 28.67299, lat 44.13524: x 787,500 to 800,500, y 293,000 to 306,000. It holds the whole port from the Agigea lock to the Tomis marina and the main breakwater. It drops the south breakwater stubs at y 291,300 to 293,000 (3 small ways at x 791,6xx to 792,0xx). A 15 km square (225 tiles) would hold them; not built.
 - Cost of the square against the rectangle: the west strip x 787,500 to 789,500 holds about 6,000 more buildings than needed; 62 % of the box is sea. Buildings: 34,134 (the rectangle would have about 18,000 + fill).
