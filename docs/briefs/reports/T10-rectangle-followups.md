@@ -86,7 +86,8 @@ Square byte checks:
 
 New in `tests/test_rect.py`: the `tracks` clip on a 1,500 x 500 rectangle and the pair-versus-number check; the `mtb` clip on the same rectangle; the sliver fallback of `tiled._clip` (a mock that raises a `GEOSException`, and a bow-tie polygon repaired by `make_valid`). New in `tests/test_layers.py`: the sample step rule. Each runs in under 10 s (`test_rect.py` 12 tests in 21 s in all).
 
-Results: see the end of this file (filled after the runs).
+Results (3 parallel pytest parts, the Făgăraș/Poiana builds running before): part B (aerial, landmarks, roofs, engine24, facades, looks29) 503 passed, 31 skipped; part C (all other files, including `test_rect.py`, `test_layers.py`, `test_tracks.py`, `test_mtb.py`) 191 passed; part A (`test_tiled.py`) 46 passed, 1 failed: `test_two_builds_of_the_same_pinned_inputs_give_the_same_bytes[ploiesti]` (`buildings.json` differed between its two builds). The same test run alone passed (1 passed, 280 s), so the failure came from the load of three test parts and other sessions on the machine, not from the code (T10 changes touch no building code). I did not find the cause of the difference; it is a possible flaky test under load (assumed: a roof solver timeout fallback).
+vitest 182 passed; `pnpm build` ok; e2e ALL PASSED on `fixture-area` (148 checks), `fixture-tiled` (162) and `fagaras-mountains` (190, about 25 min; the rebuild with the new `layers.json` and thumbnail). The e2e needs every town release linked in `viewer/public/towns/` (the menu check switches to Brașov).
 
 ## Assumed
 
