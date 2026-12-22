@@ -233,10 +233,13 @@ export const ORTHO_ROOF_TRIAL = new URLSearchParams(globalThis.location?.search 
 /** Brief 105 (trial): a photo for each detail tile (`files.ortho.tiles`). `?orthotiles=0` keeps the whole-scene photo only. */
 export const ORTHO_TILES_TRIAL = new URLSearchParams(globalThis.location?.search ?? '').get('orthotiles') !== '0';
 /** The photo that a material samples: the whole scene (the `LOOK` uniforms) or one tile. */
-type PhotoUniforms = { map: { value: Texture }; box: { value: Vector4 } };
-const scenePhoto: PhotoUniforms = { map: LOOK.orthoMap, box: LOOK.orthoBox };
+type PhotoUniforms = { map: { value: Texture }; box: { value: Vector4 }; pad: { value: number } };
+const scenePhoto: PhotoUniforms = { map: LOOK.orthoMap, box: LOOK.orthoBox, pad: { value: 0 } };
+/** The margin of a tile box, as a share of the tile. With antialiasing, an edge pixel is shaded a little outside its triangle, so outside the box; without a margin, the drawn
+ * ground shows as a dotted line at each tile border. A tile has no ground outside its square, and the texture clamps to its edge. */
+const TILE_PAD = 0.1;
 /** A tile material of a roof also keeps the scene photo: a building may reach over the tile square. */
-const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1e9, 1e9, 1, 1) } };
+const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1e9, 1e9, 1, 1) }, pad: { value: 0 } };
 /** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
 let areaScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
@@ -299,6 +302,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uOrthoFlat = LOOK.orthoFlat;
     sh.uniforms.uOrthoMap = photoOf.map;
     sh.uniforms.uOrthoBox = photoOf.box;
+    sh.uniforms.uOrthoPad = photoOf.pad;
     sh.uniforms.uLoaded = LOOK.loaded;
     sh.uniforms.uLoadedBox = LOOK.loadedBox;
     // Tree cones (brief T07 parts D and E): they shrink where the loaded set ends (per cone, staggered by a hash) and when the photo comes in (40 to 70 %).
@@ -351,7 +355,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     // The scene edge wall (a wall of the terrain mesh) has one flat dark tone and no effect (brief T07 part D item 3).
     const effects = `{
         vec2 ouv = (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw;
-        float oin = step(-1e-5, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.00001);      // outside the photo (the context ring of a town): the drawn ground
+        float oin = step(-uOrthoPad, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.0 + uOrthoPad);      // outside the photo (the context ring of a town): the drawn ground
         vec3 photo = texture2D(uOrthoMap, ouv).rgb;
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
         diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
@@ -369,7 +373,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
       ${contours}`;
     const shade = `vec3 nW = inverseTransformDirection(normal, viewMatrix);
       ${kind === 'terrain' ? `if (nW.y < 0.25) { ${areaScene ? `diffuseColor.rgb = ${v3(SKIRT_TONE)};` : ''} } else {\n${effects}\n}` : effects}`;
-    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoFlat;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
+    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoFlat;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform float uOrthoPad;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
     let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
     if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
     sh.fragmentShader = fs;
@@ -929,7 +933,7 @@ export class TileLoader {
 
   private showPhoto(id: string, entry: { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] }, tex: Texture): void {
     const [x0, z0, x1, z1] = this.refs.get(id)!.bounds as [number, number, number, number];
-    const uniforms = { map: { value: tex }, box: { value: new Vector4(x0, z0, x1 - x0, z1 - z0) } };
+    const uniforms = { map: { value: tex }, box: { value: new Vector4(x0, z0, x1 - x0, z1 - z0) }, pad: { value: TILE_PAD } };
     entry.texture = tex;
     const copies = new Map<MeshLambertMaterial, MeshLambertMaterial | null>();
     this.groups.get(id)!.group.traverse((o) => {
