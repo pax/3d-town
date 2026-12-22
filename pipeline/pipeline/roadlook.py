@@ -202,6 +202,8 @@ def build(ways, road, terrain_box, buildings_union, other_cut, area=False):
         m = way_marks(w, c)
         if m:
             kinds[marking_kind(w)] += 1
+            mid = w["line"].interpolate(0.5, normalized=True)
+            log.debug("marked way %s %s %s lanes %s width %.1f at (%.0f, %.0f) length %.0f m", w["id"], w["hw"], marking_kind(w), w["lanes"], w["width"], mid.x, -mid.y, w["line"].length)
             marks.extend(m)
     if marks:
         g = shapely.make_valid(unary_union(marks)).intersection(road).intersection(terrain_box)
