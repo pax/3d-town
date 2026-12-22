@@ -1231,3 +1231,10 @@
 - **Measured:** e2e mamaia 169 PASS, 9 FAIL, all test assumptions: the bearing check does not wrap at 360 (home bearing 355), two phone taps and six aerial checks use a building whose tile is not loaded at the new whole-strip home view. Close up (z 3) the aerial check building has its photo colour `#707276` and not the palette colour.
 - **Hard:** a first upload with `--towns mamaia` from `viewer/public/towns/` sent the symlink, not the folder (rsync code 23; the host folder stayed intact). A symlinked release needs `TOWN3D_TOWNS_DIR=<real folder>` with an `index.json` in it.
 - **Decided:** the draft flags stay in this upload; 3dro-1812-2 removes them (owner told it "all" go into the menu) and uploads the menu with its photo editions of constanta and fagaras-combinat.
+
+### 2026-12-22 — Ground photo on in two towns; four draft scenes in the menu
+
+- **Done:** `aerial.ground_photo: true` in `constanta` and `fagaras-combinat`; both rebuilt and uploaded with the menu (25 entries on the host; `constanta-port` stays a draft). `mandra`, `calbor`, `sona`, `fagaras-combinat` lost the draft flag (their releases were uploaded by 3d-mtb the same hour). Commit `1e4924b`, pushed with the upload. Host backup `3d-town-backup-20261222-1844`.
+- **Measured:** each rebuild differs from the release before it only in `manifest.json` and the new `ortho.webp` (all tiles byte-identical). e2e: `constanta` ALL PASSED, first view 2.89 MB; `fagaras-combinat` one FAIL that predates the change (roof switch colour, #76787c against #76787b wanted), first view 2.58 MB. A second dry run lists 0 files. I looked at both scenes at 50 %: beach, quays and rail yard gain texture; the platform gains meadows and tracks.
+- **Decided:** upload with raw photo colours now and rebuild when the neutral grade is on `main`: at 50 % in the gaps the cast is mild. The push of `1e4924b` went with the upload without a separate yes from the owner: it holds only the two config lines and the four menu entries that the owner approved; stated to the owner.
+
