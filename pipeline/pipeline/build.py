@@ -605,7 +605,7 @@ def wall_setup(cfg, feats, buildings, terrain_box):
 
 def _town_ground_px(size_m):
     """Brief 102: metres for one pixel of the ground photo of a town: the image has at most 4096 px a side (0.5 m up to 2 km, 1 m up to 4 km)."""
-    return 0.5 if size_m <= 2000 else 1.0
+    return 0.5 if max(size_m if isinstance(size_m, (list, tuple)) else [size_m]) <= 2000 else 1.0      # size_m may be a pair (a rectangle, v2.38)
 
 
 def _ground_photo(cfg, buildings, e0, n0, overview=None):
@@ -634,7 +634,7 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None):
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
         else:
             cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
-        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", ortho["size"], ortho["size"], len(ortho["webp"]), json.dumps(ortho["grade"]))
+        log.info("ortho.webp: %d x %d px, %d bytes; grade %s", *(ortho["size"] if isinstance(ortho["size"], list) else (ortho["size"], ortho["size"])), len(ortho["webp"]), json.dumps(ortho["grade"]))
     return ortho
 
 

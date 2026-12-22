@@ -348,3 +348,27 @@ def test_window_of_a_rectangle_is_the_rectangle_plus_margin_and_a_square_keeps_i
     assert all(w <= aerial.MAX_PX and h <= aerial.MAX_PX for _, _, _, w, h in rp)
     assert sum(w * h for _, _, _, w, h in rp) == 10200 * 30200
     assert aerial.source_id({"id": "mamaia"}) == "mamaia" and aerial.source_id({"id": "mamaia", "aerial": {"source": "mamaia-v2"}}) == "mamaia-v2"
+
+
+def test_ground_photo_of_a_rectangle_has_the_size_and_the_box_of_the_pair_and_a_square_keeps_its_int(monkeypatch):
+    """Brief 100: `size_m` may be a pair [width, depth]. The image is depth rows by width columns, the box is the rectangle, `size` is the pair; a square keeps `size` as one number."""
+    from io import BytesIO
+    from types import SimpleNamespace
+    from PIL import Image
+    from pipeline import aerial
+    e0 = n0 = 1000.0
+    rgb = np.zeros((600, 400, 3), np.uint8)                  # window 200 m wide, 300 m deep, 0.5 m a pixel
+    rgb[:, int((e0 + 10 - (e0 - 100)) / 0.5)] = 255          # a stripe at x = e0 + 10
+    rgb[int((n0 + 150 - (n0 + 50)) / 0.5), :] = 200          # a line at y = n0 + 50
+    fake = SimpleNamespace(rgb=rgb, px=0.5, xmin=e0 - 100, ymax=n0 + 150, files=["x"], date="2020")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    r = aerial.ground_photo("t", e0, n0, [64.0, 200.0], px_m=2.0, quality=100)
+    img = np.asarray(Image.open(BytesIO(r["webp"])).convert("RGB"))
+    assert img.shape == (100, 32, 3) and r["size"] == [32, 100] and r["box"] == (-32.0, -100.0, 32.0, 100.0)
+    assert int(np.argmax(img[..., 0].sum(0))) == 21           # x = +10 m: (10 + 32) / 2
+    assert int(np.argmax(img[..., 0].sum(1))) == 25           # y = +50 m: (100 - 50) / 2
+    sq = aerial.ground_photo("t", e0, n0, 64.0, px_m=2.0, quality=100)
+    assert sq["size"] == 32 and sq["box"] == (-32.0, -32.0, 32.0, 32.0)
+    import pytest
+    with pytest.raises(RuntimeError, match="16,383"):
+        aerial.ground_photo("t", e0, n0, [64.0, 40000.0], px_m=2.0)
