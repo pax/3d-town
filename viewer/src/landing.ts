@@ -1,5 +1,6 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
-interface Entry { id: string; name: string; kind?: string; tag?: string } // tag: the label of an area entry (default "zonă montană")
+import { relatedOf } from './related';
+interface Entry { id: string; name: string; kind?: string; tag?: string; draft?: boolean; related?: string[] } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
 
 const nf = new Intl.NumberFormat('ro-RO');
@@ -71,6 +72,20 @@ export async function showLanding(root: string): Promise<void> {
     }
     a.append(facts);
     li.append(a);
+    const rel = relatedOf(towns, t.id); // brief 104: "vezi și", outside the card link (no link inside a link)
+    if (rel.length) {
+      const p = document.createElement('p');
+      p.className = 'see-also';
+      p.append('vezi și: ');
+      rel.forEach((r, k) => {
+        if (k) p.append(', ');
+        const ra = document.createElement('a');
+        ra.href = `#t=${r.id}`;
+        ra.textContent = r.name;
+        p.append(ra);
+      });
+      li.append(p);
+    }
     list.append(li);
   });
 }

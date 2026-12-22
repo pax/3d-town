@@ -29,6 +29,7 @@ import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidO
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
+import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
@@ -78,16 +79,60 @@ function renderViews(): void {
   menu.append(li);
 }
 
+/** Related scenes (brief 104): the menu lists them under "În apropiere", between the towns and "Vederi". `here` is set when the scene is loaded. */
+let relatedState: { list: IndexEntry[]; root: string; id: () => string; here: (() => { frame: SceneFrame; view: JumpView } | null) | null } | null = null;
+function renderRelated(): void {
+  const menu = document.getElementById('town-menu');
+  if (!menu || !relatedState) return;
+  menu.querySelector('#town-related')?.remove();
+  const { list, root, id } = relatedState;
+  const rel = relatedOf(list, id());
+  if (!rel.length) return;
+  const li = document.createElement('li');
+  li.id = 'town-related';
+  const h = document.createElement('div');
+  h.className = 'menu-head';
+  h.textContent = 'În apropiere';
+  li.append(h);
+  for (const t of rel) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t.name;
+    b.dataset.related = t.id;
+    b.addEventListener('click', () => void jumpTo(root, t.id));
+    li.append(b);
+  }
+  const views = menu.querySelector('#town-views');
+  if (views) menu.insertBefore(li, views);
+  else menu.append(li);
+}
+
+/** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
+async function jumpTo(root: string, id: string): Promise<void> {
+  let hash = jumpHash(id, null);
+  try {
+    const here = relatedState?.here?.();
+    const res = await fetch(`${root}${id}/manifest.json`);
+    const to = res.ok ? frameOf(await res.json()) : null;
+    const v = here && to ? jumpView(here.frame, to, here.view) : null;
+    if (v) hash = jumpHash(id, v);
+  } catch {
+    // broken or missing manifest: the home view
+  }
+  history.replaceState(null, '', `#${hash}`);
+  location.reload();
+}
+
 /** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
 async function setupTownMenu(root: string, currentId: () => string): Promise<void> {
-  let list: { id: string; name: string }[];
+  let list: IndexEntry[];
   try {
     const res = await fetch(`${root}index.json`);
     if (!res.ok) return;
     const raw: unknown = await res.json();
     if (!Array.isArray(raw)) return;
     // A draft entry (`"draft": true`) shows only when its own scene is open: it is not yet approved for the menu.
-    list = raw.filter((t): t is { id: string; name: string } => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && (t.draft !== true || t.id === currentId()));
+    list = raw.filter((t): t is IndexEntry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && (t.draft !== true || t.id === currentId()));
   } catch {
     return; // no menu: the viewer works with the one town in the link
   }
@@ -122,6 +167,8 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     li.append(b);
     menu.append(li);
   }
+  relatedState = { list, root, id: currentId, here: relatedState?.here ?? null };
+  renderRelated();
   renderViews();
   const close = (): void => {
     menu.hidden = true;
@@ -290,6 +337,10 @@ async function start(): Promise<void> {
     radius: R + 60,
   };
   const cam = new TabletopCamera(extent);
+  const hereFrame = frameOf(m); // brief 104: where a jump to a related scene starts
+  const here = (): { frame: SceneFrame; view: JumpView } | null => (hereFrame ? { frame: hereFrame, view: cam.view } : null);
+  if (relatedState) relatedState.here = here;
+  else relatedState = { list: [], root, id: () => townId, here };
 
   // ---- state ----
   const infoCard = createInfoCard($('card'), `${root}${townId}`, town.manifest, () => ({ fid: state.selected, group: state.group ?? null }), town.buildings, groups, (fids) => layersCtl.addressFor(fids)); // brief 80, 92

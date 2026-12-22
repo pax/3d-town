@@ -599,3 +599,7 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - v2.35 (2026-12-21, track T, brief T07, accepted at the merge to `main`; `vA.2` in the brief and its report): `kind: area` overview terrain carries a land cover texture (RGB ground colour, alpha wooded share) and white vertex colours; optional `files.ortho`, `aerial.ground_photo`; link tokens `contours` and `ortho` in `l=`; part D: `ortho.webp` graded and shifted, `files.ortho.shift_m`, `grade`, `fits`.
 - v2.38 (2026-12-22, track T, brief T09, proposed): an area scene may be a rectangle: `size_m` as `[width, depth]`, `tiles.grid` `[nx, ny]`, `overview-terrain.bin` with `ny` at offset 6, the cover texture at most 8,192 px on the long side; the viewer limits follow the rectangle.
 - v2.40 (2026-12-22, accepted, brief 100): `aerial.ground_grade` (`palette`, `none`, `neutral`), `files.ortho.grade.mode`, `files.ortho.nodata_share`; `files.ortho.size` as `[width, height]` for a rectangle.
+
+## v2.41: related scenes in `towns/index.json` (brief 104, 2026-12-22)
+
+- **`towns/index.json`:** an entry may carry `related: ["<id>", ...]`, the ids of scenes that cover the same ground. The viewer shows the link in both directions when either entry names the other; a draft or an unknown id is not shown. The menu section "În apropiere" opens the other scene on the same EPSG:3844 point (`origin.east`/`north` plus the camera target, `z = -north`) when it lies inside that scene's `size_m` box, and at its home view otherwise.

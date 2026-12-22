@@ -597,10 +597,10 @@ try {
     page.on('pageerror', (e) => errors.push(String(e)));
     const tl = trackTransfer(page);
     await page.goto(url);
-    await page.waitForSelector('#landing-list a');
+    await page.waitForSelector('#landing-list a[data-town]');
     await page.waitForLoadState('networkidle');
     await tl.done();
-    const ids = await page.$$eval('#landing-list a', (as) => as.map((a) => a.dataset.town));
+    const ids = await page.$$eval('#landing-list a[data-town]', (as) => as.map((a) => a.dataset.town));
     check('landing lists the towns of index.json, in order', ids.join() === index.map((t) => t.id).join(), ids.join());
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
     const names = await page.$$eval('#landing-list .name', (ns) => ns.map((n) => n.textContent));
@@ -618,17 +618,17 @@ try {
     // the menu returns to the index; back returns to the town; forward to the index
     await page.click('#town-btn');
     await page.click('#town-all');
-    await page.waitForSelector('#landing-list a');
+    await page.waitForSelector('#landing-list a[data-town]');
     check('menu entry returns to the index', (await page.isVisible('#landing')) && !page.url().includes('t='), page.url());
     await page.goBack();
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
     check('browser back returns to the town', (await state(page)).town === first && !(await page.isVisible('#landing')));
     await page.goForward();
-    await page.waitForSelector('#landing-list a');
+    await page.waitForSelector('#landing-list a[data-town]');
     check('browser forward returns to the index', await page.isVisible('#landing'));
     // phone: one column, tap targets of at least 44 px
     await page.setViewportSize({ width: 390, height: 844 });
-    const boxes = await page.$$eval('#landing-list a', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
+    const boxes = await page.$$eval('#landing-list a[data-town]', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
     check('phone: cards in one column, at least 44 px high', boxes.every((b) => b[0] === boxes[0][0]) && boxes.every((b) => b[2] >= 44), JSON.stringify(boxes[0]));
     check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await context.close();
@@ -859,7 +859,7 @@ try {
     const lp = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const lpage = await lp.newPage();
     await lpage.goto(url);
-    await lpage.waitForSelector('#landing-list a');
+    await lpage.waitForSelector('#landing-list a[data-town]');
     const tags = await lpage.$$eval('#landing-list .tag', (ts) => ts.map((t) => t.closest('a').dataset.town));
     check('landing: an area entry of index.json has the tag "zonă montană"', tags.length > 0 || !(await (await fetch(`${url}towns/index.json`)).json()).some((t) => t.kind === 'area'), tags.join());
     await lp.close();
@@ -1518,6 +1518,123 @@ try {
       await c2.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  // 104. Related scenes: the section "În apropiere", and the jump to the same ground point (EPSG:3844 east/north = origin + (x, -z)).
+  {
+    const tdir = (id) => join(viewerDir, 'public', 'towns', id);
+    const diskManifest = (id) => { try { return JSON.parse(readFileSync(join(tdir(id), 'manifest.json'), 'utf8')); } catch { return null; } };
+    const en = (m, st) => [m.origin.east + st.cx, m.origin.north - st.cz];
+    const sides = (m) => [].concat(m.size_m).length === 2 ? m.size_m : [m.size_m, m.size_m];
+    const homeOf = (m) => ({ ...m.home_camera, cx: m.home_camera.target?.[0] ?? 0, cz: m.home_camera.target?.[1] ?? 0 });
+    const jump = async (page, id) => {
+      if (await page.$eval('#town-menu', (e) => e.hidden)) await page.click('#town-btn');
+      await Promise.all([page.waitForNavigation(), page.click(`#town-related button[data-related="${id}"]`)]);
+      await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+      await settle(page);
+      return state(page);
+    };
+    // (a) The real index and the real releases of this TOWN.
+    {
+      const realIndex = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', 'index.json'), 'utf8'));
+      const ids = new Set(realIndex.map((t) => t.id));
+      const named = new Set(realIndex.find((t) => t.id === town)?.related ?? []);
+      const expected = realIndex.filter((t) => t.id !== town && !t.draft && (named.has(t.id) || (t.related ?? []).includes(town))).map((t) => t.id);
+      const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+      await page.waitForFunction(() => document.getElementById('town-btn').classList.contains('has-menu'), null, { timeout: 5000 }).catch(() => {});
+      await page.click('#town-btn');
+      const got = await page.$$eval('#town-related button[data-related]', (bs) => bs.map((b) => b.dataset.related));
+      check(`related: the section of ${town} lists ${expected.join(',') || 'nothing'}`, got.join() === expected.join(), got.join());
+      if (!expected.length) check('related: no section when there is no related scene', (await page.locator('#town-related').count()) === 0);
+      else {
+        const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, afterTowns: !!li.previousElementSibling.querySelector('[data-town]') }; });
+        check('related: head "În apropiere", below the towns', info.head === 'În apropiere' && info.afterTowns, JSON.stringify(info));
+        check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
+        const start = await state(page);
+        const here = diskManifest(town);
+        const target = expected.find((id) => ids.has(id) && diskManifest(id));
+        if (target && here) {
+          const there = diskManifest(target);
+          const s = await jump(page, target);
+          const [e0, n0] = en(here, start);
+          const [e1, n1] = en(there, s);
+          const [w, d] = sides(there);
+          const inside = Math.abs(e0 - there.origin.east) <= w / 2 && Math.abs(n0 - there.origin.north) <= d / 2;
+          if (inside) {
+            const err = Math.hypot(e1 - e0, n1 - n0);
+            check(`related: ${town} -> ${target} lands on the same point within 5 m`, s.town === target && err <= 5 && near(s.bearing, start.bearing, 0.1) && near(s.tilt, there.home_camera.tilt, 0.1), `error ${err.toFixed(2)} m ${JSON.stringify(s)}`);
+          } else {
+            const h = homeOf(there);
+            check(`related: ${town} -> ${target}: the point is outside the box, so the home view opens`, s.town === target && near(s.bearing, h.bearing, 0.1) && near(s.tilt, h.tilt, 0.1) && near(s.zoom, h.zoom, 0.01) && near(s.cx, h.cx, 0.1) && near(s.cz, h.cz, 0.1), JSON.stringify(s));
+          }
+        }
+      }
+      check('related: no console errors', errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    // (b) Test copies of the fixture with another origin, and a served index: inside the box, outside, a missing manifest, a draft.
+    {
+      const copy = (id, dEast, dNorth) => {
+        rmSync(tdir(id), { recursive: true, force: true });
+        cpSync(tdir('fixture'), tdir(id), { recursive: true });
+        const m = JSON.parse(readFileSync(join(tdir(id), 'manifest.json'), 'utf8'));
+        m.id = id;
+        m.origin.east += dEast;
+        m.origin.north += dNorth;
+        m.home_camera = { ...m.home_camera, bearing: 200, tilt: 60 };
+        writeFileSync(join(tdir(id), 'manifest.json'), JSON.stringify(m));
+        return m;
+      };
+      const ids = ['rel-near', 'rel-far'];
+      try {
+        const near_ = copy('rel-near', 120, -80);
+        copy('rel-far', 5000, 0);
+        const served = [
+          { id: 'fixture', name: 'Fixture', related: ['rel-near', 'rel-far', 'rel-missing', 'rel-draft'] },
+          { id: 'rel-near', name: 'Aproape' }, { id: 'rel-far', name: 'Departe' }, { id: 'rel-missing', name: 'Lipsă' }, { id: 'rel-draft', name: 'Ciornă', draft: true },
+        ];
+        const route = (p) => p.route('**/towns/index.json*', (r) => r.fulfill({ json: served }));
+        const hashOf = async (page) => { await page.waitForFunction(() => /c=/.test(location.hash), null, { timeout: 10000 }); return page.evaluate(() => location.hash); };
+        const open = () => openView(browser, url, '#t=fixture&b=77&p=30&z=1.5&c=40,-30', {}, route);
+        let { context, page, errors } = await open();
+        await page.click('#town-btn');
+        const got = await page.$$eval('#town-related button[data-related]', (bs) => bs.map((b) => b.dataset.related));
+        check('related: the section lists the scenes of the index, a draft left out', got.join() === 'rel-near,rel-far,rel-missing', got.join());
+        const start = await state(page);
+        const fx = JSON.parse(readFileSync(join(tdir('fixture'), 'manifest.json'), 'utf8'));
+        const s = await jump(page, 'rel-near');
+        const [e0, n0] = en(fx, start);
+        const [e1, n1] = en(near_, s);
+        const err = Math.hypot(e1 - e0, n1 - n0);
+        check('related: a jump inside the box keeps the EPSG:3844 point within 5 m', s.town === 'rel-near' && err <= 5, `error ${err.toFixed(3)} m`);
+        console.log(`INFO related jump error ${err.toFixed(4)} m`);
+        check('related: bearing kept, home tilt of the other scene, same ground width (same size: same zoom)', near(s.bearing, 77, 0.1) && near(s.tilt, 60, 0.1) && near(s.zoom, 1.5, 0.002), JSON.stringify(s));
+        const link = await hashOf(page);
+        check('related: the link is a normal link (t, b, p, z, c)', /t=rel-near/.test(link) && /b=77/.test(link) && /p=60/.test(link) && /z=1.5/.test(link) && /c=-80,-110/.test(link), link);
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+        await settle(page);
+        const again = await state(page);
+        check('related: a reload gives the same view', near(again.cx, s.cx, 0.06) && near(again.cz, s.cz, 0.06) && near(again.zoom, s.zoom, 0.002) && near(again.bearing, s.bearing, 0.06) && near(again.tilt, s.tilt, 0.06), JSON.stringify(again));
+        await page.click('#town-btn');
+        const back = await page.$$eval('#town-related button[data-related]', (bs) => bs.map((b) => b.dataset.related));
+        check('related: the link shows in both directions (the other entry names nothing)', back.join() === 'fixture', back.join());
+        check('related: no console errors after a jump', errors.length === 0, errors.join(' | '));
+        await context.close();
+        ({ context, page, errors } = await open());
+        const far = await jump(page, 'rel-far');
+        check('related: a point outside the other box opens its home view', far.town === 'rel-far' && near(far.bearing, 200, 0.1) && near(far.tilt, 60, 0.1) && near(far.zoom, fx.home_camera.zoom, 0.01) && far.cx === 0 && far.cz === 0, JSON.stringify(far));
+        await context.close();
+        ({ context, page, errors } = await open());
+        await page.click('#town-btn');
+        await Promise.all([page.waitForNavigation(), page.click('#town-related button[data-related="rel-missing"]')]);
+        await page.waitForSelector('#message:not([hidden])', { timeout: 60000 }); // the scene is not built: the error screen, at the home link
+        const missing = await page.evaluate(() => location.hash);
+        check('related: a missing manifest opens the link of the scene alone', missing === '#t=rel-missing', missing);
+        await context.close();
+      } finally {
+        for (const id of ids) rmSync(tdir(id), { recursive: true, force: true });
+      }
     }
   }
 } finally {
