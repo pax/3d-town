@@ -292,7 +292,14 @@ def _built_now():
     return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None, tint=None):
+def _write_ortho(out, manifest, ortho):
+    """`ortho.webp` and `manifest.files.ortho` (scene contract v2.35; towns v2.39)."""
+    (out / "ortho.webp").write_bytes(ortho["webp"])
+    manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"]),
+                                  "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {})}
+
+
+def write_release(out_dir, town, origin, layers, buildings, sources, built=None, instances=None, tint=None, ortho=None):
     """`origin`: dict with lon, lat, east, north, elevation. `buildings`: list of Building. `instances`: None, or {layer: instanced mesh} (brief 46)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -315,6 +322,8 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
     }
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
+    if ortho:
+        _write_ortho(out, manifest, ortho)
     if town.get("_info") is not None:
         manifest["files"]["info"] = write_info(out, town["_info"])
     if town.get("_layers"):
@@ -389,9 +398,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
             manifest["files"][name] = {**_ref(out / f"{name}.json"), "gzip_bytes": len(gzip.compress((out / f"{name}.json").read_bytes(), 6))}
         manifest["stats"]["routes"] = {**trails["stats"], "trees": trails.get("trees_removed", 0)}
     if ortho:
-        (out / "ortho.webp").write_bytes(ortho["webp"])
-        manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"]),
-                                      "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {})}
+        _write_ortho(out, manifest, ortho)
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     if town.get("_info") is not None:

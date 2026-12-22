@@ -349,8 +349,8 @@ async function start(): Promise<void> {
     layersOff: trails ? (initial.layersOff ?? []) : [],
     winter: !!trails && !!initial.winter,
     contours: !!trails && !!initial.contours,
-    ortho: !!trails && !!initial.ortho && !!m.files.ortho,
-    fx: trails ? initial.fx : undefined,
+    ortho: !!initial.ortho && !!m.files.ortho,
+    fx: trails || m.files.ortho ? initial.fx : undefined,
     tracks: !!tracks && !!initial.tracks,
     route: null,
     layers: initial.layers,
@@ -921,7 +921,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
   }
-  if (town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green) {
+  if (town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green || (!trails && m.files.ortho)) {
     displayBtn.hidden = false;
     displayBtn.addEventListener('click', () => {
       displayMenu.hidden = !displayMenu.hidden;
@@ -944,7 +944,7 @@ async function start(): Promise<void> {
   const winterBox = layersMenu.querySelector<HTMLInputElement>('[data-key="winter"] input')!;
   const contoursRow = layersMenu.querySelector<HTMLElement>('[data-key="contours"]')!;
   const contoursBox = contoursRow.querySelector('input')!;
-  const orthoRow = layersMenu.querySelector<HTMLElement>('[data-key="ortho"]')!;
+  const orthoRow = layersMenu.querySelector<HTMLElement>('[data-key="ortho"]')!;      // a town moves the three ortho rows to the display menu (brief 102)
   const orthoBox = orthoRow.querySelector('input')!;
   const reliefRow = layersMenu.querySelector<HTMLElement>('[data-key="relief"]')!;
   const reliefBox = reliefRow.querySelector('input')!;
@@ -988,7 +988,13 @@ async function start(): Promise<void> {
     }
   }
   function syncLayerState(): void {
-    if (!trails) return;
+    if (!trails) {      // a town with the ground photo: only the photo is a link state
+      if (m.files.ortho) {
+        state.ortho = orthoBox.checked;
+        state.fx = { ortho: fxLevel.ortho, orthoBw: orthoBwBox.checked };
+      }
+      return;
+    }
     state.layersOff = LAYERS.map((l) => l.key).filter((k) => !trails!.on[k]);
     state.winter = trails.winter;
     state.contours = contoursBox.checked;
@@ -1019,8 +1025,10 @@ async function start(): Promise<void> {
   /** Put the slider values and the switches of the far-view layers into the shader uniforms, and show the sliders of the layers that are on. */
   let orthoReady = false;
   function applyFx(): void {
-    LOOK.contours.value = contoursBox.checked ? fxLevel.contours / 100 : 0;
-    LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
+    if (trails) {
+      LOOK.contours.value = contoursBox.checked ? fxLevel.contours / 100 : 0;
+      LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
+    }
     setOrthoLook(orthoBox.checked && orthoReady ? fxLevel.ortho / 100 : 0, orthoBwBox.checked);
     fxRows.contours.hidden = !contoursBox.checked;
     fxRows.relief.hidden = !reliefBox.checked;
@@ -1044,7 +1052,7 @@ async function start(): Promise<void> {
   let orthoLoad: Promise<void> | null = null;
   async function applyOrtho(on: boolean): Promise<void> {
     const file = m.files.ortho;
-    if (!trails || !file) return;
+    if (!file) return;
     orthoBox.checked = on;
     if (!on) orthoReady = false;
     applyFx();
@@ -1069,6 +1077,7 @@ async function start(): Promise<void> {
     orthoReady = on;
     applyFx();
     syncLayerState();
+    renderer.shadowMap.needsUpdate = true;      // the trees that the photo hides cast no shadow
     requestRender();
   }
   function applyWinter(on: boolean): void {
@@ -1155,6 +1164,32 @@ async function start(): Promise<void> {
       if (!layersMenu.hidden) fillTrailLegend();
       trailList?.refresh();
     };
+  }
+  if (!trails && m.files.ortho) {
+    // A town with the ground photo (brief 102): the three rows move to the display menu. No contours, no hill shading; the drawn roads, plazas, rails and water stay (debug: `?orthoflat=1` puts the photo under them too).
+    const head = document.createElement('h3');
+    head.textContent = 'Ortofotografie';
+    displayMenu.append(head, orthoRow, fxRows.ortho, fxRows.orthobw);
+    orthoRow.hidden = false;
+    LOOK.hill.value = 0;
+    LOOK.orthoFlat.value = new URLSearchParams(location.search).get('orthoflat') === '1' ? 1 : 0;
+    orthoBwBox.checked = !!initial.fx?.orthoBw;
+    orthoBox.addEventListener('change', () => void applyOrtho(orthoBox.checked));
+    orthoBwBox.addEventListener('change', () => {
+      applyFx();
+      syncLayerState();
+      requestRender();
+      scheduleHash();
+    });
+    fxSlider('ortho').addEventListener('input', () => {
+      fxLevel.ortho = Number(fxSlider('ortho').value);
+      applyFx();
+      syncLayerState();
+      requestRender();
+      scheduleHash();
+    });
+    applyFx();
+    if (initial.ortho) void applyOrtho(true);
   }
   if (layersCtl.has) $('info-layers').hidden = false;
   if (photosCtl.has) {      // brief P02: the switch row shows when photos.json has loaded; its count comes from the file
@@ -1545,6 +1580,10 @@ async function start(): Promise<void> {
       applyContours(!!h.contours);
       void applyOrtho(!!h.ortho && !!m.files.ortho);
       if (tracks) applyTracks(!!h.tracks);
+    } else if (m.files.ortho) {
+      fxLevel.ortho = h.fx?.ortho ?? 100;
+      orthoBwBox.checked = !!h.fx?.orthoBw;
+      void applyOrtho(!!h.ortho);
     }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);

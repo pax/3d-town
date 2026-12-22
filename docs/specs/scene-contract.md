@@ -466,6 +466,17 @@ Every key below is optional. A scene with `size_m` as one number builds to the s
 - **Viewer.** The view centre is limited to `±(width + buffer_m) / 2` in x and `±(depth + buffer_m) / 2` in z. The lowest zoom is `k * tile_m / max(depth, width / 1.6)` with `k` = 1.2 for an area (0.7 for a town): the whole depth fits the short side of the screen, or the whole width fits the long side of a 1.6 : 1 screen. A square gives the old value. `home_camera` is as before. A viewer that reads only a number in `size_m` cannot show a rectangle.
 - **Not changed:** towns; `routes.json`, `places.json`, `layers.json`; the tiles; the forest rule of v2.37; the winter look.
 
+## v2.39: town scenes — the optional ground photo (proposed 2026-12-22, brief 102 trial; the author gives the final number at the merge)
+
+Every key below is optional. A town scene without `aerial: {ground_photo: true}` builds to the same bytes as before (measured on Sibiu: all files identical). This version extends the ground photo of v2.35 from `kind: area` to town scenes, schema 1 and schema 2.
+
+- **`town.yaml`.** `aerial: {ground_photo: true, ground_px_m: N}` is allowed in a town. Default off. `ground_px_m` defaults to 0.5 for a scene up to 2 km and to 1 for a scene up to 4 km, so that the image has at most 4,096 px on a side (Sibiu 500 m: 1,000 px; Constanța 1.5 km: 3,000 px; Făgăraș Combinat 3.5 km: 3,500 px). An area keeps its default of 2 m. `ground_shift` works as in v2.35 (the buildings of the town give the fit).
+- **Files.** `ortho.webp` and `manifest.files.ortho` have the shape of v2.35 (`path, sha256, bytes, px_m, size, quality, box, shift_m, fits`). It covers the scene square (`size_m`), not the context ring. Schema 1 and schema 2 both write the file next to the manifest. A town has no land cover texture: the photo keeps its raw colours (`grade` is absent).
+- **Credits.** As in v2.35: `manifest.sources` names the imagery and says that the pixels are kept.
+- **Viewer.** The rows "Ortofoto", its strength and "Alb-negru" are in the display menu of a town, only when `files.ortho` exists. The link state is `l=ortho[:percent],orthobw`, as in v2.35. The first view does not load the file. A town has no contour lines and no hill shading in this layer.
+- **What takes the photo (default).** The terrain, the green, the forest ground (in tiles and in the overview). The drawn roads, plazas, rails and water keep their colour: the photo shows in the gaps. A debug flag `?orthoflat=1` in the page address puts the photo under them too. Roofs, walls, landmarks, bridges and piers never take it. The 3D trees of a town (`trees`, `forest_trees`, `aerial_trees`) are hidden at a strength of 70 % or more, (the rule of an area, extended to `aerial_trees`).
+- **Not changed:** the tiles, `buildings.json`, every other file; earlier sections.
+
 ## v2.30: layer points inside a building outline, `join: "within"` (proposed 2026-12-21, brief 91)
 
 - **Join rule 4, after `osm`, `lmi` and `inside`:** a feature of any `coord_quality` whose source point lies in the outline of a building joins that building with `join: "within"`. Candidate: the smallest outline that covers the point (ties: the lowest fid), as for `inside`. A building of `kind: context` is no candidate. The LMI-code and name guards of v2.25 do not apply. A feature with `precision_m` above 50 m (`WITHIN_MAX_PRECISION_M`, an assumed value) never joins by `within`: it stays free. A point in no candidate outline stays free.
