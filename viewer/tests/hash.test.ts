@@ -94,6 +94,17 @@ describe('hash round trip', () => {
     expect(decodeHash('#t=x&l=contours').layers).toBeUndefined();
   });
 
+  it('orthoroof:0 switches the photo off on flat roofs; roofs are on by default (brief 103)', () => {
+    expect(encodeHash({ ...base, ortho: true, fx: { orthoRoof: false } })).toContain('l=ortho,orthoroof:0');
+    expect(encodeHash({ ...base, ortho: true, fx: { orthoRoof: true } })).not.toContain('orthoroof');
+    expect(encodeHash({ ...base, ortho: true })).not.toContain('orthoroof');
+    expect(encodeHash({ ...base, fx: { orthoRoof: false } })).not.toContain('orthoroof');       // counts with the photo only
+    expect(decodeHash('#t=x&l=ortho,orthoroof:0').fx).toEqual({ ortho: 100, orthoRoof: false });
+    expect(decodeHash('#t=x&l=ortho,orthoroof').fx?.orthoRoof).toBeUndefined();
+    expect(decodeHash('#t=x&l=ortho,orthoroof:0').layers).toBeUndefined();
+    expect(decodeHash('#t=x&l=ortho:60,orthobw').fx).toEqual({ ortho: 60, orthoBw: true });      // an old link parses as before
+  });
+
   it('writes and reads the strength of the far-view effects: token:percent, no value = 100 (brief T07 part E)', () => {
     const h = encodeHash({ ...base, contours: true, ortho: true, fx: { contours: 60, ortho: 30, relief: 150, orthoBw: true } });
     expect(h).toContain('l=contours:60,ortho:30,orthobw,relief:150');
@@ -115,5 +126,17 @@ describe('hash round trip', () => {
     expect(decodeHash('#t=x&l=ortho:abc,contours:-5,relief:1.5').contours).toBeUndefined();     // not a token: dropped
     expect(decodeHash('#t=x&l=osm-water,ortho:60').layers).toEqual(['osm-water']);
     expect(decodeHash('#t=x&l=lift,osm-water').fx).toBeUndefined();
+  });
+});
+
+describe('brief 102: the photo switch of a town', () => {
+  it('writes and reads the photo and its strength without the other far-view tokens', () => {
+    const h = encodeHash({ ...base, ortho: true, fx: { ortho: 50, orthoBw: true } });
+    expect(h).toContain('l=ortho:50,orthobw');
+    expect(h).not.toContain('contours');
+    expect(h).not.toContain('relief');
+    const d = decodeHash(h);
+    expect(d.ortho).toBe(true);
+    expect(d.fx).toEqual({ ortho: 50, orthoBw: true });
   });
 });
