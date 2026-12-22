@@ -420,3 +420,14 @@ def test_ground_photo_modes_none_and_neutral_undo_the_roof_gain_and_palette_keep
         return np.asarray(Image.open(BytesIO(r["webp"])).convert("RGB")).astype(int)[10, 10]
     assert np.abs(px("none") - (200, 180, 160)).max() <= 4
     assert np.abs(px("palette") - (100, 90, 80)).max() <= 4
+
+
+def test_nodata_mask_measures_the_region_in_square_metres():
+    """A white hall roof of 50 x 50 m is no hole at any pixel size; a region of 100 x 100 m is one at any pixel size."""
+    from pipeline import aerial
+    for px in (0.5, 1.0, 2.0):
+        n = int(200 / px)
+        for side, hole in ((50, False), (100, True)):
+            empty = np.zeros((n, n), np.float32)
+            empty[:int(side / px), :int(side / px)] = 1.0
+            assert aerial.nodata_mask(empty, px).any() == hole

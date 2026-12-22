@@ -729,7 +729,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         out[i:j] = np.rint(band.reshape(j - i, k, nx, k, 3).mean((1, 3))).astype(np.uint8)
         hole = (band.min(2) >= NODATA_MIN) & (band.max(2) - band.min(2) <= NODATA_SPREAD)
         empty[i:j] = hole.reshape(j - i, k, nx, k).mean((1, 3))
-    nodata = nodata_mask(empty)
+    nodata = nodata_mask(empty, px_m)
     valid = ~nodata
     grade = None
     if grade_mode == "palette":
@@ -751,18 +751,18 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
 
 
 NODATA_MIN, NODATA_SPREAD = 250.0, 3.0      # the service paints a flat grey (253, 253, 253) outside its coverage (measured: 32 % of the window of constanta-port-v2)
-NODATA_MIN_PX = 2000                        # a region of fewer output pixels is a pale roof or a car park, not a hole
+NODATA_MIN_M2 = 8000.0                      # a smaller region is a pale roof or a car park, not a hole (an area, not a pixel count: a town photo has 0.5 m pixels)
 NODATA_FILL = (120, 160, 182)               # scene.PALETTE["water"]: the hole is nearly all sea
 
 
-def nodata_mask(empty):
-    """Output pixels where more than half of the source pixels are empty and that lie in a region of at least NODATA_MIN_PX pixels."""
+def nodata_mask(empty, px_m):
+    """Output pixels where more than half of the source pixels are empty and that lie in a region of at least NODATA_MIN_M2."""
     m = empty > 0.5
     if not m.any():
         return m
     lab, n = ndimage.label(m)
     sizes = np.bincount(lab.ravel())
-    keep = sizes >= NODATA_MIN_PX
+    keep = sizes * px_m ** 2 >= NODATA_MIN_M2
     keep[0] = False
     return keep[lab]
 

@@ -228,6 +228,8 @@ const SKIRT_TONE = [0.1, 0.14, 0.09];
 let winterReady = false;
 /** The ground photo also goes on flat roofs (brief 103): area scenes with a photo only; a town keeps its roof colours (brief 102). */
 let orthoRoofReady = false;
+/** Brief 103 is parked (owner, 2026-12-22: "still renders glitches"): no roof takes the photo and the menu has no switch, unless the page address has `?orthoroof=1`. */
+export const ORTHO_ROOF_TRIAL = new URLSearchParams(globalThis.location?.search ?? '').get('orthoroof') === '1';
 /** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
 let areaScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
@@ -407,7 +409,7 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
 
 /** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
 export function setOrthoLook(mix: number, bw = false, roof = true): void {
-  LOOK.orthoRoof.value = roof ? 1 : 0;
+  LOOK.orthoRoof.value = roof && ORTHO_ROOF_TRIAL ? 1 : 0;
   LOOK.ortho.value = mix;
   LOOK.orthoBw.value = bw ? 1 : 0;
   for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false', 'aerial_trees:true', 'aerial_trees:false']) {
@@ -577,7 +579,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
   const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`, true);
   areaScene = manifest.kind === 'area';
   winterReady = areaScene || !!manifest.files.ortho; // an area scene gets the winter shader; a town only when it has the ground photo (brief 102)
-  orthoRoofReady = areaScene && !!manifest.files.ortho;
+  orthoRoofReady = ORTHO_ROOF_TRIAL && areaScene && !!manifest.files.ortho;
   if (manifest.schema !== 1 && manifest.schema !== 2) throw new Error('Această ediție a hărții nu este acceptată de viewer.');
   const tiled = manifest.schema === 2 && !!manifest.tiles;
   const sceneFile = tiled ? manifest.files.overview : manifest.files.scene;
