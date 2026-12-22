@@ -1,0 +1,17 @@
+id: fagaras-combinat
+name: Făgăraș — Combinat
+centre: {lon: 24.97157, lat: 45.80875}   # 1300 m west and 650 m north of the owner's reference point (45.8029 N, 24.9883 E), EPSG:3844. The square holds the chemical platform (OSM landuse=industrial "Nitramonia": x -2611..-142 m, y -1377..+1614 m from the reference point) and the housing estates Combinat and Colonia Combinat on its north edge. Cut: the platform south of y -1100 m (about 280 m of its 3.0 km, empty ground), the suburb Ion Creangă (north, about 2.6 km from the reference point), and the village Râușor (east)
+size_m: 3500         # tiled detailed scene: 7 x 7 tiles of 500 m (49 tiles, the largest square of the brief)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # woods lie on the platform (OSM landuse=forest, 84 ha in two polygons)
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 50, zoom: 0.5, cx: 100, cz: -350}   # the platform and the housing estates in one view
+terrain: {source: gedtm30}
+eubucco_transfer: true   # measured, brief 99 (see the report)
+eubucco_fill: true       # measured, brief 99: most of the EUBUCCO area has no OSM building
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}
