@@ -203,10 +203,10 @@
       "cell_m": 8.0
     },
     "overview_cover": {
-      "path": "overview-cover.png",
-      "sha256": "3ffc2d3d1fc486bf8bb65186478971f64f91f46fe069b5839b219d2b7e082d23",
-      "bytes": 7895,
-      "gzip_bytes": 7918,
+      "path": "overview-cover.webp",
+      "sha256": "9ff7704f3b8749972d5f0674dd53167fcce26a327a552314691b92e81d0e043c",
+      "bytes": 5134,
+      "gzip_bytes": 5157,
       "box": [
         -180.0,
         -180.0,

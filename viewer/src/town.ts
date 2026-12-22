@@ -520,7 +520,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
   return layers;
 }
 
-function isShown(m: Object3D): boolean {
+export function isShown(m: Object3D): boolean {
   for (let o: Object3D | null = m; o; o = o.parent) if (!o.visible) return false;
   return true;
 }

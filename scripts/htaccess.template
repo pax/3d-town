@@ -30,13 +30,13 @@ Options -Indexes
 # </IfModule>
 
 # ---- Caching ---------------------------------------------------------------
-# Town data files (towns/<id>/*.glb, overview-terrain.bin, overview-cover.png and buildings.json): the viewer asks for them with ?v=<built time of the release>.
+# Town data files (towns/<id>/*.glb, overview-terrain.bin, overview-cover.webp (.png before 2026-12-22) and buildings.json): the viewer asks for them with ?v=<built time of the release>.
 # A new release has a new URL, so the browser keeps the old file for the old URL and fetches the new file for the new URL.
 # Vite assets (assets/index-<hash>.js and .css): the file name carries a content hash.
 # The files that name other files (index.html, towns/index.json, manifest.json) are checked again on each visit.
 <IfModule mod_headers.c>
   Header set Cache-Control "no-cache"
-  <FilesMatch "(\.(glb|js|css)|^overview-(terrain\.bin|cover\.png))$">
+  <FilesMatch "(\.(glb|js|css)|^overview-(terrain\.bin|cover\.(png|webp)))$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   <FilesMatch "^buildings\.json$">

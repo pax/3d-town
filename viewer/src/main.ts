@@ -25,7 +25,7 @@ import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setWinterLook, HILL_STRENGTH, LOOK, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setWinterLook, HILL_STRENGTH, LOOK, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
@@ -367,6 +367,15 @@ async function start(): Promise<void> {
     cam.resize(w, h);
     requestRender();
   };
+  // An open card keeps its building in view when the window changes (a phone turns, a side panel opens), after the last resize event.
+  // Not at start: a link with a camera keeps its camera.
+  let revealTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(revealTimer);
+    revealTimer = window.setTimeout(() => {
+      if (state.selected !== null && !$('card').hidden) revealAboveCard(state.selected, false);
+    }, 200);
+  });
 
   // ---- render on demand ----
   let pending = false;
@@ -528,14 +537,35 @@ async function start(): Promise<void> {
   }
 
   /** Screen position (client px) of the roof point above a building centroid, or null. */
+  /** The vertex of a shown face of the building nearest to the point (x, z) in plan, in world space; null when no face is shown. */
+  function nearestVertex(at: [number, number], fid: number): Vector3 | null {
+    let best: Vector3 | null = null;
+    let bestD = Infinity;
+    const v = new Vector3();
+    for (const p of town.pick) {
+      const faces = p.faces.get(fid);
+      if (!faces || !isShown(p.mesh)) continue;
+      const pos = p.mesh.geometry.getAttribute('position');
+      const index = p.mesh.geometry.index;
+      for (const f of faces) {
+        for (let c = 0; c < 3; c++) {
+          v.fromBufferAttribute(pos, index ? index.getX(f * 3 + c) : f * 3 + c).applyMatrix4(p.mesh.matrixWorld);
+          const d = (v.x - at[0]) ** 2 + (v.z - at[1]) ** 2;
+          if (d < bestD) { bestD = d; best = v.clone(); }
+        }
+      }
+    }
+    return best;
+  }
+
   function screenOf(fid: number): [number, number] | null {
     const b = town.buildings.get(fid);
     if (!b?.centroid) return null;
     // A little off the centroid: the centroid of a gabled or hipped roof lies on the ridge, an edge that two triangles share, and a click there can miss both by a rounding error (brief T08).
     const down = (dx: number, dz: number): Intersection | undefined => new Raycaster(new Vector3(b.centroid![0] + dx, 2000, b.centroid![1] + dz), new Vector3(0, -1, 0)).intersectObjects(town.pickMeshes, false)[0];
-    const hit = down(0.37, 0.23) ?? down(0, 0);
-    if (!hit) return null;
-    const v = hit.point.clone().project(cam.camera);
+    const point = (down(0.37, 0.23) ?? down(0, 0))?.point ?? nearestVertex(b.centroid, fid);      // a courtyard building: the centroid lies in the open middle
+    if (!point) return null;
+    const v = point.clone().project(cam.camera);
     const rect = canvas.getBoundingClientRect();
     return [rect.left + ((v.x + 1) / 2) * rect.width, rect.top + ((1 - v.y) / 2) * rect.height];
   }
@@ -1478,6 +1508,8 @@ async function start(): Promise<void> {
       layersCtl.revealRow(row ?? null);      // brief 91: a `within` feature opens its row on the card
       const at = town.buildings.get(fid)?.centroid;
       if (at) cam.set({ cx: at[0], cz: at[1] });
+      // a far view (a large area) shows only the overview: zoom in until the tile of the building loads (mpp is inversely proportional to zoom)
+      if (at && town.manifest.tiles && cam.metresPerPixel() > LOAD_MPP * 0.8) cam.set({ zoom: (cam.view.zoom * cam.metresPerPixel()) / (LOAD_MPP * 0.8) });
       select(fid, true, group);
     },
     openPin: (hit) => {

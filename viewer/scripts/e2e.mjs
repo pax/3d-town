@@ -672,15 +672,21 @@ try {
       await r.page.reload();
       await r.page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
       await settle(r.page);
-      check('aerial: a reload keeps the switches', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).length === 3);
+      const tg = manifest.stats?.aerial?.trees_green; // the viewer keeps only the switches that the data has (roof is there: this block needs it)
+      const want = 1 + (tg?.trees_kept ? 1 : 0) + (tg?.tint_png_bytes ? 1 : 0);
+      check('aerial: a reload keeps the switches', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).length === want, `want ${want} switches off`);
       check('aerial: no console errors', errors.length === 0 && r.errors.length === 0, [...errors, ...r.errors].join(' | '));
       await r.context.close();
     }
   }
 
   // 17. Area scene, routes (brief T04): lines, picking and stepping, the card, layers, winter, labels, links.
-  if (manifest.files?.routes) {
-    const routes = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'routes.json'), 'utf8'));
+  // The checks start from a hiking line with one route; a scene with only cycle lines and lifts (Mamaia) skips them.
+  const routesFile = manifest.files?.routes ? JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'routes.json'), 'utf8')) : null;
+  const hasHiking = routesFile && Object.values(routesFile.lines).some((l) => l.kind === 'hiking' && l.routes.length === 1 && l.len_m > 100);
+  if (routesFile && !hasHiking) console.log(`SKIP route checks: ${town} has no hiking line with one route (the checks start from one)`);
+  if (hasHiking) {
+    const routes = routesFile;
     const places = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'places.json'), 'utf8')).places;
     const lineList = Object.entries(routes.lines).map(([id, l]) => ({ id: Number(id), ...l }));
     const single = lineList.find((l) => l.kind === 'hiking' && l.routes.length === 1 && l.len_m > 100);

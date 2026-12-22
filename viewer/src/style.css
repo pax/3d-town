@@ -148,6 +148,9 @@ html.winter body, html.winter { --bg: #e8eef3; }
 .feat dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0; font-size: 13px; }
 .feat dt { color: var(--muted); }
 .feat dd { margin: 0; }
+#card-layers { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }      /* the same look as "Date OSM" */
+#card-layers summary { cursor: pointer; font-weight: 600; }
+#card-layers a, #card-within a { color: var(--accent); }
 #card-layers .feat { margin: 6px 0; padding-top: 6px; border-top: 1px solid rgba(0,0,0,.1); }
 /* brief 91: layer points that lie in the outline of the building */
 #card-within { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,.1); }
