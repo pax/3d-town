@@ -3215,6 +3215,438 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502809.00,479008.00,504409.00,480608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
+  "mapn-rgbs42s70-mamaia-v2-p0_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      318962.5,
+      789150.0,
+      320850.0
+    ],
+    "bytes": 22213595,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "853d3c6f9d85b111206492c0ad8a2d6868e8ab9cf5edfe8065f9b085893bb56e",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,318962.50,789150.00,320850.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p0_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      318962.5,
+      790850.0,
+      320850.0
+    ],
+    "bytes": 14287460,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "09bda6247c94b993c42ac20e9f957261fe18fcbf99962869303f7fe8d124ccae",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,318962.50,790850.00,320850.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p0_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      318962.5,
+      792550.0,
+      320850.0
+    ],
+    "bytes": 6328736,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f485e8bbd521d23f651e958ff0ab79de857d072c722f5bde370d9c2b364d6aa0",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,318962.50,792550.00,320850.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p1_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      317075.0,
+      789150.0,
+      318962.5
+    ],
+    "bytes": 19850925,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "922782353c9704c5a45f49611b6778f1aa1ec7bffcf5362cd2aec0ba7f17ef49",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,317075.00,789150.00,318962.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p1_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      317075.0,
+      790850.0,
+      318962.5
+    ],
+    "bytes": 15308740,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "0e3b46643c59ee5a50063ef14cd366cf9129b59cd57d7d78847bb676e8c998c9",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,317075.00,790850.00,318962.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p1_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      317075.0,
+      792550.0,
+      318962.5
+    ],
+    "bytes": 14888471,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "db5b5a36880203a057418661e1daf95efc04ed25897b62be5a9a32ebe09ad54a",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,317075.00,792550.00,318962.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p2_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      315187.5,
+      789150.0,
+      317075.0
+    ],
+    "bytes": 19614802,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "15c2ad6a5eec2f6723516c128ede3ef40afd65b7828e63c64da7922bed654fc4",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,315187.50,789150.00,317075.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p2_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      315187.5,
+      790850.0,
+      317075.0
+    ],
+    "bytes": 9658331,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9e764c7557065faf9ad5bd08f3f1fa775d2ae9176ea30be55ef3669d3322528d",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,315187.50,790850.00,317075.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p2_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      315187.5,
+      792550.0,
+      317075.0
+    ],
+    "bytes": 9577194,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "fd31382195eb0db3b3133bf42a4804dcaa1e8d7ae49f19921b206ec603f81552",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,315187.50,792550.00,317075.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p3_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      313300.0,
+      789150.0,
+      315187.5
+    ],
+    "bytes": 9138083,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a251e00c00f36075d10a631752a3f100fd06bb02e3d7d522d2203f5a2128b130",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,313300.00,789150.00,315187.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p3_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      313300.0,
+      790850.0,
+      315187.5
+    ],
+    "bytes": 2942867,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d7404d5b62a89565adb8e1749cab8ed450f501b1c68d86975483909e1c67e633",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,313300.00,790850.00,315187.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p3_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      313300.0,
+      792550.0,
+      315187.5
+    ],
+    "bytes": 46615,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c3dea2885762db89e406add85ab575de090d54d5d2b8132206dd634878f456ad",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,313300.00,792550.00,315187.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p4_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      311412.5,
+      789150.0,
+      313300.0
+    ],
+    "bytes": 6959539,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "3f270835c8a64136b16def948d46e9c2cb39a8f35280ff2417f38e8691444594",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,311412.50,789150.00,313300.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p4_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      311412.5,
+      790850.0,
+      313300.0
+    ],
+    "bytes": 5909018,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f83a16121c70c7e06aa73b80b0e758568b194af9f876ca020670beec05df7b8b",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,311412.50,790850.00,313300.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p4_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      311412.5,
+      792550.0,
+      313300.0
+    ],
+    "bytes": 46615,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c3dea2885762db89e406add85ab575de090d54d5d2b8132206dd634878f456ad",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,311412.50,792550.00,313300.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p5_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      309525.0,
+      789150.0,
+      311412.5
+    ],
+    "bytes": 11495572,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "1b49a9499c47a869be59b419d44a7bfc8b095f4543574f18349c926eb6a4eee3",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,309525.00,789150.00,311412.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p5_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      309525.0,
+      790850.0,
+      311412.5
+    ],
+    "bytes": 10469599,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7d0c4a57d89af5f26edc1cf4223cfc17bba301cc428d41b6c5b3b2e5963c4e1b",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,309525.00,790850.00,311412.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p5_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      309525.0,
+      792550.0,
+      311412.5
+    ],
+    "bytes": 245209,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7e02e7ac7ae52f1a24713200efaf201d5f6056934b7bcb02252b73ce38a2c20c",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,309525.00,792550.00,311412.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p6_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      307637.5,
+      789150.0,
+      309525.0
+    ],
+    "bytes": 19229691,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "46b685e0aabb191e638de6da9a77b34c31f1e800d2ceca2f5bc3e912a1d40e81",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,307637.50,789150.00,309525.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p6_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      307637.5,
+      790850.0,
+      309525.0
+    ],
+    "bytes": 15906650,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b8a51f1c8c392204e1e0cff5435695fcd655b37fb98d337efca6eaf8d0d8ebb1",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,307637.50,790850.00,309525.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p6_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      307637.5,
+      792550.0,
+      309525.0
+    ],
+    "bytes": 7438626,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6dafee59f3bc11df92a6626d6513f9ae8dcb45af5f8bed4c64719a84bc256da5",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,307637.50,792550.00,309525.00&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p7_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      305750.0,
+      789150.0,
+      307637.5
+    ],
+    "bytes": 20634680,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "312858232a32f947f7969324445e9116a75be62c0698f98d8a62116a1c15e0a0",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,305750.00,789150.00,307637.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p7_1.png": {
+    "bbox_epsg3844": [
+      789150.0,
+      305750.0,
+      790850.0,
+      307637.5
+    ],
+    "bytes": 22161363,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9075fc3635cb0399a5dfdcfc0f346b09a13768676ccab833e39a5cc9d0e9258a",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789150.00,305750.00,790850.00,307637.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mamaia-v2-p7_2.png": {
+    "bbox_epsg3844": [
+      790850.0,
+      305750.0,
+      792550.0,
+      307637.5
+    ],
+    "bytes": 20675505,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f56f8b910651b4ed20fbaf085cda0c79ada758c9ef2145707b95de9cf8df3369",
+    "size_px": [
+      3400,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,305750.00,792550.00,307637.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
   "mapn-rgbs42s70-oradea-p0_0.png": {
     "bbox_epsg3844": [
       266407.5,

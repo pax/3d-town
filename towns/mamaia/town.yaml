@@ -1,26 +1,34 @@
 # Mamaia: the resort strip between the Black Sea and Lake Siutghiol (brief 94). Shape B: an area scene (docs/specs/trails.md).
-# Extent (measured from the pinned OSM extract): buildings between x 788,000 and 791,500 m, y 308,000 and 316,000 m (EPSG:3844); hotels, beach and the gondola inside.
+# Extent (brief 101, measured from the pinned OSM extract, EPSG:3844): the box is x 787,500 to 792,500 m and y 305,800 to 320,800 m (5 x 15 km, 75 tiles of 1,000 m).
+# South: Parcul Tăbăcăriei (y 306,857 to 308,570), Lacul Tăbăcăriei, Satul de Vacanță (y 308,045 to 308,587), the Delfinariu. North: Mamaia Nord to the first
+# houses of Năvodari; the bridge of Bulevardul Mamaia Nord (OSM, 229 m, y 319,911 to 320,052) is inside. Before brief 101 the scene was a 9 km square.
 # Shape A (town scene, no `kind`, forest false, terrain cell 10 m) also builds, but its first view is 4.09 MB against the 3 MB budget (overview 3.4 MB gzip).
 id: mamaia
 name: Mamaia
 kind: area
-centre: {lon: 28.62696, lat: 44.24929}   # EPSG:3844 (789750, 312000): the middle of the box above
-size_m: 9000         # 9 x 9 tiles of 1000 m; the box plus 300 m margin is 4.1 km x 8.6 km, so about 90 % of the square is water or empty
+centre: {lon: 28.630815, lat: 44.260871}   # EPSG:3844 (790000, 313300): the middle of the box above
+size_m: [5000, 15000]   # width (east) and depth (north), each an odd multiple of tile_m
 tile_m: 1000
 buffer_m: 0
 forest: true         # the code requires it for an area scene; the scene holds 152 trees, all on land in tile 0_4
 eubucco_region: RO22   # NUTS 2 Sud-Est, as Constanța
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # overture-places: no GISint file covers the box, the build leaves it out
-# Home view: the camera stands over the sea and looks west over the strip to Lake Siutghiol. The strip runs left (south) to right (north).
-home_camera: {bearing: 270, tilt: 40, zoom: 0.25, target: [-200, 0]}
-views:   # contract v2.24; scene x east, z south from the centre
-  - {id: sud, name: "Sud: Perla și Aqua Magic", bearing: 270, tilt: 45, zoom: 1.2, cx: 900, cz: 3600}
-  - {id: telegondola, name: "Telegondola", bearing: 300, tilt: 35, zoom: 0.9, cx: 100, cz: 2100}
-  - {id: hoteluri, name: "Hotelurile și Cazinoul", bearing: 270, tilt: 45, zoom: 1.5, cx: -250, cz: 1000}
-  - {id: nord, name: "Mamaia Nord", bearing: 270, tilt: 45, zoom: 1.2, cx: -650, cz: -3500}
+# Home view (brief 101): the camera stands south of the scene and looks north along the whole strip: sea on the right, Lake Siutghiol on the left.
+home_camera: {bearing: 355, tilt: 55, zoom: 0.085, target: [-300, -500]}
+thumb_camera: {bearing: 270, tilt: 40, zoom: 0.25, cx: -450, cz: 1300}   # brief 101: the home view is a tall strip; the card is 480 x 300, so it shows the old home view (hotels, sea and lake)
+views:   # contract v2.24; scene x east, z south from the centre. The four old views moved by (-250, +1300) when the centre moved (brief 101).
+  - {id: sud, name: "Sud: Perla și Aqua Magic", bearing: 270, tilt: 45, zoom: 1.2, cx: 650, cz: 4900}
+  - {id: telegondola, name: "Telegondola", bearing: 300, tilt: 35, zoom: 0.9, cx: -150, cz: 3400}
+  - {id: hoteluri, name: "Hotelurile și Cazinoul", bearing: 270, tilt: 45, zoom: 1.5, cx: -500, cz: 2300}
+  - {id: nord, name: "Mamaia Nord", bearing: 270, tilt: 45, zoom: 1.2, cx: -900, cz: -2200}
+  - {id: satul-de-vacanta, name: "Satul de Vacanță", bearing: 270, tilt: 45, zoom: 1.5, cx: 190, cz: 5000}
+  - {id: parcul-tabacarie, name: "Parcul Tăbăcărie", bearing: 0, tilt: 50, zoom: 1.0, cx: 700, cz: 5600}
+  - {id: podul-navodari, name: "Podul Mamaia Nord (Năvodari)", bearing: 270, tilt: 45, zoom: 1.5, cx: -823, cz: -6681}
 # GEDTM30 refuses this window ("the GEDTM30 window holds NoData cells: stop": 43,913 of 137,218 cells over the sea). GLO-30 holds 0 m over the sea.
 terrain: {source: glo30, cell_m: 20}
+cover_mpp: 8                # brief 101: far-view cover pixel (default 4) and smallest overview building (default 40 m2): measured first view 4.80 MB -> 2.64 MB in the files (3 MB budget)
+overview_min_area_m2: 150
 eubucco_transfer: true
 eubucco_fill: true
-aerial: {roof_colour: true}   # photo fetched 2026-12-21 (25 requests, owner's yes). Trees and yard green are off: the tree stage holds the whole 18,200 px photo in memory and the build is killed (exit 137); it needs a pass by tile.
+aerial: {roof_colour: true, source: mamaia-v2}   # brief 101: window of the 5 x 15 km box plus 50 m, 24 pieces fetched 2026-12-22 into its own folder `mapn-rgbs42s70/mamaia-v2` (the folder `mamaia` of the old 9 km square stays). Trees and yard green are off: the tree stage reads the whole window at once (memory).

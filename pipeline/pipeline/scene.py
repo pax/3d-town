@@ -193,7 +193,7 @@ def building_base(poly, terrain, extra_xy=None):
     low = float(terrain.height(pts[:, 0], pts[:, 1]).min())
     x0, y0, x1, y1 = poly.bounds
     gx = terrain.axis[(terrain.axis >= x0) & (terrain.axis <= x1)]
-    gy = terrain.axis[(terrain.axis >= y0) & (terrain.axis <= y1)]
+    gy = terrain.axis_y[(terrain.axis_y >= y0) & (terrain.axis_y <= y1)]
     if len(gx) and len(gy):
         G = np.array(np.meshgrid(gx, gy)).reshape(2, -1).T
         G = G[shapely.contains_xy(poly, G[:, 0], G[:, 1])]
