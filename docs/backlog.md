@@ -313,6 +313,13 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Own tracks on the heat layer (2026-12-22): the Strava export is read by a separate tool, `trackheat` in `~/xdev/t/gis-toolbench` (FIT and GPX, selection by scene). Its GPX folder feeds `python -m pipeline tracks` without a change here. Poiana Brașov: 142 activities in, 142 out, 0 unreadable. The result is private, on geana (`gis-toolbench/3d-town/poiana-mine`).
 - [ ] Defect in `tracks.py` on real tracks: `union_all`, `difference` and `intersection` split a line at each self-crossing and merge repeated passes in one activity. Measured on Poiana Brașov: 142 activities give 26,596 pieces with a median of 5 points, 5.7 MB; a line that runs 3 times over 100 m comes out as 100 m, not 300 m. Pieces under 5 m are dropped, which leaves small gaps. Fix: cut by points and segments, not by overlay. Brief T06 had synthetic tracks only.
 
+## Monuments from pictures (owner, 2026-12-23; session 3d-monuments)
+
+- [x] Biertan from the Oltean sheet: experiment built in `experiments/biertan/` (activity log, 2026-12-23).
+- [ ] Biertan, next: a photo from the west or north-west to fix the heights of that side; then a `biertan` town with the parts as a `fortified_church` instance.
+- [ ] Râșnov citadel from two aerial photos (`tmp/images/rasnov/`): same method; the source and the licence of the photos are not known.
+- [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
+
 ## Needs a person
 
 
