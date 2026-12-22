@@ -700,26 +700,29 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     `shift` (east, north) in metres (brief T07 part D): the shift that `fit_shift` finds, that is, the image shows what lies at the OSM position plus `shift`. The crop starts that far
     away, in whole source pixels, so that the image meets the OSM lines. `reference` (brief T07 part D): the RGBA array of the overview land cover texture (alpha = wooded share).
     With it, the photo gets a colour grade (`grade_ground`) so that the wooded and the open ground have the palette tones. Return {"webp": bytes,
-    "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side, "quality", "pinned": [...], "date", "shift_m", "grade"}."""
+    "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side (a square scene) or [width, depth] (a rectangle, `size_m` a pair; WebP allows 16,383 px a side), "quality", "pinned": [...], "date", "shift_m", "grade"}."""
     import io
     ortho = Ortho(town_id)
     k = int(round(px_m / ortho.px))
-    n = int(round(size_m / px_m))
-    half = size_m / 2
-    c0, r0 = int(round((e0 - half + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + half + shift[1])) / ortho.px))
-    if c0 < 0 or r0 < 0 or c0 + n * k > ortho.rgb.shape[1] or r0 + n * k > ortho.rgb.shape[0]:
-        raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene square")
-    out = np.zeros((n, n, 3), np.uint8)
-    for i in range(0, n, 128):          # bands: the float copy of the whole crop would need 2 GB
-        j = min(n, i + 128)
-        band = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + n * k].astype(np.float32)
-        out[i:j] = np.rint(band.reshape(j - i, k, n, k, 3).mean((1, 3))).astype(np.uint8)
+    sx, sy = size_m if isinstance(size_m, (list, tuple)) else (size_m, size_m)
+    nx, ny = int(round(sx / px_m)), int(round(sy / px_m))
+    if max(nx, ny) > 16383:
+        raise RuntimeError(f"ground photo of {nx} x {ny} px: WebP allows 16,383 px a side; raise ground_px_m")
+    hx, hy = sx / 2, sy / 2
+    c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
+    if c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]:
+        raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
+    out = np.zeros((ny, nx, 3), np.uint8)
+    for i in range(0, ny, 128):          # bands: the float copy of the whole crop would need 2 GB
+        j = min(ny, i + 128)
+        band = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k].astype(np.float32)
+        out[i:j] = np.rint(band.reshape(j - i, k, nx, k, 3).mean((1, 3))).astype(np.uint8)
     grade = None
     if reference is not None:
         out, grade = grade_ground(out, reference)
     buf = io.BytesIO()
     Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
-    return {"webp": buf.getvalue(), "box": (-half, -half, half, half), "px_m": px_m, "size": n, "quality": quality, "pinned": ortho.files, "date": ortho.date,
+    return {"webp": buf.getvalue(), "box": (-hx, -hy, hx, hy), "px_m": px_m, "size": nx if nx == ny else [nx, ny], "quality": quality, "pinned": ortho.files, "date": ortho.date,
             "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade}
 
 
@@ -733,8 +736,8 @@ def grade_ground(img, reference):
     wooded ground of `reference` (the overview land cover texture, RGBA, alpha = wooded share) and, as far as the limits of gamma allow, the mean of the open ground meets
     the open palette too. The curve is smooth and monotone: no detail of the photo is lost. Return (graded image, {"gain", "gamma", "wooded": {...}, "open": {...}} as measured)."""
     from PIL import Image as _I
-    n = img.shape[0]
-    ref = np.dstack([np.asarray(_I.fromarray(np.ascontiguousarray(reference[..., k])).resize((n, n), _I.BILINEAR)) for k in range(4)]).astype(np.float64)      # each channel alone: PIL resizes RGBA with premultiplied alpha
+    ny, nx = img.shape[:2]
+    ref = np.dstack([np.asarray(_I.fromarray(np.ascontiguousarray(reference[..., k])).resize((nx, ny), _I.BILINEAR)) for k in range(4)]).astype(np.float64)      # each channel alone: PIL resizes RGBA with premultiplied alpha
     wood = ref[..., 3] >= GRADE_WOODED
     opn = ~wood
     x = img.astype(np.float64)
