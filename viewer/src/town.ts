@@ -22,6 +22,7 @@ import {
   Texture,
   TextureLoader,
   Vector3,
+  Vector2,
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
@@ -166,6 +167,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
+  if (winterReady && (kind === 'roofs' || kind === 'ov')) patchOrthoRoof(m as MeshLambertMaterial);
   if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
@@ -208,6 +210,9 @@ export const LOOK = {
   orthoBw: { value: 0 },
   orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
   orthoBox: { value: new Vector4(0, 0, 1, 1) },
+  /** Brief 103 (trial): the photo also on flat roofs. `orthoRoof` 1 = on; `orthoLean` = metres of shift in x and z for each metre of roof height (the photo is not a true orthophoto); zero = off. */
+  orthoRoof: { value: 1 },
+  orthoLean: { value: new Vector2(0, 0) },
   /** The tiles that are loaded (brief T07 part D item 1): R = metres to the nearest edge that borders a tile that is not loaded, as a share of `EDGE_FADE_M` (0 at the edge, 1 from `EDGE_FADE_M` inwards); box in scene metres. */
   loaded: { value: new DataTexture(new Uint8Array([255]), 1, 1, RedFormat) as Texture },
   loadedBox: { value: new Vector4(0, 0, 1, 1) },
@@ -352,6 +357,30 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
   };
 }
 
+/** Brief 103 (trial): a flat roof (world normal up) takes the ground photo with the share of the ground (`uOrtho`) when `uOrthoRoof` is 1. Walls and pitched roofs keep their colour.
+ * The photo is sampled at x, z of the fragment plus `uOrthoLean` times its height above the scene zero (the harbour is flat at sea level; assumed). The overview volumes (`ov`) have
+ * flat normals from the shader, so the same rule works there. */
+function patchOrthoRoof(m: MeshLambertMaterial): void {
+  m.customProgramCacheKey = () => 'ortho-roof';
+  m.onBeforeCompile = (sh: WebGLProgramParametersWithUniforms) => {
+    sh.uniforms.uOrtho = LOOK.ortho;
+    sh.uniforms.uOrthoBw = LOOK.orthoBw;
+    sh.uniforms.uOrthoMap = LOOK.orthoMap;
+    sh.uniforms.uOrthoBox = LOOK.orthoBox;
+    sh.uniforms.uOrthoRoof = LOOK.orthoRoof;
+    sh.uniforms.uOrthoLean = LOOK.orthoLean;
+    sh.vertexShader = `varying vec3 vWorld;\n${sh.vertexShader}`.replace('#include <project_vertex>', '#include <project_vertex>\n\tvWorld = (inverse(viewMatrix) * mvPosition).xyz;');
+    const pre = 'varying vec3 vWorld;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoRoof;\nuniform vec2 uOrthoLean;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\n';
+    sh.fragmentShader = `${pre}${sh.fragmentShader}`.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (uOrtho > 0.001 && uOrthoRoof > 0.5) {
+        float flatRoof = smoothstep(0.96, 0.98, inverseTransformDirection(normal, viewMatrix).y);
+        vec3 photo = texture2D(uOrthoMap, (vWorld.xz + uOrthoLean * vWorld.y - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * flatRoof);
+      }`);
+  };
+}
+
 /** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
 export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
   const tex = await new TextureLoader().loadAsync(url);
@@ -367,7 +396,8 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
 }
 
 /** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
-export function setOrthoLook(mix: number, bw = false): void {
+export function setOrthoLook(mix: number, bw = false, roof = true): void {
+  LOOK.orthoRoof.value = roof ? 1 : 0;
   LOOK.ortho.value = mix;
   LOOK.orthoBw.value = bw ? 1 : 0;
   for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {

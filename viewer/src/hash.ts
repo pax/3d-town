@@ -22,7 +22,7 @@ const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
 /** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
 /** Switches of the far view that the link `l=` carries as tokens, next to the information layers (they are on when named). */
-export const FAR_TOKENS = ['contours', 'ortho', 'orthobw', 'relief'] as const;
+export const FAR_TOKENS = ['contours', 'ortho', 'orthobw', 'orthoroof', 'relief'] as const;
 /** The default strength (percent) of a far-view effect. A token without a value means this. Ranges: `FX_MAX`. */
 export const FX_DEFAULT = 100;
 export const FX_MAX = { contours: 100, ortho: 100, relief: 200 } as const;
@@ -53,6 +53,7 @@ export function encodeHash(s: ViewState): string {
     ...(s.contours ? [tok('contours', fx.contours, FX_MAX.contours)] : []),
     ...(s.ortho ? [tok('ortho', fx.ortho, FX_MAX.ortho)] : []),
     ...(s.ortho && fx.orthoBw ? ['orthobw'] : []),
+    ...(s.ortho && fx.orthoRoof === false ? ['orthoroof:0'] : []),   // brief 103: on by default; only the off state is written
     ...(fx.relief !== undefined && fxPct(fx.relief, FX_MAX.relief) !== FX_DEFAULT ? [`relief:${fxPct(fx.relief, FX_MAX.relief)}`] : []),   // on by default: only a change is written (0 = off)
   ];
   const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
@@ -116,6 +117,7 @@ export function decodeHash(hash: string): Partial<ViewState> {
     fx.ortho = pick('ortho');
   }
   if (l.includes('orthobw')) fx.orthoBw = true;
+  if (l.includes('orthoroof') && value.get('orthoroof') === 0) fx.orthoRoof = false;
   if (l.includes('relief')) fx.relief = pick('relief');
   if (Object.keys(fx).length) out.fx = fx;
   const info = l.filter((v) => !layerKeys.includes(v as LineKind) && !(FAR_TOKENS as readonly string[]).includes(v));
