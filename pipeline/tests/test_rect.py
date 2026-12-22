@@ -96,3 +96,51 @@ def test_a_rectangular_release_writes_its_grid_and_all_its_tiles(tmp_path):
     assert m["tiles"]["list"][2]["bounds"] == [250, -250, 750, 250]
     assert m["files"]["overview_terrain"]["n"] == 75 and m["files"]["overview_terrain"]["ny"] == 25
     assert json.loads((tmp_path / "manifest.json").read_text())["files"]["overview_cover"]["size"] == [375, 125]
+
+
+def _sea_case(hx, hy):
+    """A coast along x = 100 (sea east of it) on a terrain of half sides (hx, hy), synthetic data of tests/test_engine24.py."""
+    import shapely
+    from pipeline.build import sea_setup
+    from tests.test_engine24 import COAST, make_raw
+    t = make_terrain(hx, hy)
+    raw = make_raw({1: ([(100, -5000), (100, 5000)], COAST)})
+    region = box(-hx, -hy, hx, hy)
+    return t, sea_setup(raw, {"piers": []}, t, region, 600.0), region
+
+
+def test_a_rectangular_scene_with_a_sea_builds_its_water_and_its_skirt():
+    """Brief 101: `sea_setup` on a rectangle used the x axis for both axes and stopped with an IndexError."""
+    import numpy as np
+    t, sea, _ = _sea_case(750.0, 250.0)
+    assert sea["half"] == (750.0, 250.0)
+    X, Y = np.meshgrid(t.axis, t.axis_y)
+    east = X > 100
+    assert (t.h[east] < -0.99).all() and (t.h[X < 90] > -0.5).any()            # the sea nodes lie 1 m under the surface
+    from pipeline.sea import sea_surface
+    v, f = sea_surface(sea["geom"], sea["y"], sea["half"])
+    sk = v[:, 1] < sea["y"] - 1       # the skirt hangs under the surface
+    assert sk.any() and np.abs(v[sk, 2]).max() <= 250.0 + 1e-6 and np.abs(v[:, 0]).max() <= 750.0 + 1e-6
+    # the skirt stands on the east edge (x = 750) and on the south and north edges of the sea, not on the (inner) coast
+    assert (v[sk, 0] == 750.0).any() and (np.abs(v[sk, 2]) == 250.0).any()
+
+
+def test_a_square_scene_with_a_sea_gives_the_same_terrain_and_skirt_as_before():
+    """Brief 101: for a square the new code (second axis) gives the grid of the old code (the same axis twice), byte for byte."""
+    import numpy as np
+    import shapely
+    from pipeline import sea as sea_mod
+    t, sea, region = _sea_case(750.0, 750.0)
+    ref = make_terrain(750.0, 750.0)
+    X, Y = np.meshgrid(ref.axis, ref.axis)                    # the old grid
+    inside = shapely.intersects_xy(sea["geom"], X.ravel(), Y.ravel()).reshape(X.shape)
+    ref.h[inside] = np.minimum(ref.h[inside], sea["y"] - sea_mod.SEA_DROP_M)
+    h = ref.h.ravel()                                         # the old shore clamp
+    px, py = X.ravel(), Y.ravel()
+    near = shapely.dwithin(sea["geom"], shapely.points(px, py), sea_mod.SHORE_BAND_M) & ~shapely.intersects_xy(sea["geom"], px, py)
+    d = shapely.distance(sea["geom"], shapely.points(px[near], py[near]))
+    lo = sea["y"] + sea_mod.SHORE_LIFT_M
+    h[near] = np.clip(h[near], lo, lo + sea_mod.SHORE_SLOPE * d)
+    assert t.h.tobytes() == h.reshape(ref.h.shape).tobytes()
+    assert sea["half"] == 750.0
+    assert sea_mod.edge_skirt(sea["geom"], sea["y"], 750.0)[0].tobytes() == sea_mod.edge_skirt(sea["geom"], sea["y"], (750.0, 750.0))[0].tobytes()

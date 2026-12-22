@@ -29,4 +29,4 @@ views:   # contract v2.24; scene x east, z south from the centre. The four old v
 terrain: {source: glo30, cell_m: 20}
 eubucco_transfer: true
 eubucco_fill: true
-aerial: {roof_colour: true}   # photo of 2026-12-21 (owner's yes), pinned window x 785,200-794,300, y 307,450-316,550. It covers 61 % of the 5 x 15 km box: the south (park) and the north (bridge, Năvodari) use palette roofs. A rectangle fetch needs a pipeline change (brief 101 report).
+aerial: {roof_colour: true, source: mamaia-v2}   # brief 101: window of the 5 x 15 km box plus 50 m, 24 pieces fetched 2026-12-22 into its own folder `mapn-rgbs42s70/mamaia-v2` (the folder `mamaia` of the old 9 km square stays). Trees and yard green are off: the tree stage reads the whole window at once (memory).

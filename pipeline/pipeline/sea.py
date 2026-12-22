@@ -30,7 +30,7 @@ def lower_under(terrain, geom, y):
     """Push every terrain node inside `geom` down to at most `y - SEA_DROP_M` (scene Y). Return the node count."""
     if geom is None or geom.is_empty:
         return 0
-    X, Y = np.meshgrid(terrain.axis, terrain.axis)
+    X, Y = np.meshgrid(terrain.axis, terrain.axis_y)
     # a node on the scene border or on the waterline goes down too
     inside = shapely.intersects_xy(geom, X.ravel(), Y.ravel()).reshape(X.shape)
     terrain.h[inside] = np.minimum(terrain.h[inside], y - SEA_DROP_M)
@@ -46,7 +46,7 @@ def shore_clamp(terrain, geom, y):
     clamp a land node 3 m high (a quay edge) pulled the crossing out into the sea as a zigzag of the 10 m mesh. Return the node count."""
     if geom is None or geom.is_empty:
         return 0
-    X, Y = np.meshgrid(terrain.axis, terrain.axis)
+    X, Y = np.meshgrid(terrain.axis, terrain.axis_y)
     px, py = X.ravel(), Y.ravel()
     near = shapely.dwithin(geom, shapely.points(px, py), SHORE_BAND_M) & ~shapely.intersects_xy(geom, px, py)
     d = shapely.distance(geom, shapely.points(px[near], py[near]))
@@ -84,6 +84,7 @@ def flat_mesh(geom, y):
 def edge_skirt(geom, y, half, depth=SKIRT_DEPTH_M, tol=1e-3):
     """A wall under every edge of `geom` that lies on the border of the scene square (|x| or |y| equal to `half`), from
     `y` down by `depth`, facing outwards. Return scene vertices and faces."""
+    hh = tuple(half) if isinstance(half, (tuple, list)) else (half, half)
     verts, faces = [], []
     for g in shapely.get_parts(geom):
         if g.geom_type != "Polygon":
@@ -91,7 +92,7 @@ def edge_skirt(geom, y, half, depth=SKIRT_DEPTH_M, tol=1e-3):
         g = orient(g, 1.0)
         c = np.array(g.exterior.coords)
         for a, b in zip(c[:-1], c[1:]):
-            on = any(abs(a[k]) > half - tol and abs(b[k]) > half - tol and np.sign(a[k]) == np.sign(b[k]) for k in (0, 1))
+            on = any(abs(a[k]) > hh[k] - tol and abs(b[k]) > hh[k] - tol and np.sign(a[k]) == np.sign(b[k]) for k in (0, 1))
             if not on:
                 continue
             k = len(verts)

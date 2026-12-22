@@ -1,10 +1,16 @@
 # Report 101 — Mamaia extended: south and north
 
-Branch `brief-101-mamaia`. Pictures: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-101/shots/` (`new/`, `old/`, `fv/`, `thumb.png`). Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-101/rel1/` (a second build, `rel2/`, is identical except `built`). The preview host still holds the old 9 km square. Nothing was pushed, deployed or uploaded.
+Branch `brief-101-mamaia`. Pictures: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-101/shots/` (`new/`, `old/`, `fv/`, `thumb.png`). Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-101/rel3/` (`rel4/` is a second build, identical except `built`). Nothing was pushed, deployed or uploaded. The preview host still holds the old 9 km square.
 
-## Blocker: a rectangle with a sea does not build (pipeline change needed)
+## Pipeline changes (approved by the author after the first report)
 
-`pipeline build` stops with `IndexError` in `sea.lower_under`: the code builds its grid from `terrain.axis` twice, and a rectangular terrain has a second axis `terrain.axis_y`. Four places must change (patch: `docs/briefs/reports/101-rect-sea.patch`, 14 lines, `git apply --check` passes on this branch): `sea.py` (`lower_under`, `shore_clamp`: meshgrid with `axis_y`; `edge_skirt`: `half` may be a pair), `build.py` (`sea_setup` returns `(hx, hy)`), `scene.py` line 196 (`gy` from `axis_y`). I did not edit `pipeline/`. I built the release with a copy of the pipeline in `work/brief-101/pp/` that holds this patch. Square scenes are not affected (the patch keeps `half` for them). The brief's rule says the real build needs the owner's yes to this change.
+1. Sea on a rectangle: `sea.py` (`lower_under`, `shore_clamp`, `edge_skirt`), `build.py` (`sea_setup`), `scene.py` (`gy` from `axis_y`). Before, `pipeline build` stopped with an `IndexError` on any rectangle with a coastline. Tests in `tests/test_rect.py`: a 1,500 x 500 m rectangle with a coast builds its sea nodes and skirt; a 1,500 m square gives the same terrain bytes and skirt as the old code, which the test recomputes inline.
+2. Orthophoto for a rectangle: `aerial.window_bbox` and `aerial.pieces` take `size_m` as a pair (columns and rows are counted separately). New key `aerial.source: <name>` (`aerial.source_id`): the folder and the pin names of the photo; default is the town id. Test in `tests/test_aerial.py`: the old Mamaia window and piece `p0_0` are unchanged; the rectangle gives 24 pieces. All 15 pinned windows of the other towns still match (`brasov` 4, `poiana-brasov` 16 pieces, the rest 1). `timisoara` differs from its index with the old code too (its pinned window is larger; the code reuses it).
+3. `rasnov` (roofs, trees, yard green on) built with the old and the new pipeline: every file identical except `built`.
+
+## Photo for Mamaia
+
+Plan printed before the fetch: window x 787,450-792,550, y 305,750-320,850; 24 pieces of 3,400 x 3,775 px; limit 40 requests and 600 MB. Result: 24 requests, 285 MB, one at a time with the 3 s pause. Pinned in the new folder `sources/mapn-rgbs42s70/mamaia-v2/` (24 pins in `sources.lock.json`). The old folder `mamaia` (25 pieces, 205 MB) is untouched: the piece grid changed, so no old piece could be reused. Roof colours now cover the whole box: 3,534 of 16,292 trusted (22 %; the old square had 14 %), 3,210 from a neighbour, 9,548 palette; one shift for the box (-3.00, -2.75 m). Trees and yard green stay off: `aerial_green.apply` still reads the whole window at once, there is no tile pass. `aerial.ground_photo` is not made for a rectangle (`ground_photo` takes a scalar size).
 
 ## Box (EPSG:3844, measured from the pinned OSM extract)
 
@@ -27,16 +33,32 @@ Candidates (`bridge=yes`, road): (1) Bulevardul Mamaia Nord, secondary, 229 m, w
 | release, raw | 50 MB | 77 MB |
 | tiles gzip | 11.89 MB | 17.91 MB |
 | overview.glb gzip | 1.13 MB | 2.04 MB |
-| first view, gzip, without the page shell | 3.32 MB | 4.72 MB (overview 2.19, cover 1.78, buildings.json 0.69) |
+| first view, gzip, without the page shell | 3.32 MB | 4.80 MB (overview 2.04, cover 1.78, buildings.json 0.79) |
 | triangles / draw calls, home view | 240,416 / 223 | 325,125 / 215 |
-| roofs from the photo ("trusted") | 1,126 | 701 |
-| build time | 151 s | 251 s (two builds) |
+| roofs from the photo ("trusted") | 1,126 | 3,534 |
+| build time | 151 s | 273 s (two builds, identical except `built`) |
 
 The old release on the preview host (older pipeline) has 2.14 MB in the first view and no cover file. Both builds are over the 3 MB budget: the far-view cover (`overview-cover.webp`, 1.78 MB) is new since contract v2.36. The cover of a 5 x 15 km box at 4 m per pixel is the largest part.
 
-## Orthophoto
+## First view: options (measured; the page shell is not counted)
 
-Not fetched. `aerial.fetch_town` computes a square window from `size_m` and cannot take a pair. A square window for this box is 15,100 m: 30,200 px, 8 x 8 = 64 requests, above the limit of 60. The pinned window (x 785,200-794,300, y 307,450-316,550) covers 61 % of the new box and all of x. South of y 307,450 (the park) and north of y 316,550 (the bridge, Năvodari) the roofs use palette colours. A fix: let `window_bbox` and `pieces` take a pair (about 3 x 8 = 24 requests, about 200 MB). The 5 shift cells are one value (-3.25, -3.0 m).
+No `town.yaml` key changes the cover or the overview: the cover pixel is the constant `COVER_MPP` (4 m) and the smallest overview footprint is `OVERVIEW_MIN_AREA_M2` (40 m2) in `tiled.py`. `terrain.cell_m` only changes the tiles and a 22 KB grid. So nothing was applied to `town.yaml`. Smallest code change: read both constants from `town.yaml` (two keys, about 4 lines in `tiled.py` and `build.py`). I tested them with a scratch copy of the pipeline (`work/brief-101/pp1`; release `rel-opt`).
+
+| Option | First view | Loses |
+|---|---|---|
+| now (4 m cover, 40 m2) | 4.80 MB | |
+| cover 8 m only | 3.43 MB (cover 0.55 MB) | softer edges of green, water and forest in the far view |
+| overview 150 m2 only | 3.87 MB (overview 1.25 MB, 6,220 volumes of 14,342) | sheds and small houses are missing in the far view |
+| both (measured, `rel-opt`) | 2.64 MB measured in the files; 2.71 MB in the viewer | both; the triangle count falls from 325k to 238k |
+| cover 16 m + 40 m2 (cover from a resize, not built) | about 3.0 MB | too soft |
+
+Pictures: `shots/cmp-mamaia/` (now) and `shots/cmp-mamaia-opt/` (both): `home.png`, `mid.png`, `mid2.png`, `south.png`. At the home view and at 0.25 the two look the same; the far houses are a little sparser. Proposal: both keys, `cover_mpp: 8`, `overview_min_area_m2: 150`. Needs the author's yes for the code.
+
+## e2e: the three failures
+
+- "bearing changed by keys": the script expects `home_camera.bearing + 15`, but the viewer wraps to 0-360: 355 + 15 gives 10. One line: compare with `(manifest.home_camera.bearing + 15) % 360`.
+- "phone: the tap selected a building" and "the tapped building was in the card area": the phone check takes the lowest building on screen from the whole `buildings.json`. In a 15 km scene it can be a building whose tile is not loaded (only an overview block), and the tap hits nothing (selected null, y -70). I did not confirm this inside the viewer. One line: keep only candidates near the chosen building, `.filter(([, b]) => Math.hypot(b.centroid[0] - cx, b.centroid[1] - cz) < 300)`, with `cx, cz` from `buildingCentre`. The third failure also fails on the old release; it follows from the second.
+- The run stops at the landing step: the first card (Brașov) has no release in a worktree that links only `mamaia`.
 
 ## Views
 
@@ -56,18 +78,19 @@ What is wrong: (1) The park has no trees. OSM holds no wood in the box and 27 `n
 
 ## Checks
 
-- Two builds: identical, except `built` in `manifest.json`.
-- `pnpm test`: 182 passed.
-- `TOWN=mamaia pnpm e2e` (port 5188): 110 PASS, 3 FAIL, then a script error at the landing step (the first card, Brașov, has no release in this worktree: a setup limit, not the scene). FAIL 1 "bearing changed by keys bearing=10": the new home bearing is 355, so a key turn of 10 degrees gives 5, not 10 or 0 (test assumes a home bearing of 0 or 270). FAIL 2 "phone: the tap selected a building": the new home view is far out and no building lies under the centre. FAIL 3 "phone: the tapped building was in the card area": also fails on the old release. The same run on the old release: 111 PASS, 3 FAIL (town switch, first view 3.51 MB, phone card). Not fixed (viewer source and scripts are out of scope).
+- Two builds of the final config (`rel3`, `rel4`): identical, except `built`.
+- Full `uv run pytest -q`, run alone: 736 passed, 31 skipped (20 min). `pnpm test`: 182 passed.
+- `TOWN=mamaia pnpm e2e` (port 5188, release `rel3`): 110 PASS, 3 FAIL (above), then the landing script error. The same as before the photo.
+- `rasnov` before and after the pipeline change: identical bytes except `built`.
 
 ## Verdict
 
-The extension works and reads well in the south and at the bridge. It needs three decisions before upload: apply the sea patch to `pipeline/`; accept a first view of 4.7 MB (or a coarser cover for area scenes); fetch the photo for the rectangle (needs the pair fix) or accept palette roofs at both ends. The two new places need most: trees in the park (aerial tree pass or OSM `natural=tree` plus a park rule) and fair rides.
+The pipeline now builds a rectangle with a sea and fetches a photo for a rectangle; the scene reads well in the south and at the bridge. One decision is open: the first view is 4.80 MB against 3 MB. It needs the two keys above (about 4 lines of code) and the author's yes. The two new places need most: trees in the park (OSM has none; the tree stage needs the whole-window memory fix first) and fair rides.
 
 ## Proposed backlog and log lines
 
-- Backlog: rectangle with a sea: apply `101-rect-sea.patch` (`sea.py`, `build.py`, `scene.py`); add a unit test with a rectangular scene and a coastline.
-- Backlog: `aerial.window_bbox` and `pieces` for `size_m` pairs; then fetch 24 pieces for `mamaia`.
-- Backlog: trees in parks (a `leisure=park` rule); fair rides of Satul de Vacanță.
-- Backlog: e2e home-bearing assumption (keys check) and the tap check for far home views.
-- Log: Mamaia box 5 x 15 km, 16,292 buildings, 77 MB; first view 4.72 MB; photo covers 61 %.
+- Done: rectangle with a sea (tests in `test_rect.py`); rectangle photo window and `aerial.source` (test in `test_aerial.py`).
+- Backlog: keys `cover_mpp` and `overview_min_area_m2` in `town.yaml` (`tiled.py`); then `cover_mpp: 8`, `overview_min_area_m2: 150` for `mamaia`.
+- Backlog: trees in parks (a `leisure=park` rule, or the tree stage by tile); fair rides of Satul de Vacanță.
+- Backlog: e2e: bearing wrap, and the phone check for a far home view (the two one-line changes above).
+- Log: Mamaia box 5 x 15 km, 16,292 buildings, 77 MB; photo `mamaia-v2` 24 requests 285 MB; roofs 3,534 trusted; first view 4.80 MB.

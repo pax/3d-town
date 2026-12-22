@@ -340,7 +340,7 @@ def _build_town(town_yaml, out_dir, cfg):
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, tid, grade=(cfg.get("aerial") or {}).get("grade"))
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"))
 
     # surfaces
     def merged(key):
@@ -363,7 +363,7 @@ def _build_town(town_yaml, out_dir, cfg):
         main_road = main_road.difference(sea["geom"])
     # The sea comes from the coastline, not from a water polygon: without it the tree stage reads dark water as crowns (Constanța, 2026-12-21).
     wet = water if not sea else (sea["geom"] if water is None or water.is_empty else water.union(sea["geom"]))
-    aerial_extra = aerial_green_step(cfg, tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
+    aerial_extra = aerial_green_step(cfg, (cfg.get("aerial") or {}).get("source") or tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
     if AERIAL_EXPORT_HOOK:      # brief 95: `aerial-export` stops the build here and writes the aerial layers
         return AERIAL_EXPORT_HOOK(cfg, e0, n0, crs, osm_src, buildings, aerial_extra)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
@@ -563,7 +563,7 @@ def sea_setup(raw, feats, terrain, terrain_box, elevation0, level_m=sea_mod.SEA_
     piers = sea_mod.pier_pieces(feats["piers"], geom, terrain_box)
     log.info("sea: %.2f km2 (%.0f %% of the box), surface at %.2f m above the origin, %d terrain nodes lowered, %d shore nodes clamped, %d pier pieces",
              geom.area / 1e6, 100 * geom.area / terrain_box.area, y, n, shore, len(piers))
-    return {"geom": geom, "y": y, "half": terrain.half, "piers": piers}
+    return {"geom": geom, "y": y, "half": (terrain.hx, terrain.hy) if terrain.hx != terrain.hy else terrain.half, "piers": piers}
 
 
 def wall_setup(cfg, feats, buildings, terrain_box):
@@ -625,14 +625,14 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
         groups = []
         if sw.get("ground_shift", True):      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
             rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
-            groups = aerial_mod.ground_shift(aerial_mod.Ortho(cfg["id"]), e0, n0, rings) if len(rings) >= 3 else []
+            groups = aerial_mod.ground_shift(aerial_mod.Ortho(aerial_mod.source_id(cfg)), e0, n0, rings) if len(rings) >= 3 else []
             for g in groups:
                 log.info("ortho shift check: %s", json.dumps(g))
             dx, dy, used = aerial_mod.ground_shift_mean(groups)
             shift = (dx, dy)
             log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(cfg["id"], e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)), shift=shift, reference=reference)
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)), shift=shift, reference=reference)
         ortho["fits"] = [{k: g[k] for k in ("centre", "outlines", "dx", "dy", "points", "trusted")} for g in groups]
         if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
