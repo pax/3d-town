@@ -1,0 +1,33 @@
+# Constanța — Portul (brief 100): the whole Port of Constanța as one area scene, a rectangle (scene contract v2.38). `towns/constanta/` stays as it is.
+# Extent (measured from the pinned OSM extract, EPSG:3844): port land, basins, piers and breakwaters x 789,600 to 797,500, y 291,300 to 305,500; the old town and the Casino (792,650 / 303,770) lie inside.
+# The box x 789,500 to 798,500, y 291,000 to 306,000 holds 17,849 building centroids (measured): 9 x 15 tiles of 1000 m. It holds the south breakwater stubs (y 291,300 to 293,000) and the Agigea lock (y 295,400).
+# Brief 100 first built a 13 km square (x 787,500 to 800,500, y 293,000 to 306,000) because the sea code refused a rectangle; the brief-101 code takes it.
+id: constanta-port
+name: Constanța — Portul
+kind: area
+centre: {lon: 28.67242, lat: 44.12626}   # EPSG:3844 (794000, 298500)
+size_m: [9000, 15000]     # width (east) and depth (north), each an odd multiple of tile_m
+tile_m: 1000
+buffer_m: 0
+forest: true              # the code requires it for an area scene
+eubucco_region: RO22      # NUTS 2 Sud-Est, as Constanța
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+terrain: {source: glo30, cell_m: 20}   # GEDTM30 has NoData over the sea (as for Mamaia)
+cover_mpp: 8
+overview_min_area_m2: 300   # measured (brief 100): 150 gives 3.02 MB of first-view files, 300 gives 2.52 MB; the pictures look the same at the home and low views
+eubucco_transfer: true
+eubucco_fill: true
+# Aerial: roof colour only; trees and yard green stay off (the tree stage holds the whole window). The grade is the one of `constanta` (same flight, brief 50): assumed, not measured for this box.
+# `source`: own pin folder for the 9.1 x 15.1 km window; the folder `constanta-port` (the 13 km square) stays.
+aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}, source: constanta-port-v2}
+# Home view: the camera stands over the sea east of the port and looks west; the whole port (Agigea canal to the old harbour) is in the frame.
+home_camera: {bearing: 270, tilt: 45, zoom: 0.16, target: [-1300, -1300]}
+views:   # contract v2.24; scene x east, z south from the centre (794000, 298500). The old square had its centre 1,000 m further north: z -1,000 for each place.
+  - {id: vechi, name: "Portul vechi și Cazinoul", bearing: 300, tilt: 45, zoom: 1.5, cx: -1100, cz: -5200}
+  - {id: moluri, name: "Molurile 2 la 5", bearing: 270, tilt: 45, zoom: 0.9, cx: -1500, cz: -2000}
+  - {id: rezervoare, name: "Rezervoare și silozuri", bearing: 300, tilt: 45, zoom: 2.2, cx: -2100, cz: -3800}
+  - {id: sud, name: "Constanța Sud", bearing: 300, tilt: 40, zoom: 1.0, cx: -1300, cz: 2600}
+  - {id: digul, name: "Digul de Larg (capătul sudic)", bearing: 45, tilt: 40, zoom: 1.2, cx: 3300, cz: 2400}
+  - {id: canal, name: "Canalul și ecluza Agigea", bearing: 270, tilt: 45, zoom: 1.5, cx: -4100, cz: 3100}
+  - {id: dig-sud, name: "Digul Eforie Nord (capătul sudic)", bearing: 300, tilt: 45, zoom: 1.5, cx: -2000, cz: 6900}

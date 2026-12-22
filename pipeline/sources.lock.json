@@ -2693,6 +2693,1608 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497911.00,476979.50,499711.00,478779.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
   },
+  "mapn-rgbs42s70-constanta-port-p0_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      304178.5,
+      789321.5,
+      306050.0
+    ],
+    "bytes": 26739840,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d667eba3ec16719d3e5278222e90bf4055afe16b01c57cbd21904263b51bf48e",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,304178.50,789321.50,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      304178.5,
+      791193.0,
+      306050.0
+    ],
+    "bytes": 28224956,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "33c28e20e694fff4d406900da58d7c9613823b32fdba01e7ad747dac79abec63",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,304178.50,791193.00,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      304178.5,
+      793064.5,
+      306050.0
+    ],
+    "bytes": 21724428,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "02c09db07e1322bb3b637ae13ca40695040a343e6cd696edf4fa39f6cb249108",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,304178.50,793064.50,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      304178.5,
+      794935.5,
+      306050.0
+    ],
+    "bytes": 514456,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f7dfc23172fbb658124bef77dd8457286e710d6c7b52652376157a5c2d5deca7",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,304178.50,794935.50,306050.00&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      304178.5,
+      796807.0,
+      306050.0
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,304178.50,796807.00,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      304178.5,
+      798678.5,
+      306050.0
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,304178.50,798678.50,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p0_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      304178.5,
+      800550.0,
+      306050.0
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,304178.50,800550.00,306050.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      302307.0,
+      789321.5,
+      304178.5
+    ],
+    "bytes": 27511044,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2a40f70992baa6439bc76fe5819b93ab4036e3f6d6af4501566102a51e5435da",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,302307.00,789321.50,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      302307.0,
+      791193.0,
+      304178.5
+    ],
+    "bytes": 26587827,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2c0b1446d50e39efb23902c98da932ccd9df9ae29fd1f0f7cb94c01acc9cb533",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,302307.00,791193.00,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      302307.0,
+      793064.5,
+      304178.5
+    ],
+    "bytes": 20808779,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "4cf185650aa895f18dbb5512d8600184f5d67136511706cf73f681b2aa0a743c",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,302307.00,793064.50,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      302307.0,
+      794935.5,
+      304178.5
+    ],
+    "bytes": 3752138,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c8f37aa33b2573ce7532e93c1322d62c2a47cde8c9ea2cefc8b140b967256e59",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,302307.00,794935.50,304178.50&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      302307.0,
+      796807.0,
+      304178.5
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,302307.00,796807.00,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      302307.0,
+      798678.5,
+      304178.5
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,302307.00,798678.50,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p1_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      302307.0,
+      800550.0,
+      304178.5
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,302307.00,800550.00,304178.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      300435.5,
+      789321.5,
+      302307.0
+    ],
+    "bytes": 27753150,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "699b747363743855815e7b357ab3595bc343320d08163ca736aed4699694f4fc",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,300435.50,789321.50,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      300435.5,
+      791193.0,
+      302307.0
+    ],
+    "bytes": 25007735,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "cfff1ad5d1907e6c7443f49e751b7ceb093cea7abb86f998d38f024152d883e3",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,300435.50,791193.00,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      300435.5,
+      793064.5,
+      302307.0
+    ],
+    "bytes": 16103772,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "5fa234ea7057115ac0546ce76675a9a9b1c3b3e1ea36a51e7b5514aa30e1f921",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,300435.50,793064.50,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      300435.5,
+      794935.5,
+      302307.0
+    ],
+    "bytes": 7697166,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ad047621475beaf742582d9f876744e63e177fd7112903bb7cf257354af74625",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,300435.50,794935.50,302307.00&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      300435.5,
+      796807.0,
+      302307.0
+    ],
+    "bytes": 98625,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d6db4a2967801624ac19a51ebe4114d1ca838a678034651434d8f65e525ad28a",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,300435.50,796807.00,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      300435.5,
+      798678.5,
+      302307.0
+    ],
+    "bytes": 54005,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "299bdd9674966cd4acb58eb67eb3ae5af65c64dd71b28a01b885a3051c8d5cff",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,300435.50,798678.50,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p2_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      300435.5,
+      800550.0,
+      302307.0
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,300435.50,800550.00,302307.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      298564.5,
+      789321.5,
+      300435.5
+    ],
+    "bytes": 24835450,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "028e1f72cffa3d5da1d8093824179f605598bae680dca3a85febb23ace32d47c",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,298564.50,789321.50,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      298564.5,
+      791193.0,
+      300435.5
+    ],
+    "bytes": 25660703,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9d568cd000be12931c7d1db6ff380278b5d2af185f9d1ed00cab14bdb4056788",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,298564.50,791193.00,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      298564.5,
+      793064.5,
+      300435.5
+    ],
+    "bytes": 15980508,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "39fa5b36ab61a0924dadb7ccfd60d8cd83b58533c7dbddf86b5e990e7be45e99",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,298564.50,793064.50,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      298564.5,
+      794935.5,
+      300435.5
+    ],
+    "bytes": 10303580,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8addc312b1929969a0c2c79561f4d872296e79d9bf0c3a7f0b274094bde7fc93",
+    "size_px": [
+      3742,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,298564.50,794935.50,300435.50&bboxSR=3844&imageSR=3844&size=3742,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      298564.5,
+      796807.0,
+      300435.5
+    ],
+    "bytes": 9531759,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "1172fc354abd5993d2a2974acb1cb570d5fb9ace2d9dc58a988014cbee673f7e",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,298564.50,796807.00,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      298564.5,
+      798678.5,
+      300435.5
+    ],
+    "bytes": 1816541,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "826573ff6063d201ac1cc0cbab1378ad139f7aab8a42e152ef8c5a176a99f999",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,298564.50,798678.50,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p3_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      298564.5,
+      800550.0,
+      300435.5
+    ],
+    "bytes": 49975,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "de946b4d447abf6bc6b1ef898821df8107ecbc5b689698108b363f61291d92b2",
+    "size_px": [
+      3743,
+      3742
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,298564.50,800550.00,300435.50&bboxSR=3844&imageSR=3844&size=3743,3742&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      296693.0,
+      789321.5,
+      298564.5
+    ],
+    "bytes": 22316890,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "5911a963fa4806dbcea419e3330e90ce06d6ec812d75c701185e54c02a4623c8",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,296693.00,789321.50,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      296693.0,
+      791193.0,
+      298564.5
+    ],
+    "bytes": 21172963,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e487d04680f0f14394138ddbf6ec26f2bef66bbd2ddaa749eea493bba1d4838d",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,296693.00,791193.00,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      296693.0,
+      793064.5,
+      298564.5
+    ],
+    "bytes": 16182535,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "43df391d8b49630b10678c045bbbe2823d3455cc911eac4378071fd58331053b",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,296693.00,793064.50,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      296693.0,
+      794935.5,
+      298564.5
+    ],
+    "bytes": 4104961,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a10ae48b75153bc334e94ac1aa5ebc95d1e3b2f7f46d75ffdd2364e9b266b168",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,296693.00,794935.50,298564.50&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      296693.0,
+      796807.0,
+      298564.5
+    ],
+    "bytes": 3005538,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2fcdd32b46f79bf5ba5dc7dc44e33dcecc1fa4206c3117beaaa1c077bd1fe3f3",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,296693.00,796807.00,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      296693.0,
+      798678.5,
+      298564.5
+    ],
+    "bytes": 1232421,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a2c73120dfdda07dd8fbc507417fea2c41b14f0334d029bf161830f4b78cec13",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,296693.00,798678.50,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p4_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      296693.0,
+      800550.0,
+      298564.5
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,296693.00,800550.00,298564.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      294821.5,
+      789321.5,
+      296693.0
+    ],
+    "bytes": 19697363,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "02c182508bb574c13520c7c1c029d596ecda2e6338c8d8df306069f8871865f0",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,294821.50,789321.50,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      294821.5,
+      791193.0,
+      296693.0
+    ],
+    "bytes": 20464046,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "29182def37071d1f67532b05729afbe03be2771de57f71132b6658a017679f88",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,294821.50,791193.00,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      294821.5,
+      793064.5,
+      296693.0
+    ],
+    "bytes": 12262345,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8db87b451040a9eaf9c03424c911a5541cf36954a95e7d8bd74133ecf28fc62e",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,294821.50,793064.50,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      294821.5,
+      794935.5,
+      296693.0
+    ],
+    "bytes": 10188805,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "745b6009effc6c998d1c593ee1d5bbe1564860a2a61b1af7e963ec5ab2b2f740",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,294821.50,794935.50,296693.00&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      294821.5,
+      796807.0,
+      296693.0
+    ],
+    "bytes": 10150885,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ee45bcf6aa8c59f540de6abafca3c3d0080249bf80e2a0dd7c635434b59e7069",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,294821.50,796807.00,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      294821.5,
+      798678.5,
+      296693.0
+    ],
+    "bytes": 3146684,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "65471d63db814248685178187b5f93e5eee5032718d3fc863a5219e5aca31e9f",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,294821.50,798678.50,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p5_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      294821.5,
+      800550.0,
+      296693.0
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,294821.50,800550.00,296693.00&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      292950.0,
+      789321.5,
+      294821.5
+    ],
+    "bytes": 21137887,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9dc3ee3121fdd7a1d754710dce3089be80672344bbf23326df643f797ab1a1e8",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,292950.00,789321.50,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_1.png": {
+    "bbox_epsg3844": [
+      789321.5,
+      292950.0,
+      791193.0,
+      294821.5
+    ],
+    "bytes": 20699020,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "459fb2782155289113dea1842259f28ff856959712074a85544f96ec09bbc1a2",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789321.50,292950.00,791193.00,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_2.png": {
+    "bbox_epsg3844": [
+      791193.0,
+      292950.0,
+      793064.5,
+      294821.5
+    ],
+    "bytes": 15705199,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "df4f0d8ec9fa91a85a9c0cb031b1759c11b980a2a3fba84d2df3514ca66f94ff",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791193.00,292950.00,793064.50,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_3.png": {
+    "bbox_epsg3844": [
+      793064.5,
+      292950.0,
+      794935.5,
+      294821.5
+    ],
+    "bytes": 4815292,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "228281c84f0471b8f5a67d71f4228a734932ba624fdf7a2bafc2cfccc5a78791",
+    "size_px": [
+      3742,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793064.50,292950.00,794935.50,294821.50&bboxSR=3844&imageSR=3844&size=3742,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_4.png": {
+    "bbox_epsg3844": [
+      794935.5,
+      292950.0,
+      796807.0,
+      294821.5
+    ],
+    "bytes": 1904102,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "39aac5811d5dc3878f9eae661295bd42813a19124256ed7bb8098e47474cbdca",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794935.50,292950.00,796807.00,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_5.png": {
+    "bbox_epsg3844": [
+      796807.0,
+      292950.0,
+      798678.5,
+      294821.5
+    ],
+    "bytes": 52850,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "dcf61f523be8d08b57f05082319bb4544b4a75dd37cbf6d4bc070d127c4b92f1",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796807.00,292950.00,798678.50,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-p6_6.png": {
+    "bbox_epsg3844": [
+      798678.5,
+      292950.0,
+      800550.0,
+      294821.5
+    ],
+    "bytes": 49989,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d8db818a8b01de39ce097ddde509c1266964586fb03dbdcbd663d37dc70c8b14",
+    "size_px": [
+      3743,
+      3743
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=798678.50,292950.00,800550.00,294821.50&bboxSR=3844&imageSR=3844&size=3743,3743&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p0_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      304163.0,
+      791270.0,
+      306050.5
+    ],
+    "bytes": 27755693,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "74a923e6066f8661828f3d3e6e090722c23ee3831c6ac8ef5e3acf4c7ad82299",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,304163.00,791270.00,306050.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p0_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      304163.0,
+      793090.0,
+      306050.5
+    ],
+    "bytes": 20855279,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "f81495640e7ff20b6571ff78ceefb6dc12a50bf0e34a220e53663f33bbe166d7",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,304163.00,793090.00,306050.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p0_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      304163.0,
+      794910.0,
+      306050.5
+    ],
+    "bytes": 425298,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "5af4129cf4ddfe6d84e3e5da292f7a87a5bef09594f4025d201fb5b7e13aafe8",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,304163.00,794910.00,306050.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p0_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      304163.0,
+      796730.0,
+      306050.5
+    ],
+    "bytes": 48971,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "13b4ae78aa004c90e8cc1a845aa982563108de7a8de7d5558c2a1093bd51f832",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,304163.00,796730.00,306050.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p0_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      304163.0,
+      798550.0,
+      306050.5
+    ],
+    "bytes": 48971,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "13b4ae78aa004c90e8cc1a845aa982563108de7a8de7d5558c2a1093bd51f832",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,304163.00,798550.00,306050.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p1_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      302275.5,
+      791270.0,
+      304163.0
+    ],
+    "bytes": 26046077,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6845e9eeb2e3ef9cb20ca5db197101181388ae6b261e82776cf1cc83e3efe395",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,302275.50,791270.00,304163.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p1_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      302275.5,
+      793090.0,
+      304163.0
+    ],
+    "bytes": 20011255,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "592e9c80a7c8ae3b0593312004eefb84939b4311682a839035ab179efb1d30c2",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,302275.50,793090.00,304163.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p1_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      302275.5,
+      794910.0,
+      304163.0
+    ],
+    "bytes": 3551386,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "380a73a5235d68388eb49f0f6a1d4c6c681bb96e7deff9af4869319913273c8e",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,302275.50,794910.00,304163.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p1_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      302275.5,
+      796730.0,
+      304163.0
+    ],
+    "bytes": 48971,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "13b4ae78aa004c90e8cc1a845aa982563108de7a8de7d5558c2a1093bd51f832",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,302275.50,796730.00,304163.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p1_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      302275.5,
+      798550.0,
+      304163.0
+    ],
+    "bytes": 48971,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "13b4ae78aa004c90e8cc1a845aa982563108de7a8de7d5558c2a1093bd51f832",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,302275.50,798550.00,304163.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p2_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      300388.0,
+      791270.0,
+      302275.5
+    ],
+    "bytes": 24363760,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a37e45b7056f2366f48bb4b63500c9a25a1afafc39c684ba2060d989a083a6c6",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,300388.00,791270.00,302275.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p2_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      300388.0,
+      793090.0,
+      302275.5
+    ],
+    "bytes": 15516354,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "bcf3bd97cd816654cc8b5c879ad2f3a56cb1d301982a33e32113ae1f8d7c6026",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,300388.00,793090.00,302275.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p2_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      300388.0,
+      794910.0,
+      302275.5
+    ],
+    "bytes": 7577100,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "986fc547586c77de36509bba4cfc72a32392f7006fa056807c7da1adb7f6bd8e",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,300388.00,794910.00,302275.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p2_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      300388.0,
+      796730.0,
+      302275.5
+    ],
+    "bytes": 105735,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "64571d2f8ed4564faf25e507f5bf8f8c63f9be6e86fda349869cc0b84b11226d",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,300388.00,796730.00,302275.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p2_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      300388.0,
+      798550.0,
+      302275.5
+    ],
+    "bytes": 56580,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "3a527b23b8a64dd0d4696529c9005cfe3facb470dc810ea059bb2188ff7aa2c5",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,300388.00,798550.00,302275.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p3_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      298500.5,
+      791270.0,
+      300388.0
+    ],
+    "bytes": 24969092,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "587143736d738219cfb87e0e30098dc57cc1bbdea0cf284f54109aff044fea8e",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,298500.50,791270.00,300388.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p3_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      298500.5,
+      793090.0,
+      300388.0
+    ],
+    "bytes": 15511824,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2cf951f8a302587538658e417d4bac0134a3b85261aa7216bd2d6feff0dac38e",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,298500.50,793090.00,300388.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p3_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      298500.5,
+      794910.0,
+      300388.0
+    ],
+    "bytes": 10744096,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "95038a5f8023ec1f50333d3f29b2a152855294adb4c6fa771b0e3270f53ca93a",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,298500.50,794910.00,300388.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p3_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      298500.5,
+      796730.0,
+      300388.0
+    ],
+    "bytes": 9867448,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e66b54b27f9d9c5ea055788a4def887fdb82e0aa947d103f0c194cb4dd3861a0",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,298500.50,796730.00,300388.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p3_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      298500.5,
+      798550.0,
+      300388.0
+    ],
+    "bytes": 2421559,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "df235f3a74c09b938b06af9f2c0b444b7e34a8b9460b321dd524a996012b8e39",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,298500.50,798550.00,300388.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p4_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      296613.0,
+      791270.0,
+      298500.5
+    ],
+    "bytes": 20971868,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "93253ce91e341685b0fa5266b849a470f024e5fcb705daa2c83c3fddb4425be0",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,296613.00,791270.00,298500.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p4_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      296613.0,
+      793090.0,
+      298500.5
+    ],
+    "bytes": 14728276,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c60e7ba20e78186c90f87f48f074fb6ea139a428eb606e67a41f13d752eedec4",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,296613.00,793090.00,298500.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p4_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      296613.0,
+      794910.0,
+      298500.5
+    ],
+    "bytes": 3462858,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "cf38f5d5d878538e840b8fb5b8f1d079163df12749e400cf6fb919357dc9396e",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,296613.00,794910.00,298500.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p4_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      296613.0,
+      796730.0,
+      298500.5
+    ],
+    "bytes": 2512620,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "755415d98eec46f0ea853cc82a6b88194685df929f6b9eef2f51d1dbdf36ea0f",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,296613.00,796730.00,298500.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p4_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      296613.0,
+      798550.0,
+      298500.5
+    ],
+    "bytes": 1327497,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c6496f9d64703cbbc9fe1f53ff2b4b5eb5663ca0af844cb8389bff7f9910929c",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,296613.00,798550.00,298500.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p5_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      294725.5,
+      791270.0,
+      296613.0
+    ],
+    "bytes": 20139474,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "736add24a759357e6a1ebd9705571c1750fce88fdb90bb3402d9b91006a2ded6",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,294725.50,791270.00,296613.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p5_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      294725.5,
+      793090.0,
+      296613.0
+    ],
+    "bytes": 12132006,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "39c0bd79e36f4e416c00a06227f6f612632ab726ca7a5080ef7e080d0b6491b5",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,294725.50,793090.00,296613.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p5_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      294725.5,
+      794910.0,
+      296613.0
+    ],
+    "bytes": 10102713,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "fd6c62c2095876fa897cc66c9a3ce5f853442eba65b38953ab17ea96091987de",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,294725.50,794910.00,296613.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p5_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      294725.5,
+      796730.0,
+      296613.0
+    ],
+    "bytes": 9356363,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "06a4cbc409fd3c256a01f9e081aae438ac78d6d424b13d18467ced85f111a766",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,294725.50,796730.00,296613.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p5_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      294725.5,
+      798550.0,
+      296613.0
+    ],
+    "bytes": 3660862,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "dfea598f3e2b10717a7a09a368e7656735a3e1d24cded0ec3b9c7436461366e6",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,294725.50,798550.00,296613.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p6_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      292838.0,
+      791270.0,
+      294725.5
+    ],
+    "bytes": 19720700,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "76ea6a8f99e3d0c242701e584df88dc29e06ceb933f86aae600256886772f5fb",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,292838.00,791270.00,294725.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p6_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      292838.0,
+      793090.0,
+      294725.5
+    ],
+    "bytes": 14545867,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "44f03674903590df894134baeb73c966857ea991ff3c97991efb4e042177987c",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,292838.00,793090.00,294725.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p6_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      292838.0,
+      794910.0,
+      294725.5
+    ],
+    "bytes": 4235307,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "29cf369c65fd527bf925f297328fb7bff77af420fd464d4498cf3d0f43e17182",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,292838.00,794910.00,294725.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p6_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      292838.0,
+      796730.0,
+      294725.5
+    ],
+    "bytes": 1900967,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "173b750accf0a4f3114cea5cfa578d4e7ce0b02b9835c19de8567226eda1c8b3",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,292838.00,796730.00,294725.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p6_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      292838.0,
+      798550.0,
+      294725.5
+    ],
+    "bytes": 55579,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "5fbf8c071db073b9a35e877bb77cb4ae863e77331545a3a1953950683e7e2326",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,292838.00,798550.00,294725.50&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p7_0.png": {
+    "bbox_epsg3844": [
+      789450.0,
+      290950.5,
+      791270.0,
+      292838.0
+    ],
+    "bytes": 23934956,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "386a8f5ca470a5642f15b05115af7d23f4a9c3eec90ae7ccf9ee06a1a371b78f",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789450.00,290950.50,791270.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p7_1.png": {
+    "bbox_epsg3844": [
+      791270.0,
+      290950.5,
+      793090.0,
+      292838.0
+    ],
+    "bytes": 7311616,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "351c33f1409a34da5e350bbac09d1d08a12e66a1c877807780e6d56fb2552739",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791270.00,290950.50,793090.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p7_2.png": {
+    "bbox_epsg3844": [
+      793090.0,
+      290950.5,
+      794910.0,
+      292838.0
+    ],
+    "bytes": 461282,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "35ff0405132822eb07bf2c19a0b5f929824caebd24d7034aaaaa77acb85dc4d0",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=793090.00,290950.50,794910.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p7_3.png": {
+    "bbox_epsg3844": [
+      794910.0,
+      290950.5,
+      796730.0,
+      292838.0
+    ],
+    "bytes": 113251,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6a7faeb0d83d5b9f10a88e6bdfec773275ff1288fc121dc9c1f284b8954335b3",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=794910.00,290950.50,796730.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-constanta-port-v2-p7_4.png": {
+    "bbox_epsg3844": [
+      796730.0,
+      290950.5,
+      798550.0,
+      292838.0
+    ],
+    "bytes": 48971,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "13b4ae78aa004c90e8cc1a845aa982563108de7a8de7d5558c2a1093bd51f832",
+    "size_px": [
+      3640,
+      3775
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,290950.50,798550.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
+  },
   "mapn-rgbs42s70-fagaras-p0_0.png": {
     "bbox_epsg3844": [
       497060.5,
