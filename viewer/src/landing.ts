@@ -33,7 +33,7 @@ export async function showLanding(root: string): Promise<void> {
   const list = document.getElementById('landing-list');
   if (!list) return;
   const raw = await json<unknown>(`${root}index.json`);
-  const towns = (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string');
+  const towns = (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
   if (towns.length === 0) {
     const li = document.createElement('li');
     li.className = 'empty';

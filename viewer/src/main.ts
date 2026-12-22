@@ -86,7 +86,8 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     if (!res.ok) return;
     const raw: unknown = await res.json();
     if (!Array.isArray(raw)) return;
-    list = raw.filter((t): t is { id: string; name: string } => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string');
+    // A draft entry (`"draft": true`) shows only when its own scene is open: it is not yet approved for the menu.
+    list = raw.filter((t): t is { id: string; name: string } => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && (t.draft !== true || t.id === currentId()));
   } catch {
     return; // no menu: the viewer works with the one town in the link
   }

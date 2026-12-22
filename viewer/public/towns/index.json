@@ -18,5 +18,9 @@
   {"id": "poiana-brasov", "name": "Poiana Brașov", "kind": "area"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
-  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"}
+  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
+  {"id": "mandra", "name": "Mândra", "draft": true},
+  {"id": "calbor", "name": "Calbor", "draft": true},
+  {"id": "sona", "name": "Șona", "draft": true},
+  {"id": "fagaras-combinat", "name": "Făgăraș — Combinat", "draft": true}
 ]
