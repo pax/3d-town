@@ -438,7 +438,6 @@ def test_the_ground_photo_of_a_town_takes_half_a_metre_up_to_2_km_and_a_metre_up
 
 def test_a_schema_1_release_writes_ortho_webp_and_the_manifest_entry(tmp_path):
     from pipeline import fixture
-    from pipeline.export import write_release
     import pipeline.export as ex
     orig = ex.write_release
     seen = {}

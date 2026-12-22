@@ -1077,6 +1077,7 @@ async function start(): Promise<void> {
     orthoReady = on;
     applyFx();
     syncLayerState();
+    renderer.shadowMap.needsUpdate = true;      // the trees that the photo hides cast no shadow
     requestRender();
   }
   function applyWinter(on: boolean): void {

@@ -166,7 +166,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   }
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
-  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees')) m.visible = false; // the ground photo is on: the photo has its trees
+  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees' || kind === 'aerial_trees')) m.visible = false; // the ground photo is on: the photo has its trees
   materials.set(key, m);
   return m;
 }
@@ -334,9 +334,11 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     // The ground photo (brief T07 parts C and E) mixes with the ground colour by `uOrtho`; the canopy grain gives way in the same share (the photo has its trees).
     // The scene edge wall (a wall of the terrain mesh) has one flat dark tone and no effect (brief T07 part D item 3).
     const effects = `{
-        vec3 photo = texture2D(uOrthoMap, (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw).rgb;
+        vec2 ouv = (vWorld.xz - uOrthoBox.xy) / uOrthoBox.zw;
+        float oin = step(0.0, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.0);      // outside the photo (the context ring of a town): the drawn ground
+        vec3 photo = texture2D(uOrthoMap, ouv).rgb;
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
-        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
       }
       ${grain ? `{
         vec2 gdx = dFdx(vWorld.xz);
@@ -376,7 +378,7 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
 export function setOrthoLook(mix: number, bw = false): void {
   LOOK.ortho.value = mix;
   LOOK.orthoBw.value = bw ? 1 : 0;
-  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false']) {
+  for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false', 'aerial_trees:true', 'aerial_trees:false']) {
     const m = materials.get(key);
     if (m) m.visible = mix < 0.7;
   }
