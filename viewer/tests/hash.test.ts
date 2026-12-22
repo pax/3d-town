@@ -117,3 +117,15 @@ describe('hash round trip', () => {
     expect(decodeHash('#t=x&l=lift,osm-water').fx).toBeUndefined();
   });
 });
+
+describe('brief 102: the photo switch of a town', () => {
+  it('writes and reads the photo and its strength without the other far-view tokens', () => {
+    const h = encodeHash({ ...base, ortho: true, fx: { ortho: 50, orthoBw: true } });
+    expect(h).toContain('l=ortho:50,orthobw');
+    expect(h).not.toContain('contours');
+    expect(h).not.toContain('relief');
+    const d = decodeHash(h);
+    expect(d.ortho).toBe(true);
+    expect(d.fx).toEqual({ ortho: 50, orthoBw: true });
+  });
+});

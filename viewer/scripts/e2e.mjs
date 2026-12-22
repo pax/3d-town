@@ -1,5 +1,5 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
 
@@ -1453,6 +1453,55 @@ try {
       check('place: the exported file loads again and exports the same bytes', again === csv);
       check('place: no console errors (tool)', errors.length === 0, errors.join(' | '));
       await context.close();
+    }
+  }
+
+  // 16. Brief 102: the ground photo in a town scene. A town without the file has no row and loads nothing. A town with the file (a copy of the fixture
+  // with a one-pixel image, `fixture-ortho`, removed at the end) shows the row in the display menu, loads the file once, and restores the state from the link.
+  if (!isArea && !manifest.files?.ortho) {
+    const hash = (page) => page.evaluate(() => location.hash);
+    {
+      const { context, page } = await openView(browser, url, `#t=${town}`);
+      check('town photo: a town without the file has no ortho row in any menu', (await page.locator('[data-key="ortho"]:not([hidden])').count()) === 0);
+      check('town photo: a town without the file has no ortho in its link', !(await hash(page)).includes('ortho'));
+      await context.close();
+    }
+    const copy = 'fixture-ortho';
+    const dir = join(viewerDir, 'public', 'towns', copy);
+    try {
+      cpSync(join(viewerDir, 'public', 'towns', 'fixture'), dir, { recursive: true });
+      writeFileSync(join(dir, 'ortho.webp'), Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64'));
+      const fm = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
+      const half = fm.size_m / 2;
+      fm.id = copy;
+      fm.files.ortho = { path: 'ortho.webp', bytes: 30, px_m: 0.5, size: 1, quality: 80, box: [-half, -half, half, half], shift_m: [0, 0] };
+      writeFileSync(join(dir, 'manifest.json'), JSON.stringify(fm));
+      const count = { n: 0 };
+      const { context, page, errors } = await openView(browser, url, `#t=${copy}`, {}, (pg) => pg.on('request', (r) => r.url().includes('/ortho.webp') && count.n++));
+      check('town photo: the first view does not load ortho.webp', count.n === 0 && !(await page.evaluate(() => window.__town.look().orthoLoaded)), String(count.n));
+      await page.click('#btn-display');
+      check('town photo: the row, the slider and the grey switch are in the display menu', (await page.locator('#display [data-key="ortho"]:not([hidden])').count()) === 1
+        && (await page.locator('#display [data-fx="ortho"][hidden]').count()) === 1);
+      await page.check('#display [data-key="ortho"] input');
+      await page.waitForFunction(() => window.__town.look().orthoLoaded && window.__town.look().ortho > 0, null, { timeout: 60000 });
+      await page.uncheck('#display [data-key="ortho"] input');
+      await page.check('#display [data-key="ortho"] input');
+      await page.fill('#display [data-fx="ortho"] input', '50');
+      await page.check('#display [data-fx="orthobw"] input');
+      await settle(page);
+      const lk = await page.evaluate(() => window.__town.look());
+      check('town photo: the switch loads the file once; the slider and the grey switch work', count.n === 1 && near(lk.ortho, 0.5, 1e-6) && lk.orthoBw === 1 && lk.hill === 0 && lk.contours === 0, JSON.stringify(lk) + ` requests ${count.n}`);
+      check('town photo: the link carries the photo and its strength', /ortho:50,orthobw/.test(await hash(page)), await hash(page));
+      await context.close();
+      const { context: c2, page: p2, errors: e2 } = await openView(browser, url, `#t=${copy}&l=ortho:30`);
+      await p2.waitForFunction(() => window.__town.look().orthoLoaded, null, { timeout: 60000 });
+      await settle(p2);
+      const l2 = await p2.evaluate(() => window.__town.look());
+      check('town photo: the link restores the photo at its strength', near(l2.ortho, 0.3, 1e-6) && (await p2.locator('#display [data-key="ortho"] input').isChecked()), JSON.stringify(l2));
+      check('town photo: no console errors', errors.length + e2.length === 0, [...errors, ...e2].join(' | '));
+      await c2.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   }
 } finally {
