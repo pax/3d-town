@@ -1,0 +1,21 @@
+# Constanța — Portul (brief 100): the whole Port of Constanța as one area scene, a rectangle (scene contract v2.38). `towns/constanta/` stays as it is.
+# Extent (measured from the pinned OSM extract, EPSG:3844): port land, basins, piers and breakwaters x 789,600 to 797,500, y 291,300 to 305,500; the old town and the Casino (792,650 / 303,770) lie inside.
+# The box x 789,500 to 798,500, y 291,000 to 306,000 holds 17,849 building centroids (measured). 9 x 15 tiles of 1000 m.
+id: constanta-port
+name: Constanța — Portul
+kind: area
+centre: {lon: 28.67242, lat: 44.12626}   # EPSG:3844 (794000, 298500)
+size_m: [9000, 15000]     # width (east) and depth (north), each an odd multiple of tile_m
+tile_m: 1000
+buffer_m: 0
+forest: true              # the code requires it for an area scene
+eubucco_region: RO22      # NUTS 2 Sud-Est, as Constanța
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+# GEDTM30 refuses a window with NoData over the sea (as for Mamaia): GLO-30 holds 0 m over the sea.
+terrain: {source: glo30, cell_m: 20}
+eubucco_transfer: true
+eubucco_fill: true
+# No `aerial:` block: the aerial stage takes a square window and a single number for size_m; see the report.
+# Home view: the camera stands over the sea east of the port and looks west. Provisional; tuned from the pictures.
+home_camera: {bearing: 270, tilt: 45, zoom: 0.2, target: [-1500, 1000]}
