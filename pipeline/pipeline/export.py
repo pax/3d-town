@@ -391,7 +391,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     if ortho:
         (out / "ortho.webp").write_bytes(ortho["webp"])
         manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"]),
-                                      "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {})}
+                                      "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {}), **({"nodata_share": ortho["nodata_share"]} if ortho.get("nodata_share") else {})}
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
     if town.get("_info") is not None:

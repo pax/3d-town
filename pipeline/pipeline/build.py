@@ -635,7 +635,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
             shift = (dx, dy)
             log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)), shift=shift, reference=reference)
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M)), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"))
         ortho["fits"] = [{k: g[k] for k in ("centre", "outlines", "dx", "dy", "points", "trusted")} for g in groups]
         if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}

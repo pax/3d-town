@@ -20,7 +20,7 @@ eubucco_transfer: true
 eubucco_fill: true
 # Aerial: roof colour only; trees and yard green stay off (the tree stage holds the whole window). The grade is the one of `constanta` (same flight, brief 50): assumed, not measured for this box.
 # `source`: own pin folder for the 9.1 x 15.1 km window; the folder `constanta-port` (the 13 km square) stays.
-aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}, source: constanta-port-v2, ground_photo: true, ground_px_m: 2}   # ground_photo: layer "Ortofoto" (brief 100 follow-up 2), off in the viewer by default; ground_px_m 2 gives 4,500 x 7,500 px
+aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}, source: constanta-port-v2, ground_photo: true, ground_px_m: 2, ground_grade: neutral}   # ground_photo: layer "Ortofoto" (brief 100 follow-up 2), off in the viewer by default; ground_px_m 2 gives 4,500 x 7,500 px
 # Home view: the camera stands over the sea east of the port and looks west; the whole port (Agigea canal to the old harbour) is in the frame.
 home_camera: {bearing: 270, tilt: 45, zoom: 0.16, target: [-1300, -1300]}
 views:   # contract v2.24; scene x east, z south from the centre (794000, 298500). The old square had its centre 1,000 m further north: z -1,000 for each place.

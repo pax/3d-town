@@ -372,3 +372,51 @@ def test_ground_photo_of_a_rectangle_has_the_size_and_the_box_of_the_pair_and_a_
     import pytest
     with pytest.raises(RuntimeError, match="16,383"):
         aerial.ground_photo("t", e0, n0, [64.0, 40000.0], px_m=2.0)
+
+
+def test_ground_photo_grade_modes_and_the_empty_region_of_the_service(monkeypatch):
+    """Brief 100: `grade_mode` none keeps the pixels, neutral gives one white balance (a grey with a cast becomes grey); the flat 253 grey region of the service takes the water colour
+    and does not count; a small pale patch stays."""
+    from types import SimpleNamespace
+    from pipeline import aerial
+    rgb = np.zeros((600, 600, 3), np.uint8)
+    rgb[...] = (100, 120, 90)
+    rgb[:, :300] = (200, 180, 160)                                  # grey-ish ground with a cast
+    rgb[:, 300:] = (253, 253, 253)                                 # the service has no photo here
+    rgb[10:14, 10:14] = (253, 253, 253)                            # a pale roof: not a hole
+    fake = SimpleNamespace(rgb=rgb, px=0.5, xmin=0.0, ymax=300.0, files=["x"], date="2020")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    r = aerial.ground_photo("t", 150.0, 150.0, 300.0, px_m=2.0, quality=100, grade_mode="none")
+    from io import BytesIO
+    from PIL import Image
+    img = np.asarray(Image.open(BytesIO(r["webp"])).convert("RGB")).astype(int)
+    assert r["size"] == 150 and r["grade"] == {"mode": "none"}
+    assert abs(r["nodata_share"] - 0.5) < 0.01 and np.abs(img[70, 20:60] - (200, 180, 160)).max() <= 4
+    assert np.abs(img[70, 100] - aerial.NODATA_FILL).max() <= 4   # the hole: the water colour
+    assert np.abs(img[5, 5] - (200, 180, 160)).max() <= 4                                                              # outside the roof patch
+    n = aerial.ground_photo("t", 150.0, 150.0, 300.0, px_m=2.0, quality=100, grade_mode="neutral")
+    g = n["grade"]
+    assert g["mode"] == "neutral" and abs(g["pale_before"][0] - 200) < 1 and abs(g["pale_before"][1] - 180) < 1
+    im = np.asarray(Image.open(BytesIO(n["webp"])).convert("RGB")).astype(int)
+    assert abs(im[70, 40, 0] - im[70, 40, 1]) <= 3 and abs(im[70, 40, 1] - im[70, 40, 2]) <= 3      # the cast is gone
+    import pytest
+    with pytest.raises(ValueError):
+        aerial.ground_photo("t", 150.0, 150.0, 300.0, px_m=2.0, grade_mode="x")
+
+
+def test_ground_photo_modes_none_and_neutral_undo_the_roof_gain_and_palette_keeps_it(monkeypatch):
+    """Brief 100: `aerial.grade.gain` is applied to the window when it loads (`Ortho`); the modes none and neutral undo it, the default palette mode does not (same bytes as before)."""
+    from io import BytesIO
+    from types import SimpleNamespace
+    from PIL import Image
+    from pipeline import aerial
+    rgb = np.zeros((600, 600, 3), np.uint8)
+    rgb[...] = (100, 90, 80)                                         # what the window holds after a gain of 0.5
+    fake = SimpleNamespace(rgb=rgb, px=0.5, xmin=0.0, ymax=300.0, files=["x"], date="2020")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    monkeypatch.setitem(aerial.GRADE, "t", [0.5, 0.5, 0.5])
+    def px(mode):
+        r = aerial.ground_photo("t", 150.0, 150.0, 300.0, px_m=2.0, quality=100, grade_mode=mode)
+        return np.asarray(Image.open(BytesIO(r["webp"])).convert("RGB")).astype(int)[10, 10]
+    assert np.abs(px("none") - (200, 180, 160)).max() <= 4
+    assert np.abs(px("palette") - (100, 90, 80)).max() <= 4
