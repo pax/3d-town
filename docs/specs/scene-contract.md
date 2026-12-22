@@ -627,6 +627,7 @@ The layer shows the popular segments of the owner's own tracks to people who hav
   - `h` stays in the address bar. It goes along on each scene change and on the index of towns. The copy-link button leaves it out. The viewer puts it nowhere else.
   - A change of `h` in an open page reloads the page.
   - Layer row **Trasee parcurse**, on by default. One switch for each type that occurs. The count of a segment is the sum over the types that are on; 0 hides the segment. Five classes (1–2, 3–5, 6–12, 13–30, over 30) set the width (2 to 6 px) and the colour; the menu has the legend. A tap within 8 px of a segment shows its counts by type in a toast.
+  - The tourist marks, the bike trails and the pistes start off when the layer loads, because their colours are the colours of the counts. A link with `l=` keeps its own choice.
 - **Deploy:** `scripts/deploy.sh` never sends `friends/` without `--friends`. With it, each file in the folder must be `<id>.bin` of the six scenes and start with `F3DT`; else the script stops. No JSON goes out from that folder.
 - **Limit:** a person who has the link can read and copy the data. To end the access, run step 2 with `--new-key` and upload the files again. An old copy of a file stays readable with the old key.
 

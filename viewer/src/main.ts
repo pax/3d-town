@@ -1859,6 +1859,11 @@ async function start(): Promise<void> {
       friends = layer;
       scene.add(layer.group);
       layer.menu($('trail-menu').querySelector('[data-key="winter"]')!.previousElementSibling!, requestRender);
+      // The marks and the graded trails use the same colours as the counts: they start off, unless the link says which layers it wants.
+      if (!initial.layersOff && !initial.layers) for (const k of ['hiking', 'bike', 'piste']) {
+        const box = $('trail-menu').querySelector<HTMLInputElement>(`[data-layer="${k}"] input`);
+        if (box?.checked && !box.closest('label')!.hidden) box.click();
+      }
       (window as unknown as { __town: Record<string, unknown> }).__town.friends = { // tests
         segments: (): number => layer.segments.length,
         drawn: (): number => layer.group.children.reduce((n, m) => n + (m as unknown as { geometry: { instanceCount: number } }).geometry.instanceCount, 0),

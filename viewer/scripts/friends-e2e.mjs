@@ -69,6 +69,7 @@ try {
     const drawn = () => page.evaluate(() => window.__town.friends.drawn());
     check('key: one request, three segments, on by default', friendsRequests(v) === 1 && (await page.evaluate(() => window.__town.friends.segments() === 3 && window.__town.friends.visible())));
     check('key: the address keeps h', hasH(page));
+    check('key: marks, bike trails and pistes start off', await page.$$eval('#trail-menu [data-layer="hiking"] input, #trail-menu [data-layer="bike"] input, #trail-menu [data-layer="piste"] input', (e) => e.length === 3 && e.every((x) => !x.checked || x.closest('label').hidden)));
     const on = await picture(page);
     await page.click('#btn-layers');
     await settle(page);
