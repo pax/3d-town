@@ -1,0 +1,16 @@
+id: mandra
+name: Mândra
+centre: {lon: 25.0449, lat: 45.8180}   # centre of the 1500 m square that holds most OSM buildings of the village (grid search, brief 98): 826 of about 894 within 1800 m of the village centre (about 8 % cut, at the north end and the south end). The OSM church (way 1233072495) lies 320 m east and 20 m north of the centre
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 50, zoom: 2.0, cx: 320, cz: -20}   # brief 98: the church
+terrain: {source: gedtm30}
+# eubucco_transfer off: 99.9 % of the untagged buildings match one to one. eubucco_fill off: 7.9 % of the EUBUCCO area has no OSM outline (under 10 %, measured, brief 98).
+# Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
+aerial: {roof_colour: true, trees: true, yard_green: true}

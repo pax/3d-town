@@ -14,7 +14,7 @@
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},
   {"id": "fagaras", "name": "Făgăraș"},
-  {"id": "viscri", "name": "Viscri"},
+  {"id": "viscri", "name": "Viscri"}, {"id": "mandra", "name": "Mândra"}, {"id": "calbor", "name": "Calbor"}, {"id": "sona", "name": "Șona"},
   {"id": "poiana-brasov", "name": "Poiana Brașov", "kind": "area"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},

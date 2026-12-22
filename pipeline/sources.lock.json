@@ -210,6 +210,21 @@
       45.512256
     ]
   },
+  "gedtm30_calbor_window.tif": {
+    "bytes": 10505,
+    "date": "2026-12-22",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "18c108cd665ae9dee91a8babcc4aaeaea788b0f248215853eb5cb2d6b524dbcb",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.88909,
+      45.86029,
+      24.912307,
+      45.876509
+    ]
+  },
   "gedtm30_cluj_window.tif": {
     "bytes": 9211,
     "date": "2026-12-14",
@@ -313,6 +328,21 @@
       47.158094,
       27.592543,
       47.174805
+    ]
+  },
+  "gedtm30_mandra_window.tif": {
+    "bytes": 7987,
+    "date": "2026-12-22",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "0e52dd5a9b53516e8cd8ce4e9561a2bbce531eb1f8c3cd31ce86810c3b506cfc",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.033312,
+      45.809896,
+      25.056492,
+      45.826103
     ]
   },
   "gedtm30_oradea_window.tif": {
@@ -448,6 +478,21 @@
       46.211179,
       24.803596,
       46.227419
+    ]
+  },
+  "gedtm30_sona_window.tif": {
+    "bytes": 9236,
+    "date": "2026-12-22",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "35dcd9d7d331577512eb62776e2e39ae9f1946d2cecc28437d6a76e50a95a8d9",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.030006,
+      45.839696,
+      25.053197,
+      45.855903
     ]
   },
   "gedtm30_timisoara_window.tif": {
@@ -2493,6 +2538,24 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=551264.50,455873.00,553264.50,457873.00&bboxSR=3844&imageSR=3844&size=4000,4000&format=png24&f=image"
   },
+  "mapn-rgbs42s70-calbor-p0_0.png": {
+    "bbox_epsg3844": [
+      491612.0,
+      484612.5,
+      493212.0,
+      486212.5
+    ],
+    "bytes": 12243162,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "cd7ea34dbd8f26ed91601817e26a08005a5100b819684c3f9db8cd98c4982e96",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=491612.00,484612.50,493212.00,486212.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-cluj-p0_0.png": {
     "bbox_epsg3844": [
       391631.5,
@@ -3033,6 +3096,24 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792480.00,307450.00,794300.00,309270.00&bboxSR=3844&imageSR=3844&size=3640,3640&format=png24&f=image"
   },
+  "mapn-rgbs42s70-mandra-p0_0.png": {
+    "bbox_epsg3844": [
+      502809.0,
+      479008.0,
+      504409.0,
+      480608.0
+    ],
+    "bytes": 13163570,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2a61daa623851fe1767a6f21f2c0e7dabe7e67ac9103402c08c742551519df50",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502809.00,479008.00,504409.00,480608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-oradea-p0_0.png": {
     "bbox_epsg3844": [
       266407.5,
@@ -3410,6 +3491,24 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=483268.00,523622.00,484868.00,525222.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sona-p0_0.png": {
+    "bbox_epsg3844": [
+      502551.0,
+      482319.5,
+      504151.0,
+      483919.5
+    ],
+    "bytes": 13129393,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9ad38e8840572906aaf3eb2c776e3738073362606653587639c8f8662a0ac626",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502551.00,482319.50,504151.00,483919.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-timisoara-p0_0.png": {
     "bbox_epsg3844": [
