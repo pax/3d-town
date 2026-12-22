@@ -801,6 +801,13 @@ try {
       await settle(page);
       const lo = await page.evaluate(() => window.__town.look());
       check('far view: the photo slider mixes the photo (60 %) and the grey switch sets the grey tones', Math.abs(lo.ortho - 0.6) < 1e-6 && lo.orthoBw === 1 && /ortho:60,orthobw/.test(await hash(page)), JSON.stringify(lo) + (await hash(page)));
+      // brief 103: the switch "Și pe acoperișuri" moves a uniform and the link carries only the off state
+      check('far view: roofs take the photo by default (uniform 1, no token)', (await page.evaluate(() => window.__town.look())).orthoRoof === 1 && !(await hash(page)).includes('orthoroof'), await hash(page));
+      await page.uncheck('#layers [data-fx="orthoroof"] input');
+      await settle(page);
+      check('far view: the roof switch off sets the uniform to 0 and the link says orthoroof:0', (await page.evaluate(() => window.__town.look())).orthoRoof === 0 && /orthoroof:0/.test(await hash(page)), await hash(page));
+      await page.check('#layers [data-fx="orthoroof"] input');
+      await settle(page);
       await page.uncheck('#layers [data-fx="orthobw"] input');
       await page.uncheck('#layers [data-key="ortho"] input');
       await settle(page);
