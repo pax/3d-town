@@ -611,6 +611,20 @@
     "sha256": "32c799fab1f129cecce12badd68f4682359f5c1ba882b32a89787c476b22f38d",
     "url": "gisint:huts/huts.ro.20261222.meta.json"
   },
+  "layers/huts.ro.20261222b.geojson": {
+    "bytes": 207434,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "eb05b94e3a70a3dbb41dea995cd51a49f34bb12528a3fb22a29d80a6f5798470",
+    "url": "gisint:huts/huts.ro.20261222b.geojson"
+  },
+  "layers/huts.ro.20261222b.meta.json": {
+    "bytes": 2968,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "e3838de9dce41cecbfedaf9d4c78942db3d2cd7efad42599f4906d17ca0bac06",
+    "url": "gisint:huts/huts.ro.20261222b.meta.json"
+  },
   "layers/lmi.ro.20261219.geojson": {
     "bytes": 8248224,
     "date": "2026-12-19",
@@ -1534,6 +1548,20 @@
     "licence": "see the meta file",
     "sha256": "36c5225640b3b144098ec1e6de1a3e8b607345fbbfef053379aac73e5144c268",
     "url": "gisint:permits/permits.cluj-napoca.20261221.meta.json"
+  },
+  "layers/port-constanta.constanta-port.20261222.geojson": {
+    "bytes": 763088,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "b7cc0059af289ede070d1ff95f756089479dae8b9e70cd74880caec6f13b62a0",
+    "url": "gisint:port-constanta/port-constanta.constanta-port.20261222.geojson"
+  },
+  "layers/port-constanta.constanta-port.20261222.meta.json": {
+    "bytes": 2207,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "85a65ff295e389e87f81c5c6df22b50794977f22b03809af7dc1ae3b9950047a",
+    "url": "gisint:port-constanta/port-constanta.constanta-port.20261222.meta.json"
   },
   "layers/protected-areas.ro.20261219.geojson": {
     "bytes": 19138974,
@@ -2620,78 +2648,6 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791848.00,302967.50,793448.00,304567.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
-  },
-  "mapn-rgbs42s70-fagaras-combinat-p0_0.png": {
-    "bbox_epsg3844": [
-      496111.0,
-      478779.5,
-      497911.0,
-      480579.5
-    ],
-    "bytes": 15925420,
-    "date": "2026-12-22",
-    "last_modified": null,
-    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
-    "sha256": "7598f9a39df083525d265cd2e088582532ccd9b4934567aee25a14645e2ac6e6",
-    "size_px": [
-      3600,
-      3600
-    ],
-    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=496111.00,478779.50,497911.00,480579.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
-  },
-  "mapn-rgbs42s70-fagaras-combinat-p0_1.png": {
-    "bbox_epsg3844": [
-      497911.0,
-      478779.5,
-      499711.0,
-      480579.5
-    ],
-    "bytes": 15479775,
-    "date": "2026-12-22",
-    "last_modified": null,
-    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
-    "sha256": "65a64de36e62e4f8c66635447947926bb42495bd7e9e287717982a6aaceb2b4b",
-    "size_px": [
-      3600,
-      3600
-    ],
-    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497911.00,478779.50,499711.00,480579.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
-  },
-  "mapn-rgbs42s70-fagaras-combinat-p1_0.png": {
-    "bbox_epsg3844": [
-      496111.0,
-      476979.5,
-      497911.0,
-      478779.5
-    ],
-    "bytes": 16960716,
-    "date": "2026-12-22",
-    "last_modified": null,
-    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
-    "sha256": "12b69b2f8e07efda1a243211e4418cb6cb69effccac3ae4030e959bc4f7f40b7",
-    "size_px": [
-      3600,
-      3600
-    ],
-    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=496111.00,476979.50,497911.00,478779.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
-  },
-  "mapn-rgbs42s70-fagaras-combinat-p1_1.png": {
-    "bbox_epsg3844": [
-      497911.0,
-      476979.5,
-      499711.0,
-      478779.5
-    ],
-    "bytes": 15544416,
-    "date": "2026-12-22",
-    "last_modified": null,
-    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
-    "sha256": "a141b8187a46be07f9873072a093706db2cc6279fcb64c378a79af177b1d08b8",
-    "size_px": [
-      3600,
-      3600
-    ],
-    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497911.00,476979.50,499711.00,478779.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
   },
   "mapn-rgbs42s70-constanta-port-p0_0.png": {
     "bbox_epsg3844": [
@@ -4295,6 +4251,78 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,290950.50,798550.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
   },
+  "mapn-rgbs42s70-fagaras-combinat-p0_0.png": {
+    "bbox_epsg3844": [
+      496111.0,
+      478779.5,
+      497911.0,
+      480579.5
+    ],
+    "bytes": 15925420,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7598f9a39df083525d265cd2e088582532ccd9b4934567aee25a14645e2ac6e6",
+    "size_px": [
+      3600,
+      3600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=496111.00,478779.50,497911.00,480579.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-fagaras-combinat-p0_1.png": {
+    "bbox_epsg3844": [
+      497911.0,
+      478779.5,
+      499711.0,
+      480579.5
+    ],
+    "bytes": 15479775,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "65a64de36e62e4f8c66635447947926bb42495bd7e9e287717982a6aaceb2b4b",
+    "size_px": [
+      3600,
+      3600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497911.00,478779.50,499711.00,480579.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-fagaras-combinat-p1_0.png": {
+    "bbox_epsg3844": [
+      496111.0,
+      476979.5,
+      497911.0,
+      478779.5
+    ],
+    "bytes": 16960716,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "12b69b2f8e07efda1a243211e4418cb6cb69effccac3ae4030e959bc4f7f40b7",
+    "size_px": [
+      3600,
+      3600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=496111.00,476979.50,497911.00,478779.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-fagaras-combinat-p1_1.png": {
+    "bbox_epsg3844": [
+      497911.0,
+      476979.5,
+      499711.0,
+      478779.5
+    ],
+    "bytes": 15544416,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a141b8187a46be07f9873072a093706db2cc6279fcb64c378a79af177b1d08b8",
+    "size_px": [
+      3600,
+      3600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497911.00,476979.50,499711.00,478779.50&bboxSR=3844&imageSR=3844&size=3600,3600&format=png24&f=image"
+  },
   "mapn-rgbs42s70-fagaras-p0_0.png": {
     "bbox_epsg3844": [
       497060.5,
@@ -4799,24 +4827,6 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792480.00,307450.00,794300.00,309270.00&bboxSR=3844&imageSR=3844&size=3640,3640&format=png24&f=image"
   },
-  "mapn-rgbs42s70-mandra-p0_0.png": {
-    "bbox_epsg3844": [
-      502809.0,
-      479008.0,
-      504409.0,
-      480608.0
-    ],
-    "bytes": 13163570,
-    "date": "2026-12-22",
-    "last_modified": null,
-    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
-    "sha256": "2a61daa623851fe1767a6f21f2c0e7dabe7e67ac9103402c08c742551519df50",
-    "size_px": [
-      3200,
-      3200
-    ],
-    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502809.00,479008.00,504409.00,480608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
-  },
   "mapn-rgbs42s70-mamaia-v2-p0_0.png": {
     "bbox_epsg3844": [
       787450.0,
@@ -5248,6 +5258,24 @@
       3775
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790850.00,305750.00,792550.00,307637.50&bboxSR=3844&imageSR=3844&size=3400,3775&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-mandra-p0_0.png": {
+    "bbox_epsg3844": [
+      502809.0,
+      479008.0,
+      504409.0,
+      480608.0
+    ],
+    "bytes": 13163570,
+    "date": "2026-12-22",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2a61daa623851fe1767a6f21f2c0e7dabe7e67ac9103402c08c742551519df50",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502809.00,479008.00,504409.00,480608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-oradea-p0_0.png": {
     "bbox_epsg3844": [
