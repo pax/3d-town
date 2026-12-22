@@ -693,13 +693,16 @@ GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the g
 GROUND_QUALITY = 80         # WebP quality
 
 
-def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None):
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette"):
     """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
     metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
     `Ortho.px / 2`). Row 0 is the north edge.
     `shift` (east, north) in metres (brief T07 part D): the shift that `fit_shift` finds, that is, the image shows what lies at the OSM position plus `shift`. The crop starts that far
     away, in whole source pixels, so that the image meets the OSM lines. `reference` (brief T07 part D): the RGBA array of the overview land cover texture (alpha = wooded share).
     With it, the photo gets a colour grade (`grade_ground`) so that the wooded and the open ground have the palette tones. Return {"webp": bytes,
+    `grade_mode` (town.yaml `aerial.ground_grade`): "palette" (default: `grade_ground`, needs `reference`), "none" (the pixels as fetched) or "neutral" (`grade_neutral`: one white balance
+    and a mild tone curve for the whole image, no pull to the palette). Where the service has no photo (flat 253 grey, `nodata_mask`) the pixels take the palette water colour in every mode
+    and do not count in the grade; the share is in "nodata_share". The default mode on a scene without nodata gives the same bytes as before.
     "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side (a square scene) or [width, depth] (a rectangle, `size_m` a pair; WebP allows 16,383 px a side), "quality", "pinned": [...], "date", "shift_m", "grade"}."""
     import io
     ortho = Ortho(town_id)
@@ -712,25 +715,85 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
     if c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]:
         raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
+    undo = None
+    if grade_mode != "palette" and GRADE.get(town_id):      # `aerial.grade.gain` (roof colour, brief 50) is applied to the whole window; the modes none and neutral start from the pixels as fetched
+        undo = np.array(GRADE[town_id], np.float32)
     out = np.zeros((ny, nx, 3), np.uint8)
+    empty = np.zeros((ny, nx), np.float32)          # share of the source pixels of each output pixel that the service left empty
     for i in range(0, ny, 128):          # bands: the float copy of the whole crop would need 2 GB
         j = min(ny, i + 128)
-        band = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k].astype(np.float32)
+        src = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k]
+        band = src.astype(np.float32)
+        if undo is not None:
+            band = np.minimum(band / undo, 255.0)
         out[i:j] = np.rint(band.reshape(j - i, k, nx, k, 3).mean((1, 3))).astype(np.uint8)
+        hole = (band.min(2) >= NODATA_MIN) & (band.max(2) - band.min(2) <= NODATA_SPREAD)
+        empty[i:j] = hole.reshape(j - i, k, nx, k).mean((1, 3))
+    nodata = nodata_mask(empty, px_m)
+    valid = ~nodata
     grade = None
-    if reference is not None:
-        out, grade = grade_ground(out, reference)
+    if grade_mode == "palette":
+        if reference is not None:
+            out, grade = grade_ground(out, reference, valid if nodata.any() else None)
+    elif grade_mode == "neutral":
+        out, grade = grade_neutral(out, valid)
+    elif grade_mode == "none":
+        grade = {"mode": "none"}
+    else:
+        raise ValueError(f"aerial.ground_grade must be palette, none or neutral, not {grade_mode!r}")
+    if nodata.any():
+        out[nodata] = NODATA_FILL
     buf = io.BytesIO()
     Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
     return {"webp": buf.getvalue(), "box": (-hx, -hy, hx, hy), "px_m": px_m, "size": nx if nx == ny else [nx, ny], "quality": quality, "pinned": ortho.files, "date": ortho.date,
-            "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade}
+            "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade,
+            **({"nodata_share": round(float(nodata.mean()), 4)} if nodata.any() else {})}
+
+
+NODATA_MIN, NODATA_SPREAD = 250.0, 3.0      # the service paints a flat grey (253, 253, 253) outside its coverage (measured: 32 % of the window of constanta-port-v2)
+NODATA_MIN_M2 = 8000.0                      # a smaller region is a pale roof or a car park, not a hole (an area, not a pixel count: a town photo has 0.5 m pixels)
+NODATA_FILL = (120, 160, 182)               # scene.PALETTE["water"]: the hole is nearly all sea
+
+
+def nodata_mask(empty, px_m):
+    """Output pixels where more than half of the source pixels are empty and that lie in a region of at least NODATA_MIN_M2."""
+    m = empty > 0.5
+    if not m.any():
+        return m
+    lab, n = ndimage.label(m)
+    sizes = np.bincount(lab.ravel())
+    keep = sizes * px_m ** 2 >= NODATA_MIN_M2
+    keep[0] = False
+    return keep[lab]
+
+
+NEUTRAL_TARGET, NEUTRAL_GAMMA, NEUTRAL_SPREAD, NEUTRAL_TOP, NEUTRAL_MIN = 232.0, 0.9, 20.0, 0.10, 1000
+
+
+def grade_neutral(img, valid):
+    """One white balance for the whole image and a mild tone curve; no pull to the land cover palette (`aerial.ground_grade: neutral`). Pale grey surfaces (concrete, quays, white roofs) are
+    the valid pixels with a spread (max - min of the channels) of at most NEUTRAL_SPREAD, in the brightest NEUTRAL_TOP share of their luminance; the mean of each channel over them goes
+    to NEUTRAL_TARGET (a percentile of all pixels would follow yellow sand and roofs). With fewer than NEUTRAL_MIN grey pixels, all valid pixels are used. Then `y = 255 * (x / 255) ** NEUTRAL_GAMMA`.
+    Gain is limited to 0.6..2. Return (image, {"mode", "gain", "gamma", "pale_before", "pale_pixels", "mean_before", "mean_after"})."""
+    x = img.astype(np.float64)
+    v = x[valid]
+    grey = v[(v.max(1) - v.min(1)) <= NEUTRAL_SPREAD]
+    base = grey if len(grey) >= NEUTRAL_MIN else v
+    lum = base @ np.array([0.299, 0.587, 0.114])
+    pale = base[lum >= np.quantile(lum, 1.0 - NEUTRAL_TOP)]
+    m = pale.mean(0)
+    gain = np.clip(NEUTRAL_TARGET / m, 0.6, 2.0)
+    y = np.clip(255.0 * np.power(np.clip(gain * x / 255.0, 0, 1), NEUTRAL_GAMMA), 0, 255)
+    rep = lambda a, d=1: [round(float(t), d) for t in a]
+    return np.rint(y).astype(np.uint8), {"mode": "neutral", "gain": rep(gain, 3), "gamma": NEUTRAL_GAMMA, "pale_before": rep(m), "pale_pixels": int(len(pale)),
+                                          "mean_before": rep(v.mean(0)), "mean_after": rep(y[valid].mean(0))}
 
 
 GRADE_WOODED = 200          # alpha of the land cover texture from this value: wooded ground
 GRADE_GAMMA = (0.8, 1.6)    # limits of the tone curve exponent
 
 
-def grade_ground(img, reference):
+def grade_ground(img, reference, valid=None):
     """Brief T07 part D item 4a: colour of the ground photo. The photo is bluish and dark (measured on Poiana Brașov: wooded ground R 62 G 80 B 87 against the palette
     forest 86 120 76). For each channel, `y = 255 * (gain * x / 255) ** gamma`: the two numbers are chosen so that the mean of the wooded ground of `img` meets the mean of the
     wooded ground of `reference` (the overview land cover texture, RGBA, alpha = wooded share) and, as far as the limits of gamma allow, the mean of the open ground meets
@@ -740,6 +803,8 @@ def grade_ground(img, reference):
     ref = np.dstack([np.asarray(_I.fromarray(np.ascontiguousarray(reference[..., k])).resize((nx, ny), _I.BILINEAR)) for k in range(4)]).astype(np.float64)      # each channel alone: PIL resizes RGBA with premultiplied alpha
     wood = ref[..., 3] >= GRADE_WOODED
     opn = ~wood
+    if valid is not None:          # pixels where the service has no photo do not count
+        wood, opn = wood & valid, opn & valid
     x = img.astype(np.float64)
     xw, xo = x[wood].mean(0), x[opn].mean(0) if opn.any() else x[wood].mean(0)
     tw, to = ref[wood][:, :3].mean(0), (ref[opn][:, :3].mean(0) if opn.any() else ref[wood][:, :3].mean(0))

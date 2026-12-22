@@ -1564,6 +1564,20 @@
     "sha256": "36c5225640b3b144098ec1e6de1a3e8b607345fbbfef053379aac73e5144c268",
     "url": "gisint:permits/permits.cluj-napoca.20261221.meta.json"
   },
+  "layers/port-constanta.constanta-port.20261222.geojson": {
+    "bytes": 763088,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "b7cc0059af289ede070d1ff95f756089479dae8b9e70cd74880caec6f13b62a0",
+    "url": "gisint:port-constanta/port-constanta.constanta-port.20261222.geojson"
+  },
+  "layers/port-constanta.constanta-port.20261222.meta.json": {
+    "bytes": 2207,
+    "date": "2026-12-22",
+    "licence": "see the meta file",
+    "sha256": "85a65ff295e389e87f81c5c6df22b50794977f22b03809af7dc1ae3b9950047a",
+    "url": "gisint:port-constanta/port-constanta.constanta-port.20261222.meta.json"
+  },
   "layers/protected-areas.ro.20261219.geojson": {
     "bytes": 19138974,
     "date": "2026-12-19",

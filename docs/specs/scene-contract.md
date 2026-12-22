@@ -477,6 +477,19 @@ Every key below is optional. A town scene without `aerial: {ground_photo: true}`
 - **What takes the photo (default).** The terrain, the green, the forest ground (in tiles and in the overview). The drawn roads, plazas, rails and water keep their colour: the photo shows in the gaps. A debug flag `?orthoflat=1` in the page address puts the photo under them too. Roofs, walls, landmarks, bridges and piers never take it. The 3D trees of a town (`trees`, `forest_trees`, `aerial_trees`) are hidden at a strength of 70 % or more, (the rule of an area, extended to `aerial_trees`).
 - **Not changed:** the tiles, `buildings.json`, every other file; earlier sections.
 
+## v2.40: ground photo — colour grade modes, no-data areas, rectangle (brief 100, 2026-12-22)
+
+Every key is optional. It extends v2.35 (area scenes) and v2.39 (towns). A scene without the new key builds to the same bytes, except a scene whose photo has a no-data area (below).
+
+- **`town.yaml`: `aerial.ground_grade`**, one of:
+  - `palette` (default): the grade of v2.35 toward the land cover palette. A scene without a land cover texture (a town) gets no grade, and `grade` is absent.
+  - `none`: the pixels as fetched. `grade` is `{mode: "none"}`.
+  - `neutral`: one white balance and one mild tone curve for the whole image. The white reference is the pale grey surfaces (quays, concrete, white roofs). `grade` is `{mode: "neutral", gain, gamma, pale_before, pale_pixels, mean_before, mean_after}`.
+  - `none` and `neutral` undo the roof gain `aerial.grade.gain` first. `palette` keeps it, as before.
+- **No-data area.** The image service paints flat (253, 253, 253) where it has no photo. A connected area of this colour of at least 8,000 m² takes the palette water colour, in every mode, and does not count in the grade. `files.ortho.nodata_share` is its share of the image (0 to 1). The key is absent when there is none. The viewer has no mask: the area shows as flat water colour, also over land.
+- **`files.ortho.size`** is a number for a square scene and `[width, height]` in pixels for a rectangle.
+- A viewer needs none of these keys: it places the image by `box`.
+
 ## v2.30: layer points inside a building outline, `join: "within"` (proposed 2026-12-21, brief 91)
 
 - **Join rule 4, after `osm`, `lmi` and `inside`:** a feature of any `coord_quality` whose source point lies in the outline of a building joins that building with `join: "within"`. Candidate: the smallest outline that covers the point (ties: the lowest fid), as for `inside`. A building of `kind: context` is no candidate. The LMI-code and name guards of v2.25 do not apply. A feature with `precision_m` above 50 m (`WITHIN_MAX_PRECISION_M`, an assumed value) never joins by `within`: it stays free. A point in no candidate outline stays free.
@@ -585,3 +598,4 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - v2.34 (2026-12-21, accepted, briefs P01 to P03): optional `photos.json` from the photo catalogue Pixeldust; `photos` in `town.yaml`; commands `photos-pin` and `photos`; two independent positions on a photo, `camera` (with bearing and field of view) and `subject`; link key `f=`; deploy gate on `approval`.
 - v2.35 (2026-12-21, track T, brief T07, accepted at the merge to `main`; `vA.2` in the brief and its report): `kind: area` overview terrain carries a land cover texture (RGB ground colour, alpha wooded share) and white vertex colours; optional `files.ortho`, `aerial.ground_photo`; link tokens `contours` and `ortho` in `l=`; part D: `ortho.webp` graded and shifted, `files.ortho.shift_m`, `grade`, `fits`.
 - v2.38 (2026-12-22, track T, brief T09, proposed): an area scene may be a rectangle: `size_m` as `[width, depth]`, `tiles.grid` `[nx, ny]`, `overview-terrain.bin` with `ny` at offset 6, the cover texture at most 8,192 px on the long side; the viewer limits follow the rectangle.
+- v2.40 (2026-12-22, accepted, brief 100): `aerial.ground_grade` (`palette`, `none`, `neutral`), `files.ortho.grade.mode`, `files.ortho.nodata_share`; `files.ortho.size` as `[width, height]` for a rectangle.
