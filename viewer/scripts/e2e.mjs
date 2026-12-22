@@ -216,7 +216,7 @@ try {
     check('towns/index.json lists {id, name}', Array.isArray(index) && index.length >= 2 && index.every((t) => t.id && t.name), JSON.stringify(index));
     await page.click('#town-btn');
     const items = await page.$$eval('#town-menu button[data-town]', (bs) => bs.map((b) => b.dataset.town));
-    check('menu shows every town', items.join() === index.map((t) => t.id).join(), items.join());
+    check('menu shows every town (a draft only when it is open)', items.join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).join(), items.join());
     const ok = [];
     const bad = [];
     for (const t of index) {
@@ -589,7 +589,7 @@ try {
   // 15. Landing (brief 57): an address without t= lists the towns of index.json, loads no GLB and no scene code, a card opens its
   // town, the menu and the browser back button return to the index.
   {
-    const index = await (await fetch(`${url}towns/index.json`)).json();
+    const index = (await (await fetch(`${url}towns/index.json`)).json()).filter((t) => !t.draft);      // the landing lists no draft scene
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     const errors = [];
