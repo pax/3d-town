@@ -14,4 +14,4 @@ eubucco_transfer: true   # one-to-one match of untagged outlines under 90 % (mea
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 23 report)
 
 # Aerial stage (brief 50): the flight has a green cast (roof median RGB 140, 149, 131): `grade.gain` takes it out (13 % to 55 % of roofs trusted). 33 % of the roofs have over 10 % clipped pixels: the clipped roofs are pale flat roofs.
-aerial: {roof_colour: true, trees: true, yard_green: true, grade: {gain: [0.929, 0.826, 0.87]}}
+aerial: {ground_photo: true, roof_colour: true, trees: true, yard_green: true, grade: {gain: [0.929, 0.826, 0.87]}}
