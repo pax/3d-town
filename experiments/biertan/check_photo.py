@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 import fit_cameras as f
 q = np.load(f.S + "/fit.npz")["q"][14:21]; b, _, _ = f.cam(q)
 im = Image.open(sys.argv[1]).convert("RGB"); im = im.resize((im.width * 2, im.height * 2)); d = ImageDraw.Draw(im)
-for n, m in trimesh.load(f.S + "/biertan.glb").geometry.items():
+for n, m in trimesh.load(f.S + "/site/biertan.glb").geometry.items():
     if n in ("ground", "context", "outer_wall", "lower_houses", "long_house", "weavers_tower"): continue
     m = trimesh.Trimesh(np.round(m.vertices, 3), m.faces); m.merge_vertices(); v = np.c_[m.vertices[:, 0], -m.vertices[:, 2], m.vertices[:, 1]]
     fn = np.c_[m.face_normals[:, 0], -m.face_normals[:, 2], m.face_normals[:, 1]] @ b > 0; a = m.face_adjacency; ang = m.face_adjacency_angles

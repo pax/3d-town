@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biertan in 3D</title>
 <meta name="claude:search" content="Interactive 3D model of the fortified church of Biertan, Transylvania: hall church, towers, ring walls and covered stairway on its hill. Drag to orbit, zoom, and jump to the camera of the drawing and of the photo it was measured from.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#f0dfb8,#2b2430);--ink:light-dark(#3a1d14,#f6e6c6);--bar:light-dark(#8f2f1f,#8f2f1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -13,10 +13,10 @@ nav{background:var(--bar);display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px}
 button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#0003;color:#fff3dc;cursor:pointer}
 button[aria-pressed=true]{background:#fff3dc;color:#6d2012}#k{margin:auto 0 auto auto;color:#fff3dc;font-size:14px}#k a{color:inherit}button:focus-visible{outline:3px solid #ffd27a}
 </style></head><body><div id="v"><canvas id="c" aria-label="3D model of the Biertan fortified church"></canvas><h1>Biertan</h1><p id="s">Loading the model…</p></div>
-<nav id="n"><p id="k">Drawing: Radu Oltean, used with permission. Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL.</p></nav>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<nav id="n"><p id="k"><a href="drawing.html">See it as a drawing</a><br>Drawing: Radu Oltean, used with permission. Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL.</p></nav>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
-import * as T from 'three';import{OrbitControls}from'three/addons/controls/OrbitControls.js';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+import * as T from 'three';import{OrbitControls}from'./vendor/OrbitControls.js';import{GLTFLoader}from'./vendor/GLTFLoader.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,3000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;O.minDistance=40;O.maxDistance=900;

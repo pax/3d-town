@@ -316,6 +316,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 ## Monuments from pictures (owner, 2026-12-23; session 3d-monuments)
 
 - [x] Biertan from the Oltean sheet: experiment built in `experiments/biertan/` (activity log, 2026-12-23).
+- [ ] Waits for owner: before the drawn version of Biertan (`experiments/biertan/site/drawing.html`) goes public, ask Radu Oltean; his approval so far is for an experiment.
 - [ ] Biertan, next: a photo from the west or north-west to fix the heights of that side; then a `biertan` town with the parts as a `fortified_church` instance.
 - [ ] Râșnov citadel from two aerial photos (`tmp/images/rasnov/`): same method; the source and the licence of the photos are not known.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.

@@ -12,12 +12,14 @@ WAYS = {w["id"][-4:]: w for w in json.load(open(H + "/osm.json"))["ways"]}
 W = lambda k: np.array(WAYS[k]["pts"], float)
 TILE, TILE2, WOOD, SHINGLE, OCHRE, WHITE, STONE = "#a9563c", "#b8654a", "#4a3a2f", "#8d877e", "#dcc48a", "#e6ddcb", "#a89a84"
 DARK, FRAME, GRASS, PATH, CTX, CTXR = "#2f2a28", "#f1ead9", "#7d9150", "#cdbf9b", "#d8d0c0", "#b98a74"
+# The surface kind travels in the vertex alpha (255 - 20 * kind) for drawing.html; the plain viewer ignores it.
+KIND = {TILE: 1, TILE2: 1, SHINGLE: 2, WOOD: 3, "#5b4636": 3, "#6b6157": 3, OCHRE: 4, WHITE: 4, "#e0b963": 4, STONE: 5, CTX: 7, CTXR: 8}
 parts = {}
 
 
 def col(h):
     c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255; c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)   # glTF colours are linear
-    return [*np.round(c * 255).astype(int), 255]
+    return [*np.round(c * 255).astype(int), 255 - 20 * KIND.get(h, 0)]
 
 
 def add(name, tris, color):
@@ -150,6 +152,7 @@ hull_in = hull_in.difference(unary_union([Polygon(ccw(W(k))) for k in ("5782", "
 mid = [wl[k] for k in ("5816", "5824", "5773", "5770")]
 T6 = ccw(W("5812"))
 mid_poly = filled(*[LineString(x) for x in mid], *[Polygon(ccw(W(k))) for k in ("5812", "5813", "5774")])
+mid_poly = mid_poly.difference(Polygon(ccw(W("5774"))).buffer(2)); mid_poly = max(getattr(mid_poly, "geoms", [mid_poly]), key=lambda a: a.area)      # the hill level stops before the lower house
 outer = [wl[k] for k in ("5831", "5804", "5806", "5795", "5793")]
 out_poly = filled(*[LineString(x) for x in outer], *[Polygon(ccw(W(k))) for k in ("5820", "5817", "5776")], mid_poly)
 Z_STREET, Z_BAILEY, Z_MID, Z_IN = -19.5, -17., -10.8, -4.5     # A / E / P / P
@@ -339,7 +342,7 @@ def terrain():
 church(); towers(); enclosure(); context(); terrain()
 sc = trimesh.Scene(); n = 0
 for name, ps in parts.items():
-    v = np.concatenate([t.reshape(-1, 3) for t, _ in ps]); c = np.concatenate([np.tile(col(h), (len(t) * 3, 1)) if isinstance(h, str) else np.c_[h.reshape(-1, 3), np.full(len(h) * 3, 255)] for t, h in ps]).astype(np.uint8)
+    v = np.concatenate([t.reshape(-1, 3) for t, _ in ps]); c = np.concatenate([np.tile(col(h), (len(t) * 3, 1)) if isinstance(h, str) else np.c_[h.reshape(-1, 3), np.full(len(h) * 3, 255 - 20 * 6)] for t, h in ps]).astype(np.uint8)
     v = np.c_[v[:, 0], v[:, 2], -v[:, 1]].astype(np.float32); m = trimesh.Trimesh(v, np.arange(len(v)).reshape(-1, 3), vertex_colors=c, process=False); n += len(m.faces); sc.add_geometry(m, node_name=name, geom_name=name)
     print("%-18s %6d triangles" % (name, len(m.faces)))
-sc.export(H + "/biertan.glb"); print(n, os.path.getsize(H + "/biertan.glb"))
+sc.export(H + "/site/biertan.glb"); print(n, os.path.getsize(H + "/site/biertan.glb"))
