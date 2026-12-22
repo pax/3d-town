@@ -1,6 +1,6 @@
 """Biertan, second model: every foot follows the terrain, the west and north sides are measured from photos, the village and the hills are real. Writes site/biertan-2.glb and site/trees-2.json.
 
-The first model (build.py) stays as it is. Q = solved from the north-west photo, R = from the winter photo (fit_photos2.py).
+The first model (build.py) stays as it is. Q = solved from the north-west photo, R = from the winter photo (fit_photos2.py); photos 1 and 2 = the aerial photos (fit_photos3.py).
 
 Heights are metres above the churchyard. Source of each number: P = solved from the Schemmel photo, E = Oltean's elevation with its 1.39 vertical
 stretch taken out, B = Oltean's bird's-eye view (read by eye), A = assumed.
@@ -15,7 +15,7 @@ W = lambda k: np.array(WAYS[k]["pts"], float)
 TILE, TILE2, WOOD, SHINGLE, OCHRE, WHITE, STONE = "#a9563c", "#b8654a", "#4a3a2f", "#8d877e", "#dcc48a", "#e6ddcb", "#a89a84"
 DARK, FRAME, GRASS, PATH, CTX, CTXR = "#2f2a28", "#f1ead9", "#7d9150", "#cdbf9b", "#d8d0c0", "#b98a74"
 # The surface kind travels in the vertex alpha (255 - 20 * kind) for drawing.html; the plain viewer ignores it.
-KIND = {TILE: 1, TILE2: 1, SHINGLE: 2, WOOD: 3, "#5b4636": 3, "#6b6157": 3, OCHRE: 4, WHITE: 4, "#e0b963": 4, STONE: 5, CTX: 7, CTXR: 8, "#c49a6c": 9, "#e8b06a": 12, "#e9c0a4": 12, "#3f86ad": 12, "#efe6d2": 12, "#dcb25e": 12, "#cfd8d6": 12, "#d9a08a": 12, "#b3b0aa": 2}
+KIND = {TILE: 1, TILE2: 1, SHINGLE: 2, WOOD: 3, "#5b4636": 3, "#6b6157": 3, OCHRE: 4, WHITE: 4, "#e0b963": 4, STONE: 5, CTX: 7, CTXR: 8, "#c49a6c": 9, "#e8b06a": 12, "#e9c0a4": 12, "#3f86ad": 12, "#efe6d2": 12, "#dcb25e": 12, "#cfd8d6": 12, "#d9a08a": 12, "#b3b0aa": 2, "#d2c6ae": 5, "#8f806b": 5, "#a3917b": 5, "#e6d6be": 12}
 parts = {}
 
 
@@ -157,6 +157,10 @@ def idw(P):
     return f
 
 wl = {k: W(k) for k in WAYS}
+def bulge():
+    """OSM draws the south-east side of the middle wall as one straight line; two aerial photos show it 2-3 m further out (fit_photos3.py)."""
+    p = wl["5770"]; i = int(np.argmin(np.hypot(*(p - [15.8, -46.8]).T))); a, b = p[i], p[i + 1]; n = np.array([.813, -.583]); return np.concatenate([p[:i + 1], [a + (b - a) * s + n * d for s, d in ((.14, 1.2), (.32, 2.0), (.52, 2.3), (.7, 2.9), (.86, 2.8))], p[i + 1:]])
+wl["5770"] = bulge()
 NB = np.array([(3.15, 38.5), (5.87, 43.14), (9.15, 43.86), (14.14, 46.0), (21.6, 43.2), (24.6, 38.5), (25.0, 27.5)])      # the north bastion: OSM 5810 widened to hold the belfry (R)
 INNER = [wl["5785"], wl["5798"], wl["5822"], wl["5801"], NB, wl["5829"]]
 def filled(*g): u = unary_union([x.buffer(1.8) for x in g]); u = max(u.geoms, key=lambda a: a.area) if hasattr(u, "geoms") else u; return Polygon(u.exterior).buffer(-1.8)
@@ -173,9 +177,9 @@ yard_in, mid_in, out_in = hull_in.buffer(-.7), mid_poly.buffer(-1.2), out_poly.b
 # levels in metres from the churchyard at the church
 YARD = idw([(-18, -14, 0), (10, -12, 0), (25, 0, 0), (9, 10, 0), (-19, 10, -.3), (-24, 12, -1.2), (0, -24, .3), (28, 4, -.2), (24, 20, -.5), (15, 24, -.4), (19, 33, -1.0), (9, 41, -1.8), (2, 36, -3.2), (-6, 27, -3.0), (-14, 20, -1.6), (4, 26, -1.6), (-22, -8, 0)])
 FOOT = idw([(-24, 0, -5.2), (-20, -20, -5), (0, -33, -5), (18, -22, -5.8), (28, -10, -6.0), (32, 6, -5.3), (32, 20, -4.9), (28, 34, -4.2), (20, 46, -4.0), (8, 47, -4.9), (-8, 36, -5.2), (-16, 25, -5.4)])
-MIDG = idw([(-18, 54, -9.2), (-25, 34, -7.6), (-28, 18, -6.2), (-30, 2, -6.6), (-36, -18, -8.4), (-36, -32, -9.4), (-14, -52, -11), (16, -46, -11), (40, -14, -11), (53, 8, -10.6), (45, 35, -9.4), (30, 54, -10.0), (0, 63, -10.6), (-14, 61, -10.4)])
-BAIL = idw([(-26, 50, -16.5), (-42, 10, -16.0), (-44, -20, -17.0), (-20, -58, -18), (14, -62, -18), (45, -20, -18), (62, 0, -18.2), (40, 50, -18), (0, 70, -18)])
-STRT = idw([(-25, 75, -18.1), (-41, 71, -18.4), (-50, 45, -17.4), (-60, 0, -17.6), (-60, -50, -18.6), (0, -80, -19.6), (40, -90, -19.8), (70, -20, -19.0), (90, 40, -18.8), (30, 85, -18.6)])
+MIDG = idw([(-18, 54, -9.2), (-25, 34, -7.6), (-28, 18, -6.2), (-30, 2, -6.6), (-36, -18, -8.4), (-36, -32, -9.4), (-14, -52, -8.4), (16, -46, -8.3), (32, -30, -8.3), (42, -14, -8.3), (53, 8, -8.4), (45, 35, -8.5), (30, 54, -9.2), (0, 63, -10.0), (-14, 61, -10.4)])
+BAIL = idw([(-26, 50, -16.5), (-42, 10, -16.0), (-44, -20, -17.0), (-20, -58, -18), (14, -62, -18), (45, -20, -17.4), (62, 0, -17.6), (40, 50, -17), (30, -38, -16), (57, 0, -15.2), (57, 15, -14.9), (49, 36, -15), (36, 53, -15.4), (-5, -56, -15.4), (18, -49, -15.8), (0, 70, -18)])
+STRT = idw([(52, -30, -17.8), (28, -58, -18.2), (-25, 75, -18.1), (-41, 71, -18.4), (-50, 45, -17.4), (-60, 0, -17.6), (-60, -50, -18.6), (0, -80, -19.6), (40, -90, -19.8), (70, -20, -19.0), (90, 40, -18.8), (30, 85, -18.6)])
 
 
 def ground(x, y):
@@ -359,7 +363,7 @@ def towers():
     for i in range(4): ridge(N, [*e[i], 9.], [*m1[i], 10.7], SHINGLE); ridge(N, [*m1[i], 10.7], [*m[i], 12.7], SHINGLE)
     prism(N, m, 12.7, 14.1, "#6b6157"); bellcast(N, rect(c, 4.0, 4.0, 8), 14.1, 20.2, SHINGLE); slits(N, m, (13.1,), w=.4, h=.6, per=2)
     N = "lard_tower"; B = foot(T6, reach=2.5); prism(N, T6, B, .35, WHITE); bellcast(N, grow(T6, .5), .35, 10.1, TILE, .66, .18); prism(N, grow(T6, .12), .05, .35, WOOD); slits(N, T6, (-1.5,), w=.95, h=.85, per=2); slits(N, T6, (-4.4,), w=.5, h=.3, per=1); slits(N, T6, (-7.4, -11.), w=.4, h=.9, per=2)
-    g = quadify(W("5817")); N = "gate_tower"; B = foot(g); prism(N, g, B, -12.4, OCHRE); prism(N, grow(g, .12), -12.75, -12.4, FRAME); bellcast(N, grow(g, .6), -12.4, -7.6, TILE, .7, .15)
+    g = quadify(W("5817")); N = "gate_tower"; B = foot(g); prism(N, g, B, -11.6, WHITE); prism(N, grow(g, .12), -11.95, -11.6, FRAME); bellcast(N, grow(g, .5), -11.6, -8.2, TILE, .7, .25, False)
     for a, b, n in edges(g):
         m = (a + b) / 2
         if abs(n[1]) > .7: z = float(ground(*(m + n * 2))); panel(N, m, n, 3.7, z - .5, z + 4.1, FRAME, .05, .5); panel(N, m, n, 3.0, z - .5, z + 3.6, DARK, .09, .5)
@@ -429,7 +433,7 @@ def enclosure():
             n = np.array([(b - a)[1], -(b - a)[0]]) / np.linalg.norm(b - a); n = n if n @ (a - yard) > 0 else -n; m = max(1, int(np.linalg.norm(b - a) / 4.4))
             for i in range(m): c = a + (b - a) * i / m + n * .6; g = float(ground(*(c + n * 1.6))); buttress(N, c, n, g - .8, -.3, STONE, .8, 1.4)
             for i in range(m): c = a + (b - a) * (i + .5) / m + n * .6; g = float(ground(*(c + n))); w = min(2.8, np.linalg.norm(b - a) / m - 1.1); panel(N, c, n, w + .5, g, zz - .75, "#b0785a", .04, .5, 7); panel(N, c, n, w, g, zz - 1.0, "#3d362f", .08, .5, 7)
-    q = quadify(W("5779")); N = "east_bastion"; B = foot(q); prism(N, q, B, 2.3, OCHRE); e = quadify(grow(q, .45)); e = np.roll(e, -1, 0) if np.linalg.norm(e[1] - e[0]) < np.linalg.norm(e[2] - e[1]) else e; m0, m1 = (e[0] + e[3]) / 2, (e[1] + e[2]) / 2
+    q = quadify(W("5779")); N = "east_bastion"; B = foot(q); prism(N, q, B, 2.3, WHITE); e = quadify(grow(q, .45)); e = np.roll(e, -1, 0) if np.linalg.norm(e[1] - e[0]) < np.linalg.norm(e[2] - e[1]) else e; m0, m1 = (e[0] + e[3]) / 2, (e[1] + e[2]) / 2
     r0, r1 = [*m0, 5.8], [*m1, 5.8]; f = [[[*e[0], 2.2], [*e[1], 2.2], r1], [[*e[0], 2.2], r1, r0], [[*e[2], 2.2], [*e[3], 2.2], r0], [[*e[2], 2.2], r0, r1]]; add(N, f, TILE); ridge(N, r0, r1); add(N, [[[*e[3], 2.2], [*e[0], 2.2], r0], [[*e[1], 2.2], [*e[2], 2.2], r1]], OCHRE); add(N, cap(e, 2.2, False), WOOD)
     a, b, n = max(edges(q), key=lambda s: s[2] @ [.85, -.5])
     for f in (.27, .73): c = a + (b - a) * f; g = float(ground(*(c + n))); panel(N, c, n, 4.0, g, -.65, FRAME, .04, .5, 8); panel(N, c, n, 3.5, g, -.95, DARK, .08, .5, 8); panel(N, c, n, .7, .5, 1.8, DARK)
@@ -445,11 +449,24 @@ def enclosure():
     N = "middle_wall"; P = wl["5816"]; q = P[2] + (P[3] - P[2]) * .30; west = np.array([-1., .2])
     wall(N, [P[0], P[1], P[2]], (-6.4, -6.4, -6.3), WHITE, 1.4, 4.5, .55); wall(N, [P[2], q], (-6.2, -6.0), WHITE, 1.4, 4.5, .55); wall(N, [q, P[3] + (P[2] - P[3]) * .02], (-5.0, -2.2), WHITE, 1.4, 4.4, .55); niches(N, [P[2], q], (-6.2, -6.0), west); niches(N, [q, P[3]], (-5.0, -2.2), west)
     wall(N, wl["5824"], np.linspace(-3.6, -7.0, 4), WHITE, 1.4, 5, .55); niches(N, wl["5824"], np.linspace(-3.6, -7.0, 4), west)
-    A = wl["5773"]; za = np.interp(A[:, 1], [14, 30, 50, 66], [-8.9, -7.4, -7.0, -7.2]); wall(N, A, za, STONE, 1.4, 5, .8); wall(N, wl["5770"], np.interp(np.arange(len(wl["5770"])), [0, len(wl["5770"]) - 1], [-7.6, -8.9] if wl["5770"][0][0] < 0 else [-8.9, -7.6]), STONE, 1.4, 5, .8)
+    A = wl["5773"]; za = np.interp(A[:, 1], [14, 30, 50, 66], [-8.9, -7.4, -7.0, -7.2]); wall(N, A, za, STONE, 1.4, 5, .8); E = wl["5770"]; k = int(np.argmin(np.hypot(*(E - [30, -28]).T))) + 1; PLASTER, NICHE, COPING = "#d2c6ae", "#8f806b", "#a3917b"
+    wall(N, E[:k], -7.1, PLASTER, 1.4, 5, .72, 1.7, TILE2, cap_h=.28); wall(N, E[k - 1:], -7.1, PLASTER, 1.4, 5, .78, 1.7, COPING, cap_h=.3)                 # brick coping in the south, bare rubble in the east
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(E[:k], axis=0), axis=1))]; m = max(1, int(s[-1] / 5)); c0 = np.array(mid_poly.centroid.coords[0])           # blind arches between the southern buttresses
+    for x in np.arange(1, m) / m * s[-1]:
+        at_ = lambda v: np.array([np.interp(v, s, E[:k, 0]), np.interp(v, s, E[:k, 1])]); c, d = at_(x), at_(x + 1.6) - at_(x - 1.6); n = np.array([d[1], -d[0]]) / np.linalg.norm(d); n = n if n @ (c - c0) > 0 else -n; c = (at_(x + 1.6) + at_(x - 1.6)) / 2 + n * .8; g = float(ground(*(c + n)))
+        panel(N, c, n, 3.5, g - .5, -7.75, PLASTER, .03, .5, 8); panel(N, c, n, 3.0, g - .5, -8.05, NICHE, .07, .5, 8)
+    # the walled passage from the Lard Tower towards the south-west: loopholes above, an arch below (photo 2)
+    p = np.array([(-41.4, -37.0), (-46.3, -39.8), (-58.3, -46.0)]); wall(N, p, (-7.6, -8.2, -10.4), WHITE, 1.2, cap_h=.3)
+    for a, b, za, zb, fs in ((p[0], p[1], -7.6, -8.2, (.2, .5, .8)), (p[1], p[2], -8.2, -10.4, (.2, .5, .8))):
+        d = (b - a) / np.linalg.norm(b - a)
+        for sg in (-1, 1):
+            n = np.array([d[1], -d[0]]) * sg
+            for f in fs: panel(N, a + (b - a) * f + n * .6, n, .45, za + (zb - za) * f - 1.3, za + (zb - za) * f - .75, DARK, .05)
+            if b is p[1]: c = (a + b) / 2 + n * .6; g = float(ground(*(c + n))); panel(N, c, n, 3.1, g - .5, g + 3.3, FRAME, .04, .5); panel(N, c, n, 2.6, g - .5, g + 3.0, DARK, .08, .5)
     N = "outer_wall"
     for k in ("5831", "5804", "5806", "5795", "5793"): p = wl[k]; d, = dense(p); wall(N, d, ground(*d.T) * .5 + STRT(*d.T) * .5 + 3.4, STONE, .9, 9, .7)
     # houses at the foot of the hill; the two on the square are measured (Q)
-    N = "long_house"; q = quadify(W("5776")); g = foot(q); house(N, W("5776"), g + 5.0, g + 9.6, "#dcb25e", TILE, hipk=.45, chim=2, seed=3)
+    N = "long_house"; q = quadify(W("5776")); g = foot(q); house(N, W("5776"), -13.3, -8.9, "#e6d6be", TILE, hipk=.8, chim=2, seed=3)
     N = "lower_houses"; q = quadify([(-25.3, 73.2), (-13.1, 70.4), (-14.6, 63.6), (-27.2, 66.0)]); house(N, q, -11.3, -6.4, OCHRE2, TILE, hipk=.5, storeys=2, chim=1, seed=5)
     a, b, n = max(edges(q), key=lambda s: s[2][1]); c = a + (b - a) * .72; panel(N, c, n, 2.5, -18.3, -14.9, FRAME, .11, .4); panel(N, c, n, 1.9, -18.3, -15.2, DARK, .14, .4)
     # the corner house: two wings and a curved gable on the cut corner
@@ -517,6 +534,11 @@ def terrain():
         if forest is not None: K = np.where(shapely.contains_xy(forest, X, Y)[..., None], np.array(col("#4f6b35")[:3]), K); v = shapely.contains_xy(vine, X, Y)[..., None]; K = np.where(v, np.array(col("#96994f")[:3]), K)
         P = np.dstack([X, Y, Z]); q = lambda A: np.concatenate([np.stack([A[:-1, :-1], A[:-1, 1:], A[1:, 1:]], 2).reshape(-1, 3, 3), np.stack([A[:-1, :-1], A[1:, 1:], A[1:, :-1]], 2).reshape(-1, 3, 3)]); t, c = q(P), q(K); w = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); d = w[:, 2] < 0; t[d], c[d] = t[d][:, ::-1], c[d][:, ::-1]; ok = np.linalg.norm(w, axis=1) > 1e-3; parts[name] = [(t[ok], c[ok])]
     s, R = 1.3, 104.; g = np.arange(-108, 108.1, s); X, Y = np.meshgrid(g, g); r = np.hypot(X, Y); k = np.where(r > R, R / np.maximum(r, 1), 1.); mesh("ground", X * k, Y * k, roads)
+    for poly, inner, hi in ((mid_poly, mid_in, None), (hull_in.buffer(.5), yard_in, None)):   # a clean strip of grass up to the wall: the grid alone ends in a sawtooth there
+        r0, r1 = (np.array(big(poly.buffer(-d)).exterior.segmentize(1.0).coords) for d in (.45, 1.25)); r2 = np.array(big(poly.buffer(-3.2)).exterior.segmentize(1.0).coords)
+        near = lambda P, Q: Q[cKDTree(Q).query(P)[1]]; b = near(r0, r1); c = near(r0, r2); zc = ground(*c.T); inn = near(r0, np.array(big(inner.buffer(-.05)).exterior.segmentize(.5).coords)); zi = ground(*inn.T); A, C_ = np.c_[r0, zi + .03], np.c_[c, zc + .03]; M = np.c_[inn, zi + .05]
+        for U, V_ in ((A, M), (M, C_)):
+            t = np.concatenate([np.stack([U[:-1], U[1:], V_[1:]], 1), np.stack([U[:-1], V_[1:], V_[:-1]], 1)]); w = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); d = w[:, 2] < 0; t[d] = t[d][:, ::-1]; t = t[np.linalg.norm(w, axis=1) > 1e-3]; f = np.clip(1 - shapely.distance(shapely.points(t[..., 0], t[..., 1]), roads) / 1.2, 0, 1)[..., None]; parts["ground"].append((t, G * (1 - f) + RD * f))
     A, Rr = np.meshgrid(ANG, RINGS); vine = unary_union([Polygon(p).buffer(0) for p in WIDE["vineyard"]]); mesh("landscape", Rr * np.cos(A), Rr * np.sin(A), shapely.Point(9e4, 0), FOREST)
     from shapely.geometry import Point
     for kind, p in WIDE["roads"]:                                         # ribbons on the coarse mesh

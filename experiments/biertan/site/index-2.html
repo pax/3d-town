@@ -12,13 +12,13 @@ nav{background:var(--bar);display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px}
 button{font:700 16px "Alegreya Sans",sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:4px;background:#0003;color:#fff3dc;cursor:pointer}
 button[aria-pressed=true]{background:#fff3dc;color:#6d2012}#k{margin:auto 0 auto auto;color:#fff3dc;font-size:14px}#k a{color:inherit}button:focus-visible{outline:3px solid #ffd27a}
 </style></head><body><div id="v"><canvas id="c" aria-label="3D model of the Biertan fortified church"></canvas><h1>Biertan</h1><p id="s">Loading the model…</p></div>
-<nav id="n"><p id="k"><a href="drawing-2.html">See it as a drawing</a> · <a href="plate.html">as a painted view</a><br>Drawing: Radu Oltean, used with permission. Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Terrain: GEDTM30, CC BY 4.0.</p></nav>
+<nav id="n"><p id="k">Drawing: Radu Oltean, used with permission. Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Terrain: GEDTM30, CC BY 4.0.</p></nav>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 import * as T from 'three';import{OrbitControls}from'./vendor/OrbitControls.js';import{load,VP}from'./scene-2.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,6000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;O.minDistance=40;O.maxDistance=900;
+const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,6000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=40;O.maxDistance=900;
 const FOG='#d5dfe0';S.fog=new T.Fog(FOG,700,2600);
 S.add(new T.Mesh(new T.SphereGeometry(2800,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float h=normalize(d).y;vec3 c=mix(vec3(.835,.875,.878),vec3(.52,.69,.82),smoothstep(0.,.45,h));gl_FragColor=vec4(c,1.);}'})));
 S.add(new T.HemisphereLight(0xe8f0f6,0x8d8468,1.65));const L=new T.DirectionalLight(0xffeccc,2.7);L.castShadow=true;L.shadow.mapSize.set(4096,4096);Object.assign(L.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:50,far:700});L.shadow.bias=-.0012;L.shadow.normalBias=.3;S.add(L);
@@ -55,4 +55,4 @@ diffuseColor.rgb=c;}`;
 const mat=new T.MeshLambertMaterial({vertexColors:true});mat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VP);s.fragmentShader=s.fragmentShader.replace('void main() {',NOISE+'void main() {').replace('#include <color_fragment>','#include <color_fragment>\n'+SURF)};
 let dirty=1;O.addEventListener('change',()=>dirty=1);new ResizeObserver(()=>dirty=1).observe(V);
 load(S,{progress:e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'}}).then(m=>{for(const x of m)x.material=mat;R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Reload the page to try again.'});
-</script></body></html>
+</script><script type="module" src="versions.js"></script></body></html>

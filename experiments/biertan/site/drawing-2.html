@@ -15,13 +15,13 @@ button[aria-pressed=true]{border-color:#9d3520;color:#8a2a18}button:focus-visibl
 #k{margin:0 0 0 auto;font-size:13px;text-align:right}a{color:inherit}
 @media(max-width:700px){#k{margin:0 12px;text-align:left}header{padding:12px 16px 30px 50px}footer{padding:6px 14px}ol{font-size:13px;gap:0 10px}button{padding:0 7px;font-size:14px}#l b{width:19px;height:19px;margin:-10px;font-size:12px;line-height:16px}}
 </style></head><body><div id="v"><canvas id="c" aria-label="Drawn 3D model of the Biertan fortified church"></canvas><div id="l"></div><header><h1>Biertan</h1><p>Biserica-cetate · Birthälmer Kirchenburg</p></header></div>
-<footer><ol id="o"></ol><nav id="n"><p id="k"><span id="s">Loading…</span> In the manner of Radu Oltean, not a work by him.<br>Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. <a href="index-2.html">Plain model</a> · <a href="plate.html">Painted view</a></p></nav></footer>
+<footer><ol id="o"></ol><nav id="n"><p id="k"><span id="s">Loading…</span> In the manner of Radu Oltean, not a work by him.<br>Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL.</p></nav></footer>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 import * as T from 'three';import{OrbitControls}from'./vendor/OrbitControls.js';import{load,VP}from'./scene-2.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);
-const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,20,2000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;O.minDistance=40;O.maxDistance=800;
+const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,20,2000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=40;O.maxDistance=800;
 const L=new T.DirectionalLight(0xffffff,1);L.castShadow=true;L.shadow.mapSize.set(4096,4096);Object.assign(L.shadow.camera,{left:-110,right:110,top:110,bottom:-110,near:50,far:500});L.shadow.bias=-.0012;L.shadow.normalBias=.3;S.add(L);
 
 // ---- shared noise; every pattern is fixed to the model (metres), so the strokes turn with it
@@ -124,4 +124,4 @@ function draw(){const w=V.clientWidth,h=V.clientHeight;U.sc.value=Math.min(1,Mat
 const meshes=[],ray=new T.Raycaster;let tm;const hide=()=>{for(const[b,p]of lab){const d=p.clone().sub(C.position),n=d.length();ray.set(C.position,d.normalize());ray.far=n-3;b.style.opacity=ray.intersectObjects(meshes.filter(m=>m.name!='ground'),false).length?0:1}};O.addEventListener('change',()=>{dirty=1;clearTimeout(tm);tm=setTimeout(hide,120)});
 const ro=new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight,p=R.getPixelRatio();R.setSize(w,h,false);A.setSize(w*p,h*p);B.setSize(w*p,h*p);U.r.value.set(w*p,h*p);U.pr.value=p;C.aspect=w/h;C.updateProjectionMatrix();dirty=1});ro.observe(V);
 load(S,{trees:false,hide:['village','landscape','roads']}).then(m=>{meshes.push(...m);R.setAnimationLoop(()=>{if(dirty){dirty=0;draw()}});go(0);$('s').textContent='Drag to turn, zoom for detail.';window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Open this page through a web server.'});
-</script></body></html>
+</script><script type="module" src="versions.js"></script></body></html>

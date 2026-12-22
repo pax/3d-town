@@ -19,7 +19,7 @@ button[aria-pressed=true]{background:#fff3dc;color:#6d2012}#k{margin:auto 0 auto
 import * as T from 'three';import{OrbitControls}from'./vendor/OrbitControls.js';import{GLTFLoader}from'./vendor/GLTFLoader.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,3000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;O.minDistance=40;O.maxDistance=900;
+const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,3000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=40;O.maxDistance=900;
 const sky=()=>S.background=new T.Color(getComputedStyle(document.body).backgroundColor);sky();new MutationObserver(sky).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',sky);
 S.add(new T.HemisphereLight(0xfff4e0,0x8a7a5a,1.7));const L=new T.DirectionalLight(0xfff0d8,2.6);L.castShadow=true;L.shadow.mapSize.set(4096,4096);Object.assign(L.shadow.camera,{left:-115,right:115,top:115,bottom:-115,near:50,far:500});L.shadow.bias=-.0004;L.shadow.normalBias=.12;S.add(L);
 // az: where the camera stands, degrees from north; el: height angle; d: metres; f: field of view; t: target x (east), north, up; sun azimuth
@@ -34,4 +34,4 @@ P.forEach((p,i)=>{const b=document.createElement('button');b.id='b'+i;b.textCont
 const ro=new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()});ro.observe(V);
 window.view=(o)=>{P.push(['x',o,'']);const n=P.length-1;const t=new T.Vector3(o.t[0],o.t[2],-o.t[1]);C.fov=o.f;C.updateProjectionMatrix();O.target.copy(t);C.position.copy(t).add(pos(o.az,o.el,o.d));O.update()};
 new GLTFLoader().load('biertan.glb',g=>{g.scene.traverse(m=>{if(m.isMesh){m.geometry=m.geometry.index?m.geometry.toNonIndexed():m.geometry;m.geometry.computeVertexNormals();m.material=new T.MeshLambertMaterial({vertexColors:true});m.castShadow=m.name!='ground';m.receiveShadow=true}});S.add(g.scene);R.setAnimationLoop(()=>R.render(S,C));go(0);window.ready=1},e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'},()=>{$('s').textContent='The model did not load. Reload the page to try again.'});
-</script></body></html>
+</script><script type="module" src="versions.js"></script></body></html>

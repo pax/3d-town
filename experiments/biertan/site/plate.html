@@ -11,13 +11,13 @@ button[aria-pressed=true]{border-color:#e08a4a;color:#ffc48f}button:focus-visibl
 #k{margin:0 0 0 auto;font-size:13px;text-align:right}a{color:inherit}
 @media(max-width:700px){#k{margin:0 12px;text-align:left}button{padding:0 7px;font-size:14px}}
 </style></head><body><div id="v"><canvas id="c" aria-label="Painted 3D view of the Biertan fortified church in its valley"></canvas><h1>Biserica-cetate din Biertan</h1></div>
-<nav id="n"><p id="k"><span id="s">Loading…</span> After the manner of Radu Oltean’s reconstructions, not a work by him.<br>Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Terrain: GEDTM30, CC BY 4.0. <a href="index-2.html">Plain model</a> · <a href="drawing-2.html">Drawing</a></p></nav>
+<nav id="n"><p id="k"><span id="s">Loading…</span> After the manner of Radu Oltean’s reconstructions, not a work by him.<br>Photo: Otto Schemmel. Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, ODbL. Terrain: GEDTM30, CC BY 4.0.</p></nav>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 import * as T from 'three';import{OrbitControls}from'./vendor/OrbitControls.js';import{load,VP}from'./scene-2.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0,0);
-const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,20,5000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;O.minDistance=40;O.maxDistance=800;
+const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,20,5000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=40;O.maxDistance=800;
 const L=new T.DirectionalLight(0xffffff,1);L.castShadow=true;L.shadow.mapSize.set(4096,4096);Object.assign(L.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:50,far:700});L.shadow.bias=-.0012;L.shadow.normalBias=.3;S.add(L);
 
 // ---- shared noise; every pattern is fixed to the model (metres), so the strokes turn with it
@@ -102,4 +102,4 @@ function draw(){C.updateMatrixWorld();U.iP.value=C.projectionMatrixInverse;U.iV.
 const meshes=[];O.addEventListener('change',()=>dirty=1);
 const ro=new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight,p=R.getPixelRatio();R.setSize(w,h,false);A.setSize(w*p,h*p);B.setSize(w*p,h*p);U.r.value.set(w*p,h*p);U.pr.value=p;C.aspect=w/h;C.updateProjectionMatrix();dirty=1});ro.observe(V);
 load(S,{life:true}).then(m=>{meshes.push(...m);R.setAnimationLoop(()=>{if(dirty){dirty=0;draw()}});go(0);$('s').textContent='Drag to turn, zoom for detail.';window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Open this page through a web server.'});
-</script></body></html>
+</script><script type="module" src="versions.js"></script></body></html>
