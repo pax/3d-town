@@ -1175,3 +1175,9 @@
 - **Decided:** the version number v2.38 stays (free on `main`). Upload of the three massifs waits for the owner: 74.6 + 80.5 + 199.3 MB gzip, and new public towns in the menu.
 - **Published (owner: "yes, push and publish"):** `main` pushed (`85e61c1..d6ddcd8`). The three massifs uploaded from `work/T09` (1,949 files, 758 MB raw, 316 MB sent compressed by rsync, 75 s), then the viewer of `d6ddcd8` and `towns/index.json` (20 entries). Host check: tile counts 361, 361, 1,197; the login still answers 401.
 
+
+### 2026-12-22 — Poiana Brașov with the ground photo on the preview host (owner: "yes, please. upload")
+
+- **Done:** `aerial: {ground_photo: true}` in `towns/poiana-brasov/town.yaml`; rebuild on `main` (69.7 s); upload of this one release with `scripts/deploy.sh --go --towns poiana-brasov --towns-only`. Host backup `3d-town-backup-20261222-1146`.
+- **Measured:** the dry run before the upload listed two files only: `ortho.webp` (4,219,632 B, new) and `manifest.json`. So the host held the same far-view build without the photo. A dry run after the upload lists no file. e2e on `poiana-brasov`: ALL PASSED. The host answers 401 without the login; the page behind it was not viewed.
+- **Decided (owner):** publish the photo on the private preview although AIGA has not confirmed that the CC BY 4.0 licence of the dataset covers the image service. The credit line and the caveat are in the manifest and in the "Detalii" panel.

@@ -16,3 +16,6 @@ home_camera: {bearing: 180, tilt: 35, zoom: 0.22, target: [300, -200]}
 # GEDTM30 is bare ground; GLO-30 carries the canopy (+15.6 m in forest, report T01 part B). T1 compares the two on open ground (trails.md section 3).
 layers: [osm-water, uat-ancpi, protected-areas]   # information layers from GISint (contract v2.23, v2.27); pin with `layers-pin`. Measured 2026-12-21: lmi, cismele-mymaps and neighbourhoods have 0 features in this box; overture-places has no GISint extract for it
 terrain: {source: gedtm30, cell_m: 20}   # T02 measured 10 against 20: 20 keeps the ridges, the buildings and the roads and halves the build time (report T02)
+# Ground photo (brief T07 part C): the layer "Ortofoto", a separate file `ortho.webp`. On the preview host on the owner's yes of 2026-12-22.
+# AIGA has not confirmed the licence of the image service: one line to remove the photo from the release.
+aerial: {ground_photo: true}
