@@ -600,6 +600,16 @@ Each photo can have two independent positions (owner, 2026-12-21): the **camera*
 - v2.38 (2026-12-22, track T, brief T09, proposed): an area scene may be a rectangle: `size_m` as `[width, depth]`, `tiles.grid` `[nx, ny]`, `overview-terrain.bin` with `ny` at offset 6, the cover texture at most 8,192 px on the long side; the viewer limits follow the rectangle.
 - v2.40 (2026-12-22, accepted, brief 100): `aerial.ground_grade` (`palette`, `none`, `neutral`), `files.ortho.grade.mode`, `files.ortho.nodata_share`; `files.ortho.size` as `[width, height]` for a rectangle.
 
+## v2.42: ground photo by tile, and the highlight bend of the neutral grade (brief 105, 2026-12-22)
+
+- **`town.yaml`: `aerial.ground_tiles_px_m`** (number, optional): for `kind: area` with `ground_photo: true`. Absent: no tile photos. It must be a whole number of source pixels (0.5 m), and the tile must be a whole number of its pixels.
+- **Files.** `ortho-tiles/<tile id>.webp`, one for each scene tile, on the exact tile square (`tiles.list[].bounds`), row 0 north. A tile fully without photo has no file.
+- **Manifest.** `files.ortho.tiles`: `{px_m, files: {<tile id>: {path, sha256, bytes}}}`. The key is absent without tile photos.
+- **Place and colour** are those of `ortho.webp`: the same shift, tone curve and no-data areas. No tile has its own grade.
+- **Viewer.** With the layer "Ortofoto" on, the ground of a loaded detail tile samples its tile photo. Until it is ready, when it fails, and in the far view, the ground samples `ortho.webp`. With the layer off no tile photo is loaded. `?orthotiles=0` in the page address keeps the whole-scene photo only (for a comparison).
+- **`ground_grade: neutral`** (v2.40) bends the tones above `grade.knee` (140 of 255), when the curve would pass 255. Pale ground keeps its detail. A release built before this version has no `knee`.
+
 ## v2.41: related scenes in `towns/index.json` (brief 104, 2026-12-22)
 
 - **`towns/index.json`:** an entry may carry `related: ["<id>", ...]`, the ids of scenes that cover the same ground. The viewer shows the link in both directions when either entry names the other; a draft or an unknown id is not shown. The menu section "În apropiere" opens the other scene on the same EPSG:3844 point (`origin.east`/`north` plus the camera target, `z = -north`) when it lies inside that scene's `size_m` box, and at its home view otherwise.
+- v2.42 (2026-12-22, accepted, brief 105): `aerial.ground_tiles_px_m`, `ortho-tiles/`, `files.ortho.tiles`; `grade.knee` in the neutral grade.

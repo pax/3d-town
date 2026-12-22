@@ -842,6 +842,25 @@ try {
       await page.uncheck('#layers [data-key="ortho"] input');
       await settle(page);
       check('far view: the photo switch off: no mix, no token', (await page.evaluate(() => window.__town.look())).ortho === 0 && !(await hash(page)).includes('ortho'), await hash(page));
+      if (manifest.files.ortho.tiles) {
+        // brief 105: a loaded tile takes its own photo; ?orthotiles=0 and the switch off keep it away
+        const files = manifest.files.ortho.tiles.files;
+        const [ti, tj] = manifest.tiles.grid.map((n) => (n - 1) / 2);
+        const tile = manifest.tiles.list.filter((t) => files[t.id]).sort((p, q) => Math.hypot(p.i - ti, p.j - tj) - Math.hypot(q.i - ti, q.j - tj))[0];
+        const [bx0, bz0, bx1, bz1] = tile.bounds;
+        const close = `#t=${town}&b=0&p=60&z=3&c=${(bx0 + bx1) / 2},${(bz0 + bz1) / 2}&l=ortho`;
+        const tctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        const tp = await tctx.newPage();
+        await tp.goto(`${url}${close}`);
+        await tp.waitForFunction((id) => window.__town?.tilePhotos?.().some((p) => p.id === id), tile.id, { timeout: 60000 }).catch(() => {});
+        const got = (await tp.evaluate(() => window.__town.tilePhotos())).find((p) => p.id === tile.id);
+        check('tile photo: a loaded tile takes its own photo at the pixel size of the manifest', got?.width === manifest.tiles.tile_m / manifest.files.ortho.tiles.px_m, JSON.stringify(got));
+        if (await tp.isHidden('#layers')) await tp.click('#btn-layers');
+        await tp.uncheck('#layers [data-key="ortho"] input');
+        await settle(tp);
+        check('tile photo: the layer off drops the tile photos', (await tp.evaluate(() => window.__town.tilePhotos())).length === 0);
+        await tctx.close();
+      }
     }
     if (!(await page.isHidden('#layers'))) await page.click('#btn-layers');
     pos = await tr(page, 'screenOfLine', single.id);
