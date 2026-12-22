@@ -22,6 +22,7 @@ from . import layers as layers_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
+from . import roadlook as roadlook_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
 from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
@@ -369,6 +370,27 @@ def _build_town(town_yaml, out_dir, cfg):
         return AERIAL_EXPORT_HOOK(cfg, e0, n0, crs, osm_src, buildings, aerial_extra)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
                 ("roads", "road", road, 0.10), ("roads", "plaza", plaza, 0.10)]
+    look_stats = None
+    if (cfg.get("roads") or {}).get("style") == "detailed":      # brief 107 (experiment): carriageway tones, pavement, markings
+        if not tiling:
+            log.warning("roads.style detailed needs a tiled scene: ignored")
+        else:
+            built_u = unary_union([b.poly for b in buildings]).buffer(0.3)
+            other = unary_union([g for g in (plaza, water, deck_area, sea["geom"] if sea else None) if g is not None and not g.is_empty])
+            parts, look_stats = roadlook_mod.build(feats["road_ways"], road, terrain_box, built_u, other, area=(kind == "area"))
+            if kind == "area":      # the photo covers `roads`: the carriageways lie again in `roads_top`, which takes no photo
+                surfaces += [("roads_top", k, parts[k], 0.11) for k in ("road_asphalt", "road_sett", "road_earth") if k in parts]
+                mark_dy = 0.12
+            else:
+                i = surfaces.index(("roads", "road", road, 0.10))
+                surfaces[i:i + 1] = [("roads", k, parts[k], 0.10) for k in ("road_asphalt", "road_sett", "road_earth") if k in parts]
+                if "pavement" in parts:
+                    surfaces.append(("roads_top", "pavement", parts["pavement"], 0.09))
+                mark_dy = 0.12
+            if "road_mark" in parts:
+                surfaces.append(("road_marks", "road_mark", parts["road_mark"], mark_dy))
+            cfg["_roads_detailed"] = True
+            log.info("detailed roads: %s", look_stats)
     # trails (brief 29): narrow earth-toned strips on wooded and green ground, under the roads and squares (a crossing shows the road)
     trails_drawn = []
     for key, colour in (("trail_forest", "trail_forest"), ("trail_green", "trail_green")):

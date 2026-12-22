@@ -51,7 +51,7 @@ function layerKind(name: string): string {
   return name;
 }
 /** Surface layers draped on the terrain: pulled towards the camera so that they do not flicker against it. */
-const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2, pistes: -2 };
+const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2, pistes: -2, roads_top: -2, road_marks: -3 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
 const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, landmarks_unlit: FrontSide, walls_city: FrontSide };
 const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'bridges', 'trees', 'forest_trees', 'aerial_trees', 'ov'];
@@ -145,6 +145,12 @@ async function fetchBinary(url: string, label: string): Promise<ArrayBuffer> {
 }
 
 const materials = new Map<string, Material>();
+/** Brief 107 (experiment): the switch "Drumuri": the layers `roads_top` (pavements, or the carriageways over the photo) and `road_marks` show or hide. */
+let roadDetailOn = true;
+export function setRoadDetail(on: boolean): void {
+  roadDetailOn = on;
+  for (const [key, m] of materials) if (key.startsWith('roads_top:') || key.startsWith('road_marks:')) m.visible = on;
+}
 
 /** One material for each kind of layer, shared by all tiles. */
 function materialFor(name: string, hasColour: boolean): Material {
@@ -156,6 +162,8 @@ function materialFor(name: string, hasColour: boolean): Material {
   // Contract v2.4: `landmarks_unlit` is drawn without lighting, so that the white letters of the sign read white from afar.
   if (kind === 'landmarks_unlit') m = new MeshBasicMaterial({ vertexColors: hasColour, side: FrontSide });
   else if (kind === 'terrain') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide });
+  // Brief 107 (experiment): the markings are unlit, white, a little transparent; they write no depth, so that two lines never fight.
+  else if (kind === 'road_marks') m = new MeshBasicMaterial({ vertexColors: hasColour, side: DoubleSide, transparent: true, opacity: 0.88, depthWrite: false });
   // The overview volumes have no normals: the shader derives flat normals.
   else if (kind === 'ov' || kind === 'ovs' || kind === 'lifts') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true }); // `lifts` carries no NORMAL
   else m = new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[kind] ?? DoubleSide });
@@ -165,6 +173,7 @@ function materialFor(name: string, hasColour: boolean): Material {
     m.polygonOffsetFactor = offset;
     m.polygonOffsetUnits = offset;
   }
+  if (kind === 'roads_top' || kind === 'road_marks') m.visible = roadDetailOn;
   if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
   if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
   if (orthoRoofReady && (kind === 'roofs' || kind === 'ov')) patchOrthoRoof(m as MeshLambertMaterial);

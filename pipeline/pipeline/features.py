@@ -170,7 +170,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     With `pistes` (an area scene), a path, footway, steps or track line that carries `piste:type` draws no earth strip: the piste band is its ground (trails.md section 6)."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "named_roads": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
+           "bridges": [], "under": [], "road_ways": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     hx, hy = halves(half)
     for oid, tg, geom, src in raw["polys"]:
@@ -241,6 +241,10 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
                     cands.append((ln, hw, tg.get("surface"), area))
             else:
                 (out["plaza"] if hw in PLAZA_ROADS else out["road"]).append(area)
+                if hw not in PLAZA_ROADS:      # brief 107: the class and tags of a carriageway, for the detailed road look (the merged geometry stays as it was)
+                    out["road_ways"].append({"id": f"way/{wid}", "line": ln, "hw": hw, "width": width, "lanes": parse_levels(tg["lanes"]) if tg.get("lanes") else None,
+                                             "oneway": tg.get("oneway"), "surface": tg.get("surface"), "sidewalk": tg.get("sidewalk"),
+                                             "sidewalk_both": tg.get("sidewalk:both"), "lane_markings": tg.get("lane_markings")})
             if hw in MAIN_ROADS:
                 out["main_road"].append(area)
         elif tg.get("railway") in RAIL_WIDTH and tg.get("tunnel") not in ("yes", "culvert", "building_passage") \

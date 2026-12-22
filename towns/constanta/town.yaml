@@ -15,3 +15,6 @@ eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has n
 
 # Aerial stage (brief 50): the flight has a green cast (roof median RGB 140, 149, 131): `grade.gain` takes it out (13 % to 55 % of roofs trusted). 33 % of the roofs have over 10 % clipped pixels: the clipped roofs are pale flat roofs.
 aerial: {ground_photo: true, ground_grade: neutral, roof_colour: true, trees: true, yard_green: true, grade: {gain: [0.929, 0.826, 0.87]}}
+
+# Brief 107 (experiment): carriageway tones, pavement rim, markings (docs/specs/scene-contract.md v2.43 draft)
+roads: {style: detailed}
