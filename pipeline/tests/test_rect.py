@@ -144,3 +144,23 @@ def test_a_square_scene_with_a_sea_gives_the_same_terrain_and_skirt_as_before():
     assert t.h.tobytes() == h.reshape(ref.h.shape).tobytes()
     assert sea["half"] == 750.0
     assert sea_mod.edge_skirt(sea["geom"], sea["y"], 750.0)[0].tobytes() == sea_mod.edge_skirt(sea["geom"], sea["y"], (750.0, 750.0))[0].tobytes()
+
+
+def test_cover_pixel_and_smallest_overview_building_are_set_by_two_keys_and_default_to_4_m_and_40_m2():
+    """Brief 101: `cover_mpp` and `overview_min_area_m2` of town.yaml reach `build_overview` (area scenes). Defaults give the output of before."""
+    from pipeline.tiled import COVER_MPP, OVERVIEW_MIN_AREA_M2, assign_tiles
+    from tests.test_tiled import house
+    assert (COVER_MPP, OVERVIEW_MIN_AREA_M2) == (4.0, 40.0)
+    t = make_terrain()
+    small, big = house(1, -600, 0, 10, 10), house(2, 0, 0, 14, 12)          # 100 m2 and 168 m2
+    assign_tiles([small, big], TILING)
+
+    def ov(**kw):
+        out, _ = build_overview([small, big], t, TILING, {"forest": box(300, -200, 700, 200)}, 1, area=True, **kw)
+        ids = {int(f) for n, (v, fa, c, fid) in out["layers"].items() if n.startswith("ov_") for f in np.unique(fid)}
+        return out["cover"], ids
+    cover, ids = ov()
+    assert cover["mpp"] == 4.0 and cover["size"] == [375, 125] and ids == {1, 2}
+    cover2, ids2 = ov(cover_mpp_m=8.0, min_area_m2=150.0)
+    assert cover2["mpp"] == 8.0 and cover2["size"] == [188, 62] and ids2 == {2}         # a coarser pixel and no volume under 150 m2
+    assert ov(cover_mpp_m=4.0, min_area_m2=40.0)[0]["png"] == cover["png"]

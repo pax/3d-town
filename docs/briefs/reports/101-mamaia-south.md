@@ -42,7 +42,7 @@ The old release on the preview host (older pipeline) has 2.14 MB in the first vi
 
 ## First view: options (measured; the page shell is not counted)
 
-No `town.yaml` key changes the cover or the overview: the cover pixel is the constant `COVER_MPP` (4 m) and the smallest overview footprint is `OVERVIEW_MIN_AREA_M2` (40 m2) in `tiled.py`. `terrain.cell_m` only changes the tiles and a 22 KB grid. So nothing was applied to `town.yaml`. Smallest code change: read both constants from `town.yaml` (two keys, about 4 lines in `tiled.py` and `build.py`). I tested them with a scratch copy of the pipeline (`work/brief-101/pp1`; release `rel-opt`).
+No `town.yaml` key changes the cover or the overview: the cover pixel is the constant `COVER_MPP` (4 m) and the smallest overview footprint is `OVERVIEW_MIN_AREA_M2` (40 m2) in `tiled.py`. `terrain.cell_m` only changes the tiles and a 22 KB grid. So nothing was applied to `town.yaml`. Both are now keys (see the next section). I tested them with a scratch copy of the pipeline (`work/brief-101/pp1`; release `rel-opt`).
 
 | Option | First view | Loses |
 |---|---|---|
@@ -52,7 +52,15 @@ No `town.yaml` key changes the cover or the overview: the cover pixel is the con
 | both (measured, `rel-opt`) | 2.64 MB measured in the files; 2.71 MB in the viewer | both; the triangle count falls from 325k to 238k |
 | cover 16 m + 40 m2 (cover from a resize, not built) | about 3.0 MB | too soft |
 
-Pictures: `shots/cmp-mamaia/` (now) and `shots/cmp-mamaia-opt/` (both): `home.png`, `mid.png`, `mid2.png`, `south.png`. At the home view and at 0.25 the two look the same; the far houses are a little sparser. Proposal: both keys, `cover_mpp: 8`, `overview_min_area_m2: 150`. Needs the author's yes for the code.
+Pictures: `shots/cmp-mamaia/` (now) and `shots/cmp-mamaia-opt/` (both): `home.png`, `mid.png`, `mid2.png`, `south.png`. At the home view and at 0.25 the two look the same; the far houses are a little sparser. 
+
+## The two keys (author's yes, 2026-12-22)
+
+- `town.yaml`, top level, `kind: area` only: `cover_mpp` (default 4) and `overview_min_area_m2` (default 40). Code: `tiled.build_overview(..., cover_mpp_m, min_area_m2)` and the call in `build.py`. Test: `tests/test_rect.py` (defaults; the two values take effect; explicit defaults give the same PNG).
+- The manifest records the real pixel (`files.overview_cover.mpp`, `stats.overview_cover.mpp`: 8.0, size [625, 1875]). The viewer does not read `mpp`: it places the texture by `box` (the tile bounds). No viewer change needed.
+- No-key scenes are unchanged: `poiana-brasov` (area) built with the old and the new code, and `rasnov` again: every file identical except `built`.
+- `mamaia` now has `cover_mpp: 8`, `overview_min_area_m2: 150`. Final release `rel5` (`rel6` identical except `built`): 6,220 overview volumes (was 14,342); overview 1.25 MB gzip, cover 0.55 MB, buildings.json 0.79 MB: 2.64 MB in the files. In the viewer (without the shell) 3.12 MB settled, of which about 0.4 MB are idle loads (layers, info); the first frame needs about 2.7 MB. Home view: 237,548 triangles, 205 draw calls (before: 325,125 and 215).
+- Pictures (`shots/final/`, `shots/seam-mamaia/` with 8 m and `shots/seam-mamaia-4m/` with 4 m): home and the 0.25 view look the same. At the seam between loaded tiles and the far view there is no step in colour. What shows: at zoom 0.6 to 0.7 the far part loses its houses under 150 m2: Năvodari (north-east) and the Constanța edge look clearly sparser. They return when the tile loads.
 
 ## e2e: the three failures
 
@@ -85,12 +93,12 @@ What is wrong: (1) The park has no trees. OSM holds no wood in the box and 27 `n
 
 ## Verdict
 
-The pipeline now builds a rectangle with a sea and fetches a photo for a rectangle; the scene reads well in the south and at the bridge. One decision is open: the first view is 4.80 MB against 3 MB. It needs the two keys above (about 4 lines of code) and the author's yes. The two new places need most: trees in the park (OSM has none; the tree stage needs the whole-window memory fix first) and fair rides.
+The pipeline now builds a rectangle with a sea and fetches a photo for a rectangle; the scene reads well in the south and at the bridge. The first view is 2.64 MB in the files (3.12 MB in the viewer with idle loads), with the two keys. The two new places need most: trees in the park (OSM has none; the tree stage needs the whole-window memory fix first) and fair rides.
 
 ## Proposed backlog and log lines
 
 - Done: rectangle with a sea (tests in `test_rect.py`); rectangle photo window and `aerial.source` (test in `test_aerial.py`).
-- Backlog: keys `cover_mpp` and `overview_min_area_m2` in `town.yaml` (`tiled.py`); then `cover_mpp: 8`, `overview_min_area_m2: 150` for `mamaia`.
+- Done: keys `cover_mpp` and `overview_min_area_m2`; document them in the contract/spec (not done here).
 - Backlog: trees in parks (a `leisure=park` rule, or the tree stage by tile); fair rides of Satul de Vacanță.
 - Backlog: e2e: bearing wrap, and the phone check for a far home view (the two one-line changes above).
-- Log: Mamaia box 5 x 15 km, 16,292 buildings, 77 MB; photo `mamaia-v2` 24 requests 285 MB; roofs 3,534 trusted; first view 4.80 MB.
+- Log: Mamaia box 5 x 15 km, 16,292 buildings, 77 MB; photo `mamaia-v2` 24 requests 285 MB; roofs 3,534 trusted; first view 3.12 MB in the viewer with idle loads (2.64 MB in the files) with the two keys.

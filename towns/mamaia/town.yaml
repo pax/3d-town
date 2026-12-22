@@ -27,6 +27,8 @@ views:   # contract v2.24; scene x east, z south from the centre. The four old v
   - {id: podul-navodari, name: "Podul Mamaia Nord (Năvodari)", bearing: 270, tilt: 45, zoom: 1.5, cx: -823, cz: -6681}
 # GEDTM30 refuses this window ("the GEDTM30 window holds NoData cells: stop": 43,913 of 137,218 cells over the sea). GLO-30 holds 0 m over the sea.
 terrain: {source: glo30, cell_m: 20}
+cover_mpp: 8                # brief 101: far-view cover pixel (default 4) and smallest overview building (default 40 m2): measured first view 4.80 MB -> 2.64 MB in the files (3 MB budget)
+overview_min_area_m2: 150
 eubucco_transfer: true
 eubucco_fill: true
 aerial: {roof_colour: true, source: mamaia-v2}   # brief 101: window of the 5 x 15 km box plus 50 m, 24 pieces fetched 2026-12-22 into its own folder `mapn-rgbs42s70/mamaia-v2` (the folder `mamaia` of the old 9 km square stays). Trees and yard green are off: the tree stage reads the whole window at once (memory).

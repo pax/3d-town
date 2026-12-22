@@ -306,7 +306,7 @@ def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPL
     return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": nx if nx == ny else [nx, ny], "wooded_share": float(wood.mean())}
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -334,7 +334,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
     flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
-    cover_tex = cover_texture(terrain, cover, flat, seed) if area else None
+    cover_tex = cover_texture(terrain, cover, flat, seed, mpp=cover_mpp_m) if area else None
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)
@@ -381,7 +381,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
             kept += 1
             continue
         ring = Polygon(b.poly.exterior).simplify(OVERVIEW_SIMPLIFY_M, preserve_topology=True)
-        if ring.geom_type != "Polygon" or not ring.is_valid or ring.area < OVERVIEW_MIN_AREA_M2:
+        if ring.geom_type != "Polygon" or not ring.is_valid or ring.area < min_area_m2:
             continue
         eave = b.eave_m if b.eave_m is not None else b.height_m
         h = max(eave + OVERVIEW_ROOF_SHARE * (b.height_m - eave), 2.5)

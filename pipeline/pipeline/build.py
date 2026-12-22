@@ -28,6 +28,7 @@ from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_onl
                       match_eubucco, transfer_heights)
 from .scene import Building, build_scene
 from .terrain import Terrain, load_terrain
+from . import tiled as tiled_mod
 from .tiled import assign_tiles, build_overview, build_tiles
 from .tiles import Tiling, halves
 
@@ -613,7 +614,9 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     if cfg.get("_layers_fn"):
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
-                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area")
+                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area",
+                                        **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
+                                           if cfg.get("kind") == "area" else {}))
     ortho = None
     sw = cfg.get("aerial") or {}
     if cfg.get("kind") == "area" and sw.get("ground_photo"):      # brief T07 part C: a separate file; a build without the switch has no trace of it
