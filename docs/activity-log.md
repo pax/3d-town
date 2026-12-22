@@ -1173,4 +1173,5 @@
 - **Also done:** `d18f035` (e2e runs on Mamaia; search zooms in on a far view; `screenOf` handles a courtyard building), `3f289d1` (card "Straturi" styled like "Date OSM"), `68031f3` (an open card keeps its building in view after a resize). Viewer only, not uploaded.
 - **Measured after the merge:** vitest 182 passed; e2e `fixture-area` 148, `fixture-tiled` 162, `mamaia` 180, all passed; pytest `test_tiled.py` 47 passed (18 min), the other files except aerial 653 passed, 31 skipped (aerial: 33 passed in the agent's run, no aerial code changed). Headless first load with the merged viewer: Piatra Craiului 2.1 s, Bucegi 0.7 s, Făgăraș 0.6 s, no console errors.
 - **Decided:** the version number v2.38 stays (free on `main`). Upload of the three massifs waits for the owner: 74.6 + 80.5 + 199.3 MB gzip, and new public towns in the menu.
+- **Published (owner: "yes, push and publish"):** `main` pushed (`85e61c1..d6ddcd8`). The three massifs uploaded from `work/T09` (1,949 files, 758 MB raw, 316 MB sent compressed by rsync, 75 s), then the viewer of `d6ddcd8` and `towns/index.json` (20 entries). Host check: tile counts 361, 361, 1,197; the login still answers 401.
 
