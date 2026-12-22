@@ -205,7 +205,7 @@ export const LOOK = {
   elev: { value: 0 },
   /** Strength of the hill shading: `HILL_STRENGTH` times the share of the layer "Relief" (0 to 2). */
   hill: { value: HILL_STRENGTH },
-  /** The ground photo (brief T07 parts C and E): `ortho` the mix of the photo and the stylised ground, 0 (off) to 1; `orthoBw` 1 = grey tones; the texture, and its box (x0, z0, width, height) in scene metres. */
+  /** The ground photo (brief T07 parts C and E): `ortho` the mix of the photo and the stylised ground, 0 (off) to 1; `orthoBw` 0 = colour, 1 = grey tones (1 minus the saturation); the texture, and its box (x0, z0, width, height) in scene metres. */
   ortho: { value: 0 },
   orthoBw: { value: 0 },
   /** Brief 102: the share of the photo on the drawn surfaces (roads, plazas, rails, water, overview surfaces). 1 = the photo is under them too (area scenes always); 0 = they stay drawn and the photo fills the gaps (the default of a town). */
@@ -408,10 +408,10 @@ export async function loadOrtho(url: string, box: readonly number[]): Promise<vo
 }
 
 /** Set the mix of the ground photo (0 = off, 1 = all photo) and its grey-tone switch. The forest cones are not drawn when the photo is 70 % or more (they shrink between 40 and 70 %, in the shader). */
-export function setOrthoLook(mix: number, bw = false, roof = true): void {
+export function setOrthoLook(mix: number, bw = 0, roof = true): void {
   LOOK.orthoRoof.value = roof && ORTHO_ROOF_TRIAL ? 1 : 0;
   LOOK.ortho.value = mix;
-  LOOK.orthoBw.value = bw ? 1 : 0;
+  LOOK.orthoBw.value = bw;
   for (const key of ['forest_trees:true', 'forest_trees:false', 'trees:true', 'trees:false', 'aerial_trees:true', 'aerial_trees:false']) {
     const m = materials.get(key);
     if (m) m.visible = mix < 0.7;

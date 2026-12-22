@@ -14,7 +14,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { TILT_MIN, decodeHash, encodeHash, wrapDeg } from './hash';
+import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, wrapDeg } from './hash';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
@@ -1000,17 +1000,16 @@ async function start(): Promise<void> {
   const reliefRow = layersMenu.querySelector<HTMLElement>('[data-key="relief"]')!;
   const reliefBox = reliefRow.querySelector('input')!;
   // Sliders of the far-view layers (brief T07 part E): percent. The value is kept when the layer is off.
-  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? 100, relief: initial.fx?.relief || 100 };   // relief 0 in a link = the layer is off; the slider keeps 100
-  const orthoBwBox = layersMenu.querySelector<HTMLInputElement>('[data-fx="orthobw"] input')!;
+  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? 100, relief: initial.fx?.relief || 100, orthoSat: initial.fx?.orthoSat ?? ORTHO_SAT_DEFAULT };   // relief 0 in a link = the layer is off; the slider keeps 100
   const orthoRoofBox = layersMenu.querySelector<HTMLInputElement>('[data-fx="orthoroof"] input')!;
   const fxRows = {
     contours: layersMenu.querySelector<HTMLElement>('[data-fx="contours"]')!,
     ortho: layersMenu.querySelector<HTMLElement>('[data-fx="ortho"]')!,
     relief: layersMenu.querySelector<HTMLElement>('[data-fx="relief"]')!,
-    orthobw: layersMenu.querySelector<HTMLElement>('[data-fx="orthobw"]')!,
+    orthoSat: layersMenu.querySelector<HTMLElement>('[data-fx="orthosat"]')!,
     orthoroof: layersMenu.querySelector<HTMLElement>('[data-fx="orthoroof"]')!,
   };
-  const fxSlider = (k: 'contours' | 'ortho' | 'relief'): HTMLInputElement => fxRows[k].querySelector('input')!;
+  const fxSlider = (k: 'contours' | 'ortho' | 'relief' | 'orthoSat'): HTMLInputElement => fxRows[k].querySelector('input')!;
   const tracksRow = layersMenu.querySelector<HTMLElement>('[data-key="tracks"]')!;
   const tracksBox = tracksRow.querySelector('input')!;
   const tracksKinds = $('track-kinds');
@@ -1044,7 +1043,7 @@ async function start(): Promise<void> {
     if (!trails) {      // a town with the ground photo: only the photo is a link state
       if (m.files.ortho) {
         state.ortho = orthoBox.checked;
-        state.fx = { ortho: fxLevel.ortho, orthoBw: orthoBwBox.checked };
+        state.fx = { ortho: fxLevel.ortho, orthoSat: fxLevel.orthoSat };
       }
       return;
     }
@@ -1052,7 +1051,7 @@ async function start(): Promise<void> {
     state.winter = trails.winter;
     state.contours = contoursBox.checked;
     state.ortho = orthoBox.checked;
-    state.fx = { contours: fxLevel.contours, ortho: fxLevel.ortho, relief: reliefBox.checked ? fxLevel.relief : 0, orthoBw: orthoBwBox.checked, orthoRoof: !ORTHO_ROOF_TRIAL || orthoRoofBox.checked };
+    state.fx = { contours: fxLevel.contours, ortho: fxLevel.ortho, relief: reliefBox.checked ? fxLevel.relief : 0, orthoSat: fxLevel.orthoSat, orthoRoof: !ORTHO_ROOF_TRIAL || orthoRoofBox.checked };
     state.tracks = !!tracks?.isOn();
   }
   /** The layer "Urmele mele" (own tracks): on or off, and the kinds shown. */
@@ -1082,12 +1081,12 @@ async function start(): Promise<void> {
       LOOK.contours.value = contoursBox.checked ? fxLevel.contours / 100 : 0;
       LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
     }
-    setOrthoLook(orthoBox.checked && orthoReady ? fxLevel.ortho / 100 : 0, orthoBwBox.checked, orthoRoofBox.checked);
+    setOrthoLook(orthoBox.checked && orthoReady ? fxLevel.ortho / 100 : 0, 1 - fxLevel.orthoSat / 100, orthoRoofBox.checked);
     fxRows.contours.hidden = !contoursBox.checked;
     fxRows.relief.hidden = !reliefBox.checked;
-    fxRows.ortho.hidden = fxRows.orthobw.hidden = !orthoBox.checked;
+    fxRows.ortho.hidden = fxRows.orthoSat.hidden = !orthoBox.checked;
     fxRows.orthoroof.hidden = !orthoBox.checked || !ORTHO_ROOF_TRIAL;
-    for (const k of ['contours', 'ortho', 'relief'] as const) {
+    for (const k of ['contours', 'ortho', 'relief', 'orthoSat'] as const) {
       fxSlider(k).value = String(fxLevel[k]);
       fxRows[k].querySelector('output')!.textContent = `${fxLevel[k]}%`;
       fxSlider(k).setAttribute('aria-valuetext', `${fxLevel[k]}%`);
@@ -1170,7 +1169,6 @@ async function start(): Promise<void> {
     orthoBox.addEventListener('change', () => void applyOrtho(orthoBox.checked));
     reliefRow.hidden = false;
     reliefBox.checked = initial.fx?.relief !== 0;
-    orthoBwBox.checked = !!initial.fx?.orthoBw;
     orthoRoofBox.checked = initial.fx?.orthoRoof !== false;
     const fxChanged = (): void => {
       applyFx();
@@ -1179,9 +1177,8 @@ async function start(): Promise<void> {
       scheduleHash();
     };
     reliefBox.addEventListener('change', fxChanged);
-    orthoBwBox.addEventListener('change', fxChanged);
     orthoRoofBox.addEventListener('change', fxChanged);
-    for (const k of ['contours', 'ortho', 'relief'] as const) {
+    for (const k of ['contours', 'ortho', 'relief', 'orthoSat'] as const) {
       fxSlider(k).addEventListener('input', () => {
         fxLevel[k] = Number(fxSlider(k).value);
         fxChanged();
@@ -1225,13 +1222,13 @@ async function start(): Promise<void> {
     // A town with the ground photo (brief 102): the three rows move to the display menu. No contours, no hill shading; the drawn roads, plazas, rails and water stay (debug: `?orthoflat=1` puts the photo under them too).
     const head = document.createElement('h3');
     head.textContent = 'Ortofotografie';
-    displayMenu.append(head, orthoRow, fxRows.ortho, fxRows.orthobw);
+    displayMenu.append(head, orthoRow, fxRows.ortho, fxRows.orthoSat);
     orthoRow.hidden = false;
     LOOK.hill.value = 0;
     LOOK.orthoFlat.value = new URLSearchParams(location.search).get('orthoflat') === '1' ? 1 : 0;
-    orthoBwBox.checked = !!initial.fx?.orthoBw;
     orthoBox.addEventListener('change', () => void applyOrtho(orthoBox.checked));
-    orthoBwBox.addEventListener('change', () => {
+    fxSlider('orthoSat').addEventListener('input', () => {
+      fxLevel.orthoSat = Number(fxSlider('orthoSat').value);
       applyFx();
       syncLayerState();
       requestRender();
@@ -1632,14 +1629,14 @@ async function start(): Promise<void> {
       fxLevel.ortho = h.fx?.ortho ?? 100;
       fxLevel.relief = h.fx?.relief || 100;
       reliefBox.checked = h.fx?.relief !== 0;
-      orthoBwBox.checked = !!h.fx?.orthoBw;
+      fxLevel.orthoSat = h.fx?.orthoSat ?? ORTHO_SAT_DEFAULT;
       orthoRoofBox.checked = h.fx?.orthoRoof !== false;
       applyContours(!!h.contours);
       void applyOrtho(!!h.ortho && !!m.files.ortho);
       if (tracks) applyTracks(!!h.tracks);
     } else if (m.files.ortho) {
       fxLevel.ortho = h.fx?.ortho ?? 100;
-      orthoBwBox.checked = !!h.fx?.orthoBw;
+      fxLevel.orthoSat = h.fx?.orthoSat ?? ORTHO_SAT_DEFAULT;
       void applyOrtho(!!h.ortho);
     }
     for (const k of ['roof', 'trees', 'green'] as AerialOff[]) if (town.aerial.has[k]) applyAerial(k, !(h.off ?? []).includes(k));

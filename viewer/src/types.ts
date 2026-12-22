@@ -168,8 +168,8 @@ export interface ViewState {
   contours?: boolean;
   /** The layer "Ortofoto" is on (area scene with `files.ortho`): the token `ortho` in `l=`. */
   ortho?: boolean;
-  /** Strength of the far-view effects (brief T07 part E), percent, as the values of the tokens in `l=` (`contours:60`). Missing = 100. `relief`: hill shading, on by default, 0 to 200, 0 = off. `orthoBw`: the photo in grey tones. */
-  fx?: { contours?: number; ortho?: number; relief?: number; orthoBw?: boolean; orthoRoof?: boolean };
+  /** Strength of the far-view effects (brief T07 part E), percent, as the values of the tokens in `l=` (`contours:60`). Missing = 100. `relief`: hill shading, on by default, 0 to 200, 0 = off. `orthoSat`: saturation of the photo, 0 (grey tones) to 100 (colour); missing = 100. */
+  fx?: { contours?: number; ortho?: number; relief?: number; orthoSat?: number; orthoRoof?: boolean };
   /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
   tracks?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
