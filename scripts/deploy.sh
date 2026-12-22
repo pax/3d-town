@@ -11,7 +11,7 @@ ENV_FILE="${TOWN3D_DEPLOY_ENV:-$HOME/.3d-town-deploy.env}"
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [--index] [--no-build]
+Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [--index] [--no-build] [--friends]
   (no flag)       dry run: run the checks, then print what rsync would send, with sizes
   --go            upload
   --towns a,b     send only these towns (default: the towns in towns/index.json, without fixtures)
@@ -20,10 +20,11 @@ Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [
   --index         with --towns: also send the town menu (towns/index.json)
   --no-build      reuse viewer/dist (the build check is skipped; for tests only)
   --allow-private send a release that lists private files (own tracks). tracks.json itself is never sent.
+  --friends       also send the encrypted friends layer (friends/<id>.bin). Without it, friends/ is never sent.
 USAGE
 }
 
-GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1 ALLOW_PRIVATE=0
+GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1 ALLOW_PRIVATE=0 FRIENDS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --go) GO=1 ;;
@@ -33,6 +34,7 @@ while [ $# -gt 0 ]; do
     --index) INDEX_FORCE=1 ;;
     --no-build) BUILD=0 ;;
     --allow-private) ALLOW_PRIVATE=1 ;;
+    --friends) FRIENDS=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown flag: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -52,6 +54,7 @@ TARGET="${TOWN3D_DEPLOY_TARGET%/}/"
 case "$TARGET" in *:*) ;; *) [ "$GO" = 1 ] && mkdir -p "$TARGET" ;; esac   # a plain path is a local target (tests)
 TOWNS_DIR="${TOWN3D_TOWNS_DIR:-$ROOT/viewer/public/towns}"
 DIST="$ROOT/viewer/dist"
+FRIENDS_DIR="${TOWN3D_FRIENDS_DIR:-$ROOT/viewer/public/friends}"
 SITE_URL="${TOWN3D_DEPLOY_URL:-}"
 STAMP="$(date +%Y%m%d-%H%M)"
 
@@ -156,6 +159,24 @@ sys.exit(1 if bad else 0)
 PY
 fi
 
+if [ "$FRIENDS" = 1 ]; then
+  # Friends layer (contract v2.44): only encrypted files of the six scenes go out. Any other file in the folder stops the upload.
+  [ -d "$FRIENDS_DIR" ] || fail "no friends folder: $FRIENDS_DIR"
+  FRIENDS_FILES=()
+  while IFS= read -r f; do
+    name="$(basename "$f")"
+    case "$name" in
+      .DS_Store) continue ;;
+      brasov-mtb.bin|poiana-brasov.bin|mamaia.bin|piatra-craiului.bin|bucegi.bin|fagaras-mountains.bin) ;;
+      *) fail "friends/$name is not an encrypted file of a friends scene." ;;
+    esac
+    { [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c 4 "$f")" = "F3DT" ]; } || fail "friends/$name is not an encrypted file (no F3DT header)."
+    FRIENDS_FILES+=("$f")
+  done < <(find "$FRIENDS_DIR" -mindepth 1 -maxdepth 1 | sort)
+  [ "${#FRIENDS_FILES[@]}" -gt 0 ] || fail "the friends folder is empty."
+  echo "friends layer: ok (${#FRIENDS_FILES[@]} encrypted files)"
+fi
+
 # ---- staging (generated files and links) ----------------------------------
 # rsync --relative keeps the path after "/./". The stage makes the paths come out right on the host.
 STAGE="$(mktemp -d)"
@@ -205,10 +226,11 @@ if [ "$TOWNS" = 1 ]; then
   if [ "$SEND_INDEX" = 1 ]; then echo "  4. towns/index.json (the town menu)"; fi
 fi
 if [ "$VIEWER" = 1 ]; then echo "  5. index.html"; fi
+if [ "$FRIENDS" = 1 ]; then echo "  6. friends/ (encrypted files only)"; fi
 
 if [ "$VIEWER" = 1 ]; then
   step "1 .htaccess" "$STAGE/gen/./.htaccess"
-  step "1 viewer assets" --exclude '/towns/' --exclude '/index.html' "$DIST/./"
+  step "1 viewer assets" --exclude '/towns/' --exclude '/friends/' --exclude '/index.html' "$DIST/./"
 fi
 if [ "$TOWNS" = 1 ]; then
   data=(); mans=()
@@ -218,6 +240,11 @@ if [ "$TOWNS" = 1 ]; then
   if [ "$SEND_INDEX" = 1 ]; then step "4 town menu" "$STAGE/gen/./towns/index.json"; fi
 fi
 if [ "$VIEWER" = 1 ]; then step "5 index.html" "$DIST/./index.html"; fi
+if [ "$FRIENDS" = 1 ]; then
+  mkdir -p "$STAGE/gen/friends"
+  cp "${FRIENDS_FILES[@]}" "$STAGE/gen/friends/"   # a copy of the checked files: nothing else can go along
+  step "6 friends layer" "$STAGE/gen/./friends"
+fi
 
 echo
 if [ "$GO" = 1 ]; then

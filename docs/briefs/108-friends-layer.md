@@ -1,4 +1,4 @@
-# Brief 106: an encrypted layer of own tracks for friends
+# Brief 108: an encrypted layer of own tracks for friends
 
 **Goal (owner, 2026-12-22):** friends who have a special link see the owner's popular segments on the scene, with switches by activity type. Nobody else sees them, or a sign of them.
 
@@ -24,4 +24,4 @@ Python: refusals, clip, drape, a self-crossing line stays one piece, counts by t
 ## Acceptance
 Real files for the six scenes (inputs in `/Volumes/geana/NAS-devbox/gis-toolbench/shots/04/friends/<id>/segments/`; make the ski ones with `trackheat segments --friends --kind ski`). The key and the plain files in `/Volumes/geana/NAS-devbox/gis-toolbench/friends/`. Screenshots of each scene there, desktop and one phone size; look at each one. Report the size of each `.bin`.
 
-Contract: write the text first, with the next free version number, marked "proposed". Report: `docs/briefs/reports/106-friends-layer.md`, with no key, no coordinate and no count of a real place. Commit on `friends-layer`. No merge, no push, no deploy.
+Contract: write the text first, with the next free version number, marked "proposed". Report: `docs/briefs/reports/108-friends-layer.md`, with no key, no coordinate and no count of a real place. Commit on `friends-layer`. No merge, no push, no deploy.

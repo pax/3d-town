@@ -14,7 +14,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, wrapDeg } from './hash';
+import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, readKey, withKey, wrapDeg } from './hash';
+import type { FriendsLayer } from './friends';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
@@ -119,7 +120,7 @@ async function jumpTo(root: string, id: string): Promise<void> {
   } catch {
     // broken or missing manifest: the home view
   }
-  history.replaceState(null, '', `#${hash}`);
+  history.replaceState(null, '', `#${withKey(hash, readKey(location.hash))}`);
   location.reload();
 }
 
@@ -161,7 +162,7 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     b.addEventListener('click', () => {
       menu.hidden = true;
       if (t.id === currentId()) return;
-      history.replaceState(null, '', `#t=${t.id}`); // only the town: the new town starts at its home_camera
+      history.replaceState(null, '', `#${withKey(`t=${t.id}`, readKey(location.hash))}`); // only the town: the new town starts at its home_camera
       location.reload();
     });
     li.append(b);
@@ -429,6 +430,9 @@ async function start(): Promise<void> {
     }, 200);
   });
 
+  // The friends layer (brief 108): loads after the start, only for a link with the key.
+  let friends: FriendsLayer | null = null;
+
   // ---- render on demand ----
   let pending = false;
   let frames = 0;
@@ -439,6 +443,7 @@ async function start(): Promise<void> {
       pending = false;
       trails?.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
       tracks?.update(cam.width, cam.height);
+      friends?.update(cam.width, cam.height);
       renderer.render(scene, cam.camera);
       trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
       frames++;
@@ -462,7 +467,7 @@ async function start(): Promise<void> {
   const writeHash = (): void => {
     clearTimeout(hashTimer);
     hashTimer = 0;
-    history.replaceState(null, '', `#${encodeHash(currentState())}`);
+    history.replaceState(null, '', `#${withKey(encodeHash(currentState()), readKey(location.hash))}`);
     updateLocate();
   };
   const scheduleHash = (): void => {
@@ -1387,7 +1392,9 @@ async function start(): Promise<void> {
   };
   const shareLink = async (): Promise<void> => {
     writeHash();
-    const url = location.href;
+    const link = new URL(location.href);
+    link.hash = encodeHash(currentState()); // never with the key of the friends layer
+    const url = link.href;
     try {
       await navigator.clipboard.writeText(url);
       toast('Linkul a fost copiat.');
@@ -1566,6 +1573,11 @@ async function start(): Promise<void> {
         layersCtl.showPin($('pincard'), pin);
       }
       return;
+    }
+    if (friends && trails) {
+      const r = canvas.getBoundingClientRect();
+      const note = friends.describe(clientX - r.left, clientY - r.top, cam.camera, r.width, r.height, terrainMeshes(town), trails);
+      if (note) toast(note, 3500);
     }
     const t = performance.now();
     const hit = hitAt(clientX, clientY);
@@ -1837,6 +1849,24 @@ async function start(): Promise<void> {
     settle: settleView,
   };
   log('ready', info());
+
+  const key = trails ? readKey(location.hash) : null;
+  if (key) {
+    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}friends/${encodeURIComponent(townId)}.bin`;
+    void import('./friends').then(async (mod) => {
+      const layer = await mod.loadFriends(url, key, townId);
+      if (!layer) return;
+      friends = layer;
+      scene.add(layer.group);
+      layer.menu($('trail-menu').querySelector('[data-key="winter"]')!.previousElementSibling!, requestRender);
+      (window as unknown as { __town: Record<string, unknown> }).__town.friends = { // tests
+        segments: (): number => layer.segments.length,
+        drawn: (): number => layer.group.children.reduce((n, m) => n + (m as unknown as { geometry: { instanceCount: number } }).geometry.instanceCount, 0),
+        visible: (): boolean => layer.group.visible,
+      };
+      requestRender();
+    }, () => console.debug('friends: layer not available'));
+  }
 }
 
 start().catch((e: unknown) => {

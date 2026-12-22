@@ -142,6 +142,7 @@ Each entry names the brief, the measurement and the reason. A line in section 2 
 - **Viewer:** layer **Urmele mele** in the layer menu, only when the manifest lists `files.tracks`; off by default; link key `k=1`. All tracks in one line batch, 2 px, one hot colour, low opacity with normal blending, so that repeated passes add up to a heat picture. A filter by kind when more than one kind exists.
 - **Upload rule:** `scripts/deploy.sh` never sends `tracks.json`, and a release whose manifest lists `files.tracks` is refused without an explicit flag.
 - Not in this step: FIT and TCX files (a new dependency), map matching to OSM ways, a count for each route.
+- A second, separate layer shows popular segments to friends with a key in the link (brief 108, scene contract v2.44).
 
 ### Deviations of brief T06
 
