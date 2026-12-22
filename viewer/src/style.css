@@ -184,7 +184,7 @@ html.winter body, html.winter { --bg: #e8eef3; }
   body:has(#card:not([hidden]), #photocard:not([hidden])) #controls { flex-flow: column wrap; align-content: flex-start; max-height: calc(100vh - 46vh - max(var(--gap), env(safe-area-inset-top)) - var(--credit-h, 26px) - var(--gap) - 8px); }
 }
 #town-menu .menu-head { margin-top: 4px; padding: 8px 12px 2px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-#town-menu #town-views { list-style: none; }
+#town-menu #town-views, #town-menu #town-related { list-style: none; }
 
 /* Sliders under the far-view layers (brief T07 part E). */
 #layers .fx { display: flex; align-items: center; gap: 8px; min-height: 30px; margin: 0 0 2px 28px; }

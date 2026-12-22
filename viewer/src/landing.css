@@ -16,6 +16,8 @@ html.landing body { background: #fff; }
 #landing-list .name { display: block; padding: 8px 0 0; font-size: 17px; font-weight: 650; }
 #landing-list .tag { display: inline-block; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: #e3eef0; color: #2c5a63; font-size: 12px; font-weight: 600; }
 #landing-list .facts { display: block; padding: 2px 0 12px; min-height: 1.4em; color: var(--muted); font-size: 13px; }
+#landing-list .see-also { margin: -8px 0 12px; color: var(--muted); font-size: 13px; }
+#landing-list .see-also a { display: inline; min-height: 0; color: var(--accent); }
 #landing-credit { margin: 22px 0 0; color: var(--muted); font-size: 12px; }
 #landing-credit a { color: var(--accent); }
 #message-back { color: var(--accent); }
