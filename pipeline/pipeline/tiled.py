@@ -396,5 +396,5 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         out["cover"] = cover_tex
     if area:      # the same nodes and the same skirt drop as `Terrain.tile_mesh` made (the skirt reaches SKIRT_DROP_M under the lowest coarse node)
         from .terrain import SKIRT_DROP_M
-        out["grid"] = {"h": coarse.h, "half": (coarse.hx, coarse.hy), "cell": coarse.cell, "skirt_bottom": float(coarse.h.min()) - SKIRT_DROP_M}
+        out["grid"] = {"h": coarse.h, "half": coarse.hx if coarse.hx == coarse.hy else (coarse.hx, coarse.hy), "cell": coarse.cell, "skirt_bottom": float(coarse.h.min()) - SKIRT_DROP_M}
     return out, {"buildings": kept}
