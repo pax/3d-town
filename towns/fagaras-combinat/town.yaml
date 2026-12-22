@@ -14,4 +14,4 @@ terrain: {source: gedtm30}
 eubucco_transfer: true   # measured, brief 99 (see the report)
 eubucco_fill: true       # measured, brief 99: most of the EUBUCCO area has no OSM building
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {ground_photo: true, roof_colour: true, trees: true, yard_green: true}   # ground photo: owner's yes, 2026-12-22 (layer "Ortofoto", off until the visitor turns it on)
