@@ -1245,6 +1245,7 @@ class Model:
         cx, cy, a = frame
         ca, sa = np.cos(np.radians(a)), np.sin(np.radians(a))
         self.parts, self.base_y, self.floor = [], base_y, floor
+        self.overview_model = None     # a lighter Model that the overview shows instead (mesh-landmarks.md)
         self.overview_skip = None       # (area m2, edge m): the overview leaves out a triangle that is under both (mesh-landmarks.md)
         self.unlit_prefix = ()          # names of the parts that go to the unlit layer (brief 20: the letters of the sign)
         for name, m, col in parts.items:
@@ -1257,6 +1258,8 @@ class Model:
     def arrays(self, unlit=None, overview=False):
         """Scene vertices (3M, 3), faces (M, 3) and colours (3M, 3), flat shaded. `unlit`: None for every part, True for
         the parts that the viewer draws without lighting (names that start with one of `unlit_prefix`), False for the rest."""
+        if overview and self.overview_model is not None:
+            return self.overview_model.arrays(unlit)
         parts = [p for p in self.parts if unlit is None or p[0].startswith(self.unlit_prefix) == unlit]
         if overview and self.overview_skip:
             area, edge = self.overview_skip

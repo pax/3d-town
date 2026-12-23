@@ -331,7 +331,9 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Cetățuia Brașov in the Brașov scene: built and uploaded with the town (2026-12-23).
 - [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
 - [x] Page of the eight photo scans uploaded to `ro3d/scans/` (owner's yes, 2026-12-23).
-- [ ] Corvin Castle in the Hunedoara scene, from the CC BY scan: solve scale, north and lean against OSM, then a mesh landmark (now a plain block).
+- [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
+- [ ] Waits for owner: upload the Hunedoara release, and merge `monument-corvin` to `main`.
+- [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
 - [ ] Brașov first view: 2.98 of 3 MB. Save space in the overview before the next monument.
 - [ ] e2e: the step `fixture-ortho` sometimes times out (2 of 4 runs with Brașov). Find out if the dev server misses the copied folder.

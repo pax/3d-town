@@ -38,6 +38,6 @@ cetatea-rasnov:                 # the key: `height_source.id` of the record
 2. At its outer edge the `surface` part goes 0.6 m under the terrain. There is no gap.
 3. A model without its own ground needs no `relief`, but its feet follow the terrain of the town (`terrain.npz`, the same nodes and the same diagonal as `pipeline/terrain.py`).
 4. A site that is not whole inside the scene is left out, with a line in the log.
-5. The whole mesh goes to one tile and to the overview. Keep it under about 45,000 triangles. The overview leaves out the triangles that are under 1 m² and have no edge of 5 m, because the first view of a town must stay under 3 MB.
+5. The whole mesh goes to one tile and to the overview. `write_mesh(..., overview=parts)` gives the overview its own lighter parts; a simplified scan needs them, because all its triangles are small. Keep it under about 45,000 triangles. The overview leaves out the triangles that are under 1 m² and have no edge of 5 m, because the first view of a town must stay under 3 MB.
 6. The model is flat coloured. The surface patterns of the monument page do not come along.
 7. The same input gives the same bytes, in the `.npz` and in the release.

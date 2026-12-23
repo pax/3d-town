@@ -1317,6 +1317,16 @@
 - **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
 - **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Uploaded to `ro3d/biertan/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login; the pages behind the login were not opened by the agent.
 
+### 2026-12-23 — Corvin Castle in the Hunedoara scene, from a CC BY scan (branch `monument-corvin`, session 3d-monuments)
+
+- **Done:** `experiments/corvin/` (`scan.py` levels, `place.py` solves scale, north and place, `build.py` writes the mesh), `towns/hunedoara/overrides/meshes.yaml` with `corvin-castle.npz`. It replaces 16 generated castle buildings. `write_mesh(..., overview=parts)`: a mesh can bring its own light parts for the overview. The opening view moved 17 m south, to the centre of the castle, so that its tile loads first; new thumbnail.
+- **Source:** "Corvin Castle" by 333DDD, Sketchfab, CC BY 4.0; credited in the manifest.
+- **Measured:** lean of the file 0.98 degrees; scale 11.17 m for one unit; OSM outlines to the nearest scan wall: median 0.28 m, 80 % under 0.70 m (2,343 points, 15 outlines). 1.13 million triangles became 39,957 (new surface to the scan: median 0.07 m, 95 % 0.15 m) and 6,974 for the overview. The wall of the gate tower stands 24 m above the bridge (published: 22 m).
+- **Heights, changed:** the gate tower tip is about 48 m above the bridge (the old photo estimate: 34 m); Buzdugan is about 47 m from the foot of its drum. The published value for Buzdugan is 30 m; what it measures is not known.
+- **Assumed:** the height above sea level: median difference to GEDTM30 around the castle, 80 % spread 6.0 m, so a few metres can be wrong. The back of the Neboisa tower is a plain body by eye, because the scan has a hole there. Grass colours are mixed towards the grass of the town.
+- **Hard:** the first overview looked shattered: the rule of 1 m² removes most of a simplified scan. The viewer loads only the nearest tiles in the first 3 s, and the castle stands on a tile border, so the coarse castle showed first.
+- **Lost:** the wings and towers are no longer separate buildings with names in the viewer (Sala Cavalerilor, Turnul Buzdugan and others); there is one record, Castelul Corvinilor.
+
 ### 2026-12-23 — Photo scans from Sketchfab: eight monuments on one page (branch `monument-brasov-rasnov`, session 3d-monuments)
 
 - **Done:** eight scans downloaded in the owner's browser (owner's request): Beit Israel synagogue, Black Barracks, Graft and Postăvarilor bastions, Acarilor, Pulberăriei and Funarilor towers (INP, in `sources/inp-scans/`), Corvin Castle (333DDD, in `sources/sketchfab-scans/`). All CC BY 4.0; sha256 and uid are in the README of each folder. `experiments/scans/`: `prep.py` keeps the photo-textured parts and drops the plinth, the logos and the library plants; `gltfpack@0.22 -si 0.08 to 0.8 -cc -kn`; one page with a picker. Files 4.7 to 10.3 MB. Uploaded to `ro3d/scans/` with `monument-kit/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login.
