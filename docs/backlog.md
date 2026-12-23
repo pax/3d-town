@@ -96,7 +96,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [~] (3d-worker-2312, 2026-12-23, branch `brief-120`) Ground photo on the coast: Mamaia and Petromidia get a photo from the pieces that are on the disk (no download), and the viewer draws the photo of a joined neighbour. Both parts are necessary to remove the hard line at the port edge.
 - [ ] Joined scenes: test on a real phone, in Safari and in Firefox (a short blank at the change is possible there), and measure the frame rate with a neighbour.
 - [ ] e2e mamaia: three checks fail, also before brief 117: "bearing changed by keys" (the home bearing plus 15 degrees passes 360) and two phone-tap checks.
-- [~] (3d-monuments, 2026-12-23, branch `large-scene-roofs`) Missing roof faces in scenes over 3 km: fixed; eight public scenes rebuilt (`work/roofs-fix`; the port and Constanța with the new landmarks in `work/landmarks-ct`). Left: merge, upload (owner), and `brasov-mtb` (the private copy, same fault, needs the `mtb` command after its build).
+- [~] (3d-monuments, 2026-12-23, branch `large-scene-roofs`) Missing roof faces in scenes over 3 km: fixed; eight public scenes rebuilt (`work/roofs-fix`; the port and Constanța with the new landmarks in `work/landmarks-ct`). Merged, pushed (5e1f1d3) and the nine scenes uploaded 2026-12-24. The viewer is live from 0f68104. Left: `brasov-mtb` (the private copy, same fault, needs the `mtb` command after its build).
 - [ ] Constanța: "Grădina Tomis" (way/107807981), an open-air theatre, stands as a 16.7 m block behind the Victory monument (EUBUCCO height). The aerial photos of the owner show trees and no block there. Give it a low height or leave it out.
 - [ ] Constanța landmarks: the height of the Victory monument (17 m) is assumed; no source found. The six models have no page in `/scene/` yet.
 - [ ] Faster change between joined scenes (owner, 2026-12-23; after brief 120 is in `main`): at 20 Mbit/s the still stays 18.9 s, because it waits for all tiles and the photo. Proposal: let it go when the first map tile is there, load the photo behind it with the message "Se încarcă ortofotoplanul…", and read `buildings.json` of a near neighbour before the change.
@@ -388,6 +388,10 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Brașov first view: 2.93 of 3 MB (2026-12-23). Save space in the overview before the next monument.
 - [ ] e2e: the step `fixture-ortho` sometimes times out (2 of 4 runs with Brașov). Find out if the dev server misses the copied folder.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
+
+## Public journal (owner, 2026-12-24)
+
+- [x] Journal page in Romanian at `jurnal/` (`experiments/jurnal/site/index.html`), with a link in the credit line of the landing. Add a dated entry by hand when something visible lands, then `scripts/deploy.sh --pages jurnal`.
 
 ## Needs a person
 
