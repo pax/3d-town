@@ -14,15 +14,15 @@ No picture has a known author or licence. Use them for measurement only. Do not 
 
 | Pictures (index in name order) | Kind | Shows best |
 |---|---|---|
-| 05 (top), 06, 07, 08, 09, 10 to 13, 14 to 19 | screenshots of a textured photogrammetry model | plan, shape, all sides |
-| 20 to 26 (25 is mesh wireframe, 26 is a drone photo) | untextured screenshots; one photo | roof shape |
-| 01, 02, 03, 04, 34 and 35 (same), 30, 31, 32, 33 | photographs (mostly from a drone) | current state (34), west tower close (31) |
+| 05 (top) to 18 | screenshots of a textured photogrammetry model | plan, shape, all sides |
+| 19 to 25 (22 is a wireframe) | untextured screenshots | roof shape |
+| 01 to 04, 26, 30 to 35 (34 and 35 are the same) | photographs (mostly from a drone) | current state (34), west tower close (31) |
 | 00, 27, 28, 29, 36, 37, 38 | Orthodox cathedral, a different building | not used |
 | one saved web page (`.html`) | not read | |
 
 Scale comes from OSM, not from any picture.
 
-For a later model of the cathedral (Catedrala Sf. Ioan Botezătorul): 37 gives the west front head-on, 27 and 28/29 the upper front and domes, 00 the south-east side, 36 and the drone view 38 the roof masses. With the OSM outline this is enough for a measured model. A vertical view is missing. 28, 29 and 37 are watermarked stock images.
+For a later model of the cathedral (Catedrala Sf. Ioan Botezătorul): 37 gives the entrance front head-on, 28/29 the upper front and domes, 00 and 27 two other sides from drone or street, 36 and 38 the roof masses from a drone. With the OSM outline this is enough for a measured model. A vertical view is missing. 28, 29 and 37 are watermarked stock images.
 
 ## Method
 

@@ -155,7 +155,7 @@ def towers():
         out[name] = (c, r)
     c, r, off = tower("tower_north_west", (305, 1055), (405, 1078), 8, 19.0, 26.0, [(0, 13.5, STONE, 1.0, 8), (13.5, 19.0, PLASTER, 1.0, 8)])
     facets("tower_north_west", c, r, 8, off, 15.0, .9, 1.5); facets("tower_north_west", c, r, 8, off, 8.0, .7, .9, every=2); out["tower_north_west"] = (c, r)
-    # the slim tower: round foot, string course at 15 m, two rows of windows in the eight-sided top, a corbelled cornice and a corner turret (photo 30)
+    # the slim tower: round foot, string course at 15 m, two rows of windows in the eight-sided top, a corbelled cornice and a corner turret (photo 31, cetatea-fagaras4)
     N = "tower_west"; c, r, off = tower(N, (872, 1178), (955, 1195), 8, 23.0, 30.8, [(0, 15.0, STONE, 1.06, 20), (15.0, 23.0, PLASTER, .98, 8)])
     add(N, loft([at(ngon(c, r * 1.06, 20, off), 14.6), at(ngon(c, r * 1.16, 20, off), 15.0)]), ROOF2); add(N, cap(ngon(c, r * 1.16, 20, off), 15.0), ROOF2)
     facets(N, c, r * .98, 8, off, 16.2, 1.0, 1.6); facets(N, c, r * .98, 8, off, 19.6, 1.2, 1.9, arch=.5)
