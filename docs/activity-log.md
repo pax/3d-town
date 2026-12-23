@@ -1534,3 +1534,10 @@
 
 - **Wrong turn:** the check for old upload scripts in `~/.3d-town-deploy.env` stopped each script that reads the file. CFR, GISint and Zeus take the host from it. The CFR uploads failed from 18:39; `tabela-cfr-local0` reported it. I had not searched for other readers.
 - **Fixed:** the check applies only when the calling script sits in a folder with `pipeline/pipeline/build.py`. `htaccess.template` was not a usable mark: CFR and GISint have one too. Two tests: an old 3d-town script stops, a script of another project reads the values.
+
+### 2026-12-23 — Missing roof faces in the large scenes; a message while the next scene loads
+- **Done:** the owner saw open roofs in the port scene. `roofs._half_plane` reached 3 km from the scene origin, so a roof with a cut top lost faces farther out. The half-plane now reaches the building (`_reach`); the value stays 3 km for a scene within 2 km of its origin, so small scenes keep their bytes. A test builds a roof at three distances; the old code fails it. The viewer shows "Se încarcă scena…" 0.6 s after an automatic change of the open scene.
+- **Measured (tile mesh, roof area against wall feet, buildings over 20 m²):** under 90 % covered before: port 2,633 of 20,410, Mamaia 4,276 of 15,855, Petromidia 224, `brasov-mtb` and `brasov-trasee` 2,537 each, Piatra Craiului 711, Bucegi 133, Făgăraș mountains 35, Poiana Brașov 23; 26 other scenes 0. After: 0 in the port, Mamaia and Petromidia. The same fault made roofs flat without a trace: 2,983 in the port and 452 in Mamaia are pitched again.
+- **Measured (change Mamaia to port, headless):** the still stays 1.8 s without a network limit and 18.9 s at 20 Mbit/s.
+- **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
+- **Decided:** no faster change now: brief 120 edits the same viewer files.
