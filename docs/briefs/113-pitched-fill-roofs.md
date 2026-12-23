@@ -26,7 +26,7 @@ Do not add other options. Keep the change small.
 3. Measure on Șona: roofs by class before and after, solver errors, share of outlines that become rectangles, the overlap between the rectangle and the old outline (median and 10 % value), trusted roof colours before and after, build time. Count how many of the new pitched roofs carry a trusted red or brown colour and how many a trusted grey one.
 4. Test also on one town with larger fill outlines: Ploiești or Iași (switch on in a scratch copy of the `town.yaml` only). Say if apartment blocks or halls get wrong pitched roofs.
 5. Pictures, same camera, before and after: Șona home view, one street, one crop against the orthophoto; the town home view and one block area. Read every PNG and say plainly what is wrong.
-6. Set the key in `towns/sona/town.yaml` only if the pictures are clearly better. Write the contract text (`scene-contract.md`, version v2.49; v2.48 belongs to brief 110) and a paragraph in `roofs.md` section 10.
+6. Set the key in `towns/sona/town.yaml` only if the pictures are clearly better. Write the contract text (`scene-contract.md`, version v2.50) and a paragraph in `roofs.md` section 10.
 
 ## Checks
 

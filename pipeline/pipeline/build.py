@@ -603,7 +603,7 @@ def eubucco_changes(buildings, fill_roofs=False):
                                              ("amprente adăugate fără clădire OSM", added)) if n]
     if not added:
         parts.append("amprentele nu sunt folosite")
-    elif fill_roofs:      # contract v2.49
+    elif fill_roofs:      # contract v2.50
         parts.append("amprentele adăugate compacte devin dreptunghiuri cu aceeași suprafață")
     text = "; ".join(parts)
     return text[0].upper() + text[1:]

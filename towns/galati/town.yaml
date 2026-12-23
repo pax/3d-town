@@ -13,7 +13,7 @@ thumb_camera: {bearing: 0, tilt: 40, zoom: 2.3, cx: 0, cz: 0}   # brief 114: Pal
 terrain: {source: gedtm30}
 eubucco_transfer: true   # one-to-one match of untagged outlines 28.7 %, under 90 % (measured, report 112)
 eubucco_fill: true       # 34.0 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
-eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 # Brief 114: machine outlines on squares, road areas and parks that are no building (reviewed against the pinned orthophoto).
 eubucco_fill_skip:
   on_water: true      # brief 114: 29 machine outlines lie on water (report 112)

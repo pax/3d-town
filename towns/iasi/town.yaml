@@ -15,7 +15,7 @@ thumb_camera: {bearing: 0, tilt: 40, zoom: 2.0, cx: 330, cz: 690}   # brief 114:
 terrain: {source: gedtm30}
 eubucco_transfer: false  # one-to-one match of untagged outlines 90.4 %, above the 90 % limit, but close to it (measured, report 112)
 eubucco_fill: true       # 14.5 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
-eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 
 # Aerial stage (brief 50). A new source name: the pin `iasi` holds the old 1.5 km window, and a pin never changes.
 aerial: {roof_colour: true, trees: true, yard_green: true, source: iasi-2000}

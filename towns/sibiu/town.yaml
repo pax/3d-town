@@ -15,7 +15,7 @@ thumb_camera: {bearing: 30, tilt: 45, zoom: 2.8, cx: -90, cz: -80}   # the Evang
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
 # eubucco_transfer off: 94.9 % of the untagged outlines match one to one. eubucco_fill on: 11.1 % of the EUBUCCO area has no OSM building, a borderline value (measured, report 112).
 eubucco_fill: true
-eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 # Brief 114: EUBUCCO footprints that are terraces, umbrellas or market tents, not buildings. Reviewed against the pinned orthophoto (the squares are empty
 # or hold white covers). Without this the fill puts about 40 small blocks on Piața Mare.
 eubucco_fill_skip:

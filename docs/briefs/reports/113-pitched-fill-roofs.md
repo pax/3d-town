@@ -1,6 +1,6 @@
 # Report 113 — Pitched roofs for fill buildings
 
-Branch `brief-113`, 2026-12-23. Contract v2.49. All numbers are **measured** unless marked **assumed**.
+Branch `brief-113`, 2026-12-23. Contract v2.50. All numbers are **measured** unless marked **assumed**.
 
 ## Result
 
@@ -72,7 +72,7 @@ What is wrong:
 
 Backlog:
 
-- `[x] Brief 113: pitched roofs for fill buildings (eubucco_fill_roofs, contract v2.49); on for Șona.`
+- `[x] Brief 113: pitched roofs for fill buildings (eubucco_fill_roofs, contract v2.50); on for Șona.`
 - `[ ] Fill roofs: state the rectangle outlines in the EUBUCCO credit line.`
 - `[ ] Fill roofs: large L-shaped and joined fill outlines stay flat in Șona.`
 

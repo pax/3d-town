@@ -15,7 +15,7 @@ thumb_camera: {bearing: 30, tilt: 45, zoom: 2.3, cx: 0, cz: 120}   # Piața Libe
 terrain: {source: gedtm30}
 eubucco_transfer: true   # 46.2 % of the untagged outlines match one to one, under 90 % (measured, report 112)
 eubucco_fill: true       # 10.7 % of the EUBUCCO area has no OSM building, a borderline value (measured, report 112)
-eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 # Brief 114: EUBUCCO footprints on the central squares that are tents or nothing (reviewed against the pinned orthophoto).
 eubucco_fill_skip:
   ids:
