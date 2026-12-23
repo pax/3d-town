@@ -201,6 +201,9 @@ def test_the_settings_file_stops_an_old_script(site):
     env = {**os.environ, "TOWN3D_DEPLOY_ENV": str(settings), "TOWN3D_TOWNS_DIR": f"{site}/towns", "TMPDIR": str(site)}
     env.pop("TOWN3D_LIVE_CHECK", None)
     script = site / "repo/scripts/deploy.sh"
+    (site / "repo/pipeline/pipeline").mkdir(parents=True)
+    (site / "repo/pipeline/pipeline/build.py").write_text("")
+    git(site / "repo", "add", "."), git(site / "repo", "commit", "-q", "-m", "marker")
     run = lambda: subprocess.run(["bash", str(script), "--go", *TOWN], env=env, capture_output=True, text=True)
     new = script.read_text()
     script.write_text(new.replace("TOWN3D_LIVE_CHECK=1\n", ""))
@@ -209,6 +212,16 @@ def test_the_settings_file_stops_an_old_script(site):
     script.write_text(new)
     r = run()
     assert r.returncode == 0 and live(site) is None, r.stderr
+
+
+def test_the_settings_file_lets_other_projects_read_it(tmp_path):
+    """CFR, GISint and Zeus take the host from the same file (it stopped the CFR uploads on 2026-12-23)."""
+    other = tmp_path / "scripts/refresh.sh"
+    other.parent.mkdir()
+    other.write_text(f'set -euo pipefail\n. "{REPO}/scripts/deploy.env.example"\necho "$TOWN3D_DEPLOY_TARGET"\n')
+    env = {k: v for k, v in os.environ.items() if k != "TOWN3D_LIVE_CHECK"}
+    r = subprocess.run(["bash", str(other)], env=env, capture_output=True, text=True)
+    assert r.returncode == 0 and "USER@HOST" in r.stdout, r.stderr
 
 
 def test_a_contract_version_is_used_once():

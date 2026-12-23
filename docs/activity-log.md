@@ -1504,3 +1504,8 @@
 - **Checked:** e2e `fixture-tiled`, `petromidia`, `brasov`; Vitest 212; special projects 305 of 305.
 - **Publish:** the owner asked for one publish with `3d-worker-2312` (Petromidia, no longer a draft) and `3dro-2212-outdoors` (harbour, live already; new thumbnail).
 - **Uploaded:** `0c12c00`: 8 page folders, viewer, menu (35 places), Petromidia. **Found:** the upload skipped the new harbour picture, because an equal town was not sent at all; now a newer `thumb.webp` of an equal town goes up (test added).
+
+### 2026-12-23 — The settings check stopped other projects (session 3d-monuments)
+
+- **Wrong turn:** the check for old upload scripts in `~/.3d-town-deploy.env` stopped each script that reads the file. CFR, GISint and Zeus take the host from it. The CFR uploads failed from 18:39; `tabela-cfr-local0` reported it. I had not searched for other readers.
+- **Fixed:** the check applies only when the calling script sits in a folder with `pipeline/pipeline/build.py`. `htaccess.template` was not a usable mark: CFR and GISint have one too. Two tests: an old 3d-town script stops, a script of another project reads the values.
