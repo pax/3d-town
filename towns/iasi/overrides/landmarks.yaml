@@ -140,3 +140,51 @@ palat_culturii:
     - {face: [v, 29.0, -1], along: -1.35, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
     - {face: [u, 4.7, 1], along: 35.0, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
     - {face: [u, -7.4, -1], along: 35.0, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
+
+# Brief 118: Turnul Goliei. Numbers and their evidence: docs/specs/landmarks-ten-places.md section 7.
+# Frame: u to bearing 179 (south, the street), v to the east. The passage runs along u.
+turnul_goliei:
+  model: composed
+  name: Turnul Goliei
+  outline: way/48994676
+  frame_part: way/48994676
+  suppress: [way/48994676]
+  expect: {area_m2: 152.3, angle_deg: -88.69, centroid: [547.18, 70.90]}
+  floor_m: centroid
+  height_m: 30.0          # published: 30 m (Romanian Wikipedia, Manastirea Golia)
+  eave_m: 25.0
+  openings_color: "#3E3228"
+  pieces:
+    - {id: passage, type: archway, u: [-6.9, 6.9], v: [-5.5, 5.5], h: [0, 7.0], open: [-2.0, 2.0], spring: 3.0, axis: u, color: "#C9B48C"}
+    - {id: shaft, type: box, u: [-6.9, 6.9], v: [-5.5, 5.5], h: [7.0, 24.6], color: "#C9B48C"}
+    - {id: cornice, type: box, u: [-7.5, 7.5], v: [-6.1, 6.1], h: [24.6, 25.4], color: "#D9CBA8"}
+    - {id: gallery, type: box, u: [-6.5, 6.5], v: [-5.1, 5.1], h: [25.4, 28.6], color: "#C9B48C"}
+    - {id: gallery.cornice, type: box, u: [-7.0, 7.0], v: [-5.6, 5.6], h: [28.6, 29.1], color: "#D9CBA8"}
+    - {id: roof, type: box, u: [-6.4, 6.4], v: [-5.0, 5.0], h: [29.1, 29.3], color: "#8A6A50"}
+    - {id: par.u, type: box, u: [-7.0, 7.0], v: [-5.6, -5.2], h: [29.1, 29.55], at: [[0, 0], [0, 10.8]], color: "#D9CBA8"}
+    - {id: par.v, type: box, u: [-7.0, -6.6], v: [-5.2, 5.2], h: [29.1, 29.55], at: [[0, 0], [13.6, 0]], color: "#D9CBA8"}
+    - {id: merlon.u, type: box, u: [-7.0, -6.2], v: [-5.6, -5.2], h: [29.5, 30.0], at: [[0.0, 0], [0.0, 10.8], [2.2, 0], [2.2, 10.8], [4.4, 0], [4.4, 10.8], [6.6, 0], [6.6, 10.8], [8.8, 0], [8.8, 10.8], [11.0, 0], [11.0, 10.8], [13.2, 0], [13.2, 10.8]], color: "#C9B48C"}
+    - {id: merlon.v, type: box, u: [-7.0, -6.6], v: [-3.9, -3.1], h: [29.5, 30.0], at: [[0, 0.0], [13.6, 0.0], [0, 2.2], [13.6, 2.2], [0, 4.4], [13.6, 4.4], [0, 6.6], [13.6, 6.6]], color: "#C9B48C"}
+    - {id: turret, type: turned, c: [-1.6, -6.3], n: 12, rings: [[1.7, 0.0], [1.7, 20.5]], color: "#A8704E"}
+    - {id: turret.cap, type: turned, c: [-1.6, -6.3], n: 12, rings: [[1.85, 20.5], [0.0, 22.0]], color: "#8A6A50"}
+    - {id: butt, type: box, u: [6.9, 8.1], v: [-5.7, -3.4], h: [0, 7.6], at: [[0, 0], [0, 9.1]], color: "#C9B48C"}
+    - {id: butt.roof, type: slab_v, poly: [[-5.9, 7.6], [-3.2, 7.6], [-4.55, 8.7]], u: [6.9, 8.3], at: [[0, 0], [0, 9.1]], color: "#8A6A50"}
+    - {id: portal.f.jamb, type: box, u: [6.9, 7.25], v: [-3.1, -2.4], h: [0, 5.8], at: [[0, 0], [0, 4.8]], color: "#D9CBA8"}
+    - {id: portal.f.top, type: box, u: [6.9, 7.25], v: [-3.4, 3.4], h: [5.8, 6.5], color: "#D9CBA8"}
+    - {id: portal.b.jamb, type: box, u: [-7.25, -6.9], v: [-3.1, -2.4], h: [0, 5.8], at: [[0, 0], [0, 4.8]], color: "#D9CBA8"}
+    - {id: portal.b.top, type: box, u: [-7.25, -6.9], v: [-3.4, 3.4], h: [5.8, 6.5], color: "#D9CBA8"}
+  openings:
+    - {face: [u, 6.9, 1], at: [0.0], w: 2.2, h: [20.2, 23.6], head: round, arc: 5, color: "#3E3228"}
+    - {face: [u, 6.9, 1], at: [-2.4, 2.4], w: 0.8, h: [9.6, 10.6], color: "#3E3228"}
+    - {face: [u, 6.9, 1], at: [1.6], w: 0.7, h: [15.8, 16.7], color: "#3E3228"}
+    - {face: [u, -6.9, -1], at: [0.0], w: 2.2, h: [20.2, 23.6], head: round, arc: 5, color: "#3E3228"}
+    - {face: [u, -6.9, -1], at: [-2.4, 2.4], w: 0.8, h: [9.6, 10.6], color: "#3E3228"}
+    - {face: [u, -6.9, -1], at: [1.6], w: 0.7, h: [15.8, 16.7], color: "#3E3228"}
+    - {face: [v, 5.5, 1], at: [1.5], w: 2.0, h: [20.2, 23.4], head: round, arc: 5, color: "#3E3228"}
+    - {face: [v, 5.5, 1], at: [2.0], w: 0.7, h: [13.0, 13.9], color: "#3E3228"}
+    - {face: [v, -5.5, -1], at: [1.5], w: 2.0, h: [20.2, 23.4], head: round, arc: 5, color: "#3E3228"}
+    - {face: [v, -5.5, -1], at: [2.0], w: 0.7, h: [13.0, 13.9], color: "#3E3228"}
+    - {face: [u, 6.5, 1], along: [-4.9, 4.9], n: 5, w: 1.15, h: [26.0, 28.0], head: round, arc: 5, color: "#3E3228"}
+    - {face: [u, -6.5, -1], along: [-4.9, 4.9], n: 5, w: 1.15, h: [26.0, 28.0], head: round, arc: 5, color: "#3E3228"}
+    - {face: [v, 5.1, 1], along: [-6.2, 6.2], n: 6, w: 1.2, h: [26.0, 28.0], head: round, arc: 5, color: "#3E3228"}
+    - {face: [v, -5.1, -1], along: [-6.2, 6.2], n: 6, w: 1.2, h: [26.0, 28.0], head: round, arc: 5, color: "#3E3228"}

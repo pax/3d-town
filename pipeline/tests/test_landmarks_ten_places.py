@@ -15,7 +15,7 @@ from test_landmarks_sighisoara import steep
 
 HERE = Path(__file__).parent
 OUTLINES = json.loads((HERE / "landmark_outlines_ten.json").read_text())
-KEYS = [("iasi", "palat_culturii"), ("targu-mures", "palat_culturii_tm"), ("sibiu", "catedrala_evanghelica"), ("sibiu", "turnul_sfatului")]
+KEYS = [("iasi", "palat_culturii"), ("targu-mures", "palat_culturii_tm"), ("sibiu", "catedrala_evanghelica"), ("sibiu", "turnul_sfatului"), ("iasi", "turnul_goliei")]
 BUDGET = 5000                  # one landmark (landmarks.md 1.3)
 BUDGET_TOWN = 8000             # the models of this brief in one town
 

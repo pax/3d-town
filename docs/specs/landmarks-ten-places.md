@@ -109,6 +109,33 @@ The tower is the eastern part of the outline. The passage runs along `v`, betwee
 | String courses, slit windows, belfry windows | | assumed from the photos |
 | Stair turret with a patterned cone, to 21.7 m | | OSM part |
 
+## 7. Iași, Turnul Goliei (`turnul_goliei`, way/48994676)
+
+Frame: area 152.3 m², `a` −88.69°, centroid (547.18, 70.90). `u` points south to the street (Strada Cuza Vodă), `v` to the east.
+The OSM tunnel way through the tower runs along `u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Footprint | 13.8 × 11.0 m | measured, OSM |
+| Height to the top of the parapet | 30 m | published (Romanian Wikipedia) |
+| Main cornice 25 m, arcade storey 26 … 28 m with 5 and 6 arches | | measured in proportion from photos, ±10 %; arch count of the long sides assumed |
+| Passage: 4 m wide, crown 5 m | | measured, photo, ±15 % |
+| Round brick stair turret on the west side, radius 1.7 m, to 22 m | | side measured from a photo; size ±20 % |
+| Upper windows, small square windows, gate frame, two buttresses with small roofs | | assumed from the photos |
+
+The thin rod on the roof is left out.
+
+## 8. Onești, Catedrala Ortodoxă (way/1145644476): not modelled
+
+The evidence is not sufficient, so the release keeps the 48 m block.
+
+- Wikimedia Commons has no photo of the cathedral that this brief found. Searched: the search "Catedrala Onesti" and the categories "Onești" and "Buildings in Onești".
+- The Romanian Wikipedia article "Onești" does not describe the church and shows no picture of it.
+- The orthophoto shows a dark roof with deep shadows. It does not show the number or the height of the towers.
+- OSM gives only the outline and `height=48`. No source for that number is known.
+
+A photo from two sides of the church would be enough to model it.
+
 ## 9. Photos used (Wikimedia Commons, not committed)
 
 | File | Author | Licence |
@@ -127,3 +154,6 @@ The tower is the eastern part of the outline. The passage runs along `v`, betwee
 | RO SB Council tower.jpg | Andrei Stroe | CC BY-SA 4.0 |
 | TurnulSfatuluiDinSibiuVazutDinTurnulCatedraleiEvanghelice CB1.jpg | Catalin Bogdan | CC BY-SA 3.0 |
 | Turnul Sfatului din Piata Mica, Sibiu.JPG | Fanstep | CC BY-SA 3.0 ro |
+| Turn clopotniță Golia (2).jpg | Manole Alexandru | CC BY-SA 4.0 |
+| Golia Tower Iaşi 1.JPG | Argenna | CC BY-SA 3.0 |
+| RO IS Iasi Golia tower 1.jpeg | Andrei Stroe | CC BY 3.0 |
