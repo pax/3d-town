@@ -1,0 +1,31 @@
+id: onesti
+name: Onești
+centre: {lon: 26.76083, lat: 46.24941}   # Primăria (way/350890439), brief 114; OSM maps no civic square
+size_m: 1500         # 3 x 3 tiles of 500 m. Biserica Evanghelică Română (way/212308495) is outside (report 112)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # natural=wood and landuse=forest cover 5.1 % of the window (measured, brief 114)
+eubucco_region: RO21
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 55, zoom: 2.0, cx: 90, cz: 420}   # brief 114: the blocks between the Primăria and Catedrala Ortodoxă (the cathedral is 50 m from the south edge)
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 26.1 %, under 90 % (measured, report 112)
+eubucco_fill: true       # 15.5 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+
+# Brief 114: machine outlines on squares, road areas and parks that are no building (reviewed against the pinned orthophoto).
+eubucco_fill_skip:
+  ids:
+    "64c34d15b9d147b5-0": "park lawn"
+    "4f4921e542024ff5-0": "shadow beside tents in a park"
+    "bf3ec26959c443e3-0": "orange huts or tents in a park"
+    "cccd5584d8994716-0": "terrace umbrellas"
+    "850975a0bc994a88-0": "street"
+    "bf7af0ab8a8d4de4-0": "street between houses"
+    "f8ef8bf15a214dbe-0": "empty parking"
+    "309abc25db874969-0": "empty parking"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}
