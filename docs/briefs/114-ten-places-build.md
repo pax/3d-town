@@ -21,7 +21,7 @@
 | C | `radauti` | Rădăuți | 47.84510, 25.91642 | 1500 | on / on | RO21 | 64 % fill buildings |
 | C | `onesti` | Onești | 46.24941, 26.76083 | 1500 | on / on | RO21 | |
 
-`tile_m: 500`, `buffer_m: 0`, terrain `gedtm30`, the aerial stage on (`roof_colour`, `trees`, `yard_green`), the layer list of Ploiești. `forest` where a wood lies in the window. You may move a centre by at most 150 m if a named building is cut; say why.
+`tile_m: 500` (Iași, Brăila and Galați: 400, because the engine needs an odd number of tiles and 2000 / 500 is even), `buffer_m: 0`, terrain `gedtm30`, the aerial stage on (`roof_colour`, `trees`, `yard_green`), the layer list of Ploiești. `forest` where a wood lies in the window. You may move a centre by at most 150 m if a named building is cut; say why.
 
 Group C needs `eubucco_fill_roofs: pitched` (brief 113) and starts after its merge. Groups A and B start without it. The author tells you when it is merged; then merge the branch he names, set the key in your fill places and rebuild.
 
