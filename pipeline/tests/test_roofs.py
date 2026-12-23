@@ -105,6 +105,15 @@ def solved():
     return out
 
 
+@pytest.mark.parametrize("at", [(0, 0), (4400, -5700), (-20000, 20000)])
+@pytest.mark.parametrize("tags", [None, {"roof:shape": "gabled"}])
+def test_a_roof_far_from_the_scene_origin_is_whole(at, tags):
+    """The half-plane of the cut reached 3 km from the origin: 40 % of the cut roofs of the 15 km scenes lost faces."""
+    x, y = at
+    res = build([house(1, box(x, y, x + 24, y + 40), 12.0, *([tags] if tags else []))])[0]
+    assert res.shape in ("skeleton_cut", "gabled") and check_result(res, 12.0, tags=bool(tags)) is None
+
+
 @pytest.mark.parametrize("name", [c[0] for c in CASES])
 @pytest.mark.parametrize("h", [4.0, 9.0, 16.0, 30.0])
 def test_roof_checks_r1_to_r6(solved, name, h):

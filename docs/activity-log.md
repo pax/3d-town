@@ -1547,3 +1547,16 @@
 - **Decided:** a hand-written page, not a page generated from this log, because the log is too technical for the public. Cost: each new entry is manual. The days follow the commit dates; some entries of this log carry another date (the first upload: commit 2026-12-15, log 2026-12-16).
 - **Decided:** the page leaves out Brașov MTB (Trailforks lines), the owner's tracks and the friends layer, because they are private. It also leaves out work that is not merged.
 - **Measured:** 36 places in the menu; about 124,000 buildings without the overlapping scenes; 1,079 commits, merges included. The work folder on the external volume holds about 4,000 screenshots: use them for later pictures.
+
+### 2026-12-23 — Missing roof faces in the large scenes; a message while the next scene loads
+- **Done:** the owner saw open roofs in the port scene. `roofs._half_plane` reached 3 km from the scene origin, so a roof with a cut top lost faces farther out. The half-plane now reaches the building (`_reach`); the value stays 3 km for a scene within 2 km of its origin, so small scenes keep their bytes. A test builds a roof at three distances; the old code fails it. The viewer shows "Se încarcă scena…" 0.6 s after an automatic change of the open scene.
+- **Measured (tile mesh, roof area against wall feet, buildings over 20 m²):** under 90 % covered before: port 2,633 of 20,410, Mamaia 4,276 of 15,855, Petromidia 224, `brasov-mtb` and `brasov-trasee` 2,537 each, Piatra Craiului 711, Bucegi 133, Făgăraș mountains 35, Poiana Brașov 23; 26 other scenes 0. After: 0 in the port, Mamaia and Petromidia. The same fault made roofs flat without a trace: 2,983 in the port and 452 in Mamaia are pitched again.
+- **Measured (change Mamaia to port, headless):** the still stays 1.8 s without a network limit and 18.9 s at 20 Mbit/s.
+- **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
+- **Decided:** no faster change now: brief 120 edits the same viewer files.
+
+### 2026-12-23 — Constanța: six landmarks from photos; the casino in the port scene
+- **Done:** the owner saw a plain block for the casino in `constanta-port`: its mesh was only in the scene `constanta`. Both scenes now read the same `.npz` files. New models in `experiments/constanta-landmarks/`: Moscheea Carol I, the museum in Piața Ovidiu, Palatul Administrativ, Monumentul Victoriei, the Ovid statue, Lupa Capitolina (456 to 3,487 triangles each). Mountain scenes rebuilt with the roof fix: 0 roofs under 90 % in all five.
+- **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
+- **Decided:** each scene has its own `elevation_m`: the terrain sources (GEDTM30, GLO30) differ by up to 3 m at the mosque. The photos have unknown authors: used for measuring only, not in git.
+- **Checked:** pictures in both scenes; the Victory monument stands on the axis of its plaza in the aerial photo. The port build with the landmarks moves the photo fit by 0.25 m, so some roof colours differ from the build before.
