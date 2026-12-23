@@ -6,7 +6,7 @@ centre: {lon: 25.80296, lat: 46.3592}
 size_m: 1500         # 3 x 3 tiles of 500 m (brief 119)
 tile_m: 500
 buffer_m: 0          # a tiled scene has no context ring
-forest: false        # no natural=wood or landuse=forest way in the window (measured)
+forest: false        # wood covers 0.2 % of the window (measured, report 119): not worth a forest layer
 eubucco_region: RO12   # Harghita county
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
