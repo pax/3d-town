@@ -392,6 +392,12 @@
 - **Decided (overseer):** build the four (brief 32). Shift the Timișoara scene 100 m south so that the Orthodox Cathedral enters it (2 more buildings, none lost; reversible). The Iași change (2 km scene, 16 tiles, for the Palace of Culture 308 m outside) waits for the owner: it grows the town by 78%.
 - **Not checked by the author:** whether the generator accepts a relation or a group parent as an outline; four more candidates with a published height whose photos were not viewed (Franciscan church and Unitarian church in Cluj, Hunchiar mosque, Iași Palace of Culture).
 
+### 2026-12-23 — Ten places and Șona on the preview host (session 3d-worker-2312)
+
+- **Done:** pushed `main` (47 commits, `9bca4e2`). Uploaded eleven releases with `--towns-only`: 226 files, 163 MB raw. A second dry run found 0 different files. Backup on the host: `3d-town-backup-20261223-1732`.
+- **Hard:** the first dry run would send the release folders as symlinks. The release folders in `viewer/public/towns/` are links to the external volume, and rsync runs with `-l`. `TOWN3D_TOWNS_DIR` on the real folders solved it. Nothing wrong was sent.
+- **Decided:** no viewer and no menu in this upload, because the live viewer comes from `mesh-look`. Cost: the eight new places open by address only. Not checked: the pages on the host in a browser (the site asks for a login).
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
@@ -1394,6 +1400,7 @@
 - **Assumed:** all crane heights, the crest (5 m) and the slope (1 to 1.5).
 - **Measured:** `overview.glb` +38 KB gzip; release 144 → 146 MB; `buildings.json` unchanged by the cranes. A `constanta` build and three fixtures keep their bytes without the keys (agent).
 - **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
+- **Uploaded (2026-12-23, 17:33, owner's yes):** only `constanta-port`, after the upload of session 3d-worker-2312. 175 files, 42.4 MB sent; the second dry run sends 0. Manifests of the other towns, the menu and the page are the same before and after. Host backup `3d-town-backup-20261223-1733`. The viewer was not sent: the live one comes from branch `mesh-look` and has this code.
 
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 
