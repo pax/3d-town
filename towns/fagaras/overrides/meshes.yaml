@@ -18,4 +18,4 @@ catedrala-fagaras:
   elevation_m: 429.6
   height_m: 50                   # with the cross; published (local press, 2015)
   eave_m: 16
-  replaces: [way/403871217, way/1211352461]      # the second is the south kiosk, which the model holds
+  replaces: [way/403871217]
