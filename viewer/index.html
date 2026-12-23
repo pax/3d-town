@@ -26,6 +26,8 @@
     </div>
     <div id="town-shade"></div>
   </header>
+  <!-- Brief 117: the last picture of the scene before an automatic change. It runs before the first paint, so that the map does not blink. -->
+  <script>try { var s = JSON.parse(sessionStorage.getItem('joined-still')); if (s && s.hash === location.hash) { var i = new Image(); i.id = 'join-still'; i.alt = ''; i.decoding = 'sync'; i.src = s.img; document.body.appendChild(i); document.getElementById('town-name').textContent = s.name; document.documentElement.classList.add('joining'); } } catch (e) {}</script>
 
   <nav id="controls" aria-label="Comenzi hartă">
     <button id="btn-compass" type="button" aria-label="Orientare spre nord" title="Orientare spre nord">

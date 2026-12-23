@@ -7,6 +7,8 @@ export interface IndexEntry {
   name: string;
   draft?: boolean;
   related?: string[];
+  /** Brief 117: neighbour scenes that load as one place. */
+  joins?: string[];
 }
 
 /** The facts of a scene that a jump needs: from its manifest. */
