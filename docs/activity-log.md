@@ -409,6 +409,12 @@
 - **Done:** pushed `main` (`ba92de2`), uploaded the viewer and the menu. The host lists 34 places, and each has a manifest. `petromidia` stays a draft. Backup on the host: `3d-town-backup-20261223-1828`.
 - **Checked:** 210 viewer tests; e2e with the merged viewer on Galați, Sibiu, Târgu Mureș and Herculane: 0 fail. The other six places had their e2e run with the viewer before the merge of `mesh-look`. The live pages were not opened in a browser (login).
 
+### 2026-12-23 — Petromidia reads as a refinery (brief 116, contract v2.54, session 3d-worker-2312)
+
+- **Done:** 117 light round tanks, 24 open basins as rims, 7 chimneys, 5 flare towers, 1 cooling tower, 22 spheres, 210 vessels, roof colour from the MApN photo (12 requests, 159 MB). 1,899 buildings, first view 0.90 MB, release 6.61 MB gzip. Without the new keys `fixture-py` and `fagaras-combinat` keep their bytes.
+- **Hard:** the tallest chimney is not in OSM, and four flare towers are in OSM only as triangular "buildings". The e2e failed 10 checks: from the home view 626 of 1,134 OSM buildings cannot be selected, because the overview has no small buildings. The script now looks at the building first: 172 pass, 0 fail; Sibiu 209 pass, 0 fail.
+- **Decided:** the objects come from a reviewed list, like the cranes, because the OSM positions are not good enough. All heights of listed objects are assumed: no known height calibrates the shadows. Large tanks are white also where the photo shows rust.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
