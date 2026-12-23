@@ -140,3 +140,60 @@ catedrala_evanghelica:
     - {face: [v, 6.0, 1], along: -15.9, h: 36.0, r: 2.1, color: "#2E3036", rim: "#C9AE62"}
     - {face: [u, -21.4, -1], along: 0.5, h: 36.0, r: 2.1, color: "#2E3036", rim: "#C9AE62"}
     - {face: [u, -10.4, 1], along: 0.5, h: 36.0, r: 2.1, color: "#2E3036", rim: "#C9AE62"}
+
+# Frame: u to bearing 120, v to bearing 30. The tower is the eastern part of the outline; the passage runs along v.
+turnul_sfatului:
+  model: composed
+  name: Turnul Sfatului
+  outline: way/40253784
+  frame_part: way/40253784
+  suppress: [way/40253784]
+  expect: {area_m2: 129.3, angle_deg: -30.17, centroid: [28.62, 102.23]}
+  floor_m: centroid
+  height_m: 45.0          # OSM height 45
+  eave_m: 35.6
+  openings_color: "#4A3C30"
+  pieces:
+    - {id: base, type: archway, u: [-2.2, 7.7], v: [-4.2, 4.2], h: [0, 9.0], open: [0.4, 5.2], spring: 3.4, axis: v, color: "#E8E4D8"}
+    - {id: shaft, type: box, u: [-2.2, 7.7], v: [-4.2, 4.2], h: [9.0, 35.6], color: "#E8E4D8"}
+    - {id: band15, type: box, u: [-2.35, 7.85], v: [-4.35, 4.35], h: [15.5, 15.75], color: "#CFC8B4"}
+    - {id: band21, type: box, u: [-2.35, 7.85], v: [-4.35, 4.35], h: [21.0, 21.25], color: "#CFC8B4"}
+    - {id: band26, type: box, u: [-2.35, 7.85], v: [-4.35, 4.35], h: [26.5, 26.75], color: "#CFC8B4"}
+    - {id: band31, type: box, u: [-2.35, 7.85], v: [-4.35, 4.35], h: [31.8, 32.05], color: "#CFC8B4"}
+    - {id: cornice, type: box, u: [-2.7, 8.2], v: [-4.7, 4.7], h: [35.2, 35.9], color: "#4A4E50"}
+    - {id: skirt, type: mansard, u: [-2.6, 8.1], v: [-4.6, 4.6], inset: [2.6, 1.6], h: [35.9, 37.8], color: "#4A4E50"}
+    - {id: bulb, type: turned, c: [2.75, 0.0], n: 8, rings: [[2.7, 37.6], [3.4, 38.6], [3.5, 39.5], [2.9, 40.7], [1.6, 41.5], [0.6, 41.9]], color: "#4A4E50"}
+    - {id: neck, type: turned, c: [2.75, 0.0], n: 8, rings: [[0.55, 41.8], [0.55, 42.5], [0.2, 42.7]], color: "#4A4E50"}
+    - {id: ball, type: turned, c: [2.75, 0.0], n: 6, rings: [[0.1, 43.1], [0.4, 43.4], [0.1, 43.7]], color: "#B89B5E"}
+    - {id: spike, type: spire, u: [2.62, 2.88], v: [-0.13, 0.13], h: [42.6, 45.0], color: "#4A4E50"}
+    - {id: gate, type: box, u: [-7.7, -2.2], v: [-4.2, 4.2], h: [0, 9.5], color: "#E6D9AE"}
+    - {id: gate.roof, type: slab_v, poly: [[-4.4, 9.5], [4.4, 9.5], [4.4, 14.0]], u: [-7.7, -2.2], color: "#A9503A"}
+    - {id: turret, type: turned, c: [-3.5, 3.3], n: 8, rings: [[0.6, 8.0], [1.35, 10.0], [1.35, 17.7]], color: "#E8E4D8"}
+    - {id: turret.roof, type: turned, c: [-3.5, 3.3], n: 8, rings: [[1.6, 17.7], [0.0, 21.7]], color: "#4E6B50"}
+    - {id: turret.band, type: turned, c: [-3.5, 3.3], n: 8, rings: [[1.42, 18.3], [1.05, 19.0]], color: "#C9AE62"}
+  openings:
+    - {face: [v, -4.2, -1], at: [2.75], w: 1.3, h: [32.4, 34.8], head: round, color: "#4A3C30"}
+    - {face: [v, -4.2, -1], at: [2.75], w: 0.45, h: [12.0, 13.3], color: "#4A3C30"}
+    - {face: [v, -4.2, -1], at: [2.75], w: 0.45, h: [18.0, 19.3], color: "#4A3C30"}
+    - {face: [v, -4.2, -1], at: [2.75], w: 0.45, h: [23.5, 24.8], color: "#4A3C30"}
+    - {face: [v, 4.2, 1], at: [2.75], w: 1.3, h: [32.4, 34.8], head: round, color: "#4A3C30"}
+    - {face: [v, 4.2, 1], at: [2.75], w: 0.45, h: [12.0, 13.3], color: "#4A3C30"}
+    - {face: [v, 4.2, 1], at: [2.75], w: 0.45, h: [18.0, 19.3], color: "#4A3C30"}
+    - {face: [v, 4.2, 1], at: [2.75], w: 0.45, h: [23.5, 24.8], color: "#4A3C30"}
+    - {face: [u, -2.2, -1], at: [0.0], w: 1.3, h: [32.4, 34.8], head: round, color: "#4A3C30"}
+    - {face: [u, -2.2, -1], at: [0.0], w: 0.45, h: [12.0, 13.3], color: "#4A3C30"}
+    - {face: [u, -2.2, -1], at: [0.0], w: 0.45, h: [18.0, 19.3], color: "#4A3C30"}
+    - {face: [u, -2.2, -1], at: [0.0], w: 0.45, h: [23.5, 24.8], color: "#4A3C30"}
+    - {face: [u, 7.7, 1], at: [0.0], w: 1.3, h: [32.4, 34.8], head: round, color: "#4A3C30"}
+    - {face: [u, 7.7, 1], at: [0.0], w: 0.45, h: [12.0, 13.3], color: "#4A3C30"}
+    - {face: [u, 7.7, 1], at: [0.0], w: 0.45, h: [18.0, 19.3], color: "#4A3C30"}
+    - {face: [u, 7.7, 1], at: [0.0], w: 0.45, h: [23.5, 24.8], color: "#4A3C30"}
+    - {face: [v, -4.2, -1], at: [-6.3, -3.9], w: 1.1, h: [5.6, 7.6], head: round, color: "#4A3C30"}
+    - {face: [v, -4.2, -1], at: [-5.0], w: 2.6, h: [0.0, 3.8], head: round, arc: 5, color: "#3A2E26"}
+    - {face: [v, 4.2, 1], at: [-6.3, -3.9], w: 1.1, h: [5.6, 7.6], head: round, color: "#4A3C30"}
+    - {face: [v, 4.2, 1], at: [-5.0], w: 2.6, h: [0.0, 3.8], head: round, arc: 5, color: "#3A2E26"}
+  clocks:
+    - {face: [v, -4.2, -1], along: 2.75, h: 29.4, r: 1.5, color: "#6FA8A0", rim: "#2E3036"}
+    - {face: [v, 4.2, 1], along: 2.75, h: 29.4, r: 1.5, color: "#6FA8A0", rim: "#2E3036"}
+    - {face: [u, -2.2, -1], along: 0.0, h: 29.4, r: 1.5, color: "#6FA8A0", rim: "#2E3036"}
+    - {face: [u, 7.7, 1], along: 0.0, h: 29.4, r: 1.5, color: "#6FA8A0", rim: "#2E3036"}

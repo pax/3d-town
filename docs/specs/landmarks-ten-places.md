@@ -92,6 +92,23 @@ OSM maps this church with 21 `building:part` ways. The model takes its plan and 
 
 Not modelled: the tracery, the portal carvings, the statue in front, the true tile pattern (the model has diamonds).
 
+## 6. Sibiu, Turnul Sfatului (`turnul_sfatului`, way/40253784)
+
+Frame: area 129.3 m², `a` −30.17°, centroid (28.62, 102.23). `u` runs along the gate house (bearing 120°), `v` points to bearing 30°.
+The tower is the eastern part of the outline. The passage runs along `v`, between Piața Mare and Piața Mică.
+
+| Number | Value | Label |
+|---|---|---|
+| Tower footprint | 9.9 × 8.4 m at u −2.2 … 7.7 | measured, OSM part |
+| Gate house | u −7.7 … −2.2, walls 9.5 m, roof to 14 m | OSM part (14 m), walls assumed |
+| Cornice of the white shaft | 35.6 m | OSM part, not checked |
+| Total height | 45 m | OSM `height`, not checked |
+| Onion dome: skirt, bulb to 41.9 m, neck, ball, spike | | measured in proportion from a photo, ±20 % |
+| Clock: centre 29.4 m, radius 1.5 m, four faces | | measured, photo, ±15 % |
+| Passage: 4.8 m wide, crown 5.8 m | | assumed from a photo |
+| String courses, slit windows, belfry windows | | assumed from the photos |
+| Stair turret with a patterned cone, to 21.7 m | | OSM part |
+
 ## 9. Photos used (Wikimedia Commons, not committed)
 
 | File | Author | Licence |
@@ -107,3 +124,6 @@ Not modelled: the tracery, the portal carvings, the statue in front, the true ti
 | Biserica Evanghelica Sibiu, vazuta din turnul Sfatului..JPG | Andreescu N. Stefan | CC BY-SA 3.0 ro |
 | Nagyszeben, evangélikus székesegyház 2023 01.jpg | Attila Terbócs | CC BY-SA 4.0 |
 | Hermannstadt (Sibiu)-Evangelical parish church-06ESD.jpg | Rikki Mitterer | CC BY-SA 4.0 |
+| RO SB Council tower.jpg | Andrei Stroe | CC BY-SA 4.0 |
+| TurnulSfatuluiDinSibiuVazutDinTurnulCatedraleiEvanghelice CB1.jpg | Catalin Bogdan | CC BY-SA 3.0 |
+| Turnul Sfatului din Piata Mica, Sibiu.JPG | Fanstep | CC BY-SA 3.0 ro |
