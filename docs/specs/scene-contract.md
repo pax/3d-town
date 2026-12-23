@@ -143,12 +143,13 @@ Add to `town.yaml`:
 eubucco_transfer: false   # optional. true: area-weighted EUBUCCO height for outlines without a one-to-one match
 eubucco_fill: false       # optional. true: EUBUCCO footprints that overlap no OSM building enter the scene
 eubucco_fill_skip: {on_water: true, ids: {<EUBUCCO id>: note}}   # optional (v2.46): drop fill footprints that are no building (ships)
+eubucco_fill_roofs: pitched   # optional (v2.49): clean outlines and pitched roofs for fill buildings
 ```
 
 Add to the `buildings.json` record list:
 
 - `osm` is `null` for a building that comes from EUBUCCO only. Then `source` is `{"dataset": "EUBUCCO v0.2", "id": "<EUBUCCO id>"}`. The field `source` is absent for all other buildings. The viewer must not build an OSM link or a `s=way/...` URL from a null `osm`; it uses the `fid`.
-- A EUBUCCO-only building has `roof_shape: "flat"` and `height_source.footprint: "EUBUCCO, no OSM building"`.
+- A EUBUCCO-only building has `roof_shape: "flat"` (not with `eubucco_fill_roofs`, v2.49) and `height_source.footprint: "EUBUCCO, no OSM building"`.
 
 Add a row to the `height_method` table, after `eubucco_estimate`:
 
@@ -659,3 +660,10 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 ## v2.46: machine footprints on water (2026-12-23)
 
 - **`town.yaml`: `eubucco_fill_skip`** (optional, needs `eubucco_fill`). `on_water: true` drops an EUBUCCO fill footprint with at least half of its area on the sea or an OSM water polygon. `ids` drops reviewed footprints, each with a note; an id that is not in the scene stops the build. OSM buildings are never dropped. Without the key the bytes stay as before.
+
+## v2.49: pitched roofs for fill buildings (brief 113, 2026-12-23)
+
+- **`town.yaml`: `eubucco_fill_roofs: pitched`** (optional, needs `eubucco_fill: true`). Any other value stops the build. Without the key the bytes stay as before.
+- **Outline.** A fill outline without a hole, of at most 400 m², with an area of at least 0.80 of its minimum rotated rectangle, becomes that rectangle. The rectangle keeps its centre and takes the area of the outline. The pipeline cuts away OSM outlines, OSM parts, earlier fill outlines and the part outside the scene. If the cut takes more than 10 % of the rectangle, the simplified outline stays.
+- **Roof.** A rectangle takes its roof from the rules of `roofs.md`. Another fill outline takes it only when the aerial stage gives a trusted `red` or `brown` colour; else its roof stays flat.
+- **Records.** `roof_shape` of a fill building can be any value of the roof rules. `source`, `osm: null`, `height_m`, `height_method`, `height_source` and the order of the records do not change.
