@@ -82,7 +82,8 @@ Several sessions build and upload from their own worktrees. The script therefore
 - **After an upload from a branch, merge the branch soon.** Until then, no other branch can replace that part.
 - Merge with a merge commit. A squash or a rebase gives new commits, and the check then refuses the upload.
 - After an upload, the script copies the sent towns to the main checkout. It leaves a linked folder and a newer copy as they are, and prints a note.
-- **Limit:** a worktree made before this change has the old script, without the check. Merge `main` into it before you upload from it.
+- **Old worktrees:** the settings file `~/.3d-town-deploy.env` stops a `deploy.sh` that does not have this check, and says so. Merge `main` into the branch, then try again. Keep that block when you edit the file (`scripts/deploy.env.example`).
+- **Limit:** a direct `rsync` or `scp` to the host has no check. Always use the script.
 
 ## Upload
 

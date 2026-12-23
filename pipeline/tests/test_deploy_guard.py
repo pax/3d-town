@@ -66,7 +66,7 @@ def deploy(site, *flags):
 
 
 def live(site):
-    return json.loads((site / "host/towns/demo/buildings.json").read_text())["t"]
+    return json.loads((site / "host/towns/demo/buildings.json").read_text()).get("t")
 
 
 TOWN = ("--towns-only", "--towns", "demo")
@@ -177,6 +177,23 @@ def test_pages(site):
     (page / "index.html").write_text("edited")
     r = deploy(site, "--pages", "demo")
     assert r.returncode != 0 and "not committed" in r.stdout and (site / "host/demo/index.html").read_text() == "page"
+
+
+def test_the_settings_file_stops_an_old_script(site):
+    settings = site / "settings.env"
+    shutil.copy(REPO / "scripts/deploy.env.example", settings)
+    settings.write_text(settings.read_text().replace("USER@HOST:PATH/OF/SITE/", f"{site}/host/"))
+    env = {**os.environ, "TOWN3D_DEPLOY_ENV": str(settings), "TOWN3D_TOWNS_DIR": f"{site}/towns", "TMPDIR": str(site)}
+    env.pop("TOWN3D_LIVE_CHECK", None)
+    script = site / "repo/scripts/deploy.sh"
+    run = lambda: subprocess.run(["bash", str(script), "--go", *TOWN], env=env, capture_output=True, text=True)
+    new = script.read_text()
+    script.write_text(new.replace("TOWN3D_LIVE_CHECK=1\n", ""))
+    r = run()
+    assert r.returncode != 0 and "out of date" in r.stderr and not (site / "host").exists()
+    script.write_text(new)
+    r = run()
+    assert r.returncode == 0 and live(site) is None, r.stderr
 
 
 def test_a_contract_version_is_used_once():

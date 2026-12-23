@@ -359,7 +359,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Looks normal, mesh and clay on the monument pages and in all scenes (activity log, 2026-12-23).
 - [x] Merge `mesh-look` to `main` and push (owner's yes, 2026-12-23).
 - [x] Uploads cannot go back: `scripts/deploy.sh` compares each part with the live site (`docs/deploy.md`, "The live version check").
-- [ ] Worktrees made before 2026-12-23 still have the old `deploy.sh` without the check. Merge `main` into them, or remove the finished ones. A stricter way: rename the target variable in `~/.3d-town-deploy.env`, so that an old script finds no target.
+- [x] Worktrees made before 2026-12-23 have the old `deploy.sh` without the check: the settings file `~/.3d-town-deploy.env` now stops them with a message (owner's yes, 2026-12-23).
 - [ ] Looks: measure the frame rate on a real phone (Brașov, mesh).
 - [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
