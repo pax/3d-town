@@ -1391,6 +1391,7 @@
 - **Assumed:** all crane heights, the crest (5 m) and the slope (1 to 1.5).
 - **Measured:** `overview.glb` +38 KB gzip; release 144 → 146 MB; `buildings.json` unchanged by the cranes. A `constanta` build and three fixtures keep their bytes without the keys (agent).
 - **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
+- **Uploaded (2026-12-23, 17:33, owner's yes):** only `constanta-port`, after the upload of session 3d-worker-2312. 175 files, 42.4 MB sent; the second dry run sends 0. Manifests of the other towns, the menu and the page are the same before and after. Host backup `3d-town-backup-20261223-1733`. The viewer was not sent: the live one comes from branch `mesh-look` and has this code.
 
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 
