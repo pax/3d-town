@@ -234,7 +234,7 @@ def tomis():
     """Grădina Tomis, an open-air theatre. OSM draws the whole site as one building. The orthophoto (MApN AIGA) shows a tall narrow building along the north-east edge
     (41 x 6.5 m, M) and an open sand floor. Height of the building: EUBUCCO, 16.7 m for the whole outline (estimated). The low wall round the floor is assumed."""
     N = "theatre"; o = np.array([-718.9, 252.4]); P = ccw(np.array([[-751.88, 252.39], [-749.97, 244.71], [-742.8, 233.94], [-728.74, 222.38], [-726.63, 228.28], [-687.07, 244.19], [-686.47, 251.42], [-712.26, 283.12], [-717.53, 280.12], [-719., 282.45], [-724.65, 278.47], [-744.37, 251.52]]) - o)
-    P = ccw(np.array(Polygon(P).intersection(shapely.box(-749.5 - o[0], -99, 99, 99)).exterior.coords)[:-1])      # the scene `constanta` ends at x = -750, and a mesh must lie inside
+    P = ccw(np.array(Polygon(P).intersection(shapely.box(-748.6 - o[0], -99, 99, 99)).exterior.coords)[:-1])      # the scene `constanta` ends at x = -750, and a mesh site (0.3 m wider) must lie 1 m inside
     a, b = np.array([-686.47, 251.42]) - o, np.array([-712.26, 283.12]) - o; d = (b - a) / np.linalg.norm(b - a); v = np.array([-d[1], d[0]]) * 6.5; block = ccw(np.array([a, b, b + v, a + v])); prism(N, block, DEEP, 16.4, "#d9d2c2", top=False); add(N, cap(block, 16.4), "#a5a39c")
     q = Polygon(P).buffer(-.35, join_style="mitre").difference(Polygon(block)); q = max(getattr(q, "geoms", [q]), key=lambda g: g.area); add(N, cap(q, .3), "#d8cba6")
     w = Polygon(P).difference(q).difference(Polygon(block))

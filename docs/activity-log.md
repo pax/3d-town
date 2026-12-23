@@ -1555,6 +1555,13 @@
 - **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
 - **Decided:** no faster change now: brief 120 edits the same viewer files.
 
+### 2026-12-24 — Grădina Tomis as an open-air theatre; `brasov-mtb` with whole roofs
+- **Done:** a seventh model in `experiments/constanta-landmarks/`. OSM draws the whole theatre as one building, and EUBUCCO gives it 16.7 m. The orthophoto shows one narrow building (41 × 6.5 m) and an open sand floor. `brasov-mtb`: new base build and `pipeline mtb` with the trail file of the owner; no request to Trailforks.
+- **Measured:** `brasov-mtb` has 0 of 23,765 roofs under 90 % of the outline (before: 2,537); 259 bike routes with the same name, link and length as before. Port build 968 s, Constanța 54 s.
+- **Assumed:** the narrow building has the full EUBUCCO height; the wall round the floor is 2.2 m.
+- **Hard:** the first build of `constanta` left the model out without an error, because the outline passes the scene edge by 1.9 m. A picture showed it. The site must also lie 1 m inside the edge, so a first cut at -749.5 m failed too. The model is now cut at x = -748.6 m. Look for "outside this scene" in the build log after a new mesh.
+- **Hard:** three other port roofs changed between flat and pitched. No solver timeout. Probable cause, not proven: the fit of the aerial photo moves a little when a building changes, and these roofs are at the limit.
+
 ### 2026-12-23 — Constanța: six landmarks from photos; the casino in the port scene
 - **Done:** the owner saw a plain block for the casino in `constanta-port`: its mesh was only in the scene `constanta`. Both scenes now read the same `.npz` files. New models in `experiments/constanta-landmarks/`: Moscheea Carol I, the museum in Piața Ovidiu, Palatul Administrativ, Monumentul Victoriei, the Ovid statue, Lupa Capitolina (456 to 3,487 triangles each). Mountain scenes rebuilt with the roof fix: 0 roofs under 90 % in all five.
 - **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
