@@ -718,3 +718,9 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **Requirement:** both scenes are schema 2 releases in EPSG:3844, and each manifest has `origin.east`, `origin.north` and `origin.elevation`.
 - **Viewer:** it draws the overview of a joined scene beside the open scene. The box of the open scene wins an overlap. When the view centre rests more than 150 m outside the open scene, the neighbour becomes the open scene at the same point.
 - No release changes. A viewer without this version ignores the field.
+
+## v2.56: one ground photo over joined scenes (brief 120, 2026-12-24)
+
+- **`town.yaml`:** `aerial.ground_gain: [r, g, b]`, optional, only with `ground_grade: neutral`. It is a fixed white balance in place of the measured one. `files.ortho.grade.gain` holds it. Joined scenes use one gain.
+- **Viewer:** it draws `files.ortho` of a joined scene with the strength and the saturation of the open scene, only while the photo of the open scene is shown. It loads no tile photo of a joined scene.
+- **Touch devices:** the viewer does not load the photo of a joined scene (graphics memory; not measured on a real phone).

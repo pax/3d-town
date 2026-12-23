@@ -1744,7 +1744,8 @@ async function start(): Promise<void> {
       renderer.render(scene, cam.camera);
     },
     groundHeight: (meshes, x, z) => heightOn(meshes, x, z, 10_000, NaN),
-    photoOn: () => orthoReady,
+    // a second photo can take 100 to 180 MB of graphics memory: not on a touch device (no real phone was measured)
+    photoOn: () => orthoReady && !window.matchMedia('(pointer: coarse)').matches,
   });
 
   // ---- go ----
