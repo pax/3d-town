@@ -78,7 +78,7 @@ For a later model of the cathedral (Catedrala Sf. Ioan Botezătorul): 37 gives t
 | Facade | Outside | Courtyard side (top / middle / ground) | Pictures |
 |---|---|---|---|
 | Gate side (ESE) | one row of 4 + 3, and the door | 6 / 7 / 7, and the passage | 08, 15; 11 |
-| South | 5 with pediments, 6 below | loggia, seven arches on two storeys | 06, 34; 09, 10 |
+| South | 5 with pediments, 6 below | loggia, seven arches on two storeys over a plain ground floor with pillars and one door | 06, 34; 09, 10 |
 | West | 5 with pediments, 1 low | 3 / 3 / 0, a door and a small balcony | 06, 34; 10, 18 |
 | North | 2 (one part), none (other part) | 6 / 8 / 8, and a door | 09, 16; 11, 18 |
 
@@ -104,7 +104,7 @@ For a later model of the cathedral (Catedrala Sf. Ioan Botezătorul): 37 gives t
 
 Not run: viewer `pnpm test` (no viewer change), a real phone, a town build with the mesh.
 
-Size: page GLB 555,432 bytes, 18,821 triangles (monument 9,975; the rest is surroundings); `trees.json` 31 KB.
+Size: page GLB 557,888 bytes, 18,943 triangles (monument about 10,100; the rest is surroundings); `trees.json` 31 KB.
 
 ## How the model can stand in the town scene `fagaras` (not done)
 

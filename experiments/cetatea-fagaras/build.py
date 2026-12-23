@@ -161,7 +161,8 @@ def loggia(a, b, m):
         for i in range(k): c = a + t * (.8 + w * (i + .5)); panel("castle", c, m, w - .9, z0, z0 + 3.7, DARK, .06, .5, 7)
         for i in range(k + 1): c = a + t * (.8 + w * i) + m * .25; prism("castle", ngon(c, .3, 8), z0 - .2, z0 + 2.2, WHITE)
         q = [a + t * .5, b - t * .5, b - t * .5 + m * .55, a + t * .5 + m * .55]; prism("castle", q, z0 - .5, z0 - .1, FRAME); prism("castle", q, z0 + .9, z0 + 1.05, FRAME)
-    for i in range(k): panel("castle", a + t * (.8 + w * (i + .5)), m, w - 1.3, .2, 3.4, DARK, .06, .5)
+    for i in range(k + 1): c = a + t * (.8 + w * i) + m * .3; prism("castle", ngon(c, .5, 8), 0, 5.2, WHITE)      # the ground floor is a plain wall with pillars and one door (view 09)
+    panel("castle", a + t * (.8 + w * (k - .5)), m, 1.7, .1, 2.9, DARK, .06, .5)
 
 
 # ---------------------------------------------------------------- towers
