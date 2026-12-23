@@ -327,7 +327,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Cazinoul Constanța, next: a photo of the sea side after the restoration, to check the east bay and the ground-floor doors. (In the `constanta` release and uploaded, 2026-12-23.)
 - [x] Cetățuia Brașov with `/monument cetatuia-brasov` (owner, 2026-12-23): plain version built in `experiments/cetatuia-brasov/` (activity log, 2026-12-23).
 - [x] Cetățuia Brașov: pages uploaded to `ro3d/cetatuia-brasov/`, one shared bar on all monument pages (activity log, 2026-12-23).
-- [ ] Waits for owner: smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`, 2026-12-23): upload the Brașov release (three files), merge the branch to `main` and push.
+- [ ] Waits for owner: smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`, 2026-12-23): merged to `main` on the owner's word. Left: push `main`, and upload the Brașov release (three files, built in the worktree of the branch).
 - [x] Cetățuia Brașov: INP scan downloaded, and used for a demo page and for the model of the scene (activity log, 2026-12-23).
 - [x] Cetățuia Brașov in the Brașov scene: built and uploaded with the town (2026-12-23).
 - [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
