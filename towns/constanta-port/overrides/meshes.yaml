@@ -1,0 +1,65 @@
+# Ready meshes of this scene (docs/specs/mesh-landmarks.md). The files are those of the scene `constanta`. The casino: experiments/cazino-constanta/town.py
+cazino-constanta:
+  name: Cazinoul din Constanța
+  mesh: ../../constanta/overrides/cazino-constanta.npz
+  osm: way/24786437
+  replaces: [way/24786437]
+  east: 793058.10        # EPSG:3844 of the model origin
+  north: 303381.58
+  elevation_m: 5.59      # height above sea level of z = 0 of the model: the square in front of the entrance
+  height_m: 25.9         # the roof ridge above the square
+# Below: written by experiments/constanta-landmarks/town.py
+moscheea-carol-i:
+  name: Moscheea Carol I
+  mesh: ../../constanta/overrides/moscheea-carol-i.npz
+  osm: way/272825919
+  replaces: [way/272825919]
+  east: 792739.41
+  north: 303694.35
+  elevation_m: 18.2
+  height_m: 47.0
+  eave_m: 11.0
+muzeul-de-istorie:
+  name: Muzeul de Istorie Națională și Arheologie
+  mesh: ../../constanta/overrides/muzeul-de-istorie.npz
+  osm: way/24786295
+  replaces: [way/24786295]
+  east: 792626.19
+  north: 303744.85
+  elevation_m: 17.4
+  height_m: 36.5
+  eave_m: 18.4
+statuia-lui-ovidiu:
+  name: Statuia lui Ovidiu
+  mesh: ../../constanta/overrides/statuia-lui-ovidiu.npz
+  osm: node/2722959639
+  east: 792645.39
+  north: 303770.72
+  elevation_m: 17.65
+  height_m: 7.4
+lupa-capitolina:
+  name: Lupa Capitolina
+  mesh: ../../constanta/overrides/lupa-capitolina.npz
+  osm: way/303926008
+  east: 792278.38
+  north: 303987.47
+  elevation_m: 31.45
+  height_m: 6.2
+monumentul-victoriei:
+  name: Monumentul Victoriei
+  mesh: ../../constanta/overrides/monumentul-victoriei.npz
+  osm: node/1238334368
+  east: 791994.09
+  north: 303976.32
+  elevation_m: 34.9
+  height_m: 17.1
+palatul-administrativ:
+  name: Palatul Administrativ (Primăria Constanța)
+  mesh: ../../constanta/overrides/palatul-administrativ.npz
+  osm: relation/9099992
+  replaces: [relation/9099992]
+  east: 792116.20
+  north: 304042.18
+  elevation_m: 34.5
+  height_m: 14.7
+  eave_m: 13.6
