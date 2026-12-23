@@ -1,0 +1,31 @@
+id: braila
+name: Brăila
+centre: {lon: 27.97428, lat: 45.27150}   # Piața Traian (way/679994951), brief 114
+size_m: 2000         # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles, and 2000 / 500 is 4. Orologiu (way/209192293, 6 m2) is under the minimum (report 112)
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # natural=wood and landuse=forest cover 5.8 % of the window (measured, brief 114)
+eubucco_region: RO22
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 2.3, cx: -30, cz: 0}   # brief 114: Piața Traian with Biserica Sfinții Arhangheli and the theatre
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 36.1 %, under 90 % (measured, report 112)
+eubucco_fill: true       # 22.1 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.49): rectangle outlines and pitched roofs for the fill buildings
+# Brief 114: machine outlines on squares, road areas and parks that are no building (reviewed against the pinned orthophoto).
+eubucco_fill_skip:
+  on_water: true      # brief 114: 75 machine outlines lie on the Danube (report 112)
+  ids:
+    "0f6870e1e7d04f3e-0": "trees only"
+    "a13bdc09833c4bbb-0": "empty garden"
+    "3ef6dcf7eac54b09-0": "paving, no roof"
+    "d7c36a88de7b448a-0": "park path, no roof"
+    "c03d9b908d76412b-3": "parked car on a street"
+    "3604214219c64e74-0": "empty garden"
+    "630fc272f2774916-0": "flower bed on Piața Traian"
+    "781953bb0dc94085-0": "monument and paving, not a building"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}
