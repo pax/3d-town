@@ -42,11 +42,11 @@ try {
   // 0. Layers of the first view (contract v2.47): a link without `l=` takes them; the photo waits for the tiles; a link with an empty `l=` opens without them.
   if (manifest.default_layers?.some((t) => t.startsWith('ortho:'))) {
     const share = Number(manifest.default_layers.find((t) => t.startsWith('ortho:')).split(':')[1]) / 100;
-    const order = [];
-    const { context, page } = await openView(browser, url, `#t=${town}`, {}, (pg) => pg.on('request', (r) => /overview\.glb|\/tiles\/|\/ortho\.webp/.test(r.url()) && order.push(r.url())));
-    check('default layers: the photo is not there when the map opens', (await page.evaluate(() => window.__town.look().ortho)) === 0);
+    const { context, page } = await openView(browser, url, `#t=${town}`);
     await page.waitForFunction((v) => window.__town.look().ortho === v, share, { timeout: 60000 });
-    check('default layers: the photo comes after the map, and the link says so', order.length > 1 && !order[0].includes('ortho.webp') && page.url().includes(manifest.default_layers.find((t) => t.startsWith('ortho:'))), page.url());
+    const [asked, ready] = await page.evaluate(() => [performance.getEntriesByType('resource').find((e) => e.name.includes('/ortho.webp'))?.startTime, window.__town.info().loadMs]);
+    check('default layers: the photo is asked for after the map is ready', asked > ready, `${Math.round(asked)} ms, map ${Math.round(ready)} ms`);
+    check('default layers: the link names the photo', page.url().includes(manifest.default_layers.find((t) => t.startsWith('ortho:'))), page.url());
     await context.close();
     const bare = await openView(browser, url, `#t=${town}&l=`);
     await settle(bare.page);

@@ -1329,3 +1329,12 @@
 - **Hard:** each of the 125 outlines on or partly on the sea was checked on the photo: at half or more on the sea none is a building; they lie on ships or on empty water (a ship that has left, assumed). The water test misses a ship in a dry dock; the first build left its bridge, seen in a screenshot.
 - **Decided:** a switch for each scene, not a rule for all: Mamaia may have real buildings on piers (not checked). The shift field of the photo was fitted again without the ship outlines, so all photo files changed by a little (314 of 430 blocks trusted).
 - **Uploaded (owner's yes):** 42 MB sent; the second dry run sends 0 files; host backup `3d-town-backup-20261223-1135`. The page behind the login was not checked. `main` pushed at 72ab4d4.
+
+### 2026-12-23 — Harbour: false blocks on land, first-view layers, photo after the map (session 3dro-2212-outdoors)
+
+- **Done:** 218 more EUBUCCO outlines out by id (21,117 → 20,899 buildings; none has an OSM building, none is new). `default_layers` in `town.yaml` and the manifest (contract v2.47). The viewer loads the ground photo when the first tiles are in, or at the first input, and fades it in over 0.7 s. Release `work/land-2312`.
+- **How reviewed:** all 689 outlines on industrial or port land, and the 149 over 300 m² elsewhere, on photo sheets by eye; then all picks again on one sheet. The second look found two wrong picks (a misread number was a house).
+- **Hard:** the photo is of 2017 to 2020 and the outlines (nearly all from Microsoft) can be newer. So a neat outline on a field or grass stays; only yards, goods, vehicles, cranes, pitches and second outlines on a tank went.
+- **Measured (this Mac, headless):** the page stopped for about 1.5 s when the photo (4,500 × 7,500 px) arrived; 0.3 s after the change to a decode off the main thread (`loadImageTexture`). Before that the fade began at 56 %; now it has about 40 frames.
+- **Decided:** the waiting holds for each link with the photo, not only for the default. A link with an empty `l=` keeps the photo off, so the viewer always writes `l=` in such a scene.
+- **Tests:** pytest 734 passed, 31 skipped (without `test_tiled`); Vitest 204; e2e `fixture` 134 and `fixture-area` 160, all passed; the harbour has the same 6 known FAIL. No phone tested.
