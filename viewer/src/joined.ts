@@ -4,7 +4,7 @@ import { Vector3, type Scene, type WebGLRenderer } from 'three';
 import type { Box, SceneExtent, TabletopCamera } from './camera';
 import { ZOOM_MAX, decodeHash, encodeHash, readKey, withKey } from './hash';
 import { frameOf, type IndexEntry, type SceneFrame } from './related';
-import { loadNeighbour, type Neighbour } from './town';
+import type { Neighbour, loadNeighbour } from './town'; // types only: the unit tests load this file without a page
 import { sceneSides, type Look, type Manifest, type ViewState } from './types';
 
 /** The view must come this near (metres) to the box of a neighbour before its overview loads. */
@@ -128,6 +128,8 @@ export interface JoinedDeps {
   /** A card, a selection or an open window: the open scene does not change. */
   blocked: () => boolean;
   requestRender: () => void;
+  /** `loadNeighbour` of town.ts. */
+  load: typeof loadNeighbour;
   /** Draw now: the still is read from the canvas in the same task. */
   renderNow: () => void;
   groundHeight: (meshes: Neighbour['ground'], x: number, z: number) => number;
@@ -183,7 +185,7 @@ export function createJoined(dep: JoinedDeps) {
     o.state = 'loading';
     pending++;
     try {
-      const n = await loadNeighbour(`${dep.root}${o.id}`, o.manifest, clipOutside(own));
+      const n = await dep.load(`${dep.root}${o.id}`, o.manifest, clipOutside(own));
       n.root.position.set(...o.offset);
       n.root.name = `join_${o.id}`;
       n.setLook(look);
@@ -212,7 +214,7 @@ export function createJoined(dep: JoinedDeps) {
     const far = Math.hypot(Math.max(Math.abs(x0), Math.abs(x1)), Math.max(Math.abs(z0), Math.abs(z1))) + 60;
     e.radius = Math.max(e.radius, far);
     e.maxY = Math.max(e.maxY, o.offset[1] + o.scene!.maxY + 60);
-    dep.cam.set({});
+    dep.cam.resize(dep.cam.width, dep.cam.height); // apply the new planes; the view does not change, so the link is not written
   }
 
   /** Load what the view comes near, then look for a change of the open scene. */
@@ -267,6 +269,10 @@ export function createJoined(dep: JoinedDeps) {
       if (outsideBy(own, x, z) === 0) return;
       await (known ??= readManifests());
       await Promise.all(others.filter((o) => outsideBy(o.box, x, z) === 0).map(load));
+    },
+    /** The camera moves: no change of the open scene until it rests (`changed` arms the wait again). */
+    moved(): void {
+      clearTimeout(timer);
     },
     /** The view or the state changed. */
     changed(): void {

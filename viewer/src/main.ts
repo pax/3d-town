@@ -26,7 +26,7 @@ import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, heightOn, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, heightOn, loadNeighbour, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
@@ -537,6 +537,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
     scheduleSettle();
+    joined?.moved();
     layersCtl.viewMoved();
     photosCtl.viewMoved();
   };
@@ -1728,6 +1729,7 @@ async function start(): Promise<void> {
   // ---- joined scenes (brief 117) ----
   joined = createJoined({
     root, id: townId, manifest: m, scene, renderer, cam, extent, requestRender, log,
+    load: loadNeighbour,
     list: () => menuReady.then(() => relatedState?.list ?? []),
     state: currentState,
     view: () => {
