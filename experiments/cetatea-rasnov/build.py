@@ -6,7 +6,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import kit
 from kit import *
 HERE = os.path.dirname(os.path.abspath(__file__)); O = np.array([195., 40.]); DATUM = 73.      # DATUM: height of z = 0 above the origin of the town scene (GEDTM30 74.7, GLO-30 70.4 at the chapel)
-W = json.load(open(HERE + "/osm.json"))["ways"]; L = lambda p: np.array(p, float) - O
+W = json.load(open(HERE + "/osm.json"))["ways"]; 
+# OSM draws the west and the north side 2 to 4 m too far in, the same in all views: points of the plan and where fit.py puts them
+SHIFT = np.array([(145, 49, 1.9, 3.), (142, 46, 1.8, 2.2), (133, 35, 2.3, 2.6), (129, 29, 1.5, 3.6), (164.5, 58, 2., 2.4), (176.5, 60, 2., 1.6), (143.5, 9.4, 2., 2.3), (134, 13, 3., 2.8), (128, 6, 2.5, 2.5), (171, 27, 0, 0), (200.5, 33.8, .7, -.5), (187, 32, 0, 0), (228, 16, .5, 0), (249.5, 11, 3., -.8), (255.5, 43.7, 3.6, 0), (249, 74, 1.5, 3.), (240, 73, 1.5, 2.5), (214, 69, 2., 2.), (196, 59.5, 3.5, .8), (262, 6, 1.5, 0), (265, -20, -2, -1), (300, 0, 0, 0), (330, 40, 0, 0), (300, 84, 0, 0), (374, 40, 0, 0)])
+def L(p):
+    p = np.array(p, float); q = p.reshape(-1, 2); w = 1 / (((q[:, None] - SHIFT[None, :, :2]) ** 2).sum(-1) + 9) ** 1.5; return (q + (w[..., None] * SHIFT[None, :, 2:]).sum(1) / w.sum(1)[:, None] - O).reshape(p.shape)
 way = lambda i, h=None: L(W[i if "/" in str(i) else f"way/{i}"]["geom"][0]["pts"]); T = np.load(HERE + "/terrain.npz")
 for c, k in {"#cbbfa6": 5, "#b9ad97": 5, "#e9dfcb": 12, "#e3cfa6": 12, "#d9b98c": 12, "#efeae0": 12}.items(): KIND.setdefault(c, k)
 RUBBLE, RUBBLE2, LIME, CREAM, SAND = "#b9ad97", "#cbbfa6", "#e9dfcb", "#e3cfa6", "#d9b98c"
@@ -30,7 +34,11 @@ OUT = [(146, 9, 13.5), (155, 15, 15), (163, 21, 17), (173, 22, 17.5), (187, 30, 
        (148, 52, 13), (141, 48, 10), (134, 38, 9.5), (127, 30, 9), (122, 22, 10), (120, 14, 11), (127, 3, 11), (137, 0, 12)]
 
 
-def idw(P, x, y, p=3.): t = np.array(P, float); t[:, :2] -= O; d = np.hypot(np.ravel(x)[:, None] - t[:, 0], np.ravel(y)[:, None] - t[:, 1]); w = 1 / (d + .5) ** p; return (w * t[:, 2]).sum(1) / w.sum(1)
+def idw(P, x, y, p=3.): t = np.array(P, float); t[:, :2] = L(t[:, :2]); d = np.hypot(np.ravel(x)[:, None] - t[:, 0], np.ravel(y)[:, None] - t[:, 1]); w = 1 / (d + .5) ** p; return (w * t[:, 2]).sum(1) / w.sum(1)
+
+
+# the slope in front of the sign (M: the short legs of its frame stand about 2 m under the letters)
+for _x, _y, _z in ((144, 63, 9.4), (142, 65, 8.6), (136, 54, 9.), (130, 44, 8.8), (132, 42, 9.4), (139, 61, 7.), (127, 48, 7.)): OUT.append((_x, _y, _z + .72 * float(shapely.distance(RP, Point(*L([(_x, _y)])[0])))))
 
 
 def ground(x, y):
@@ -62,7 +70,11 @@ def wall(N, pts, top, color=RUBBLE, t=1., cap_c=TILE, cap_h=.55, over=.22, ragge
 def wing(N, outer, inner, eo, ei, zr, wall_o=LIME, wall_i=CREAM, roof=TILE, over=.4, ends=(True, True), win_o=2, zf=None, split=.5):
     """A curved range between two lines of equal length: outer wall, inner wall, a ridge between them."""
     o, i = L(outer), L(inner); m = len(o); eo, ei, zr = (np.broadcast_to(np.asarray(v, float), m) for v in (eo, ei, zr)); r = o * (1 - split) + i * split; w = i - o; w = w / np.linalg.norm(w, axis=1)[:, None]
-    fo = np.minimum(ground(*(o - w * 1.).T), ground(*o.T)) - 2.4; fi = ground(*(i + w * .8).T) - 2.2; fo = np.minimum(fo, eo - 1); fi = np.minimum(fi, ei - 1); q = lambda A, B, C, D: [[A, B, C], [A, C, D]]
+    fo = np.minimum(ground(*(o - w * 1.).T), ground(*o.T)) - 2.4; fi = ground(*(i + w * .8).T) - 2.2; 
+    for f, c in ((fo, o - w * .5), (fi, i + w * .5)):           # between two points of the plan the ground can be lower: take the lowest of both neighbouring stretches
+        g = [min(float(ground(*(c[k] + (c[k + 1] - c[k]) * s))) for s in np.linspace(0, 1, 9)) - 1. for k in range(m - 1)]; f[:-1] = np.minimum(f[:-1], g); f[1:] = np.minimum(f[1:], g)
+    for k in (0, -1): e = min(float(ground(*(o[k] + (i[k] - o[k]) * s))) for s in np.linspace(-.1, 1.1, 9)) - 1.; fo[k], fi[k] = min(fo[k], e), min(fi[k], e)
+    fo = np.minimum(fo, eo - 1); fi = np.minimum(fi, ei - 1); q = lambda A, B, C, D: [[A, B, C], [A, C, D]]
     P = lambda p, z: np.c_[p, z]; so = (zr - eo) / np.linalg.norm(r - o, axis=1); si = (zr - ei) / np.linalg.norm(i - r, axis=1); a, b = P(o - w * over, eo - so * over), P(i + w * over, ei - si * over); R = P(r, zr); fl = []; O0, O1, I0, I1 = P(o, fo), P(o, eo), P(i, fi), P(i, ei)
     sgn = np.sign((o[1] - o[0]) @ np.array([[0, 1], [-1, 0]]) @ (i[0] - o[0])); F = lambda t: t if sgn > 0 else [x[::-1] for x in t]
     for k in range(m - 1):
@@ -184,14 +196,21 @@ def surface():
     rk = shapely.distance(Polygon(L([(214, 38), (224, 34), (236, 36), (238, 52), (228, 60), (216, 58), (210, 48)])), shapely.points(X, Y)); Z = Z + np.where(rk < 3, nz * .45, 0) + np.where((d > 2) & (d < 16), nz * .35, 0)
     keep = d < 26; Z = np.where(d > 1, np.where(Z - Zt < .15, Zt - .6, Z), Z); path = shapely.unary_union([LineString(way(int(i.split("/")[1]))).buffer(1.3) for i, v in W.items() if v["tags"].get("highway") in ("footway", "steps", "path") and i.startswith("way") and len(v["geom"][0]["pts"]) > 1 and Polygon(RP).buffer(3).intersects(LineString(way(int(i.split("/")[1]))))]); court = Polygon(L([(139, 25), (148, 41), (160, 48), (166, 46), (168, 40), (180, 34.5), (188, 36), (188, 33), (177, 31), (166, 29), (158, 27)])); lawn = Polygon(L([(143.5, 24.5), (152, 36.5), (158, 31), (156.5, 28)]))
     A, B, C, D = (slice(None, -1), slice(None, -1)), (slice(None, -1), slice(1, None)), (slice(1, None), slice(1, None)), (slice(1, None), slice(None, -1)); P = np.stack([X, Y, Z], -1); ok = keep[A] & keep[B] & keep[C] & keep[D]; ok &= ~((Z < Zt - .5)[A] & (Z < Zt - .5)[B] & (Z < Zt - .5)[C] & (Z < Zt - .5)[D])
-    t = np.concatenate([np.stack([P[A][ok], P[B][ok], P[C][ok]], 1), np.stack([P[A][ok], P[C][ok], P[D][ok]], 1)]); m = t.mean(1); q = shapely.points(m[:, 0], m[:, 1]); n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None]; rk = shapely.distance(Polygon(L([(214, 38), (224, 34), (236, 36), (238, 52), (228, 60), (216, 58), (210, 48)])), q)
-    k = np.full(len(t), 0); k[(n[:, 2] < .74)] = 1; k[(rk < 2) & (n[:, 2] < .93)] = 1; k[shapely.contains(court, q) | shapely.contains(path, q)] = 2; k[shapely.contains(lawn, q)] = 3
+    t = np.concatenate([np.stack([P[A][ok], P[B][ok], P[C][ok]], 1), np.stack([P[A][ok], P[C][ok], P[D][ok]], 1)]); ins = shapely.contains_xy(RP, t[..., 0], t[..., 1]); mix = ins.any(1) & ~ins.all(1); extra = []
+    for tri, s in zip(t[mix], ins[mix]):        # a triangle across the wall: one piece at each level, both end under the wall
+        for side in (s, ~s):
+            c = tri.copy(); zz = tri[side, 2].mean()
+            for v in np.nonzero(~side)[0]: g = RP.exterior.interpolate(RP.exterior.project(Point(tri[v, :2]))); c[v] = [g.x, g.y, zz]
+            extra.append(c)
+    t = np.concatenate([t[~mix], np.array(extra)]); t = t[np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) > 1e-3]; m = t.mean(1); q = shapely.points(m[:, 0], m[:, 1]); n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None]; rk = shapely.distance(Polygon(L([(214, 38), (224, 34), (236, 36), (238, 52), (228, 60), (216, 58), (210, 48)])), q)
+    e = .8; Gx, Gy = (ground(m[:, 0] + e, m[:, 1]) - ground(m[:, 0] - e, m[:, 1])) / (2 * e), (ground(m[:, 0], m[:, 1] + e) - ground(m[:, 0], m[:, 1] - e)) / (2 * e); slope = np.hypot(Gx, Gy)
+    slow = sum(np.sin(m[:, 0] * a + p) * np.sin(m[:, 1] * b + p * 2) for a, b, p in ((.31, .27, 1), (.17, .43, 2), (.61, .53, 4))) / 3; k = np.full(len(t), 0); edge = np.abs(shapely.distance(RP.exterior, shapely.points(m[:, 0], m[:, 1]))) < 1.7; k[(slope + .5 * slow > 1.05) & ~edge] = 1; k[(rk < 2) & (slope + .8 * slow > .25)] = 1; k[shapely.contains(court, q) | shapely.contains(path, q)] = 2; k[shapely.contains(lawn, q)] = 3
     for i, c in enumerate(("#7d8f52", "#b7afa0", "#cdbf9f", "#6d9149")): add("surface", t[k == i], c)
 
 
 def sign():
-    """The letters RASNOV on the north-west slope, on a steel frame (E: place and size from B10: 38 m long, 7 m high)."""
-    a, b = L([(143, 62)])[0], L([(119, 34)])[0]; a, b = a, a + (b - a) / np.linalg.norm(b - a) * 31; u = (b - a) / np.linalg.norm(b - a); n = np.array([-u[1], u[0]]); n = n if n @ [-1, .8] > 0 else -n; h = 5.6; w = 4.1; g0 = max(float(ground(*(a + u * s))) for s in np.linspace(0, 31, 7)) + 1.2; S = .95
+    """The letters RASNOV on the north-west slope, on a steel frame (M: corners from B4 and B10 together, gaps 0.3 to 2 m: 22.5 m long, 4.5 m high, foot at 10.5)."""
+    a, b = np.array([142.4, 63.5]) - O, np.array([129.9, 44.6]) - O; K = float(np.linalg.norm(b - a)); u = (b - a) / K; n = np.array([-u[1], u[0]]); n = n if n @ [-1, .8] > 0 else -n; h = 4.5; q = K / 6 + .12; w = q * .8; g0 = 10.6; S = w * .27
     G = {"R": [[(0, 0), (S, 0), (S, h), (0, h)], [(0, h - S), (w, h - S), (w, h), (0, h)], [(w - S, h * .45), (w, h * .45), (w, h), (w - S, h)], [(0, h * .45), (w, h * .45), (w, h * .45 + S), (0, h * .45 + S)], [(w * .35, h * .45), (w - S * 1.1, 0), (w, 0), (w * .35 + S * 1.1, h * .45)]],
          "A": [[(0, 0), (S * 1.1, 0), (w / 2 + S * .5, h), (w / 2 - S * .5, h)], [(w - S * 1.1, 0), (w, 0), (w / 2 + S * .5, h), (w / 2 - S * .5, h)], [(w * .2, h * .22), (w * .8, h * .22), (w * .74, h * .22 + S * .8), (w * .26, h * .22 + S * .8)]],
          "S": [[(0, 0), (w, 0), (w, S), (0, S)], [(0, h - S), (w, h - S), (w, h), (0, h)], [(0, h / 2 - S / 2), (w, h / 2 - S / 2), (w, h / 2 + S / 2), (0, h / 2 + S / 2)], [(0, h / 2), (S, h / 2), (S, h), (0, h)], [(w - S, 0), (w, 0), (w, h / 2), (w - S, h / 2)]],
@@ -199,10 +218,10 @@ def sign():
     P3 = lambda x, z, d: [*(a + u * x + n * d), g0 + z]
     for i, ch in enumerate("RASNOV"):
         for s in G[ch]:
-            x = np.array(s, float); x = x if Polygon(x).exterior.is_ccw else x[::-1]; f, r = [P3(i * 5.25 + p, z, .25) for p, z in x], [P3(i * 5.25 + p, z, 0) for p, z in x]; fl = np.dot(np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[0]))[:2], n) > 0
+            x = np.array(s, float); x = x if Polygon(x).exterior.is_ccw else x[::-1]; f, r = [P3(i * q + p, z, .25) for p, z in x], [P3(i * q + p, z, 0) for p, z in x]; fl = np.dot(np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[0]))[:2], n) > 0
             t = [[f[0], f[1], f[2]], [f[0], f[2], f[3]], [r[0], r[2], r[1]], [r[0], r[3], r[2]]] + [q for k in range(4) for q in ([r[k], r[(k + 1) % 4], f[(k + 1) % 4]], [r[k], f[(k + 1) % 4], f[k]])]; add("sign", t if fl else [q[::-1] for q in t], "#f4f3ef")
-    for i in range(13): c = a + u * (i * 2.55) - n * .2; prism("sign", rect(c, .16, .16, 0), float(ground(*c)) - .8, g0 + h, "#8a8f93", top=False); d = c - n * 2.4; zg = float(ground(*d)); add("sign", [[[*c, g0 + h * .7], [*(c + u * .14), g0 + h * .7], [*d, zg - .4]], [[*d, zg - .4], [*(c + u * .14), g0 + h * .7], [*c, g0 + h * .7]]], "#8a8f93")
-    for z in (0, .33, .66, 1): m = [a - u * .2 - n * .2, a + u * 30.8 - n * .2]; prism("sign", ccw([m[0], m[1], m[1] - n * .12, m[0] - n * .12]), g0 + h * z - .06, g0 + h * z + .06, "#8a8f93")
+    for i in range(13): c = a + u * (i * K / 12) - n * .2; prism("sign", rect(c, .16, .16, 0), min(float(ground(*c)) - .8, g0), g0 + h, "#8a8f93", top=False); d = c - n * 2.4; zg = float(ground(*d)); add("sign", [[[*c, g0 + h * .7], [*(c + u * .14), g0 + h * .7], [*d, zg - .4]], [[*d, zg - .4], [*(c + u * .14), g0 + h * .7], [*c, g0 + h * .7]]], "#8a8f93")
+    for z in (0, .33, .66, 1): m = [a - u * .2 - n * .2, a + u * (K + .2) - n * .2]; prism("sign", ccw([m[0], m[1], m[1] - n * .12, m[0] - n * .12]), g0 + h * z - .06, g0 + h * z + .06, "#8a8f93")
 
 
 def build():
@@ -219,5 +238,8 @@ if __name__ == "__main__":
     from around import surroundings
     build(); lw = Polygon(L([(259, -2), (266, -22), (330, 0), (376, 27), (378, 45), (356, 78), (277, 87), (249, 74)])); kit.shell = shell
     skip = [i for i, v in W.items() if "building" in v["tags"] and Polygon(RP).union(lw).buffer(4).contains(Point(way(i).mean(0)))]
-    surroundings(kit, HERE + "/around", town, 655.47 + DATUM, RP.buffer(5).union(lw).union(Polygon(L([(144, 66), (116, 32), (108, 38), (136, 74)]))), skip, trees_out=HERE + "/site/trees.json"); export(HERE + "/site/cetatea-rasnov.glb")
-    print(sum(len(t) for p in parts.values() for t, _ in p), "triangles"); print("in the air:", {k: v for k, v in floating().items() if k not in OPEN} or "nothing")
+    surroundings(kit, HERE + "/around", town, 655.47 + DATUM, RP.buffer(5).union(lw).union(Polygon(L([(146, 64), (131, 41), (112, 50), (128, 76)]))), skip, trees_out=HERE + "/site/trees.json"); export(HERE + "/site/cetatea-rasnov.glb")
+    print(sum(len(t) for p in parts.values() for t, _ in p), "triangles"); 
+    if "--proof" in sys.argv:
+        for n in ("sign", "pent_tower", "north_range"): parts[n] = [(t + [0, 0, 12 if n != "sign" else 4], c) for t, c in parts[n]]
+    print("in the air:", {k: v for k, v in floating().items() if k not in OPEN} or "nothing")
