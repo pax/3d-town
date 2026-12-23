@@ -427,6 +427,13 @@
 - **Hard:** a landmark removes OSM parts, and the photo shift fit uses those outlines. The shift moves by up to 0.25 m, and 13 to 81 roofs of other buildings change their colour family.
 - **Decided:** one generator, `composed`: a model is a list of pieces in `landmarks.yaml`. Cost: long YAML files. Accepted the colour change, because 0.25 m is below the accuracy of the fit (assumed). Onești cathedral is left out: no photo.
 
+### 2026-12-23 — Neighbour scenes load as one place (brief 117, session 3d-worker-2312)
+
+- **Done:** the port, Mamaia and Petromidia draw the overview of each other in place. When the view centre rests 150 m outside the open scene, the neighbour becomes the open scene at the same point. Contract v2.55 (`joins`).
+- **Measured:** change 0.5 to 1.0 s on localhost; 0.9 to 1.1 s warm and 3.1 s cold on 20 Mbit/s. Point error at most 0.06 m. First-view bytes unchanged. Heap at most 16 MB more.
+- **Hard:** a clip on the exact edge left a hairline, because `discard` runs per pixel and not per antialiasing sample. The clip now starts two pixels inside the box.
+- **Decided:** a page reload behind a still picture, not a change without a reload. Reason: the goal of 1.5 s is met without a rewrite of `start()`. Cost: labels and some buttons appear a moment late.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

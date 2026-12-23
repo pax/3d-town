@@ -711,3 +711,10 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **`overrides/industry.yaml`**, a list `objects`. Each record: `kind` (`chimney`, `flare`, `cooling_tower`, `sphere`, `vessel`), `at` ([x, y] local metres, y north, the base), `height_m`, `diameter_m`, `colour`, `source`; optional `bands` (2 to 7, chimney or flare), `bearing` and `length_m` (a horizontal vessel), `osm`, `assumed`. A way or relation in `osm` removes that building.
 - An object is not a building: no `_FEATURE_ID`, no record in `buildings.json`. It lies in the layer `piers` of the tile of `at`. An object higher than 30 m is also in the overview node `ovw_<tile>`.
 - A bad record or an unknown OSM id stops the build. The viewer needs no change.
+
+## v2.55: joined scenes in `towns/index.json` (brief 117, 2026-12-23)
+
+- **`towns/index.json`:** an entry may carry `joins: ["<id>", ...]`, the ids of neighbour scenes that load as one place. The link counts in both directions. A draft or an unknown id is not joined.
+- **Requirement:** both scenes are schema 2 releases in EPSG:3844, and each manifest has `origin.east`, `origin.north` and `origin.elevation`.
+- **Viewer:** it draws the overview of a joined scene beside the open scene. The box of the open scene wins an overlap. When the view centre rests more than 150 m outside the open scene, the neighbour becomes the open scene at the same point.
+- No release changes. A viewer without this version ignores the field.
