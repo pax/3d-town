@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeHash, encodeHash } from '../src/hash';
+import { decodeHash, decodeLink, encodeHash } from '../src/hash';
 import type { ViewState } from '../src/types';
 
 const base: ViewState = { town: 'brasov', bearing: 30, tilt: 50, zoom: 1, cx: 12.5, cz: -40.2, selected: 17, overlay: 'method' };
@@ -145,5 +145,23 @@ describe('brief 102: the photo switch of a town', () => {
     const d = decodeHash(h);
     expect(d.ortho).toBe(true);
     expect(d.fx).toEqual({ ortho: 50, orthoSat: 0 });
+  });
+});
+
+describe('default layers of a scene (contract v2.48)', () => {
+  const defaults = ['bike', 'ortho:70', 'orthosat:35', 'relief:0'];
+  const base: ViewState = { town: 'x', bearing: 0, tilt: 45, zoom: 1, cx: 0, cz: 0, selected: null, group: null, overlay: 'none' };
+  it('a link without l= takes them, and keeps its own overlay', () => {
+    const d = decodeLink('#t=x&o=method', defaults);
+    expect(d).toMatchObject({ town: 'x', overlay: 'method', ortho: true, layersOff: ['bike'], fx: { ortho: 70, orthoSat: 35, relief: 0 } });
+  });
+  it('a link with l=, also empty, keeps its own choice', () => {
+    expect(decodeLink('#t=x&l=contours', defaults)).toEqual(decodeHash('#t=x&l=contours'));
+    expect(decodeLink('#t=x&l=', defaults).ortho).toBeUndefined();
+    expect(decodeLink('#t=x').ortho).toBeUndefined();
+  });
+  it('a state without layers writes an empty l= only when asked', () => {
+    expect(encodeHash(base)).not.toContain('l=');
+    expect(decodeLink(encodeHash(base, true), defaults).ortho).toBeUndefined();
   });
 });
