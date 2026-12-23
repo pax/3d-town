@@ -76,7 +76,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Miercurea Ciuc / Csíkszereda (owner, 2026-12-23): a new bare scene, after the ten places. Known from the 1 km matrix window: 670 OSM buildings, 100 % with a usable height, EUBUCCO area missing in OSM 7 %, region RO12. Next: measure a 1.5 km window as in report 112 (centre, Mikó castle, switches), then build by brief 114 with `eubucco_fill_roofs: pitched` if the fill is on. Show both names, Romanian and Hungarian.
 - [x] (3d-worker-2312, 2026-12-23) Brief 115, report 115: explored, bare draft scene `petromidia` built, local only. Petromidia, Năvodari (owner, 2026-12-23): explore a scene that joins the north edge of `mamaia`, after the ten places. Measured in the pinned OSM extract: the named refinery units lie at about E 789,900 to 793,400, N 321,300 to 324,000 (EPSG:3844). The `mamaia` box ends at N 320,800, so the refinery starts about 500 m north of it. OSM has 139 storage tanks (ways), 3 chimneys and 8 pipelines in a box over Năvodari, and names for many process units: better than Făgăraș Combinat. Decide first: a scene of its own that starts at N 320,800 on the 1 km tile lattice of `mamaia` (recommended: the two scenes then meet without a gap or an overlap), or a longer `mamaia`. Include the Midia harbour and Năvodari town. Same terrain source and cell as `mamaia` (glo30, 20 m). Engine gaps to expect, from report 99: tanks, columns, pipe racks, flare stacks. Then link it with `related`.
 - [x] (3d-worker-2312, 2026-12-23) Petromidia, roof colour (owner's yes 2026-12-23). The MApN photo of the full box needs 12 requests and about 130 to 190 MB (estimate).
-- [ ] Waits for owner: Petromidia (brief 116) is ready locally. Decide the upload; then remove its `draft` flag and send the menu.
+- [x] Petromidia (brief 116): the owner said publish all, 2026-12-23. In the menu and uploaded.
 - [ ] Waits for owner: one known height at Petromidia, for example of the tallest chimney (now 130 m, assumed). It calibrates all heights that come from shadows.
 - [ ] Petromidia, columns and pipe racks: no data in OSM; draw them from the photo. Some EUBUCCO fill outlines at the process units are irregular blobs.
 - [ ] Search in an area scene: `openBuilding` moves the camera and calls `select()` at once, and `select()` drops a building whose tile is not loaded. Read in the code, not reproduced (Petromidia has no small named building). Test it on `mamaia` or `constanta-port`.
@@ -362,7 +362,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
 - [x] Looks normal, mesh and clay on the monument pages and in all scenes (activity log, 2026-12-23).
 - [x] Merge `mesh-look` to `main` and push (owner's yes, 2026-12-23).
-- [ ] Waits for owner: upload the special projects (`scene` page, monument folders, viewer) and merge `scene-section`. Send `scene` first: the old pages redirect to it.
+- [x] Special projects in one page (`scene/`), landing and place picker: merged and uploaded 2026-12-23.
 - [ ] Special projects: measure three panes on a real phone (speed, memory).
 - [x] Uploads cannot go back: `scripts/deploy.sh` compares each part with the live site (`docs/deploy.md`, "The live version check").
 - [x] Worktrees made before 2026-12-23 have the old `deploy.sh` without the check: the settings file `~/.3d-town-deploy.env` now stops them with a message (owner's yes, 2026-12-23).

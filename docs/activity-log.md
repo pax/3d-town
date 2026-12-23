@@ -1493,3 +1493,13 @@
 - **Hard:** three.js took the shaders of the drawn and the painted version for one program, because the two functions have the same text: the painted landscape was black. Each pen now has its own `customProgramCacheKey`. Only a look at the pictures showed it; the pixel check passed.
 - **Decided:** the page is in Romanian, like ro3d (the old monument pages were in English). The shadow is drawn again only when the sun or the model changes. At most 4 monuments stay in memory (2 on a phone).
 - **Checked:** `check.mjs` 305 of 305 (no reload, no fault, no other host, 1300 px and 390 px), Vitest 212, e2e `fixture-tiled` and `rasnov`. **Not measured:** speed and memory on a real phone with three panes.
+
+### 2026-12-23 — Landing without waiting, place picker with pictures, joint publish (session 3d-monuments)
+
+- **Why (owner):** the landing took long to show; the town menu was a long list.
+- **Measured:** the landing waited for the manifests of all 34 places (2.2 MB raw) before the first card. The images were lazy already.
+- **Done:** the cards show at once. A picture and the facts of a card load 300 px before it comes on the screen. First screen: 12 of 34 manifests at 1300 × 850, 4 on a phone.
+- **Done:** the town name opens a window with a grid of pictures (full screen on a phone): "Vederi" and "În apropiere" first, then the places, then the special projects. Its pictures load only when it is open. Escape, the cross or a click beside it closes it.
+- **Decided:** no separate facts file for the landing. It would be one more build output to keep in step; add it if the manifests grow.
+- **Checked:** e2e `fixture-tiled`, `petromidia`, `brasov`; Vitest 212; special projects 305 of 305.
+- **Publish:** the owner asked for one publish with `3d-worker-2312` (Petromidia, no longer a draft) and `3dro-2212-outdoors` (harbour, live already; new thumbnail).

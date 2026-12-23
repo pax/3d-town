@@ -32,7 +32,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #town-menu #town-all { margin: 0; }
 #town-menu :is(button, a):hover { background: rgba(45,127,209,.12); }
 .place-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; }
-#town-menu .place-grid :is(button, a) { display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 5px 5px 7px; font-size: 14px; line-height: 1.25; text-decoration: none; }
+#town-menu .place-grid :is(button, a) { display: flex; flex-direction: column; justify-content: flex-start; box-sizing: border-box; width: 100%; height: 100%; padding: 5px 5px 7px; font-size: 14px; line-height: 1.25; text-decoration: none; }
 .place-grid .pic { display: block; margin-bottom: 5px; aspect-ratio: 8 / 5; border-radius: 4px; overflow: hidden; background: #cfd8dd; }
 .place-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #town-menu button[aria-current] { font-weight: 700; background: rgba(45,127,209,.18); }
