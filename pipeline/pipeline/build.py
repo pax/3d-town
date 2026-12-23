@@ -588,7 +588,7 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     return out
 
 
-def eubucco_changes(buildings):
+def eubucco_changes(buildings, fill_roofs=False):
     """The EUBUCCO `changes` text from the counts of the build (contract v2.22). A part with a count of 0 is left out.
     "The footprints are not used" appears only when the build added no EUBUCCO footprint."""
     matched = sum(b.height_method == "eubucco_estimate" and b.osm is not None for b in buildings)
@@ -599,6 +599,8 @@ def eubucco_changes(buildings):
                                              ("amprente adăugate fără clădire OSM", added)) if n]
     if not added:
         parts.append("amprentele nu sunt folosite")
+    elif fill_roofs:      # contract v2.49
+        parts.append("amprentele adăugate compacte devin dreptunghiuri cu aceeași suprafață")
     text = "; ".join(parts)
     return text[0].upper() + text[1:]
 
@@ -620,7 +622,7 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
         credit.append(
             {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
              "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-             "changes": eubucco_changes(buildings)})
+             "changes": eubucco_changes(buildings, "eubucco_fill_roofs" in cfg)})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",

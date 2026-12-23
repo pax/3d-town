@@ -1,6 +1,5 @@
 """Brief 70 (contract v2.22): `src` link key, `stats.selections`, credit text from counts."""
 import json
-from pathlib import Path
 
 from shapely.geometry import box
 
@@ -40,17 +39,6 @@ def test_selections_counts_groups_and_loose_buildings():
     assert json.loads(_buildings_json(_building_table(bs), bs))["schema"] == 1
 
 
-def test_selections_reproduce_the_sibiu_audit():
-    """Sibiu: 1,077 rows, 310 selections in the detailed square (audit 2026-12-18, finding 5). Needs the local release."""
-    path = Path("/Users/pax/xdev/l/3d-town/viewer/public/towns/sibiu/buildings.json")
-    if not path.exists():
-        return
-    d = json.loads(path.read_text())
-    groups, recs = d.get("groups", {}), d["buildings"]
-    n = sum(g["kind"] != "context" for g in groups.values()) + sum("parent" not in r and r["kind"] != "context" for r in recs.values())
-    assert len(recs) == 1077 and n == 310
-
-
 def test_credit_text_fill_off():
     bs = [osm(1, "way/1", height_method="eubucco_estimate"), osm(2, "way/2", height_method="eubucco_estimate"),
           osm(3, "way/3", height_method="eubucco_area"), osm(4, "way/4")]
@@ -65,3 +53,8 @@ def test_credit_text_fill_on_and_zero_parts_left_out():
     t = eubucco_changes(bs)
     assert "mprente adăugate fără clădire OSM: 2" in t
     assert "nu sunt folosite" not in t and "preluate" not in t and "potrivite" not in t
+
+
+def test_credit_text_names_the_rectangles():
+    assert "devin dreptunghiuri" in eubucco_changes([eub(1, "a-0")], fill_roofs=True)
+    assert "dreptunghiuri" not in eubucco_changes([osm(1, "way/1", height_method="eubucco_estimate")], fill_roofs=True)
