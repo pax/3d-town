@@ -385,6 +385,10 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] e2e: the step `fixture-ortho` sometimes times out (2 of 4 runs with Brașov). Find out if the dev server misses the copied folder.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 
+## Public journal (owner, 2026-12-24)
+
+- [x] Journal page in Romanian at `jurnal/` (`experiments/jurnal/site/index.html`), with a link in the credit line of the landing. Add a dated entry by hand when something visible lands, then `scripts/deploy.sh --pages jurnal`.
+
 ## Needs a person
 
 

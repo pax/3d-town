@@ -1540,3 +1540,10 @@
 
 - **Wrong turn:** the check for old upload scripts in `~/.3d-town-deploy.env` stopped each script that reads the file. CFR, GISint and Zeus take the host from it. The CFR uploads failed from 18:39; `tabela-cfr-local0` reported it. I had not searched for other readers.
 - **Fixed:** the check applies only when the calling script sits in a folder with `pipeline/pipeline/build.py`. `htaccess.template` was not a usable mark: CFR and GISint have one too. Two tests: an old 3d-town script stops, a script of another project reads the values.
+
+### 2026-12-24 — Public journal page (branch `jurnal`)
+
+- **Done:** `experiments/jurnal/site/`, a plain static page in Romanian: 12 dated entries from this log, the backlog and the commits, with 21 working pictures. The landing links to it.
+- **Decided:** a hand-written page, not a page generated from this log, because the log is too technical for the public. Cost: each new entry is manual. The days follow the commit dates; some entries of this log carry another date (the first upload: commit 2026-12-15, log 2026-12-16).
+- **Decided:** the page leaves out Brașov MTB (Trailforks lines), the owner's tracks and the friends layer, because they are private. It also leaves out work that is not merged.
+- **Measured:** 36 places in the menu; about 124,000 buildings without the overlapping scenes; 1,079 commits, merges included. The work folder on the external volume holds about 4,000 screenshots: use them for later pictures.
