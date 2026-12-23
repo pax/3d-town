@@ -375,7 +375,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
         if b.model is not None:      # a landmark keeps its model: the skyline stays right from afar
             if b.model.has_unlit:
                 layers.setdefault(f"ovu_{b.tile}", Layer()).add(*b.model.arrays(unlit=True), fid=b.fid)
-            lit = b.model.arrays(unlit=False)
+            lit = b.model.arrays(unlit=False, overview=True)
             if lit is not None:
                 layers.setdefault(f"ovl_{b.tile}", Layer()).add(*lit, fid=b.fid)
             kept += 1

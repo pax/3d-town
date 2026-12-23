@@ -38,6 +38,8 @@ def test_the_mesh_replaces_the_buildings_of_the_site(town):
     v = model.arrays(unlit=False)[0]
     assert v.min(0).tolist() == [20, 10, 0] and v.max(0).tolist() == [24, 16, 0]      # x east, y up above the origin of the town, z south
     assert model.has_unlit and model.arrays(unlit=False)[2][0].tolist() == [255, 128, 0]
+    model.overview_skip = (1e6, 1e6)
+    assert model.arrays(overview=True) is None and model.arrays() is not None
     with pytest.raises(LandmarkError):
         add_meshes(m, [_b(1, "way/3", 80)], 90.0)
 

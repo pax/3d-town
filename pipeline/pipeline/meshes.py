@@ -12,6 +12,7 @@ from .landmarks import LandmarkError, Model, Parts
 
 log = logging.getLogger("pipeline")
 SPEC = "docs/specs/mesh-landmarks.md"
+OVERVIEW_SKIP = (1.0, 5.0)     # m2, m: triangles under both (windows, rails, relief) stay out of the overview
 
 
 def write_mesh(path, parts, hull, relief=None):
@@ -82,6 +83,7 @@ def add_meshes(meshes, buildings, elevation0):
         unlit = tuple(P.get("unlit") or ())
         model = Model(parts, (*m["shift"], 0.0), P["elevation_m"] - elevation0)
         model.unlit_prefix = unlit
+        model.overview_skip = OVERVIEW_SKIP
         ids, site = set(P.get("replaces") or []), m["site"]
         gone = [b for b in buildings if b.osm in ids or b.parent in ids or (P.get("clear", True) and site.contains(b.poly.representative_point()))]
         missing = ids - {b.osm for b in gone} - {b.parent for b in gone}

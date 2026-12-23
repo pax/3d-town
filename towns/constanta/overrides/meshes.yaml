@@ -1,0 +1,10 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/cazino-constanta/town.py
+cazino-constanta:
+  name: Cazinoul din Constanța
+  mesh: cazino-constanta.npz
+  osm: way/24786437
+  replaces: [way/24786437]
+  east: 793058.10        # EPSG:3844 of the model origin
+  north: 303381.58
+  elevation_m: 5.59      # height above sea level of z = 0 of the model: the square in front of the entrance
+  height_m: 25.9         # the roof ridge above the square
