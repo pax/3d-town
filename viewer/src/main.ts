@@ -26,12 +26,12 @@ import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
-import type { AerialOff, NamedView, Overlay, ViewState } from './types';
+import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
 const ORTHO_FADE_MS = 700; // the ground photo comes in over this time
@@ -400,6 +400,7 @@ async function start(): Promise<void> {
     selected: null,
     group: null,
     overlay: initial.overlay ?? 'none',
+    look: initial.look ?? 'normal',
     off: (initial.off ?? []).filter((k) => town.aerial.has[k]),
     layersOff: trails ? (initial.layersOff ?? []) : [],
     winter: !!trails && !!initial.winter,
@@ -960,6 +961,24 @@ async function start(): Promise<void> {
     scheduleHash();
   }
   $('btn-overlay').addEventListener('click', () => setOverlayState(state.overlay === 'method' ? 'none' : 'method'));
+
+  // ---- looks (contract v2.51): one button, three states ----
+  const LOOKS: [Look, string][] = [['normal', 'normal'], ['mesh', 'rețea'], ['clay', 'lut']];
+  function applyLook(k: Look): void {
+    state.look = k;
+    const name = LOOKS.find((l) => l[0] === k)![1];
+    const btn = $('btn-look');
+    btn.setAttribute('aria-label', `Aspect: ${name}`);
+    btn.setAttribute('aria-pressed', String(k !== 'normal'));
+    setLook(town, k, requestRender);
+    requestRender();
+    scheduleHash();
+  }
+  $('btn-look').addEventListener('click', () => {
+    const next = LOOKS[(LOOKS.findIndex((l) => l[0] === state.look) + 1) % LOOKS.length]!;
+    applyLook(next[0]);
+    toast(`Aspect: ${next[1]}`);
+  });
 
   // ---- display menu: details from the aerial photo (contract v2.20) ----
   const displayMenu = $('display');
@@ -1670,6 +1689,7 @@ async function start(): Promise<void> {
     photosCtl.setOn(!!h.layers?.includes('photos'), false);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
+    applyLook(h.look ?? 'normal');
     if (trails) {
       for (const l of LAYERS) if (layerBoxes.has(l.key)) applyLayer(l.key, !(h.layersOff ?? []).includes(l.key));
       applyWinter(!!h.winter);
@@ -1714,6 +1734,7 @@ async function start(): Promise<void> {
     fitShadow(state.cx, state.cz, 520);
   }
   setOverlayState(state.overlay);
+  if (state.look !== 'normal') applyLook(state.look!);
   if (selectFromLink(initial, true)) notice = notice ? `${notice} ${NOT_FOUND}` : NOT_FOUND;
   if (initial.layers?.includes('photos')) photosCtl.setOn(true, false);
   photosCtl.openLink(initial.photo, !linkHasCamera);      // waits for photos.json
@@ -1788,6 +1809,8 @@ async function start(): Promise<void> {
       return town.stats.bytes;
     },
     screenOf,
+    /** Edges made for the looks so far, and the look that is on. */
+    look3d: () => ({ look: town.look, edges: town.lineEdges }),
     /** The selected pieces, the triangles of the highlight, and the triangles that those pieces have on the meshes shown now (tests: they must be equal). */
     highlight: (): { fids: number[] | null; faces: number; expected: number } => {
       const fids = selectionFids();

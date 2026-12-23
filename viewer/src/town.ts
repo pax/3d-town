@@ -12,6 +12,7 @@ import {
   MeshLambertMaterial,
   Object3D,
   Raycaster,
+  ShaderChunk,
   Side,
   Sphere,
   DataTexture,
@@ -33,7 +34,8 @@ import { methodInfo } from './labels';
 import { addViewerForest } from './forest-scatter';
 import { gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
-import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Overlay } from './types';
+import { lineMaterial, meshLines } from './mesh-lines';
+import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Look, Overlay } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit'];
@@ -95,6 +97,10 @@ export interface Town {
   ground: Mesh[];
   /** The overlay that is on: new tiles get it too. */
   overlay: Overlay;
+  /** The look that is on: new tiles get it too (`setLook`). */
+  look: Look;
+  /** Edges made so far (tests and measurements). */
+  lineEdges: number;
   /** The aerial switches (v2.20): new tiles follow them. */
   aerial: AerialState;
   /** The instanced aerial trees and the tinted terrain materials that are in the scene now. */
@@ -659,6 +665,8 @@ export async function loadTown(base: string, version: string): Promise<Town> {
     pickMeshes: [],
     stats: { triangles: 0, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0) },
     overlay: 'none',
+    look: 'normal',
+    lineEdges: 0,
     aerial: aerialState(manifest, buildings),
     aerialTrees: new Set(),
     tinted: new Set(),
@@ -894,6 +902,7 @@ export class TileLoader {
     if (this.town.manifest.forest?.mode === 'viewer') addViewerForest(group, this.refs.get(id)!.bounds, this.town.manifest.forest); // scene contract v2.37
     const before = this.town.stats.triangles;
     ingest(this.town, group, this.bfile);
+    dress(this.town, group, () => this.onPhoto());
     this.groups.set(id, { group, triangles: this.town.stats.triangles - before });
     this.town.root.add(group);
     // the overview pieces of this tile give way to the detail
@@ -954,6 +963,7 @@ export class TileLoader {
       entry.swapped.push({ mesh, shared });
       if (this.town.tinted.delete(shared)) this.town.tinted.add(copy);
     });
+    dress(this.town, this.groups.get(id)!.group, () => this.onPhoto());
   }
 
   private dropPhoto(id: string): void {
@@ -1020,6 +1030,7 @@ export class TileLoader {
 /** Free the GPU buffers of every mesh under `root`. An instanced mesh also frees its instance buffer. */
 function disposeTree(root: Object3D): void {
   root.traverse((o) => {
+    if (o.name === LINES) (o as Mesh).geometry.dispose();
     const mesh = o as Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry.dispose();
@@ -1127,6 +1138,7 @@ export function setOverlay(town: Town, o: Overlay): void {
   town.overlay = o;
   fxWindows.value = o !== 'none' ? 0 : 1; // the window pattern tints the source colours: off under an overlay
   recolour(town);
+  if (town.look === 'clay') dress(town, town.root, () => {});
 }
 
 /** Turn one aerial switch on or off (v2.20). The switches change what is drawn, not what is downloaded. */
@@ -1141,6 +1153,70 @@ export function setAerial(town: Town, key: AerialOff, on: boolean): void {
   }
 }
 
+
+// ---- looks (contract v2.51): "Rețea" = own colours and the edges, "Lut" = one pale tone and the edges. All from the geometry in memory, no download ----
+
+const LINES = 'mesh-lines';
+/** The layers that get lines. The ground shows its whole grid; the others only real edges, not the diagonals of a flat wall. */
+const LINE_KINDS = ['terrain', 'walls', 'roofs', 'context', 'landmarks', 'walls_city', 'piers', 'bridges', 'ov'];
+/** Clay tones (linear RGB) by layer; `*` for the rest. The unlit layers (letters, road marks) keep their colour. */
+const CLAY: Record<string, string> = { '*': 'vec3(0.82, 0.77, 0.69)', terrain: 'vec3(0.68, 0.64, 0.56)', green: 'vec3(0.64, 0.63, 0.52)', forest: 'vec3(0.62, 0.61, 0.5)', roads: 'vec3(0.76, 0.72, 0.65)', roads_top: 'vec3(0.76, 0.72, 0.65)', ovs: 'OVS', water: 'vec3(0.47, 0.57, 0.6)', trees: 'vec3(0.72, 0.7, 0.6)', forest_trees: 'vec3(0.72, 0.7, 0.6)', aerial_trees: 'vec3(0.72, 0.7, 0.6)' };
+ShaderChunk.lights_lambert_fragment = `#ifdef CLAY
+\tdiffuseColor.rgb = CLAY;
+#endif
+${ShaderChunk.lights_lambert_fragment}`;
+const linesMaterial = lineMaterial(0x2b211a, 0.5);
+/** The grid of the ground is regular and everywhere: lighter, and only near. */
+const groundLines = lineMaterial(0x2b211a, 0.3, [14, 34]);
+/** An area scene is about its relief: the grid shows from afar. */
+const reliefLines = lineMaterial(0x2b211a, 0.4, [3, 9]);
+
+/** Give the meshes under `root` the look of the town. The lines are made at the first use, a few meshes for each step, so that the page stays responsive; `done` runs after each step. */
+function dress(town: Town, root: Object3D, done: () => void): void {
+  const todo: { mesh: Mesh; kind: string }[] = [];
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (o.name === LINES) o.visible = town.look !== 'normal';
+    if (!mesh.isMesh) return;
+    const name = mesh.name || mesh.parent?.name || '';
+    const kind = layerKind(name);
+    const m = mesh.material as Material & { defines?: Record<string, string>; isMeshLambertMaterial?: boolean };
+    if (m.isMeshLambertMaterial) {
+      // the overlays colour the buildings: these colours win
+      const tone = town.look === 'clay' && !(town.overlay !== 'none' && isPickLayer(name)) ? CLAY[kind] ?? CLAY['*']! : null;
+      const glsl = tone === 'OVS' ? '(diffuseColor.b > diffuseColor.r ? vec3(0.47, 0.57, 0.6) : vec3(0.76, 0.72, 0.65))' : tone;      // roads and water in one mesh
+      if ((m.defines?.CLAY ?? null) !== glsl) {
+        const { CLAY: _, ...rest } = m.defines ?? {};
+        m.defines = glsl ? { ...rest, CLAY: glsl } : rest;
+        m.needsUpdate = true;
+      }
+    }
+    if (town.look !== 'normal' && LINE_KINDS.includes(kind) && !mesh.children.some((c) => c.name === LINES)) todo.push({ mesh, kind });
+  });
+  const step = (): void => {
+    const t = performance.now();
+    while (todo.length && performance.now() - t < 12) {
+      if (town.look === 'normal') return;
+      const { mesh, kind } = todo.shift()!;
+      if (!mesh.parent || mesh.children.some((c) => c.name === LINES)) continue;
+      const lines = meshLines(mesh, kind !== 'terrain' ? linesMaterial : areaScene ? reliefLines : groundLines, { crease: kind !== 'terrain', noWalls: kind === 'terrain' });
+      lines.matrixAutoUpdate = false;
+      mesh.add(lines);
+      lines.updateMatrixWorld(true);
+      town.lineEdges += lines.geometry.getAttribute('position').count / 2;
+    }
+    done();
+    if (todo.length) setTimeout(step);
+  };
+  if (todo.length) step();
+  else done();
+}
+
+/** Turn a look on. The download, the picking and the shadows do not change. */
+export function setLook(town: Town, look: Look, done: () => void): void {
+  town.look = look;
+  dress(town, town.root, done);
+}
 
 /** The building id under a raycast hit (face on a pickable mesh), or null. */
 export function fidOfHit(town: Town, mesh: Object3D, faceIndex: number | undefined | null): number | null {

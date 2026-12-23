@@ -18,6 +18,8 @@ The script `scripts/deploy.sh` builds the viewer and sends it, with the town rel
 | `--towns brasov,sibiu` | Send only these towns. Default: the towns in `towns/index.json` without fixtures. |
 | `--viewer-only` | Send `.htaccess` and the viewer. Send no town. |
 | `--towns-only` | Send the towns. Do not send the viewer. |
+| `--pages biertan,monument-kit` | Send only these monument pages (`experiments/<name>/site`). |
+| `--replace-newer brasov,viewer` | Let the named parts replace a newer live version. Only on the owner's yes. |
 | `--index` | With `--towns`: also send the town menu `towns/index.json`. |
 | `--no-build` | Reuse `viewer/dist`. For tests only. |
 
@@ -62,6 +64,25 @@ The script runs these checks in the dry run and in `--go`. Any failure stops the
 5. The town folder holds no file that the manifest does not list.
 6. The manifest names OpenStreetMap, EUBUCCO and a terrain source (GEDTM30 or Copernicus), each with licence and credit.
 7. No fixture town is sent (the viewer `dist/towns` folder, which holds the fixtures, is never sent).
+
+## The live version check
+
+Several sessions build and upload from their own worktrees. The script therefore reads the live site first, in the dry run and in `--go`. It stops when an upload would put an older version over a newer one.
+
+| Part | The live site says | The upload is refused when |
+|---|---|---|
+| Town | `code.commit` in `manifest.json` | its commit does not contain the live commit, it was built from uncommitted files, or its `built` time is older |
+| Town without `code` (built before 2026-12-23) | `built` in `manifest.json` | its `built` time is older |
+| Viewer | the commit link in `index.html` | its commit does not contain the live commit, or `viewer/` has uncommitted changes |
+| Town menu | `towns/index.json` | a place of the live menu is missing |
+| Monument page | `<page>/version.json` | the checkout does not contain the live commit, the page has uncommitted changes, or a built file (`*.glb`) is older than the live one |
+
+- One refused part stops the whole upload. Nothing is sent.
+- A town with the same files as the live one is not sent.
+- **After an upload from a branch, merge the branch soon.** Until then, no other branch can replace that part.
+- Merge with a merge commit. A squash or a rebase gives new commits, and the check then refuses the upload.
+- After an upload, the script copies the sent towns to the main checkout. It leaves a linked folder and a newer copy as they are, and prints a note.
+- **Limit:** a worktree made before this change has the old script, without the check. Merge `main` into it before you upload from it.
 
 ## Upload
 

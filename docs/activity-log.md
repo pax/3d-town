@@ -1329,6 +1329,15 @@
 - **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
 - **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Uploaded to `ro3d/biertan/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login; the pages behind the login were not opened by the agent.
 
+### 2026-12-23 — Looks "Mesh" and "Clay" on the monument pages and in all scenes (branch `mesh-look`, session 3d-monuments)
+
+- **Done:** `viewer/src/mesh-lines.ts` finds the edges and draws them; the monument pages use the same file (`node experiments/monument_kit/edges.mjs` writes `site/edges.js`, `site/looks.js` is the switch). Viewer: button "Aspect" (normal, rețea, lut), link key `m=` (contract v2.51). The two drawn and the painted Biertan pages have no looks.
+- **Decided:** lines on a solid model, not `wireframe: true`: a see-through town is a tangle. Buildings show real edges only, not the diagonals of flat walls. On the monument pages all triangles show. An edge fades in by its length in pixels, so a far view does not turn grey; the longest edges come first in the buffer, and the rest is not drawn. No download: all from the geometry in memory.
+- **Measured:** time for the lines of the first view: 0.2 to 0.7 s for a monument page (80,000 to 1.6 million edges), 0.2 to 1.3 s for a town (Brașov 369,000 edges, Hunedoara 147,000), 4.9 s for Piatra Craiului (916,000; three pages ran at the same time). Brașov at phone size, 90 drawn frames of a turn: 10.2 s normal, 13.4 s mesh, 12.3 s clay (browser of the tests on this Mac, busy; only the ratio counts). Not measured on a real phone.
+- **Hard:** the scans have triangles of 1 to 3 pixels in the first view: they need their own fade limits, or the look shows nothing. `userData.own` was already in use on the Cetățuia page. The hidden walls of the terrain tiles showed as dotted lines.
+- **Tests:** Vitest 210; e2e passed on fixture, fixture-tiled, fixture-area, Hunedoara (207), Brașov (284), Poiana Brașov (215). The town switch check now reads the home target of the other town (it assumed 0, 0).
+- **Uploaded (owner's yes):** `monument-kit/`, `biertan/`, `cetatuia-brasov/` and the viewer (it also brings the viewer code of the harbour work in `main`: contract v2.48 and v2.49). Compared by checksum: identical. 401 without a login; not opened behind the login. Host backup `3d-town-backup-20261223-1528`.
+
 ### 2026-12-23 — Corvin Castle in the Hunedoara scene, from a CC BY scan (branch `monument-corvin`, session 3d-monuments)
 
 - **Done:** `experiments/corvin/` (`scan.py` levels, `place.py` solves scale, north and place, `build.py` writes the mesh), `towns/hunedoara/overrides/meshes.yaml` with `corvin-castle.npz`. It replaces 16 generated castle buildings. `write_mesh(..., overview=parts)`: a mesh can bring its own light parts for the overview. The opening view moved 17 m south, to the centre of the castle, so that its tile loads first; new thumbnail.
@@ -1445,3 +1454,12 @@
 - **Hard:** the engine needs an odd number of tiles, so the 2 km scenes use 400 m tiles (an error in brief 114). The fill put 39 market stalls on Piața Mare in Sibiu as blocks; each one lies at least 95 % on the OSM square (checked), and they are dropped by id.
 - **Known faults:** Herculane fails T7 (21 of 266 buildings over 3 m in the slope); roof colours of five towns come mostly from the palette; no landmark models. All in the backlog.
 - **Removed:** `test_selections_reproduce_the_sibiu_audit`. It counted the records of the old Sibiu release on disk and tested no code.
+
+### 2026-12-23 — Uploads cannot go back to an older version (branch `mesh-look`, session 3d-monuments)
+
+- **Why:** releases are not in git, and each worktree has its own copies. The main checkout had older copies than the live site of four towns: Brașov, Constanța, Hunedoara, Râșnov. The live viewer came from a branch, so an upload from `main` would have removed the looks. Only messages between sessions prevented this.
+- **Done:** each release names its commit (`code`, contract v2.52). `scripts/live_guard.py`, called by `scripts/deploy.sh` under the upload lock, reads the live site and refuses a part whose commit does not contain the live commit. It covers towns, viewer, town menu and monument pages (new flag `--pages`; before, these went up by hand). `--replace-newer <part>` is the way back on purpose. After an upload the main checkout gets the live version of the sent towns. A linked town folder now goes up as files.
+- **Checked against the live site, dry run only:** the four older towns are refused, six current ones pass as "same as live"; a viewer marked with the commit of `main` is refused; the seven page folders pass. A test also takes care that a contract version number is used once.
+- **Hard:** the first copy to the main checkout compared size and time, and missed a change of the same size in the same second. It now compares contents.
+- **Decided:** commit ancestry, not dates: a town built today from an old branch is newer and still lacks the castle. Cost: a part that goes live from a branch blocks the others until that branch is merged, and a squash merge breaks the chain.
+- **Limit:** a release without `code` is compared by date until its next build. A worktree with the old script has no check.

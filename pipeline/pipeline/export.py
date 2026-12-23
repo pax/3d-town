@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
 
 import numpy as np
 import trimesh
@@ -292,6 +293,20 @@ def _built_now():
     return when.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _code(town_id):
+    """`code` (contract v2.52): the commit that the release was built from. `dirty`: the pipeline or the town had changes that were not committed.
+    scripts/deploy.sh uses it: a release may replace the live one only when its commit contains the live commit. Empty outside a git checkout."""
+    root = Path(__file__).resolve().parents[2]
+    def git(*args):
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else None
+    commit = git("rev-parse", "HEAD")
+    if not commit:
+        return {}
+    dirty = git("status", "--porcelain", "--", "pipeline/pipeline", f"towns/{town_id}")
+    return {"code": {"commit": commit, **({"dirty": True} if dirty else {})}}
+
+
 def _write_ortho(out, manifest, ortho):
     """`ortho.webp` and `manifest.files.ortho` (scene contract v2.35; towns v2.39). With tile photos (brief 105, trial): `ortho-tiles/<tile id>.webp` and `files.ortho.tiles`."""
     (out / "ortho.webp").write_bytes(ortho["webp"])
@@ -318,6 +333,7 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
     manifest = {
         "schema": 1, "id": town["id"], "name": town["name"],
         "built": built or _built_now(),
+        **({} if built else _code(town["id"])),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],
@@ -375,6 +391,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
     manifest = {
         "schema": 2, "id": town["id"], "name": town["name"],
         "built": built or _built_now(),
+        **({} if built else _code(town["id"])),
         "origin": {**origin, "crs": origin.get("crs", "EPSG:3844")},
         "licence": RELEASE_LICENCE, "licence_url": RELEASE_LICENCE_URL,
         "size_m": town["size_m"], "buffer_m": town["buffer_m"], "home_camera": town["home_camera"],

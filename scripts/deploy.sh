@@ -4,6 +4,7 @@
 # The target comes from TOWN3D_DEPLOY_TARGET (user@host:path/), set in the shell or in ~/.3d-town-deploy.env.
 # The upload deletes nothing on the host. The host keeps each replaced file in ../3d-town-backup-<date>/ (outside the site folder).
 # Run one upload at a time (the DreamHost account has a process limit).
+# scripts/live_guard.py refuses to put an older version over a newer one (docs/deploy.md).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -11,12 +12,14 @@ ENV_FILE="${TOWN3D_DEPLOY_ENV:-$HOME/.3d-town-deploy.env}"
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [--index] [--no-build] [--friends]
+Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only | --pages name,name] [--index] [--no-build] [--friends]
   (no flag)       dry run: run the checks, then print what rsync would send, with sizes
   --go            upload
   --towns a,b     send only these towns (default: the towns in towns/index.json, without fixtures)
   --viewer-only   send the viewer and .htaccess, no town
   --towns-only    send the towns, not the viewer
+  --pages a,b     send only these monument pages: experiments/<name>/site (monument-kit: the shared files)
+  --replace-newer a,b  let these parts (town ids, viewer, menu, page names) replace a newer live version. Only on the owner's yes.
   --index         with --towns: also send the town menu (towns/index.json)
   --no-build      reuse viewer/dist (the build check is skipped; for tests only)
   --allow-private send a release that lists private files (own tracks). tracks.json itself is never sent.
@@ -24,13 +27,15 @@ Usage: scripts/deploy.sh [--go] [--towns id,id] [--viewer-only | --towns-only] [
 USAGE
 }
 
-GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1 ALLOW_PRIVATE=0 FRIENDS=0
+GO=0 ONLY_TOWNS="" VIEWER=1 TOWNS=1 INDEX_FORCE=0 BUILD=1 ALLOW_PRIVATE=0 FRIENDS=0 PAGES="" REPLACE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --go) GO=1 ;;
     --towns) shift; ONLY_TOWNS="${1:?--towns needs a list, for example --towns brasov,sibiu}" ;;
     --viewer-only) TOWNS=0 ;;
     --towns-only) VIEWER=0 ;;
+    --pages) shift; PAGES="${1:?--pages needs a list, for example --pages biertan,monument-kit}"; VIEWER=0; TOWNS=0 ;;
+    --replace-newer) shift; REPLACE="${1:?--replace-newer needs a list of parts}" ;;
     --index) INDEX_FORCE=1 ;;
     --no-build) BUILD=0 ;;
     --allow-private) ALLOW_PRIVATE=1 ;;
@@ -40,7 +45,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ "$VIEWER" = 0 ] && [ "$TOWNS" = 0 ]; then echo "--viewer-only and --towns-only exclude each other." >&2; exit 2; fi
+if [ -z "$PAGES" ] && [ "$VIEWER" = 0 ] && [ "$TOWNS" = 0 ]; then echo "--viewer-only and --towns-only exclude each other." >&2; exit 2; fi
 
 # ---- target ----------------------------------------------------------------
 # shellcheck disable=SC1090
@@ -84,6 +89,12 @@ if [ -n "$ONLY_TOWNS" ]; then
 else
   SEL="$(python3 -c 'import json,sys; d={t["id"] for t in json.load(open(sys.argv[1])) if t.get("draft") is True}; print("\n".join(t for t in sys.argv[2:] if t not in d))' "$TOWNS_DIR/index.json" $ALL_TOWNS)"   # a full deploy skips drafts
 fi
+PAGE_ARGS=()
+for n in $(echo "$PAGES" | tr ',' ' '); do
+  dir="experiments/$([ "$n" = monument-kit ] && echo monument_kit || echo "$n")/site"
+  [ -d "$ROOT/$dir" ] || { echo "Unknown page: $n (no $dir)." >&2; exit 1; }
+  PAGE_ARGS+=("$n=$dir")
+done
 [ "$TOWNS" = 1 ] && [ -z "$SEL" ] && { echo "No town to send." >&2; exit 1; }
 
 # ---- checks ----------------------------------------------------------------
@@ -205,10 +216,44 @@ if [ "$GO" = 1 ]; then
   HAVE_LOCK=1
 fi
 
+# ---- live version ----------------------------------------------------------
+# With --go this runs under the lock, so that no other upload changes the site between the check and the upload.
+echo; echo "== Live version (an older version never replaces a newer one)"
+mkdir -p "$STAGE/live"
+case "$TARGET" in *:*) REMOTE=1 ;; *) REMOTE=0 ;; esac
+if [ "$REMOTE" = 1 ] || [ -d "$TARGET" ]; then
+  rsync -rmz --include=/index.html --include='/*/' --include='/*/version.json' --include=/towns/index.json --include='/towns/*/' \
+    --include='/towns/*/manifest.json' --exclude='*' "$TARGET" "$STAGE/live/" || fail "the live version could not be read."
+fi
+GUARD=(--root "$ROOT" --live "$STAGE/live" --allow "$REPLACE" --skip-file "$STAGE/same")
+if [ "$TOWNS" = 1 ]; then GUARD+=(--towns-dir "$TOWNS_DIR" --towns $SEL); fi
+if [ "$VIEWER" = 1 ]; then GUARD+=(--viewer "$DIST/index.html"); fi
+if [ "$SEND_INDEX" = 1 ]; then GUARD+=(--menu "$STAGE/gen/towns/index.json"); fi
+if [ -n "$PAGES" ]; then
+  # Git ignores the built files of a page (*.glb). Such a file is stale when it differs from the live one and is older.
+  : > "$STAGE/stale"
+  for x in "${PAGE_ARGS[@]}"; do
+    n="${x%%=*}"; dir="$ROOT/${x#*=}"
+    if [ "$REMOTE" = 0 ] && [ ! -d "$TARGET$n" ]; then continue; fi
+    rsync -rLcn --exclude .DS_Store --out-format='%n' "$dir/" "$TARGET$n/" | sort > "$STAGE/differ" || fail "the live page $n could not be read."
+    rsync -rLcnu --exclude .DS_Store --out-format='%n' "$dir/" "$TARGET$n/" | sort > "$STAGE/newer" || fail "the live page $n could not be read."
+    comm -23 "$STAGE/differ" "$STAGE/newer" | while IFS= read -r f; do
+      if git -C "$ROOT" check-ignore -q "$dir/$f"; then echo "$n/$f"; fi
+    done >> "$STAGE/stale"
+  done
+  GUARD+=(--pages "${PAGE_ARGS[@]}" --stale-files "$STAGE/stale")
+fi
+python3 "$ROOT/scripts/live_guard.py" "${GUARD[@]}" || fail "this upload would undo a newer live version, or cannot be traced to a commit (see above)."
+SENT="$SEL"
+if [ "$TOWNS" = 1 ]; then
+  SEL="$(for t in $SEL; do grep -qx "$t" "$STAGE/same" || echo "$t"; done)"   # an equal town is not sent
+fi
+
 # ---- upload ----------------------------------------------------------------
 # Each file goes to the same relative path in the site folder. The backup folder ../3d-town-backup-<date>/ is outside the site folder.
 # --delay-updates: rsync puts the files of one step in place at the end of the step.
-COMMON=(-rlRcz --delay-updates --chmod=D755,F644 --itemize-changes '--out-format=%i %10l %n%L' --info=stats1 -h
+# --copy-links: a town folder can be a link to the disk with the releases; the host needs the files.
+COMMON=(-rLRcz --delay-updates --chmod=D755,F644 --itemize-changes '--out-format=%i %10l %n%L' --info=stats1 -h
         --backup "--backup-dir=../3d-town-backup-$STAMP" --exclude .DS_Store --exclude '*.map' --exclude tracks.json)
 if [ "$GO" != 1 ]; then COMMON+=(--dry-run); fi
 
@@ -221,7 +266,7 @@ step() { # step <label> <rsync args...>
 echo; echo "== Plan ($([ "$GO" = 1 ] && echo UPLOAD || echo dry run)) -> ${TARGET}"
 if [ "$VIEWER" = 1 ]; then echo "  1. .htaccess, then the viewer files (assets first, index.html last)"; fi
 if [ "$TOWNS" = 1 ]; then
-  echo "  2. town data files: $(echo $SEL | tr ' ' ',')"
+  echo "  2. town data files: $([ -n "$SEL" ] && echo $SEL | tr ' ' ',' || echo "none, all are the same as live")"
   echo "  3. manifest.json of each town (after the data files of all towns)"
   if [ "$SEND_INDEX" = 1 ]; then echo "  4. towns/index.json (the town menu)"; fi
 fi
@@ -233,13 +278,26 @@ if [ "$VIEWER" = 1 ]; then
   step "1 viewer assets" --exclude '/towns/' --exclude '/friends/' --exclude '/index.html' "$DIST/./"
 fi
 if [ "$TOWNS" = 1 ]; then
-  data=(); mans=()
-  for t in $SEL; do data+=("$STAGE/./towns/$t"); mans+=("$STAGE/./towns/$t/manifest.json"); done
-  step "2 town data" --exclude 'manifest.json' "${data[@]}"
-  step "3 town manifests" "${mans[@]}"
+  if [ -n "$SEL" ]; then
+    data=(); mans=()
+    for t in $SEL; do data+=("$STAGE/./towns/$t"); mans+=("$STAGE/./towns/$t/manifest.json"); done
+    step "2 town data" --exclude 'manifest.json' "${data[@]}"
+    step "3 town manifests" "${mans[@]}"
+  fi
   if [ "$SEND_INDEX" = 1 ]; then step "4 town menu" "$STAGE/gen/./towns/index.json"; fi
 fi
 if [ "$VIEWER" = 1 ]; then step "5 index.html" "$DIST/./index.html"; fi
+if [ -n "$PAGES" ]; then
+  mkdir -p "$STAGE/pages"
+  for x in "${PAGE_ARGS[@]}"; do
+    n="${x%%=*}"
+    ln -s "$ROOT/${x#*=}" "$STAGE/pages/$n"
+    mkdir -p "$STAGE/gen/$n"
+    printf '{"commit":"%s"}\n' "$(git -C "$ROOT" rev-parse HEAD)" > "$STAGE/gen/$n/version.json"
+    step "page $n" "$STAGE/pages/./$n"
+    step "page $n, commit" "$STAGE/gen/./$n/version.json"
+  done
+fi
 if [ "$FRIENDS" = 1 ]; then
   mkdir -p "$STAGE/gen/friends"
   cp "${FRIENDS_FILES[@]}" "$STAGE/gen/friends/"   # a copy of the checked files: nothing else can go along
@@ -248,6 +306,22 @@ fi
 
 echo
 if [ "$GO" = 1 ]; then
+  # The main checkout gets the version that is live now, so that no stale copy waits there. A linked folder and a newer copy stay as they are.
+  MAIN_TOWNS="${TOWN3D_MAIN_TOWNS_DIR:-}"
+  if [ -z "$MAIN_TOWNS" ] && [ "$REMOTE" = 1 ]; then MAIN_TOWNS="$(git -C "$ROOT" worktree list --porcelain | sed -n '1s/^worktree //p')/viewer/public/towns"; fi
+  if [ "$TOWNS" = 1 ] && [ -n "$MAIN_TOWNS" ] && [ -d "$MAIN_TOWNS" ]; then
+    for t in $SENT; do
+      from="$(cd "$TOWNS_DIR/$t" && pwd -P)"; to="$MAIN_TOWNS/$t"
+      if [ -d "$to" ] && [ "$(cd "$to" && pwd -P)" = "$from" ]; then continue; fi
+      if [ -L "$to" ]; then
+        cmp -s "$from/manifest.json" "$to/manifest.json" || echo "Note: $to is a link to another version than the live one. Point it to $from."
+      elif [ -f "$to/manifest.json" ] && python3 -c 'import json,sys; a,b=(json.load(open(p+"/manifest.json"))["built"] for p in sys.argv[1:]); sys.exit(a<=b)' "$to" "$from"; then
+        echo "Note: $to is newer than the live version. It stays."
+      else
+        rsync -ac --delete "$from/" "$to/" && echo "Main checkout: $t is now the live version."
+      fi
+    done
+  fi
   echo "Upload done. Backup of replaced files on the host: ../3d-town-backup-$STAMP/ (next to the site folder)."
   if [ -n "$SITE_URL" ]; then
     echo "Check the headers (see docs/deploy.md):"

@@ -82,6 +82,7 @@ export function encodeHash(s: ViewState, keepEmpty = false): string {
   const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
   if (ls.length || keepEmpty) parts.push(`l=${ls.join(',')}`);
   if (s.photo) parts.push(`f=${encodePhotoId(s.photo)}`);
+  if (s.look && s.look !== 'normal') parts.push(`m=${s.look}`);
   if (s.winter) parts.push('w=1');
   if (s.tracks) parts.push('k=1');
   return parts.join('&');
@@ -148,6 +149,8 @@ export function decodeHash(hash: string): Partial<ViewState> {
   if (info.length) out.layers = info;
   const f = params.get('f');
   if (f && f.length <= 200 && !/[\u0000-\u001f]/.test(f)) out.photo = f;      // contract v2.34: an unknown id is ignored when the link opens
+  const m = params.get('m');
+  if (m === 'mesh' || m === 'clay') out.look = m;
   if (params.get('w') === '1') out.winter = true;
   if (params.get('k') === '1') out.tracks = true;
   return out;

@@ -65,7 +65,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Landmarks, polish: the Dom front (dark roof triangle wider than the curved gable; bell-shaped caps); drum arcade of the Cluj cathedral; the Timișoara Orthodox Cathedral is in the scene as a block (heights conflict: 80, 90.5, 96 m). Compare the four models with Commons photos (not done).
 - [ ] Flaky: `test_two_builds…[ploiesti]` failed once under CPU load (brief 32). Do not run the suite beside browser tests.
 - [ ] Ten places, menu: remove the eight `draft` flags in `viewer/public/towns/index.json` and send the menu (`--index`). Do it with the next upload of the viewer from `mesh-look`. Until then the eight new places open by address only.
-- [ ] `scripts/deploy.sh` sends a symlinked release folder as a link, not as files (found 2026-12-23 in a dry run). Workaround: `TOWN3D_TOWNS_DIR=<folder with the real release folders and a copy of index.json>`. Fix: resolve each town folder, or refuse a link in the checks.
+- [x] `scripts/deploy.sh` sends a symlinked release folder as a link, not as files (found 2026-12-23 in a dry run). Workaround: `TOWN3D_TOWNS_DIR=<folder with the real release folders and a copy of index.json>`. Fix: resolve each town folder, or refuse a link in the checks. **Done 2026-12-23:** the upload follows links (`--copy-links`), with a test.
 - [x] (3d-worker-2312, 2026-12-23) Built, pushed and uploaded (towns only). Ten places (owner, 2026-12-23): new Rădăuți, Onești, Târgu Mureș, Brăila, Galați, Băile Herculane, Sfântu Gheorghe (Covasna), Craiova; larger Sibiu (1.5 km) and Iași (2 km). Briefs 111 to 114. Iași: the centre moves about 300 m south, because the Palace of Culture stays outside a 2 km scene on Piața Unirii (measured, report 112; the earlier option A of this item was wrong).
 - [ ] Ten places, landmark models: none has its own model. The five most missed buildings of each place, with OSM ids, are in reports 114 A (section 5), B (section 5) and C (section 7). Suggested first: Palatul Culturii in Iași and in Târgu Mureș, the Evangelical cathedral and Turnul Sfatului in Sibiu, the Imperial Baths in Herculane. The Onești cathedral is a 48 m flat prism (the `height` tag covers the full outline).
 - [ ] Ten places, roof colour: Târgu Mureș, Brăila, Galați, Craiova and Rădăuți take 54 to 79 % of their roof colours from the palette, which is mostly red; the photo shows grey metal roofs in many streets. Test `aerial.grade` on each pinned photo, or a palette by town. Rădăuți and Herculane also have no trusted photo fit (zero shift used): widen the search or set the shift.
@@ -356,6 +356,11 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
 - [x] Page of the eight photo scans uploaded to `ro3d/scans/` (owner's yes, 2026-12-23).
 - [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
+- [x] Looks normal, mesh and clay on the monument pages and in all scenes (activity log, 2026-12-23).
+- [x] Merge `mesh-look` to `main` and push (owner's yes, 2026-12-23).
+- [x] Uploads cannot go back: `scripts/deploy.sh` compares each part with the live site (`docs/deploy.md`, "The live version check").
+- [ ] Worktrees made before 2026-12-23 still have the old `deploy.sh` without the check. Merge `main` into them, or remove the finished ones. A stricter way: rename the target variable in `~/.3d-town-deploy.env`, so that an old script finds no target.
+- [ ] Looks: measure the frame rate on a real phone (Brașov, mesh).
 - [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
 - [ ] Brașov first view: 2.93 of 3 MB (2026-12-23). Save space in the overview before the next monument.
