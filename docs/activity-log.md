@@ -1408,6 +1408,14 @@
 - **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
 - **Uploaded (2026-12-23, 17:33, owner's yes):** only `constanta-port`, after the upload of session 3d-worker-2312. 175 files, 42.4 MB sent; the second dry run sends 0. Manifests of the other towns, the menu and the page are the same before and after. Host backup `3d-town-backup-20261223-1733`. The viewer was not sent: the live one comes from branch `mesh-look` and has this code.
 
+### 2026-12-23 — Harbour: the sea without a photo (session 3dro-2212-outdoors)
+
+- **Done:** a hole of the ground photo over the sea takes the sea colour beside it (contract v2.53): a smooth surface into the hole and a soft edge of 200 m. Only a tiled scene with a sea and a hole changes: today `constanta-port`. Release `work/sea-2312`; not uploaded.
+- **Decided:** the pipeline paints the colour. A mask in the viewer would show the lighter palette water, so the edge would stay.
+- **Measured:** against `harbour-2312` only `ortho.webp`, 24 tile photos and the manifest differ; the photos are 0.35 MB smaller. The hole is 31.4 % of the image. The fill takes about 5 s.
+- **Tests:** pytest 797 + 47 passed, 31 skipped; Vitest 210; e2e on the harbour: the 6 known FAIL only.
+- **Left:** two flights of the photo have other sea colours (real pixels, a visible step). The newest part of Digul de Larg is dark: the photo is older and shows water there.
+
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 
 - **Done, bar:** `experiments/monument_kit/site/monuments.js` is the only bar. First row: ro3d and the six projects; second row: the versions of the project. A new monument or version needs one line there. The two `versions.js` files are gone from git (the old one of Biertan stays on the host, unused). Uploaded on the owner's yes: `ro3d/cetatuia-brasov/` (new), `monument-kit/`, the five pages of `biertan/`. Files identical by checksum, 401 without a login; the agent did not open the pages behind the login.
