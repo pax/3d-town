@@ -111,6 +111,14 @@
     "sha256": "471043c517b46d5f01d8eee06df0e04e61b535145721ea920a365c30bddc8a73",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E021_00_DEM/Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N47_00_E025_00_DEM.tif": {
+    "bytes": 42483575,
+    "date": "2026-12-23",
+    "last_modified": "Mon, 09 May 2022 14:26:41 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "ae53b3bb23e0b5e6bb0d4c0ef9b8025c9db5761b426f7291a12e2599783997c1",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E025_00_DEM/Copernicus_DSM_COG_10_N47_00_E025_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif": {
     "bytes": 45057261,
     "date": "2026-12-14",
@@ -563,6 +571,21 @@
       45.546914,
       25.60513,
       45.613067
+    ]
+  },
+  "gedtm30_radauti_window.tif": {
+    "bytes": 8246,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "cd194840cfed4d38da72f392fe7b27ce8efb6246a52c26bf860ef844266677bf",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.904258,
+      47.836911,
+      25.928585,
+      47.853288
     ]
   },
   "gedtm30_rasnov_window.tif": {
@@ -6081,6 +6104,24 @@
       3550
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,449963.00,547210.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-radauti-p0_0.png": {
+    "bbox_epsg3844": [
+      567913.0,
+      704717.0,
+      569513.0,
+      706317.0
+    ],
+    "bytes": 18759713,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d0529a2e09084150d5824a0a31180905390540f69e9eea77089a1ad5d35c66bb",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=567913.00,704717.00,569513.00,706317.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-rasnov-p0_0.png": {
     "bbox_epsg3844": [
