@@ -48,7 +48,7 @@ export function withKey(hash: string, key: string | null): string {
   return parts.join('&');
 }
 
-/** `decodeHash`, with the layers of the scene (`default_layers` of the manifest, contract v2.47) for a link without `l=`. */
+/** `decodeHash`, with the layers of the scene (`default_layers` of the manifest, contract v2.48) for a link without `l=`. */
 export function decodeLink(hash: string, defaults: readonly string[] = []): Partial<ViewState> {
   const h = decodeHash(hash);
   if (!defaults.length || new URLSearchParams(hash.replace(/^#/, '')).has('l')) return h;

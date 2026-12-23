@@ -232,7 +232,7 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
-  Object.assign(initial, decodeLink(location.hash, m.default_layers));      // the layers that the scene opens with, for a link that names none (contract v2.47)
+  Object.assign(initial, decodeLink(location.hash, m.default_layers));      // the layers that the scene opens with, for a link that names none (contract v2.48)
   // An area scene (contract v2.31): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
   let trails: Trails | null = null;
   if (m.kind === 'area' && m.files.routes) {

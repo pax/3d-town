@@ -39,7 +39,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const state = (page) => page.evaluate(() => window.__town.state());
 
 try {
-  // 0. Layers of the first view (contract v2.47): a link without `l=` takes them; the photo waits for the tiles; a link with an empty `l=` opens without them.
+  // 0. Layers of the first view (contract v2.48): a link without `l=` takes them; the photo waits for the tiles; a link with an empty `l=` opens without them.
   if (manifest.default_layers?.some((t) => t.startsWith('ortho:'))) {
     const share = Number(manifest.default_layers.find((t) => t.startsWith('ortho:')).split(':')[1]) / 100;
     const { context, page } = await openView(browser, url, `#t=${town}`);

@@ -45,7 +45,7 @@ export interface Manifest {
   home_camera: HomeCamera;
   /** v2.24: named views for the town menu, and the camera of the thumbnail (used by the thumbnail script only). */
   views?: NamedView[];
-  /** v2.47: tokens of the link key `l=` for a link that has no `l=`. */
+  /** v2.48: tokens of the link key `l=` for a link that has no `l=`. */
   default_layers?: string[];
   thumb_camera?: HomeCamera & { cx?: number; cz?: number };
   /** Schema 1 has `scene`; schema 2 has `overview` and `tiles`. */

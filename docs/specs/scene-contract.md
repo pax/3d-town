@@ -118,12 +118,6 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 | `eubucco_estimate` | EUBUCCO v0.2 match (IoU ≥ 0.65, unique in both directions). | Estimated |
 | `default` | Local type median, else 8 m. | Default |
 
-## v2.47: layers of the first view (2026-12-23)
-
-- **`town.yaml` and manifest: `default_layers`** (optional): a list of tokens of the link key `l=`, copied unchanged, for example `[bike, ortho:70, orthosat:35, relief:0]`. A route kind in the list is off; an information layer or a far-view switch in the list is on.
-- **Viewer.** A link without `l=` opens with these layers. A link with `l=`, also an empty one, keeps its own choice. In such a scene the viewer always writes `l=`. A release without the key behaves as before.
-- **Ground photo.** The viewer loads it after the first view is complete, or at the first input, and fades it in (no fade with `prefers-reduced-motion`). This holds for a link with `ortho` too.
-
 ## Viewer URL state
 
 The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=<zoom>&c=<x>,<z>&s=<fid>&o=<overlay>`.
@@ -648,6 +642,19 @@ The layer shows the popular segments of the owner's own tracks to people who hav
   - The tourist marks, the bike trails and the pistes start off when the layer loads, because their colours are the colours of the counts. A link with `l=` keeps its own choice.
 - **Deploy:** `scripts/deploy.sh` never sends `friends/` without `--friends`. With it, each file in the folder must be `<id>.bin` of the six scenes and start with `F3DT`; else the script stops. No JSON goes out from that folder.
 - **Limit:** a person who has the link can read and copy the data. To end the access, run step 2 with `--new-key` and upload the files again. An old copy of a file stays readable with the old key.
+
+## v2.47: ready meshes as landmarks (2026-12-23)
+
+- `towns/<id>/overrides/meshes.yaml`, optional (`docs/specs/mesh-landmarks.md`): a monument that is built outside the pipeline stands in the scene as a landmark record. The town keeps its bytes without that file.
+- **Record.** `kind: "landmark"`, `height_source: {"dataset": "docs/specs/mesh-landmarks.md", "id": "<key>"}`. The outline is the outline of the site: it can hold walls, yards and several houses. `height_m` comes from the YAML file.
+- **Files.** The mesh lies in the layers `landmarks` and `landmarks_unlit` of the tile, and in `ovl_<tile>` and `ovu_<tile>`. The viewer needs no change, except for the label of the dataset.
+- **Terrain.** A mesh can set terrain nodes under its site. Roads, trees and the neighbouring houses follow the new nodes.
+
+## v2.48: layers of the first view (2026-12-23)
+
+- **`town.yaml` and manifest: `default_layers`** (optional): a list of tokens of the link key `l=`, copied unchanged, for example `[bike, ortho:70, orthosat:35, relief:0]`. A route kind in the list is off; an information layer or a far-view switch in the list is on.
+- **Viewer.** A link without `l=` opens with these layers. A link with `l=`, also an empty one, keeps its own choice. In such a scene the viewer always writes `l=`. A release without the key behaves as before.
+- **Ground photo.** The viewer loads it after the first view is complete, or at the first input, and fades it in (no fade with `prefers-reduced-motion`). This holds for a link with `ortho` too.
 
 ## v2.45: shift field of the ground photo (brief 109, 2026-12-23)
 

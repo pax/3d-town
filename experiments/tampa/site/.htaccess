@@ -1,0 +1,15 @@
+AddType model/gltf-binary .glb
+AddType text/javascript .js
+AddType font/woff2 .woff2
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript model/gltf-binary
+</IfModule>
+<IfModule mod_headers.c>
+Header set Cache-Control "no-cache"
+</IfModule>
+# ro3d/.htaccess keeps .glb and .js for a year; here the file names do not change with the content
+<IfModule mod_headers.c>
+<FilesMatch "\.(glb|js|css)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

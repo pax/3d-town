@@ -69,6 +69,7 @@ export const DATASETS: Record<string, string> = {
   'local type median': 'Mediana clădirilor de același tip din zonă',
   'docs/specs/landmarks.md': 'Model ilustrativ de reper',
   'docs/specs/landmarks-sighisoara.md': 'Model ilustrativ de reper',
+  'docs/specs/mesh-landmarks.md': 'Model măsurat din fotografii',
   'towns/fixture/overrides': 'Verificare manuală',
 };
 

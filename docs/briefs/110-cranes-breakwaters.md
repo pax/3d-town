@@ -35,7 +35,7 @@ In parallel, Opus edits `town.yaml` (`eubucco_fill_skip.ids`, `default_layers`) 
 - **Release** to `/Volumes/geana/NAS-devbox/3d-cities/work/brief-110/release/constanta-port`. Compare with `work/ships-2212/release/constanta-port`: `buildings.json` must not change.
 - **Pictures** in `work/brief-110/pics/`, photo off and photo on (`l=ortho:70,orthosat:35`): home view; views `sud`, `vechi`, `moluri`, `digul`, `canal`; the container quay close up; the shipyard close up; the Digul de Larg from the sea side. Look at each one yourself, and fix what looks wrong.
 - Use your own port for a viewer (5194). 5173, 5184, 5185 and 5190 belong to others.
-- **Report:** `docs/briefs/reports/110-cranes-breakwaters.md`: what you measured, what you assumed, crane counts by kind, bytes, proposed contract text for v2.48. Do not edit the contract, the backlog or the activity log. Commit in small steps on your branch.
+- **Report:** `docs/briefs/reports/110-cranes-breakwaters.md`: what you measured, what you assumed, crane counts by kind, bytes, proposed contract text for v2.49. Do not edit the contract, the backlog or the activity log. Commit in small steps on your branch.
 
 ## Stop and ask when
 

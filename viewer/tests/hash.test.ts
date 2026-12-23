@@ -148,7 +148,7 @@ describe('brief 102: the photo switch of a town', () => {
   });
 });
 
-describe('default layers of a scene (contract v2.47)', () => {
+describe('default layers of a scene (contract v2.48)', () => {
   const defaults = ['bike', 'ortho:70', 'orthosat:35', 'relief:0'];
   const base: ViewState = { town: 'x', bearing: 0, tilt: 45, zoom: 1, cx: 0, cz: 0, selected: null, group: null, overlay: 'none' };
   it('a link without l= takes them, and keeps its own overlay', () => {
