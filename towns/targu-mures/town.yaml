@@ -1,0 +1,18 @@
+id: targu-mures
+name: Târgu Mureș
+centre: {lon: 24.56080, lat: 46.54480}   # Piața Trandafirilor (OSM way 23051404), report 112
+size_m: 1500         # 3 x 3 tiles of 500 m (brief 114). Holds the ten named buildings of report 112; 2000 m adds no need
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+# Town walls (the citadel, 0.8 km of wall in the window, report 112): the OSM lines barrier=city_wall. Height and thickness are assumed, as in Sighișoara; no source read.
+walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 3.0, cx: -220, cz: 180}   # the Culture Palace (relation 5437041)
+terrain: {source: gedtm30}
+# eubucco_transfer off: 98.5 % of the untagged outlines match one to one. eubucco_fill on: 13.0 % of the EUBUCCO area has no OSM building (measured, report 112).
+eubucco_fill: true
+aerial: {roof_colour: true, trees: true, yard_green: true}
