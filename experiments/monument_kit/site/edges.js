@@ -11,6 +11,8 @@ import { InterleavedBuffer, InterleavedBufferAttribute, BufferGeometry, LineSegm
 
 
 
+
+
 /** Edges as pairs of points, the longest first: `data` = x, y, z, length (metres) for each end; `lengths[i]`: the smallest length in bucket i, `ends[i]`: the edges up to and with bucket i. */
 
 
@@ -63,6 +65,7 @@ export function findEdges(pos                                              , ind
     const l = Math.hypot(nx, ny, nz);
     if (a === b || b === d || a === d || !(l > 0)) continue;
     nx /= l; ny /= l; nz /= l;
+    if (o.noWalls && Math.abs(ny) < 0.02) continue;
     for (let c = 0; c < 3; c++) {
       const p = Math.min(v[c] , v[(c + 1) % 3] ), r = Math.max(v[c] , v[(c + 1) % 3] );
       let h = Math.imul(p, 73856093) ^ Math.imul(r, 19349663);

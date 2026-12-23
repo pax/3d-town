@@ -11,6 +11,10 @@ describe('mesh lines', () => {
     expect(of(g, false).count).toBe(18);
     expect(of(g.toNonIndexed(), true).count).toBe(12);
   });
+  it('upright faces can stay out', () => {
+    const g = new BoxGeometry(2, 3, 4);
+    expect(findEdges(g.getAttribute('position') as BufferAttribute, g.index, { crease: false, noWalls: true }).count).toBe(10);      // top and bottom, with one diagonal each
+  });
   it('an open edge stays, an inner edge of a plane goes', () => {
     expect(of(new PlaneGeometry(10, 10, 2, 2), true).count).toBe(8);
     expect(of(new PlaneGeometry(10, 10, 2, 2), false).count).toBe(16);

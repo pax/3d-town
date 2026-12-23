@@ -672,3 +672,9 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 ## v2.46: machine footprints on water (2026-12-23)
 
 - **`town.yaml`: `eubucco_fill_skip`** (optional, needs `eubucco_fill`). `on_water: true` drops an EUBUCCO fill footprint with at least half of its area on the sea or an OSM water polygon. `ids` drops reviewed footprints, each with a note; an id that is not in the scene stops the build. OSM buildings are never dropped. Without the key the bytes stay as before.
+
+## v2.51: looks of the viewer (2026-12-23)
+
+- **Link key `m=`:** `mesh` (the own colours and the edges of the model) or `clay` (one pale tone and the edges). Absent or unknown: the normal look. It is a viewer state; the release has no new file and no new key.
+- **Edges** come from the geometry in memory (`viewer/src/mesh-lines.ts`). The ground shows its grid; buildings and landmarks show only edges between two planes. Trees, roads, water and green have no lines. An edge shows when it is long enough on the screen.
+- An overlay (`o=`) keeps its colours on the buildings in the clay look. The ground photo is not visible in the clay look.

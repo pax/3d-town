@@ -20,6 +20,14 @@ describe('hash round trip', () => {
     expect(d.overlay).toBe('none');
   });
 
+  it('keeps the look (contract v2.51), and drops an unknown one', () => {
+    const h = encodeHash({ ...base, look: 'clay' });
+    expect(h).toContain('&m=clay');
+    expect(decodeHash(h).look).toBe('clay');
+    expect(encodeHash({ ...base, look: 'normal' })).not.toContain('m=');
+    expect(decodeHash('t=brasov&m=x').look).toBeUndefined();
+  });
+
   it('wraps the bearing into [0, 360)', () => {
     expect(decodeHash('b=-30').bearing).toBe(330);
     expect(decodeHash('b=725').bearing).toBe(5);

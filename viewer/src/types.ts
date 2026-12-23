@@ -158,6 +158,8 @@ export type Overlay = 'none' | 'method' | 'colour';
 /** The switches of the display menu that a link can turn off (v2.20): roofs from the palette, no aerial trees, no aerial yard green. */
 export type AerialOff = 'roof' | 'trees' | 'green';
 
+export type Look = 'normal' | 'mesh' | 'clay';
+
 export interface ViewState {
   town: string;
   bearing: number; // degrees, 0 = north up
@@ -173,6 +175,8 @@ export interface ViewState {
   off?: AerialOff[];
   /** Route layers that are off (area scene, `l=`). Absent or empty: all on. */
   layersOff?: ('hiking' | 'bike' | 'piste' | 'lift')[];
+  /** The look of the model (contract v2.51): `mesh` = own colours and edges, `clay` = one pale tone and edges. The link key `m=`. Absent: normal. */
+  look?: Look;
   /** Winter look (area scene, `w=1`). */
   winter?: boolean;
   /** The layer "Curbe de nivel" is on (area scene): the token `contours` in `l=`. */

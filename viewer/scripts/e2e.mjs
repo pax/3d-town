@@ -150,10 +150,29 @@ try {
     await page.keyboard.up('Shift');
     check('shift-drag rotates', Math.abs((await state(page)).bearing - s1.bearing) > 5);
     const names = await page.$$eval('#controls button', (bs) => bs.map((b) => b.getAttribute('aria-label')));
-    check('all buttons have an accessible name', names.length === 13 && names.every((n) => n && n.length > 2), names.join(', '));
+    check('all buttons have an accessible name', names.length === 14 && names.every((n) => n && n.length > 2), names.join(', '));
     await page.click('#btn-share', { force: true });
     await page.waitForSelector('#toast:not([hidden])', { timeout: 3000 }).catch(() => {});
     check('share shows a confirmation', /Linkul a fost copiat|Nu am putut copia/.test((await page.textContent('#toast')) ?? ''), await page.textContent('#toast'));
+    await context.close();
+  }
+
+  // 3a. Looks (contract v2.51): the button goes normal, mesh, clay, normal; the link keeps the look; picking still works.
+  {
+    const { context, page, errors } = await openView(browser, url, `#t=${town}&m=mesh`);
+    await page.evaluate(() => window.__town.tilesIdle());
+    const look = () => page.evaluate(() => ({ ...window.__town.look3d(), hash: location.hash }));
+    const a = await look();
+    check('a link opens the mesh look', a.look === 'mesh' && a.edges > 100 && /&m=mesh/.test(a.hash), JSON.stringify(a));
+    await page.click('#btn-look');
+    await settle(page);
+    const b = await look();
+    const fid = await page.evaluate(() => window.__town.pickSides().length);
+    check('the button goes on to clay, without new lines', b.look === 'clay' && b.edges >= a.edges && /&m=clay/.test(b.hash) && fid > 0, JSON.stringify(b));
+    await page.click('#btn-look');
+    await settle(page);
+    const c = await look();
+    check('and back to normal', c.look === 'normal' && !/&m=/.test(c.hash) && errors.length === 0, JSON.stringify(c) + errors.join(' '));
     await context.close();
   }
 

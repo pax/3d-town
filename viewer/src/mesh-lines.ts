@@ -4,6 +4,8 @@ import { InterleavedBuffer, InterleavedBufferAttribute, BufferGeometry, LineSegm
 export interface EdgeOptions {
   /** true: leave out an edge between two faces of one plane (the diagonal of a wall). false: every edge. */
   crease: boolean;
+  /** true: leave out upright faces (the hidden walls at the edges of a terrain tile). */
+  noWalls?: boolean;
   /** Metres for one unit of the geometry. */
   scale?: number;
   /** Vertices closer than this (metres) are one vertex. */
@@ -62,6 +64,7 @@ export function findEdges(pos: BufferAttribute | InterleavedBufferAttribute, ind
     const l = Math.hypot(nx, ny, nz);
     if (a === b || b === d || a === d || !(l > 0)) continue;
     nx /= l; ny /= l; nz /= l;
+    if (o.noWalls && Math.abs(ny) < 0.02) continue;
     for (let c = 0; c < 3; c++) {
       const p = Math.min(v[c]!, v[(c + 1) % 3]!), r = Math.max(v[c]!, v[(c + 1) % 3]!);
       let h = Math.imul(p, 73856093) ^ Math.imul(r, 19349663);

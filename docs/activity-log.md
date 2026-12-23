@@ -1317,6 +1317,13 @@
 - **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
 - **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Uploaded to `ro3d/biertan/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login; the pages behind the login were not opened by the agent.
 
+### 2026-12-23 — Looks "Mesh" and "Clay" on the monument pages and in all scenes (branch `mesh-look`, session 3d-monuments)
+
+- **Done:** `viewer/src/mesh-lines.ts` finds the edges and draws them; the monument pages use the same file (`node experiments/monument_kit/edges.mjs` writes `site/edges.js`, `site/looks.js` is the switch). Viewer: button "Aspect" (normal, rețea, lut), link key `m=` (contract v2.51). The two drawn and the painted Biertan pages have no looks.
+- **Decided:** lines on a solid model, not `wireframe: true`: a see-through town is a tangle. Buildings show real edges only, not the diagonals of flat walls. On the monument pages all triangles show. An edge fades in by its length in pixels, so a far view does not turn grey; the longest edges come first in the buffer, and the rest is not drawn. No download: all from the geometry in memory.
+- **Measured:** time for the lines of the first view: 0.2 to 0.7 s for a monument page (80,000 to 1.6 million edges), 0.2 to 1.3 s for a town (Brașov 369,000 edges, Hunedoara 147,000), 4.9 s for Piatra Craiului (916,000; three pages ran at the same time). Brașov at phone size, 90 drawn frames of a turn: 10.2 s normal, 13.4 s mesh, 12.3 s clay (browser of the tests on this Mac, busy; only the ratio counts). Not measured on a real phone.
+- **Hard:** the scans have triangles of 1 to 3 pixels in the first view: they need their own fade limits, or the look shows nothing. `userData.own` was already in use on the Cetățuia page. The hidden walls of the terrain tiles showed as dotted lines.
+
 ### 2026-12-23 — Corvin Castle in the Hunedoara scene, from a CC BY scan (branch `monument-corvin`, session 3d-monuments)
 
 - **Done:** `experiments/corvin/` (`scan.py` levels, `place.py` solves scale, north and place, `build.py` writes the mesh), `towns/hunedoara/overrides/meshes.yaml` with `corvin-castle.npz`. It replaces 16 generated castle buildings. `write_mesh(..., overview=parts)`: a mesh can bring its own light parts for the overview. The opening view moved 17 m south, to the centre of the castle, so that its tile loads first; new thumbnail.
