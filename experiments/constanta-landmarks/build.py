@@ -1,4 +1,4 @@
-"""Six landmarks of central Constanța for the town scenes: build.py -> landmarks() = {key: dict(parts, o, name, osm, replaces, height, foot)}.
+"""Seven landmarks of central Constanța for the town scenes: build.py -> landmarks() = {key: dict(parts, o, name, osm, replaces, height, foot)}.
 Each model has its own frame: x to the right as seen from the front, y from the front into the building, z up, 0 = ground at the front.
 Plans: OSM (ODbL). M = published or measured on OSM, E = read by eye on the photos (scale from the OSM width), A = assumed."""
 import os, sys, numpy as np, shapely
@@ -230,9 +230,24 @@ def hall():
     return dict(name="Palatul Administrativ (Primăria Constanța)", osm="relation/9099992", replaces=["relation/9099992"], o=tuple(o), n=(0, -1), height=14.7, eave=13.6)
 
 
+def tomis():
+    """Grădina Tomis, an open-air theatre. OSM draws the whole site as one building. The orthophoto (MApN AIGA) shows a tall narrow building along the north-east edge
+    (41 x 6.5 m, M) and an open sand floor. Height of the building: EUBUCCO, 16.7 m for the whole outline (estimated). The low wall round the floor is assumed."""
+    N = "theatre"; o = np.array([-718.9, 252.4]); P = ccw(np.array([[-751.88, 252.39], [-749.97, 244.71], [-742.8, 233.94], [-728.74, 222.38], [-726.63, 228.28], [-687.07, 244.19], [-686.47, 251.42], [-712.26, 283.12], [-717.53, 280.12], [-719., 282.45], [-724.65, 278.47], [-744.37, 251.52]]) - o)
+    a, b = np.array([-686.47, 251.42]) - o, np.array([-712.26, 283.12]) - o; d = (b - a) / np.linalg.norm(b - a); v = np.array([-d[1], d[0]]) * 6.5; block = ccw(np.array([a, b, b + v, a + v])); prism(N, block, DEEP, 16.4, "#d9d2c2", top=False); add(N, cap(block, 16.4), "#a5a39c")
+    q = Polygon(P).buffer(-.35, join_style="mitre").difference(Polygon(block)); q = max(getattr(q, "geoms", [q]), key=lambda g: g.area); add(N, cap(q, .3), "#d8cba6")
+    w = Polygon(P).difference(q).difference(Polygon(block))
+    for g in getattr(w, "geoms", [w]):
+        if g.geom_type != "Polygon" or g.area < .05: continue
+        g = shapely.geometry.polygon.orient(g)
+        for c in (g.exterior, *g.interiors): c = np.array(c.coords)[:-1]; add(N, loft([at(c, DEEP), at(c, 2.2)]), "#cfc8b8")
+        add(N, cap(g, 2.2), "#bdb6a6")
+    return dict(name="Grădina Tomis", osm="way/107807981", replaces=["way/107807981"], o=tuple(o), n=(0, -1), height=16.4)
+
+
 def landmarks():
     out = {}
-    for key, f in (("moscheea-carol-i", mosque), ("muzeul-de-istorie", museum), ("statuia-lui-ovidiu", ovid), ("lupa-capitolina", lupa), ("monumentul-victoriei", victory), ("palatul-administrativ", hall)):
+    for key, f in (("moscheea-carol-i", mosque), ("muzeul-de-istorie", museum), ("statuia-lui-ovidiu", ovid), ("lupa-capitolina", lupa), ("monumentul-victoriei", victory), ("palatul-administrativ", hall), ("gradina-tomis", tomis)):
         kit.parts.clear(); r = f(); n = np.array(r["n"], float); n /= np.linalg.norm(n); y = -n; x = np.array([y[1], -y[0]]); M = np.array([[*x, 0], [*y, 0], [0, 0, 1.]])
         out[key] = dict(r, parts={k: [(t @ M, c) for t, c in v] for k, v in kit.parts.items()})
     kit.parts.clear(); return out

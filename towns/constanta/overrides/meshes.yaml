@@ -63,3 +63,12 @@ palatul-administrativ:
   elevation_m: 35.2
   height_m: 14.7
   eave_m: 13.6
+gradina-tomis:
+  name: Grădina Tomis
+  mesh: gradina-tomis.npz
+  osm: way/107807981
+  replaces: [way/107807981]
+  east: 791929.20
+  north: 304019.98
+  elevation_m: 34.6
+  height_m: 16.4

@@ -5,7 +5,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, H + "/../../p
 import build
 from pipeline.meshes import write_mesh
 O, T, MARK = np.array([792648.10, 303767.58]), H + "/../../towns/", "# Below: written by experiments/constanta-landmarks/town.py\n"
-LEVEL = {"moscheea-carol-i": (20.9, 18.2), "muzeul-de-istorie": (17.1, 17.4), "statuia-lui-ovidiu": (17.1, 17.65), "lupa-capitolina": (33.4, 31.45), "monumentul-victoriei": (33.8, 34.9), "palatul-administrativ": (35.2, 34.5)}
+LEVEL = {"moscheea-carol-i": (20.9, 18.2), "muzeul-de-istorie": (17.1, 17.4), "statuia-lui-ovidiu": (17.1, 17.65), "lupa-capitolina": (33.4, 31.45), "monumentul-victoriei": (33.8, 34.9), "palatul-administrativ": (35.2, 34.5), "gradina-tomis": (34.6, 35.9)}
 CASINO = "# Ready meshes of this scene (docs/specs/mesh-landmarks.md). The files are those of the scene `constanta`. The casino: experiments/cazino-constanta/town.py\n"
 text = ["", ""]
 for key, m in build.landmarks().items():
