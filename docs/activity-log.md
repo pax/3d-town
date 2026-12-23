@@ -398,6 +398,12 @@
 - **Hard:** the first dry run would send the release folders as symlinks. The release folders in `viewer/public/towns/` are links to the external volume, and rsync runs with `-l`. `TOWN3D_TOWNS_DIR` on the real folders solved it. Nothing wrong was sent.
 - **Decided:** no viewer and no menu in this upload, because the live viewer comes from `mesh-look`. Cost: the eight new places open by address only. Not checked: the pages on the host in a browser (the site asks for a login).
 
+### 2026-12-23 — Petromidia explored (brief 115, session 3d-worker-2312)
+
+- **Done:** draft scene `petromidia`, 7 x 5 km (x 787,500 to 794,500, y 320,800 to 325,800), 1,977 buildings, first view 0.85 MB, release 6.49 MB gzip. Seam with `mamaia`: terrain within 8 mm, water level equal, no building twice, a 6 cm gap from the rounded centre. Two builds identical except `built`.
+- **Hard:** OSM tags about 19 open basins as storage tanks with `building=yes`. No `man_made` object has a height or a diameter. The south breakwater lies south of the edge, so no box on this edge holds the full harbour.
+- **Decided:** a scene of its own on the tile lattice of `mamaia`. Fill on, fill roofs flat, because pitched roofs put red gables on refinery boxes. Draft, not for publication: the chimneys, columns and spheres are absent. e2e: 157 pass, 4 fail (see the backlog). Downloads: 6 requests, 69.3 MB, reference photo of the refinery core.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
