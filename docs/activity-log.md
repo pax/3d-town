@@ -1415,7 +1415,7 @@
 
 ### 2026-12-23 — Harbour: the sea without a photo (session 3dro-2212-outdoors)
 
-- **Done:** a hole of the ground photo over the sea takes the sea colour beside it (contract v2.53): a smooth surface into the hole and a soft edge of 200 m. Only a tiled scene with a sea and a hole changes: today `constanta-port`. Release `work/sea-2312`; not uploaded.
+- **Done:** a hole of the ground photo over the sea takes the sea colour beside it (contract v2.53): a smooth surface into the hole and a soft edge of 200 m. Only a tiled scene with a sea and a hole changes: today `constanta-port`. Release `work/sea-2312`; uploaded 2026-12-23, 18:47, on the owner's yes (26 files, 5.1 MB; the other towns, the menu and the page unchanged; host backup `3d-town-backup-20261223-1847`).
 - **Decided:** the pipeline paints the colour. A mask in the viewer would show the lighter palette water, so the edge would stay.
 - **Measured:** against `harbour-2312` only `ortho.webp`, 24 tile photos and the manifest differ; the photos are 0.35 MB smaller. The hole is 31.4 % of the image. The fill takes about 5 s.
 - **Tests:** pytest 797 + 47 passed, 31 skipped; Vitest 210; e2e on the harbour: the 6 known FAIL only.
