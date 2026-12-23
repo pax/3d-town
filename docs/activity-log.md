@@ -1448,3 +1448,12 @@
 - **Hard:** the engine needs an odd number of tiles, so the 2 km scenes use 400 m tiles (an error in brief 114). The fill put 39 market stalls on Piața Mare in Sibiu as blocks; each one lies at least 95 % on the OSM square (checked), and they are dropped by id.
 - **Known faults:** Herculane fails T7 (21 of 266 buildings over 3 m in the slope); roof colours of five towns come mostly from the palette; no landmark models. All in the backlog.
 - **Removed:** `test_selections_reproduce_the_sibiu_audit`. It counted the records of the old Sibiu release on disk and tested no code.
+
+### 2026-12-23 — Uploads cannot go back to an older version (branch `mesh-look`, session 3d-monuments)
+
+- **Why:** releases are not in git, and each worktree has its own copies. The main checkout had older copies than the live site of four towns: Brașov, Constanța, Hunedoara, Râșnov. The live viewer came from a branch, so an upload from `main` would have removed the looks. Only messages between sessions prevented this.
+- **Done:** each release names its commit (`code`, contract v2.52). `scripts/live_guard.py`, called by `scripts/deploy.sh` under the upload lock, reads the live site and refuses a part whose commit does not contain the live commit. It covers towns, viewer, town menu and monument pages (new flag `--pages`; before, these went up by hand). `--replace-newer <part>` is the way back on purpose. After an upload the main checkout gets the live version of the sent towns. A linked town folder now goes up as files.
+- **Checked against the live site, dry run only:** the four older towns are refused, six current ones pass as "same as live"; a viewer marked with the commit of `main` is refused; the seven page folders pass. A test also takes care that a contract version number is used once.
+- **Hard:** the first copy to the main checkout compared size and time, and missed a change of the same size in the same second. It now compares contents.
+- **Decided:** commit ancestry, not dates: a town built today from an old branch is newer and still lacks the castle. Cost: a part that goes live from a branch blocks the others until that branch is merged, and a squash merge breaks the chain.
+- **Limit:** a release without `code` is compared by date until its next build. A worktree with the old script has no check.
