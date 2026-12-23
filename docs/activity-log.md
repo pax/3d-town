@@ -440,6 +440,12 @@
 - **Hard:** the OSM outlines of the castle are up to a few metres off, so the plan comes from the top view. Single-sided walls looked like holes until each face got an outward direction.
 - **Decided:** solve screenshots of the photogrammetry model as pinhole cameras in one bundle (1.0 to 2.8 px); this gave plan and heights without the model file. The alternative (eye estimates on photos) costs accuracy. Show the restored state; the older screenshots give shape only.
 
+### 2026-12-23 — Făgăraș: cathedral, and both models in the town
+
+- **Done:** cathedral on the fortress page (12,580 triangles); town meshes of 6,169 and 3,662 triangles; first view 2.53 MB.
+- **Hard:** the pictures fix the shape but not the scale (free fit 58 m, published 50 m). The terrain model raises the castle by 6 m on a flat island.
+- **Decided:** published height; flat reliefs under both models, because feet on the 10 m terrain would tilt the moat into the walls. The cost: a changed ground of up to 6 m in the town.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

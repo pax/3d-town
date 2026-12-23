@@ -1,0 +1,21 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/cetatea-fagaras/town.py
+cetatea-fagaras:
+  name: Cetatea Făgărașului
+  mesh: fortress-fagaras.npz
+  osm: way/74301876
+  east: 498092.0                 # EPSG:3844 of the model origin
+  north: 482829.0
+  elevation_m: 427.0             # height above sea level of z = 0 of the model
+  height_m: 31                   # the west tower
+  eave_m: 17
+  replaces: [way/270578616, way/270578617, way/270578618, way/270578619, way/270578620, way/270578621, way/270579469, way/356294593]
+catedrala-fagaras:
+  name: Catedrala Sfântul Ioan Botezătorul
+  mesh: cathedral-fagaras.npz
+  osm: way/403871217
+  east: 498092.0                 # the same origin: the mesh holds the place of the cathedral
+  north: 482829.0
+  elevation_m: 429.6
+  height_m: 50                   # with the cross; published (local press, 2015)
+  eave_m: 16
+  replaces: [way/403871217]
