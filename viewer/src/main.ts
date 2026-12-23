@@ -30,6 +30,7 @@ import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidO
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
+import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
 import './style.css';
@@ -79,7 +80,7 @@ function renderViews(): void {
     });
     li.append(b);
   }
-  menu.append(li);
+  menu.insertBefore(li, menu.querySelector('#town-projects'));
 }
 
 /** Related scenes (brief 104): the menu lists them under "În apropiere", between the towns and "Vederi". `here` is set when the scene is loaded. */
@@ -106,8 +107,7 @@ function renderRelated(): void {
     li.append(b);
   }
   const views = menu.querySelector('#town-views');
-  if (views) menu.insertBefore(li, views);
-  else menu.append(li);
+  menu.insertBefore(li, views ?? menu.querySelector('#town-projects'));
 }
 
 /** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
@@ -124,6 +124,26 @@ async function jumpTo(root: string, id: string): Promise<void> {
   }
   history.replaceState(null, '', `#${withKey(hash, readKey(location.hash))}`);
   location.reload();
+}
+
+/** The special projects, at the end of the menu. They are links: their page is not a part of the viewer. */
+async function addProjects(menu: HTMLElement, townsRoot: string): Promise<void> {
+  const { root, list } = await loadProjects(townsRoot);
+  if (!list.length) return;
+  const li = document.createElement('li');
+  li.id = 'town-projects';
+  const h = document.createElement('div');
+  h.className = 'menu-head';
+  h.textContent = 'Proiecte speciale';
+  li.append(h);
+  for (const p of list) {
+    const a = document.createElement('a');
+    a.href = `${root}#${p.id}`;
+    a.textContent = p.name;
+    a.dataset.project = p.id;
+    li.append(a);
+  }
+  menu.append(li);
 }
 
 /** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
@@ -173,6 +193,7 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   relatedState = { list, root, id: currentId, here: relatedState?.here ?? null };
   renderRelated();
   renderViews();
+  void addProjects(menu, root);
   const close = (): void => {
     menu.hidden = true;
     btn.setAttribute('aria-expanded', 'false');

@@ -658,6 +658,8 @@ try {
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
     const names = await page.$$eval('#landing-list .name', (ns) => ns.map((n) => n.textContent));
     check('landing cards show the town names', names.join() === index.map((t) => t.name).join(), names.join());
+    await page.waitForSelector('#landing-projects a');
+    check('landing ends with the special projects', await page.evaluate(() => document.querySelector('#landing-projects').previousElementSibling.previousElementSibling.id === 'landing-list' && document.querySelectorAll('#landing-projects a[href*="scene/#"]').length > 4));
     check('landing requests no .glb', !tl.entries.some((e) => /\.glb(\?|$)/.test(e.url)), tl.entries.filter((e) => /\.glb/.test(e.url)).map((e) => e.path).join());
     check('landing loads no scene code (main chunk)', !tl.entries.some((e) => /\/(main-[^/]*\.js|src\/main\.ts)/.test(e.path)), tl.entries.map((e) => e.path).join(' '));
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
@@ -1092,7 +1094,7 @@ try {
     else {
       await page.click('#town-btn');
       const head = await page.textContent('#town-views .menu-head');
-      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); return m.lastElementChild.id === 'town-views' && m.querySelector('[data-town]') !== null; });
+      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); const last = m.lastElementChild.id === 'town-projects' ? m.lastElementChild.previousElementSibling : m.lastElementChild; return last.id === 'town-views' && m.querySelector('[data-town]') !== null; });
       check('views: the menu shows "Vederi" below the towns', head === 'Vederi' && order, `${head} ${order}`);
       await page.click('[data-view="test"]');
       await settle(page);

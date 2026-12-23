@@ -358,6 +358,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
 - [x] Looks normal, mesh and clay on the monument pages and in all scenes (activity log, 2026-12-23).
 - [x] Merge `mesh-look` to `main` and push (owner's yes, 2026-12-23).
+- [ ] Waits for owner: upload the special projects (`scene` page, monument folders, viewer) and merge `scene-section`. Send `scene` first: the old pages redirect to it.
+- [ ] Special projects: measure three panes on a real phone (speed, memory).
 - [x] Uploads cannot go back: `scripts/deploy.sh` compares each part with the live site (`docs/deploy.md`, "The live version check").
 - [x] Worktrees made before 2026-12-23 have the old `deploy.sh` without the check: the settings file `~/.3d-town-deploy.env` now stops them with a message (owner's yes, 2026-12-23).
 - [ ] Looks: measure the frame rate on a real phone (Brașov, mesh).

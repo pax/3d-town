@@ -1476,3 +1476,14 @@
 - **Hard:** the first copy to the main checkout compared size and time, and missed a change of the same size in the same second. It now compares contents.
 - **Decided:** commit ancestry, not dates: a town built today from an old branch is newer and still lacks the castle. Cost: a part that goes live from a branch blocks the others until that branch is merged, and a squash merge breaks the chain.
 - **Limit:** a release without `code` is compared by date until its next build. A worktree with the old script has no check.
+
+### 2026-12-23 — Special projects in one page (branch `scene-section`, session 3d-monuments)
+
+- **Why (owner):** each change of monument or version loaded a new page, with a visible glitch and another header and footer.
+- **Done:** `experiments/scene/site/` is one page for all monuments and scans: list, monument, credits. One header, one footer, one canvas. `scenes.js` is the only list (6 entries, 19 versions). The model changes with a fade; a preset flies the camera (1 s); a version keeps the camera. The address holds monument, version, look, panes, view and camera, so back and links work.
+- **Looks for all:** normal, mesh, clay, now also for the first Biertan model and the drawn and painted ones. **Panes:** 1, 2 or 3 with one camera, columns on a wide screen, rows on a tall one; each pane has its own version and look.
+- **Credits:** in the footer for each version on the screen; `scene/#despre` collects all of them and reads the sources of the towns from their manifests.
+- **ro3d:** the landing and the town menu end with "Proiecte speciale" (`scene/index.json`, written by `build.mjs`). The old monument addresses redirect to the new ones and keep the camera and the look.
+- **Hard:** three.js took the shaders of the drawn and the painted version for one program, because the two functions have the same text: the painted landscape was black. Each pen now has its own `customProgramCacheKey`. Only a look at the pictures showed it; the pixel check passed.
+- **Decided:** the page is in Romanian, like ro3d (the old monument pages were in English). The shadow is drawn again only when the sun or the model changes. At most 4 monuments stay in memory (2 on a phone).
+- **Checked:** `check.mjs` 305 of 305 (no reload, no fault, no other host, 1300 px and 390 px), Vitest 212, e2e `fixture-tiled` and `rasnov`. **Not measured:** speed and memory on a real phone with three panes.

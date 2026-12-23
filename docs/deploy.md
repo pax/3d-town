@@ -18,7 +18,7 @@ The script `scripts/deploy.sh` builds the viewer and sends it, with the town rel
 | `--towns brasov,sibiu` | Send only these towns. Default: the towns in `towns/index.json` without fixtures. |
 | `--viewer-only` | Send `.htaccess` and the viewer. Send no town. |
 | `--towns-only` | Send the towns. Do not send the viewer. |
-| `--pages biertan,monument-kit` | Send only these monument pages (`experiments/<name>/site`). |
+| `--pages biertan,monument-kit` | Send only these monument pages (`experiments/<name>/site`). `scene` is their common page: send it with, or before, the folders that hold the models. |
 | `--replace-newer brasov,viewer` | Let the named parts replace a newer live version. Only on the owner's yes. |
 | `--index` | With `--towns`: also send the town menu `towns/index.json`. |
 | `--no-build` | Reuse `viewer/dist`. For tests only. |

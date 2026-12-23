@@ -1,4 +1,5 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
+import { loadProjects } from './projects';
 import { relatedOf } from './related';
 interface Entry { id: string; name: string; kind?: string; tag?: string; draft?: boolean; related?: string[] } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
@@ -88,4 +89,44 @@ export async function showLanding(root: string): Promise<void> {
     }
     list.append(li);
   });
+  await showProjects(root, list);
+}
+
+/** The special projects, after the towns. The heading opens their own page. */
+async function showProjects(townsRoot: string, after: HTMLElement): Promise<void> {
+  const { root, list } = await loadProjects(townsRoot);
+  if (!list.length) return;
+  const head = document.createElement('h2');
+  const all = document.createElement('a');
+  all.href = root;
+  all.textContent = 'Proiecte speciale';
+  head.append(all);
+  const ul = document.createElement('ul');
+  ul.id = 'landing-projects';
+  ul.setAttribute('aria-label', 'Proiecte speciale');
+  for (const p of list) {
+    const a = document.createElement('a');
+    a.href = `${root}#${p.id}`;
+    a.dataset.project = p.id;
+    const pic = document.createElement('span');
+    pic.className = 'pic';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => img.remove());
+    img.src = root + p.thumb;
+    pic.append(img);
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = p.name;
+    const facts = document.createElement('span');
+    facts.className = 'facts';
+    facts.textContent = p.place;
+    a.append(pic, name, facts);
+    const li = document.createElement('li');
+    li.append(a);
+    ul.append(li);
+  }
+  after.after(head, ul);
 }

@@ -1,0 +1,44 @@
+[
+ {
+  "id": "cetatuia-brasov",
+  "name": "Cetățuia Brașov",
+  "place": "Brașov",
+  "thumb": "thumbs/cetatuia-brasov-scanare.webp",
+  "versions": 2
+ },
+ {
+  "id": "tampa",
+  "name": "Tâmpa",
+  "place": "Brașov",
+  "thumb": "thumbs/tampa-model.webp",
+  "versions": 1
+ },
+ {
+  "id": "cetatea-rasnov",
+  "name": "Cetatea Râșnov",
+  "place": "Râșnov",
+  "thumb": "thumbs/cetatea-rasnov-model.webp",
+  "versions": 2
+ },
+ {
+  "id": "biertan",
+  "name": "Biertan",
+  "place": "Biertan",
+  "thumb": "thumbs/biertan-model.webp",
+  "versions": 5
+ },
+ {
+  "id": "cazino-constanta",
+  "name": "Cazinoul Constanța",
+  "place": "Constanța",
+  "thumb": "thumbs/cazino-constanta-model.webp",
+  "versions": 1
+ },
+ {
+  "id": "scanari",
+  "name": "Scanări foto",
+  "place": "Brașov și Hunedoara",
+  "thumb": "thumbs/scanari-sinagoga.webp",
+  "versions": 8
+ }
+]

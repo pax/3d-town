@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211813">
+<title>Proiecte speciale — ro3d</title>
+<meta name="description" content="Monumente din România în 3D: Cetățuia Brașov, Cetatea Râșnov, Biertan, Cazinoul Constanța, Tâmpa și scanări foto.">
+<link rel="stylesheet" href="../biertan/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="scene.css">
+<script type="importmap">{"imports":{"three":"../biertan/vendor/three.module.js"}}</script>
+</head>
+<body data-page="list">
+<header>
+  <a id="home" href="../">← ro3d</a>
+  <nav id="bar" aria-label="Proiecte speciale"></nav>
+</header>
+<main id="page"></main>
+<section id="stage" aria-label="Model 3D">
+  <img id="poster" alt="">
+  <canvas id="view" aria-label="Model 3D"></canvas>
+  <canvas id="last" aria-hidden="true"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="panes"></div>
+  <div id="text"><ol id="legend" hidden></ol><p id="say" role="status"></p></div>
+  <div id="wait" hidden></div>
+</section>
+<footer>
+  <div id="tools"><div id="views" role="group" aria-label="Vederi"></div><div id="split" role="group" aria-label="Vederi alăturate"></div></div>
+  <p id="credit"></p>
+</footer>
+<noscript>Modelele 3D au nevoie de JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

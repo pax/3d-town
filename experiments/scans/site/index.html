@@ -1,25 +1,3 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photo scans of monuments</title>
-<meta name="description" content="Textured photogrammetry scans of monuments in Brașov and Hunedoara">
-<link rel="stylesheet" href="../biertan/vendor/fonts/fonts.css"><link rel="stylesheet" href="../monument-kit/plain.css">
-<style>#pick{position:absolute;right:16px;top:14px;font:inherit;font-size:17px;padding:8px 10px;max-width:calc(100% - 32px);background:#211813;color:#f3e6cb;border:0;border-radius:3px}#pick:focus-visible{outline:2px solid #ffc48f;outline-offset:2px}@media(max-width:640px){#pick{left:16px;right:auto;top:62px}}</style>
-</head><body><div id="v"><canvas id="c" aria-label="Textured 3D scan of a monument"></canvas><h1 id="h"></h1><select id="pick" aria-label="Monument"></select><p id="s">Loading the model…</p></div>
-<nav id="n"><p id="k"></p></nav>
-<script type="importmap">{"imports":{"three":"../biertan/vendor/three.module.js"}}</script>
-<script>
-// id: [name, title on Sketchfab, uid, author, triangles of the source in millions, size (longest side, height) in metres, azimuth of the first view, scale for the camera only: the size of the Corvin scan is not measured]
-const INP='Institutul Național al Patrimoniului',D={
-sinagoga:['Sinagoga Beit Israel, Brașov','Sinagoga Belt Israel - Brașov','e16d4f4e82a3428f86c36b7d50a241c7',INP,5.9,35,19,215],
-'cazarma-neagra':['Cazarma Neagră, Brașov','Cazarma Neagră - Brașov','512b5af739d14537ad43af3fa9921c53',INP,4.7,73,21,215],
-graft:['Bastionul Graft, Brașov','Bastionul Graft - Brașov','48403030f2ca4efa8c09480f4c5c160f',INP,.9,17,17,305],
-postavarilor:['Bastionul Postăvarilor, Brașov','Bastionul Postăvarilor - Brașov','0d8a75fb791c4b00934f4d20513a6040',INP,1.5,20,17,215],
-acarilor:['Turnul Acarilor, Brașov','Turnul Acarilor - Brașov','ec107bfc4c984918b51c07f981e6ab00',INP,.9,19,16,215],
-pulberariei:['Turnul Pulberăriei, Brașov','Turnul pulberăriei - Brașov','341e09bdc53446d3b8f8aed41e40d6ec',INP,.5,16,16,215],
-funarilor:['Turnul Funarilor, Brașov','Turnul Funarilor - Brașov','a09b352f764146c3832f8fccd714e7aa',INP,.5,13,14,215],
-corvin:['Castelul Corvinilor, Hunedoara','Corvin Castle','283d96b4a33a46908b6eddab26f4e4d8','333DDD',1.8,140,57,215,10]};
-const q=new URLSearchParams(location.search).get('m'),id=Object.hasOwn(D,q)?q:'sinagoga',[name,title,uid,who,mil,w,h,az,scale]=D[id],$i=i=>document.getElementById(i),d=Math.max(Math.hypot(w,h)*2.1,h*3.3),t=[0,0,h*.52];
-$i('h').textContent=name.split(',')[0];document.title=name+', scan';$i('pick').innerHTML=Object.entries(D).map(([k,v])=>`<option value="${k}"${k==id?' selected':''}>${v[0]}</option>`).join('');$i('pick').onchange=e=>location.search='?m='+e.target.value;
-$i('k').innerHTML=`Scan: “${title}” by <a href="https://sketchfab.com/3d-models/none-${uid}">${who}</a>${who==INP?', made by SFX iReality Media':''}, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; simplified${who==INP?', base and logos removed':''}.`;
-const p=(n,a,el,k,s)=>[n,{az:a%360,el,d:d*k,f:26,t,sun:200},s||''];
-window.MONUMENT={scan:id+'.glb',near:6,scale,presets:[p('Overview',az,24,1,`A photo scan with ${mil} million triangles, reduced for the web. Drag to turn, scroll or pinch to zoom.`),p('Front',az-35,8,.9),p('Right side',az+55,14,.9),p('Back',az+180,20,1),p('From above',az,62,1)]};
-</script>
-<script type="module" src="../monument-kit/plain.js"></script><script type="module" src="../monument-kit/monuments.js"></script></body></html>
+<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ro3d</title>
+<script>location.replace('../scene/#'+'scanari/'+(new URLSearchParams(location.search).get('m')||'sinagoga')+location.hash.replace('#','&'))</script></head>
+<body><a href="../scene/">Proiecte speciale</a></body></html>
