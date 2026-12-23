@@ -2,7 +2,7 @@
 import * as T from 'three';import{OrbitControls}from'../biertan/vendor/OrbitControls.js';import{load,VP}from'../biertan/scene-2.js';
 const $=i=>document.getElementById(i),V=$('v'),R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,6000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=40;O.maxDistance=900;
+const S=new T.Scene(),C=new T.PerspectiveCamera(20,1,5,6000),O=new OrbitControls(C,$('c'));O.maxPolarAngle=1.54;window.cmp={C,O};O.minDistance=(window.MONUMENT||{}).near||40;O.maxDistance=900;
 const FOG='#d5dfe0';S.fog=new T.Fog(FOG,700,2600);
 S.add(new T.Mesh(new T.SphereGeometry(2800,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;void main(){float h=normalize(d).y;vec3 c=mix(vec3(.835,.875,.878),vec3(.52,.69,.82),smoothstep(0.,.45,h));gl_FragColor=vec4(c,1.);}'})));
 S.add(new T.HemisphereLight(0xe8f0f6,0x8d8468,1.65));const L=new T.DirectionalLight(0xffeccc,2.7);L.castShadow=true;L.shadow.mapSize.set(4096,4096);Object.assign(L.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:50,far:700});L.shadow.bias=-.0012;L.shadow.normalBias=.3;S.add(L);
@@ -35,6 +35,6 @@ diffuseColor.rgb=c;}`;
 const mat=new T.MeshLambertMaterial({vertexColors:true});mat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VP);s.fragmentShader=s.fragmentShader.replace('void main() {',NOISE+'void main() {').replace('#include <color_fragment>','#include <color_fragment>\n'+SURF)};
 let dirty=1;O.addEventListener('change',()=>dirty=1);new ResizeObserver(()=>dirty=1).observe(V);
 // a scan brings its own photo texture; it takes no light
-async function scan(progress){const[{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('../biertan/vendor/GLTFLoader.js'),import('./meshopt_decoder.module.js')]),l=new GLTFLoader;l.setMeshoptDecoder(MeshoptDecoder);const g=await l.loadAsync(M.scan,progress);g.scene.traverse(o=>{if(o.isMesh){o.material.side=T.DoubleSide;if(o.material.map)o.material.map.anisotropy=8}});S.add(g.scene);return[]}
+async function scan(progress){const[{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('../biertan/vendor/GLTFLoader.js'),import('./meshopt_decoder.module.js')]),l=new GLTFLoader;l.setMeshoptDecoder(MeshoptDecoder);const g=await l.loadAsync(M.scan,progress);g.scene.traverse(o=>{if(o.isMesh){o.material.side=T.DoubleSide;if(o.material.map)o.material.map.anisotropy=8}});if(M.scale)g.scene.scale.setScalar(M.scale);S.add(g.scene);return[]}
 const say=e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'};
 (M.scan?scan(say):load(S,{glb:M.glb,treesUrl:M.trees,progress:say})).then(m=>{for(const x of m)x.material=mat;R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Reload the page to try again.'});
