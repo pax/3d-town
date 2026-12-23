@@ -404,6 +404,11 @@
 - **Hard:** OSM tags about 19 open basins as storage tanks with `building=yes`. No `man_made` object has a height or a diameter. The south breakwater lies south of the edge, so no box on this edge holds the full harbour.
 - **Decided:** a scene of its own on the tile lattice of `mamaia`. Fill on, fill roofs flat, because pitched roofs put red gables on refinery boxes. Draft, not for publication: the chimneys, columns and spheres are absent. e2e: 157 pass, 4 fail (see the backlog). Downloads: 6 requests, 69.3 MB, reference photo of the refinery core.
 
+### 2026-12-23 — Eight new places in the live menu (session 3d-worker-2312)
+
+- **Done:** pushed `main` (`ba92de2`), uploaded the viewer and the menu. The host lists 34 places, and each has a manifest. `petromidia` stays a draft. Backup on the host: `3d-town-backup-20261223-1828`.
+- **Checked:** 210 viewer tests; e2e with the merged viewer on Galați, Sibiu, Târgu Mureș and Herculane: 0 fail. The other six places had their e2e run with the viewer before the merge of `mesh-look`. The live pages were not opened in a browser (login).
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
