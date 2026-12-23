@@ -5840,6 +5840,330 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=266407.50,621339.50,267307.50,622239.50&bboxSR=3844&imageSR=3844&size=1800,1800&format=png24&f=image"
   },
+  "mapn-rgbs42s70-petromidia-p0_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      324150.0,
+      789225.0,
+      325850.0
+    ],
+    "bytes": 10016153,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "81e0d988e24fb4099066b4a8235172422f93d7f52d0b8380a7f54b9ac8d7615c",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,324150.00,789225.00,325850.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p0_1.png": {
+    "bbox_epsg3844": [
+      789225.0,
+      324150.0,
+      791000.0,
+      325850.0
+    ],
+    "bytes": 17424775,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "171983457c31ef88e4e08e1061fd48d3089289b90e43bc9b6b508cb37c45561e",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789225.00,324150.00,791000.00,325850.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p0_2.png": {
+    "bbox_epsg3844": [
+      791000.0,
+      324150.0,
+      792775.0,
+      325850.0
+    ],
+    "bytes": 18671033,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "cd36fa9d2666fe1dba672701dc0c800d5dfdea595ea903b7a81d307709401506",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791000.00,324150.00,792775.00,325850.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p0_3.png": {
+    "bbox_epsg3844": [
+      792775.0,
+      324150.0,
+      794550.0,
+      325850.0
+    ],
+    "bytes": 11599894,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "3256382982d8591bb2b42d6ecf230b4bc48312ab19b8fdafca7d303abd269c95",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792775.00,324150.00,794550.00,325850.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p1_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      322450.0,
+      789225.0,
+      324150.0
+    ],
+    "bytes": 8171742,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d67c92a732f256ad88858231f3a2ef43028b76e9966e121593eb65301e5a7220",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,322450.00,789225.00,324150.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p1_1.png": {
+    "bbox_epsg3844": [
+      789225.0,
+      322450.0,
+      791000.0,
+      324150.0
+    ],
+    "bytes": 11876665,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6938161b998384faa9ed9abf629c2a9be49958b4175aec7cb4f55ce9f74ad254",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789225.00,322450.00,791000.00,324150.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p1_2.png": {
+    "bbox_epsg3844": [
+      791000.0,
+      322450.0,
+      792775.0,
+      324150.0
+    ],
+    "bytes": 19364005,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ff5d45eb178d0216e83c99e1b5818e9c0ed44f2c22b2a52cd45255cd2e96664e",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791000.00,322450.00,792775.00,324150.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p1_3.png": {
+    "bbox_epsg3844": [
+      792775.0,
+      322450.0,
+      794550.0,
+      324150.0
+    ],
+    "bytes": 18511172,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "dd853b4ef4b7392ccf8d87b615a665847f397990a53118497b00d54118ce65b6",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792775.00,322450.00,794550.00,324150.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p2_0.png": {
+    "bbox_epsg3844": [
+      787450.0,
+      320750.0,
+      789225.0,
+      322450.0
+    ],
+    "bytes": 6373803,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "33a9229690abd84a519dc687b66918031bb696ce7e2022e0b7cfb025f910918e",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=787450.00,320750.00,789225.00,322450.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p2_1.png": {
+    "bbox_epsg3844": [
+      789225.0,
+      320750.0,
+      791000.0,
+      322450.0
+    ],
+    "bytes": 17738548,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "7628ba4dbf56cb5036aff2e0e6472f34a42f114acdb0359a6b6013051ec3556e",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789225.00,320750.00,791000.00,322450.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p2_2.png": {
+    "bbox_epsg3844": [
+      791000.0,
+      320750.0,
+      792775.0,
+      322450.0
+    ],
+    "bytes": 12924151,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ce459ef9e4a829e7a347b90e4fb228f747b53930144070532a7eacb0e8c46341",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=791000.00,320750.00,792775.00,322450.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-p2_3.png": {
+    "bbox_epsg3844": [
+      792775.0,
+      320750.0,
+      794550.0,
+      322450.0
+    ],
+    "bytes": 6307048,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "05690d0793beb6ffd6191a87f6765dabbbd3717ffdd4aaa6ce758d47a40ee631",
+    "size_px": [
+      3550,
+      3400
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792775.00,320750.00,794550.00,322450.00&bboxSR=3844&imageSR=3844&size=3550,3400&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p0_0.png": {
+    "bbox_epsg3844": [
+      789550.0,
+      322600.0,
+      790983.5,
+      324150.0
+    ],
+    "bytes": 8727380,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ef356bd2df3507d8cac74cf357c3f3c16a6a3d383131edeff06f441e1f16eeae",
+    "size_px": [
+      2867,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789550.00,322600.00,790983.50,324150.00&bboxSR=3844&imageSR=3844&size=2867,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p0_1.png": {
+    "bbox_epsg3844": [
+      790983.5,
+      322600.0,
+      792416.5,
+      324150.0
+    ],
+    "bytes": 14400215,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "912eaeb6d7c964aa5678c78303b715708349a9a668872a87251a99ba44eba915",
+    "size_px": [
+      2866,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790983.50,322600.00,792416.50,324150.00&bboxSR=3844&imageSR=3844&size=2866,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p0_2.png": {
+    "bbox_epsg3844": [
+      792416.5,
+      322600.0,
+      793850.0,
+      324150.0
+    ],
+    "bytes": 13676425,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "4eb1f68b808f58c3c14dd1732fe04645cf029826a38eac9ca92ce302eb7e6bde",
+    "size_px": [
+      2867,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792416.50,322600.00,793850.00,324150.00&bboxSR=3844&imageSR=3844&size=2867,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p1_0.png": {
+    "bbox_epsg3844": [
+      789550.0,
+      321050.0,
+      790983.5,
+      322600.0
+    ],
+    "bytes": 14581909,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "4cb39bcbf7655b5cfa14a0ce512c5050cd494027710511e52e2a121e3ce05bbf",
+    "size_px": [
+      2867,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=789550.00,321050.00,790983.50,322600.00&bboxSR=3844&imageSR=3844&size=2867,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p1_1.png": {
+    "bbox_epsg3844": [
+      790983.5,
+      321050.0,
+      792416.5,
+      322600.0
+    ],
+    "bytes": 13276862,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e1f3b81ef2b962c5b444eabe3455a3d763d47ade157966ea29d5fc468e35013f",
+    "size_px": [
+      2866,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=790983.50,321050.00,792416.50,322600.00&bboxSR=3844&imageSR=3844&size=2866,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-petromidia-ref-p1_2.png": {
+    "bbox_epsg3844": [
+      792416.5,
+      321050.0,
+      793850.0,
+      322600.0
+    ],
+    "bytes": 4653395,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e4d6fac69a6d16707044955ba7bcf79066edf9c3f92a3f80c2af9e9b7f75d7f6",
+    "size_px": [
+      2867,
+      3100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792416.50,321050.00,793850.00,322600.00&bboxSR=3844&imageSR=3844&size=2867,3100&format=png24&f=image"
+  },
   "mapn-rgbs42s70-ploiesti-p0_0.png": {
     "bbox_epsg3844": [
       579671.5,

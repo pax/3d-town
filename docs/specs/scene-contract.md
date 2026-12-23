@@ -701,3 +701,13 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - The photo gives way to this colour over 200 m of open water before the rim. Land, piers and breakwaters keep the photo, and so does the water within 40 m of them. The last 10 m beside the hole always take the sea colour.
 - `ortho.webp` and the tile photos use the same colour surface. A tile without any photo still has no entry in `files.ortho.tiles`.
 - `files.ortho.nodata_fill` is `"sea"` when this rule applied. The viewer needs no change.
+
+## v2.54: refinery objects (brief 116, 2026-12-23)
+
+Three optional parts. Without them the bytes stay as before. The two lists need a tiled scene.
+
+- **`town.yaml`: `industry: {tanks: true}`.** A round outline with `man_made=storage_tank`, `silo` or `gasometer` becomes white or light grey, with a low cone, or a flat top from 40 m width. The outline decides "round", not the tag alone. The building keeps its id, its record and its height source. It takes no photo colour.
+- **`overrides/basins.yaml`**, a list `basins`. Each record: `osm` (`way/<id>` or `relation/<id>`), `water` (true or false), `why`. The building leaves the release. A low rim takes its place in the layer `piers`, with water inside when `water` is true.
+- **`overrides/industry.yaml`**, a list `objects`. Each record: `kind` (`chimney`, `flare`, `cooling_tower`, `sphere`, `vessel`), `at` ([x, y] local metres, y north, the base), `height_m`, `diameter_m`, `colour`, `source`; optional `bands` (2 to 7, chimney or flare), `bearing` and `length_m` (a horizontal vessel), `osm`, `assumed`. A way or relation in `osm` removes that building.
+- An object is not a building: no `_FEATURE_ID`, no record in `buildings.json`. It lies in the layer `piers` of the tile of `at`. An object higher than 30 m is also in the overview node `ovw_<tile>`.
+- A bad record or an unknown OSM id stops the build. The viewer needs no change.

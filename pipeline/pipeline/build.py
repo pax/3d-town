@@ -24,6 +24,7 @@ from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
 from . import cranes as cranes_mod
+from . import industry
 from . import roadlook as roadlook_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
@@ -380,6 +381,18 @@ def _build_town(town_yaml, out_dir, cfg):
     if cfg.get("eubucco_fill_skip"):
         final = _fill_skip(final, cfg["eubucco_fill_skip"], [*feats["water"], sea["geom"] if sea else None])
 
+    # brief 116: the reviewed skyline objects and open basins; a basin and a replaced outline are no buildings
+    cfg["_objects"] = industry.load_industry(town_dir / "overrides" / "industry.yaml", halves(half_det))
+    basins = industry.load_basins(town_dir / "overrides" / "basins.yaml")
+    if (cfg["_objects"] or basins) and not tiling:
+        raise ValueError("industry.yaml and basins.yaml need a tiled scene (tile_m in town.yaml)")
+    unknown = set(cfg.get("industry") or {}) - {"tanks"}
+    if unknown:
+        raise ValueError(f"town.yaml industry: unknown keys {sorted(unknown)}")
+    final, cfg["_rims"] = industry.take_out(final, basins, cfg["_objects"])
+    if cfg["_objects"] or basins:
+        log.info("industry: objects %s, %d basins", dict(sorted(Counter(r["kind"] for r in cfg["_objects"]).items())), len(basins))
+
     # buildings -> contract records
     hdx, hdy = halves(half_det)
     final.sort(key=lambda it: _osm_sort_key(it["osm"], 0, it.get("eub_id", "")))
@@ -408,6 +421,11 @@ def _build_town(town_yaml, out_dir, cfg):
     buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
     buildings = add_meshes(meshes, buildings, elevation0)
 
+    if (cfg.get("industry") or {}).get("tanks"):      # brief 116: round tanks get their own roof and colours
+        for b in buildings:
+            b.tank = b.model is None and b.kind == "building" and industry.is_tank(b.tags, b.poly)
+        log.info("industry: %d tanks", sum(b.tank for b in buildings))
+
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
@@ -426,6 +444,10 @@ def _build_town(town_yaml, out_dir, cfg):
     # without a deck (shorter than 4 m inside the terrain box) stays a road on the ground.
     decks = bridges_mod.build_decks(feats["bridges"], terrain, water, feats["under"], terrain_box)
     deck_area = shapely.unary_union([d["footprint"] for d in decks]) if decks else shapely.Polygon()
+    if cfg["_rims"]:       # brief 116: a basin holds water inside its rim; no other ground surface lies in it
+        basin = shapely.unary_union([poly for poly, _ in cfg["_rims"]])
+        water = water.difference(basin).union(shapely.unary_union([shapely.Polygon(industry.rim_inner(poly)) for poly, wet_ in cfg["_rims"] if wet_]))
+        green, road, plaza = (g.difference(basin) for g in (green, road, plaza))
     if not deck_area.is_empty:
         plaza, road = plaza.difference(deck_area), road.difference(deck_area)
     if sea:     # a road or a path drawn over the sea (a pier mapped as a highway) lies under the sea surface: it leaves the ground layers
@@ -784,12 +806,12 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     trail_data = cfg.get("_trails")
     stored = np.zeros((0, 2)) if cfg.get("_forest_rule") else forest_points      # an area stores no tree (v2.37)
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], stored, seed, tiling, walls, sea, decks, aerial_extra,
-                               lifts=trail_data["supports"] if trail_data else (), cranes=cfg.get("_cranes", ()))
+                               lifts=trail_data["supports"] if trail_data else (), cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()), rims=cfg.get("_rims", ()))
     # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
     if cfg.get("_layers_fn"):
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
-                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()),
+                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()),
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
     ortho = _ground_photo(cfg, buildings, e0, n0, overview, tiling, sea)

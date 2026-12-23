@@ -5,7 +5,7 @@ import logging
 import numpy as np
 import shapely
 
-from . import facades
+from . import facades, industry
 from . import roofs
 from . import sea as sea_mod
 from .terrain import Terrain
@@ -74,6 +74,7 @@ class Building:
     roof_rgb: tuple | None = None    # the roof colour the scene used, set only when `aerial` decided it
     roof_ov: dict | None = None      # brief 78: reviewed roof keys of the height override (roof_shape, roof_pitch_max_deg, roof_colour)
     roof_palette_rgb: tuple | None = None   # brief 58: the palette colour of the same roof without the aerial stage (set with `roof_rgb`)
+    tank: bool = False               # brief 116: a round tank (`industry: {tanks: true}`): its own roof and colours, no photo colour
 
 
 class Layer:
@@ -111,6 +112,10 @@ def _vary(rgb, rng, amount):
     return tuple(int(np.clip(x * k, 0, 255)) for x in rgb)
 
 
+def building_wall_color(b, seed):
+    return industry.tank_colours(b.fid, seed)[0] if b.tank else wall_color(b.fid, seed)
+
+
 def wall_color(fid, seed):
     rng = np.random.default_rng([seed, fid, 1])
     return _vary(PLASTER[rng.integers(len(PLASTER))], rng, 0.04)
@@ -139,6 +144,8 @@ def roof_color(fid, seed, shape=None):
 
 def building_roof_color(b, seed, shape):
     """Roof colour of a generated building: the aerial colour when the aerial stage decided it, else the palette (`roof_color`)."""
+    if b.tank:
+        return industry.tank_colours(b.fid, seed)[1]
     if b.roof_ov and "roof_colour" in b.roof_ov:        # brief 78: a reviewed colour wins over the photo and the palette
         from .aerial import RoofColour, nearest_family
         b.roof_rgb = tuple(int(b.roof_ov["roof_colour"][i:i + 2], 16) for i in (1, 3, 5))
@@ -225,7 +232,7 @@ def add_building(b, roof, terrain, layers, seed):
         wc, rc = PALETTE["landmark_wall"], PALETTE["landmark_roof"]
         wl = rl = layers["landmarks"]
     else:
-        wc, rc = wall_color(b.fid, seed), building_roof_color(b, seed, roof.shape)
+        wc, rc = building_wall_color(b, seed), building_roof_color(b, seed, roof.shape)
         wl, rl = layers["walls"], layers["roofs"]
     plinth_c = tuple(int(x * PLINTH_SHADE) for x in wc)
     wall_attr = facades.wall_attr(b, roof)[0] if wl is layers["walls"] else [None] * len(roof.walls)

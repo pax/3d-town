@@ -26,5 +26,59 @@ cover_mpp: 8
 overview_min_area_m2: 150
 # Switches by the rules of report 112 (measured in this box): untagged match 92.3 % (>= 90 %: transfer off); EUBUCCO-only area 24.3 % (> 10 %: fill on).
 eubucco_fill: true
-eubucco_fill_skip: {on_water: true}
-# No `aerial` block: the orthophoto window of this box is about 130 to 190 MB (estimate), over the 100 MB limit of brief 115.
+eubucco_fill_skip:
+  on_water: true
+  ids:   # brief 116: machine outlines that are a sphere, a vessel or a small tank of overrides/industry.yaml (drawn there, not twice)
+    "0097e7fe57884a77-0": "the vessel or small tank of industry.yaml at [142.9, -1307.1]"
+    "03e4958f0b4247ae-0": "the vessel or small tank of industry.yaml at [226.3, -1319.9]"
+    "04081e55f7164750-0": "the vessel or small tank of industry.yaml at [2548.3, 239.0]"
+    "08147b11bb2a44d8-0": "the sphere of industry.yaml at [247.7, -1591.3]"
+    "0edad8969c6a4676-0": "the sphere of industry.yaml at [256.2, -1503.6]"
+    "13cdf390d4724fc3-0": "the sphere of industry.yaml at [301.3, -1501.8]"
+    "18bcf9ec8b424b6b-0": "the vessel or small tank of industry.yaml at [-52.8, -728.0]"
+    "1e81a82266e14ffe-0": "the vessel or small tank of industry.yaml at [85.1, -947.0]"
+    "1fa019781df546ef-0": "the vessel or small tank of industry.yaml at [70.4, -938.1]"
+    "2beafad210d34c01-0": "the sphere of industry.yaml at [269.0, -1481.9]"
+    "2bff8e963314485a-0": "the sphere of industry.yaml at [247.2, -1469.3]"
+    "2d76bca33da34196-0": "the vessel or small tank of industry.yaml at [-538.5, -1017.0]"
+    "2f0c07715f9b4222-0": "the vessel or small tank of industry.yaml at [84.5, -913.6]"
+    "37b996af61274480-0": "the vessel or small tank of industry.yaml at [-63.0, -747.2]"
+    "394a5ec7b6b74d94-0": "the vessel or small tank of industry.yaml at [-392.7, -1286.5]"
+    "43b578cceaef49af-0": "the vessel or small tank of industry.yaml at [432.9, -1134.7]"
+    "47cb932d199c43ec-0": "the sphere of industry.yaml at [310.2, -1535.2]"
+    "4af9a07b7b9b4323-0": "the sphere of industry.yaml at [319.0, -1449.7]"
+    "4fe7205f6ed04ecf-0": "the sphere of industry.yaml at [346.9, -1466.2]"
+    "52e133619c604034-0": "the sphere of industry.yaml at [375.2, -1417.9]"
+    "58058cc965c849d6-0": "the vessel or small tank of industry.yaml at [435.3, -1456.6]"
+    "64b70d7c7c604800-0": "the vessel or small tank of industry.yaml at [-1104.9, -2273.8]"
+    "666e1891e3474d09-0": "the sphere of industry.yaml at [348.2, -1401.4]"
+    "6ad03862e7c54ee0-0": "the vessel or small tank of industry.yaml at [78.2, -959.9]"
+    "6df74fa73dcd4ae8-0": "the sphere of industry.yaml at [235.6, -1612.4]"
+    "742a381ab0504686-0": "the vessel or small tank of industry.yaml at [-92.0, -496.8]"
+    "792a8d3a6b8b4c9e-0": "the vessel or small tank of industry.yaml at [447.8, -1112.1]"
+    "87ca3bf53add4434-0": "the vessel or small tank of industry.yaml at [77.6, -925.8]"
+    "95527da6558f4c4f-0": "the vessel or small tank of industry.yaml at [148.3, -1296.8]"
+    "9893b7b91bb54a6c-0": "the vessel or small tank of industry.yaml at [429.7, -1098.7]"
+    "996d7e874d1c4450-0": "the vessel or small tank of industry.yaml at [99.0, -926.0]"
+    "99f92a7350724c0c-0": "the sphere of industry.yaml at [297.9, -1556.9]"
+    "a4095acf47064d98-0": "the vessel or small tank of industry.yaml at [161.4, -1277.5]"
+    "a69b388fd3c54cb6-0": "the vessel or small tank of industry.yaml at [420.6, -1156.2]"
+    "a69b388fd3c54cb6-1": "the vessel or small tank of industry.yaml at [413.4, -1168.2]"
+    "a6ecfa59006f4da5-0": "the sphere of industry.yaml at [323.3, -1513.8]"
+    "ab106963defd4f16-0": "the vessel or small tank of industry.yaml at [-910.5, -2177.2]"
+    "b73f8cca43b94c6b-0": "the vessel or small tank of industry.yaml at [155.0, -1287.4]"
+    "b8571b8992de4102-0": "the sphere of industry.yaml at [256.8, -1625.2]"
+    "c3ccb2cc7a6a4a56-0": "the sphere of industry.yaml at [320.3, -1384.9]"
+    "c995e53576f641c7-0": "the vessel or small tank of industry.yaml at [2449.7, -625.9]"
+    "cb83f210733140c4-0": "the vessel or small tank of industry.yaml at [-393.5, -1269.7]"
+    "d28f8eb0081c496b-0": "the sphere of industry.yaml at [276.4, -1544.4]"
+    "d2dcb24b4c1f4117-0": "the vessel or small tank of industry.yaml at [232.6, -1575.1]"
+    "d63c71631b0b4d45-0": "the sphere of industry.yaml at [234.9, -1490.7]"
+    "e162cb0619564c25-0": "the sphere of industry.yaml at [289.3, -1523.2]"
+    "e7803b5eb26a4cec-0": "the vessel or small tank of industry.yaml at [439.9, -1122.5]"
+    "e8e8cda521d64e3f-0": "the sphere of industry.yaml at [291.7, -1433.0]"
+    "ff83a3c65614451f-0": "the vessel or small tank of industry.yaml at [-400.4, -1281.8]"
+# Brief 116: roof colour from the MApN photo (window of the 7 x 5 km box plus 50 m). The owner's yes: 2026-12-23.
+aerial: {roof_colour: true}
+
+industry: {tanks: true}   # brief 116: round tank outlines get the tank look; lists: overrides/basins.yaml and overrides/industry.yaml

@@ -21,6 +21,7 @@ from shapely import LineString, MultiPolygon, Point, Polygon, STRtree
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
+from . import industry
 from .features import parse_levels, parse_number
 
 log = logging.getLogger("pipeline")
@@ -858,6 +859,13 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     if kind == "context":
         return _result(b, poly, "flat", None, 0, "context", flat=_flat_meshes(poly, h, False), floor=floor)
     ov = getattr(b, "roof_ov", None) or {}      # brief 78: reviewed roof keys (roofs.md section 11)
+    if getattr(b, "tank", False) and not ov.get("roof_shape"):      # brief 116: a low cone, or a flat top on a wide tank
+        if 2 * math.sqrt(poly.area / math.pi) < industry.TANK_FLAT_M:
+            fitted = _cone_fit(poly, h, industry.TANK_CONE_DEG, None, industry.TANK_RISE_M)
+            if fitted is not None:
+                stats["fit"][fitted[3]] = stats["fit"].get(fitted[3], 0) + 1
+                return _result(b, poly, "cone", fitted, 0, "tank", floor=floor)
+        return _result(b, poly, "flat", None, 0, "tank", flat=_flat_meshes(poly, h, True), floor=floor)
     if ov.get("roof_shape") == "flat":
         return _result(b, poly, "flat", None, 0, "override", flat=_flat_meshes(poly, h, True), floor=floor)
     if kind == "flat":

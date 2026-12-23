@@ -1,0 +1,27 @@
+# Brief 116: open basins at Petromidia, reviewed by eye on the MApN photo (all 138 tank outlines and the 3 chimney outlines, contact sheets).
+# Each record removes the OSM outline from the buildings and draws a low rim; `water: true` also draws water inside it.
+basins:
+  - {osm: way/354239038, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239039, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239045, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239031, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239048, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239034, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239032, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239028, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239029, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239035, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239033, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239040, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239036, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239050, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239044, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239043, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239037, water: true, why: "wastewater basin: open, with a scraper bridge; pale sludge on the floor"}
+  - {osm: way/354239027, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/354239042, water: true, why: "wastewater basin: open round tank with water or sludge and a scraper bridge"}
+  - {osm: way/713718345, water: true, why: "small open round basin with water, next to the two covered digesters"}
+  - {osm: way/713428459, water: false, why: "ring on the ground, no roof, no shadow: the foundation or bund of a tank"}
+  - {osm: way/713766936, water: false, why: "low open ring with a flat floor, no shadow, in shrubs"}
+  - {osm: way/713465336, water: true, why: "tagged man_made=chimney, but a square open basin with dark water"}
+  - {osm: way/713465337, water: true, why: "tagged man_made=chimney, but a square open basin with dark water"}

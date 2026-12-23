@@ -329,11 +329,17 @@ try {
   // 6. Building card text (tasks 2, 3, 9): no path, no English value, no raw key, for each kind of source.
   {
     const { context, page, errors } = await openView(browser, url, `#t=${town}&b=30&p=50&z=1&c=0,0`);
-    const cardText = (id) =>
-      page.evaluate((f) => {
+    // Look at the building first: `select` takes only a building with loaded geometry, and the overview has no small buildings.
+    const cardText = async (id) => {
+      const at = buildingsFile[id].centroid;
+      if (at) await page.evaluate((h) => { location.hash = h; }, `#t=${town}&b=30&p=50&z=2.5&c=${at.join(',')}`);
+      await settle(page);
+      await page.evaluate(() => window.__town.tilesIdle());
+      return page.evaluate((f) => {
         window.__town.select(f);
         return document.getElementById('card').innerText;
       }, id);
+    };
     const seen = new Set();
     const picks = [];
     for (const [k, b] of Object.entries(buildingsFile)) {
@@ -705,7 +711,9 @@ try {
       const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 3 - 1), 16));
       const has = (list, hex) => list.some((c) => rgb(c).every((v, i) => Math.abs(v - rgb(hex)[i]) <= 3));
       const colours = (page) => page.evaluate((f) => window.__town.vertexColours(f), Number(afid));
-      const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+      const at = `&b=30&p=50&z=2.5&c=${ab.centroid.join(',')}`; // look at the building, so that its tile is loaded (a home view can show the overview only)
+      const { context, page, errors } = await openView(browser, url, `#t=${town}${at}`);
+      await page.evaluate(() => window.__town.tilesIdle());
       check('aerial: the display menu button shows', !(await page.$eval('#btn-display', (e) => e.hidden)));
       check('aerial: roofs start with the photo colour', has(await colours(page), ab.roof_colour) && !has(await colours(page), ab.roof_palette));
       await page.click('#btn-display');
@@ -722,11 +730,13 @@ try {
       check('aerial: the colour-source overlay paints by source and is in the link', (await colours(page)).length === 1 && (await page.evaluate(() => location.hash)).includes('o=colour') && !(await page.$eval('#legend', (e) => e.hidden)));
       await page.uncheck('#display [data-key="source"] input');
       await context.close();
-      const r = await openView(browser, url, `#t=${town}&x=roof,trees,green`);
+      const r = await openView(browser, url, `#t=${town}${at}&x=roof,trees,green`);
+      await r.page.evaluate(() => window.__town.tilesIdle());
       check('aerial: a link with x=roof opens with the palette colour', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).includes('roof'));
       await r.page.reload();
       await r.page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
       await settle(r.page);
+      await r.page.evaluate(() => window.__town.tilesIdle());
       const tg = manifest.stats?.aerial?.trees_green; // the viewer keeps only the switches that the data has (roof is there: this block needs it)
       const want = 1 + (tg?.trees_kept ? 1 : 0) + (tg?.tint_png_bytes ? 1 : 0);
       check('aerial: a reload keeps the switches', has(await colours(r.page), ab.roof_palette) && (await r.page.evaluate(() => window.__town.state().off)).length === want, `want ${want} switches off`);
