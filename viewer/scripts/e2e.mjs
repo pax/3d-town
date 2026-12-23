@@ -266,7 +266,7 @@ try {
       await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
       await settle(page);
       const s = await state(page);
-      check('town switch loads the other town at its home_camera', s.town === other && near(s.bearing, home.bearing, 0.1) && near(s.tilt, home.tilt, 0.1) && near(s.zoom, home.zoom, 0.01) && s.cx === 0 && s.cz === 0, JSON.stringify(s));
+      check('town switch loads the other town at its home_camera', s.town === other && near(s.bearing, home.bearing, 0.1) && near(s.tilt, home.tilt, 0.1) && near(s.zoom, home.zoom, 0.01) && near(s.cx, home.target?.[0] ?? 0, 0.1) && near(s.cz, home.target?.[1] ?? 0, 0.1), JSON.stringify(s));
     } else check('town switch (needs a second release)', true, 'skipped: no other town is built');
     if (bad.length) {
       // The menu is still open here when no town was switched (a switch reloads the page): a second click on the button would close it.

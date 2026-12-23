@@ -1323,6 +1323,8 @@
 - **Decided:** lines on a solid model, not `wireframe: true`: a see-through town is a tangle. Buildings show real edges only, not the diagonals of flat walls. On the monument pages all triangles show. An edge fades in by its length in pixels, so a far view does not turn grey; the longest edges come first in the buffer, and the rest is not drawn. No download: all from the geometry in memory.
 - **Measured:** time for the lines of the first view: 0.2 to 0.7 s for a monument page (80,000 to 1.6 million edges), 0.2 to 1.3 s for a town (Brașov 369,000 edges, Hunedoara 147,000), 4.9 s for Piatra Craiului (916,000; three pages ran at the same time). Brașov at phone size, 90 drawn frames of a turn: 10.2 s normal, 13.4 s mesh, 12.3 s clay (browser of the tests on this Mac, busy; only the ratio counts). Not measured on a real phone.
 - **Hard:** the scans have triangles of 1 to 3 pixels in the first view: they need their own fade limits, or the look shows nothing. `userData.own` was already in use on the Cetățuia page. The hidden walls of the terrain tiles showed as dotted lines.
+- **Tests:** Vitest 210; e2e passed on fixture, fixture-tiled, fixture-area, Hunedoara (207), Brașov (284), Poiana Brașov (215). The town switch check now reads the home target of the other town (it assumed 0, 0).
+- **Uploaded (owner's yes):** `monument-kit/`, `biertan/`, `cetatuia-brasov/` and the viewer (it also brings the viewer code of the harbour work in `main`: contract v2.48 and v2.49). Compared by checksum: identical. 401 without a login; not opened behind the login. Host backup `3d-town-backup-20261223-1528`.
 
 ### 2026-12-23 — Corvin Castle in the Hunedoara scene, from a CC BY scan (branch `monument-corvin`, session 3d-monuments)
 

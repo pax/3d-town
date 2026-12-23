@@ -336,6 +336,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Page of the eight photo scans uploaded to `ro3d/scans/` (owner's yes, 2026-12-23).
 - [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
 - [x] Looks normal, mesh and clay on the monument pages and in all scenes (activity log, 2026-12-23).
+- [ ] Waits for owner: merge `mesh-look` to `main` and push. Until then, do not upload the viewer from `main`: that removes the looks.
 - [ ] Looks: measure the frame rate on a real phone (Brașov, mesh).
 - [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
