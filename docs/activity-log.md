@@ -415,6 +415,12 @@
 - **Hard:** the tallest chimney is not in OSM, and four flare towers are in OSM only as triangular "buildings". The e2e failed 10 checks: from the home view 626 of 1,134 OSM buildings cannot be selected, because the overview has no small buildings. The script now looks at the building first: 172 pass, 0 fail; Sibiu 209 pass, 0 fail.
 - **Decided:** the objects come from a reviewed list, like the cranes, because the OSM positions are not good enough. All heights of listed objects are assumed: no known height calibrates the shadows. Large tanks are white also where the photo shows rust.
 
+### 2026-12-23 — Miercurea Ciuc / Csíkszereda, bare draft scene (brief 119, session 3d-worker-2312)
+
+- **Done:** 1.5 km, 1,910 buildings, first view 2.45 MB, whole scene 4.03 MB gzip. Heights: 350 tagged, 317 from floors, 1,224 EUBUCCO, 19 default. e2e 213 pass, 0 fail. Two builds identical except `built`. Download: one photo request, 17 MB.
+- **Hard:** the fill put blocks on car parks and market tents; nine are dropped by id.
+- **Decided:** 1.5 km, moved 80 m west for the station. 2 km adds mostly rail and industry. The name shows both languages and fits at 390 px.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
