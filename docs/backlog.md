@@ -334,7 +334,6 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
 - [x] Page of the eight photo scans uploaded to `ro3d/scans/` (owner's yes, 2026-12-23).
 - [x] Corvin Castle in the Hunedoara scene, from the CC BY scan (activity log, 2026-12-23).
-- [ ] Waits for owner: upload the Hunedoara release, and merge `monument-corvin` to `main`.
 - [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
 - [ ] Brașov first view: 2.93 of 3 MB (2026-12-23). Save space in the overview before the next monument.

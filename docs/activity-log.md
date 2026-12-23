@@ -1326,6 +1326,8 @@
 - **Assumed:** the height above sea level: median difference to GEDTM30 around the castle, 80 % spread 6.0 m, so a few metres can be wrong. The back of the Neboisa tower is a plain body by eye, because the scan has a hole there. Grass colours are mixed towards the grass of the town.
 - **Hard:** the first overview looked shattered: the rule of 1 m² removes most of a simplified scan. The viewer loads only the nearest tiles in the first 3 s, and the castle stands on a tile border, so the coarse castle showed first.
 - **Lost:** the wings and towers are no longer separate buildings with names in the viewer (Sala Cavalerilor, Turnul Buzdugan and others); there is one record, Castelul Corvinilor.
+- **Uploaded (owner's yes):** the Hunedoara release only; a second comparison by checksum found no difference; 401 without a login. Host backup `3d-town-backup-20261223-1258`. Not opened behind the login.
+- **Tests on the merged code (contract v2.48):** pytest 786 passed, 31 skipped; e2e Hunedoara 204 passed, first view 2.78 MB; two builds with the same bytes.
 
 ### 2026-12-23 — Photo scans from Sketchfab: eight monuments on one page (branch `monument-brasov-rasnov`, session 3d-monuments)
 
