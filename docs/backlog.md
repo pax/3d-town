@@ -329,7 +329,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Waits for owner: Cetățuia Brașov: merge the branch `monument-cetatuia-brasov`, and upload the page to `ro3d/cetatuia-brasov/`.
 - [x] Cetățuia Brașov: INP scan downloaded, and used for a demo page and for the model of the scene (activity log, 2026-12-23).
 - [x] Cetățuia Brașov in the Brașov scene: built and uploaded with the town (2026-12-23).
-- [ ] Waits for owner: merge `monument-brasov-rasnov` (it holds the Casino and the Cetățuia branches) to `main`, and push.
+- [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
 - [x] Page of the eight photo scans uploaded to `ro3d/scans/` (owner's yes, 2026-12-23).
 - [ ] Corvin Castle in the Hunedoara scene, from the CC BY scan: solve scale, north and lean against OSM, then a mesh landmark (now a plain block).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
