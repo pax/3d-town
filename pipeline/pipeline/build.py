@@ -781,7 +781,7 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None, sea=None):
             solid = [p for _, p in sea["piers"]] + list(sea["body"][0] if sea.get("body") else [])
             open_water = sea["geom"].difference(shapely.unary_union(solid)) if solid else sea["geom"]
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview and overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field, sea=open_water)
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field, sea=open_water, gain=sw.get("ground_gain"))
         cut = ortho.pop("cut", None)
         tile_px_m = sw.get("ground_tiles_px_m")
         if tile_px_m is not None:      # brief 105: a photo for each tile next to the whole-scene photo

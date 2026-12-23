@@ -80,6 +80,9 @@ eubucco_fill_skip:
     "e8e8cda521d64e3f-0": "the sphere of industry.yaml at [291.7, -1433.0]"
     "ff83a3c65614451f-0": "the vessel or small tank of industry.yaml at [-400.4, -1281.8]"
 # Brief 116: roof colour from the MApN photo (window of the 7 x 5 km box plus 50 m). The owner's yes: 2026-12-23.
-aerial: {roof_colour: true}
+# Ground photo (brief 120): the keys of `constanta-port`. `ground_gain` is the white balance that the port release measured (its `files.ortho.grade.gain`): the source pixels are
+# the same in the strips where the windows overlap, so the three joined scenes have the same colours. Own balance of this scene (not used): [1.371, 1.331, 1.425].
+aerial: {roof_colour: true, ground_photo: true, ground_px_m: 2, ground_grade: neutral, ground_gain: [1.215, 1.182, 1.249], ground_tiles_px_m: 0.5, ground_shift: field}
+default_layers: [ortho:70, orthosat:35]   # the photo defaults of the port (brief 120)
 
 industry: {tanks: true}   # brief 116: round tank outlines get the tank look; lists: overrides/basins.yaml and overrides/industry.yaml

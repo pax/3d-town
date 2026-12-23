@@ -31,4 +31,7 @@ cover_mpp: 8                # brief 101: far-view cover pixel (default 4) and sm
 overview_min_area_m2: 150
 eubucco_transfer: true
 eubucco_fill: true
-aerial: {roof_colour: true, source: mamaia-v2}   # brief 101: window of the 5 x 15 km box plus 50 m, 24 pieces fetched 2026-12-22 into its own folder `mapn-rgbs42s70/mamaia-v2` (the folder `mamaia` of the old 9 km square stays). Trees and yard green are off: the tree stage reads the whole window at once (memory).
+# Ground photo (brief 120): the keys of `constanta-port`. `ground_gain` is the white balance that the port release measured (its `files.ortho.grade.gain`): the source pixels are
+# the same in the strips where the windows overlap, so the three joined scenes have the same colours. Own balance of this scene (not used): [1.169, 1.129, 1.185].
+aerial: {roof_colour: true, source: mamaia-v2, ground_photo: true, ground_px_m: 2, ground_grade: neutral, ground_gain: [1.215, 1.182, 1.249], ground_tiles_px_m: 0.5, ground_shift: field}   # brief 101: window of the 5 x 15 km box plus 50 m, 24 pieces fetched 2026-12-22 into its own folder `mapn-rgbs42s70/mamaia-v2` (the folder `mamaia` of the old 9 km square stays). Trees and yard green are off: the tree stage reads the whole window at once (memory).
+default_layers: [ortho:70, orthosat:35]   # the photo defaults of the port (brief 120)
