@@ -434,6 +434,12 @@
 - **Hard:** a clip on the exact edge left a hairline, because `discard` runs per pixel and not per antialiasing sample. The clip now starts two pixels inside the box.
 - **Decided:** a page reload behind a still picture, not a change without a reload. Reason: the goal of 1.5 s is met without a rewrite of `start()`. Cost: labels and some buttons appear a moment late.
 
+### 2026-12-23 — Cetatea Făgăraș: a model from screenshots of a photogrammetry model (branch `monument-cetatea-fagaras`)
+
+- **Done:** `experiments/cetatea-fagaras/` and one entry in `scenes.js`. 9,975 triangles for the monument. `check.mjs` 330 of 330.
+- **Hard:** the OSM outlines of the castle are up to a few metres off, so the plan comes from the top view. Single-sided walls looked like holes until each face got an outward direction.
+- **Decided:** solve screenshots of the photogrammetry model as pinhole cameras in one bundle (1.0 to 2.8 px); this gave plan and heights without the model file. The alternative (eye estimates on photos) costs accuracy. Show the restored state; the older screenshots give shape only.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

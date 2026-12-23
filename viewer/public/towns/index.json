@@ -8,7 +8,7 @@
   {"id": "sighisoara", "name": "Sighișoara"},
   {"id": "targu-mures", "name": "Târgu Mureș"},
   {"id": "sfantu-gheorghe", "name": "Sfântu Gheorghe"},
-  {"id": "miercurea-ciuc", "name": "Miercurea Ciuc / Csíkszereda", "draft": true},
+  {"id": "miercurea-ciuc", "name": "Miercurea Ciuc / Csíkszereda"},
   {"id": "cluj", "name": "Cluj-Napoca"},
   {"id": "constanta", "name": "Constanța", "related": ["constanta-port", "mamaia"]},
   {"id": "constanta-port", "name": "Constanța — Portul", "kind": "area", "tag": "port"},
