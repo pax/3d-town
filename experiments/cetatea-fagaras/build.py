@@ -7,7 +7,7 @@ import json, os, sys, numpy as np, shapely
 from shapely.geometry.polygon import orient
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "monument_kit")]
 import kit, cathedral
-from kit import parts, add, cap, loft, at, rect, ccw, prism, ngon, panel, KIND, Polygon, LineString, Point, unary_union
+from kit import parts, add, cap, loft, at, rect, ccw, prism, ngon, KIND, Polygon, LineString, Point, unary_union
 from measure import on_plane
 
 # --- colours (E, from the newest photos) ---
@@ -22,6 +22,26 @@ KIND.update({ROOF: 1, ROOF2: 1, OLD: 1, GREYROOF: 2, STONE: 5, BASTION: 5, **{c:
 EAVE, RIDGE, RIDGE_S = 16.5, 23.0, 24.0                       # wings of the castle
 WALL_N, WALL_W, WALL_SW, WALL_IN = 9.5, 9.0, 8.0, 4.5         # outer walls; the inner walls are E
 TH = 2.2                                                     # thickness of the outer wall (M on view 05, +-0.5)
+
+
+LOD = "page"      # build(lod): "town" drops frames, small trim and slits; "over" also drops every opening under 2 m
+
+
+def ridge(*a):
+    if LOD != "over": kit.ridge(*a)
+
+
+def spike(*a):
+    if LOD == "page": kit.spike(*a)
+
+
+def dormer(*a):
+    if LOD != "over": kit.dormer(*a)
+
+
+def panel(N, c, n, w, z0, z1, color, off=.05, arch=0., k=5):
+    if LOD != "page" and color == FRAME or LOD == "over" and w < 2: return
+    kit.panel(N, c, n, w, z0, z1, color, off, arch, k if LOD == "page" else 2)
 
 
 def P(x, y, z):
@@ -95,7 +115,7 @@ def window(N, c, m, w, z, h, ped=False, arch=0.):
     """A framed window with a cross of glazing bars; z is its foot."""
     panel(N, c, m, w + .45, z - .22, z + h + .22, FRAME, .05, arch); panel(N, c, m, w, z, z + h, DARK, .09, arch)
     panel(N, c, m, .12, z, z + h, FRAME, .11); panel(N, c, m, w, z + h * .6, z + h * .6 + .12, FRAME, .11)
-    if ped: t = np.array([-m[1], m[0]]); q = c + m * .12; toward(N, [[[*(q - t * w * .75), z + h + .3], [*(q + t * w * .75), z + h + .3], [*q, z + h + .85]]], np.r_[m, 0], FRAME)
+    if ped and LOD == "page": t = np.array([-m[1], m[0]]); q = c + m * .12; toward(N, [[[*(q - t * w * .75), z + h + .3], [*(q + t * w * .75), z + h + .3], [*q, z + h + .85]]], np.r_[m, 0], FRAME)
 
 
 def courtyard(faces):
@@ -122,7 +142,7 @@ def castle():
         j = (i + 1) % n
         for a, b in ((O, R), (R, I)):
             t = np.array([[a[i], a[j], b[j]], [a[i], b[j], b[i]]]); up = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2]; t[up < 0] = t[up < 0][:, ::-1]; add("castle", t, ROOF)
-        kit.ridge("castle", R[i], R[j], ROOF2, .22)
+        ridge("castle", R[i], R[j], ROOF2, .22)
     oc, ic = O[:, :2].mean(0), I[:, :2].mean(0)
     faces = {}
     for ring, sign, low, high in ((O, 1, STONE, PLASTER), (I, -1, WHITE, WHITE)):
@@ -148,7 +168,7 @@ def castle():
     for a, b, m in outward(q): openings("castle", a, b, m, 12.0, .7, 1.4, 2.2, margin=.4)
     # eyebrow dormers in the big roof
     for px, z, d in (((300, 400), 19.5, None), ((905, 700), 20.0, None), ((870, 850), 20.0, None), ((560, 410), 19.5, None), ((500, 1035), 19.5, None), ((240, 500), 19.5, None)):
-        c = C(*px, z); e = c - oc; e = e / np.linalg.norm(e); kit.dormer("castle", c, e, z - .3, 1.8, ROOF2)
+        c = C(*px, z); e = c - oc; e = e / np.linalg.norm(e); dormer("castle", c, e, z - .3, 1.8, ROOF2)
     prism("courtyard", [q[:2] for q in I], -.3, .25, FLOOR)
     for i in range(3):
         for j in range(4): c = I[:, :2].mean(0) + np.array([3.2 * (i - 1), 3.6 * (j - 1.5)]); prism("courtyard", ngon(c, .35, 6), .25, 1.1, GRASS2)
@@ -159,7 +179,7 @@ def loggia(a, b, m):
     L = np.linalg.norm(b - a); t = (b - a) / L; k = 7; w = (L - 1.6) / k
     for z0 in (5.6, 10.6):
         for i in range(k): c = a + t * (.8 + w * (i + .5)); panel("castle", c, m, w - .9, z0, z0 + 3.7, DARK, .06, .5, 7)
-        for i in range(k + 1): c = a + t * (.8 + w * i) + m * .25; prism("castle", ngon(c, .3, 8), z0 - .2, z0 + 2.2, WHITE)
+        for i in range(k + 1 if LOD != "over" else 0): c = a + t * (.8 + w * i) + m * .25; prism("castle", ngon(c, .3, 8 if LOD == "page" else 3), z0 - .2, z0 + 2.2, WHITE)
         q = [a + t * .5, b - t * .5, b - t * .5 + m * .55, a + t * .5 + m * .55]; prism("castle", q, z0 - .5, z0 - .1, FRAME); prism("castle", q, z0 + .9, z0 + 1.05, FRAME)
     for i in range(k + 1): c = a + t * (.8 + w * i) + m * .3; prism("castle", ngon(c, .5, 8), 0, 5.2, WHITE)      # the ground floor is a plain wall with pillars and one door (view 09)
     panel("castle", a + t * (.8 + w * (k - .5)), m, 1.7, .1, 2.9, DARK, .06, .5)
@@ -169,8 +189,8 @@ def loggia(a, b, m):
 def roof_cone(N, c, r, n, off, ze, za, color=ROOF):
     """A faceted pyramid with a slightly flared foot."""
     p = ccw(ngon(c, r, n, off)); add(N, loft([at(p, ze), at(c + (p - c) * .78, ze + .17 * (za - ze)), at(c + (p - c) * .001, za)]), color); add(N, cap(p, ze, up=False), WOODC)
-    for v in p: m = c + (v - c) * .78; zm = ze + .17 * (za - ze); kit.ridge(N, [*v, ze], [*m, zm], ROOF2, .13); kit.ridge(N, [*m, zm], [*c, za], ROOF2, .13)
-    prism(N, ngon(c, .12, 4), za - .5, za + 1.3, DARK); kit.spike(N, c, za + .6, 1.1)
+    for v in p: m = c + (v - c) * .78; zm = ze + .17 * (za - ze); ridge(N, [*v, ze], [*m, zm], ROOF2, .13); ridge(N, [*m, zm], [*c, za], ROOF2, .13)
+    prism(N, ngon(c, .12, 4), za - .5, za + 1.3, DARK); spike(N, c, za + .6, 1.1)
 
 
 def tower(N, apex, vertex, n, ze, za, bands):
@@ -206,7 +226,7 @@ def towers():
     add(N, loft([at(ngon(c, r * 1.06, 20, off), 14.6), at(ngon(c, r * 1.16, 20, off), 15.0)]), ROOF2); add(N, cap(ngon(c, r * 1.16, 20, off), 15.0), ROOF2)
     facets(N, c, r * .98, 8, off, 16.2, 1.0, 1.6); facets(N, c, r * .98, 8, off, 19.6, 1.2, 1.9, arch=.5)
     for a, b, m in outward(ngon(c, r + .2, 8, off)):
-        for k in (.2, .4, .6, .8): prism(N, rect(a + (b - a) * k - m * .1, .3, .5, np.degrees(np.arctan2(m[1], m[0]))), 21.9, 22.5, FRAME)
+        for k in (.2, .4, .6, .8) if LOD == "page" else (): prism(N, rect(a + (b - a) * k - m * .1, .3, .5, np.degrees(np.arctan2(m[1], m[0]))), 21.9, 22.5, FRAME)
     facets(N, c, r * 1.06, 20, off, 10.0, .7, .8, frame=None, every=4); facets(N, c, r * 1.06, 20, off, 4.0, .9, .5, frame=None, arch=.5, every=4)
     t = C(898, 1112, 29.0); prism(N, ngon(t, 1.05, 8, off), 23.5, 27.6, PLASTER); facets(N, t, 1.05, 8, off, 25.7, .3, .9, frame=None, arch=.5); roof_cone(N, t, 1.35, 8, off, 27.6, 30.2)
     out[N] = (c, r)
@@ -218,7 +238,7 @@ def towers():
     f = [[Q[0], Q[1], r0], [Q[1], Q[2], r0], [Q[2], Q[3], r0], [Q[3], Q[4], r0], [Q[4], Q[5], r0], [Q[5], r1, r0], [Q[5], Q[6], r1], [Q[6], Q[7], r1], [Q[7], Q[0], r1], [Q[0], r0, r1]]
     for t in f:
         if np.cross(t[1] - t[0], t[2] - t[0])[2] < 0: t.reverse()
-    add(N, f, ROOF); add(N, cap([p[:2] for p in Q], ze, up=False), WOODC); kit.ridge(N, r0, r1, ROOF2, .2); kit.spike(N, r0[:2], zr, 1.2)
+    add(N, f, ROOF); add(N, cap([p[:2] for p in Q], ze, up=False), WOODC); ridge(N, r0, r1, ROOF2, .2); spike(N, r0[:2], zr, 1.2)
     for a, b, m in outward(w):
         if np.linalg.norm(b - a) > 2.5:
             for z, h in ((15.0, 1.2), (10.0, .8)): openings(N, a, b, m, z, .8, h, 2.6, arch=.5 if z > 12 else 0, margin=.5)
@@ -234,8 +254,8 @@ def hip_roof(N, q, r0, r1, ze, color, ridge_colour=ROOF2, ridges=True):
         if np.cross(t[1] - t[0], t[2] - t[0])[2] < 0: t.reverse()
     add(N, f, color)
     if not ridges: return
-    add(N, cap(q, ze - .05, up=False), WOODC); kit.ridge(N, r0, r1, ridge_colour, .2)
-    for p, r in ((Q[0], r0), (Q[3], r0), (Q[1], r1), (Q[2], r1)): kit.ridge(N, p, r, ridge_colour, .14)
+    add(N, cap(q, ze - .05, up=False), WOODC); ridge(N, r0, r1, ridge_colour, .2)
+    for p, r in ((Q[0], r0), (Q[3], r0), (Q[1], r1), (Q[2], r1)): ridge(N, p, r, ridge_colour, .14)
 
 
 def walls_of(N, q, z1, color, inset=.6):
@@ -254,9 +274,9 @@ def gate():
         else: ra, rb = (r1, r0) if np.dot(a[:2] - c, u) > 0 else (r0, r1); f += [[a, b, rb], [a, rb, ra]]
     for t in f:
         if np.cross(t[1] - t[0], t[2] - t[0])[2] < 0: t.reverse()
-    add(N, f, ROOF); add(N, cap(q, ze, up=False), WOODC); kit.ridge(N, r0, r1, ROOF2, .2)
-    for v in Q: kit.ridge(N, v, r0 if np.dot(v[:2] - c, u) < 0 else r1, ROOF2, .15)
-    kit.spike(N, r0[:2], za, 1.2)
+    add(N, f, ROOF); add(N, cap(q, ze, up=False), WOODC); ridge(N, r0, r1, ROOF2, .2)
+    for v in Q: ridge(N, v, r0 if np.dot(v[:2] - c, u) < 0 else r1, ROOF2, .15)
+    spike(N, r0[:2], za, 1.2)
     out = np.array([46., 1.]) - np.array([30., -12.]); out /= np.linalg.norm(out); out = np.array([.83, .56])
     for a, b, m in outward(w):
         mid = (a + b) / 2
@@ -276,7 +296,7 @@ def gate():
             inner = np.dot(m, out) < 0
             for z, h, s, ww in ((1.0, 3.0, 4.6, 2.4), (5.0, 2.0, 4.6, 1.6)) if inner else ((4.5, 1.1, 4.0, .8),): openings(N, a, b, m, z, ww, h, s, frame=None, arch=.5)
             for k in range(1, 7):
-                p = M0 + (M1 - M0) * (k / 7.3); e = (a + b) / 2 - w.mean(0); e -= u * np.dot(e, u); e /= np.linalg.norm(e); d = p + e * np.linalg.norm(q[3] - q[0]) * .27; kit.dormer(N, d, e, ze + (zr - ze) * .42, 1.7, ROOF2)
+                p = M0 + (M1 - M0) * (k / 7.3); e = (a + b) / 2 - w.mean(0); e -= u * np.dot(e, u); e /= np.linalg.norm(e); d = p + e * np.linalg.norm(q[3] - q[0]) * .27; dormer(N, d, e, ze + (zr - ze) * .42, 1.7, ROOF2)
         else: openings(N, a, b, m, 1.0, 1.6, 2.6, 4.0, frame=None, arch=.5)
 
     N = "gate_wing_north"
@@ -284,7 +304,7 @@ def gate():
     O3, R3, I3 = [np.r_[p, 9.5] for p in o], [np.r_[p, 12.0] for p in r], [np.r_[p, 10.0] for p in i]
     for a, b, col in ((O3, R3, GREYROOF), (R3, I3, OLD)):
         t = np.array([[a[0], a[1], b[1]], [a[0], b[1], b[0]]]); up = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2]; t[up < 0] = t[up < 0][:, ::-1]; add(N, t, col)
-    kit.ridge(N, R3[0], R3[1], OLD, .18)
+    ridge(N, R3[0], R3[1], OLD, .18)
     mo, mi = (o[0] + o[1]) / 2, (i[0] + i[1]) / 2; d = (mi - mo) / np.linalg.norm(mi - mo)
     for k, (line, z, col, m) in enumerate(((o, 9.5, OUTER[N], -d), (i, 10.0, STONE, d))):
         a, b = line[0] - m * .5, line[1] - m * .5; wall(N, a, b, 0, z - .05, col, m); openings(N, a, b, m, 5.0, .7, .9, 4.0, frame=None, arch=.5)
@@ -310,10 +330,10 @@ def run_xy(N, p, H, thick, color=BASTION, merlons=False, loops=True, side=None):
         out = [a - t * .25 + m * .45, b + t * .25 + m * .45, b + t * .25 - m * thick, a - t * .25 - m * thick]      # a battered foot
         add(N, loft([at(ccw(out), 0), at(ccw(q), min(2.6, z - 1))]), color)
         prism(N, q, min(2.6, z - 1), z - .35, color, top=False); prism(N, kit.grow(q, .12), z - .35, z, COPING)
-        if merlons:
+        if merlons and LOD != "over":
             for i in range(int(L // 3.6)):
                 c = a + t * (L - (int(L // 3.6) - 1) * 3.6) / 2 + t * 3.6 * i - m * .45; prism(N, rect(c, 2.4, .9, np.degrees(np.arctan2(t[1], t[0]))), z, z + .8, COPING)
-        if loops and L > 5 and z > 6:
+        if loops and LOD != "over" and L > 5 and z > 6:
             for i in range(int(L // 4.5)): c = a + t * (2.5 + i * 4.5); panel(N, c, m, .5, z - 2.6, z - 2.0, DARK, .08, .5)
     return p
 
@@ -380,6 +400,21 @@ ESPLANADE = [(-6, 70), (-1, 61), (46, 56), (50, 62), (46, 63)]                  
 BRANCHES = [[(49.5, 64)], [(57, -15), (52.5, -8.5)]]      # from the inner end of the north bridge to the loop, and of the gate bridge to the gate
 
 
+def footpaths(A):
+    """The footpaths of the island and the two bridges of OSM, each as its two ends over the moat."""
+    island, water = orient(Polygon(A["island"]), 1), orient(Polygon(A["water"]), 1); moat = water.difference(island)
+    fort = unary_union([Polygon([P(*q, h) for q in px]).buffer(0) for h, _, _, px in BASTIONS.values()] + [Polygon(A["walls"]).buffer(0)])
+    walk = unary_union([LineString(p).buffer(1.1, 2, join_style="mitre") for p in PATHS] + [Polygon(ESPLANADE)]).intersection(island.buffer(-1.0))
+    bridges = []
+    for line in A["bridges"]:
+        g = LineString(line).intersection(moat.buffer(1.5))
+        for s in getattr(g, "geoms", [g]):
+            if s.length > 12: bridges.append(np.array([s.coords[0], s.coords[-1]]))
+    ends_ = np.concatenate(bridges)
+    paths = unary_union([walk] + [LineString([ends_[np.argmin(np.linalg.norm(ends_ - p[0], axis=1))], *p]).buffer(1.6, 2) for p in BRANCHES]).intersection(island).difference(fort)
+    return paths, bridges
+
+
 def ground_and_around():
     A = osm(); island = orient(Polygon(A["island"]), 1); water = orient(Polygon(A["water"]), 1); moat = water.difference(island)
     far = Point(0, 0).buffer(520, 24)
@@ -392,16 +427,7 @@ def ground_and_around():
                 t = np.array(t, float)
                 if np.cross(t[1] - t[0], t[2] - t[0])[2] < 0: t = t[::-1]
                 add("landscape", t, BANK)
-    fort = unary_union([Polygon([P(*q, h) for q in px]).buffer(0) for h, _, _, px in BASTIONS.values()] + [Polygon(A["walls"]).buffer(0)])
-    # footpaths of the restored island: traced on the newest drone photo (view 34, camera solved on the model), on the ground (M, +-1.5 m)
-    walk = unary_union([LineString(p).buffer(1.1, 2, join_style="mitre") for p in PATHS] + [Polygon(ESPLANADE)]).intersection(island.buffer(-1.0))
-    bridges = []
-    for line in A["bridges"]:
-        g = LineString(line).intersection(moat.buffer(1.5))
-        for s in getattr(g, "geoms", [g]):
-            if s.length > 12: bridges.append(np.array([s.coords[0], s.coords[-1]]))
-    ends_ = np.concatenate(bridges)
-    paths = unary_union([walk] + [LineString([ends_[np.argmin(np.linalg.norm(ends_ - p[0], axis=1))], *p]).buffer(1.6, 2) for p in BRANCHES]).intersection(island).difference(fort)
+    paths, bridges = footpaths(A)
     flat("roads", paths, .06, PAVE)
     for b in bridges:
         a, c = b; t = (c - a) / np.linalg.norm(c - a); m = np.array([-t[1], t[0]]); L = np.linalg.norm(c - a); z = lambda s: .25 + 1.0 * np.sin(np.pi * s)
@@ -442,8 +468,9 @@ def ground_and_around():
     return T
 
 
-def build():
-    parts.clear(); kit.ground = lambda x, y: np.zeros(np.broadcast(x, y).shape)
+def build(lod="page"):
+    global LOD
+    LOD = lod; parts.clear(); kit.ground = lambda x, y: np.zeros(np.broadcast(x, y).shape)
     castle(); towers(); gate(); walls()
     return parts
 
