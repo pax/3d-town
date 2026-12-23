@@ -1503,3 +1503,4 @@
 - **Decided:** no separate facts file for the landing. It would be one more build output to keep in step; add it if the manifests grow.
 - **Checked:** e2e `fixture-tiled`, `petromidia`, `brasov`; Vitest 212; special projects 305 of 305.
 - **Publish:** the owner asked for one publish with `3d-worker-2312` (Petromidia, no longer a draft) and `3dro-2212-outdoors` (harbour, live already; new thumbnail).
+- **Uploaded:** `0c12c00`: 8 page folders, viewer, menu (35 places), Petromidia. **Found:** the upload skipped the new harbour picture, because an equal town was not sent at all; now a newer `thumb.webp` of an equal town goes up (test added).

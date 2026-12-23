@@ -287,6 +287,9 @@ if [ "$TOWNS" = 1 ]; then
     step "2 town data" --exclude 'manifest.json' "${data[@]}"
     step "3 town manifests" "${mans[@]}"
   fi
+  # The picture of a town is not in its manifest: an equal town can have a newer one.
+  pics=(); for t in $(cat "$STAGE/same" 2>/dev/null); do if [ -f "$STAGE/towns/$t/thumb.webp" ]; then pics+=("$STAGE/./towns/$t/thumb.webp"); fi; done
+  if [ ${#pics[@]} -gt 0 ]; then step "3 newer pictures of equal towns" --update "${pics[@]}"; fi
   if [ "$SEND_INDEX" = 1 ]; then step "4 town menu" "$STAGE/gen/./towns/index.json"; fi
 fi
 if [ "$VIEWER" = 1 ]; then step "5 index.html" "$DIST/./index.html"; fi

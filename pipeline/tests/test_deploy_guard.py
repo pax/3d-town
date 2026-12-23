@@ -82,6 +82,21 @@ def test_a_release_from_a_later_commit_goes_up_and_reaches_the_main_checkout(sit
     assert "demo" + " " * 15 + "same as live" in deploy(site, *TOWN).stdout
 
 
+def test_an_equal_town_sends_only_a_newer_picture(site):
+    release(site, commit(site, "b"))
+    pic, live = site / "towns/demo/thumb.webp", site / "host/towns/demo/thumb.webp"
+    pic.write_text("old")
+    assert deploy(site, *TOWN).returncode == 0
+    pic.write_text("new")
+    os.utime(pic, (2e9, 2e9))
+    assert deploy(site, *TOWN).returncode == 0
+    assert live.read_text() == "new"
+    pic.write_text("older")
+    os.utime(pic, (1e9, 1e9))
+    assert deploy(site, *TOWN).returncode == 0
+    assert live.read_text() == "new"
+
+
 def test_a_fresh_build_from_a_branch_without_the_live_commit_is_refused(site):
     """The case of 2026-12-23: a later `built` time does not help."""
     one = git(site / "repo", "rev-parse", "HEAD")
