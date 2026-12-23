@@ -421,6 +421,12 @@
 - **Hard:** the fill put blocks on car parks and market tents; nine are dropped by id.
 - **Decided:** 1.5 km, moved 80 m west for the station. 2 km adds mostly rail and industry. The name shows both languages and fits at 390 px.
 
+### 2026-12-23 — Five landmark models for Iași, Târgu Mureș and Sibiu (brief 118, session 3d-worker-2312)
+
+- **Done:** Palatul Culturii in Iași (1,785 triangles) and Târgu Mureș (2,158), the Lutheran cathedral (2,182) and Turnul Sfatului (606) in Sibiu, Turnul Goliei (752). First view 2.44 to 2.79 MB. 903 tests passed, 31 skipped; e2e passed for the three towns. Downloads: 57 requests, 8 MB, Wikimedia only.
+- **Hard:** a landmark removes OSM parts, and the photo shift fit uses those outlines. The shift moves by up to 0.25 m, and 13 to 81 roofs of other buildings change their colour family.
+- **Decided:** one generator, `composed`: a model is a list of pieces in `landmarks.yaml`. Cost: long YAML files. Accepted the colour change, because 0.25 m is below the accuracy of the fit (assumed). Onești cathedral is left out: no photo.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
