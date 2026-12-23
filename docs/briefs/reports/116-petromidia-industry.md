@@ -95,7 +95,7 @@ Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-116/release/petromidia`
 
 **Limits of the picture.** Large tanks are white, also where the photo shows rust (the brief). Some EUBUCCO fill blobs at the process units stay irregular.
 
-## 6. Proposed contract text (v2.53)
+## 6. Proposed contract text (merged as v2.54)
 
 > **Industry (opt-in).** `town.yaml` key `industry: {tanks: true}` changes a round outline tagged `man_made=storage_tank`, `silo` or `gasometer`: white or light grey, flat roof from 40 m width, else a low cone. The building keeps its id, record and height source.
 > A tiled town can have `overrides/industry.yaml` and `overrides/basins.yaml`.
