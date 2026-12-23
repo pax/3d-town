@@ -18,6 +18,14 @@ cover_mpp: 8
 overview_min_area_m2: 300   # measured (brief 100): 150 gives 3.02 MB of first-view files, 300 gives 2.52 MB; the pictures look the same at the home and low views
 eubucco_transfer: true
 eubucco_fill: true
+# Machine outlines that are ships, not buildings (reviewed on the photo, 2026-12-23): 136 lie at least half on water, none of them is a building. The ids lie on a dry dock or a quay edge.
+eubucco_fill_skip:
+  on_water: true
+  ids:
+    682e162ef6024f9d-0: ship in the dry dock
+    6f6f0cfecad54cac-0: ship and quay crane
+    129d3dd04a8a4039-0: ship at the quay
+    2b9daffbb65e418c-0: ship at the quay
 # Aerial: roof colour only; trees and yard green stay off (the tree stage holds the whole window). The grade is the one of `constanta` (same flight, brief 50): assumed, not measured for this box.
 # `source`: own pin folder for the 9.1 x 15.1 km window; the folder `constanta-port` (the 13 km square) stays.
 aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}, source: constanta-port-v2, ground_photo: true, ground_px_m: 2, ground_grade: neutral, ground_tiles_px_m: 0.5, ground_shift: field}   # ground_photo: layer "Ortofoto" (brief 100 follow-up 2), off in the viewer by default; ground_px_m 2 gives 4,500 x 7,500 px

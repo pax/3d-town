@@ -146,6 +146,28 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
     return items
 
 
+def _fill_skip(items, skip, water):
+    """town.yaml `eubucco_fill_skip: {on_water: true, ids: {<EUBUCCO id>: note}}`: drop machine outlines that are no building. `on_water`: at least half
+    of the outline lies on `water` (a list of polygons, None allowed): a ship that was moored when the source image was taken. `ids`: reviewed by eye.
+    Only EUBUCCO fill items (`osm` None) can go. An id that matches nothing is an error."""
+    unknown = set(skip) - {"on_water", "ids"}
+    ids = {str(i) for i in skip.get("ids") or {}}
+    missing = ids - {it.get("eub_id") for it in items if it["osm"] is None}
+    if unknown or missing:
+        raise ValueError(f"eubucco_fill_skip: unknown keys {sorted(unknown)}, ids not in the scene {sorted(missing)}")
+    wet = unary_union([shapely.make_valid(w) for w in water if w is not None and not w.is_empty]) if skip.get("on_water") else None
+    keep, n_wet, n_id = [], 0, 0
+    for it in items:
+        if it["osm"] is None and it.get("eub_id") in ids:
+            n_id += 1
+        elif it["osm"] is None and wet is not None and it["poly"].intersection(wet).area >= 0.5 * it["poly"].area:
+            n_wet += 1
+        else:
+            keep.append(it)
+    log.info("EUBUCCO fill skip: %d footprints on water, %d by id", n_wet, n_id)
+    return keep
+
+
 AERIAL_EXPORT_HOOK = None       # set by `pipeline aerial-export` (aerial_export.hook); None in a normal build
 
 
@@ -311,6 +333,8 @@ def _build_town(town_yaml, out_dir, cfg):
     terrain = Terrain(half_ter, cell_m, elev, elevation0)
     terrain_box = box(-htx, -hty, htx, hty)
     sea = sea_setup(raw, feats, terrain, terrain_box, elevation0, sea_level)
+    if cfg.get("eubucco_fill_skip"):
+        final = _fill_skip(final, cfg["eubucco_fill_skip"], [*feats["water"], sea["geom"] if sea else None])
 
     # buildings -> contract records
     hdx, hdy = halves(half_det)

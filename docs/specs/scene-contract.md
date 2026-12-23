@@ -142,6 +142,7 @@ Add to `town.yaml`:
 ```yaml
 eubucco_transfer: false   # optional. true: area-weighted EUBUCCO height for outlines without a one-to-one match
 eubucco_fill: false       # optional. true: EUBUCCO footprints that overlap no OSM building enter the scene
+eubucco_fill_skip: {on_water: true, ids: {<EUBUCCO id>: note}}   # optional (v2.46): drop fill footprints that are no building (ships)
 ```
 
 Add to the `buildings.json` record list:
@@ -647,3 +648,7 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **`town.yaml`: `aerial.ground_shift: field`.** `true` (default: one shift) and `false` keep their meaning and their bytes. `field` falls back to the one shift when fewer than 4 blocks are trusted.
 - **Manifest.** `files.ortho.shift_field`, optional: the shape of `stats.aerial.shift_field` (v2.19). `ortho.webp` and the tile photos show at a place the image at that place plus the field. It is not the field of the roof colours. `files.ortho.shift_m` stays the one shift of the scene, for information.
 - **Viewer.** It ignores the field: the pixels are already in place.
+
+## v2.46: machine footprints on water (2026-12-23)
+
+- **`town.yaml`: `eubucco_fill_skip`** (optional, needs `eubucco_fill`). `on_water: true` drops an EUBUCCO fill footprint with at least half of its area on the sea or an OSM water polygon. `ids` drops reviewed footprints, each with a note; an id that is not in the scene stops the build. OSM buildings are never dropped. Without the key the bytes stay as before.
