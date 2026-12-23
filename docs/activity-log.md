@@ -1276,3 +1276,43 @@
 - **Hard:** the town display menu squeezed the photo sliders to 20 px since brief 102, and no test saw it: found on a screenshot with the menu open. Three sessions wanted the host at once; one session uploaded, the others waited for "done".
 - **Decided:** markings are a drawing convention from class, `lanes` and `oneway`, stated as such in the contract (v2.43); OSM does not hold them. Widths stay as they were: four readable sections are not evidence for a change. The host releases of `constanta` and `poiana-brasov` are not rebuilt with the detailed roads yet (the flag is in `town.yaml`): that upload waits for the owner. Costs are revised before the site goes public (backlog).
 
+
+### 2026-12-23 — Biertan: a model from a drawing, a photo and OSM (experiment, branch `biertan-model`, session 3d-monuments)
+
+- **Done:** `experiments/biertan/`: `fit_cameras.py` (solves the cameras of three pictures against OSM corners), `build.py` (17 parts, writes `biertan.glb`, git ignores it), `check_photo.py` (model edges over the photo), `index.html` (viewer), `shots.mjs`. Sources: the sheet of Radu Oltean (the owner has the author's approval to experiment), one public-domain photo (Otto Schemmel, Commons, `Kirchenburg Birthälm.jpg`), OSM. Not in the pipeline, not on the host.
+- **Measured:** residual of the photo 5.8 px RMS at 11.7 px/m (about 0.5 m). Oltean's elevation is stretched 1.39 ± 0.08 times in height; its azimuth (110.5°) equals that of the photo (109.8°). Above the churchyard: church eave 15.6 fitted (15.0 used), nave ridge 33.5, choir ridge 25.4, Catholics' tower 26.1, Mausoleum tower 21.5, clock tower 28.9, belfry 20.2 m; formal error 0.6 to 1.2 m. EUBUCCO gives 10.2 m for the church and 5 to 6 m for the towers: not usable for such monuments. Two builds give identical bytes.
+- **Hard:** the drawings alone gave towers of 60 m, because a drawing has no single scale for plan and height. One real photo fixed it. Two of my corner labels were wrong; residuals of 79 and 29 px showed it. The bird's-eye view does not fit a true camera in height (up to 41 px off), so it gives layout only.
+- **Assumed:** ground levels outside the inner wall, all heights on the west side (Weavers' tower, old town hall, west walls), window positions on the north and west walls. The south-west corner of the church lies about 2 m outside the photo; not explained. OSM's belfry node (way 1178730832) lies about 6 m from the shingle roof in the orthophoto.
+- **Decided:** hand-placed parts and not image-to-3D generation: exact footprints, 6,000 to 8,000 triangles, a source for each number. Cost: about 200 lines for one monument, few of them reusable as they are.
+
+### 2026-12-23 — Biertan: a second version in the manner of Radu Oltean, both versions local (session 3d-monuments)
+
+- **Done:** `experiments/biertan/site/` is one static folder (5.4 MB) without outside requests: `index.html` (plain model), `drawing.html` (ink and wash on parchment), one `biertan.glb`, three.js 0.187 and the fonts in `vendor/`. `build.py` writes the GLB into it (git ignores the GLB; run `build.py` after a checkout). Serve: `python3 -m http.server 8123 --bind 127.0.0.1 -d experiments/biertan/site`.
+- **How:** the style is code, not pixels of his sheets: tile rows, broken stones, hatching and grass marks are fixed to the model in metres; a second render pass gives contours with an uneven, slightly shaky pen; shade is lavender-grey, sun is cream; the neighbours fade into the paper. `build.py` puts the surface kind in the vertex alpha.
+- **Hard:** pen width must follow the angle of a face (one derivative for each direction); with one width for both, thin strokes became bricks on oblique walls. Pen width also follows the scale, or the ink fills the picture on a phone.
+- **Decided:** the page says "In the manner of Radu Oltean, not a work by him". His approval covers an experiment; a public version needs his yes. Not measured: frame time on a phone or a weak GPU (the page draws only when the view changes).
+
+### 2026-12-23 — Biertan: both versions on the preview host (session 3d-monuments)
+
+- **Done:** owner: "publish both versions on lab.gov2.ro", then "can't we put it inside ro3d". The folder is `lab.gov2.ro/ro3d/biertan/` (`index.html`, `drawing.html`), behind the login of `ro3d`. The claude.ai page is deleted on the owner's word.
+- **Measured:** at the first address, `/biertan/` without a login (public for a few minutes, now 404), both pages loaded in a browser in 3.6 s without errors, from one host only; the GLB is 0.72 MB compressed. After the move: files identical by checksum, 401 without a login. Not tested after the move: the pages behind the login.
+- **Hard:** `ro3d/.htaccess` keeps `.glb` and `.js` for a year. `site/.htaccess` sets `no-cache` for this folder, because its file names do not change with the content.
+- **Upload again:** `rsync -rlzc --chmod=D755,F644 --exclude .DS_Store site/ <target>/biertan/`. `scripts/deploy.sh` does not know this folder and does not delete it.
+
+### 2026-12-23 — Biertan: grounded and detailed versions, and a painted view (session 3d-monuments)
+
+- **Done:** `build2.py` writes a second model (`biertan-2.glb`, 5.0 MB, 188,878 triangles); three new pages use it: `index-2.html` (plain, with surfaces, trees, hills), `drawing-2.html` (same style, grounded), `plate.html` (painted view after the Gherla and castle illustrations). `index.html`, `drawing.html` and `biertan.glb` are unchanged. Not uploaded.
+- **Measured:** two owner's photos solved against the first model's heights held fixed (`fit_photos2.py`): height residual 0.37 m rms (winter photo, 13.5 px/m) and 0.79 m rms (north-west photo, 9.7 px/m; worst point 15 px, 35 px sideways at the north stair turret). The north-west photo gives the old town hall (6 m above the churchyard), the west wall, the stairway and the houses on the square.
+- **Floating parts:** each foot now follows `ground()`. The first test was blind: it filled the hollow of the whole ring wall and passed a belfry lifted by 3 m. The test now takes each part alone; it finds a lifted belfry, stairway and walls, and finds nothing in the model.
+- **Hard:** outlines speckled steep roofs, because depth samples rounded unevenly; samples now snap to whole pixels. L-shaped and courtyard buildings are cut into wings.
+- **Assumed:** heights and colours of the village houses, the scattered trees, the people and the sheep; ground levels between the walls (about 1 m). The Weavers' tower and the gate tower still have heights by eye.
+- **Sources:** OSM (ODbL), GEDTM30 v1.2 terrain (CC BY 4.0; 30 m grid, read as one small window). The owner's photos in `tmp/images/biertan/` have no known author: used for measuring only, not published.
+- **Speed:** 61 frames/s while turning at 2600 × 1800 on this Mac (screen limit) for all three pages. No phone tested.
+
+### 2026-12-23 — Biertan: two aerial photos, and a bar that links the versions (session 3d-monuments)
+
+- **Done:** `fit_photos3.py` solves the two aerial photos of the owner (`tmp/images/radu-oltean/1.*` and `2.Biertan_fortified-church-min.jpeg`) with a pinhole camera. `build2.py` now has: the south-east side of the middle wall 2-3 m further out, its top level at -7.1 m, blind arches and brick coping in the south, bare rubble in the east, the ground inside the wall 2-3 m higher, a white gate tower, bastion and passage. `site/versions.js` puts one bar on all five pages: the versions and a link to ro3d. A link carries the camera, so that two versions show the same view.
+- **Measured:** joint fit 7.2 px rms (about 1 m). Gate tower: top -8.2, eave -11.6, foot -19.3 (+- 0.7 to 1.0 m; the model had the eave at -12.4). Long house eave -13.3. Lard tower top 9.5 (the model has 10.1).
+- **Hard:** the gate tower was first taken for the Lard tower, and the fit failed. Without the winter photo as an anchor, the outer wall came out up to 5 m too low. Wall heights therefore come from the winter photo (almost level), and the aerial photos give the plan.
+- **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
+- **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Uploaded to `ro3d/biertan/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login; the pages behind the login were not opened by the agent.
