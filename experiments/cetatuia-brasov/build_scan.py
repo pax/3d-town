@@ -6,6 +6,7 @@ from scipy.interpolate import RegularGridInterpolator
 import build, kit
 from kit import parts, export, floating
 from fit_scan import move
+from slim import tin, hidden, merge
 W = sys.argv[1]; FIT = {k: (np.array(c), np.array(q)) for k, (c, q) in json.load(open("scan-fit.json")).items()}
 
 
@@ -13,7 +14,19 @@ def moved(poly, part): c, q = FIT[part]; c0, g = FIT["all"]; p = np.array(poly.e
 
 
 HILL = moved(build.MOUND, "retaining_wall").difference(moved(shapely.Polygon(kit.ccw(build.C2)), "main_block").buffer(1.5))   # the terrace without the main block and its yard
+COURT = (build.COURTP.buffer(-.3).difference(HILL.buffer(-1.5)).simplify(.15), HILL.buffer(-.1).simplify(.15))
 TOWN_COLOURS = dict(grass="#84a070", path="#aaa69a")                          # the ground colours of the town scene
+# median brightness of each roof in the photo texture of the scan (0 to 255): shade included, so only half counts:
+ROOF = dict(gate_house=144, gate_tower=104, house_e=113, house_ne=111, house_nw1=113, house_nw2=130, house_se=133, house_sw=129, long_house=127, main_block=100, north_tower=103, north_wing=115, stair_wing=143, watch_tower=93, west_tower=123)
+
+
+def town_colour(part, c):
+    """The bastions are weathered brick with grey stone (scan: #b4a898); the photo model had them in plain brick red. The roofs differ in brightness."""
+    if part.startswith("bastion_") and c == build.BRICK: return "#ad8a76"
+    if part in ROOF and c in ("#a9563c", "#b8654a"): f = np.clip((ROOF[part] / 115) ** .5, .88, 1.14); return "#%02x%02x%02x" % tuple(int(min(255, round(int(c[k:k + 2], 16) * f))) for k in (1, 3, 5))
+    return c
+
+
 STEP, X0, Y0, NX, NY = .5, -64., -52., 250, 232
 
 
@@ -50,11 +63,9 @@ def stand(g, floors, x, y):
 def at_(G): f = RegularGridInterpolator((Y0 + STEP * (np.arange(NY) + .5), X0 + STEP * (np.arange(NX) + .5)), G, bounds_error=False, fill_value=None); return lambda x, y: f(np.stack([y, x], -1))
 
 
-def court(G, M):
-    """The ground inside the walls, cut into 3 m cells."""
-    for poly, H, h in ((build.COURTP.buffer(-.3).difference(HILL.buffer(-1.5)), G, build.PAVE), (HILL.buffer(-.1), M, kit.GRASS)):
-        x0, y0, x1, y1 = poly.bounds; T = [np.array(t.exterior.coords)[:3] for x in np.arange(x0, x1, 3) for y in np.arange(y0, y1, 3) for c in [poly.intersection(shapely.box(x, y, x + 3, y + 3))] if c.area > 1e-3 for c in getattr(c, "geoms", [c]) if c.geom_type == "Polygon" for t in shapely.constrained_delaunay_triangles(c).geoms]
-        T = np.array(T); t = np.dstack([T, at_(H)(T[..., 0], T[..., 1])[..., None]]); w = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2] < 0; t[w] = t[w][:, ::-1]; parts.setdefault("court", []).append((t, h))
+def court(G, M, tol=.12):
+    """The ground inside the walls."""
+    a, b = COURT; parts["court"] = tin([(a, build.PAVE)], at_(G), tol) + tin([(b, kit.GRASS)], at_(M), tol)
 
 
 if __name__ == "__main__":
@@ -74,5 +85,7 @@ if __name__ == "__main__":
     if "--town" in sys.argv:                                               # the files for the Brașov scene (docs/specs/mesh-landmarks.md)
         sys.path.insert(0, os.environ.get("MESH_PIPELINE") or os.path.join(build.H, "..", "..", "pipeline")); from pipeline.meshes import write_mesh
         import around; ground_, hull, low = around.apron(); print("altitude of z = 0: %.2f m" % (646.5 + around.OFF)); d = os.path.join(build.H, "..", "..", "towns", "brasov", "overrides"); parts["surface"] = [(t, TOWN_COLOURS[c]) for t, c in ground_]
-        P = {k: v for k, v in parts.items() if k not in ("flag", "flag_cloth")}
+        P = {k: v for k, v in parts.items() if k not in ("flag", "flag_cloth")}; L = [(k, i) for k in sorted(P) for i in range(len(P[k]))]; off = np.cumsum([0] + [len(P[k][i][0]) for k, i in L]); H = hidden(np.concatenate([np.asarray(P[k][i][0], float) for k, i in L])); new = {k: [] for k in P}; print("triangles %d, never seen %d" % (len(H), H.sum()))
+        for (k, i), a, b in zip(L, off, off[1:]): new[k].append((merge(np.asarray(P[k][i][0], float)[~H[a:b]]) if k not in ("court", "surface") else np.asarray(P[k][i][0], float)[~H[a:b]], town_colour(k, P[k][i][1])))
+        P = {k: [(t, c) for t, c in v if len(t)] for k, v in new.items()}; print({k: sum(len(t) for t, _ in v) for k, v in P.items()})
         write_mesh(os.path.join(d, "cetatuia-brasov.npz"), P, hull, low); print("highest point", round(max(float(t[:, :, 2].max()) for v in P.values() for t, _ in v if len(t)), 2))
