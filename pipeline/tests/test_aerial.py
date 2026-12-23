@@ -514,3 +514,122 @@ def test_the_knee_of_the_neutral_tone_keeps_the_detail_of_pale_ground():
     assert np.ptp(grey) < 1e-6
     low = np.array([1.0, 0.9, 0.8])
     assert np.allclose(aerial._tone(x, low, 0.9, 140.0), aerial._tone(x, low, 0.9))                      # nothing clips: no bend
+
+
+# ---- brief 109: the ground photo follows a smooth shift field ---------------------------------------------------
+
+def _photo_scene(tmp_path, monkeypatch, drift, east_limit=600.0):
+    """A pinned window of 1,300 m at 0.5 m, centre (650, 650), for a scene of 1,200 m. Buildings of 14 m on a grid of 40 m, west of `east_limit`; the image
+    holds each building `drift(x)` = (east, north) metres away from its outline. Return (aerial, window, outlines, image without drift)."""
+    import json
+    from PIL import Image
+    n = 2600
+    img, true = np.full((n, n, 3), 110, np.uint8), np.full((n, n, 3), 110, np.uint8)
+    o = FakeOrtho(img, ymax=1300.0)
+    outlines = []
+    for i, x in enumerate(range(-570, 560, 40)):
+        for j, y in enumerate(range(-570, 560, 40)):
+            if x >= east_limit:
+                continue
+            x2, y2 = x + (j % 3) * 5, y + (i % 4) * 4          # not one lattice: a lattice gives false peaks one period away
+            p = box(x2, y2, x2 + 14, y2 + 14)
+            outlines.append((p.exterior, 9.0))
+            colour = (170 + ((i + j) % 3) * 20, 90 + ((i * j) % 5) * 10, 60)
+            dx, dy = drift(x2 + 7)
+            paint(img, o, box(x2 + 650 + dx, y2 + 650 + dy, x2 + 664 + dx, y2 + 664 + dy), colour)
+            paint(true, o, box(x2 + 650, y2 + 650, x2 + 664, y2 + 664), colour)
+    folder = tmp_path / "t"
+    folder.mkdir()
+    Image.fromarray(img).save(folder / "p0_0.png")
+    (folder / "index.json").write_text(json.dumps({"bbox": [0.0, 0.0, 1300.0, 1300.0], "px_m": 0.5, "pieces": [{"file": "p0_0.png", "bbox": [0.0, 0.0, 1300.0, 1300.0], "w": n, "h": n}]}))
+    monkeypatch.setattr(aerial, "source_dir", lambda town_id: folder)
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: o)
+    return aerial, o, outlines, true
+
+
+def _encode(a):
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO()
+    Image.fromarray(np.rint(a).astype(np.uint8)).save(buf, "WEBP", quality=100, method=6)
+    return buf.getvalue()
+
+
+def _drift(x):
+    return 1.0 + 3.0 * np.clip((x + 400) / 800, 0, 1), -2.0          # east 1 m in the west, 4 m in the east, 0.4 m for 100 m
+
+
+def test_photo_field_corrects_a_drift_in_the_whole_photo_and_in_the_tiles(tmp_path, monkeypatch):
+    from pipeline.tiles import Tiling
+    aerial, o, outlines, true = _photo_scene(tmp_path, monkeypatch, _drift)
+    field = aerial.photo_field(o, outlines, 650.0, 650.0, 1200.0)
+    assert field is not None and aerial.field_slope(field)[0] <= aerial.PHOTO_MAX_SLOPE
+    x = np.array([-500.0, 0.0, 500.0])
+    dx, dy = field.at(x, np.zeros(3))
+    assert np.abs(dx - _drift(x)[0]).max() < 0.5 and np.abs(dy + 2.0).max() < 0.5, (dx, dy)
+    ideal = true[100:2500, 100:2500].astype(float)                       # the scene square without drift
+    ideal2 = _webp(_encode(ideal.reshape(600, 4, 600, 4, 3).mean((1, 3))))          # the same compression as the result, so that its own error cancels
+    fixed = aerial.ground_photo("t", 650.0, 650.0, 1200.0, px_m=2.0, quality=100, grade_mode="none", field=field)
+    one = aerial.ground_photo("t", 650.0, 650.0, 1200.0, px_m=2.0, quality=100, grade_mode="none", shift=(2.5, -2.0))
+    assert fixed["shift_field"] == field.to_stats() and "shift_field" not in one and "field" not in one["cut"]
+    luma = lambda a: a @ aerial.LUM
+    wrong = lambda got, want: (np.abs(luma(got) - luma(want)) > 20).mean()          # share of pixels that hold a roof where the ground is, or the reverse
+    for part in (slice(0, 150), slice(450, 600)):
+        e = lambda r: wrong(_webp(r["webp"])[:, part], ideal2[:, part])
+        assert e(fixed) < 0.4 * e(one), (e(fixed), e(one))
+    tiles = aerial.ground_tiles("t", fixed["cut"], Tiling(1200.0, 400.0), 0.5, quality=100)
+    plain = aerial.ground_tiles("t", one["cut"], Tiling(1200.0, 400.0), 0.5, quality=100)
+    for tid, i in (("0_1", 0), ("2_1", 2)):
+        e = lambda t: wrong(_webp(t[tid]), ideal[800:1600, i * 800:(i + 1) * 800])
+        assert e(tiles) < 0.4 * e(plain), (tid, e(tiles), e(plain))
+
+
+def test_two_tiles_of_a_shift_field_agree_at_their_border(tmp_path, monkeypatch):
+    """Each pixel is a function of its place only: two tiles together hold the same pixels as one tile of both."""
+    aerial, o, _, _ = _photo_scene(tmp_path, monkeypatch, _drift)
+    field = aerial.ShiftField(-600.0, -600.0, 400.0, 400.0, [[-1.3, 0.4, 2.1]] * 3, [[0.0, 0.0, 0.0], [1.7, 0.9, -0.6], [-2.2, 0.3, 1.1]])
+    origin = (650.0, 650.0, 0.0, 1300.0, 0.5)
+    window = lambda c, r, w, h: o.rgb[r:r + h, c:c + w]
+    both, _ = aerial._warp(window, (2600, 2600), field, -100.0, 100.0, 400, 200, origin)
+    west, _ = aerial._warp(window, (2600, 2600), field, -100.0, 100.0, 200, 200, origin)
+    east, _ = aerial._warp(window, (2600, 2600), field, 0.0, 100.0, 200, 200, origin)
+    assert np.abs(both - np.concatenate([west, east], axis=1)).max() < 0.05
+
+
+def test_a_constant_shift_field_gives_the_pixels_of_the_one_shift(tmp_path, monkeypatch):
+    from pipeline.tiles import Tiling
+    aerial = _tile_window(tmp_path, monkeypatch, gain=[0.9, 0.8, 0.85])
+    field = aerial.ShiftField(-300.0, -300.0, 300.0, 300.0, np.full((2, 2), 2.0), np.full((2, 2), -2.0))
+    a = aerial.ground_photo("t", 350.0, 350.0, 600.0, px_m=2.0, quality=100, grade_mode="neutral", shift=(2.0, -2.0))
+    b = aerial.ground_photo("t", 350.0, 350.0, 600.0, px_m=2.0, quality=100, grade_mode="neutral", shift=(2.0, -2.0), field=field)
+    assert a["webp"] == b["webp"] and a["nodata_share"] == b["nodata_share"]
+    assert aerial.ground_tiles("t", a["cut"], Tiling(600.0, 200.0), 0.5) == aerial.ground_tiles("t", b["cut"], Tiling(600.0, 200.0), 0.5)
+
+
+def test_photo_field_keeps_the_nearest_value_over_an_empty_area_without_a_step(tmp_path, monkeypatch):
+    aerial, o, outlines, _ = _photo_scene(tmp_path, monkeypatch, _drift, east_limit=0.0)
+    field = aerial.photo_field(o, outlines, 650.0, 650.0, 1200.0)
+    assert aerial.field_slope(field)[0] <= aerial.PHOTO_MAX_SLOPE
+    x = np.arange(0.0, 601.0, 10.0)
+    dx, dy = field.at(x, np.full_like(x, 100.0))
+    assert np.abs(np.diff(dx)).max() <= 0.1 and np.abs(np.diff(dy)).max() <= 0.1      # 1 m for 100 m
+    assert abs(dx[-1] - 1.9) < 0.4 and abs(dy[-1] + 2.0) < 0.4, (dx[0], dx[-1])      # the drift at the nearest fitted blocks (x about -150), far out: no step back
+
+
+def test_photo_field_gives_none_with_too_few_blocks(tmp_path, monkeypatch, caplog):
+    aerial, o, outlines, _ = _photo_scene(tmp_path, monkeypatch, _drift, east_limit=-300.0)
+    few = [(r, h) for r, h in outlines if r.centroid.y < -300]
+    with caplog.at_level("INFO", logger="pipeline"):
+        assert aerial.photo_field(o, few, 650.0, 650.0, 1200.0) is None
+    assert "the one shift is used" in caplog.text
+    assert aerial.photo_field(o, [(r, aerial.FIT_MAX_HEIGHT_M + 1) for r, _ in outlines], 650.0, 650.0, 1200.0) is None      # tall buildings do not count
+
+
+def test_the_manifest_holds_the_shift_field(tmp_path):
+    from pipeline.export import _write_ortho
+    ortho = {"webp": b"x", "px_m": 2.0, "size": 4, "quality": 80, "box": (-4, -4, 4, 4), "shift_m": [1.0, 2.0]}
+    plain, with_field = {"files": {}}, {"files": {}}
+    _write_ortho(tmp_path, plain, ortho)
+    stats = aerial.ShiftField(-4, -4, 4, 4, np.zeros((2, 2)), np.ones((2, 2))).to_stats()
+    _write_ortho(tmp_path, with_field, {**ortho, "shift_field": stats})
+    assert "shift_field" not in plain["files"]["ortho"] and with_field["files"]["ortho"]["shift_field"] == stats

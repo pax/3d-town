@@ -13,6 +13,7 @@ import logging
 import math
 import os
 import time
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
@@ -402,6 +403,139 @@ def fit_field(ortho, rings, e0, n0, scene, trace=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Shift field of the ground photo (brief 109, `aerial: {ground_shift: field}`). The field of the roof stage above jumps between blocks; a photo warped
+# with it would bend quays and rails. This one is slow: one fit for each block of PHOTO_BLOCK_M on the outlines of low buildings, then a regularised
+# least squares fit on a node grid (Huber data term, squared differences of neighbour nodes). Far from any building it keeps the value of the nearest
+# fitted area. Measured on held-out patches (report 109).
+
+PHOTO_BLOCK_M = 300.0
+PHOTO_NODE_M = 200.0
+PHOTO_MIN_POINTS = 400          # outline points in a block for its own fit
+PHOTO_MAX_POINTS = 20000
+PHOTO_MIN_BLOCKS = 4            # fewer trusted blocks: no field, the one shift
+PHOTO_WEIGHT_POINTS = 3000      # a block with this many points or more has the weight 1
+PHOTO_HUBER_M = 1.0             # a block fit farther than this from the field loses weight
+PHOTO_SMOOTH = 0.3              # weight of the smoothness term; it grows until the slope limit holds
+PHOTO_MAX_SLOPE = 1.0           # metres of shift for 100 m of distance
+PHOTO_ORDER = 3                 # spline order of the resampling (report 109: order 1 loses sharpness)
+
+
+def field_slope(field):
+    """The steepest change of the shift vector of `field`, in metres for 100 m, and the local position of that cell."""
+    best, at = 0.0, (0.0, 0.0)
+    ux = [np.diff(a, axis=1) / field.cw for a in (field.dx, field.dy)]       # along x, on the south and north edge of each cell
+    uy = [np.diff(a, axis=0) / field.ch for a in (field.dx, field.dy)]       # along y, on the west and east edge
+    for ex in (slice(None, -1), slice(1, None)):
+        for ey in (slice(None, -1), slice(1, None)):
+            J = np.stack([np.stack([ux[0][ex, :], uy[0][:, ey]], -1), np.stack([ux[1][ex, :], uy[1][:, ey]], -1)], -2)
+            n = np.linalg.norm(J, ord=2, axis=(-2, -1))
+            j, i = np.unravel_index(np.argmax(n), n.shape)
+            if n[j, i] * 100 > best:
+                best, at = float(n[j, i] * 100), (float(field.minx + (i + 1) * field.cw), float(field.miny + (j + 1) * field.ch))
+    return best, at
+
+
+def _smooth_field(pos, val, weight, half, smooth):
+    """A ShiftField over the scene (`half`: half width and half depth) from the block fits `val` (N x 2) at `pos` (N x 2, local metres)."""
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    (hx, hy) = half
+    nx, ny = (max(2, math.ceil(2 * h / PHOTO_NODE_M)) for h in (hx, hy))
+    cw, ch = 2 * hx / nx, 2 * hy / ny
+    fx = np.clip((pos[:, 0] + hx) / cw - 0.5, 0, nx - 1.000001)
+    fy = np.clip((pos[:, 1] + hy) / ch - 0.5, 0, ny - 1.000001)
+    i, j = fx.astype(int), fy.astype(int)
+    a, b = fx - i, fy - j
+    cols = np.stack([j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1], 1).ravel()
+    vals = np.stack([(1 - a) * (1 - b), a * (1 - b), (1 - a) * b, a * b], 1).ravel()
+    A = sparse.csr_matrix((vals, (np.repeat(np.arange(len(pos)), 4), cols)), (len(pos), nx * ny))
+    step = lambda n: sparse.identity(n, format="csr")[1:] - sparse.identity(n, format="csr")[:-1]
+    R = sparse.vstack([sparse.kron(sparse.identity(ny), step(nx)), sparse.kron(step(ny), sparse.identity(nx))]).tocsr()
+    Q = smooth * (R.T @ R) + 1e-9 * sparse.identity(nx * ny)
+    mean = np.average(val, axis=0, weights=weight)
+    w = weight
+    for _ in range(8):          # iteratively reweighted: Huber
+        u = spsolve((A.T @ sparse.diags(w) @ A + Q).tocsc(), A.T @ (w[:, None] * val) + 1e-9 * mean)
+        w = weight * np.minimum(1.0, PHOTO_HUBER_M / np.maximum(np.linalg.norm(A @ u - val, axis=1), 1e-6))
+    u = u.round(2)               # the field that is applied is the field in the manifest
+    return ShiftField(-hx, -hy, cw, ch, u[:, 0].reshape(ny, nx), u[:, 1].reshape(ny, nx))
+
+
+def photo_field(ortho, outlines, e0, n0, size_m):
+    """The shift field of the ground photo, or None when too few blocks are trusted. `outlines`: [(shapely ring in local metres, building height)].
+    Only buildings up to FIT_MAX_HEIGHT_M count: a tall roof leans in the photo, the ground does not."""
+    sx, sy = size_m if isinstance(size_m, (list, tuple)) else (size_m, size_m)
+    blocks = {}
+    for ring, height in outlines:
+        if height <= FIT_MAX_HEIGHT_M:
+            c = ring.centroid
+            P = shapely.get_coordinates(shapely.line_interpolate_point(ring, np.arange(0.0, ring.length, 1.0)))
+            blocks.setdefault((math.floor(c.x / PHOTO_BLOCK_M), math.floor(c.y / PHOTO_BLOCK_M)), []).append(P)
+    pos, val, weight = [], [], []
+    for key in sorted(blocks):
+        P = np.vstack(blocks[key])
+        G = P + [e0, n0]
+        inside = ((G[:, 0] > ortho.xmin + 15) & (G[:, 0] < ortho.xmax - 15) & (G[:, 1] > ortho.ymin + 15) & (G[:, 1] < ortho.ymax - 15))
+        P, G = P[inside], G[inside]
+        if len(P) < PHOTO_MIN_POINTS:
+            continue
+        if len(P) > PHOTO_MAX_POINTS:
+            keep = np.linspace(0, len(P) - 1, PHOTO_MAX_POINTS).astype(int)
+            P, G = P[keep], G[keep]
+        pad = FIELD_RANGE_M + 5.0          # the gradient of the whole window needs several GB: one crop for each block
+        c0, r0 = (max(0, int(v)) for v in ortho.to_px(G[:, 0].min() - pad, G[:, 1].max() + pad))
+        c1, r1 = (int(math.ceil(v)) for v in ortho.to_px(G[:, 0].max() + pad, G[:, 1].min() - pad))
+        sub = SimpleNamespace(rgb=ortho.rgb[r0:r1, c0:c1], px=ortho.px, xmin=ortho.xmin + c0 * ortho.px, ymax=ortho.ymax - r0 * ortho.px)
+        sub.to_px = lambda x, y, sub=sub: ((np.asarray(x) - sub.xmin) / sub.px, (sub.ymax - np.asarray(y)) / sub.px)
+        dx, dy, ratio, sharp, edge = _search(_gradient(sub), sub, G, rng_m=FIELD_RANGE_M)
+        if (ratio >= FIT_MIN_RATIO or sharp >= FIT_MIN_SHARP) and not edge:
+            pos.append(P.mean(0))
+            val.append((dx, dy))
+            weight.append(min(len(P), PHOTO_WEIGHT_POINTS) / PHOTO_WEIGHT_POINTS)
+    if len(pos) < PHOTO_MIN_BLOCKS:
+        log.info("ortho shift field: %d of %d blocks trusted, fewer than %d: the one shift is used", len(pos), len(blocks), PHOTO_MIN_BLOCKS)
+        return None
+    pos, val, weight = np.array(pos), np.array(val, float), np.array(weight)
+    smooth = PHOTO_SMOOTH
+    for _ in range(30):
+        field = _smooth_field(pos, val, weight, (sx / 2, sy / 2), smooth)
+        slope, at = field_slope(field)
+        if slope <= PHOTO_MAX_SLOPE:
+            break
+        smooth *= 1.3
+    miss = np.hypot(*(np.array(field.at(pos[:, 0], pos[:, 1])) - val.T))
+    log.info("ortho shift field: %d of %d blocks trusted, smoothness %.2f, steepest %.2f m for 100 m at x %.0f y %.0f, east %.2f to %.2f, north %.2f to %.2f m; "
+             "block fit minus field: median %.2f m, 90 %% %.2f m", len(pos), len(blocks), smooth, slope, *at, field.dx.min(), field.dx.max(), field.dy.min(), field.dy.max(),
+             float(np.median(miss)), float(np.percentile(miss, 90)))
+    return field
+
+
+def _warp(window, size, field, x0, y1, w, h, origin, order=None):
+    """The pinned pixels for a grid of h x w source-sized pixels whose north-west corner is at the local position (x0, y1): each pixel takes the image
+    at its own place plus the field shift. `window(c, r, w, h)` reads the pinned window; `size`: (width, height) of it; `origin`: (e0, n0, xmin, ymax, px).
+    Return (float32 h x w x 3 interpolated, uint8 h x w x 3 nearest source pixel)."""
+    e0, n0, xmin, ymax, px = origin
+    X, Y = np.meshgrid(x0 + (np.arange(w) + 0.5) * px, y1 - (np.arange(h) + 0.5) * px)
+    dx, dy = field.at(X, Y)
+    col = (e0 + X + dx - xmin) / px - 0.5
+    row = (ymax - (n0 + Y + dy)) / px - 0.5
+    del X, Y, dx, dy
+    if col.min() < -0.5 or row.min() < -0.5 or col.max() > size[0] - 0.5 or row.max() > size[1] - 0.5:
+        raise RuntimeError("the pinned orthophoto does not cover the scene with its shift field")
+    pad = 12          # the spline filter of an order above 1 reaches this far (below 1e-6 of a level)
+    c0, r0 = max(0, int(col.min()) - pad), max(0, int(row.min()) - pad)
+    c1, r1 = min(size[0], int(col.max()) + pad + 1), min(size[1], int(row.max()) + pad + 1)
+    src = window(c0, r0, c1 - c0, r1 - r0)
+    col -= c0
+    row -= r0
+    out = np.empty((h, w, 3), np.float32)
+    for k in range(3):
+        ndimage.map_coordinates(src[..., k].astype(np.float32), [row, col], output=out[..., k], order=PHOTO_ORDER if order is None else order, mode="mirror")
+    near = src[np.clip(np.rint(row).astype(np.int32), 0, r1 - r0 - 1), np.clip(np.rint(col).astype(np.int32), 0, c1 - c0 - 1)]
+    return np.clip(out, 0, 255, out=out), near
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Sampling (spec section 4.1)
 
 SHRINK_M = 1.0              # the outline moves 1 m inward before sampling (wall faces and the eave shadow lie outside)
@@ -693,7 +827,7 @@ GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the g
 GROUND_QUALITY = 80         # WebP quality
 
 
-def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette"):
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette", field=None):
     """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
     metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
     `Ortho.px / 2`). Row 0 is the north edge.
@@ -704,6 +838,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     and a mild tone curve for the whole image, no pull to the palette). Where the service has no photo (flat 253 grey, `nodata_mask`) the pixels take the palette water colour in every mode
     and do not count in the grade; the share is in "nodata_share". The default mode on a scene without nodata gives the same bytes as before.
     "cut": what `ground_tiles` needs to cut tile images with the same crop, grade and no-data areas (not for the manifest),
+    `field` (brief 109, a ShiftField): each source pixel is read at its place plus the field shift; `shift` is then only reported ("shift_m").
     "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side (a square scene) or [width, depth] (a rectangle, `size_m` a pair; WebP allows 16,383 px a side), "quality", "pinned": [...], "date", "shift_m", "grade"}."""
     import io
     ortho = Ortho(town_id)
@@ -714,7 +849,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         raise RuntimeError(f"ground photo of {nx} x {ny} px: WebP allows 16,383 px a side; raise ground_px_m")
     hx, hy = sx / 2, sy / 2
     c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
-    if c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]:
+    if field is None and (c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]):
         raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
     undo = None
     if grade_mode != "palette" and GRADE.get(town_id):      # `aerial.grade.gain` (roof colour, brief 50) is applied to the whole window; the modes none and neutral start from the pixels as fetched
@@ -723,12 +858,18 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     empty = np.zeros((ny, nx), np.float32)          # share of the source pixels of each output pixel that the service left empty
     for i in range(0, ny, 128):          # bands: the float copy of the whole crop would need 2 GB
         j = min(ny, i + 128)
-        src = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k]
-        band = src.astype(np.float32)
+        if field is None:
+            src = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k]
+            band = near = src.astype(np.float32)
+        else:
+            band, near = _warp(lambda c, r, w, h: ortho.rgb[r:r + h, c:c + w], ortho.rgb.shape[1::-1], field, -hx, hy - i * px_m, nx * k, (j - i) * k,
+                               (e0, n0, ortho.xmin, ortho.ymax, ortho.px))
+            near = near.astype(np.float32)
         if undo is not None:
             band = np.minimum(band / undo, 255.0)
+            near = np.minimum(near / undo, 255.0)
         out[i:j] = np.rint(band.reshape(j - i, k, nx, k, 3).mean((1, 3))).astype(np.uint8)
-        hole = (band.min(2) >= NODATA_MIN) & (band.max(2) - band.min(2) <= NODATA_SPREAD)
+        hole = (near.min(2) >= NODATA_MIN) & (near.max(2) - near.min(2) <= NODATA_SPREAD)
         empty[i:j] = hole.reshape(j - i, k, nx, k).mean((1, 3))
     nodata = nodata_mask(empty, px_m)
     valid = ~nodata
@@ -749,7 +890,9 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
     return {"webp": buf.getvalue(), "box": (-hx, -hy, hx, hy), "px_m": px_m, "size": nx if nx == ny else [nx, ny], "quality": quality, "pinned": ortho.files, "date": ortho.date,
             "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade,
-            "cut": {"c0": c0, "r0": r0, "undo": undo, "curve": curve, "nodata": nodata, "px_m": px_m},
+            "cut": {"c0": c0, "r0": r0, "undo": undo, "curve": curve, "nodata": nodata, "px_m": px_m,
+                    **({"field": field, "centre": (e0, n0), "half": (hx, hy)} if field is not None else {})},
+            **({"shift_field": field.to_stats()} if field is not None else {}),
             **({"nodata_share": round(float(nodata.mean()), 4)} if nodata.any() else {})}
 
 
@@ -804,22 +947,32 @@ def ground_tiles(town_id, cut, tiling, px_m, quality=GROUND_QUALITY):
     nodata, undo, curve = cut["nodata"], cut["undo"], cut["curve"]
     near = ndimage.binary_dilation(nodata, np.ones((3, 3), bool))
     at = lambda i, size: np.minimum(((i * n + np.arange(n) + 0.5) * px_m / cut["px_m"]).astype(int), size - 1)     # whole-photo pixel of each tile pixel
+    size = (round((pieces.xmax - pieces.xmin) / pieces.px), round((pieces.ymax - pieces.ymin) / pieces.px))
     out = {}
     for i, j in tiling.all():
         sel = np.ix_(at(j, nodata.shape[0]), at(i, nodata.shape[1]))
         mask = nodata[sel]
         if mask.all():
             continue
-        src = pieces.window(cut["c0"] + i * n * k, cut["r0"] + j * n * k, n * k, n * k)
+        field = cut.get("field")
+        if field is None:
+            src = pieces.window(cut["c0"] + i * n * k, cut["r0"] + j * n * k, n * k, n * k)
         img = np.zeros((n, n, 3), np.uint8)
         hole = np.zeros((n, n), bool)
         for a in range(0, n, 256):          # bands, as in `ground_photo`
             b = min(n, a + 256)
-            band = src[a * k:b * k].astype(np.float32)
+            if field is None:
+                band = near_px = src[a * k:b * k].astype(np.float32)
+            else:
+                (e0, n0), (hx, hy) = cut["centre"], cut["half"]
+                band, near_px = _warp(pieces.window, size, field, -hx + i * tiling.tile_m, hy - j * tiling.tile_m - a * px_m, n * k, (b - a) * k,
+                                      (e0, n0, pieces.xmin, pieces.ymax, pieces.px))
+                near_px = near_px.astype(np.float32)
             if undo is not None:
                 band = np.minimum(band / undo, 255.0)
+                near_px = np.minimum(near_px / undo, 255.0)
             mean = np.rint(band.reshape(b - a, k, n, k, 3).mean((1, 3))).astype(np.uint8)
-            hole[a:b] = ((band.min(2) >= NODATA_MIN) & (band.max(2) - band.min(2) <= NODATA_SPREAD)).reshape(b - a, k, n, k).mean((1, 3)) > 0.5
+            hole[a:b] = ((near_px.min(2) >= NODATA_MIN) & (near_px.max(2) - near_px.min(2) <= NODATA_SPREAD)).reshape(b - a, k, n, k).mean((1, 3)) > 0.5
             img[a:b] = mean if curve is None else np.rint(_tone(mean.astype(np.float64), *curve)).astype(np.uint8)
         fill = mask | (hole & near[sel])
         if fill.all():
@@ -941,7 +1094,6 @@ def ground_shift(ortho, e0, n0, rings, groups=3, seed=1, pad_m=80.0):
     """Brief T07 part C item 5: the shift of the image against the OSM building outlines (`rings`, local metres) at `groups` places, by the fit of brief 34 (`fit_shift`).
     The outlines are grouped by k-means on their centres, and each fit reads only the crop of the image round its group (the gradient of the whole window needs several GB).
     Return [{"centre": [x, y], "outlines": n, ...fit_shift result}]."""
-    from types import SimpleNamespace
     from scipy.cluster.vq import kmeans2
     centres = np.array([[r.centroid.x, r.centroid.y] for r in rings])
     _, label = kmeans2(centres, groups, seed=seed, minit="++")
