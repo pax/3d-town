@@ -56,4 +56,4 @@ diffuseColor.rgb=c;}`;
 const mat=new T.MeshLambertMaterial({vertexColors:true});mat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VP);s.fragmentShader=s.fragmentShader.replace('void main() {',NOISE+'void main() {').replace('#include <color_fragment>','#include <color_fragment>\n'+SURF)};
 let dirty=1;O.addEventListener('change',()=>dirty=1);new ResizeObserver(()=>dirty=1).observe(V);
 load(S,{progress:e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'}}).then(m=>{for(const x of m)x.material=mat;R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Reload the page to try again.'});
-</script><script type="module" src="versions.js"></script></body></html>
+</script><script type="module" src="../monument-kit/monuments.js"></script></body></html>

@@ -102,4 +102,4 @@ function draw(){C.updateMatrixWorld();U.iP.value=C.projectionMatrixInverse;U.iV.
 const meshes=[];O.addEventListener('change',()=>dirty=1);
 const ro=new ResizeObserver(()=>{const w=V.clientWidth,h=V.clientHeight,p=R.getPixelRatio();R.setSize(w,h,false);A.setSize(w*p,h*p);B.setSize(w*p,h*p);U.r.value.set(w*p,h*p);U.pr.value=p;C.aspect=w/h;C.updateProjectionMatrix();dirty=1});ro.observe(V);
 load(S,{life:true}).then(m=>{meshes.push(...m);R.setAnimationLoop(()=>{if(dirty){dirty=0;draw()}});go(0);$('s').textContent='Drag to turn, zoom for detail.';window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Open this page through a web server.'});
-</script><script type="module" src="versions.js"></script></body></html>
+</script><script type="module" src="../monument-kit/monuments.js"></script></body></html>

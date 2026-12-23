@@ -39,7 +39,7 @@ Report the sides that no picture shows, and which picture would help most. With 
 
 - Default: one page, the plain detailed version (as `index-2.html`), with the version bar and the link to ro3d.
 - Do not make drawn or painted versions in the manner of Radu Oltean, unless the request names them.
-- Never overwrite a version that the owner has seen. Add a new page and put it in the bar (`versions.js`).
+- Never overwrite a version that the owner has seen. Add a new page and put it in the bar (`experiments/monument_kit/site/monuments.js`).
 - Look at the pictures of each preset, at 1300 px and at 390 px. Check for page errors and for requests to other hosts.
 - Credit OSM (ODbL), the terrain source and each picture author that is known.
 

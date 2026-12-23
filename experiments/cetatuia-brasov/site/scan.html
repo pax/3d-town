@@ -61,4 +61,4 @@ Promise.all([load(S,{glb:'around-2.glb',trees:'trees-2.json',leaf:matchMedia('(m
  const b=document.createElement('button');b.id='sw';b.textContent='Light model';b.title='The simple model for the city scene, 9,000 triangles, fitted to the scan';b.setAttribute('aria-pressed','false');$('n').insertBefore(b,$('k'));
  b.onclick=async()=>{if(!light){b.disabled=true;light=new T.Group;for(const x of await load(light,{glb:'cetatuia-light.glb',trees:false,hide:['flag','flag_cloth']}))x.material=mat;S.add(light);light.visible=false;b.disabled=false}const v=light.visible=!light.visible;s.visible=!v;b.setAttribute('aria-pressed',v);say(v?'The light model for the city scene: 9,000 triangles, fitted to the scan.':P[cur]?.[2]||'');dirty=1};
  R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);say('The model did not load. Reload the page to try again.')});
-</script><script type="module" src="versions.js"></script></body></html>
+</script><script type="module" src="../monument-kit/monuments.js"></script></body></html>
