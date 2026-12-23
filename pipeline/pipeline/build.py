@@ -22,6 +22,7 @@ from . import layers as layers_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
 from . import sea as sea_mod
+from . import cranes as cranes_mod
 from . import roadlook as roadlook_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
@@ -489,9 +490,12 @@ def _build_town(town_yaml, out_dir, cfg):
     if tiling:
         # an area: the bands also colour the coarse terrain of the overview, so that the edge of a slope has no dusty halo
         cover_green = shapely.make_valid(green.union(bands)) if bands is not None else green
+        harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box)
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
                              {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
+    if (cfg.get("sea") or {}).get("breakwater") or (town_dir / "overrides" / "cranes.yaml").exists():
+        raise ValueError("cranes.yaml and sea.breakwater need a tiled scene (tile_m in town.yaml)")
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
     if cfg.get("_layers_fn"):
         cfg["_layers"] = cfg["_layers_fn"]()
@@ -620,6 +624,23 @@ def sea_setup(raw, feats, terrain, terrain_box, elevation0, level_m=sea_mod.SEA_
     return {"geom": geom, "y": y, "half": (terrain.hx, terrain.hy) if terrain.hx != terrain.hy else terrain.half, "piers": piers}
 
 
+def harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box):
+    """Brief 110, scene contract v2.48: the cranes of `overrides/cranes.yaml` (kept in `cfg["_cranes"]`) and, with `sea:
+    {breakwater: body}`, sloped bodies in place of the flat prisms of the breakwaters (`sea["body"]`)."""
+    half = (terrain_box.bounds[2], terrain_box.bounds[3])
+    cfg["_cranes"] = cranes_mod.load_cranes(town_dir / "overrides" / "cranes.yaml", half)
+    if cfg["_cranes"]:
+        log.info("cranes: %s", dict(sorted(Counter(r["kind"] for r in cfg["_cranes"]).items())))
+    shape = (cfg.get("sea") or {}).get("breakwater")
+    if shape is None:
+        return
+    if shape != "body" or not sea:
+        raise ValueError(f"sea.breakwater must be 'body' and needs a coastline, not {shape!r}")
+    sea["body"] = sea_mod.body_pieces(feats["piers"], sea["geom"], terrain_box, [b.poly for b in buildings])
+    sea["piers"] = sea_mod.pier_pieces([(k, g) for k, g in feats["piers"] if k != "breakwater"], sea["geom"], terrain_box)
+    log.info("breakwater bodies: %d pieces, %.2f km2", len(sea["body"][0]), sum(p.area for p in sea["body"][0]) / 1e6)
+
+
 def wall_setup(cfg, feats, buildings, terrain_box):
     """Town walls (`walls:` of town.yaml: height_m, thickness_m, colour). None when the key is missing or there are none.
     The lines run clipped to the terrain and cut where they pass through a building footprint."""
@@ -713,12 +734,12 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     trail_data = cfg.get("_trails")
     stored = np.zeros((0, 2)) if cfg.get("_forest_rule") else forest_points      # an area stores no tree (v2.37)
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], stored, seed, tiling, walls, sea, decks, aerial_extra,
-                               lifts=trail_data["supports"] if trail_data else ())
+                               lifts=trail_data["supports"] if trail_data else (), cranes=cfg.get("_cranes", ()))
     # an area has no forest cones in the overview: they are 20 times too thin to read as forest (trails.md section 2)
     if cfg.get("_layers_fn"):
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
-                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area",
+                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()),
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
     ortho = _ground_photo(cfg, buildings, e0, n0, overview, tiling)

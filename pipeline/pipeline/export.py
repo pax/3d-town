@@ -75,7 +75,7 @@ def _glb_v2(layers, normals=None, instances=None, tint=None, cover=None):
     (brief 48): the yard tint texture of the `terrain` layer, see `add_tint`. `cover` (an area overview, brief T07): None, or {"png": bytes, "box": (x0, y0, x1, y1)},
     the land cover texture of every `ovt_` node, see `add_cover`."""
     normals, instances = normals or {}, instances or {}
-    no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_")) or n == "lifts"}      # overview volumes and surfaces and the lift supports: the viewer flat-shades them
+    no_normals = {n for n in layers if n.startswith(("ov_", "ovs_", "ovw_")) or n in ("lifts", "breakwaters")}      # overview volumes and surfaces, the lift supports and the breakwater bodies: the viewer flat-shades them
     scene = trimesh.Scene()
     for name, (v, f, c, fid, *extra) in layers.items():
         mesh = trimesh.Trimesh(vertices=v, faces=f, process=False)

@@ -11,6 +11,7 @@ import numpy as np
 import shapely
 from shapely import Polygon
 
+from . import cranes as cranes_mod
 from . import forest as forest_mod
 from . import roofs
 from . import sea as sea_mod
@@ -19,7 +20,7 @@ from .scene import PALETTE, Layer, _to_scene, add_building, building_roof_color,
 from .tiles import Tiling
 
 log = logging.getLogger("pipeline")
-TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts", "roads_top", "road_marks")
+TILE_LAYERS = ("terrain", "roads", "water", "green", "forest", "walls", "roofs", "landmarks", "trees", "walls_city", "landmarks_unlit", "piers", "rails", "bridges", "pistes", "lifts", "roads_top", "road_marks", "breakwaters")
 FID_LAYERS = ("walls", "roofs", "landmarks", "landmarks_unlit")
 OVERVIEW_STEP = 2            # overview terrain: every second node, so 20 m cells (it was 50 m: blobby)
 OVERVIEW_SIMPLIFY_M = 2.0    # overview footprints
@@ -64,12 +65,13 @@ def _clip(geom, x0, y0, x1, y1):
         return shapely.intersection(shapely.make_valid(geom), shapely.box(x0, y0, x1, y1))
 
 
-def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None, lifts=()):
+def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling: Tiling, walls=None, sea=None, decks=(), aerial=None, lifts=(), cranes=()):
     """Build every tile. `surfaces`: (layer, colour key, geometry, dy) as in `scene.build_scene`; `trees`: OSM
     trees (x, north); `forest_points`: (N, 2) local positions of the forest trees. Return
     ({(i, j): {"layers", "normals", "instances"}}, bases). `walls`: None, or the dict of `build.wall_setup`. `sea`: None, or the dict of `build.sea_setup` (flat sea in the
     `water` layer, pier prisms in `piers`). `lifts`: [(x, north, side, y_ground, y_top)], the supports of an area scene (layer `lifts`, one square
-    prism each, in the tile that holds its centre; trails.md section 7)."""
+    prism each, in the tile that holds its centre; trails.md section 7). `sea["body"]`: the breakwater bodies (brief 110), layer `breakwaters`.
+    `cranes`: the records of `cranes.load_cranes`, layer `piers`."""
     grid = {ij: _new_layers() for ij in tiling.all()}
     normals = {ij: {} for ij in tiling.all()}
     for (i, j), layers in grid.items():
@@ -98,6 +100,11 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
             p = poly.representative_point()
             layers = by_id[tiling.id(*tiling.index(p.x, p.y))]
             layers["piers"].add(*sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
+        if sea.get("body"):
+            tris, cols = sea_mod.body_mesh(*sea["body"], sea["y"], seed=seed)
+            for tid, mesh in sea_mod.body_by_tile(tris, cols, tiling).items():
+                by_id[tid]["breakwaters"].add(*mesh)
+    cranes_mod.add_to(cranes, terrain, sea, tiling, lambda tid: by_id[tid]["piers"])
     for d in decks:       # a deck belongs to the tile of its middle point, whole
         by_id[tiling.id(*tiling.index(*d["mid"]))]["bridges"].add(*d["mesh"])
     for x, n, side, y_ground, y_top in lifts:     # a support: a square prism from just under the ground to the cable height
@@ -306,7 +313,7 @@ def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPL
     return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": nx if nx == ny else [nx, ny], "wooded_share": float(wood.mean())}
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2, cranes=()):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -368,6 +375,12 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
             p = poly.representative_point()
             layers.setdefault(f"ovb_{tiling.id(*tiling.index(p.x, p.y))}", Layer(False)).add(
                 *sea_mod.prism(poly, sea["y"] - sea_mod.PIER_DEPTH_M, sea["y"] + h))
+    if sea and sea.get("body"):      # coarser and welded; in `ovs_`, which the viewer flat-shades and which takes the photo
+        tris, cols = sea_mod.body_mesh(*sea["body"], sea["y"], step_m=30.0, levels=(0.0, 0.4, 1.0), seed=seed, vary=0)
+        for tid, mesh in sea_mod.body_by_tile(tris, cols, tiling, weld=True).items():
+            layers[f"ovs_{tid}"].add(*mesh)
+    # the tall cranes, in `ovw_`: no NORMAL, flat-shaded, no picking, hidden with the loaded tile
+    cranes_mod.add_to(cranes, terrain, sea, tiling, lambda tid: layers.setdefault(f"ovw_{tid}", Layer(False)), far=True)
     for d in decks:
         if d["main"]:          # the overview draws the decks of main roads and railways only
             layers.setdefault(f"ovb_{tiling.id(*tiling.index(*d['mid']))}", Layer(False)).add(*d["mesh"])
