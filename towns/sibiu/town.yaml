@@ -8,6 +8,8 @@ forest: false
 eubucco_region: RO12
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+# Town walls (1.9 km of wall ways in the window, report 112): the OSM lines barrier=city_wall. Height and thickness are assumed, as in Sighișoara; no source read.
+walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 45, zoom: 2.8, cx: -90, cz: -80}   # the Evangelical cathedral and Piața Mare
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
