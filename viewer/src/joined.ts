@@ -127,6 +127,8 @@ export interface JoinedDeps {
   view: () => Box;
   /** A card, a selection or an open window: the open scene does not change. */
   blocked: () => boolean;
+  /** The ground photo of the open scene is on the ground (brief 120). False before the first view and when the visitor turned it off. */
+  photoOn: () => boolean;
   requestRender: () => void;
   /** `loadNeighbour` of town.ts. */
   load: typeof loadNeighbour;
@@ -144,6 +146,7 @@ interface Other {
   offset: [number, number, number];
   state: 'idle' | 'loading' | 'ready' | 'failed';
   scene: Neighbour | null;
+  photo: 'none' | 'loading' | 'ready' | 'failed';
 }
 
 export function createJoined(dep: JoinedDeps) {
@@ -173,7 +176,7 @@ export function createJoined(dep: JoinedDeps) {
         const frame = frameOf(manifest);
         if (!frame || manifest.schema !== 2 || !manifest.tiles || !manifest.files.overview) continue;
         const offset = offsetOf({ ...me, east: me.east, north: me.north }, { ...manifest.origin!, east: frame.east, north: frame.north });
-        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null });
+        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none' });
       } catch (e) {
         dep.log('join manifest', id, e);
       }
@@ -201,6 +204,22 @@ export function createJoined(dep: JoinedDeps) {
     } catch (e) {
       o.state = 'failed';
       dep.log('join failed', o.id, e);
+    } finally {
+      pending--;
+    }
+  }
+
+  /** Brief 120: the ground photo of a loaded neighbour that the view comes near. A failure leaves the neighbour as it is. */
+  async function loadPhoto(o: Other): Promise<void> {
+    o.photo = 'loading';
+    pending++;
+    try {
+      await o.scene!.loadPhoto!();
+      o.photo = 'ready';
+      dep.requestRender();
+    } catch (e) {
+      o.photo = 'failed';
+      dep.log('join photo failed', o.id, e);
     } finally {
       pending--;
     }
@@ -291,6 +310,9 @@ export function createJoined(dep: JoinedDeps) {
       if (!others.some((o) => o.scene)) return;
       const clip = clipOutside(shrink(own, seamInset(dep.cam.metresPerPixel(), dep.cam.view.tilt)));
       for (const o of others) o.scene?.setClip(clip);
+      if (!dep.photoOn()) return;
+      const view = dep.view();
+      for (const o of others) if (o.photo === 'none' && o.scene?.loadPhoto && boxesTouch(view, o.box, NEAR_M)) void loadPhoto(o);
     },
     setLook(k: Look): void {
       look = k;
@@ -301,7 +323,7 @@ export function createJoined(dep: JoinedDeps) {
     },
     /** Tests and measurements. */
     info: () => ({
-      others: others.map((o) => ({ id: o.id, state: o.state, offset: o.offset, box: o.box, triangles: o.scene?.triangles ?? 0, bytes: o.scene?.bytes ?? 0 })),
+      others: others.map((o) => ({ id: o.id, state: o.state, photo: o.photo, offset: o.offset, box: o.box, triangles: o.scene?.triangles ?? 0, bytes: o.scene?.bytes ?? 0 })),
       own,
     }),
     /** Show or hide the neighbours (measurements and pictures). */

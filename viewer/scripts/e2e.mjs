@@ -1858,6 +1858,68 @@ try {
         check(`joined: no console errors (${id}, crossing)`, errors.length === 0, errors.join(' | '));
         await context.close();
       }
+      // the ground photo of the neighbour (brief 120): it follows the switch of the visitor, in both directions of a change
+      if (manifest.files.ortho && there.files.ortho) {
+        const OFF = '&l=';
+        const ON = '&l=ortho:70,orthosat:35';
+        const photoUrl = new RegExp(`/towns/${id}/${there.files.ortho.path.replace('.', '\\.')}`);
+        const watch = (into) => (p) => p.on('request', (r) => /ortho[^/]*\.webp|\/ortho\//.test(r.url()) && into.push(r.url()));
+        const click = (page) => page.evaluate(() => document.querySelector('[data-key="ortho"] input').click());
+        const still = async (page) => {
+          await page.waitForTimeout(1200); // the fade of the photo
+          await settle(page);
+        };
+        /** A picture of the neighbour ground, 150 m beyond the edge. */
+        const shot = async (page) => {
+          const [x, y] = await page.evaluate(([a, b, c]) => window.__town.join.project(a, b, c), [xm, dy, edge + side * 150]);
+          return page.screenshot({ clip: { x: x - 60, y: y - 40, width: 120, height: 80 } });
+        };
+        {
+          const asked = [];
+          const { context, page, errors } = await openView(browser, url, hash(edge - side * 150, OFF), {}, watch(asked));
+          await ready(page);
+          await still(page);
+          check(`joined photo: off, ${id} loads no photo`, asked.length === 0 && (await other(page)).photo === 'none', asked.join(' '));
+          const off = await shot(page);
+          await click(page);
+          await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.photo === 'ready'), id, { timeout: 60000 });
+          await still(page);
+          check(`joined photo: the switch loads the photo of ${id} and draws it`, asked.filter((u) => photoUrl.test(u)).length === 1 && !off.equals(await shot(page)) && !asked.some((u) => u.includes(`/towns/${id}/ortho/`)), asked.join(' '));
+          await click(page);
+          await still(page);
+          check(`joined photo: off again, ${id} is drawn as before`, off.equals(await shot(page)));
+          check(`joined photo: no console errors (${id}, switch)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        {
+          const { context, page } = await openView(browser, url, hash(edge - side * 150, ON), {}, (p) => void p.route(`**/towns/${id}/${there.files.ortho.path}*`, (r) => r.abort()));
+          await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.photo === 'failed'), id, { timeout: 60000 });
+          await still(page);
+          const failed = await shot(page);
+          const okState = (await other(page)).state === 'ready' && (await page.isHidden('#toast')) && (await page.isHidden('#message')) && (await state(page)).ortho === true;
+          await click(page);
+          await still(page);
+          check(`joined photo: a failed photo leaves ${id} as it is without a photo`, okState && failed.equals(await shot(page)));
+          await context.close();
+        }
+        for (const [label, layers, on] of [['off', OFF, false], ['on', ON, true]]) {
+          const asked = [];
+          const { context, page, errors } = await openView(browser, url, hash(edge - side * 250, layers), {}, watch(asked));
+          await ready(page);
+          await still(page);
+          await panTo(page, edge + side * 400);
+          const s1 = await arrived(page, id);
+          await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.state === 'ready'), town, { timeout: 120000 });
+          await still(page);
+          const n1 = (await others(page)).find((o) => o.id === town).photo;
+          const [, dt] = [].concat(there.size_m, there.size_m);
+          await panTo(page, (-side * dt) / 2 - side * 300);
+          const s2 = await arrived(page, town);
+          check(`joined photo: ${label} stays ${label} from ${town} to ${id} and back`, !!s1.ortho === on && !!s2.ortho === on && n1 === (on ? 'ready' : 'none') && (on ? s1.fx?.ortho === 70 && s1.fx?.orthoSat === 35 : asked.length === 0), `${JSON.stringify([s1.ortho, s1.fx, s2.ortho, n1])} ${on ? '' : asked.join(' ')}`);
+          check(`joined photo: no console errors (${id}, crossing, ${label})`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+      }
       // a neighbour that does not load: the page behaves as without the join
       {
         const { context, page, errors } = await openView(browser, url, hash(edge - side * 250), {}, (p) => void p.route(`**/towns/${id}/overview.glb*`, (r) => r.abort()));
