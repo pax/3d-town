@@ -52,6 +52,27 @@ Frame: area 7,678.8 m², `a` +23.32°, centroid (384.69, −709.19). `v` points 
 
 Suppressed: the relation and the tower part `way/1126933586`.
 
+## 4. Târgu Mureș, Palatul Culturii (`palat_culturii_tm`, relation/5437041)
+
+Frame: area 2,571.6 m², `a` −33.00°, centroid (−216.90, −157.25). `u` runs along the mosaic front (bearing 123°), `v` points to bearing 33°.
+The release before this brief had 66 generated pieces from the OSM `building:part` ways. The model replaces all of them: they had no tile pattern, no facade bands and no windows.
+
+| Number | Value | Label |
+|---|---|---|
+| Front side | v about −21 (u −24.4 … 34.8, 59 m) | measured, OSM |
+| Wing eave and ridge | 21 and 28 m | OSM parts (`min_height` 21, `height` 28), not checked |
+| Pavilion eave and roof top | 23.2 and 29.2 m | OSM parts (23.5 and 29), rounded |
+| Finial | 31 m | assumed |
+| Bands: dark stone, red, white, sandy | 0 … 6.5 … 11.8 … 17.8 … 21 m | measured, photo, ±15 % |
+| Three corner pavilions | two at the front ends, one at the far end of the east side | measured, OSM and photos |
+| Mosaic panel and parapet | u −1.5 … 11.5, 17.8 … 24.6 m | assumed from the photos |
+| Tile pattern | red-brown with blue diamonds | measured in kind from the photos; size and count assumed |
+| Windows | — | assumed from the photos, not counted |
+| Rear hall and north-west annex | 17 … 19 m walls | assumed; the photos do not show the rear |
+| Floor | terrain at the centroid (3.6 m above the lowest outline point) | measured, GEDTM30 |
+
+Not modelled: the two small inner courtyards, the lettering, the mosaic pictures, the rounded bay windows.
+
 ## 9. Photos used (Wikimedia Commons, not committed)
 
 | File | Author | Licence |
@@ -60,3 +81,7 @@ Suppressed: the relation and the tower part `way/1126933586`.
 | Palatul Culturii Aerial.jpg | Danmariciuc (ro.wikipedia) | public domain |
 | The Palace of Culture in Iași, Romania (front view).jpg | Rosenborg BK Fan | CC0 |
 | The Palace of Culture in Iași, Romania (back view).jpg | Rosenborg BK Fan | CC0 |
+| Palatul Culturii din Târgu Mureș 01.jpg, 20.jpg | Radueduard | CC BY-SA 3.0 ro |
+| Culture Palace of Targu Mures.jpeg | lacihobo | CC BY-SA 4.0 |
+| Palatul Culturii (Targu Mures).jpg | Rsocol | CC BY-SA 3.0 |
+| Tg.Mures Ansamblu urban (3).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
