@@ -1385,7 +1385,7 @@
 - **Colours:** the bastions change from brick red to weathered brick (`#ad8a76`, halfway to the median of the scan, `#b4a898`); each roof gets half of its brightness difference in the scan texture. The texture holds shade, so a direct copy would be wrong. No cost in triangles.
 - **Hard:** the ground was 42 % of the mesh and nobody had looked: cells of 3 m everywhere. The merge step saved less than expected (about 300 triangles), because windows cut the walls.
 - **Checked, scene:** pytest 785 passed (`test_wide_brasov`: two builds with equal bytes), 31 skipped; e2e with `TOWN=brasov` 281, ALL PASSED; first view 2.98 -> 2.93 MB. Two runs of `build_scan.py --town` give equal bytes. Three views in the viewer compared with the online release.
-- **Open:** the new Brașov release is built in the worktree of this branch and not uploaded: `scripts/deploy.sh --towns brasov --towns-only` would replace `overview.glb`, `tiles/2_0.glb` and `manifest.json`. It waits for the owner.
+- **Uploaded** on the owner's yes (2026-12-23): `overview.glb`, `tiles/2_0.glb` and `manifest.json` of Brașov. A second dry run finds no difference; 401 without a login. Host backup `3d-town-backup-20261223-1248`. The agent did not open the map behind the login.
 
 ### 2026-12-23 — Cetățuia Brașov: the INP scan as a demo page and as the model of the Brașov scene (branch `monument-cetatuia-brasov`)
 

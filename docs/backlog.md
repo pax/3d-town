@@ -328,7 +328,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Cazinoul Constanța, next: a photo of the sea side after the restoration, to check the east bay and the ground-floor doors. (In the `constanta` release and uploaded, 2026-12-23.)
 - [x] Cetățuia Brașov with `/monument cetatuia-brasov` (owner, 2026-12-23): plain version built in `experiments/cetatuia-brasov/` (activity log, 2026-12-23).
 - [x] Cetățuia Brașov: pages uploaded to `ro3d/cetatuia-brasov/`, one shared bar on all monument pages (activity log, 2026-12-23).
-- [ ] Waits for owner: smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`, 2026-12-23): merged to `main` on the owner's word. Left: push `main`, and upload the Brașov release (three files, built in the worktree of the branch).
+- [x] Smaller Cetățuia in the Brașov scene: merged to `main`, pushed, Brașov release uploaded (owner's yes, 2026-12-23; activity log).
 - [x] Cetățuia Brașov: INP scan downloaded, and used for a demo page and for the model of the scene (activity log, 2026-12-23).
 - [x] Cetățuia Brașov in the Brașov scene: built and uploaded with the town (2026-12-23).
 - [x] `monument-brasov-rasnov` (with the Casino and the Cetățuia branches) merged to `main` and pushed on the owner's yes (2026-12-23). After the merge with the harbour work: pytest 785 passed, 31 skipped; Vitest 201.
@@ -337,7 +337,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Waits for owner: upload the Hunedoara release, and merge `monument-corvin` to `main`.
 - [ ] Corvin Castle: bring back the names of the wings and towers (pick by part of the mesh).
 - [ ] Black Barracks and Beit Israel synagogue in the Brașov scene, if they lie inside it. First save space in the overview.
-- [ ] Brașov first view: 2.98 of 3 MB online, 2.93 with the smaller Cetățuia (branch `monument-cetatuia-brasov`). Save space in the overview before the next monument.
+- [ ] Brașov first view: 2.93 of 3 MB (2026-12-23). Save space in the overview before the next monument.
 - [ ] e2e: the step `fixture-ortho` sometimes times out (2 of 4 runs with Brașov). Find out if the dev server misses the copied folder.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 
