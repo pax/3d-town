@@ -4,7 +4,7 @@ Three independent switches, each off by default:
 - town.yaml `industry: {tanks: true}`: a round outline with `man_made=storage_tank|silo|gasometer` gets the tank look (light
   wall, low cone or flat top, no tile colour). It stays a building.
 - `overrides/basins.yaml`: reviewed OSM outlines that are open basins. They leave the buildings and become a low rim.
-- `overrides/industry.yaml`: reviewed chimneys, flares, cooling towers, spheres and horizontal vessels. Not buildings.
+- `overrides/industry.yaml`: reviewed chimneys, flares, cooling towers, spheres and vessels (upright or horizontal). Not buildings.
 
 Model frame: (east, north, up) in metres from the base point; `mesh` turns it into scene axes (x east, y up, z -north)."""
 from __future__ import annotations
@@ -25,12 +25,13 @@ TANK_CONE_DEG, TANK_RISE_M = 12.0, 2.0
 
 KINDS = ("chimney", "flare", "cooling_tower", "sphere", "vessel")
 COLOURS = {"white": (228, 228, 222), "grey": (164, 164, 158), "silver": (196, 200, 202), "concrete": (188, 182, 170),
-           "dark": (96, 92, 88), "red": (172, 66, 50), "rust": (150, 98, 68)}
+           "dark": (96, 92, 88), "red": (172, 66, 50), "rust": (150, 98, 68),
+           "tan": (188, 154, 108)}
 MOUTH = (46, 44, 42)
 BAND_WHITE, BAND_RED = (230, 228, 222), (178, 58, 46)
 OVERVIEW_MIN_HEIGHT_M = 30.0
 FOOT_M = 1.0                        # every model reaches this far into the ground
-RIM_UP_M, RIM_DOWN_M, RIM_WIDTH_M = 1.2, 0.8, 0.8
+RIM_UP_M, RIM_DOWN_M, RIM_WIDTH_M = 1.2, 0.8, 1.5
 RIM_RGB = (186, 180, 168)
 KEYS = {"kind", "at", "height_m", "diameter_m", "colour", "bands", "bearing", "length_m", "osm", "source", "assumed"}
 
@@ -100,14 +101,14 @@ def load_industry(path, half=None):
             bad("source is missing")
         if "bands" in r and (kind not in ("chimney", "flare") or not (isinstance(r["bands"], int) and 2 <= r["bands"] <= 7)):
             bad("bands is a count from 2 to 7, for a chimney or a flare only")
-        if kind == "vessel":
+        if kind == "vessel" and ("bearing" in r or "length_m" in r):       # horizontal; without both keys the vessel stands upright
             if not (_number(r.get("bearing")) and 0 <= r["bearing"] < 360):
-                bad(f"a vessel needs a bearing from 0 to 359, not {r.get('bearing')!r}")
+                bad(f"a horizontal vessel needs a bearing from 0 to 359, not {r.get('bearing')!r}")
             if not (_number(r.get("length_m")) and r["length_m"] > 0):
-                bad(f"a vessel needs a positive length_m, not {r.get('length_m')!r}")
-        elif "bearing" in r or "length_m" in r:
+                bad(f"a horizontal vessel needs a positive length_m, not {r.get('length_m')!r}")
+        elif kind != "vessel" and ("bearing" in r or "length_m" in r):
             bad("bearing and length_m are for the kind vessel only")
-        if kind in ("sphere", "vessel") and r["height_m"] < r["diameter_m"]:
+        if (kind == "sphere" or "length_m" in r) and r["height_m"] < r["diameter_m"]:
             bad("height_m is the top above the ground: it must be at least diameter_m")
     return records
 
@@ -272,6 +273,9 @@ def _model(rec):
         for k in range(6):
             a = 2 * np.pi * (k + 0.5) / 6
             _beam(m, (r * np.cos(a), r * np.sin(a), -FOOT_M), (r * np.cos(a), r * np.sin(a), mid), max(0.4, d / 18), COLOURS["grey"])
+    elif "length_m" not in rec:      # upright vessel or small tank: a cylinder with a low cone on top
+        rise = min(0.15 * d, 0.25 * H)
+        _revolve(m, 10, [(r, -FOOT_M), (r, H - rise), (0.0, H)], [rgb] * 2)
     else:       # vessel: a horizontal cylinder with domed ends on two saddles
         L, n = float(rec["length_m"]), 10
         half, dome = L / 2, min(0.45 * r, L / 6)

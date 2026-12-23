@@ -131,28 +131,28 @@ objects:
   - {kind: vessel, at: [151.3, -1642.9], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: white, osm: node/6712199798, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [158.3, -1644.8], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: rust, osm: node/6712199799, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [164.6, -1648.3], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: rust, osm: node/6712199800, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
-  - {kind: sphere, at: [235.6, -1612.4], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924937, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [235.6, -1612.4], height_m: 15.5, diameter_m: 14, colour: tan, osm: node/6703924937, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: sphere, at: [247.7, -1591.3], height_m: 15.5, diameter_m: 14, colour: white, osm: node/6703924938, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [256.8, -1625.2], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924939, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [270.0, -1603.5], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924940, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [256.8, -1625.2], height_m: 15.5, diameter_m: 14, colour: tan, osm: node/6703924939, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [270.0, -1603.5], height_m: 15.5, diameter_m: 14, colour: tan, osm: node/6703924940, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: vessel, at: [218.5, -1597.8], height_m: 4, diameter_m: 3, length_m: 10, bearing: 30, colour: rust, osm: node/6703954854, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [232.6, -1575.1], height_m: 4, diameter_m: 3, length_m: 10, bearing: 30, colour: white, osm: node/6703954855, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [182.9, -1586.0], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959735, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [186.8, -1579.0], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959736, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [190.7, -1572.2], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959737, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
   - {kind: vessel, at: [194.7, -1565.9], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959738, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
-  - {kind: sphere, at: [276.4, -1544.4], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703930969, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [297.9, -1556.9], height_m: 14.5, diameter_m: 13, colour: concrete, osm: node/6703930970, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [310.2, -1535.2], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941865, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [323.3, -1513.8], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941866, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [289.3, -1523.2], height_m: 14.5, diameter_m: 13, colour: concrete, osm: node/6703945796, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [276.4, -1544.4], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703930969, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [297.9, -1556.9], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703930970, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [310.2, -1535.2], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703941865, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [323.3, -1513.8], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703941866, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [289.3, -1523.2], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703945796, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: sphere, at: [301.3, -1501.8], height_m: 14.5, diameter_m: 13, colour: white, osm: node/6703945797, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [269.0, -1481.9], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703931079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [269.0, -1481.9], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703931079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: sphere, at: [247.2, -1469.3], height_m: 14.5, diameter_m: 13, colour: white, osm: node/6703931080, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [256.2, -1503.6], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941029, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [234.9, -1490.7], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941030, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [221.5, -1512.5], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703942078, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
-  - {kind: sphere, at: [243.5, -1524.4], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703942079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [256.2, -1503.6], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703941029, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [234.9, -1490.7], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703941030, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [221.5, -1512.5], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703942078, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [243.5, -1524.4], height_m: 14.5, diameter_m: 13, colour: tan, osm: node/6703942079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: sphere, at: [346.9, -1466.2], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703939555, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: vessel, at: [435.3, -1456.6], height_m: 7, diameter_m: 6, colour: grey, osm: node/6712121159, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
   - {kind: vessel, at: [446.6, -1463.4], height_m: 7, diameter_m: 6, colour: grey, osm: node/6712121160, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
