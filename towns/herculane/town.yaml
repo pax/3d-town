@@ -1,0 +1,18 @@
+id: herculane
+name: Băile Herculane
+centre: {lon: 22.41950, lat: 44.88500}   # between the old baths and the new hotels (report 112, brief 114)
+size_m: 2500         # 5 x 5 tiles of 500 m, so that Hotel Roman (way/271690044) and the new hotels are both inside
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # woods cover about 35 % of the window in OSM (measured, brief 114); the valley sides are the scene
+eubucco_region: RO42
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for Băile Herculane (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 60, tilt: 40, zoom: 2.0, cx: 310, cz: -380}   # brief 114: the Imperial Baths
+terrain: {source: gedtm30}
+eubucco_transfer: false  # one-to-one match of untagged outlines 99.6 % (measured, report 112)
+eubucco_fill: false      # 5.0 % of the EUBUCCO area has no OSM building, under 10 % (measured, report 112)
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}

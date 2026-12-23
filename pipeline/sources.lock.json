@@ -1,4 +1,20 @@
 {
+  "Copernicus_DSM_COG_10_N44_00_E022_00_DEM.tif": {
+    "bytes": 44453419,
+    "date": "2026-12-23",
+    "last_modified": "Mon, 09 May 2022 14:24:13 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "c270d54247e27ef7f20f127466a4fb9bd8b67a4932126a0aef438930de194786",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E022_00_DEM/Copernicus_DSM_COG_10_N44_00_E022_00_DEM.tif"
+  },
+  "Copernicus_DSM_COG_10_N44_00_E023_00_DEM.tif": {
+    "bytes": 43979052,
+    "date": "2026-12-23",
+    "last_modified": "Mon, 09 May 2022 14:24:13 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "7487b32e5645753bd1290e35ffed451960df9e24d67f3be65827af313510ce25",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N44_00_E023_00_DEM/Copernicus_DSM_COG_10_N44_00_E023_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N44_00_E026_00_DEM.tif": {
     "bytes": 44026841,
     "date": "2026-12-14",
@@ -126,6 +142,14 @@
     "licence": "ODbL 1.0 (EUBUCCO v0.2)",
     "sha256": "0dd8bcda925de6c0d7e8d9ae913580d89d7be19ba5f6f8a84f01ebb6776f3b00",
     "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO31/RO31.parquet"
+  },
+  "RO41.parquet": {
+    "bytes": 219633860,
+    "date": "2026-12-10",
+    "last_modified": null,
+    "licence": "ODbL 1.0 (EUBUCCO v0.2)",
+    "sha256": "467161583ba5054bd0674d90c398a08e00882657c6ff7c4d63c9fc63f6ddc21b",
+    "url": "https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=RO41/RO41.parquet"
   },
   "RO42.parquet": {
     "bytes": 136567845,
@@ -270,6 +294,21 @@
       44.182593
     ]
   },
+  "gedtm30_craiova_window.tif": {
+    "bytes": 9318,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "5082eedebd4c50a832a12c72a0f6c1e77b25bccee04ab2d8f02f1e22150a7b18",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      23.78349,
+      44.3097,
+      23.806387,
+      44.326139
+    ]
+  },
   "gedtm30_fagaras-combinat_window.tif": {
     "bytes": 30904,
     "date": "2026-12-22",
@@ -330,6 +369,21 @@
       45.853102
     ]
   },
+  "gedtm30_herculane_window.tif": {
+    "bytes": 34563,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "1d33a780d302d7e3ff0d9858fe6a54101763320063901479af19e6e44181cdf7",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      22.401218,
+      44.872004,
+      22.437774,
+      44.897993
+    ]
+  },
   "gedtm30_hunedoara_window.tif": {
     "bytes": 9409,
     "date": "2026-12-18",
@@ -358,6 +412,21 @@
       47.158094,
       27.592543,
       47.174805
+    ]
+  },
+  "gedtm30_iasi_window_e43430e1.tif": {
+    "bytes": 16823,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "19b44a1babea9a61e940110744bbc8bd6ebe8b6fcf61f1c4040e4ae87dafd729",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      27.566549,
+      47.153123,
+      27.597857,
+      47.174475
     ]
   },
   "gedtm30_mandra_window.tif": {
@@ -4266,6 +4335,24 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=796730.00,290950.50,798550.00,292838.00&bboxSR=3844&imageSR=3844&size=3640,3775&format=png24&f=image"
   },
+  "mapn-rgbs42s70-craiova-p0_0.png": {
+    "bbox_epsg3844": [
+      403189.5,
+      313044.0,
+      404789.5,
+      314644.0
+    ],
+    "bytes": 16372597,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "93c40e886af6e6ddd7e5e0bb5b2cee488127bd379db7cc1afda4d5abb46df885",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=403189.50,313044.00,404789.50,314644.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-fagaras-combinat-p0_0.png": {
     "bbox_epsg3844": [
       496111.0,
@@ -4356,6 +4443,78 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=497060.50,482008.00,498660.50,483608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
+  "mapn-rgbs42s70-herculane-p0_0.png": {
+    "bbox_epsg3844": [
+      294999.0,
+      379408.0,
+      296299.0,
+      380708.0
+    ],
+    "bytes": 10740378,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "28de356ba8d62aaa1d919aaf3d11e6958fd61c2f95a6976fc471e5560bb53df6",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=294999.00,379408.00,296299.00,380708.00&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-herculane-p0_1.png": {
+    "bbox_epsg3844": [
+      296299.0,
+      379408.0,
+      297599.0,
+      380708.0
+    ],
+    "bytes": 10425475,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "de69514562c57b2a8f3081d971d5c6d4ac066270a6ddd24833ba5252ecb203b4",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=296299.00,379408.00,297599.00,380708.00&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-herculane-p1_0.png": {
+    "bbox_epsg3844": [
+      294999.0,
+      378108.0,
+      296299.0,
+      379408.0
+    ],
+    "bytes": 10363590,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b63c791aa2c4723f3f442ad283a137729ae7937ffca6975a7a12a9664f1aa07a",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=294999.00,378108.00,296299.00,379408.00&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-herculane-p1_1.png": {
+    "bbox_epsg3844": [
+      296299.0,
+      378108.0,
+      297599.0,
+      379408.0
+    ],
+    "bytes": 6663955,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "4e3252d89e4f554704a5d7eff7eefeb1c04920c5f952d09d02e40ea263de9495",
+    "size_px": [
+      2600,
+      2600
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=296299.00,378108.00,297599.00,379408.00&bboxSR=3844&imageSR=3844&size=2600,2600&format=png24&f=image"
+  },
   "mapn-rgbs42s70-hunedoara-p0_0.png": {
     "bbox_epsg3844": [
       335660.0,
@@ -4373,6 +4532,78 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=335660.00,473797.50,337260.00,475397.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-iasi-2000-p0_0.png": {
+    "bbox_epsg3844": [
+      694813.0,
+      632579.0,
+      695863.0,
+      633629.0
+    ],
+    "bytes": 8706397,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b75a2a4f4b7c9d8388138e8df3af0691a50695797c5dbc7070cff3d0742f02db",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=694813.00,632579.00,695863.00,633629.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-iasi-2000-p0_1.png": {
+    "bbox_epsg3844": [
+      695863.0,
+      632579.0,
+      696913.0,
+      633629.0
+    ],
+    "bytes": 8748127,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "801074acc51eeb2af5a81e31f7ee2d31b478a0c55cb3356c421acaad30152aa8",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=695863.00,632579.00,696913.00,633629.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-iasi-2000-p1_0.png": {
+    "bbox_epsg3844": [
+      694813.0,
+      631529.0,
+      695863.0,
+      632579.0
+    ],
+    "bytes": 8489292,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "cce56954be391ea1790d52e38779d9b0ff1755d18be47b4d256922abd797a4f3",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=694813.00,631529.00,695863.00,632579.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-iasi-2000-p1_1.png": {
+    "bbox_epsg3844": [
+      695863.0,
+      631529.0,
+      696913.0,
+      632579.0
+    ],
+    "bytes": 8701712,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "721ac64acb29f648856b4fd5e9e478e4f5c9790a29455d1800bd36daee9bd21b",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=695863.00,631529.00,696913.00,632579.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-iasi-p0_0.png": {
     "bbox_epsg3844": [

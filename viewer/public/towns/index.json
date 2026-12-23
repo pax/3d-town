@@ -13,6 +13,8 @@
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
   {"id": "ploiesti", "name": "Ploiești"},
+  {"id": "craiova", "name": "Craiova", "draft": true},
+  {"id": "herculane", "name": "Băile Herculane", "draft": true},
   {"id": "rasnov", "name": "Râșnov"},
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},
