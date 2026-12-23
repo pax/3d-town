@@ -687,3 +687,9 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **Link key `m=`:** `mesh` (the own colours and the edges of the model) or `clay` (one pale tone and the edges). Absent or unknown: the normal look. It is a viewer state; the release has no new file and no new key.
 - **Edges** come from the geometry in memory (`viewer/src/mesh-lines.ts`). The ground shows its grid; buildings and landmarks show only edges between two planes. Trees, roads, water and green have no lines. An edge shows when it is long enough on the screen.
 - An overlay (`o=`) keeps its colours on the buildings in the clay look. The ground photo is not visible in the clay look.
+
+## v2.52: the commit of a release (2026-12-23)
+
+- **`manifest.json`: `code`** = `{"commit": "<full hash>", "dirty"?: true}`: the commit that the release was built from. `dirty` says that `pipeline/pipeline/` or `towns/<id>/` had changes that were not committed. A release with a fixed `built` (the fixtures) has no `code`. The viewer ignores the key.
+- **Use:** `scripts/deploy.sh` puts a release over the live one only when its commit contains the live commit (`docs/deploy.md`).
+- Two builds of the same inputs from the same commit give the same bytes. Two commits give two manifests; the other files stay equal.
