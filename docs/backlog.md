@@ -322,6 +322,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Biertan, next: a photo from the south-west to fix the Weavers' tower; then a `biertan` town with the parts as a `fortified_church` instance.
 - [ ] Râșnov citadel with `/monument rasnov` (owner, 2026-12-23): plain version only, not in the Oltean manner. References in `tmp/images/rasnov/`; the owner adds more. Their source and licence are not known.
 - [ ] Cetățuia Brașov with `/monument cetatuia` (owner, 2026-12-23): plain version only. Waits for reference pictures in `tmp/images/cetatuia/`.
+- [x] Cazinoul Constanța with `/monument` (owner, 2026-12-23): built in `experiments/cazino-constanta/` (activity log, 2026-12-23). The authors and licences of the photos are not known; no photo is in git or on the page.
+- [ ] Cazinoul Constanța, next: put `build()` into the `constanta` release in place of `way/24786437`, and upload the page. Then a photo of the sea side after the restoration, to check the east bay and the ground-floor doors.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 
 ## Needs a person
