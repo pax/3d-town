@@ -353,6 +353,7 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Casa Sfatului tower height: 49 m (scan 48.65 ± 1.6 m and Wikidata; owner accepted the recommendation, 2026-12-15).
 - [ ] Local review of roof pitches and ridge directions on about ten houses.
 - [ ] Write to ANCPI for the download address of terrain tiles G12 (Brașov) and G09 (Sibiu), and for LiDAR plans.
+- [ ] Waits for owner: ask ANCPI for the LAKI III laser scan (0.5 m terrain and surface models) of Craiova and Băile Herculane, with its licence and a working download address. The difference of the two models gives measured building heights, which no open source has for Romania. `geoportal.ancpi.ro` resolves again since December 2026, but each tested file address gives 404 (measured 2026-12-23, report 111).
 - [ ] Partner requests (city floor counts, digital twin geometry, heritage surveys). See `docs/height-sources.md`.
 
 ## Verified limits
