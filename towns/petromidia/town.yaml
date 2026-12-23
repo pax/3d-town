@@ -15,6 +15,7 @@ eubucco_region: RO22      # NUTS 2 Sud-Est, as Mamaia
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 340, tilt: 45, zoom: 0.17, target: [0, 500]}
+thumb_camera: {bearing: 340, tilt: 30, zoom: 2.2, cx: -50, cz: 650}   # the menu card: chimney, cooling tower and tanks
 views:   # contract v2.24; scene x east, z south from the centre
   - {id: rafinarie, name: "Rafinăria", bearing: 300, tilt: 40, zoom: 1.6, cx: 0, cz: 900}
   - {id: rezervoare, name: "Rezervoare (Terminal Petromidia)", bearing: 0, tilt: 45, zoom: 1.8, cx: 2100, cz: -100}
