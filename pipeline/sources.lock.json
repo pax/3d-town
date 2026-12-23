@@ -506,6 +506,21 @@
       45.826103
     ]
   },
+  "gedtm30_miercurea-ciuc_window.tif": {
+    "bytes": 9102,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "a03ee7cfc7fba3d255199eb1bbfad11b2233ddecec1fc028d6f2ae3bd185bcea",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.791147,
+      46.35102,
+      25.814776,
+      46.367379
+    ]
+  },
   "gedtm30_onesti_window.tif": {
     "bytes": 8698,
     "date": "2026-12-23",
@@ -5803,6 +5818,24 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502809.00,479008.00,504409.00,480608.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-miercurea-ciuc-p0_0.png": {
+    "bbox_epsg3844": [
+      561101.0,
+      539460.5,
+      562701.0,
+      541060.5
+    ],
+    "bytes": 16999838,
+    "date": "2026-12-23",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "1569624de41dde6880c95973ad9b459ee34be09c3c57620df3b09259e6d5aed8",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=561101.00,539460.50,562701.00,541060.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-onesti-p0_0.png": {
     "bbox_epsg3844": [

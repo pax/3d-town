@@ -1,0 +1,36 @@
+id: miercurea-ciuc
+name: Miercurea Ciuc / Csíkszereda
+# 80 m west of the point between Castelul Mikó (relation 4438693) and Piața Libertății, so that the railway station
+# (way 142893066) is inside (brief 119, report section 1). The Șumuleu Ciuc basilica (way 153244997) is 2.7 km away: outside.
+centre: {lon: 25.80296, lat: 46.3592}
+size_m: 1500         # 3 x 3 tiles of 500 m (brief 119)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # wood covers 0.2 % of the window (measured, report 119): not worth a forest layer
+eubucco_region: RO12   # Harghita county
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks between Castelul Mikó (south) and Piața Libertății (north).
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0, target: [0, 100]}
+thumb_camera: {bearing: 0, tilt: 40, zoom: 1.6, cx: -30, cz: 170}   # the castle in front, the squares behind
+views:
+  - {id: castel, name: "Castelul Mikó", bearing: 30, tilt: 40, zoom: 3.5, cx: -85, cz: 379}
+  - {id: piata, name: "Piața Libertății", bearing: 30, tilt: 45, zoom: 2.8, cx: 60, cz: -150}
+  - {id: gara, name: "Gara", bearing: -60, tilt: 40, zoom: 3.5, cx: -690, cz: 47}
+terrain: {source: gedtm30}
+eubucco_transfer: false  # 97.8 % of the untagged outlines match one to one (measured, report 119)
+eubucco_fill: true       # 13.0 % of the EUBUCCO area has no OSM building (measured, report 119)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+aerial: {roof_colour: true, trees: true, yard_green: true}
+# EUBUCCO footprints that are tents or open ground (reviewed against the pinned orthophoto; report 119).
+eubucco_fill_skip:
+  ids:
+    "6a876f496a844492-0": "open paving of a car park"
+    "2dda6841e04b4613-1": "soil strip in a car park"
+    "2dda6841e04b4613-2": "soil strip in a car park"
+    "8378bc8f5850470a-0": "a market tent (Piața de legume)"
+    "1de770d34bd34372-0": "tarpaulins of the market"
+    "2a219ab964214190-0": "a road with parked cars"
+    "ee75d11f7dbd439f-0": "open road area"
+    "0f6789d8f567493b-0": "a car park with cars"
+    "cc508de31dee4d10-1": "a car park"
