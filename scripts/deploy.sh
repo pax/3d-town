@@ -48,6 +48,9 @@ done
 if [ -z "$PAGES" ] && [ "$VIEWER" = 0 ] && [ "$TOWNS" = 0 ]; then echo "--viewer-only and --towns-only exclude each other." >&2; exit 2; fi
 
 # ---- target ----------------------------------------------------------------
+# The settings file stops a script that does not set this: such a script is older than the live version check (docs/deploy.md).
+# shellcheck disable=SC2034
+TOWN3D_LIVE_CHECK=1
 # shellcheck disable=SC1090
 [ -f "$ENV_FILE" ] && . "$ENV_FILE"
 if [ -z "${TOWN3D_DEPLOY_TARGET:-}" ]; then
