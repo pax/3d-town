@@ -642,3 +642,8 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **Deploy:** `scripts/deploy.sh` never sends `friends/` without `--friends`. With it, each file in the folder must be `<id>.bin` of the six scenes and start with `F3DT`; else the script stops. No JSON goes out from that folder.
 - **Limit:** a person who has the link can read and copy the data. To end the access, run step 2 with `--new-key` and upload the files again. An old copy of a file stays readable with the old key.
 
+## v2.45: shift field of the ground photo (brief 109, 2026-12-23)
+
+- **`town.yaml`: `aerial.ground_shift: field`.** `true` (default: one shift) and `false` keep their meaning and their bytes. `field` falls back to the one shift when fewer than 4 blocks are trusted.
+- **Manifest.** `files.ortho.shift_field`, optional: the shape of `stats.aerial.shift_field` (v2.19). `ortho.webp` and the tile photos show at a place the image at that place plus the field. It is not the field of the roof colours. `files.ortho.shift_m` stays the one shift of the scene, for information.
+- **Viewer.** It ignores the field: the pixels are already in place.
