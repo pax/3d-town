@@ -10,6 +10,7 @@ from scipy.spatial import cKDTree
 import build, kit
 from kit import parts, export
 from fit_scan import move
+from slim import tin
 W = sys.argv[1]; r = np.load("relief.npz"); x0, y0, st = r["x0y0step"]; Z = r["out"].astype(float); q = np.load(W + "/rim.npz"); D = q["D"]; dx, dy, ds = q["x0y0step"]; Image.MAX_IMAGE_PIXELS = None
 pad = 160; Zp = np.pad(Z, pad, constant_values=np.nan); ok = np.isfinite(Zp); dist, idx = distance_transform_edt(~ok, return_indices=True); dist = dist * st; Zf = Zp[tuple(idx)]; Zs = np.where(ok, Zf, gaussian_filter(Zf, 6)); Zs = Zf + (Zs - Zf) * np.clip(dist / 5, 0, 1); ax = (y0 + st * (np.arange(Zp.shape[0]) - pad), x0 + st * (np.arange(Zp.shape[1]) - pad))
 fz, fd = (RegularGridInterpolator(ax, A, bounds_error=False, fill_value=None) for A in (Zs, dist)); fD = RegularGridInterpolator((dy + ds * (np.arange(D.shape[1]) + .5), dx + ds * (np.arange(D.shape[0]) + .5)), D.T, bounds_error=False, fill_value=0.)
@@ -34,13 +35,12 @@ def rim_colours():
     P, U, R, N = (np.fromfile(W + "/d." + f, "<f4") for f in ("pos", "uv", "rim", "nor")); P = P.reshape(-1, 3); U = U.reshape(-1, 2); k = (R > .4) & (R < 3) & (N.reshape(-1, 3)[:, 1] > .6); im = np.asarray(Image.open("site/atlas-4k.webp").convert("RGB")); c = im[np.clip((U[k, 1] * 4096).astype(int), 0, 4095), np.clip((U[k, 0] * 4096).astype(int), 0, 4095)].astype(float); xy = np.c_[P[k, 0], -P[k, 2]]; t = cKDTree(xy); s = np.random.default_rng(1).choice(len(xy), 6000, replace=False); m = np.array([c[i].mean(0) for i in t.query_ball_point(xy[s], .9)]); m = m / 255; l = m @ [.3, .59, .11]; m = (l[:, None] + (m - l[:, None]) * .8) * [1.05, 1., .93]; return xy[s], 255 * np.clip(m, 0, 1) ** 2.2 * 1.12   # linear, with the colour change of scan.js
 
 
-def apron(wide=14., cell=3.):
+def apron(wide=14., tol=.3):
     """The fine ground for the town scene: grass and paths round the walls, its outer edge under the town terrain. Returns the part, its outline and the lowered heights for the town terrain."""
     from scipy.ndimage import minimum_filter
-    m = np.pad(ok, 0) | (dist < wide); g = shapely.unary_union([shapely.box(ax[1][i] - st / 2, ax[0][a] - st / 2, ax[1][b - 1] + st / 2, ax[0][a] + st / 2) for a in range(m.shape[0]) for e in [np.flatnonzero(np.diff(np.r_[0, m[a].astype(int), 0]))] for i, b in zip(e[::2], e[1::2])]).buffer(3).buffer(-3).simplify(.6); inner = FORT0.buffer(-1.2); pv = build.paved(); P = []; x0_, y0_, x1, y1 = g.bounds; ring = g.exterior
-    for reg, c in ((g.difference(inner).difference(pv), "grass"), (g.difference(inner).intersection(pv), "path")):
-        T = [np.array(t.exterior.coords)[:3] for x in np.arange(x0_, x1, cell) for y in np.arange(y0_, y1, cell) for h in [reg.intersection(shapely.box(x, y, x + cell, y + cell))] if h.area > .01 for h in getattr(h, "geoms", [h]) if h.geom_type == "Polygon" for t in shapely.constrained_delaunay_triangles(h).geoms]; T = np.array(T); z = hill(T[..., 0], T[..., 1]) - 1.8 * np.clip(1 - shapely.distance(shapely.points(T[..., 0], T[..., 1]), ring) / 2.5, 0, 1)
-        t = np.dstack([T, z[..., None]]); w = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2] < 0; t[w] = t[w][:, ::-1]; P.append((t, c))
+    m = np.pad(ok, 0) | (dist < wide); g = shapely.unary_union([shapely.box(ax[1][i] - st / 2, ax[0][a] - st / 2, ax[1][b - 1] + st / 2, ax[0][a] + st / 2) for a in range(m.shape[0]) for e in [np.flatnonzero(np.diff(np.r_[0, m[a].astype(int), 0]))] for i, b in zip(e[::2], e[1::2])]).buffer(3).buffer(-3).simplify(.6); inner = FORT0.buffer(-1.2); pv = build.paved(); ring = g.exterior; site = g.difference(inner); pv = pv.simplify(.25)
+    def low(x, y): return hill(x, y) - 1.8 * np.clip(1 - shapely.distance(shapely.points(x, y), ring) / 2.5, 0, 1)
+    P = tin([(site.difference(pv), "grass"), (site.intersection(pv), "path")], low, tol, hill, low=6., extra=[g.buffer(-2.5).simplify(.3).boundary])
     X, Y = np.meshgrid(ax[1], ax[0]); H = np.where(m | (dist < wide + 15), hill(X, Y), np.nan); k = int(14.2 / st); L = minimum_filter(np.where(np.isfinite(H), H, 99.), size=2 * k + 1) - .4; L[~m] = np.nan; q = np.flatnonzero(m.any(1)), np.flatnonzero(m.any(0)); L = L[q[0][0]:q[0][-1] + 1, q[1][0]:q[1][-1] + 1]; return P, np.array(ring.coords)[:-1], (ax[1][q[1][0]], ax[0][q[0][0]], st, L)
 
 
