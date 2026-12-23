@@ -78,8 +78,10 @@ export const MONUMENTS=[
   ['Turnul zvelt',{az:250,el:15,d:135,f:32,t:[-32,-2,13],sun:235},'Turnul de vest: bază rotundă, etaje octogonale și un turnuleț pe colț. Vârful este la circa 31 m.'],
   ['Curtea',{az:20,el:52,d:150,f:30,t:[-7,6,6],sun:20},'Curtea interioară, cu două etaje de arcade pe aripa din sud-vest.'],
   ['Turnurile mari',{az:35,el:18,d:210,f:30,t:[4,18,10],sun:75},'Cele două turnuri mari și turnul de pe latura de nord.'],
-  ['De sus',{az:180,el:88,d:470,f:30,t:[0,0,0],sun:215},'Planul vine din OpenStreetMap și din imagini de sus.']],
-  credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO v0.2, ODbL. Forme și înălțimi măsurate pe capturi ale unui model fotogrammetric și pe o fotografie din dronă, de autori necunoscuți; imaginile nu sunt publicate. Culorile, ferestrele și copacii sunt estimate.`}]},
+  ['De sus',{az:180,el:88,d:470,f:30,t:[0,0,0],sun:215},'Planul vine din OpenStreetMap și din imagini de sus.'],
+  ['Catedrala',{az:245,el:13,d:145,f:32,t:[-77,-162,20],sun:245},'Catedrala ortodoxă Sfântul Ioan Botezătorul. Are cupole aurite și circa 50 m cu crucea.'],
+  ['Amândouă',{az:232,el:19,d:400,f:30,t:[-42,-88,8],sun:235},'Catedrala și cetatea. Între ele sunt circa 180 m și șanțul cu apă.']],
+  credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO v0.2, ODbL. Forme și înălțimi măsurate pe capturi ale unui model fotogrammetric și pe o fotografie din dronă, de autori necunoscuți; imaginile nu sunt publicate. Culorile, ferestrele și copacii sunt estimate. Catedrala: formele sunt măsurate pe patru fotografii de autori necunoscuți, care nu sunt publicate; înălțimea de 50 m cu crucea vine din presa locală (Bună Ziua Făgăraș; Adevărul, 2015).`}]},
 {id:'biertan',name:'Biertan',place:'Biertan',keep:true,versions:[
  {id:'model',name:'Model detaliat',kind:'plain',title:'Biertan',glb:'../biertan/biertan-2.glb',trees:'../biertan/trees-2.json',presets:[...biertanPlain,
   ['Piața, din nord-vest',{az:335,el:9,d:165,f:36,t:[-14,28,2],sun:262},'Primăria veche, zidul de vest și scara acoperită, măsurate pe a doua fotografie.'],

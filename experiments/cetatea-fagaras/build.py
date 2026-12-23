@@ -1,4 +1,4 @@
-"""Cetatea Făgăraș: build.py -> parts (kit), site/cetatea-fagaras.glb, site/trees.json.
+"""Cetatea Făgăraș and the cathedral (cathedral.py): build.py -> parts (kit), site/cetatea-fagaras.glb, site/trees.json.
 Metres, x east, y north from O = EPSG:3844 (498092, 482829); z = 0 the grass of the island at the foot of the outer walls.
 Plan: OSM, and traces on reference view 05 (top view of a photogrammetry model), put on a plane through the solved camera (fit.py).
 Numbers: M = measured on the solved views (measure.py), E = read by eye, A = assumed.
@@ -6,7 +6,7 @@ The model shows the restored state of the newest drone photos: new tile roofs, f
 import json, os, sys, numpy as np, shapely
 from shapely.geometry.polygon import orient
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "monument_kit")]
-import kit
+import kit, cathedral
 from kit import parts, add, cap, loft, at, rect, ccw, prism, ngon, panel, KIND, Polygon, LineString, Point, unary_union
 from measure import on_plane
 
@@ -366,6 +366,7 @@ def flat(N, g, z, color):
             c = np.array(k.exterior.coords)[:3]; c = c if k.exterior.is_ccw else c[::-1]; add(N, np.c_[c, [z] * 3], color)
 
 
+SQUARE = [(-126, -181), (-99, -181), (-99, -144), (-126, -144)]    # the forecourt west of the cathedral, between the kiosks and the street (E, views 27 and 36)
 WL = -1.1      # water level under the grass of the island (A)
 # footpaths of the restored island, traced on the newest drone photos (views 34 and 02, cameras solved on the model; M, +-2 m).
 # PATHS is the loop round the island and two inner lines; the part round the south-west bastion (LOOP_ASSUMED) shows in no picture.
@@ -413,12 +414,14 @@ def ground_and_around():
         for s0 in np.arange(.12, .95, .19):
             for sg in (-1, 1): prism("bridges", rect(a + (c - a) * s0 + m * 1.6 * sg, .45, .45, 0), WL - 1.2, z(s0) - .1, WOODC)
     # streets and houses (OSM; heights of the town release)
-    near = Point(0, 0).buffer(330, 16)
+    near = Point(0, 0).buffer(440, 16)
     for w, line in A["roads"]: flat("roads", LineString(line).simplify(.6).buffer(w, 2).intersection(near).difference(water), .05 + .001 * w, ROAD)
+    church = Polygon(cathedral.outline()); square = unary_union([church.buffer(5), Polygon(SQUARE)]).difference(water.buffer(3))
+    flat("roads", square, .07, PAVE)
     H = []
     for k, (q, eave, h) in enumerate(A["buildings"]):
         q = ccw(np.array(Polygon(q).simplify(.8).exterior.coords))
-        if len(q) < 3 or np.hypot(*q.mean(0)) > 320 or water.intersects(Point(q.mean(0))): continue
+        if len(q) < 3 or Polygon(q).intersects(church.buffer(6)) or np.hypot(*q.mean(0)) > 420 or water.intersects(Point(q.mean(0))): continue
         col = ["#e3cfa6", "#e9dfcb", "#d9b98c", "#efeae0"][k % 4]; g = Polygon(q); r = g.minimum_rotated_rectangle; H.append(g.buffer(3))
         eave = max(eave, 2.8)
         if g.area / r.area > .82 and r.area < 900 and h > eave + .6:
@@ -427,7 +430,7 @@ def ground_and_around():
             M0, M1 = (q[0] + q[3]) / 2, (q[1] + q[2]) / 2; u = (M1 - M0) / np.linalg.norm(M1 - M0); d = min(np.linalg.norm(q[2] - q[1]) / 2, np.linalg.norm(M1 - M0) * .4)
             prism("village", q, 0, eave, col, top=False); hip_roof("village", q, np.r_[M0 + u * d * .7, h], np.r_[M1 - u * d * .7, h], eave, "#a9563c", ridges=False)
         else: prism("village", q, 0, h, col, top=False); add("village", cap(q, h), "#9a8f86" if h > 9 else "#a9563c")
-    rs = np.random.default_rng(5); keep = unary_union([LineString(p).buffer(w + 1.5) for w, p in A["roads"]] + [LineString(b).buffer(14) for b in bridges] + H + [water.buffer(2)])
+    rs = np.random.default_rng(5); keep = unary_union([LineString(p).buffer(w + 1.5) for w, p in A["roads"]] + [LineString(b).buffer(14) for b in bridges] + H + [water.buffer(2), church.buffer(14), square.buffer(3)])
     zone = water.buffer(26).difference(keep); T = []
     while len(T) < 330:
         x, y = rs.uniform(-190, 210), rs.uniform(-170, 190)
@@ -450,6 +453,7 @@ if __name__ == "__main__":
     T = ground_and_around()
     for k, v in kit.floating().items():
         if k not in ("water", "bridges", "courtyard"): print("FLOATING", k, v)
+    cathedral.build("page")
     os.makedirs(os.path.join(HERE, "site"), exist_ok=True)
     json.dump(T, open(os.path.join(HERE, "site/trees.json"), "w"), separators=(",", ":"))
     kit.export(os.path.join(HERE, "site/cetatea-fagaras.glb"))
