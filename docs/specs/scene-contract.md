@@ -642,6 +642,13 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **Deploy:** `scripts/deploy.sh` never sends `friends/` without `--friends`. With it, each file in the folder must be `<id>.bin` of the six scenes and start with `F3DT`; else the script stops. No JSON goes out from that folder.
 - **Limit:** a person who has the link can read and copy the data. To end the access, run step 2 with `--new-key` and upload the files again. An old copy of a file stays readable with the old key.
 
+## v2.46: ready meshes as landmarks (2026-12-23)
+
+- `towns/<id>/overrides/meshes.yaml`, optional (`docs/specs/mesh-landmarks.md`): a monument that is built outside the pipeline stands in the scene as a landmark record. The town keeps its bytes without that file.
+- **Record.** `kind: "landmark"`, `height_source: {"dataset": "docs/specs/mesh-landmarks.md", "id": "<key>"}`. The outline is the outline of the site: it can hold walls, yards and several houses. `height_m` comes from the YAML file.
+- **Files.** The mesh lies in the layers `landmarks` and `landmarks_unlit` of the tile, and in `ovl_<tile>` and `ovu_<tile>`. The viewer needs no change, except for the label of the dataset.
+- **Terrain.** A mesh can set terrain nodes under its site. Roads, trees and the neighbouring houses follow the new nodes.
+
 ## v2.45: shift field of the ground photo (brief 109, 2026-12-23)
 
 - **`town.yaml`: `aerial.ground_shift: field`.** `true` (default: one shift) and `false` keep their meaning and their bytes. `field` falls back to the one shift when fewer than 4 blocks are trusted.

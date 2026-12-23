@@ -1,0 +1,17 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/cetatea-rasnov/build.py --town
+cetatea-rasnov:
+  name: Cetatea Râșnov
+  mesh: cetatea-rasnov.npz
+  osm: relation/20659881
+  east: 536677.78                # EPSG:3844 of the model origin
+  north: 454651.42
+  elevation_m: 728.47    # height above sea level of z = 0 of the model
+  height_m: 47           # highest point of the model above z = 0 (the Pentagonal Tower)
+  credits:
+    - name: Scanare 3D Cetatea Râșnov (Sketchfab)
+      release: "694c38aab24f44e281297aca1a6c13de"
+      licence: CC BY 4.0
+      licence_url: https://creativecommons.org/licenses/by/4.0/
+      credit: "„Cetatea Rasnov - Rasnov citadel - Romania” — Popa Cristian Vlad, CC BY 4.0"
+      url: https://sketchfab.com/3d-models/cetatea-rasnov-rasnov-citadel-romania-694c38aab24f44e281297aca1a6c13de
+      changes: Înălțimile, acoperișurile și terenul cetății măsurate pe scanare; modelul este redesenat

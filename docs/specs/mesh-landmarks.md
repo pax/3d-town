@@ -1,0 +1,43 @@
+# Ready meshes as landmarks
+
+A monument that `/monument` builds from photos in `experiments/<name>/` stands in its town scene without a second model in the pipeline.
+Code: `pipeline/pipeline/meshes.py`. Test: `pipeline/tests/test_meshes.py`. Examples: Râșnov (a citadel with its ground) and Brașov (a building, a sign).
+
+## Files
+
+`towns/<id>/overrides/meshes.yaml` names one or more meshes. The `.npz` files lie beside it, in git.
+
+```yaml
+cetatea-rasnov:                 # the key: `height_source.id` of the record
+  name: Cetatea Râșnov
+  mesh: cetatea-rasnov.npz
+  osm: relation/20659881        # `osm` of the record
+  east: 536677.78               # EPSG:3844 of the model origin
+  north: 454651.42
+  elevation_m: 728.47           # height above sea level of z = 0 of the model
+  height_m: 44                  # the height that the viewer shows
+  eave_m: 40                    # optional; default: height_m
+  replaces: [way/1]             # optional: generated buildings to remove; an id that is not in the scene stops the build
+  clear: true                   # optional, default true: remove each generated building whose inner point lies in the site
+  unlit: [sign_letters]         # optional: prefixes of part names that the viewer draws without lighting
+  credits:                      # optional: entries for `sources` of the manifest, with the keys of the contract
+    - {name: ..., release: ..., licence: ..., licence_url: ..., credit: ..., url: ..., changes: ...}
+```
+
+`write_mesh(path, parts, hull, relief=None)` writes the `.npz`. Model metres: x east, y north, z up.
+
+| Argument | Meaning |
+|---|---|
+| `parts` | `{name: [(triangles (M, 3, 3), "#rrggbb"), ...]}`, as `experiments/monument_kit` holds them. Leave the surroundings out. |
+| `hull` | The outline of the site, one ring. No tree stands in it. It is also the outline of the record. |
+| `relief` | Optional `(x0, y0, step, z)`: ground heights on a grid, rows = y, NaN = the terrain stays. |
+
+## Rules
+
+1. The town terrain has cells of 10 m. It cannot show a ditch or a wall foot. A model with its own ground brings a fine `surface` part, and a `relief` that stays under it: the lowest ground within 14.2 m (the diagonal of a cell), less 0.4 m.
+2. At its outer edge the `surface` part goes 0.6 m under the terrain. There is no gap.
+3. A model without its own ground needs no `relief`, but its feet follow the terrain of the town (`terrain.npz`, the same nodes and the same diagonal as `pipeline/terrain.py`).
+4. A site that is not whole inside the scene is left out, with a line in the log.
+5. The whole mesh goes to one tile and to the overview. Keep it under about 45,000 triangles.
+6. The model is flat coloured. The surface patterns of the monument page do not come along.
+7. The same input gives the same bytes, in the `.npz` and in the release.

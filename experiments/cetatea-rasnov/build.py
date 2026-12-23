@@ -9,11 +9,24 @@ HERE = os.path.dirname(os.path.abspath(__file__)); O = np.array([195., 40.]); DA
 W = json.load(open(HERE + "/osm.json"))["ways"]; 
 # OSM draws the west and the north side 2 to 4 m too far in, the same in all views: points of the plan and where fit.py puts them
 SHIFT = np.array([(145, 49, 1.9, 3.), (142, 46, 1.8, 2.2), (133, 35, 2.3, 2.6), (129, 29, 1.5, 3.6), (164.5, 58, 2., 2.4), (176.5, 60, 2., 1.6), (143.5, 9.4, 2., 2.3), (134, 13, 3., 2.8), (128, 6, 2.5, 2.5), (171, 27, 0, 0), (200.5, 33.8, .7, -.5), (187, 32, 0, 0), (228, 16, .5, 0), (249.5, 11, 3., -.8), (255.5, 43.7, 3.6, 0), (249, 74, 1.5, 3.), (240, 73, 1.5, 2.5), (214, 69, 2., 2.), (196, 59.5, 3.5, .8), (262, 6, 1.5, 0), (265, -20, -2, -1), (300, 0, 0, 0), (330, 40, 0, 0), (300, 84, 0, 0), (374, 40, 0, 0)])
+# second step, from the scan (plan.py): places of the first model and where the scan has them, in pixels of plan.py (0.1 m, x from -85, y down from 50)
+PX = np.array([(1435, 427, 1437, 430), (1545, 460, 1541, 458), (1440, 512, 1438, 508), (1410, 790, 1396, 788), (1465, 745, 1456, 752), (1545, 765, 1532, 770), (1575, 830, 1562, 822), (1505, 920, 1500, 905), (1445, 845, 1440, 835), (550, 650, 553, 622), (622, 662, 628, 645), (680, 595, 680, 575), (768, 588, 785, 562), (850, 630, 865, 605), (960, 685, 960, 680), (1180, 745, 1180, 735), (1360, 812, 1365, 800),
+               (290, 855, 290, 845), (160, 670, 180, 660), (155, 740, 185, 730), (195, 800, 215, 780), (285, 850, 270, 828), (305, 750, 310, 745), (460, 712, 458, 702), (255, 523, 272, 503), (208, 573, 238, 547), (235, 597, 262, 590), (212, 665, 232, 663), (340, 410, 345, 405), (385, 375, 390, 362), (470, 328, 475, 338), (585, 270, 585, 265), (680, 262, 690, 262), (680, 220, 690, 215), (745, 220, 765, 210),
+               (920, 238, 930, 262), (1060, 190, 1055, 200), (1180, 137, 1170, 163), (1255, 133, 1245, 160), (1285, 95, 1290, 115), (1340, 93, 1365, 110), (1405, 140, 1400, 150), (1350, 195, 1350, 200), (1395, 290, 1395, 295), (935, 290, 910, 297), (555, 455, 545, 455), (607, 378, 592, 375), (1025, 410, 1025, 410), (1100, 480, 1100, 480), (900, 480, 900, 480), (1200, 600, 1200, 600), (720, 470, 720, 470), (420, 580, 425, 580), (1650, 400, 1650, 400), (1700, 900, 1700, 900), (1650, 50, 1650, 50), (2400, 500, 2400, 500)], float)
+def move(q): d = np.c_[PX[:, 0] / 10 - 85, 50 - PX[:, 1] / 10]; w = 1 / (((q[:, None] - d[None]) ** 2).sum(-1) + .6) ** 1.6; return (w[..., None] * (PX[None, :, 2:] - PX[None, :, :2]) * [.1, -.1]).sum(1) / w.sum(1)[:, None]
 def L(p):
-    p = np.array(p, float); q = p.reshape(-1, 2); w = 1 / (((q[:, None] - SHIFT[None, :, :2]) ** 2).sum(-1) + 9) ** 1.5; return (q + (w[..., None] * SHIFT[None, :, 2:]).sum(1) / w.sum(1)[:, None] - O).reshape(p.shape)
+    p = np.array(p, float); q = p.reshape(-1, 2); w = 1 / (((q[:, None] - SHIFT[None, :, :2]) ** 2).sum(-1) + 9) ** 1.5; return (q + (w[..., None] * SHIFT[None, :, 2:]).sum(1) / w.sum(1)[:, None] - O + move(q + (w[..., None] * SHIFT[None, :, 2:]).sum(1) / w.sum(1)[:, None] - O)).reshape(p.shape)
 way = lambda i, h=None: L(W[i if "/" in str(i) else f"way/{i}"]["geom"][0]["pts"]); T = np.load(HERE + "/terrain.npz")
 for c, k in {"#cbbfa6": 5, "#b9ad97": 5, "#e9dfcb": 12, "#e3cfa6": 12, "#d9b98c": 12, "#efeae0": 12}.items(): KIND.setdefault(c, k)
 RUBBLE, RUBBLE2, LIME, CREAM, SAND = "#b9ad97", "#cbbfa6", "#e9dfcb", "#e3cfa6", "#d9b98c"
+
+
+from scipy.ndimage import map_coordinates
+SCAN = {k: v for k, v in np.load(HERE + "/from-scan.npz").items()}
+PLANE = json.load(open(HERE + "/scan-fit.json")) if os.path.exists(HERE + "/scan-fit.json") else [0, 0, 0]
+def lift(x, y):
+    """The photos alone gave heights that lean 1.3 degrees; the scan (fit_scan.py) gives this plane. It fades out over 24 m outside the walls."""
+    x, y = np.asarray(x, float), np.asarray(y, float); f = 1 - np.clip(shapely.distance(RP, shapely.points(x, y)) / 24, 0, 1); f = f * f * (3 - 2 * f); r = (PLANE[0] + PLANE[1] * x + PLANE[2] * y) * f; return r if r.shape else float(r)
 
 
 def town(x, y):
@@ -24,7 +37,7 @@ def town(x, y):
 
 RING = L([(136, 2), (144, 10), (151, 16), (155, 19), (160, 22), (165, 25), (172, 24), (177, 30), (182, 30), (187, 32), (197, 27), (207, 21), (214, 19), (228, 16), (246, 9), (252, 6), (259, -2), (264, 2), (266, 7), (264, 12), (258, 15), (254, 16), (251, 39), (256, 40), (261, 44), (256, 48), (250, 47), (248, 57), (246, 63), (243, 68),
           (249, 73), (242, 78), (237, 78), (234, 74), (226, 74), (214, 69), (208, 66), (198, 65), (182, 64), (182, 66), (176, 66), (176, 62), (163, 60), (155, 55), (147, 48), (145, 49), (142, 46), (144, 44), (135, 33), (133, 35), (129, 29), (132, 27), (129, 20), (124, 20), (123, 13), (126, 8), (129, 6)])
-RP = Polygon(RING)
+RP = Polygon(RING); LOWER = Polygon(L([(259, -2), (266, -22), (330, 0), (376, 27), (378, 45), (356, 78), (277, 87), (249, 74)]))
 # ground inside: x, y, z (M unless noted)
 IN = [(140, 24, 21.4), (149, 40, 23.5), (153, 36, 24), (166, 54, 25), (177, 57, 25.6), (168, 29, 22.2), (152, 22, 19.5), (147, 20, 18), (136, 20, 19), (160, 34, 23), (166, 40, 24), (176, 33, 25.5), (180, 35, 27), (188, 38, 28.5), (178, 50, 27.5), (190, 50, 29.5), (193, 45, 29.8), (194, 56, 32.3), (187, 59, 28), (200, 34, 28.5),
       (190, 33, 26), (199, 28, 25), (207, 23, 24), (215, 21, 23), (228, 18, 22.5), (247, 14, 21.5), (240, 16, 22), (248, 25, 26), (247, 33, 30), (246, 44, 34), (243, 58, 34), (240, 67, 33.5), (228, 70, 33.5), (215, 66, 33), (205, 62, 32.5), (222, 48, 39.6), (229, 50, 40.3), (234, 50, 38.5), (222, 37, 35.5), (214, 48, 37), (212, 34, 29.5), (228, 27, 27), (238, 27, 27),
@@ -43,7 +56,8 @@ for _x, _y, _z in ((144, 63, 9.4), (142, 65, 8.6), (136, 54, 9.), (130, 44, 8.8)
 
 def ground(x, y):
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); s = x.shape; q = shapely.points(x.ravel(), y.ravel()); d = shapely.distance(RP, q); t = town(x.ravel(), y.ravel()); r = t.copy(); k = d <= 0
-    if k.any(): r[k] = idw(IN, x.ravel()[k], y.ravel()[k])
+    if k.any():          # inside: the ground of the scan (roofs and walls opened away), less the plane that build() adds to all heights
+        a, b = np.clip((x.ravel()[k] - SCAN["x0"]) / SCAN["s"], 0, SCAN["z"].shape[1] - 1.01), np.clip((SCAN["y0"] - y.ravel()[k]) / SCAN["s"], 0, SCAN["z"].shape[0] - 1.01); r[k] = map_coordinates(SCAN["z"].astype(float), [b, a], order=1) - (PLANE[0] + PLANE[1] * x.ravel()[k] + PLANE[2] * y.ravel()[k])
     k = (d > 0) & (d < 45)
     if k.any(): o = idw(OUT, x.ravel()[k], y.ravel()[k], 4.) - .72 * d[k]; f = np.clip((d[k] - 4) / 16, 0, 1); r[k] = np.maximum(o, t[k] * f + np.minimum(o, t[k]) * (1 - f))
     return r.reshape(s) if s else float(r[0])
@@ -126,12 +140,14 @@ def west():
 
 
 def houses():
-    H = [("house_a", [(157, 42.6), (163.6, 46.8), (166.6, 42.4), (160, 38)], 26.4, 30.2, CREAM, 1), ("house_b", way(270538801) + O, 27, 29.6, CREAM, 0), ("house_c", way(270538804) + O, 30.2, 33.4, CREAM, 1), ("house_d", way(270538805) + O, 32, 35.4, CREAM, 0), ("house_e", [(181.6, 37), (187, 37), (187.2, 43), (182.4, 43)], 31.6, 35.2, SAND, 1),
-         ("house_f", way(270538806) + O, 30.6, 32.8, LIME, 0), ("house_g", [(165.4, 48), (168.4, 46.6), (171.2, 53), (168.6, 54.4)], 27.8, 29.8, CREAM, 0), ("bell_house", way(270538810) + O, 33.6, 36.4, LIME, 0), ("house_h", [(191.6, 39.6), (195, 36), (198.4, 40.2), (195.6, 44)], 32.6, 35.6, CREAM, 0), ("house_i", [(193, 45), (196.4, 43.2), (198.2, 47), (195, 49.4)], 32.8, 35.2, CREAM, 0), ("house_j", way(270538808) + O, 34.6, 37.2, CREAM, 0),
-         ("north_house", way(1510389180) + O, 36., 38.9, RUBBLE2, 0)]                                       # M: eaves and ridges +-1.5
-    for s, (n, p, e, r, c, ch) in enumerate(H): house(n, L(p), e, r, c, TILE, over=.4, chim=ch, seed=s, frame=FRAME)
-    for n, p, e, r in (("barn_s", [(208, 46), (213.6, 45.6), (214.6, 53), (208.6, 53.4)], 38.2, 40.8), ("barn_n", [(207.6, 53.6), (213, 53.4), (211.6, 61.6), (207.4, 61)], 36.6, 39.2)):             # two open barns against the rock: roof on posts
-        q = quadify(L(p)); q = np.roll(q, -1, 0) if np.linalg.norm(q[1] - q[0]) < np.linalg.norm(q[2] - q[1]) else q; u = (q[1] - q[0]); v = q[2] - q[1]; w = v / np.linalg.norm(v); l = u / np.linalg.norm(u); r0, r1 = (q[0] + q[3]) / 2 - l * .5, (q[1] + q[2]) / 2 + l * .5; Q = [q[0] - w * .5 - l * .5, q[1] - w * .5 + l * .5, q[2] + w * .5 + l * .5, q[3] + w * .5 - l * .5]
+    S = json.load(open(HERE + "/houses.json")); K = {"house_b": LIME, "house_e": SAND, "bell_house": LIME}                 # roofs traced on the scan (from_scan.py), heights from the scan
+    dz = lambda p: float(lift(*np.mean(p, 0)))
+    for s, (n, h) in enumerate(S.items()):
+        if n.startswith("house") or n == "bell_house": p = grow(np.array(h["p"]), -.3); house(n, p, h["eave"] - dz(p) + .15, max(h["ridge"], h["eave"] + 1.2) - dz(p), K.get(n, CREAM), TILE, over=.3, chim=int(s in (0, 3)), seed=s, frame=FRAME)
+    house("north_house", L(way(1510389180) + O), 36., 38.9, RUBBLE2, TILE, over=.4, chim=0, seed=11, frame=FRAME)
+    for n in ("barn_s", "barn_n"):             # two open barns against the rock: roof on posts
+        p = np.array(S[n]["p"]); e, r = S[n]["eave"] - dz(p), S[n]["ridge"] - dz(p)
+        q = quadify(grow(p, -.4)); q = np.roll(q, -1, 0) if np.linalg.norm(q[1] - q[0]) < np.linalg.norm(q[2] - q[1]) else q; u = (q[1] - q[0]); v = q[2] - q[1]; w = v / np.linalg.norm(v); l = u / np.linalg.norm(u); r0, r1 = (q[0] + q[3]) / 2 - l * .5, (q[1] + q[2]) / 2 + l * .5; Q = [q[0] - w * .5 - l * .5, q[1] - w * .5 + l * .5, q[2] + w * .5 + l * .5, q[3] + w * .5 - l * .5]
         f = [[[*Q[0], e - .4], [*Q[1], e - .4], [*r1, r]], [[*Q[0], e - .4], [*r1, r], [*r0, r]], [[*Q[2], e - .4], [*Q[3], e - .4], [*r0, r]], [[*Q[2], e - .4], [*r0, r], [*r1, r]]]; add(n, f, TILE); add(n, [np.array(t)[::-1] - [0, 0, .12] for t in f], WOOD); ridge(n, [*r0, r], [*r1, r])
         for s in (0, .33, .67, 1):
             for c in (q[0] + u * s, q[3] + u * s): prism(n, rect(c, .28, .28, 0), float(ground(*c)) - .8, e, WOOD, top=False)
@@ -195,7 +211,7 @@ def surface():
     area = RP.buffer(26); x0, y0, x1, y1 = area.bounds; s = 1.6; X, Y = np.meshgrid(np.arange(x0, x1 + s, s), np.arange(y0, y1 + s, s)); Zt = town(X, Y); d = shapely.distance(RP, shapely.points(X, Y)); Z = ground(X, Y); rs = np.random.default_rng(4); nz = rs.uniform(-1, 1, X.shape)
     rk = shapely.distance(Polygon(L([(214, 38), (224, 34), (236, 36), (238, 52), (228, 60), (216, 58), (210, 48)])), shapely.points(X, Y)); Z = Z + np.where(rk < 3, nz * .45, 0) + np.where((d > 2) & (d < 16), nz * .35, 0)
     keep = d < 26; Z = np.where(d > 1, np.where(Z - Zt < .15, Zt - .6, Z), Z); path = shapely.unary_union([LineString(way(int(i.split("/")[1]))).buffer(1.3) for i, v in W.items() if v["tags"].get("highway") in ("footway", "steps", "path") and i.startswith("way") and len(v["geom"][0]["pts"]) > 1 and Polygon(RP).buffer(3).intersects(LineString(way(int(i.split("/")[1]))))]); court = Polygon(L([(139, 25), (148, 41), (160, 48), (166, 46), (168, 40), (180, 34.5), (188, 36), (188, 33), (177, 31), (166, 29), (158, 27)])); lawn = Polygon(L([(143.5, 24.5), (152, 36.5), (158, 31), (156.5, 28)]))
-    A, B, C, D = (slice(None, -1), slice(None, -1)), (slice(None, -1), slice(1, None)), (slice(1, None), slice(1, None)), (slice(1, None), slice(None, -1)); P = np.stack([X, Y, Z], -1); ok = keep[A] & keep[B] & keep[C] & keep[D]; ok &= ~((Z < Zt - .5)[A] & (Z < Zt - .5)[B] & (Z < Zt - .5)[C] & (Z < Zt - .5)[D])
+    A, B, C, D = (slice(None, -1), slice(None, -1)), (slice(None, -1), slice(1, None)), (slice(1, None), slice(1, None)), (slice(1, None), slice(None, -1)); P = np.stack([X, Y, Z], -1); ok = keep[A] & keep[B] & keep[C] & keep[D]
     t = np.concatenate([np.stack([P[A][ok], P[B][ok], P[C][ok]], 1), np.stack([P[A][ok], P[C][ok], P[D][ok]], 1)]); ins = shapely.contains_xy(RP, t[..., 0], t[..., 1]); mix = ins.any(1) & ~ins.all(1); extra = []
     for tri, s in zip(t[mix], ins[mix]):        # a triangle across the wall: one piece at each level, both end under the wall
         for side in (s, ~s):
@@ -225,7 +241,9 @@ def sign():
 
 
 def build():
-    west(); houses(); ruins(); ring(); lower(); surface(); sign(); return parts
+    west(); houses(); ruins(); ring(); lower(); surface(); sign()
+    for k in parts: parts[k] = [(np.concatenate([t[..., :2], t[..., 2:] + lift(t[..., 0], t[..., 1])[..., None]], -1), c) for t, c in parts[k]]
+    kit.ground = lambda x, y: ground(x, y) + lift(x, y); return parts
 
 
 def shell(x, y):
@@ -233,12 +251,26 @@ def shell(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); d = shapely.distance(RP, shapely.points(x, y)); t = kit.TOWN(x, y); return np.where(d < 24, np.where(d < 1, np.minimum(t, ground(x, y) - 1.5), np.maximum(t, ground(x, y) - .4)), t)
 
 
+def for_town(path):
+    """The model for the town scene: mesh, outline of the site, and a relief that stays under the ground of the model (docs/specs/mesh-landmarks.md)."""
+    sys.path.insert(0, HERE + "/../../pipeline"); from pipeline.meshes import write_mesh; from scipy.ndimage import minimum_filter
+    site = RP.buffer(6).union(LOWER).union(Polygon(np.array([(146, 64), (131, 41), (110, 50), (126, 78)]) - O)).buffer(1).buffer(-1).simplify(.3); assert site.geom_type == "Polygon"
+    wood = shapely.unary_union([Polygon(p[0], p[1:]).buffer(0) for p in json.load(open(HERE + "/around.json"))["wood"]]); new = []         # outside the walls the slope takes the ground colours of the town scene
+    for tri, c in parts["surface"]:
+        m = tri.mean(1); q = shapely.points(m[:, 0], m[:, 1]); far = (shapely.distance(RP, q) > .5) & (c == "#7d8f52"); w = shapely.contains(wood, q); new += [(tri[~far], c), (tri[far & w], "#56784c"), (tri[far & ~w], "#9ea286")]
+    parts["surface"] = [(a, c) for a, c in new if len(a)]
+    s = 2.5; x0, y0, x1, y1 = RP.buffer(45).bounds; X, Y = np.meshgrid(np.arange(x0, x1, s), np.arange(y0, y1, s)); d = shapely.distance(RP, shapely.points(X, Y)); t, z = town(X, Y), ground(X, Y); z = np.where((d > 1) & (z - t < .15), t - .6, z)
+    n = int(np.ceil(14.2 / s)); disc = np.hypot(*np.mgrid[-n:n + 1, -n:n + 1]) <= 14.2 / s; low = minimum_filter(z, footprint=disc, mode="nearest") - .4; write_mesh(path, parts, np.array(site.exterior.coords)[:-1], (x0, y0, s, np.where(d < 13, low, np.nan)))
+
+
 OPEN = ("surface", "barn_s", "barn_n", "kiosk")      # a roof on posts: the hollow under it is wanted
 if __name__ == "__main__":
     from around import surroundings
-    build(); lw = Polygon(L([(259, -2), (266, -22), (330, 0), (376, 27), (378, 45), (356, 78), (277, 87), (249, 74)])); kit.shell = shell
+    build(); lw = LOWER
+    if "--town" in sys.argv: for_town(HERE + "/../../towns/rasnov/overrides/cetatea-rasnov.npz"); sys.exit(print(sum(len(t) for p in parts.values() for t, _ in p), "triangles for the town"))
+    kit.shell = shell
     skip = [i for i, v in W.items() if "building" in v["tags"] and Polygon(RP).union(lw).buffer(4).contains(Point(way(i).mean(0)))]
-    surroundings(kit, HERE + "/around", town, 655.47 + DATUM, RP.buffer(5).union(lw).union(Polygon(L([(146, 64), (131, 41), (112, 50), (128, 76)]))), skip, trees_out=HERE + "/site/trees.json"); export(HERE + "/site/cetatea-rasnov.glb")
+    surroundings(kit, HERE + "/around", town, 655.47 + DATUM, RP.buffer(5).union(lw).union(Polygon(L([(147, 60), (131, 38), (104, 50), (122, 84)]))), skip, trees_out=HERE + "/site/trees.json"); export(HERE + "/site/cetatea-rasnov.glb")
     print(sum(len(t) for p in parts.values() for t, _ in p), "triangles"); 
     if "--proof" in sys.argv:
         for n in ("sign", "pent_tower", "north_range"): parts[n] = [(t + [0, 0, 12 if n != "sign" else 4], c) for t, c in parts[n]]

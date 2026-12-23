@@ -1,0 +1,21 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/tampa/build.py --town
+tampa-panoramic:
+  name: Restaurantul Panoramic, telecabina și releul Tâmpa
+  mesh: tampa-panoramic.npz
+  osm: way/243966775
+  replaces: [way/243966775, way/243966777, way/854939274]
+  east: 546528.31        # EPSG:3844 of the model origin
+  north: 459659.38
+  elevation_m: 932.52    # height above sea level of z = 0 of the model
+  height_m: 65.8         # the top of the mast above z = 0
+
+tampa-sign:              # it replaces the parametric sign (`brasov_sign` in landmarks.yaml, 21 m long): the orthophoto shows 41 m
+  name: Litere BRAȘOV pe Tâmpa
+  mesh: tampa-sign.npz
+  osm: node/11151033893
+  replaces: [node/11151033893]
+  east: 546528.31
+  north: 459659.38
+  elevation_m: 932.52
+  height_m: 9.75         # height of the letters
+  unlit: [sign_letters]

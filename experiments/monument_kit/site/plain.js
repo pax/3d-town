@@ -34,4 +34,7 @@ else if(K==10){float t=h1(floor(vP.xz/7.));c*=mix(vec3(.72,.80,.75),vec3(1.22,1.
 diffuseColor.rgb=c;}`;
 const mat=new T.MeshLambertMaterial({vertexColors:true});mat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+VP);s.fragmentShader=s.fragmentShader.replace('void main() {',NOISE+'void main() {').replace('#include <color_fragment>','#include <color_fragment>\n'+SURF)};
 let dirty=1;O.addEventListener('change',()=>dirty=1);new ResizeObserver(()=>dirty=1).observe(V);
-load(S,{glb:M.glb,treesUrl:M.trees,progress:e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'}}).then(m=>{for(const x of m)x.material=mat;R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Reload the page to try again.'});
+// a scan brings its own photo texture; it takes no light
+async function scan(progress){const[{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('../biertan/vendor/GLTFLoader.js'),import('./meshopt_decoder.module.js')]),l=new GLTFLoader;l.setMeshoptDecoder(MeshoptDecoder);const g=await l.loadAsync(M.scan,progress);g.scene.traverse(o=>{if(o.isMesh){o.material.side=T.DoubleSide;if(o.material.map)o.material.map.anisotropy=8}});S.add(g.scene);return[]}
+const say=e=>{if(e.loaded)$('s').textContent='Loading the model… '+Math.round(e.loaded/1024)+' KB'};
+(M.scan?scan(say):load(S,{glb:M.glb,treesUrl:M.trees,progress:say})).then(m=>{for(const x of m)x.material=mat;R.setAnimationLoop(()=>{if(dirty){dirty=0;R.render(S,C)}});go(0);window.ready=1},e=>{console.error(e);$('s').textContent='The model did not load. Reload the page to try again.'});
