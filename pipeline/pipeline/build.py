@@ -641,7 +641,11 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None):
         from PIL import Image
         shift = (0.0, 0.0)
         groups = []
-        if sw.get("ground_shift", True):      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
+        mode = sw.get("ground_shift", True)
+        if mode not in (True, False, "field"):
+            raise ValueError(f"aerial.ground_shift must be true, false or field, not {mode!r}")
+        field = None
+        if mode:      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
             rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
             groups = aerial_mod.ground_shift(aerial_mod.Ortho(aerial_mod.source_id(cfg)), e0, n0, rings) if len(rings) >= 3 else []
             for g in groups:
@@ -649,8 +653,12 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None):
             dx, dy, used = aerial_mod.ground_shift_mean(groups)
             shift = (dx, dy)
             log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
+            if mode == "field":      # brief 109: a slow shift field replaces the one shift, which stays in `shift_m`
+                outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in buildings
+                            for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
+                field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, cfg["size_m"])
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview and overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"))
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field)
         cut = ortho.pop("cut", None)
         tile_px_m = sw.get("ground_tiles_px_m")
         if tile_px_m is not None:      # brief 105: a photo for each tile next to the whole-scene photo

@@ -296,7 +296,7 @@ def _write_ortho(out, manifest, ortho):
     """`ortho.webp` and `manifest.files.ortho` (scene contract v2.35; towns v2.39). With tile photos (brief 105, trial): `ortho-tiles/<tile id>.webp` and `files.ortho.tiles`."""
     (out / "ortho.webp").write_bytes(ortho["webp"])
     manifest["files"]["ortho"] = {**_ref(out / "ortho.webp"), "px_m": ortho["px_m"], "size": ortho["size"], "quality": ortho["quality"], "box": list(ortho["box"]),
-                                  "shift_m": ortho["shift_m"], **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {}), **({"nodata_share": ortho["nodata_share"]} if ortho.get("nodata_share") else {})}
+                                  "shift_m": ortho["shift_m"], **({"shift_field": ortho["shift_field"]} if ortho.get("shift_field") else {}), **({"grade": ortho["grade"]} if ortho.get("grade") else {}), **({"fits": ortho["fits"]} if ortho.get("fits") else {}), **({"nodata_share": ortho["nodata_share"]} if ortho.get("nodata_share") else {})}
     if ortho.get("tiles"):
         (out / "ortho-tiles").mkdir(exist_ok=True)
         refs = {}
