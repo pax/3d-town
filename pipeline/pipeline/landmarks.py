@@ -1216,6 +1216,88 @@ def domul_timisoara(P, outline_uv):
     return parts
 
 
+def _slope_marks(pts, nu, nv, size, lift=0.12):
+    """Diamonds on a sloped roof face `pts` = 4 points (u, v, h): two on the eave, then two on the top edge, in order around
+    the face. `nu` x `nv` cells; each diamond fills `size` of its cell and stands `lift` m above the face."""
+    a, b, c, d = (np.array(p, float) for p in pts)
+    n = np.cross(b - a, d - a)
+    n /= np.linalg.norm(n)
+    if n[2] < 0:
+        n = -n
+    at = lambda s, t: (a * (1 - s) + b * s) * (1 - t) + (d * (1 - s) + c * s) * t + lift * n
+    tris = []
+    for j in range(nv):
+        t = (j + 0.5) / nv
+        for i in range(nu):
+            x = (i + 0.5) / nu
+            q = [at(x - size / 2 / nu, t), at(x, t - size / 2 / nv), at(x + size / 2 / nu, t), at(x, t + size / 2 / nv)]
+            tris += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    m = np.array(tris)
+    out = np.einsum("ij,j->i", np.cross(m[:, 1] - m[:, 0], m[:, 2] - m[:, 0]), n)
+    m[out < 0] = m[out < 0][:, ::-1]
+    return m
+
+
+def _archway(q, foot):
+    """A block with a round-headed passage through it. `u`, `v`: the block; `h`: [0, top]; `open`: [a0, a1] along the face;
+    `spring`: the height where the arch starts; `axis`: the direction of the passage ("u" or "v")."""
+    (u0, u1), (v0, v1), top, (a0, a1) = q["u"], q["v"], q["h"][1], q["open"]
+    along, depth = ((u0, u1), (v0, v1)) if q["axis"] == "v" else ((v0, v1), (u0, u1))
+    r, c = (a1 - a0) / 2, (a0 + a1) / 2
+    arc = [(c + r * np.cos(t), q["spring"] + r * np.sin(t)) for t in np.radians(180 - np.arange(1, 8) * 22.5)]
+    pts = [(along[0], foot), (a0, foot), (a0, q["spring"])] + arc + [(a1, q["spring"]), (a1, foot), (along[1], foot),
+                                                                 (along[1], top), (along[0], top)]
+    m = slab(pts, *depth)
+    return m if q["axis"] == "v" else _swap(m)
+
+
+def composed(P, outline_uv):
+    """A landmark that is a list of pieces in the YAML key `pieces` (docs/specs/landmarks-ten-places.md section 2).
+    Each piece has `type`, `color` and an `id`; `at: [[du, dv], ...]` repeats it at these offsets. Heights h = 0 start at the foot."""
+    parts = Parts()
+    foot = -P["foot"]
+    g0 = lambda h: foot if h == 0 else h
+    for k, q in enumerate(P["pieces"]):
+        t, name, col = q["type"], str(q.get("id", k)), q["color"]
+        if "u" in q:
+            rect = (*q["u"], *q["v"])
+            mid = ((rect[0] + rect[1]) / 2, (rect[2] + rect[3]) / 2)
+        if t == "box":
+            m = box(*rect, g0(q["h"][0]), q["h"][1])
+        elif t == "prism":
+            m = prism(q["ring"], g0(q["h"][0]), q["h"][1])
+        elif t == "gable":
+            m = gable_roof(rect, *q["h"], q.get("axis", "u"))
+        elif t == "hip":
+            m = hip_roof(rect, *q["h"])
+        elif t == "mansard":             # four slopes to a smaller flat rectangle: `inset` [du, dv], or [du0, du1, dv0, dv1]
+            d = q["inset"]
+            du0, du1, dv0, dv1 = d if len(d) == 4 else (d[0], d[0], d[1], d[1])
+            top = (rect[0] + du0, rect[1] - du1, rect[2] + dv0, rect[3] - dv1)
+            m = frustum(_rect_ring(rect), q["h"][0], _rect_ring(top), q["h"][1])
+        elif t == "spire":               # one apex above the middle of a polygon (`ring`) or of the rectangle
+            ring = np.array(q["ring"], float) if "ring" in q else _rect_ring(rect)
+            m = cone(ring, q["h"][0], q.get("apex", ring.mean(0) if "ring" in q else mid), q["h"][1])
+        elif t == "turned":              # a body of revolution: `rings` [(r, h)] of `n`-gons around `c`; a radius 0 closes it
+            sub = Parts()
+            _ngon_stack(sub, name, q["c"], q["n"], q["rings"], col, q.get("start_deg", 180.0 / q["n"]))
+            m = [x[1] for x in sub.items]
+        elif t == "slab_u":              # a polygon [(u, h)] extruded along v
+            m = slab(q["poly"], *q["v"])
+        elif t == "slab_v":              # a polygon [(v, h)] extruded along u
+            m = _swap(slab(q["poly"], *q["u"]))
+        elif t == "archway":
+            m = _archway(q, foot)
+        elif t == "marks":
+            m = _slope_marks(q["quad"], q["nu"], q["nv"], q.get("size", 0.6))
+        else:
+            raise LandmarkError(f"{P['name']}: unknown piece type {t!r}")
+        for i, (du, dv) in enumerate(q.get("at", [(0.0, 0.0)])):
+            for j, one in enumerate(m if isinstance(m, list) else [m]):     # `turned`: one closed solid per pair of rings
+                parts.add(f"{name}.{j}.{i}", one + np.array([du, dv, 0.0]), col)
+    return parts
+
+
 MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "turnul_alb": turnul_alb,
           "turnul_negru": turnul_negru, "poarta_ecaterinei": poarta_ecaterinei,
           "bastionul_tesatorilor": bastionul_tesatorilor, "biserica_sf_nicolae": biserica_sf_nicolae,
@@ -1226,7 +1308,9 @@ MODELS = {"casa_sfatului": casa_sfatului, "biserica_neagra": biserica_neagra, "t
           "scara_acoperita": scara_acoperita, "wall_tower": wall_tower,
           # Cluj, Iasi, Timisoara (brief 32, docs/specs/landmarks-new-towns.md)
           "sf_mihail": sf_mihail, "catedrala_ortodoxa_cluj": catedrala_ortodoxa_cluj, "sf_maria_regina": sf_maria_regina,
-          "domul_timisoara": domul_timisoara}
+          "domul_timisoara": domul_timisoara,
+          # brief 118, docs/specs/landmarks-ten-places.md
+          "composed": composed}
 
 
 # ---------------------------------------------------------------- scene hook

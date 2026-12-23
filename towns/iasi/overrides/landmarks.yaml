@@ -32,3 +32,111 @@ sf_maria_regina:
   MR6: {rings: [[2.6, 20.4], [1.0, 22.8]], color: "#EEEBE4"}
   MR7: {r: 1.0, h: 22.8, apex_h: 32.5, color: "#D9DCDD"}
   MR8: {post: 0.3, post_h: [30.5, 36.0], bar_len: 1.8, bar_h: 34.9, color: "#D9DCDD"}
+
+# Brief 118: Palatul Culturii. Numbers and their evidence: docs/specs/landmarks-ten-places.md section 3.
+# A list of pieces (model `composed`, spec section 2). Frame: u to bearing 66.7 (ENE), v to bearing 336.7 (NNW, the tower front).
+palat_culturii:
+  model: composed
+  name: Palatul Culturii
+  outline: relation/399268
+  frame_part: relation/399268
+  suppress: [relation/399268, way/1126933586]
+  expect: {area_m2: 7678.8, angle_deg: 23.32, centroid: [384.69, -709.19]}
+  floor_m: centroid       # terrain at the centroid: the garden side is lower than the floor
+  height_m: 55.0          # OSM way/1126933586 height 55
+  eave_m: 17.0
+  pieces:
+    # walls, one box per wing (the two courtyards stay open)
+    - {id: front, type: box, u: [-68.2, 68.3], v: [11.0, 30.7], h: [0, 17.0], color: "#E4DCC6"}
+    - {id: back, type: box, u: [-68.2, 68.5], v: [-35.0, -22.0], h: [0, 17.0], color: "#E4DCC6"}
+    - {id: west, type: box, u: [-68.2, -42.0], v: [-22.0, 11.0], h: [0, 17.0], color: "#E4DCC6"}
+    - {id: east, type: box, u: [39.0, 68.4], v: [-22.0, 11.0], h: [0, 17.0], color: "#E4DCC6"}
+    - {id: mid, type: box, u: [-15.0, 12.8], v: [-22.0, 11.0], h: [0, 17.0], color: "#E4DCC6"}
+    - {id: cornice.f, type: box, u: [-68.6, 68.7], v: [30.4, 31.1], h: [16.4, 17.2], color: "#F0EADA"}
+    - {id: cornice.b, type: box, u: [-68.6, 68.9], v: [-35.4, -34.6], h: [16.4, 17.2], color: "#F0EADA"}
+    # side porches with a drive-through arch
+    - {id: porch.w, type: archway, u: [-81.2, -68.2], v: [6.7, 22.3], h: [0, 15.0], open: [-78.0, -71.0], spring: 5.0, axis: v, color: "#E4DCC6"}
+    - {id: porch.e, type: archway, u: [68.3, 81.4], v: [10.1, 21.0], h: [0, 15.0], open: [71.5, 78.5], spring: 5.0, axis: v, color: "#E4DCC6"}
+    - {id: porch.wr, type: mansard, u: [-81.4, -68.2], v: [6.5, 22.5], inset: [4.0, 5.0], h: [15.0, 24.0], color: "#545A66"}
+    - {id: porch.er, type: mansard, u: [68.3, 81.6], v: [9.9, 21.2], inset: [4.0, 3.5], h: [15.0, 24.0], color: "#545A66"}
+    # the steep slate roofs of the wings, with a lighter flat top
+    - {id: roof.front, type: mansard, u: [-68.2, 68.3], v: [11.0, 30.7], inset: [5.0, 6.5], h: [17.0, 25.0], color: "#545A66"}
+    - {id: roof.back, type: mansard, u: [-68.2, 68.5], v: [-35.0, -22.0], inset: [4.0, 4.5], h: [17.0, 24.5], color: "#545A66"}
+    - {id: roof.west, type: mansard, u: [-68.2, -42.0], v: [-27.0, 16.0], inset: [7.0, 3.0], h: [17.0, 23.5], color: "#6A707A"}
+    - {id: roof.east, type: mansard, u: [39.0, 68.4], v: [-27.0, 16.0], inset: [7.0, 3.0], h: [17.0, 23.5], color: "#6A707A"}
+    - {id: roof.mid, type: mansard, u: [-15.0, 12.8], v: [-27.0, 16.0], inset: [8.0, 3.0], h: [17.0, 23.5], color: "#6A707A"}
+    - {id: top.front, type: box, u: [-62.8, 62.9], v: [17.5, 24.2], h: [24.9, 25.2], color: "#8D949C"}
+    - {id: top.back, type: box, u: [-64.0, 64.3], v: [-30.5, -26.5], h: [24.4, 24.7], color: "#8D949C"}
+    - {id: lantern, type: box, u: [-6.5, 4.5], v: [-5.0, 6.0], h: [23.0, 26.5], color: "#D8D0BA"}
+    - {id: lantern.r, type: spire, u: [-7.0, 5.0], v: [-5.5, 6.5], h: [26.5, 30.5], color: "#7C838C"}
+    # corner pavilions: two on the front, two at the back
+    - {id: pav.b, type: box, u: [-69.0, -55.0], v: [-35.6, -22.0], h: [0, 19.5], at: [[0, 0], [124.2, 0]], color: "#E4DCC6"}
+    - {id: pav.f, type: box, u: [-69.0, -55.5], v: [18.0, 31.4], h: [0, 19.5], at: [[0, 0], [124.1, 0]], color: "#E4DCC6"}
+    - {id: pav.br, type: mansard, u: [-69.3, -54.7], v: [-35.9, -21.7], inset: [4.0, 4.0], h: [19.5, 31.0], at: [[0, 0], [124.2, 0]], color: "#4E535F"}
+    - {id: pav.fr, type: mansard, u: [-69.3, -55.2], v: [17.7, 31.7], inset: [4.0, 4.0], h: [19.5, 31.0], at: [[0, 0], [124.1, 0]], color: "#4E535F"}
+    - {id: crest.b, type: box, u: [-65.4, -58.6], v: [-32.0, -25.6], h: [31.0, 31.5], at: [[0, 0], [124.2, 0]], color: "#3F434D"}
+    - {id: crest.f, type: box, u: [-65.4, -59.1], v: [21.6, 27.8], h: [31.0, 31.5], at: [[0, 0], [124.1, 0]], color: "#3F434D"}
+    - {id: fin.b, type: spire, u: [-65.5, -64.7], v: [-32.1, -31.3], h: [31.3, 34.8], at: [[0, 0], [6.2, 0], [0, 5.8], [6.2, 5.8], [124.2, 0], [130.4, 0], [124.2, 5.8], [130.4, 5.8]], color: "#3F434D"}
+    - {id: fin.f, type: spire, u: [-65.5, -64.7], v: [21.5, 22.3], h: [31.3, 34.8], at: [[0, 0], [5.6, 0], [0, 5.6], [5.6, 5.6], [124.1, 0], [129.7, 0], [124.1, 5.6], [129.7, 5.6]], color: "#3F434D"}
+    # clock gables on the pavilion fronts (back and front façade)
+    - {id: gable.b, type: slab_u, poly: [[-66.0, 17.0], [-58.0, 17.0], [-58.0, 22.0], [-62.0, 27.0], [-66.0, 22.0]], v: [-36.0, -35.0], at: [[0, 0], [124.0, 0]], color: "#EDE6D3"}
+    - {id: gable.f, type: slab_u, poly: [[-66.0, 17.0], [-58.0, 17.0], [-58.0, 22.0], [-62.0, 27.0], [-66.0, 22.0]], v: [31.0, 32.0], at: [[0, 0], [124.0, 0]], color: "#EDE6D3"}
+    # the central pavilion of the garden front: three steep roofs
+    - {id: cp, type: box, u: [-12.0, 12.5], v: [-36.0, -23.0], h: [0, 20.0], color: "#E4DCC6"}
+    - {id: cp.side, type: mansard, u: [-12.3, -3.3], v: [-36.3, -23.0], inset: [2.6, 4.5], h: [20.0, 31.0], at: [[0, 0], [15.9, 0]], color: "#4E535F"}
+    - {id: cp.mid, type: mansard, u: [-5.0, 5.5], v: [-36.6, -22.6], inset: [3.3, 4.8], h: [20.0, 34.0], color: "#4E535F"}
+    - {id: cp.gable, type: slab_u, poly: [[-4.0, 18.0], [4.5, 18.0], [4.5, 23.0], [0.25, 28.0], [-4.0, 23.0]], v: [-37.0, -36.0], color: "#EDE6D3"}
+    - {id: cp.fin, type: spire, u: [-1.9, -1.1], v: [-30.2, -29.4], h: [33.8, 37.5], at: [[0, 0], [3.3, 0]], color: "#3F434D"}
+    # the clock tower
+    - {id: tw, type: archway, u: [-7.4, 4.7], v: [29.0, 41.0], h: [0, 9.5], open: [31.5, 38.5], spring: 4.6, axis: u, color: "#E4DCC6"}
+    - {id: tw.body, type: box, u: [-7.4, 4.7], v: [29.0, 41.0], h: [9.5, 35.0], color: "#E4DCC6"}
+    - {id: tw.cornice, type: box, u: [-8.0, 5.3], v: [28.4, 41.6], h: [34.2, 35.8], color: "#F0EADA"}
+    - {id: tw.roof, type: mansard, u: [-7.0, 4.3], v: [29.4, 40.6], inset: [4.9, 4.9], h: [35.8, 50.0], color: "#444A57"}
+    - {id: tw.cap, type: box, u: [-2.4, -0.3], v: [33.9, 36.1], h: [50.0, 50.8], color: "#3F434D"}
+    - {id: tw.spike, type: spire, u: [-1.65, -1.05], v: [34.7, 35.3], h: [50.8, 55.0], color: "#3F434D"}
+    - {id: tw.fin, type: spire, u: [-2.3, -2.0], v: [34.85, 35.15], h: [50.8, 53.5], at: [[0, 0], [1.6, 0]], color: "#3F434D"}
+    - {id: turret, type: turned, c: [-7.4, 29.0], n: 8, rings: [[0.15, 29.0], [1.25, 31.0], [1.25, 39.0]], at: [[0, 0], [12.1, 0], [0, 12.0], [12.1, 12.0]], color: "#E4DCC6"}
+    - {id: turret.roof, type: turned, c: [-7.4, 29.0], n: 8, rings: [[1.45, 39.0], [0.0, 45.0]], at: [[0, 0], [12.1, 0], [0, 12.0], [12.1, 12.0]], color: "#444A57"}
+    # rows of small dormers on the long slopes
+    - {id: dormer.fw, type: marks, quad: [[-55.0, 30.0, 17.9], [-9.5, 30.0, 17.9], [-9.5, 27.4, 21.1], [-55.0, 27.4, 21.1]], nu: 11, nv: 1, size: 0.35, color: "#B7BCC2"}
+    - {id: dormer.fe, type: marks, quad: [[7.0, 30.0, 17.9], [55.0, 30.0, 17.9], [55.0, 27.4, 21.1], [7.0, 27.4, 21.1]], nu: 12, nv: 1, size: 0.35, color: "#B7BCC2"}
+    - {id: dormer.bw, type: marks, quad: [[-54.5, -34.4, 17.9], [-13.0, -34.4, 17.9], [-13.0, -32.4, 21.2], [-54.5, -32.4, 21.2]], nu: 11, nv: 1, size: 0.35, color: "#B7BCC2"}
+    - {id: dormer.be, type: marks, quad: [[13.0, -34.4, 17.9], [54.5, -34.4, 17.9], [54.5, -32.4, 21.2], [13.0, -32.4, 21.2]], nu: 11, nv: 1, size: 0.35, color: "#B7BCC2"}
+  openings_color: "#4B4A52"
+  openings:
+    # entrance arch of the tower, clock niches
+    - {face: [v, 41.0, 1], at: [-1.35], w: 5.6, h: [0.0, 7.6], head: round, arc: 7, color: "#3A332D"}
+    - {face: [v, 41.0, 1], at: [-1.35], w: 5.0, h: [24.2, 31.0], head: round, arc: 7, color: "#6B6258", offset: 0.03}
+    - {face: [v, 29.0, -1], at: [-1.35], w: 5.0, h: [24.2, 31.0], head: round, arc: 7, color: "#6B6258", offset: 0.03}
+    - {face: [u, 4.7, 1], at: [35.0], w: 5.0, h: [24.2, 31.0], head: round, arc: 7, color: "#6B6258", offset: 0.03}
+    - {face: [u, -7.4, -1], at: [35.0], w: 5.0, h: [24.2, 31.0], head: round, arc: 7, color: "#6B6258", offset: 0.03}
+    - {face: [v, 41.0, 1], along: [-6.0, 3.3], n: 4, w: 1.4, h: [12.0, 15.5]}
+    # garden front (v = -35)
+    - {face: [v, -35.0, -1], along: [-54.5, -13.0], n: 11, w: 1.9, h: [1.6, 6.0], head: round}
+    - {face: [v, -35.0, -1], along: [13.0, 54.5], n: 11, w: 1.9, h: [1.6, 6.0], head: round}
+    - {face: [v, -35.0, -1], along: [-54.5, -13.0], n: 11, w: 1.8, h: [8.0, 11.4]}
+    - {face: [v, -35.0, -1], along: [13.0, 54.5], n: 11, w: 1.8, h: [8.0, 11.4]}
+    - {face: [v, -35.0, -1], along: [-54.5, -13.0], n: 11, w: 1.5, h: [13.0, 15.6], head: round}
+    - {face: [v, -35.0, -1], along: [13.0, 54.5], n: 11, w: 1.5, h: [13.0, 15.6], head: round}
+    # town front (v = +30.7)
+    - {face: [v, 30.7, 1], along: [-55.0, -8.0], n: 12, w: 1.9, h: [1.6, 6.0], head: round}
+    - {face: [v, 30.7, 1], along: [6.0, 55.0], n: 12, w: 1.9, h: [1.6, 6.0], head: round}
+    - {face: [v, 30.7, 1], along: [-55.0, -8.0], n: 12, w: 1.8, h: [8.0, 11.4]}
+    - {face: [v, 30.7, 1], along: [6.0, 55.0], n: 12, w: 1.8, h: [8.0, 11.4]}
+    - {face: [v, 30.7, 1], along: [-55.0, -8.0], n: 12, w: 1.5, h: [13.0, 15.6], head: round}
+    - {face: [v, 30.7, 1], along: [6.0, 55.0], n: 12, w: 1.5, h: [13.0, 15.6], head: round}
+    # pavilion fronts and the central pavilion
+    - {face: [v, -35.6, -1], at: [-65.0, -59.0, 59.2, 65.2], w: 2.2, h: [8.0, 14.0], head: round}
+    - {face: [v, 31.4, 1], at: [-65.0, -59.0, 59.2, 65.2], w: 2.2, h: [8.0, 14.0], head: round}
+    - {face: [v, -36.0, -1], along: [-9.0, 9.5], n: 5, w: 2.2, h: [8.0, 14.5], head: round}
+    - {face: [v, -36.0, -1], along: [-10.0, 10.5], n: 6, w: 2.0, h: [1.6, 6.0], head: round}
+    # side fronts
+    - {face: [u, -68.2, -1], along: [-22.0, 6.0], n: 7, w: 1.8, h: [8.0, 11.4]}
+    - {face: [u, -68.2, -1], along: [-22.0, 6.0], n: 7, w: 1.9, h: [1.6, 6.0], head: round}
+    - {face: [u, 68.4, 1], along: [-22.0, 9.0], n: 8, w: 1.8, h: [8.0, 11.4]}
+    - {face: [u, 68.4, 1], along: [-22.0, 9.0], n: 8, w: 1.9, h: [1.6, 6.0], head: round}
+  clocks:
+    - {face: [v, 41.0, 1], along: -1.35, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
+    - {face: [v, 29.0, -1], along: -1.35, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
+    - {face: [u, 4.7, 1], along: 35.0, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
+    - {face: [u, -7.4, -1], along: 35.0, h: 28.0, r: 1.75, color: "#3D4757", rim: "#B89B5E"}
