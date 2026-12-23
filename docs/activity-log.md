@@ -1378,6 +1378,14 @@
 - **Decided:** the waiting holds for each link with the photo, not only for the default. A link with an empty `l=` keeps the photo off, so the viewer always writes `l=` in such a scene.
 - **Tests:** pytest 734 passed, 31 skipped (without `test_tiled`); Vitest 204; e2e `fixture` 134 and `fixture-area` 160, all passed; the harbour has the same 6 known FAIL. No phone tested.
 
+### 2026-12-23 — Harbour: cranes and breakwater bodies (brief 110; session 3dro-2212-outdoors)
+
+- **Done:** 124 cranes (97 portal, 13 yard, 7 ship-to-shore, 7 gantry) from a reviewed list, `overrides/cranes.yaml`; sloped breakwater bodies (`sea: {breakwater: body}`), 14 pieces, with the photo on the rocks. Contract v2.49. Release `work/harbour-2312` holds all of today's harbour work. Built by a Sonnet agent; pictures and code reviewed by Opus.
+- **Hard:** the OSM crane nodes are old (cranes roll on rails; about half of them have no crane on the photo), so the photo gives place and bearing (error 5 to 10 m, estimated).
+- **Assumed:** all crane heights, the crest (5 m) and the slope (1 to 1.5).
+- **Measured:** `overview.glb` +38 KB gzip; release 144 → 146 MB; `buildings.json` unchanged by the cranes. A `constanta` build and three fixtures keep their bytes without the keys (agent).
+- **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
+
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 
 - **Done, bar:** `experiments/monument_kit/site/monuments.js` is the only bar. First row: ro3d and the six projects; second row: the versions of the project. A new monument or version needs one line there. The two `versions.js` files are gone from git (the old one of Biertan stays on the host, unused). Uploaded on the owner's yes: `ro3d/cetatuia-brasov/` (new), `monument-kit/`, the five pages of `biertan/`. Files identical by checksum, 401 without a login; the agent did not open the pages behind the login.

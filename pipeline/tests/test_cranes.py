@@ -1,4 +1,4 @@
-"""Brief 110 (contract v2.48): harbour cranes and sloped breakwater bodies."""
+"""Brief 110 (contract v2.49): harbour cranes and sloped breakwater bodies."""
 import numpy as np
 import pytest
 import shapely
