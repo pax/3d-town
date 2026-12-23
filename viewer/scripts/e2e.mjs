@@ -39,6 +39,21 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const state = (page) => page.evaluate(() => window.__town.state());
 
 try {
+  // 0. Layers of the first view (contract v2.48): a link without `l=` takes them; the photo waits for the tiles; a link with an empty `l=` opens without them.
+  if (manifest.default_layers?.some((t) => t.startsWith('ortho:'))) {
+    const share = Number(manifest.default_layers.find((t) => t.startsWith('ortho:')).split(':')[1]) / 100;
+    const { context, page } = await openView(browser, url, `#t=${town}`);
+    await page.waitForFunction((v) => window.__town.look().ortho === v, share, { timeout: 60000 });
+    const [asked, ready] = await page.evaluate(() => [performance.getEntriesByType('resource').find((e) => e.name.includes('/ortho.webp'))?.startTime, window.__town.info().loadMs]);
+    check('default layers: the photo is asked for after the map is ready', asked > ready, `${Math.round(asked)} ms, map ${Math.round(ready)} ms`);
+    check('default layers: the link names the photo', page.url().includes(manifest.default_layers.find((t) => t.startsWith('ortho:'))), page.url());
+    await context.close();
+    const bare = await openView(browser, url, `#t=${town}&l=`);
+    await settle(bare.page);
+    check('default layers: a link with an empty l= opens without the photo, and keeps the empty l=', !(await bare.page.evaluate(() => window.__town.look().orthoLoaded)) && /&l=(&|$)/.test(bare.page.url()), bare.page.url());
+    await bare.context.close();
+  }
+
   // 1. Link round trip: set a view by real input, select a building, turn on the overlay, reload.
   {
     // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, where the chosen building is.

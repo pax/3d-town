@@ -8,10 +8,10 @@ forest: false
 eubucco_region: RO42
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
-home_camera: {bearing: 30, tilt: 50, zoom: 3.0, target: [-606, 245]}   # owner, 2026-12-21: open on Castelul Corvinilor (the view `castelul`)
-thumb_camera: {bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 245}   # brief 72: the castle (the home view shows no landmark)
+home_camera: {bearing: 30, tilt: 50, zoom: 3.0, target: [-606, 262]}   # owner, 2026-12-21: open on Castelul Corvinilor (the view `castelul`); 262: the tile of the castle mesh (0_2) loads first
+thumb_camera: {bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 262}   # brief 72: the castle (the home view shows no landmark)
 views:   # brief 72, contract v2.24
-  - {id: castelul, name: "Castelul Corvinilor", bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 245}   # castle w1327914056: 606 m west, 245 m south of the centre (report 64)
+  - {id: castelul, name: "Castelul Corvinilor", bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 262}   # castle w1327914056: 606 m west, 262 m south of the centre
   - {id: centrul, name: "Centrul", bearing: 30, tilt: 50, zoom: 2.6, cx: 560, cz: -290}   # Piața Regele Ferdinand and the cathedral; the square is 598 m east, 245 m north of the centre
 terrain: {source: gedtm30}
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)

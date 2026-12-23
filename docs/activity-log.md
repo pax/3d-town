@@ -1317,6 +1317,18 @@
 - **Assumed:** the size of the bulge is limited by the OSM plan of the long house (4.7 m from the OSM wall line); the photos alone suggest more. The Weavers' tower is still by eye.
 - **Checked:** nothing in the air; two builds identical; all five pages clicked through at 1300 and 390 px, camera difference below 0.1, no errors. `index.html` and `drawing.html` changed only by the bar and one line that exposes the camera. Uploaded to `ro3d/biertan/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login; the pages behind the login were not opened by the agent.
 
+### 2026-12-23 — Corvin Castle in the Hunedoara scene, from a CC BY scan (branch `monument-corvin`, session 3d-monuments)
+
+- **Done:** `experiments/corvin/` (`scan.py` levels, `place.py` solves scale, north and place, `build.py` writes the mesh), `towns/hunedoara/overrides/meshes.yaml` with `corvin-castle.npz`. It replaces 16 generated castle buildings. `write_mesh(..., overview=parts)`: a mesh can bring its own light parts for the overview. The opening view moved 17 m south, to the centre of the castle, so that its tile loads first; new thumbnail.
+- **Source:** "Corvin Castle" by 333DDD, Sketchfab, CC BY 4.0; credited in the manifest.
+- **Measured:** lean of the file 0.98 degrees; scale 11.17 m for one unit; OSM outlines to the nearest scan wall: median 0.28 m, 80 % under 0.70 m (2,343 points, 15 outlines). 1.13 million triangles became 39,957 (new surface to the scan: median 0.07 m, 95 % 0.15 m) and 6,974 for the overview. The wall of the gate tower stands 24 m above the bridge (published: 22 m).
+- **Heights, changed:** the gate tower tip is about 48 m above the bridge (the old photo estimate: 34 m); Buzdugan is about 47 m from the foot of its drum. The published value for Buzdugan is 30 m; what it measures is not known.
+- **Assumed:** the height above sea level: median difference to GEDTM30 around the castle, 80 % spread 6.0 m, so a few metres can be wrong. The back of the Neboisa tower is a plain body by eye, because the scan has a hole there. Grass colours are mixed towards the grass of the town.
+- **Hard:** the first overview looked shattered: the rule of 1 m² removes most of a simplified scan. The viewer loads only the nearest tiles in the first 3 s, and the castle stands on a tile border, so the coarse castle showed first.
+- **Lost:** the wings and towers are no longer separate buildings with names in the viewer (Sala Cavalerilor, Turnul Buzdugan and others); there is one record, Castelul Corvinilor.
+- **Uploaded (owner's yes):** the Hunedoara release only; a second comparison by checksum found no difference; 401 without a login. Host backup `3d-town-backup-20261223-1258`. Not opened behind the login.
+- **Tests on the merged code (contract v2.48):** pytest 786 passed, 31 skipped; e2e Hunedoara 204 passed, first view 2.78 MB; two builds with the same bytes.
+
 ### 2026-12-23 — Photo scans from Sketchfab: eight monuments on one page (branch `monument-brasov-rasnov`, session 3d-monuments)
 
 - **Done:** eight scans downloaded in the owner's browser (owner's request): Beit Israel synagogue, Black Barracks, Graft and Postăvarilor bastions, Acarilor, Pulberăriei and Funarilor towers (INP, in `sources/inp-scans/`), Corvin Castle (333DDD, in `sources/sketchfab-scans/`). All CC BY 4.0; sha256 and uid are in the README of each folder. `experiments/scans/`: `prep.py` keeps the photo-textured parts and drops the plinth, the logos and the library plants; `gltfpack@0.22 -si 0.08 to 0.8 -cc -kn`; one page with a picker. Files 4.7 to 10.3 MB. Uploaded to `ro3d/scans/` with `monument-kit/` on the owner's yes (2026-12-23): files identical by checksum, 401 without a login.
@@ -1357,6 +1369,23 @@
 - **Decided:** a switch for each scene, not a rule for all: Mamaia may have real buildings on piers (not checked). The shift field of the photo was fitted again without the ship outlines, so all photo files changed by a little (314 of 430 blocks trusted).
 - **Uploaded (owner's yes):** 42 MB sent; the second dry run sends 0 files; host backup `3d-town-backup-20261223-1135`. The page behind the login was not checked. `main` pushed at 72ab4d4.
 
+### 2026-12-23 — Harbour: false blocks on land, first-view layers, photo after the map (session 3dro-2212-outdoors)
+
+- **Done:** 218 more EUBUCCO outlines out by id (21,117 → 20,899 buildings; none has an OSM building, none is new). `default_layers` in `town.yaml` and the manifest (contract v2.48). The viewer loads the ground photo when the first tiles are in, or at the first input, and fades it in over 0.7 s. Release `work/land-2312`.
+- **How reviewed:** all 689 outlines on industrial or port land, and the 149 over 300 m² elsewhere, on photo sheets by eye; then all picks again on one sheet. The second look found two wrong picks (a misread number was a house).
+- **Hard:** the photo is of 2017 to 2020 and the outlines (nearly all from Microsoft) can be newer. So a neat outline on a field or grass stays; only yards, goods, vehicles, cranes, pitches and second outlines on a tank went.
+- **Measured (this Mac, headless):** the page stopped for about 1.5 s when the photo (4,500 × 7,500 px) arrived; 0.3 s after the change to a decode off the main thread (`loadImageTexture`). Before that the fade began at 56 %; now it has about 40 frames.
+- **Decided:** the waiting holds for each link with the photo, not only for the default. A link with an empty `l=` keeps the photo off, so the viewer always writes `l=` in such a scene.
+- **Tests:** pytest 734 passed, 31 skipped (without `test_tiled`); Vitest 204; e2e `fixture` 134 and `fixture-area` 160, all passed; the harbour has the same 6 known FAIL. No phone tested.
+
+### 2026-12-23 — Harbour: cranes and breakwater bodies (brief 110; session 3dro-2212-outdoors)
+
+- **Done:** 124 cranes (97 portal, 13 yard, 7 ship-to-shore, 7 gantry) from a reviewed list, `overrides/cranes.yaml`; sloped breakwater bodies (`sea: {breakwater: body}`), 14 pieces, with the photo on the rocks. Contract v2.49. Release `work/harbour-2312` holds all of today's harbour work. Built by a Sonnet agent; pictures and code reviewed by Opus.
+- **Hard:** the OSM crane nodes are old (cranes roll on rails; about half of them have no crane on the photo), so the photo gives place and bearing (error 5 to 10 m, estimated).
+- **Assumed:** all crane heights, the crest (5 m) and the slope (1 to 1.5).
+- **Measured:** `overview.glb` +38 KB gzip; release 144 → 146 MB; `buildings.json` unchanged by the cranes. A `constanta` build and three fixtures keep their bytes without the keys (agent).
+- **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
+
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 
 - **Done, bar:** `experiments/monument_kit/site/monuments.js` is the only bar. First row: ro3d and the six projects; second row: the versions of the project. A new monument or version needs one line there. The two `versions.js` files are gone from git (the old one of Biertan stays on the host, unused). Uploaded on the owner's yes: `ro3d/cetatuia-brasov/` (new), `monument-kit/`, the five pages of `biertan/`. Files identical by checksum, 401 without a login; the agent did not open the pages behind the login.
@@ -1366,7 +1395,7 @@
 - **Colours:** the bastions change from brick red to weathered brick (`#ad8a76`, halfway to the median of the scan, `#b4a898`); each roof gets half of its brightness difference in the scan texture. The texture holds shade, so a direct copy would be wrong. No cost in triangles.
 - **Hard:** the ground was 42 % of the mesh and nobody had looked: cells of 3 m everywhere. The merge step saved less than expected (about 300 triangles), because windows cut the walls.
 - **Checked, scene:** pytest 785 passed (`test_wide_brasov`: two builds with equal bytes), 31 skipped; e2e with `TOWN=brasov` 281, ALL PASSED; first view 2.98 -> 2.93 MB. Two runs of `build_scan.py --town` give equal bytes. Three views in the viewer compared with the online release.
-- **Open:** the new Brașov release is built in the worktree of this branch and not uploaded: `scripts/deploy.sh --towns brasov --towns-only` would replace `overview.glb`, `tiles/2_0.glb` and `manifest.json`. It waits for the owner.
+- **Uploaded** on the owner's yes (2026-12-23): `overview.glb`, `tiles/2_0.glb` and `manifest.json` of Brașov. A second dry run finds no difference; 401 without a login. Host backup `3d-town-backup-20261223-1248`. The agent did not open the map behind the login.
 
 ### 2026-12-23 — Cetățuia Brașov: the INP scan as a demo page and as the model of the Brașov scene (branch `monument-cetatuia-brasov`)
 

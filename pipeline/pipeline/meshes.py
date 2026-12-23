@@ -15,9 +15,7 @@ SPEC = "docs/specs/mesh-landmarks.md"
 OVERVIEW_SKIP = (1.0, 5.0)     # m2, m: triangles under both (windows, rails, relief) stay out of the overview
 
 
-def write_mesh(path, parts, hull, relief=None):
-    """The writer for the monuments. `parts`: {name: [(triangles (M, 3, 3) in model metres, "#rrggbb"), ...]}; `hull`: outline of the site;
-    `relief`: (x0, y0, step, z (rows = y)) ground heights for the town terrain, NaN = keep the terrain. The same input gives the same bytes."""
+def _arrays(parts):
     tri, rgb, part, names = [], [], [], sorted(parts)
     for i, n in enumerate(names):
         for t, c in parts[n]:
@@ -26,10 +24,19 @@ def write_mesh(path, parts, hull, relief=None):
             tri.append(t)
             rgb.append(np.tile([int(c[k:k + 2], 16) for k in (1, 3, 5)], (len(t), 1)))
             part.append(np.full(len(t), i))
-    data = dict(tri=np.concatenate(tri).astype("<f4"), rgb=np.concatenate(rgb).astype("u1"), part=np.concatenate(part).astype("<u2"),
-                names=np.array(names), hull=np.round(np.asarray(hull, float), 2))
+    return dict(tri=np.concatenate(tri).astype("<f4"), rgb=np.concatenate(rgb).astype("u1"), part=np.concatenate(part).astype("<u2"), names=np.array(names))
+
+
+def write_mesh(path, parts, hull, relief=None, overview=None):
+    """The writer for the monuments. `parts`: {name: [(triangles (M, 3, 3) in model metres, "#rrggbb"), ...]}; `hull`: outline of the site;
+    `relief`: (x0, y0, step, z (rows = y)) ground heights for the town terrain, NaN = keep the terrain; `overview`: lighter parts for the
+    overview (a scan needs them: all its triangles are small). The same input gives the same bytes."""
+    data = _arrays(parts)
+    data["hull"] = np.round(np.asarray(hull, float), 2)
     if relief is not None:
         data.update(relief_x0y0step=np.array(relief[:3], float), relief_z=np.round(relief[3], 2).astype("<f4"))
+    if overview is not None:
+        data.update({"overview_" + k: v for k, v in _arrays(overview).items()})
     np.savez_compressed(path, **data)
 
 
@@ -71,19 +78,26 @@ def patch_relief(meshes, elev, half_x, half_y, cell):
     return elev
 
 
+def _model(d, pre, m, elevation0):
+    parts, rgb = Parts(), d[pre + "rgb"]
+    for i, name in enumerate(d[pre + "names"]):
+        here = d[pre + "part"] == i
+        for c in np.unique(rgb[here], axis=0):
+            parts.add(str(name), d[pre + "tri"][here & (rgb == c).all(1)].astype(float), "#%02x%02x%02x" % tuple(c))
+    model = Model(parts, (*m["shift"], 0.0), m["P"]["elevation_m"] - elevation0)
+    model.unlit_prefix = tuple(m["P"].get("unlit") or ())
+    return model
+
+
 def add_meshes(meshes, buildings, elevation0):
     """Replace the generated buildings of each site by the mesh: the ids in `replaces`, and all that stand inside the site (`clear: false`: only the ids)."""
     for m in meshes:
         P, d = m["P"], m["data"]
-        parts = Parts()
-        for i, name in enumerate(d["names"]):
-            here = d["part"] == i
-            for c in np.unique(d["rgb"][here], axis=0):
-                parts.add(str(name), d["tri"][here & (d["rgb"] == c).all(1)].astype(float), "#%02x%02x%02x" % tuple(c))
-        unlit = tuple(P.get("unlit") or ())
-        model = Model(parts, (*m["shift"], 0.0), P["elevation_m"] - elevation0)
-        model.unlit_prefix = unlit
-        model.overview_skip = OVERVIEW_SKIP
+        model = _model(d, "", m, elevation0)
+        if "overview_tri" in d:
+            model.overview_model = _model(d, "overview_", m, elevation0)
+        else:
+            model.overview_skip = OVERVIEW_SKIP
         ids, site = set(P.get("replaces") or []), m["site"]
         gone = [b for b in buildings if b.osm in ids or b.parent in ids or (P.get("clear", True) and site.contains(b.poly.representative_point()))]
         missing = ids - {b.osm for b in gone} - {b.parent for b in gone}

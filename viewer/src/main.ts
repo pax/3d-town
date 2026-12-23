@@ -14,7 +14,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, readKey, withKey, wrapDeg } from './hash';
+import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, decodeLink, encodeHash, readKey, withKey, wrapDeg } from './hash';
 import type { FriendsLayer } from './friends';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
@@ -33,6 +33,8 @@ import { sceneSides } from './types';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, NamedView, Overlay, ViewState } from './types';
 import './style.css';
+
+const ORTHO_FADE_MS = 700; // the ground photo comes in over this time
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const log = (...a: unknown[]): void => {
@@ -230,6 +232,7 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
+  Object.assign(initial, decodeLink(location.hash, m.default_layers));      // the layers that the scene opens with, for a link that names none (contract v2.48)
   // An area scene (contract v2.31): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
   let trails: Trails | null = null;
   if (m.kind === 'area' && m.files.routes) {
@@ -467,7 +470,7 @@ async function start(): Promise<void> {
   const writeHash = (): void => {
     clearTimeout(hashTimer);
     hashTimer = 0;
-    history.replaceState(null, '', `#${withKey(encodeHash(currentState()), readKey(location.hash))}`);
+    history.replaceState(null, '', `#${withKey(encodeHash(currentState(), !!m.default_layers?.length), readKey(location.hash))}`);
     updateLocate();
   };
   const scheduleHash = (): void => {
@@ -511,13 +514,17 @@ async function start(): Promise<void> {
   const fvLimit = Number(new URLSearchParams(location.search).get('fvb') ?? FIRST_VIEW_BYTES);
   let firstView = true;
   let firstViewTimer = 0;
+  let firstViewLoaded = (): void => {};
+  /** Resolves when the tiles of the first screen have loaded, or at the first input: the ground photo waits for it. */
+  const firstViewDone = new Promise<void>((done) => (firstViewLoaded = done));
   /** Start the idle wait when the tiles of the first screen have loaded; poll while they load. */
   const armFirstView = (): void => {
-    firstViewTimer = window.setTimeout(() => (settleTimer !== 0 || !town.tiles?.idle ? armFirstView() : (firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS))), 250);
+    firstViewTimer = window.setTimeout(() => (settleTimer !== 0 || !town.tiles?.idle ? armFirstView() : (firstViewLoaded(), (firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS)))), 250);
   };
   const endFirstView = (): void => {
     if (!firstView) return;
     firstView = false;
+    firstViewLoaded();
     clearTimeout(firstViewTimer);
     log('first view over');
     void infoCard.load();
@@ -1081,12 +1088,29 @@ async function start(): Promise<void> {
   }
   /** Put the slider values and the switches of the far-view layers into the shader uniforms, and show the sliders of the layers that are on. */
   let orthoReady = false;
+  const orthoLook = (share = 1): void => setOrthoLook(orthoBox.checked && orthoReady ? (share * fxLevel.ortho) / 100 : 0, 1 - fxLevel.orthoSat / 100, orthoRoofBox.checked);
+  let fadeRun = 0;
+  /** The photo comes in over ORTHO_FADE_MS. Any later change of a layer ends the fade (`applyFx`). */
+  function fadeInOrtho(): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const run = ++fadeRun;
+    let from = 0;      // the clock starts after the first frame, which sends the photo to the graphics card
+    const step = (): void => {
+      if (run !== fadeRun) return;
+      const share = from ? Math.min(1, (performance.now() - from) / ORTHO_FADE_MS) : 0;
+      orthoLook(share);
+      requestRender();
+      if (share < 1) requestAnimationFrame(() => { from ||= performance.now(); step(); });
+    };
+    step();
+  }
   function applyFx(): void {
     if (trails) {
       LOOK.contours.value = contoursBox.checked ? fxLevel.contours / 100 : 0;
       LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
     }
-    setOrthoLook(orthoBox.checked && orthoReady ? fxLevel.ortho / 100 : 0, 1 - fxLevel.orthoSat / 100, orthoRoofBox.checked);
+    fadeRun++;
+    orthoLook();
     town.tiles?.setPhotos(orthoBox.checked && orthoReady);
     fxRows.contours.hidden = !contoursBox.checked;
     fxRows.relief.hidden = !reliefBox.checked;
@@ -1118,6 +1142,8 @@ async function start(): Promise<void> {
     syncLayerState();
     scheduleHash();
     if (on) {
+      await firstViewDone;      // the map first, then the photo
+      if (!orthoBox.checked) return;
       const [x0, y0, x1, y1] = file.box ?? [-sceneW / 2, -sceneD / 2, sceneW / 2, sceneD / 2]; // local box (y north): scene z = -north
       orthoLoad ??= loadOrtho(`${root}${townId}/${file.path}?v=${encodeURIComponent(m.built)}`, [x0!, -y1!, x1!, -y0!]);
       try {
@@ -1133,8 +1159,10 @@ async function start(): Promise<void> {
       }
     }
     if (orthoBox.checked !== on) return; // the switch changed while the photo loaded
+    const appears = on && !orthoReady;
     orthoReady = on;
     applyFx();
+    if (appears) fadeInOrtho();
     syncLayerState();
     renderer.shadowMap.needsUpdate = true;      // the trees that the photo hides cast no shadow
     requestRender();
@@ -1400,7 +1428,7 @@ async function start(): Promise<void> {
   const shareLink = async (): Promise<void> => {
     writeHash();
     const link = new URL(location.href);
-    link.hash = encodeHash(currentState()); // never with the key of the friends layer
+    link.hash = encodeHash(currentState(), !!m.default_layers?.length); // never with the key of the friends layer
     const url = link.href;
     try {
       await navigator.clipboard.writeText(url);
@@ -1632,7 +1660,7 @@ async function start(): Promise<void> {
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('hashchange', () => {
-    const h = decodeHash(location.hash);
+    const h = decodeLink(location.hash, m.default_layers);
     if (h.town && h.town !== townId) {
       location.reload();
       return;

@@ -1,0 +1,19 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/corvin/build.py <work folder>
+corvin-castle:
+  name: Castelul Corvinilor
+  mesh: corvin-castle.npz
+  osm: way/1327914056
+  replaces: [way/253868802, way/253875243, way/253875244, way/253875245, way/253876966, way/253876968, way/253876969, way/253876970, way/253876971, way/253889752, way/253889753, way/253889754, way/253898597, way/253898599, way/253898600, way/253898601]
+  east: 335854.18        # EPSG:3844 of the model origin
+  north: 474352.39
+  elevation_m: 264.5     # height above sea level of z = 0 of the model: the court, from GEDTM30 around the scan
+  height_m: 46.8         # the tip of the gate tower above the court
+  eave_m: 21.5           # its eave
+  credits:
+    - name: "Corvin Castle (3D scan)"
+      release: "Sketchfab 283d96b4a33a46908b6eddab26f4e4d8"
+      licence: CC BY 4.0
+      licence_url: https://creativecommons.org/licenses/by/4.0/
+      credit: "“Corvin Castle” by 333DDD, CC BY 4.0"
+      url: https://sketchfab.com/3d-models/corvin-castle-283d96b4a33a46908b6eddab26f4e4d8
+      changes: "levelled, scaled, placed, cut and simplified; one colour for each triangle"

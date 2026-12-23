@@ -55,3 +55,11 @@ def test_relief_sets_only_the_known_nodes(town):
 def test_outside_or_missing(town, tmp_path):
     assert load_meshes(town / "meshes.yaml", 1000, 2000, box(-15, -15, 15, 15)) == []
     assert load_meshes(tmp_path / "none.yaml", 0, 0) == []
+
+
+def test_the_overview_can_have_its_own_lighter_parts(town):
+    write_mesh(town / "m.npz", PARTS, HULL, overview={"wall": [(TRI * 2, "#102030")]})
+    model = add_meshes(load_meshes(town / "meshes.yaml", 1000, 2000), [_b(2, "way/1", 45)], 90.0)[0].model
+    near, far = model.arrays(unlit=False), model.arrays(unlit=False, overview=True)
+    assert near[0].max(0).tolist() == [24, 16, 0] and far[0].max(0).tolist() == [28, 22, 0] and far[2][0].tolist() == [16, 32, 48]
+    assert model.arrays(unlit=True, overview=True) is None

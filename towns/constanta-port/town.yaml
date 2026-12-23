@@ -14,6 +14,7 @@ eubucco_region: RO22      # NUTS 2 Sud-Est, as Constanța
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools, port-constanta]   # port-constanta (GISint, 966 OSM features of the port; brief 100 follow-up 2)
 terrain: {source: glo30, cell_m: 20}   # GEDTM30 has NoData over the sea (as for Mamaia)
+sea: {breakwater: body}   # brief 110: sloped rock bodies in place of the flat prisms (crest 5 m, assumed); the cranes are in overrides/cranes.yaml
 cover_mpp: 8
 overview_min_area_m2: 300   # measured (brief 100): 150 gives 3.02 MB of first-view files, 300 gives 2.52 MB; the pictures look the same at the home and low views
 eubucco_transfer: true
@@ -28,10 +29,231 @@ eubucco_fill_skip:
     6f6f0cfecad54cac-0: ship and quay crane
     129d3dd04a8a4039-0: ship at the quay
     2b9daffbb65e418c-0: ship at the quay
+    # On land, reviewed on the photo (flown 2017 to 2020), 2026-12-23: nothing stands there, or something that is no building. Neat outlines on open fields stay: they can be newer than the photo.
+    006e25b7a91c4985-0: containers or goods
+    15bd99ce7a6a44a7-0: containers or goods
+    20e19b540a3a49ac-0: containers or goods
+    2464a99a32354b76-0: containers or goods
+    2ecaadc349c343be-0: containers or goods
+    363e10c0dbc74445-0: containers or goods
+    3756388998e14dc6-0: containers or goods
+    3ea1a7f2a65e4f21-0: containers or goods
+    409fe84875cc4be4-0: containers or goods
+    441b19d7a7f5409b-0: containers or goods
+    4b2354e301314584-0: containers or goods
+    55b74f83cb1b4cc4-0: containers or goods
+    5af930c29f5c4745-0: containers or goods
+    63c9ab677c8e4d4e-0: containers or goods
+    680d3f6c8ccc4d39-0: containers or goods
+    6bb4c0b24258401e-0: containers or goods
+    6c01a4bee5ac47b7-0: containers or goods
+    6d5a9267dbd54e93-0: containers or goods
+    73a0b07a37334089-0: containers or goods
+    829d889af5854c23-0: containers or goods
+    8733cc4141b94718-0: containers or goods
+    8bb18e0611a14e1a-0: containers or goods
+    8d74b528dd3b49df-0: containers or goods
+    91469da05e33446f-0: containers or goods
+    925ae2d20b414cda-0: containers or goods
+    ae002bbaf90e40d5-0: containers or goods
+    af59f66a701d4d70-0: containers or goods
+    afd5cabd8c5248a5-0: containers or goods
+    b8445e0cc4a34c16-0: containers or goods
+    ca8da4059f734da8-0: containers or goods
+    d36e0fd2ee9a4198-0: containers or goods
+    db2bfb3173d7422c-0: containers or goods
+    f48d0efe81654a15-0: containers or goods
+    f92f627034e04887-0: containers or goods
+    fc4b43c03cce4388-0: containers or goods
+    ff446aa688744099-0: containers or goods
+    01d2b00623564434-0: empty yard, quay or road
+    01efc0a2d38e413f-0: empty yard, quay or road
+    021bab2f818b406b-0: empty yard, quay or road
+    04287acaf4fe479b-0: empty yard, quay or road
+    045e0e0a67ed4313-0: empty yard, quay or road
+    04c65e1463b74b15-0: empty yard, quay or road
+    04e22d633ab9463c-0: empty yard, quay or road
+    0669fcab32e94157-0: empty yard, quay or road
+    0911446c7b354feb-0: empty yard, quay or road
+    0be894eeaa474ad3-0: empty yard, quay or road
+    106d5a65a1ac433e-0: empty yard, quay or road
+    10f3907307d249d2-0: empty yard, quay or road
+    125bb182faf6487f-0: empty yard, quay or road
+    1356c01a8aab41be-0: empty yard, quay or road
+    1477f6e2c4c94351-0: empty yard, quay or road
+    15fa840026844db2-0: empty yard, quay or road
+    169f3c82c0ad47bf-0: empty yard, quay or road
+    16f9d6aba3eb4ea4-0: empty yard, quay or road
+    17446984b0834ca1-0: empty yard, quay or road
+    1b06393f44a1422c-0: empty yard, quay or road
+    200d755cd1994640-0: empty yard, quay or road
+    240489e2f1ef44a2-0: empty yard, quay or road
+    262bbf45a5614ba5-0: empty yard, quay or road
+    26b6551d9fab47d5-0: empty yard, quay or road
+    290fc22ab7e148c0-0: empty yard, quay or road
+    2a304cd0bf0d4c61-0: empty yard, quay or road
+    2a304cd0bf0d4c61-1: empty yard, quay or road
+    2fcf2c0683e84014-0: empty yard, quay or road
+    306a81d3366f4d7e-0: empty yard, quay or road
+    30cc2abd8b0248c7-0: empty yard, quay or road
+    34c28626ae534c4f-0: empty yard, quay or road
+    362bd4b137494f4c-0: empty yard, quay or road
+    39fb43d934d5472a-0: empty yard, quay or road
+    3b07dbd34b784c93-0: empty yard, quay or road
+    3e5c3f794c274eeb-0: empty yard, quay or road
+    3ee0e73226c74717-0: empty yard, quay or road
+    3f614eba2ead46b2-0: empty yard, quay or road
+    40ca1273ddba4ef1-0: empty yard, quay or road
+    41dbfb0706e94d82-0: empty yard, quay or road
+    458f3ad380074a74-0: empty yard, quay or road
+    4599a964fd354b2d-0: empty yard, quay or road
+    46a14d8e84f14e38-0: empty yard, quay or road
+    47189a22cee14e93-0: empty yard, quay or road
+    49cc4b2eebe146d4-0: empty yard, quay or road
+    4a0c3f7b131b4b75-0: empty yard, quay or road
+    4b86d6a7d9244690-0: empty yard, quay or road
+    4ce46f0e03284fd5-0: empty yard, quay or road
+    4e116a4fe04d491e-0: empty yard, quay or road
+    4fb8c18c092643ec-0: empty yard, quay or road
+    51f8237321314212-0: empty yard, quay or road
+    52fd296929d741d5-0: empty yard, quay or road
+    5691142822b449b2-0: empty yard, quay or road
+    587583d69aac42c6-0: empty yard, quay or road
+    587583d69aac42c6-1: empty yard, quay or road
+    5ac00d38d70f4716-0: empty yard, quay or road
+    60aefcf1d5524714-0: empty yard, quay or road
+    62a3138994a04511-0: empty yard, quay or road
+    68c0aaa1d8a74e8b-0: empty yard, quay or road
+    6b40a3bbde19410e-0: empty yard, quay or road
+    6b88827e007f4905-0: empty yard, quay or road
+    6c9fda35f2e04705-0: empty yard, quay or road
+    70ea757ca2184dc9-0: empty yard, quay or road
+    71b04ec5513b4a79-0: empty yard, quay or road
+    729534c2fa3940b2-0: empty yard, quay or road
+    7350c0dd50794c9d-0: empty yard, quay or road
+    73b96230d78a4231-0: empty yard, quay or road
+    77206e9939df4949-0: empty yard, quay or road
+    7b4f23cc50ee487d-0: empty yard, quay or road
+    7e0c2e4f040942d6-0: empty yard, quay or road
+    7f1c42aee69a4f98-0: empty yard, quay or road
+    7f57a692073849ef-0: empty yard, quay or road
+    7faf9b714f004cf4-0: empty yard, quay or road
+    804b53afff9a472b-0: empty yard, quay or road
+    808653009a3b43fb-0: empty yard, quay or road
+    83de4237a3a744e6-0: empty yard, quay or road
+    8502eed1fcee4694-0: empty yard, quay or road
+    85ab269d479b4f49-0: empty yard, quay or road
+    85e4636559c441f1-0: empty yard, quay or road
+    873ceee88091498d-0: empty yard, quay or road
+    8bb0d6b7874847b3-0: empty yard, quay or road
+    8c4766cccd9a4743-0: empty yard, quay or road
+    8c9055ba732a4ca0-0: empty yard, quay or road
+    8d644ad5fefc4309-0: empty yard, quay or road
+    8ed7a5dce270458f-0: empty yard, quay or road
+    8ede872829ea40f7-0: empty yard, quay or road
+    8ef82ef7e9f44458-0: empty yard, quay or road
+    94808ba866d449cf-0: empty yard, quay or road
+    951200ca98e74f62-0: empty yard, quay or road
+    96bcd4de09b9462c-0: empty yard, quay or road
+    984bf8b552fd4bf7-0: empty yard, quay or road
+    9a53a6f832b14b1a-0: empty yard, quay or road
+    a0e972affc7b4c58-0: empty yard, quay or road
+    a0ebbe743abf45bd-0: empty yard, quay or road
+    a2e48f1269204d46-0: empty yard, quay or road
+    a2f029a24cf94cfd-0: empty yard, quay or road
+    a37b1bc51de64165-0: empty yard, quay or road
+    a5658758e0e44302-0: empty yard, quay or road
+    a786bf8f1e9d43aa-0: empty yard, quay or road
+    a93b49cec5134db0-0: empty yard, quay or road
+    ad776b2ab95f4934-0: empty yard, quay or road
+    af73506715bd48f2-0: empty yard, quay or road
+    b37474e7cc514e90-0: empty yard, quay or road
+    b53e36d9dc774966-0: empty yard, quay or road
+    b5a6df409b5e4a19-0: empty yard, quay or road
+    b5ddfd475b14434e-0: empty yard, quay or road
+    b60d3b7b59e646b3-0: empty yard, quay or road
+    b7325f9610834ef5-0: empty yard, quay or road
+    ba1a566c27384144-0: empty yard, quay or road
+    bd55963543fb4f4c-0: empty yard, quay or road
+    be0e828ba8424d71-0: empty yard, quay or road
+    c0b7a7768a7e490c-0: empty yard, quay or road
+    c3d00c36c7624d93-0: empty yard, quay or road
+    c8ff077a9aba4dbe-0: empty yard, quay or road
+    cc788455f83c4a89-0: empty yard, quay or road
+    cd4edf4666764f22-0: empty yard, quay or road
+    d40c931650ca4bec-0: empty yard, quay or road
+    d70b6271cd0b4472-0: empty yard, quay or road
+    dc6d396cfcd44604-0: empty yard, quay or road
+    dde8088564734c7c-0: empty yard, quay or road
+    de8d1b0229744da3-0: empty yard, quay or road
+    e08447ba2fe94e01-0: empty yard, quay or road
+    e425fd25d98b47a0-0: empty yard, quay or road
+    e5299e88121245a5-0: empty yard, quay or road
+    e563800decc34127-0: empty yard, quay or road
+    e63851e053a946a3-0: empty yard, quay or road
+    e70b88288230458c-0: empty yard, quay or road
+    e8636d4c5e454408-0: empty yard, quay or road
+    e903886a4f2143ef-0: empty yard, quay or road
+    efa281c051454961-0: empty yard, quay or road
+    efe647f886e44304-0: empty yard, quay or road
+    f0adbbf528ba458a-1: empty yard, quay or road
+    f4bcbe9cc7ce4a3b-0: empty yard, quay or road
+    f5053cf33976463a-0: empty yard, quay or road
+    f6aec247d4964ca3-0: empty yard, quay or road
+    f91570e4fe9243df-0: empty yard, quay or road
+    fca719effb254ac4-0: empty yard, quay or road
+    fd3758b3ea004458-0: empty yard, quay or road
+    fd6ebf5a3bca4b68-0: empty yard, quay or road
+    022348f20b814177-0: vehicles
+    18289a4094de41b4-0: vehicles
+    1bad8e35de8e4d27-0: vehicles
+    30ccddfaf323420b-0: vehicles
+    52287ed96da84478-0: vehicles
+    53ba65de504543d1-0: vehicles
+    7a5da8ccf2de427c-0: vehicles
+    a7fd5e83354b4f83-0: vehicles
+    aca6e979020a4b31-0: vehicles
+    ca25d94896da43f2-0: vehicles
+    ca97818b71c94760-0: vehicles
+    d764e44c7f3f4a04-0: vehicles
+    de42123282144d01-1: vehicles
+    f3d0f77f335345ae-0: vehicles
+    062813e18a5d4d9a-0: crane or its shadow
+    1d6d02da0a224359-0: crane or its shadow
+    3192a3a4199d49aa-0: crane or its shadow
+    6fecc41a30674b9c-0: crane or its shadow
+    92718f668f3b4f6b-0: crane or its shadow
+    93a337233d2c4bd8-0: crane or its shadow
+    e3fda2afaeb94349-0: crane or its shadow
+    0d7c5b1f9f7b430c-0: sports pitch, park or square
+    1b32d9da8c4e4c5c-0: sports pitch, park or square
+    1dd167ef12ac460f-0: sports pitch, park or square
+    2e19baa45f6649b0-0: sports pitch, park or square
+    322bcef4893f450a-0: sports pitch, park or square
+    3527b4ffb643410a-0: sports pitch, park or square
+    66f4fceaf244499f-0: sports pitch, park or square
+    7aa74c91ba214bf9-0: sports pitch, park or square
+    9c1fb7b3ca5c46a9-0: sports pitch, park or square
+    ae43976cc219493a-0: sports pitch, park or square
+    bab8a8fa886e48b5-0: sports pitch, park or square
+    bc2d1c06f5ac4b4c-0: sports pitch, park or square
+    c625129ad96d48dd-0: sports pitch, park or square
+    66c7b5a399ab41a4-0: garden plot
+    a09c71585dbb454c-0: garden plot
+    bd4632f9deb946a4-0: garden plot
+    cb03466b48594d6b-0: garden plot
+    cb666a45425f4320-0: garden plot
+    50367e38b85b4dc9-0: ragged outline on grass
+    50367e38b85b4dc9-1: ragged outline on grass
+    3e74ca59abc84f91-0: second outline on a tank
+    b79192d267354828-0: second outline on a tank
+    ec793d963f9d496b-0: second outline on a tank
 # Aerial: roof colour only; trees and yard green stay off (the tree stage holds the whole window). The grade is the one of `constanta` (same flight, brief 50): assumed, not measured for this box.
 # `source`: own pin folder for the 9.1 x 15.1 km window; the folder `constanta-port` (the 13 km square) stays.
 aerial: {roof_colour: true, grade: {gain: [0.929, 0.826, 0.87]}, source: constanta-port-v2, ground_photo: true, ground_px_m: 2, ground_grade: neutral, ground_tiles_px_m: 0.5, ground_shift: field}   # ground_photo: layer "Ortofoto" (brief 100 follow-up 2), off in the viewer by default; ground_px_m 2 gives 4,500 x 7,500 px
 # ground_shift field (brief 109): the photo follows a slow shift field (photo strips); one shift for the whole scene left 1 to 2.5 m beside the outlines.
+# Layers of the first view (owner, 2026-12-23): the photo at 70 % with 35 % saturation; no cycle routes, no hill shading. Tokens of the link key `l=`.
+default_layers: [bike, ortho:70, orthosat:35, relief:0]
 # Home view: the camera stands over the sea east of the port and looks west; the whole port (Agigea canal to the old harbour) is in the frame.
 home_camera: {bearing: 270, tilt: 45, zoom: 0.16, target: [-1300, -1300]}
 views:   # contract v2.24; scene x east, z south from the centre (794000, 298500). The old square had its centre 1,000 m further north: z -1,000 for each place.
