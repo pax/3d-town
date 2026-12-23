@@ -480,6 +480,21 @@
       45.614042
     ]
   },
+  "gedtm30_sfantu-gheorghe_window.tif": {
+    "bytes": 9113,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "aeb0e8f76c6f86dde0aee765c3f15de379d1605e364a5e1fd2129fe83d9dc1b6",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.774895,
+      45.859221,
+      25.798309,
+      45.875578
+    ]
+  },
   "gedtm30_sibiu_window.tif": {
     "bytes": 3600,
     "date": "2026-12-10",
@@ -538,6 +553,21 @@
       45.839696,
       25.053197,
       45.855903
+    ]
+  },
+  "gedtm30_targu-mures_window.tif": {
+    "bytes": 8830,
+    "date": "2026-12-23",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "a62e2b7a1bb2d6df0c6734889798507744f8e551cebdb401addfd4b2402d8219",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.548997,
+      46.536657,
+      24.5726,
+      46.552942
     ]
   },
   "gedtm30_timisoara_window.tif": {

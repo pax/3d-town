@@ -7,6 +7,7 @@
   {"id": "oradea", "name": "Oradea"},
   {"id": "sighisoara", "name": "Sighișoara"},
   {"id": "targu-mures", "name": "Târgu Mureș", "draft": true},
+  {"id": "sfantu-gheorghe", "name": "Sfântu Gheorghe", "draft": true},
   {"id": "cluj", "name": "Cluj-Napoca"},
   {"id": "constanta", "name": "Constanța", "related": ["constanta-port", "mamaia"]},
   {"id": "constanta-port", "name": "Constanța — Portul", "kind": "area", "tag": "port"},
