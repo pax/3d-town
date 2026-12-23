@@ -1,0 +1,19 @@
+id: craiova
+name: Craiova
+centre: {lon: 23.79494, lat: 44.31792}   # Piața Mihai Viteazul (way/361929800), brief 114
+size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m, no landmark models. Hanul Cocor (way/753419514) is outside (report 112)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # no natural=wood or landuse=forest in the window (measured, brief 114)
+eubucco_region: RO41
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for Craiova (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 2.5, cx: 30, cz: -140}   # brief 114: Palatul Constantin Mihail (Muzeul de Artă)
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 86.1 %, under 90 % (measured, report 112)
+eubucco_fill: true       # 16.7 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}

@@ -1,16 +1,21 @@
 id: iasi
 name: Iași
-centre: {lon: 27.58029, lat: 47.16645}   # Piața Unirii: mean of the 46 vertices of the OSM place=square polygon
-size_m: 1500         # tiled detailed scene: 3 x 3 tiles of 500 m
-tile_m: 500
+# About 290 m south and 155 m east of Piața Unirii, so that the Palace of Culture (relation/399268) is inside (briefs 112 and 114).
+# Only the university building A (relation/396994) stays outside; it was outside the 1.5 km scene too.
+centre: {lon: 27.58220, lat: 47.16380}
+size_m: 2000         # tiled detailed scene, no context ring
+tile_m: 400          # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles, and 2000 / 500 is 4 (brief 114 asked for 500)
 buffer_m: 0          # a tiled scene has no context ring
-forest: false        # no natural=wood or landuse=forest worth a forest layer in the scene (not set on purpose)
+forest: false        # natural=wood and landuse=forest cover 0.1 % of the window (measured, brief 114)
 eubucco_region: RO21
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 0, tilt: 40, zoom: 2.0, cx: 330, cz: 690}   # brief 114: the Palace of Culture
 terrain: {source: gedtm30}
-eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 23 report)
+eubucco_transfer: false  # one-to-one match of untagged outlines 90.4 %, above the 90 % limit, but close to it (measured, report 112)
+eubucco_fill: true       # 14.5 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 
-# Aerial stage (brief 50): the fit rule now accepts a sharp peak near zero shift (aerial.py FIT_MIN_SHARP).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+# Aerial stage (brief 50). A new source name: the pin `iasi` holds the old 1.5 km window, and a pin never changes.
+aerial: {roof_colour: true, trees: true, yard_green: true, source: iasi-2000}

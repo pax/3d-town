@@ -8,6 +8,7 @@ import time
 import numpy as np
 from pyproj import Transformer
 import shapely
+import shapely.affinity
 from shapely import STRtree, box
 from shapely.ops import transform, unary_union
 import yaml
@@ -42,6 +43,10 @@ TERRAIN_EXTRA_M = 20.0     # terrain reaches this far beyond the context ring
 MIN_PIECE_M2 = 8.0
 MIN_TOWER_M2 = 2.0         # a small tower outline stays from this area (brief 24, rule 5)
 TOWER_OVERLAP_MAX = 0.3   # a tower outline that lies more than this share inside a building is a part of that building: left out
+# brief 113 (`eubucco_fill_roofs: pitched`): which fill outlines become a rectangle
+FILL_RECT_MAX_M2 = 400.0
+FILL_RECT_MIN_FILL = 0.80   # outline area over the area of its minimum rotated rectangle
+FILL_RECT_MAX_CUT = 0.10    # share of the rectangle that other outlines and the scene edge may take
 
 
 def _osm_sort_key(osm, seq, eub_id=""):
@@ -121,13 +126,36 @@ def _group_pieces(final, part_items):
     return parent_name
 
 
-def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
+def _fill_rectangle(poly, blockers, clip):
+    """Brief 113: the clean outline of a compact fill outline, or None. The minimum rotated rectangle, scaled about its centre to
+    the area of the outline, without what lies on `blockers` or outside `clip`."""
+    if poly.interiors or poly.area > FILL_RECT_MAX_M2:
+        return None
+    mrr = poly.minimum_rotated_rectangle
+    if poly.area < FILL_RECT_MIN_FILL * mrr.area:
+        return None
+    k = (poly.area / mrr.area) ** 0.5
+    rect = shapely.affinity.scale(mrr, k, k, origin=mrr.centroid)
+    near = np.array(blockers, dtype=object)
+    near = near[shapely.intersects(near, rect)] if len(near) else near
+    free = rect.difference(shapely.union_all(near)) if len(near) else rect
+    pieces = repair(free.intersection(clip), MIN_PIECE_M2)
+    best = max(pieces, key=lambda p: p.area, default=None)
+    if best is None or rect.area - best.area > FILL_RECT_MAX_CUT * rect.area:
+        return None
+    return best
+
+
+def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844", pitched_blockers=None):
     """Items for EUBUCCO rows that overlap no OSM building (heights.eubucco_only). The outline is the
-    machine outline, simplified; the roof is flat (rough outlines do not carry a roof model)."""
+    machine outline, simplified; the roof is flat (rough outlines do not carry a roof model).
+    `pitched_blockers` (brief 113): the OSM outlines and parts in local metres. With it, a compact outline becomes a rectangle
+    without a `roof:shape` tag, so that the rules of roofs.md choose its roof. None: no change."""
     back = Transformer.from_crs(3035, crs, always_xy=True)
     hcx, hcy = halves(half_ctx)
     clip = box(-hcx, -hcy, hcx, hcy)
-    items = []
+    items, n_rect = [], 0
+    blockers = None if pitched_blockers is None else list(pitched_blockers)
     for j in eubucco_only(osm_polys_3035, rows):
         r = rows[j]
         g = shapely.transform(r["geom"], lambda c: np.column_stack(back.transform(c[:, 0], c[:, 1])) - [e0, n0])
@@ -137,14 +165,23 @@ def _eubucco_fill(rows, osm_polys_3035, e0, n0, half_ctx, crs="EPSG:3844"):
             if abs(rp.x) > hcx or abs(rp.y) > hcy:
                 continue
             for k, piece in enumerate(repair(q.intersection(clip), MIN_PIECE_M2)):
+                tags = {"building": "yes", "roof:shape": "flat"}
+                if blockers is not None:
+                    rect = _fill_rectangle(piece, blockers, clip)
+                    if rect is not None:
+                        piece, tags = rect, {"building": "yes"}
+                        n_rect += 1
+                    blockers.append(piece)
                 items.append({
-                    "osm": None, "eub_id": r["id"], "tags": {"building": "yes", "roof:shape": "flat"}, "poly": piece,
+                    "osm": None, "eub_id": r["id"], "tags": tags, "poly": piece,
                     "levels": None, "eave_hint": None, "height_m": float(np.clip(r["height"], MIN_H, MAX_H)),
                     "height_method": "eubucco_estimate",
                     "height_source": {"dataset": "EUBUCCO v0.2", "id": r["id"], "interval_m": r["interval"],
                                       "source": r["source"], "footprint": "EUBUCCO, no OSM building"},
                     "source": {"dataset": "EUBUCCO v0.2", "id": r["id"]}})
     log.info("EUBUCCO fill: %d footprints added", len(items))
+    if blockers is not None:
+        log.info("EUBUCCO fill roofs: %d of %d outlines became rectangles", n_rect, len(items))
     return items
 
 
@@ -229,6 +266,8 @@ def _build_town(town_yaml, out_dir, cfg):
         raise ValueError("heights.source eubucco needs `eubucco_region` (the NUTS 2 code); set heights: {source: none} outside the EUBUCCO area")
     if height_source == "none" and (cfg.get("eubucco_fill") or cfg.get("eubucco_transfer")):
         raise ValueError("eubucco_fill and eubucco_transfer need heights.source eubucco")
+    if "eubucco_fill_roofs" in cfg and (cfg["eubucco_fill_roofs"] != "pitched" or not cfg.get("eubucco_fill")):
+        raise ValueError(f"eubucco_fill_roofs must be pitched and needs eubucco_fill: true, not {cfg['eubucco_fill_roofs']!r}")
     sea_level = float((cfg.get("sea") or {}).get("level_m", sea_mod.SEA_LEVEL_M))
     if crs != "EPSG:3844" and (cfg.get("aerial") or {}).get("roof_colour"):
         raise ValueError("the aerial stage reads a Romanian service in EPSG:3844: it needs crs EPSG:3844")
@@ -309,7 +348,8 @@ def _build_town(town_yaml, out_dir, cfg):
              sum(n > 1 for n in shared.values()), sum(n for n in shared.values() if n > 1))
     # eubucco_fill: EUBUCCO footprints that overlap no OSM building enter the scene (brief 14). Off by default.
     if cfg.get("eubucco_fill"):
-        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx, crs)
+        final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx, crs,
+                               pitched_blockers=[o["poly"] for o in outlines + part_items] if "eubucco_fill_roofs" in cfg else None)
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
@@ -372,6 +412,10 @@ def _build_town(town_yaml, out_dir, cfg):
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
         cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"))
+    if "eubucco_fill_roofs" in cfg:      # brief 113: an irregular fill outline loses the flat tag only under a trusted tile colour
+        for b in buildings:
+            if b.osm is None and b.source and b.aerial and b.aerial.method == "trusted" and b.aerial.family in ("red", "brown"):
+                b.tags.pop("roof:shape", None)
 
     # surfaces
     def merged(key):
@@ -548,7 +592,7 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     return out
 
 
-def eubucco_changes(buildings):
+def eubucco_changes(buildings, fill_roofs=False):
     """The EUBUCCO `changes` text from the counts of the build (contract v2.22). A part with a count of 0 is left out.
     "The footprints are not used" appears only when the build added no EUBUCCO footprint."""
     matched = sum(b.height_method == "eubucco_estimate" and b.osm is not None for b in buildings)
@@ -559,6 +603,8 @@ def eubucco_changes(buildings):
                                              ("amprente adăugate fără clădire OSM", added)) if n]
     if not added:
         parts.append("amprentele nu sunt folosite")
+    elif fill_roofs:      # contract v2.50
+        parts.append("amprentele adăugate compacte devin dreptunghiuri cu aceeași suprafață")
     text = "; ".join(parts)
     return text[0].upper() + text[1:]
 
@@ -580,7 +626,7 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
         credit.append(
             {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
              "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
-             "changes": eubucco_changes(buildings)})
+             "changes": eubucco_changes(buildings, "eubucco_fill_roofs" in cfg)})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",

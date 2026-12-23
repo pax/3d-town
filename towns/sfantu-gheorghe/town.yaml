@@ -1,0 +1,25 @@
+id: sfantu-gheorghe
+name: Sfântu Gheorghe
+centre: {lon: 25.78660, lat: 45.86740}   # 140 m north of Piața Libertății (OSM way 998689473), so that the castle church (way 143059483) is not at the edge (report 112)
+size_m: 1500         # 3 x 3 tiles of 500 m (brief 114)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO12   # Covasna county
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+# The ring wall of the castle church (2 ways barrier=city_wall). Height and thickness are assumed; no source read.
+walls: {height_m: 5.0, thickness_m: 1.5, colour: "#968C7C"}
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 2.3, cx: 0, cz: 120}   # Piața Libertății with the theatre and the museums
+terrain: {source: gedtm30}
+eubucco_transfer: true   # 46.2 % of the untagged outlines match one to one, under 90 % (measured, report 112)
+eubucco_fill: true       # 10.7 % of the EUBUCCO area has no OSM building, a borderline value (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
+# Brief 114: EUBUCCO footprints on the central squares that are tents or nothing (reviewed against the pinned orthophoto).
+eubucco_fill_skip:
+  ids:
+    "7314a17694754d2c-0": "open paving on Piața Mihai Viteazul"
+    "98a6eac1b5df4793-0": "tents on Piața Libertății"
+    "a5a4c41b24104f37-0": "open paving on Piața Libertății"
+aerial: {roof_colour: true, trees: true, yard_green: true}

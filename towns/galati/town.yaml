@@ -1,0 +1,34 @@
+id: galati
+name: Galați
+centre: {lon: 28.05406, lat: 45.43570}   # Palatul Poștei (way/1149448658), brief 114
+size_m: 2000         # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles. The Episcopal Cathedral (way/850587438) and the Saligny silo are outside (report 112)
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # natural=wood and landuse=forest cover 0.0 % of the window (measured, brief 114)
+eubucco_region: RO22
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 0, tilt: 40, zoom: 2.3, cx: 0, cz: 0}   # brief 114: Palatul Poștei (way/1149448658)
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 28.7 %, under 90 % (measured, report 112)
+eubucco_fill: true       # 34.0 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
+# Brief 114: machine outlines on squares, road areas and parks that are no building (reviewed against the pinned orthophoto).
+eubucco_fill_skip:
+  on_water: true      # brief 114: 29 machine outlines lie on water (report 112)
+  ids:
+    "a4b5be6e243a4538-0": "street pavement"
+    "4af5baa3bcfe439b-0": "market stall canopy"
+    "063cf93ea29c453c-0": "market stall canopy"
+    "ba844905cac94570-0": "market stall canopy"
+    "a03600aa68574acf-0": "market stall canopy"
+    "a03600aa68574acf-1": "row of market stall canopies"
+    "fc7566402ec644fd-0": "open asphalt with a booth"
+    "276fc14ad1604c77-0": "ornamental paving"
+    "96e025c23c524ac3-0": "road crossing"
+    "d88581d3c6ca4536-0": "park, no roof"
+    "a893f13c7fb54ee7-0": "road"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}

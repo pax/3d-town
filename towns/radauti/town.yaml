@@ -1,0 +1,24 @@
+id: radauti
+name: Rădăuți
+centre: {lon: 25.91642, lat: 47.84510}   # Piața Unirii (way/24379790), brief 114
+size_m: 1500         # 3 x 3 tiles of 500 m. Biserica Sf. Ilie (way/456109956) is outside (report 112)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # natural=wood and landuse=forest cover 0.3 % of the window (measured, brief 114)
+eubucco_region: RO21
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town (brief 114)
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 2.5, cx: 80, cz: 220}   # brief 114: Mânăstirea Bogdana (way/328014654) and the Primăria
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 49.9 %, under 90 % (measured, report 112)
+eubucco_fill: true       # 49.7 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
+
+# Brief 114: machine outlines on squares, road areas and parks that are no building (reviewed against the pinned orthophoto).
+eubucco_fill_skip:
+  ids:
+    "9ed3b09b0b4e4494-0": "trees only"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}

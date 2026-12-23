@@ -10,7 +10,7 @@ sf_maria_regina:
   outline: way/165812504
   frame_part: way/165812504
   suppress: [way/165812504]
-  expect: {area_m2: 1044.9, angle_deg: 25.51, angle_tol_deg: 10, axis_fold: 90, centroid: [218.71, -667.92]}
+  expect: {area_m2: 1044.9, angle_deg: 25.51, angle_tol_deg: 10, axis_fold: 90, centroid: [64.31, -378.18]}
   floor_m: 2.6            # spec 5.2: terrain at the centroid minus z_base
   height_m: 36.0          # published 36 m (ro Wikipedia, one source); photos give 30.5 m at the front plane (a lower bound), +-3 m
   eave_m: 12.8            # the cornice, published

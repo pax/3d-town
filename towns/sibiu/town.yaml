@@ -1,14 +1,72 @@
 id: sibiu
 name: Sibiu
 centre: {lon: 24.151778, lat: 45.796690}   # Piața Mare: centroid of OSM way 24536785 (place=square, highway=pedestrian)
-size_m: 500          # the detailed scene is a square of this side
-buffer_m: 150        # context ring: buildings as plain grey volumes, terrain apron
+size_m: 1500         # brief 114: replaces the 500 m scene. 3 x 3 tiles of 500 m. Holds Piața Cibin, Turnul cu Pulbere, Bastionul Haller and Teatrul Radu Stanca (report 112)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
 eubucco_region: RO12
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+# Town walls (1.9 km of wall ways in the window, report 112): the OSM lines barrier=city_wall. Height and thickness are assumed, as in Sighișoara; no source read.
+walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
-thumb_camera: {bearing: 30, tilt: 50, zoom: 1.7}   # brief 72: less grey buffer
+thumb_camera: {bearing: 30, tilt: 45, zoom: 2.8, cx: -90, cz: -80}   # the Evangelical cathedral and Piața Mare
 terrain: {source: gedtm30}   # gedtm30 (default) or glo30; see docs/specs/terrain.md
+# eubucco_transfer off: 94.9 % of the untagged outlines match one to one. eubucco_fill on: 11.1 % of the EUBUCCO area has no OSM building, a borderline value (measured, report 112).
+eubucco_fill: true
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
+# Brief 114: EUBUCCO footprints that are terraces, umbrellas or market tents, not buildings. Reviewed against the pinned orthophoto (the squares are empty
+# or hold white covers). Without this the fill puts about 40 small blocks on Piața Mare.
+eubucco_fill_skip:
+  ids:
+    "0bb3893711984f4b-0": "tent or stall on Piața Mare"
+    "0d53d7edfe5047ab-0": "tent or stall on Piața Mare"
+    "0fb0a7dbbb3b4c2d-0": "tent or stall on Piața Mare"
+    "130944fb08374e33-0": "tent or stall on Piața Mare"
+    "19499ae7b7934d19-0": "tent or stall on Piața Mare"
+    "19499ae7b7934d19-1": "tent or stall on Piața Mare"
+    "19499ae7b7934d19-2": "tent or stall on Piața Mare"
+    "19d7af04b4154652-0": "tent or stall on Piața Mare"
+    "19d7af04b4154652-1": "tent or stall on Piața Mare"
+    "220309daceae4e0f-0": "tent or stall on Piața Mare"
+    "273ea77013bd476c-0": "tent or stall on Piața Mare"
+    "273ea77013bd476c-1": "tent or stall on Piața Mare"
+    "273ea77013bd476c-2": "tent or stall on Piața Mare"
+    "2916f58a00694d66-0": "tent or stall on Piața Mare"
+    "30d07aa755ec498a-0": "tent or stall on Piața Mare"
+    "3413dc644c6743d0-0": "tent or stall on Piața Mare"
+    "3c0cd793b20d41b3-0": "tent or stall on Piața Mare"
+    "3c0cd793b20d41b3-1": "tent or stall on Piața Mare"
+    "43089367d46d40fd-0": "tent or stall on Piața Mare"
+    "43adcf1af8e44ab1-0": "tent or stall on Piața Mare"
+    "466c9936095940e1-0": "tent or stall on Piața Mare"
+    "508494ab80204ced-0": "tent or stall on Piața Mare"
+    "62d5dc6f35164c9e-0": "tent or stall on Piața Mare"
+    "794f833071ca4522-0": "tent or stall on Piața Mare"
+    "82230cfca1ad4ccd-1": "tent or stall on Piața Mare"
+    "82d0ad9396f74d6b-0": "tent or stall on Piața Mare"
+    "884fd2e7a70c48bb-0": "tent or stall on Piața Mare"
+    "88ee31f0bf9b48c1-0": "tent or stall on Piața Mare"
+    "a3d1fd6362b14327-0": "tent or stall on Piața Mare"
+    "b16a2e2c01e44515-0": "tent or stall on Piața Mare"
+    "b8748866db1443cd-0": "tent or stall on Piața Mare"
+    "be16e17ee0624e8e-0": "tent or stall on Piața Mare"
+    "c109d6fcbdd041c6-0": "tent or stall on Piața Mare"
+    "c2282e7bd4344abd-0": "tent or stall on Piața Mare"
+    "c9ccf2f1281349db-0": "tent or stall on Piața Mare"
+    "cf214e33f85d4d3f-0": "tent or stall on Piața Mare"
+    "dd7a364ea15b4fb4-0": "tent or stall on Piața Mare"
+    "f291c3683c694b84-0": "tent or stall on Piața Mare"
+    "f689fdc6809742a8-0": "tent or stall on Piața Mare"
+    "69e9aadb8aac47cd-0": "terrace umbrellas in a courtyard"
+    "7c47c44cf1a5468f-0": "terraces on Strada Nicolae Bălcescu"
+    "9109317052674f4e-0": "terraces on Strada Nicolae Bălcescu"
+    "9404e2faffc84fad-0": "terraces on Strada Nicolae Bălcescu"
+    "b786df7bb3a24d23-0": "terraces on Strada Nicolae Bălcescu"
+    "896be0aaa5694cb7-0": "terraces in Piața Mică"
+    "da067e06bb344edd-0": "terraces in Piața Mică"
+    "eeb805bd7efe4a65-0": "terraces in Piața Mică"
 
 # Roof rules (roofs.md section 10). Inside this radius of the centre a tall untagged building keeps a pitched roof:
 # the old core has no flat blocks of 18 m. `keep_pitched` lists more OSM ids (for example [way/24830895]).
@@ -17,4 +75,5 @@ roofs:
   keep_pitched: []
 
 # Aerial stage (brief 36, tuned in brief 38): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+# `source`: the pin `sibiu` holds the old 500 m window and never changes, so the 1.5 km window has its own name.
+aerial: {roof_colour: true, trees: true, yard_green: true, source: sibiu-1500}
