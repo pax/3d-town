@@ -29,3 +29,5 @@ eubucco_fill: true
 eubucco_fill_skip: {on_water: true}
 # Brief 116: roof colour from the MApN photo (window of the 7 x 5 km box plus 50 m). The owner's yes: 2026-12-23.
 aerial: {roof_colour: true}
+
+industry: {tanks: true}   # brief 116: round tank outlines get the tank look; lists: overrides/basins.yaml and overrides/industry.yaml

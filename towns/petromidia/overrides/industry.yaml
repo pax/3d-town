@@ -1,0 +1,246 @@
+# Brief 116: the skyline of Petromidia, reviewed by eye on the MApN orthophoto (2017-2020). Positions are base points, local metres (x east, y north).
+# All heights are estimates: no surveyed height and no independent reference exists. Chimney, flare and cooling tower heights come from shadow lengths
+# with an assumed sun ratio of 1.1 m of shadow for 1 m of height. Sphere, vessel and tank diameters are read from the photo.
+# Left out: 6 of 12 OSM chimney nodes (no stack visible); of the 250 tank and gasometer nodes: {'cannot identify on the photo': 14, 'hidden in the chimney shadow': 3, 'under an earth cover': 1}.
+objects:
+  - {kind: chimney, at: [-435.0, -1385.0], height_m: 130, diameter_m: 11, colour: grey, osm: node/6703910838, source: "MApN photo: mouth, shaft and shadow tip; near OSM node/6703910838", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [-27.0, -402.0], height_m: 115, diameter_m: 13, colour: concrete, source: "MApN photo: mouth, shaft and shadow tip; not in OSM", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [499.0, -697.0], height_m: 80, diameter_m: 7, colour: grey, osm: node/6712153180, source: "MApN photo: mouth and shadow tip; OSM node/6712153180", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [590.0, -1060.0], height_m: 65, diameter_m: 6, colour: grey, osm: node/6707723453, source: "MApN photo: mouth and shadow tip; OSM node/6707723453", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [-761.0, -1351.0], height_m: 30, diameter_m: 9, colour: dark, osm: node/6704005855, source: "MApN photo: mouth, shaft and shadow tip; OSM node/6704005855", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [-182.0, -1649.0], height_m: 9, diameter_m: 3, colour: dark, osm: node/6707746416, source: "MApN photo: short stack; OSM node/6707746416", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: chimney, at: [-175.0, -1653.0], height_m: 9, diameter_m: 3, colour: dark, osm: node/6707746417, source: "MApN photo: short stack; OSM node/6707746417", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: flare, at: [2661.0, 445.0], height_m: 32, diameter_m: 1.2, colour: grey, osm: node/3599959507, source: "MApN photo: lattice stack with a shadow; OSM node/3599959507", assumed: "height_m (shadow length, sun ratio 1.1 assumed), diameter_m"}
+  - {kind: cooling_tower, at: [-255.0, -461.0], height_m: 32, diameter_m: 36, colour: concrete, osm: way/713146969, source: "OSM outline (position, diameter) and MApN photo (height from the shadow)", assumed: "height_m (shadow length, sun ratio 1.1 assumed)"}
+  - {kind: vessel, at: [-1104.9, -2273.8], height_m: 10, diameter_m: 10, colour: dark, osm: node/6710362949, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-1094.6, -2279.1], height_m: 10, diameter_m: 10, colour: dark, osm: node/6710362950, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-910.5, -2177.2], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406848, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-906.5, -2171.0], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406849, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-902.7, -2165.1], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406850, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-889.9, -2144.5], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406851, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-887.0, -2138.6], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406852, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-883.2, -2132.2], height_m: 5, diameter_m: 4, length_m: 20, bearing: 117, colour: white, osm: node/6710406853, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [-638.7, -1191.4], height_m: 5, diameter_m: 4, colour: white, osm: node/6710441993, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-591.9, -1703.2], height_m: 4, diameter_m: 3.5, colour: white, osm: node/6704081949, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-589.9, -1699.6], height_m: 4, diameter_m: 3.5, colour: white, osm: node/6704081950, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-117.1, -1437.1], height_m: 9, diameter_m: 8, colour: rust, osm: node/6710752272, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-108.2, -1419.6], height_m: 9, diameter_m: 8, colour: rust, osm: node/6710752273, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-104.1, -1444.6], height_m: 9, diameter_m: 8, colour: rust, osm: node/6710752274, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-384.8, -1225.9], height_m: 6, diameter_m: 5, colour: rust, osm: node/6715893518, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-379.3, -1229.0], height_m: 6, diameter_m: 5, colour: rust, osm: node/6715893519, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-400.4, -1281.8], height_m: 8, diameter_m: 6.5, colour: concrete, osm: node/6715893520, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-392.7, -1286.5], height_m: 8, diameter_m: 6.5, colour: white, osm: node/6715893521, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-393.5, -1253.8], height_m: 8, diameter_m: 6.5, colour: concrete, osm: node/6715893525, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-386.1, -1258.1], height_m: 8, diameter_m: 6.5, colour: rust, osm: node/6715893526, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-377.5, -1263.7], height_m: 8, diameter_m: 6.5, colour: rust, osm: node/6715893527, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-393.5, -1269.7], height_m: 8, diameter_m: 6.5, colour: rust, osm: node/6715893528, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-385.6, -1274.3], height_m: 8, diameter_m: 6.5, colour: rust, osm: node/6715893529, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-538.5, -1017.0], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472356, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-532.2, -1007.2], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472357, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-528.0, -1023.8], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472358, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-521.2, -1013.1], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472359, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-515.8, -1031.1], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472360, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-510.1, -1020.5], height_m: 9, diameter_m: 7.5, colour: white, osm: node/6707472361, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-46.1, -741.3], height_m: 9, diameter_m: 8, colour: white, osm: node/6707790907, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-34.9, -736.2], height_m: 8, diameter_m: 8, colour: rust, osm: node/6707790908, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-52.8, -728.0], height_m: 9, diameter_m: 8, colour: white, osm: node/6707790909, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-63.0, -747.2], height_m: 9, diameter_m: 11, colour: white, osm: node/6707790910, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-49.0, -755.6], height_m: 9, diameter_m: 8, colour: white, osm: node/6707790911, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-206.4, -469.8], height_m: 6, diameter_m: 4.5, colour: concrete, osm: node/6707710777, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-209.2, -461.6], height_m: 6, diameter_m: 4.5, colour: white, osm: node/6707710778, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-205.6, -454.7], height_m: 6, diameter_m: 4.5, colour: white, osm: node/6707710779, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-202.0, -462.8], height_m: 6, diameter_m: 4.5, colour: white, osm: node/6707710780, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-198.0, -456.0], height_m: 6, diameter_m: 4.5, colour: grey, osm: node/6707710781, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-201.0, -468.3], height_m: 6, diameter_m: 4.5, colour: concrete, osm: node/6707710782, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-196.8, -461.5], height_m: 6, diameter_m: 4.5, colour: white, osm: node/6707710783, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-192.9, -454.4], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707710784, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-199.7, -534.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731213, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-197.3, -530.6], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731214, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-194.4, -526.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731215, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-192.5, -521.8], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731216, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-189.7, -517.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731217, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-187.2, -513.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731218, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-184.3, -509.0], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731219, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-182.1, -504.6], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731220, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-179.6, -500.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731221, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-177.0, -496.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731222, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-174.5, -491.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731223, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-171.9, -487.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731224, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-169.2, -483.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731225, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-166.5, -478.8], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707731226, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-177.5, -472.0], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732673, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-179.6, -475.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732674, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-182.1, -479.8], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732675, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-184.5, -483.4], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732676, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-186.7, -487.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732677, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-189.1, -491.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732678, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-191.3, -495.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732679, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-193.4, -498.6], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732680, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-195.9, -502.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732681, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-220.7, -526.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732682, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-212.6, -530.8], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732683, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-209.7, -526.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707732684, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-192.2, -539.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707743526, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-199.1, -490.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748993, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-196.9, -486.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748994, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-194.4, -482.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748995, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-192.5, -478.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748996, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-190.2, -475.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748997, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-187.7, -470.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748998, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-185.6, -467.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707748999, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-153.3, -517.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751646, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-179.4, -518.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751647, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-176.6, -513.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751648, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-174.0, -509.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751649, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-171.6, -505.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751650, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-169.0, -500.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751651, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-166.1, -496.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751652, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-164.2, -492.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751653, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-161.3, -487.9], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751654, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-158.6, -483.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707751655, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-207.3, -522.0], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707756685, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-205.1, -518.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707756686, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-203.0, -514.5], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707756687, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-200.5, -510.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707756688, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-198.2, -506.3], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707756689, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-220.2, -564.4], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767561, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-216.5, -566.1], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767562, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-213.3, -568.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767563, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-210.5, -564.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767564, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-209.2, -570.4], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767565, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-207.0, -566.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707767566, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-92.0, -496.8], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840446, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-129.1, -510.4], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840447, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-118.1, -515.7], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840448, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-108.1, -522.0], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840449, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-143.4, -532.0], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840450, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-132.4, -538.3], height_m: 9, diameter_m: 9, colour: white, osm: node/6707840451, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-123.6, -490.4], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889204, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-119.7, -492.3], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889205, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-109.3, -499.2], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707889206, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-100.9, -504.7], height_m: 4, diameter_m: 2.5, colour: white, osm: node/6707889207, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-97.4, -505.8], height_m: 4, diameter_m: 2.5, colour: white, osm: node/6707889208, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-125.4, -496.0], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889209, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-127.0, -500.1], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889210, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-123.7, -501.7], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889211, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-121.5, -497.6], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889212, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-120.1, -503.5], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889213, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-117.8, -499.7], height_m: 10, diameter_m: 3, colour: dark, osm: node/6707889214, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-225.8, -480.8], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707890759, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [-215.8, -486.7], height_m: 5, diameter_m: 3.6, colour: white, osm: node/6707890760, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [151.3, -1642.9], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: white, osm: node/6712199798, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [158.3, -1644.8], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: rust, osm: node/6712199799, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [164.6, -1648.3], height_m: 4, diameter_m: 3, length_m: 12, bearing: 30, colour: rust, osm: node/6712199800, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: sphere, at: [235.6, -1612.4], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924937, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [247.7, -1591.3], height_m: 15.5, diameter_m: 14, colour: white, osm: node/6703924938, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [256.8, -1625.2], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924939, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [270.0, -1603.5], height_m: 15.5, diameter_m: 14, colour: rust, osm: node/6703924940, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [218.5, -1597.8], height_m: 4, diameter_m: 3, length_m: 10, bearing: 30, colour: rust, osm: node/6703954854, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [232.6, -1575.1], height_m: 4, diameter_m: 3, length_m: 10, bearing: 30, colour: white, osm: node/6703954855, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [182.9, -1586.0], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959735, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [186.8, -1579.0], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959736, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [190.7, -1572.2], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959737, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [194.7, -1565.9], height_m: 4.6, diameter_m: 3.6, length_m: 16, bearing: 116, colour: rust, osm: node/6703959738, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: sphere, at: [276.4, -1544.4], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703930969, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [297.9, -1556.9], height_m: 14.5, diameter_m: 13, colour: concrete, osm: node/6703930970, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [310.2, -1535.2], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941865, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [323.3, -1513.8], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941866, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [289.3, -1523.2], height_m: 14.5, diameter_m: 13, colour: concrete, osm: node/6703945796, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [301.3, -1501.8], height_m: 14.5, diameter_m: 13, colour: white, osm: node/6703945797, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [269.0, -1481.9], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703931079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [247.2, -1469.3], height_m: 14.5, diameter_m: 13, colour: white, osm: node/6703931080, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [256.2, -1503.6], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941029, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [234.9, -1490.7], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703941030, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [221.5, -1512.5], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703942078, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [243.5, -1524.4], height_m: 14.5, diameter_m: 13, colour: rust, osm: node/6703942079, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [346.9, -1466.2], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703939555, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [435.3, -1456.6], height_m: 7, diameter_m: 6, colour: grey, osm: node/6712121159, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [446.6, -1463.4], height_m: 7, diameter_m: 6, colour: grey, osm: node/6712121160, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [319.0, -1449.7], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703939554, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [291.7, -1433.0], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703939553, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [348.2, -1401.4], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703942958, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [375.2, -1417.9], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703942959, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: sphere, at: [320.3, -1384.9], height_m: 17.5, diameter_m: 16, colour: white, osm: node/6703942957, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [253.3, -1311.3], height_m: 6, diameter_m: 4.5, colour: rust, osm: node/6707527574, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [246.8, -1321.8], height_m: 6, diameter_m: 4.5, colour: grey, osm: node/6707527575, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [243.6, -1327.6], height_m: 6, diameter_m: 4.5, colour: rust, osm: node/6707527576, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [240.3, -1331.9], height_m: 6, diameter_m: 4.5, colour: dark, osm: node/6707527577, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [250.4, -1315.7], height_m: 6, diameter_m: 4.5, colour: rust, osm: node/6707527578, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [226.3, -1319.9], height_m: 6, diameter_m: 7, colour: white, osm: node/6710766038, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [142.9, -1307.1], height_m: 7, diameter_m: 6, colour: rust, osm: node/6710755098, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [148.3, -1296.8], height_m: 7, diameter_m: 6, colour: rust, osm: node/6710755099, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [155.0, -1287.4], height_m: 7, diameter_m: 6, colour: concrete, osm: node/6710755100, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [161.4, -1277.5], height_m: 7, diameter_m: 6, colour: concrete, osm: node/6710755101, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [188.0, -1279.7], height_m: 7, diameter_m: 6, colour: rust, osm: node/6710774620, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [413.4, -1168.2], height_m: 9, diameter_m: 8, colour: white, osm: node/6712122343, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [420.6, -1156.2], height_m: 9, diameter_m: 8, colour: white, osm: node/6712122344, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [426.6, -1145.6], height_m: 9, diameter_m: 8, colour: white, osm: node/6712122345, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [432.9, -1134.7], height_m: 9, diameter_m: 8, colour: dark, osm: node/6712122346, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [439.9, -1122.5], height_m: 9, diameter_m: 8, colour: rust, osm: node/6712122347, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [447.8, -1112.1], height_m: 9, diameter_m: 8, colour: concrete, osm: node/6712122348, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [429.7, -1098.7], height_m: 9, diameter_m: 8, colour: dark, osm: node/6712122349, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [603.4, -990.5], height_m: 8, diameter_m: 6, colour: white, osm: node/6707737595, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [595.6, -986.7], height_m: 8, diameter_m: 6, colour: white, osm: node/6707737596, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [84.5, -913.6], height_m: 9, diameter_m: 9, colour: white, osm: node/6707472872, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [77.6, -925.8], height_m: 9, diameter_m: 11, colour: white, osm: node/6707472873, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [70.4, -938.1], height_m: 9, diameter_m: 11, colour: white, osm: node/6707472874, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [102.6, -918.7], height_m: 6, diameter_m: 5.2, colour: white, osm: node/6707513393, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [99.0, -926.0], height_m: 6, diameter_m: 5.2, colour: white, osm: node/6707513394, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [92.4, -935.7], height_m: 9, diameter_m: 9, colour: white, osm: node/6707513395, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [85.1, -947.0], height_m: 9, diameter_m: 9, colour: concrete, osm: node/6707513396, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [78.2, -959.9], height_m: 9, diameter_m: 9, colour: white, osm: node/6707513397, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [71.9, -971.8], height_m: 9, diameter_m: 9, colour: white, osm: node/6707513398, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [65.0, -983.4], height_m: 9, diameter_m: 9, colour: white, osm: node/6707513399, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [507.0, -812.5], height_m: 4, diameter_m: 3, length_m: 12, bearing: 112, colour: white, osm: node/6710782820, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [508.6, -807.2], height_m: 4, diameter_m: 3, length_m: 12, bearing: 112, colour: white, osm: node/6710782821, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [511.3, -803.6], height_m: 4, diameter_m: 3, length_m: 12, bearing: 112, colour: white, osm: node/6710782822, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [514.2, -799.4], height_m: 4, diameter_m: 3, length_m: 12, bearing: 112, colour: white, osm: node/6710782823, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [516.8, -795.2], height_m: 4, diameter_m: 3, length_m: 12, bearing: 112, colour: white, osm: node/6710782824, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [414.2, -797.4], height_m: 5, diameter_m: 4, colour: white, osm: node/6712191886, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [421.2, -801.3], height_m: 5, diameter_m: 4, colour: white, osm: node/6712191887, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [426.2, -793.5], height_m: 5, diameter_m: 4, colour: white, osm: node/6712191888, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [405.8, -747.8], height_m: 7, diameter_m: 6, colour: white, osm: node/6712191885, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [365.0, -727.7], height_m: 6, diameter_m: 5, colour: rust, osm: node/6712191890, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [370.5, -721.3], height_m: 6, diameter_m: 5, colour: white, osm: node/6712191891, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [146.5, -365.5], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886353, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [148.9, -361.6], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886354, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [151.1, -357.6], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886355, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [153.4, -353.9], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886356, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [155.3, -350.1], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886357, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [156.3, -345.7], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886358, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [154.8, -370.2], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886359, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [157.2, -366.7], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886360, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [159.5, -363.0], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886361, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [161.6, -359.2], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886362, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [163.7, -355.4], height_m: 4, diameter_m: 3, colour: white, osm: node/6715886363, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [1197.3, 119.8], height_m: 8, diameter_m: 7, colour: grey, osm: node/6707619802, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [1198.7, 110.8], height_m: 8, diameter_m: 7, colour: grey, osm: node/6707619803, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [2329.9, -627.2], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690195, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2335.8, -627.3], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690196, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2359.5, -627.2], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690197, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2365.4, -626.7], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690198, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2389.5, -626.7], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690199, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2396.0, -626.8], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690200, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2420.1, -626.3], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690201, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2426.0, -625.8], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690202, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2449.7, -625.9], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690203, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2456.2, -625.5], height_m: 5, diameter_m: 4, length_m: 30, bearing: 0, colour: white, osm: node/6349690204, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [1846.5, 158.9], height_m: 9, diameter_m: 9, colour: white, osm: node/6708563817, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [1857.3, 152.4], height_m: 9, diameter_m: 9, colour: white, osm: node/6708563818, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [1867.7, 145.9], height_m: 9, diameter_m: 9, colour: rust, osm: node/6708563819, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [1878.8, 139.3], height_m: 9, diameter_m: 9, colour: rust, osm: node/6708563820, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [2353.9, 328.3], height_m: 9, diameter_m: 8, colour: rust, osm: node/6708277387, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [2360.5, 301.4], height_m: 9, diameter_m: 8, colour: rust, osm: node/6710968699, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m"}
+  - {kind: vessel, at: [2528.8, 249.5], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708248681, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2531.7, 255.1], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708248682, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2538.3, 268.7], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708248683, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2548.3, 239.0], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708248684, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2551.5, 245.1], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708282385, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2554.4, 250.3], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708282386, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2445.3, 292.8], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264503, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2447.7, 299.0], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264504, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2450.8, 304.7], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264505, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2470.6, 279.5], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264506, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2473.9, 285.5], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264507, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2476.5, 291.3], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264508, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}
+  - {kind: vessel, at: [2483.6, 304.8], height_m: 5, diameter_m: 4, length_m: 15, bearing: 117, colour: white, osm: node/6708264509, source: "OSM node, checked on the MApN photo", assumed: "height_m, diameter_m, length_m, bearing"}

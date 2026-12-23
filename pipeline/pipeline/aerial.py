@@ -769,7 +769,7 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     else:
         GRADE.pop(town_id, None)
     ortho = ortho or Ortho(town_id)
-    cand = [b for b in buildings if b.kind == "building" and b.model is None]
+    cand = [b for b in buildings if b.kind == "building" and b.model is None and not getattr(b, "tank", False)]
     fit = fit_shift(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0)
     shift = (fit["dx"], fit["dy"]) if fit["trusted"] else (0.0, 0.0)
     field = None
