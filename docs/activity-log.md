@@ -1332,7 +1332,7 @@
 - **Measured, Tâmpa:** the BRAȘOV letters are 41 m long and 9.75 m high; the parametric sign was 21 m long. Published texts give 5 m letters: this conflict is open. Mast top 65.8 m above the restaurant floor.
 - **Assumed:** the absolute height of the Râșnov citadel is good to about 2 m, because the slope of the scan differs by 7 degrees from GEDTM30. `lower_wall` heights are assumed (the scan is cut there).
 - **Hard:** the first view of Brașov grew to 3.29 MB (limit 3 MB). The overview now leaves out mesh triangles under 1 m² without an edge of 5 m: 2.98 MB. An edge limit of 1.5 m alone gave 3.13 MB. Only 0.02 MB is left: the next monument in Brașov needs a saving first.
-- **Checked:** pytest 782 passed, 31 skipped (before the last change of the overview filter; `test_meshes.py` was not run after it); Vitest 201; e2e Brașov 281, Râșnov 198, both ALL PASSED. e2e Constanța: 198 PASS and no FAIL before the last filter change. The e2e of Brașov stopped 2 of 4 times at the step `fixture-ortho` (timeout); the same release then passed. Suspected, not proven: the dev server misses the copied folder.
+- **Checked:** pytest 782 passed, 31 skipped, on the final code; Vitest 201; e2e Brașov 281, Râșnov 198, both ALL PASSED. e2e Constanța 198, ALL PASSED. The e2e of Brașov stopped 2 of 4 times at the step `fixture-ortho` (timeout); the same release then passed. Suspected, not proven: the dev server misses the copied folder.
 - **Decided:** Constanța goes live with `roads: {style: detailed}` (brief 107), because `town.yaml` has it and the owner approved the look.
 
 ### 2026-12-23 — Cazinoul Constanța: a model from nine photos and OSM (branch `monument-cazino-constanta`)
