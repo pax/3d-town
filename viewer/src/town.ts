@@ -252,7 +252,7 @@ const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1
 let areaScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];
 /** The kinds that lie on the ground: hill shading and contour lines go on them. */
-const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];      // `breakwaters` (v2.48): the photo of the rocks lies on the body
+const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];      // `breakwaters` (v2.49): the photo of the rocks lies on the body
 
 const v3 = (a: number[]): string => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
 /** Shape of the crowns in the overview (brief T07 part D item 1): a crown seen from above is a six-sided cone, light on the north-west side and in the tip, dark on the south-east side and at the rim; it casts a shadow to the south-east. */

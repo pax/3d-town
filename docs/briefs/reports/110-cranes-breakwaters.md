@@ -65,8 +65,8 @@ The list also has no floating cranes, deck cranes, crawler or tower cranes, stac
 - The mole road is a flat colour, without markings, and it does not ramp onto the land road: at the root of a mole the body slopes down to the ground.
 - The crest height and the crane heights are guesses. One surveyed or published height per type would settle them.
 
-## Proposed contract text (v2.48)
+## Proposed contract text (v2.49)
 
-> **v2.48 (brief 110).**
+> **v2.49 (brief 110).**
 > **Cranes.** A town can have `overrides/cranes.yaml` with a list `cranes`. Each record: `kind` (`sts`, `portal`, `gantry`, `yard`), `at` ([x, y] local metres, the centre of the legs), `bearing` (0 to 359, clockwise from north), `colour` (`blue`, `yellow`, `red`, `orange`, `grey`), and optionally `boom` (`up` or `down`, `sts` only), `span_m`, `height_m`, `reach_m` and `back_m` (`gantry` only), `source`. A bad record stops the build. All heights are estimates. A crane is not a building: no `_FEATURE_ID`, no record in `buildings.json`. It belongs to the tile of `at`, in the layer `piers`. A crane higher than 30 m is also in the overview node `ovw_<tile>` (no NORMAL, flat-shaded).
 > **Breakwater bodies.** With `sea: {breakwater: body}` in `town.yaml`, breakwaters are sloped bodies (crest 5 m above the sea, run 7.5 m, both assumed) in place of the flat prisms. Tiles have the layer `breakwaters` (vertex colours, no NORMAL, flat-shaded; the viewer lays the photo on it and it casts shadows). The overview body is part of `ovs_<tile>`. Both keys need a tiled scene. Without them a build gives the same bytes as before.

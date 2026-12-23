@@ -656,6 +656,13 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **Viewer.** A link without `l=` opens with these layers. A link with `l=`, also an empty one, keeps its own choice. In such a scene the viewer always writes `l=`. A release without the key behaves as before.
 - **Ground photo.** The viewer loads it after the first view is complete, or at the first input, and fades it in (no fade with `prefers-reduced-motion`). This holds for a link with `ortho` too.
 
+## v2.49: harbour cranes and breakwater bodies (brief 110, 2026-12-23)
+
+- **Cranes: `overrides/cranes.yaml`**, a list `cranes`. Each record: `kind` (`sts`, `portal`, `gantry`, `yard`), `at` ([x, y] local metres, y north, the centre of the legs), `bearing` (0 to 359, clockwise from north), `colour` (`blue`, `yellow`, `red`, `orange`, `grey`); optional `boom` (`up` or `down`, `sts` only), `span_m`, `height_m`, `reach_m` and `back_m` (`gantry` only), `source`. A bad record stops the build. All heights are estimates.
+- A crane is not a building: no `_FEATURE_ID`, no record in `buildings.json`. It lies in the layer `piers` of the tile of `at`. A crane higher than 30 m is also in the overview node `ovw_<tile>`.
+- **Breakwaters: `sea: {breakwater: body}`** in `town.yaml`. A sloped body (crest 5 m above the sea, run 7.5 m, both assumed) replaces the flat prism. Tiles have the layer `breakwaters` (vertex colours, no NORMAL, flat-shaded); the viewer lays the ground photo on it, and it casts shadows. The overview body is part of `ovs_<tile>`.
+- Both keys need a tiled scene. Without them a build gives the same bytes as before.
+
 ## v2.45: shift field of the ground photo (brief 109, 2026-12-23)
 
 - **`town.yaml`: `aerial.ground_shift: field`.** `true` (default: one shift) and `false` keep their meaning and their bytes. `field` falls back to the one shift when fewer than 4 blocks are trusted.

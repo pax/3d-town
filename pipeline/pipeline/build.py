@@ -625,7 +625,7 @@ def sea_setup(raw, feats, terrain, terrain_box, elevation0, level_m=sea_mod.SEA_
 
 
 def harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box):
-    """Brief 110, scene contract v2.48: the cranes of `overrides/cranes.yaml` (kept in `cfg["_cranes"]`) and, with `sea:
+    """Brief 110, scene contract v2.49: the cranes of `overrides/cranes.yaml` (kept in `cfg["_cranes"]`) and, with `sea:
     {breakwater: body}`, sloped bodies in place of the flat prisms of the breakwaters (`sea["body"]`)."""
     half = (terrain_box.bounds[2], terrain_box.bounds[3])
     cfg["_cranes"] = cranes_mod.load_cranes(town_dir / "overrides" / "cranes.yaml", half)
