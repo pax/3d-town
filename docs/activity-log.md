@@ -1357,6 +1357,17 @@
 - **Decided:** a switch for each scene, not a rule for all: Mamaia may have real buildings on piers (not checked). The shift field of the photo was fitted again without the ship outlines, so all photo files changed by a little (314 of 430 blocks trusted).
 - **Uploaded (owner's yes):** 42 MB sent; the second dry run sends 0 files; host backup `3d-town-backup-20261223-1135`. The page behind the login was not checked. `main` pushed at 72ab4d4.
 
+### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
+
+- **Done, bar:** `experiments/monument_kit/site/monuments.js` is the only bar. First row: ro3d and the six projects; second row: the versions of the project. A new monument or version needs one line there. The two `versions.js` files are gone from git (the old one of Biertan stays on the host, unused). Uploaded on the owner's yes: `ro3d/cetatuia-brasov/` (new), `monument-kit/`, the five pages of `biertan/`. Files identical by checksum, 401 without a login; the agent did not open the pages behind the login.
+- **Checked, bar:** a copy of the host folders on this Mac: 12 pages at 1300 and 390 px, each link of the bar answers, no page error, no request to another host. The camera goes along between versions (difference 0.05 at most).
+- **Done, scene:** `slim.py`: ground cells of 24 m that are cut to 6 m (slope, tolerance 0.3 m) or 3 m (court, 0.12 m) where the ground bends; faces in one plane become one; faces that none of 145 directions sees go out. 12,778 -> 8,841 triangles, in the overview 6,407 -> 4,180.
+- **Measured (gzip 6):** overview.glb 1,730,813 -> 1,681,330 bytes, tile 2_0 789,955 -> 706,105. All other files of the release keep their size; the other tiles keep their bytes. The slope lies -0.34 to +0.15 m (5th to 95th percentile) from the scan surface.
+- **Colours:** the bastions change from brick red to weathered brick (`#ad8a76`, halfway to the median of the scan, `#b4a898`); each roof gets half of its brightness difference in the scan texture. The texture holds shade, so a direct copy would be wrong. No cost in triangles.
+- **Hard:** the ground was 42 % of the mesh and nobody had looked: cells of 3 m everywhere. The merge step saved less than expected (about 300 triangles), because windows cut the walls.
+- **Checked, scene:** pytest 785 passed (`test_wide_brasov`: two builds with equal bytes), 31 skipped; e2e with `TOWN=brasov` 281, ALL PASSED; first view 2.98 -> 2.93 MB. Two runs of `build_scan.py --town` give equal bytes. Three views in the viewer compared with the online release.
+- **Open:** the new Brașov release is built in the worktree of this branch and not uploaded: `scripts/deploy.sh --towns brasov --towns-only` would replace `overview.glb`, `tiles/2_0.glb` and `manifest.json`. It waits for the owner.
+
 ### 2026-12-23 — Cetățuia Brașov: the INP scan as a demo page and as the model of the Brașov scene (branch `monument-cetatuia-brasov`)
 
 - **Done:** `site/scan.html`, the coloured scan in its hill and town: 699,868 of 3,877,047 triangles, 2.8 cm reduction error, `scan.bin` 4.5 MB, texture 3.7 MB (4096 px) and then 10.5 MB (8192 px, not on a narrow screen). A light model of 9,209 triangles, fitted to the scan. `towns/brasov/overrides/meshes.yaml` with `cetatuia-brasov.npz`: 12,778 triangles with its own ground. Not merged, not pushed, not uploaded.
