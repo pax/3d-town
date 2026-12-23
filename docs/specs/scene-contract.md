@@ -693,3 +693,11 @@ The layer shows the popular segments of the owner's own tracks to people who hav
 - **`manifest.json`: `code`** = `{"commit": "<full hash>", "dirty"?: true}`: the commit that the release was built from. `dirty` says that `pipeline/pipeline/` or `towns/<id>/` had changes that were not committed. A release with a fixed `built` (the fixtures) has no `code`. The viewer ignores the key.
 - **Use:** `scripts/deploy.sh` puts a release over the live one only when its commit contains the live commit (`docs/deploy.md`).
 - Two builds of the same inputs from the same commit give the same bytes. Two commits give two manifests; the other files stay equal.
+
+## v2.53: sea colour in the holes of the ground photo (2026-12-23)
+
+- It changes the no-data rule of v2.40 for a tiled scene that has a sea. All other scenes keep the palette water colour and their bytes.
+- A no-data area takes the colour of the sea in the photo beside it. The colour continues smoothly into the hole; it shows no waves and no other detail.
+- The photo gives way to this colour over 200 m of open water before the rim. Land, piers and breakwaters keep the photo, and so does the water within 40 m of them. The last 10 m beside the hole always take the sea colour.
+- `ortho.webp` and the tile photos use the same colour surface. A tile without any photo still has no entry in `files.ortho.tiles`.
+- `files.ortho.nodata_fill` is `"sea"` when this rule applied. The viewer needs no change.

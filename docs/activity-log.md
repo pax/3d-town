@@ -404,6 +404,11 @@
 - **Hard:** OSM tags about 19 open basins as storage tanks with `building=yes`. No `man_made` object has a height or a diameter. The south breakwater lies south of the edge, so no box on this edge holds the full harbour.
 - **Decided:** a scene of its own on the tile lattice of `mamaia`. Fill on, fill roofs flat, because pitched roofs put red gables on refinery boxes. Draft, not for publication: the chimneys, columns and spheres are absent. e2e: 157 pass, 4 fail (see the backlog). Downloads: 6 requests, 69.3 MB, reference photo of the refinery core.
 
+### 2026-12-23 — Eight new places in the live menu (session 3d-worker-2312)
+
+- **Done:** pushed `main` (`ba92de2`), uploaded the viewer and the menu. The host lists 34 places, and each has a manifest. `petromidia` stays a draft. Backup on the host: `3d-town-backup-20261223-1828`.
+- **Checked:** 210 viewer tests; e2e with the merged viewer on Galați, Sibiu, Târgu Mureș and Herculane: 0 fail. The other six places had their e2e run with the viewer before the merge of `mesh-look`. The live pages were not opened in a browser (login).
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
@@ -1407,6 +1412,14 @@
 - **Measured:** `overview.glb` +38 KB gzip; release 144 → 146 MB; `buildings.json` unchanged by the cranes. A `constanta` build and three fixtures keep their bytes without the keys (agent).
 - **Tests:** pytest 773 + 47 passed, 31 skipped; Vitest 204; e2e on the harbour: the 6 known FAIL only.
 - **Uploaded (2026-12-23, 17:33, owner's yes):** only `constanta-port`, after the upload of session 3d-worker-2312. 175 files, 42.4 MB sent; the second dry run sends 0. Manifests of the other towns, the menu and the page are the same before and after. Host backup `3d-town-backup-20261223-1733`. The viewer was not sent: the live one comes from branch `mesh-look` and has this code.
+
+### 2026-12-23 — Harbour: the sea without a photo (session 3dro-2212-outdoors)
+
+- **Done:** a hole of the ground photo over the sea takes the sea colour beside it (contract v2.53): a smooth surface into the hole and a soft edge of 200 m. Only a tiled scene with a sea and a hole changes: today `constanta-port`. Release `work/sea-2312`; uploaded 2026-12-23, 18:47, on the owner's yes (26 files, 5.1 MB; the other towns, the menu and the page unchanged; host backup `3d-town-backup-20261223-1847`).
+- **Decided:** the pipeline paints the colour. A mask in the viewer would show the lighter palette water, so the edge would stay.
+- **Measured:** against `harbour-2312` only `ortho.webp`, 24 tile photos and the manifest differ; the photos are 0.35 MB smaller. The hole is 31.4 % of the image. The fill takes about 5 s.
+- **Tests:** pytest 797 + 47 passed, 31 skipped; Vitest 210; e2e on the harbour: the 6 known FAIL only.
+- **Left:** two flights of the photo have other sea colours (real pixels, a visible step). The newest part of Digul de Larg is dark: the photo is older and shows water there.
 
 ### 2026-12-23 — One bar for all monument pages; a smaller Cetățuia in the Brașov scene (branch `monument-cetatuia-brasov`)
 

@@ -33,6 +33,7 @@ towns/<id>/town.yaml  ──►  pipeline/  ──►  viewer/public/towns/<id>/
 - A building is picked in the viewer through the `_FEATURE_ID` vertex attribute, which GLTFLoader exposes as `_feature_id`.
 - The contract has two release shapes. Schema 1 is one `scene.glb` (Oradea, fixtures). Schema 2 is an `overview.glb` plus 500 m tiles (`tile_m` in `town.yaml`; all 1.5 km and larger towns, `fixture-tiled`). The viewer loads both.
 - A new town needs only `towns/<id>/town.yaml` and an entry in `viewer/public/towns/index.json`.
+- **Uploads:** use only `scripts/deploy.sh`, from a branch that contains the latest `main`. Never copy files to the host by hand. Commit before you build a release. Use `--replace-newer` only on the owner's yes. Merge the branch soon after the upload (`docs/deploy.md`).
 - Releases in `viewer/public/towns/<id>/` are build output and git ignores them. `fixture/` (viewer tests) and `fixture-py/` (pipeline writer) are committed.
 
 ## Commands
