@@ -54,7 +54,7 @@ function showMessage(title: string, text: string): void {
   $('message').hidden = false;
 }
 
-/** Named views (v2.24): the menu lists them under "Vederi", below the towns. Idempotent: the menu and the camera are ready in either order. */
+/** Named views (v2.24): the place picker lists them under "Vederi", above the towns. Idempotent: the menu and the camera are ready in either order. */
 let namedViews: { views: NamedView[]; go: (v: NamedView) => void } | null = null;
 function renderViews(): void {
   const menu = document.getElementById('town-menu');
@@ -62,7 +62,7 @@ function renderViews(): void {
   menu.querySelector('#town-views')?.remove();
   if (!namedViews.views.length) return;
   const { views, go } = namedViews;
-  const li = document.createElement('li');
+  const li = document.createElement('section');
   li.id = 'town-views';
   const h = document.createElement('div');
   h.className = 'menu-head';
@@ -80,10 +80,10 @@ function renderViews(): void {
     });
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-projects'));
+  menu.insertBefore(li, menu.querySelector('#town-related, #town-list'));
 }
 
-/** Related scenes (brief 104): the menu lists them under "În apropiere", between the towns and "Vederi". `here` is set when the scene is loaded. */
+/** Related scenes (brief 104): the place picker lists them under "În apropiere", between "Vederi" and the towns. `here` is set when the scene is loaded. */
 let relatedState: { list: IndexEntry[]; root: string; id: () => string; here: (() => { frame: SceneFrame; view: JumpView } | null) | null } | null = null;
 function renderRelated(): void {
   const menu = document.getElementById('town-menu');
@@ -92,7 +92,7 @@ function renderRelated(): void {
   const { list, root, id } = relatedState;
   const rel = relatedOf(list, id());
   if (!rel.length) return;
-  const li = document.createElement('li');
+  const li = document.createElement('section');
   li.id = 'town-related';
   const h = document.createElement('div');
   h.className = 'menu-head';
@@ -106,8 +106,7 @@ function renderRelated(): void {
     b.addEventListener('click', () => void jumpTo(root, t.id));
     li.append(b);
   }
-  const views = menu.querySelector('#town-views');
-  menu.insertBefore(li, views ?? menu.querySelector('#town-projects'));
+  menu.insertBefore(li, menu.querySelector('#town-list'));
 }
 
 /** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
@@ -126,27 +125,47 @@ async function jumpTo(root: string, id: string): Promise<void> {
   location.reload();
 }
 
-/** The special projects, at the end of the menu. They are links: their page is not a part of the viewer. */
+/** Fill a card of the place picker. The picture loads when the picker is open and the card is near (`loading=lazy`: a hidden picker loads nothing). */
+function placeCard(el: HTMLElement, name: string, thumb: string): void {
+  const pic = document.createElement('span');
+  pic.className = 'pic';
+  const img = document.createElement('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.addEventListener('error', () => img.remove());
+  img.src = thumb;
+  pic.append(img);
+  const text = document.createElement('span');
+  text.textContent = name;
+  el.append(pic, text);
+}
+
+/** The special projects, at the end of the picker. They are links: their page is not a part of the viewer. */
 async function addProjects(menu: HTMLElement, townsRoot: string): Promise<void> {
   const { root, list } = await loadProjects(townsRoot);
   if (!list.length) return;
-  const li = document.createElement('li');
-  li.id = 'town-projects';
+  const box = document.createElement('section');
+  box.id = 'town-projects';
   const h = document.createElement('div');
   h.className = 'menu-head';
   h.textContent = 'Proiecte speciale';
-  li.append(h);
+  const ul = document.createElement('ul');
+  ul.className = 'place-grid';
   for (const p of list) {
     const a = document.createElement('a');
     a.href = `${root}#${p.id}`;
-    a.textContent = p.name;
     a.dataset.project = p.id;
+    placeCard(a, p.name, root + p.thumb);
+    const li = document.createElement('li');
     li.append(a);
+    ul.append(li);
   }
-  menu.append(li);
+  box.append(h, ul);
+  menu.append(box);
 }
 
-/** Town menu on the town name. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
+/** Place picker on the town name: a window with a grid of pictures. `towns/index.json` is a list of `{id, name}`. A town change reloads the page at that town's home view. */
 async function setupTownMenu(root: string, currentId: () => string): Promise<void> {
   let list: IndexEntry[];
   try {
@@ -164,57 +183,60 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   const menu = $('town-menu');
   btn.classList.add('has-menu');
   $('town-caret').hidden = false;
-  const all = document.createElement('li');
-  const allBtn = document.createElement('button');
-  allBtn.type = 'button';
-  allBtn.id = 'town-all';
-  allBtn.textContent = 'Toate orașele';
-  allBtn.addEventListener('click', () => {
+  const close = (): void => {
     menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  $('town-all').addEventListener('click', () => {
+    close();
     location.hash = ''; // a new history entry: back returns to the town
   });
-  all.append(allBtn);
-  menu.append(all);
+  const grid = $('town-list');
   for (const t of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = t.name;
+    placeCard(b, t.name, `${root}${t.id}/thumb.webp`);
     b.dataset.town = t.id;
     b.addEventListener('click', () => {
-      menu.hidden = true;
+      close();
       if (t.id === currentId()) return;
       history.replaceState(null, '', `#${withKey(`t=${t.id}`, readKey(location.hash))}`); // only the town: the new town starts at its home_camera
       location.reload();
     });
     li.append(b);
-    menu.append(li);
+    grid.append(li);
   }
   relatedState = { list, root, id: currentId, here: relatedState?.here ?? null };
   renderRelated();
   renderViews();
   void addProjects(menu, root);
-  const close = (): void => {
-    menu.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
+  const leave = (): void => {
+    close();
+    btn.focus();
   };
   btn.addEventListener('click', () => {
-    menu.hidden = !menu.hidden;
-    for (const b of menu.querySelectorAll('button')) {
+    for (const b of grid.querySelectorAll('button')) {
       if (b.dataset.town === currentId()) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     }
-    btn.setAttribute('aria-expanded', String(!menu.hidden));
+    menu.hidden = false;
+    menu.scrollTop = 0;
+    btn.setAttribute('aria-expanded', 'true');
+    $('town-close').focus({ preventScroll: true });
   });
-  document.addEventListener('pointerdown', (e) => {
-    if (!menu.hidden && !$('title').contains(e.target as Node)) close();
-  });
+  $('town-close').addEventListener('click', leave);
+  $('town-shade').addEventListener('click', leave);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) {
-      close();
-      btn.focus();
-      e.stopPropagation();
-    }
+    if (menu.hidden) return;
+    e.stopPropagation(); // the map does not move behind the window
+    if (e.key === 'Escape') leave();
+    if (e.key !== 'Tab') return;
+    const all = [...menu.querySelectorAll<HTMLElement>('button, a')]; // Tab stays in the window
+    const end = e.shiftKey ? all[0] : all[all.length - 1];
+    if (document.activeElement !== end) return;
+    e.preventDefault();
+    (e.shiftKey ? all[all.length - 1] : all[0])!.focus();
   }, true);
 }
 

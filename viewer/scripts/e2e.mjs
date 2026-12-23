@@ -249,6 +249,13 @@ try {
     const index = await (await page.request.get(`${url}towns/index.json`)).json();
     check('towns/index.json lists {id, name}', Array.isArray(index) && index.length >= 2 && index.every((t) => t.id && t.name), JSON.stringify(index));
     await page.click('#town-btn');
+    check('picker: focus is inside, the map is covered', await page.evaluate(() => document.getElementById('town-menu').contains(document.activeElement) && document.elementFromPoint(innerWidth - 4, innerHeight / 2).closest('#town-menu, #town-shade') !== null));
+    await page.keyboard.press('Escape');
+    check('picker: Escape closes it and the focus returns', await page.evaluate(() => document.getElementById('town-menu').hidden && document.activeElement.id === 'town-btn'));
+    await page.click('#town-btn');
+    await page.mouse.click(1, 400);
+    check('picker: a click beside it closes it', await page.evaluate(() => document.getElementById('town-menu').hidden || document.getElementById('town-menu').getBoundingClientRect().left <= 1));
+    if (!(await page.isVisible('#town-menu'))) await page.click('#town-btn');
     const items = await page.$$eval('#town-menu button[data-town]', (bs) => bs.map((b) => b.dataset.town));
     check('menu shows every town (a draft only when it is open)', items.join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).join(), items.join());
     const ok = [];
@@ -668,6 +675,11 @@ try {
     check('landing ends with the special projects', await page.evaluate(() => document.querySelector('#landing-projects').previousElementSibling.previousElementSibling.id === 'landing-list' && document.querySelectorAll('#landing-projects a[href*="scene/#"]').length > 4));
     check('landing requests no .glb', !tl.entries.some((e) => /\.glb(\?|$)/.test(e.url)), tl.entries.filter((e) => /\.glb/.test(e.url)).map((e) => e.path).join());
     check('landing loads no scene code (main chunk)', !tl.entries.some((e) => /\/(main-[^/]*\.js|src\/main\.ts)/.test(e.path)), tl.entries.map((e) => e.path).join(' '));
+    const far = ids.at(-1);
+    check('landing: a card far below the screen loads nothing yet', ids.length < 13 || !tl.entries.some((e) => e.path.includes(`/${far}/`)), far);
+    await page.locator(`#landing-list a[data-town="${far}"]`).scrollIntoViewIfNeeded();
+    await page.waitForFunction((id) => document.querySelector(`#landing-list a[data-town="${id}"] img`)?.src !== '', far, { timeout: 5000 }).catch(() => {});
+    check('landing: a card near the screen loads its picture', await page.$eval(`#landing-list a[data-town="${far}"]`, (a) => { const i = a.querySelector('img'); return !i || i.src.endsWith('thumb.webp'); }), far);
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
     console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
     const first = ids[0];
@@ -1104,8 +1116,8 @@ try {
     else {
       await page.click('#town-btn');
       const head = await page.textContent('#town-views .menu-head');
-      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); const last = m.lastElementChild.id === 'town-projects' ? m.lastElementChild.previousElementSibling : m.lastElementChild; return last.id === 'town-views' && m.querySelector('[data-town]') !== null; });
-      check('views: the menu shows "Vederi" below the towns', head === 'Vederi' && order, `${head} ${order}`);
+      const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); return !!m.querySelector('#town-views ~ #town-list [data-town]'); });
+      check('views: the picker shows "Vederi" above the towns', head === 'Vederi' && order, `${head} ${order}`);
       await page.click('[data-view="test"]');
       await settle(page);
       const st = await state(page);
@@ -1647,8 +1659,8 @@ try {
       check(`related: the section of ${town} lists ${expected.join(',') || 'nothing'}`, got.join() === expected.join(), got.join());
       if (!expected.length) check('related: no section when there is no related scene', (await page.locator('#town-related').count()) === 0);
       else {
-        const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, afterTowns: !!li.previousElementSibling.querySelector('[data-town]') }; });
-        check('related: head "În apropiere", below the towns', info.head === 'În apropiere' && info.afterTowns, JSON.stringify(info));
+        const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, beforeTowns: li.nextElementSibling.id === 'town-list' }; });
+        check('related: head "În apropiere", above the towns', info.head === 'În apropiere' && info.beforeTowns, JSON.stringify(info));
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
         const start = await state(page);
         const here = diskManifest(town);

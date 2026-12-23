@@ -19,8 +19,12 @@
   <div id="labels" aria-hidden="true"></div>
 
   <header id="title">
-    <button id="town-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
-    <ul id="town-menu" hidden aria-label="Orașe"></ul>
+    <button id="town-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
+    <div id="town-menu" role="dialog" aria-modal="true" aria-label="Alege locul" hidden>
+      <div id="town-top"><button id="town-all" type="button">Toate orașele</button><button id="town-close" type="button" aria-label="Închide" title="Închide">✕</button></div>
+      <ul id="town-list" class="place-grid"></ul>
+    </div>
+    <div id="town-shade"></div>
   </header>
 
   <nav id="controls" aria-label="Comenzi hartă">

@@ -27,4 +27,3 @@ html.landing body { background: #fff; }
 @media (max-width: 600px) {
   :is(#landing-list, #landing-projects) { grid-template-columns: 1fr; }
 }
-#town-all { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; margin-bottom: 4px; }

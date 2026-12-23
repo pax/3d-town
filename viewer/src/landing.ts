@@ -21,6 +21,16 @@ export function factsLine(m: Facts | null): string {
   return parts.join(' · ');
 }
 
+/** Call `load` once, when the element comes near the screen. */
+function whenNear(el: Element, load: () => void): void {
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    load();
+  }, { rootMargin: '300px' });
+  seen.observe(el);
+}
+
 async function json<T>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url);
@@ -43,8 +53,7 @@ export async function showLanding(root: string): Promise<void> {
     list.append(li);
     return;
   }
-  const manifests = await Promise.all(towns.map((t) => json<Facts>(`${root}${t.id}/manifest.json`)));
-  towns.forEach((t, i) => {
+  for (const t of towns) {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.href = `#t=${t.id}`;
@@ -53,17 +62,19 @@ export async function showLanding(root: string): Promise<void> {
     pic.className = 'pic';
     const img = document.createElement('img');
     img.alt = '';
-    img.loading = 'lazy';
     img.decoding = 'async';
     img.addEventListener('error', () => img.remove()); // the placeholder (the background of .pic) stays
-    img.src = `${root}${t.id}/thumb.webp`;
     pic.append(img);
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = t.name;
     const facts = document.createElement('span');
     facts.className = 'facts';
-    facts.textContent = factsLine(manifests[i] ?? null);
+    // The manifests are 2 MB together: the cards do not wait for them (2026-12-23).
+    whenNear(a, () => {
+      img.src = `${root}${t.id}/thumb.webp`;
+      void json<Facts>(`${root}${t.id}/manifest.json`).then((m) => { facts.textContent = factsLine(m); });
+    });
     a.append(pic, name);
     if (t.kind === 'area') {
       const tag = document.createElement('span');
@@ -88,7 +99,7 @@ export async function showLanding(root: string): Promise<void> {
       li.append(p);
     }
     list.append(li);
-  });
+  }
   await showProjects(root, list);
 }
 
@@ -112,10 +123,9 @@ async function showProjects(townsRoot: string, after: HTMLElement): Promise<void
     pic.className = 'pic';
     const img = document.createElement('img');
     img.alt = '';
-    img.loading = 'lazy';
     img.decoding = 'async';
     img.addEventListener('error', () => img.remove());
-    img.src = root + p.thumb;
+    whenNear(a, () => { img.src = root + p.thumb; });
     pic.append(img);
     const name = document.createElement('span');
     name.className = 'name';

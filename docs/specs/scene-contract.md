@@ -358,7 +358,7 @@ Input: the point layers of the GISint project, `~/xdev/g2/GISint/docs/contract-o
 - **`town.yaml`:** optional `views`: a list of `{id, name, bearing, tilt, zoom, cx, cz}`. `name` is Romanian UI text. `cx` and `cz` are local metres, as in the link key `c=`. The home view is not repeated in the list.
 - **`town.yaml`:** optional `thumb_camera`: `{bearing, tilt, zoom, cx?, cz?}`. `cx` and `cz` default to 0.
 - **Manifest:** `views` and `thumb_camera` are copied unchanged. A key that is absent or empty is left out.
-- **Viewer:** when `views` exist, the town menu shows them under the heading "Vederi", below the list of towns. A choice animates the camera to the view and writes the link as any camera move does. The viewer does not read `thumb_camera`.
+- **Viewer:** when `views` exist, the place picker (the window on the town name) shows them under the heading "Vederi", above the towns. A choice animates the camera to the view and writes the link as any camera move does. The viewer does not read `thumb_camera`.
 - **Thumbnail script:** `viewer/scripts/thumbs.mjs` renders the thumbnail from `thumb_camera` when present, else from `home_camera`.
 - A release without these keys stays valid and looks as before. The `.glb` files and `buildings.json` do not change.
 
