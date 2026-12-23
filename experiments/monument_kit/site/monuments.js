@@ -1,5 +1,5 @@
 // The one bar of all monument pages. First row: ro3d and the monuments. Second row: the versions of this monument, when there is more than one.
-// A new monument or version needs one line here. A page that sets window.cmp = {C, O} (camera, controls) hands its view to the next version in the address.
+// A new monument or version needs one line here. A page that sets window.cmp = {C, O} (camera, controls) hands its view to the next version in the address; with S (scene) too it gets the looks normal, mesh, clay (looks.js), and the links keep the look.
 const M=[
 ['cetatuia-brasov','Cetățuia Brașov',[['scan.html','From the scan'],['index.html','From photos']]],
 ['tampa','Tâmpa'],
@@ -15,9 +15,11 @@ bar.id='ver';
 bar.innerHTML=row('Monuments','<a class="home" href="https://lab.gov2.ro/ro3d/">← ro3d</a>'+M.map(m=>link(`../${m[0]}/${m[2]?url(m[2][0][0]):''}`,m==me&&'true',m[1])).join(''))+(V.length?row('Versions of '+me[1],V.map(([f,n])=>link('../'+dir+'/'+url(f),f==here&&'page',n)).join('')):'');
 document.head.append(st);document.body.prepend(bar);
 for(const r of bar.children){const a=r.querySelector('[aria-current]');if(a)r.scrollLeft=a.offsetLeft-r.clientWidth/2+a.offsetWidth/2}
+if(window.cmp?.S){const wait=setInterval(()=>{if(window.ready){clearInterval(wait);import('./looks.js')}},50);
+bar.addEventListener('click',e=>{const a=e.target.closest('a:not(.home)');if(a)a.href=a.href.split('#')[0]+(window.look?'#m='+window.look:'')},true)}
 const next=bar.children[1];
 if(next){
-next.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!window.ready||!window.cmp)return;const{C,O}=window.cmp;a.href=a.href.split('#')[0]+'#c='+[...C.position.toArray(),...O.target.toArray(),C.fov].map(x=>x.toFixed(1)).join(',')},true);
-const show=()=>{const m=location.hash.match(/^#c=([-\d.,]+)$/),n=m?m[1].split(',').map(Number):[];if(n.length!=7||n.some(x=>!isFinite(x))||!window.cmp)return;const{C,O}=window.cmp;C.fov=n[6];C.updateProjectionMatrix();O.target.set(n[3],n[4],n[5]);C.position.set(n[0],n[1],n[2]);O.update();O.dispatchEvent({type:'change'});document.querySelectorAll('button[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'))};
+next.addEventListener('click',e=>{const a=e.target.closest('a');if(!a||!window.ready||!window.cmp)return;const{C,O}=window.cmp;a.href=a.href.split('#')[0]+'#c='+[...C.position.toArray(),...O.target.toArray(),C.fov].map(x=>x.toFixed(1)).join(',')+(window.look?'&m='+window.look:'')},true);
+const show=()=>{const m=location.hash.match(/^#c=([-\d.,]+)(?:&m=\w+)?$/),n=m?m[1].split(',').map(Number):[];if(n.length!=7||n.some(x=>!isFinite(x))||!window.cmp)return;const{C,O}=window.cmp;C.fov=n[6];C.updateProjectionMatrix();O.target.set(n[3],n[4],n[5]);C.position.set(n[0],n[1],n[2]);O.update();O.dispatchEvent({type:'change'});document.querySelectorAll('nav button[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'))};
 const wait=setInterval(()=>{if(window.ready){clearInterval(wait);show()}},50);addEventListener('hashchange',show);
 }
