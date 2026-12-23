@@ -36,7 +36,7 @@ import { addViewerForest } from './forest-scatter';
 import { gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import { lineMaterial, meshLines } from './mesh-lines';
-import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Look, Overlay } from './types';
+import { sceneSides, type AerialOff, type Building, type BuildingsFile, type Group as BuildingGroup, type Manifest, type Look, type Overlay } from './types';
 
 /** Layers whose faces can be picked (they carry `_FEATURE_ID`). The overview volumes `ov_<tile>` can be picked too. */
 export const PICK_LAYERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit'];
@@ -711,11 +711,13 @@ export interface Neighbour {
   setLook(look: Look): void;
   /** Move the clip planes (same order as at the load). */
   setClip(clip: readonly (readonly number[])[]): void;
+  /** Brief 120: load the ground photo of this release (`files.ortho`) and draw it with the strength of the open scene. Call it after `root` has its position. A release without a photo has no function. */
+  loadPhoto?: () => Promise<void>;
 }
 
 /**
  * Load the overview of another release: no tiles, no picking, no `buildings.json`. It takes nothing from the open scene that
- * is shared: its materials are its own, without ground photo and without the mask of the loaded tiles. The winter look, the
+ * is shared: its materials are its own, with their own ground photo (off until `loadPhoto`) and without the mask of the loaded tiles. The winter look, the
  * contour lines and the hill shading follow the open scene. `clip`: planes [nx, ny, nz, constant]; a point behind all of
  * them is not drawn (the box of the open scene wins).
  */
@@ -736,7 +738,9 @@ export async function loadNeighbour(base: string, manifest: Manifest, clip: read
     for (const t of manifest.tiles!.list) root.add(overviewPiece(grid, normals, t.id, t.bounds, coverTex));
   }
   const planes = clip.map(([x, y, z, c]) => new Plane(new Vector3(x, y, z), c));
-  const noPhoto = { value: 0 };
+  const photo: PhotoUniforms = { map: { value: LOOK.orthoMap.value }, box: { value: new Vector4(0, 0, 1, 1) }, pad: { value: 0 } };
+  let photoIn = false;
+  const mix = { get value(): number { return photoIn ? LOOK.ortho.value : 0; } };      // the switch and the strength of the open scene
   const own = new Map<string, MeshLambertMaterial | MeshBasicMaterial>();
   const ground: Mesh[] = [];
   let triangles = 0;
@@ -758,7 +762,7 @@ export async function loadNeighbour(base: string, manifest: Manifest, clip: read
         cover.anisotropy = 8;
         m = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map: cover });
       } else m = plainMaterial(kind, !!g.getAttribute('color'));
-      if (winterReady) patchWinter(m, cover ? 'terrain' : kind, cover ? 'cover' : null, scenePhoto, noPhoto);
+      if (winterReady) patchWinter(m, cover ? 'terrain' : kind, cover ? 'cover' : null, photo, mix);
       // Where the two overlap at the edge, the open scene wins the depth test. Depth only: a lower neighbour would show the skirt of the open scene as a line.
       m.polygonOffset = true;
       m.polygonOffsetUnits += 2; // no slope factor: it would move the depth by a pixel, and the skirt would win along the edge
@@ -789,7 +793,16 @@ export async function loadNeighbour(base: string, manifest: Manifest, clip: read
     }
   };
   const setClip = (next: readonly (readonly number[])[]): void => planes.forEach((p, i) => (p.constant = next[i]![3]!));
-  return { root, ground, maxY: bounds.max.y, triangles, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0), setLook, setClip };
+  const file = manifest.files.ortho;
+  const loadPhoto = file && (async (): Promise<void> => {
+    const [w, d] = sceneSides(manifest.size_m);
+    const [x0, y0, x1, y1] = file.box ?? [-w / 2, -d / 2, w / 2, d / 2]; // local box (y north): scene z = -north
+    const tex = photoTexture(await loadImageTexture(`${base}/${file.path}${q}`));
+    photo.map.value = tex;
+    photo.box.value.set(root.position.x + x0!, root.position.z - y1!, x1! - x0!, y1! - y0!);
+    photoIn = true;
+  });
+  return { root, ground, maxY: bounds.max.y, triangles, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0), setLook, setClip, loadPhoto };
 }
 
 /** Mean height of the terrain nodes within `r` metres of (x, z), or 0 when there are none. The camera looks at this height. */

@@ -446,6 +446,12 @@
 - **Hard:** the pictures fix the shape but not the scale (free fit 58 m, published 50 m). The terrain model raises the castle by 6 m on a flat island.
 - **Decided:** published height; flat reliefs under both models, because feet on the 10 m terrain would tilt the moat into the walls. The cost: a changed ground of up to 6 m in the town.
 
+### 2026-12-24 — One ground photo along the coast (brief 120, session 3d-worker-2312)
+
+- **Done:** Mamaia and Petromidia have the ground photo, and a joined neighbour draws its own. No download: the pieces were on the disk. Contract v2.56.
+- **Measured:** the source pixels are identical in the overlaps. A white balance for each image would give a step of about 4 % and 17 % (computed). Change of the open scene 0.6 to 1.1 s on localhost, 0.9 to 1.7 s on 20 Mbit/s. Photo 2.36 MB (Mamaia) and 1.07 MB (Petromidia).
+- **Decided:** a fixed gain (the gain of the port), not a new port release. Cost: Petromidia is darker than with its own balance. A touch device does not load the neighbour photo: two photos take about 280 MB of graphics memory (computed). Cost: the hard line stays on phones.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

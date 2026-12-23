@@ -656,3 +656,13 @@ def test_sea_fill_continues_the_sea_colour_without_a_step():
     assert np.abs(np.diff(out[:, 500:].astype(int), axis=0)).max() <= 3 and np.abs(np.diff(out[50].astype(int), axis=0))[380:].max() <= 3
     assert out[:, 500:].max() <= 105                            # no land, no rock and no white in the hole
     assert aerial.sea_fill(img, nodata, px, shapely.box(-800, -600, -700, 600), (-800.0, 600.0)) is None
+
+
+def test_a_fixed_neutral_gain_gives_two_scenes_the_same_colours():
+    rng = np.random.default_rng(1)
+    shared = rng.integers(90, 200, (20, 20, 3), dtype=np.uint8)
+    scenes = [np.concatenate([shared, np.full((40, 20, 3), v, np.uint8)]) for v in (110, 230)]      # the same strip beside different ground
+    own = [aerial.grade_neutral(s, np.ones(s.shape[:2], bool))[0][:20] for s in scenes]
+    fixed = [aerial.grade_neutral(s, np.ones(s.shape[:2], bool), [1.2, 1.1, 1.3])[0][:20] for s in scenes]
+    assert not np.array_equal(own[0], own[1])
+    assert np.array_equal(fixed[0], fixed[1])

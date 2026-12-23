@@ -1233,6 +1233,7 @@ async function start(): Promise<void> {
     orthoReady = on;
     applyFx();
     if (appears) fadeInOrtho();
+    joined?.frame();      // brief 120: a neighbour photo starts to load now, before the page reports that it is quiet
     syncLayerState();
     renderer.shadowMap.needsUpdate = true;      // the trees that the photo hides cast no shadow
     requestRender();
@@ -1743,6 +1744,8 @@ async function start(): Promise<void> {
       renderer.render(scene, cam.camera);
     },
     groundHeight: (meshes, x, z) => heightOn(meshes, x, z, 10_000, NaN),
+    // a second photo can take 100 to 180 MB of graphics memory: not on a touch device (no real phone was measured)
+    photoOn: () => orthoReady && !window.matchMedia('(pointer: coarse)').matches,
   });
 
   // ---- go ----

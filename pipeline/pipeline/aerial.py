@@ -827,7 +827,7 @@ GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the g
 GROUND_QUALITY = 80         # WebP quality
 
 
-def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette", field=None, sea=None):
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette", field=None, sea=None, gain=None):
     """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
     metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
     `Ortho.px / 2`). Row 0 is the north edge.
@@ -837,6 +837,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     `grade_mode` (town.yaml `aerial.ground_grade`): "palette" (default: `grade_ground`, needs `reference`), "none" (the pixels as fetched) or "neutral" (`grade_neutral`: one white balance
     and a mild tone curve for the whole image, no pull to the palette). Where the service has no photo (flat 253 grey, `nodata_mask`) the pixels take the palette water colour in every mode
     and do not count in the grade; the share is in "nodata_share". The default mode on a scene without nodata gives the same bytes as before.
+    `gain` (town.yaml `aerial.ground_gain`, mode neutral only): a fixed white balance [red, green, blue] in place of the measured one, so that scenes that join have the same colours.
     `sea` (contract v2.53): the open water of the scene (local metres, without piers and breakwaters). With it, a hole takes the sea colour of the photo beside it (`sea_fill`), not the palette colour.
     "cut": what `ground_tiles` needs to cut tile images with the same crop, grade and no-data areas (not for the manifest),
     `field` (brief 109, a ShiftField): each source pixel is read at its place plus the field shift; `shift` is then only reported ("shift_m").
@@ -852,6 +853,8 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
     if field is None and (c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]):
         raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
+    if gain is not None and (grade_mode != "neutral" or len(gain) != 3):
+        raise ValueError(f"aerial.ground_gain needs three numbers and ground_grade neutral, not {gain!r} with {grade_mode!r}")
     undo = None
     if grade_mode != "palette" and GRADE.get(town_id):      # `aerial.grade.gain` (roof colour, brief 50) is applied to the whole window; the modes none and neutral start from the pixels as fetched
         undo = np.array(GRADE[town_id], np.float32)
@@ -879,7 +882,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         if reference is not None:
             out, grade = grade_ground(out, reference, valid if nodata.any() else None)
     elif grade_mode == "neutral":
-        out, grade = grade_neutral(out, valid)
+        out, grade = grade_neutral(out, valid, gain)
     elif grade_mode == "none":
         grade = {"mode": "none"}
     else:
@@ -1113,11 +1116,11 @@ NEUTRAL_TARGET, NEUTRAL_GAMMA, NEUTRAL_SPREAD, NEUTRAL_TOP, NEUTRAL_MIN = 232.0,
 NEUTRAL_KNEE = 140.0        # measured on the old town of Constanța: pixels with all channels >= 245: raw 2.0 %, no knee 16.3 %, knee 170 7.8 %, 140 6.4 %, 110 5.3 % (flatter)
 
 
-def grade_neutral(img, valid):
+def grade_neutral(img, valid, fixed=None):
     """One white balance for the whole image and a mild tone curve; no pull to the land cover palette (`aerial.ground_grade: neutral`). Pale grey surfaces (concrete, quays, white roofs) are
     the valid pixels with a spread (max - min of the channels) of at most NEUTRAL_SPREAD, in the brightest NEUTRAL_TOP share of their luminance; the mean of each channel over them goes
     to NEUTRAL_TARGET (a percentile of all pixels would follow yellow sand and roofs). With fewer than NEUTRAL_MIN grey pixels, all valid pixels are used. Then `y = 255 * (x / 255) ** NEUTRAL_GAMMA`, with a soft bend above NEUTRAL_KNEE (`_tone`).
-    Gain is limited to 0.6..2. Return (image, {"mode", "gain", "gamma", "pale_before", "pale_pixels", "mean_before", "mean_after"})."""
+    Gain is limited to 0.6..2. `fixed`: use this gain and measure nothing for it. Return (image, {"mode", "gain", "gamma", "pale_before", "pale_pixels", "mean_before", "mean_after"})."""
     x = img.astype(np.float64)
     v = x[valid]
     grey = v[(v.max(1) - v.min(1)) <= NEUTRAL_SPREAD]
@@ -1125,7 +1128,7 @@ def grade_neutral(img, valid):
     lum = base @ np.array([0.299, 0.587, 0.114])
     pale = base[lum >= np.quantile(lum, 1.0 - NEUTRAL_TOP)]
     m = pale.mean(0)
-    gain = np.clip(NEUTRAL_TARGET / m, 0.6, 2.0)
+    gain = np.clip(NEUTRAL_TARGET / m, 0.6, 2.0) if fixed is None else np.array(fixed, np.float64)
     y = _tone(x, gain, NEUTRAL_GAMMA, NEUTRAL_KNEE)
     rep = lambda a, d=1: [round(float(t), d) for t in a]
     return np.rint(y).astype(np.uint8), {"mode": "neutral", "_curve": (gain, NEUTRAL_GAMMA, NEUTRAL_KNEE), "gain": rep(gain, 3), "gamma": NEUTRAL_GAMMA, "knee": NEUTRAL_KNEE, "pale_before": rep(m), "pale_pixels": int(len(pale)),
