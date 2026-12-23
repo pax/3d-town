@@ -9,7 +9,12 @@ export interface CameraView {
   cz: number;
 }
 
+/** A ground box: x0, z0, x1, z1. */
+export type Box = [number, number, number, number];
+
 export interface SceneExtent {
+  /** Brief 117: boxes of joined neighbours. The view centre may also reach these. */
+  extra?: Box[];
   /** Half-size of the area the view centre may reach (metres): in x, and in z too unless `panHalfZ` is set (a rectangular scene, v2.38). */
   panHalf: number;
   panHalfZ?: number;
@@ -78,12 +83,19 @@ export class TabletopCamera {
   private clamp(v: CameraView): CameraView {
     const p = this.ext.panHalf;
     const pz = this.ext.panHalfZ ?? p;
+    let cx = MathUtils.clamp(v.cx, -p, p);
+    let cz = MathUtils.clamp(v.cz, -pz, pz);
+    for (const [x0, z0, x1, z1] of this.ext.extra ?? []) {
+      const x = MathUtils.clamp(v.cx, x0, x1);
+      const z = MathUtils.clamp(v.cz, z0, z1);
+      if (Math.hypot(x - v.cx, z - v.cz) < Math.hypot(cx - v.cx, cz - v.cz)) [cx, cz] = [x, z];
+    }
     return {
       bearing: wrapDeg(v.bearing),
       tilt: MathUtils.clamp(v.tilt, TILT_MIN, TILT_MAX),
       zoom: MathUtils.clamp(v.zoom, this.ext.zoomMin ?? ZOOM_MIN_DEFAULT, ZOOM_MAX),
-      cx: MathUtils.clamp(v.cx, -p, p),
-      cz: MathUtils.clamp(v.cz, -pz, pz),
+      cx,
+      cz,
     };
   }
 

@@ -454,6 +454,11 @@ try {
       const ready = (page) => page.evaluate(() => Object.entries(window.__town.tiles()).filter(([, v]) => v === 'ready').map(([k]) => k));
       const { context, page, errors } = await openView(browser, url, `#t=${town}&b=30&p=50&z=${farZoom}&c=0,0`);
       check('far view: no tile is loaded, the overview shows the town', (await ready(page)).length === 0, JSON.stringify(await ready(page)));
+      // a joined scene (brief 117) loads its neighbours after the first view: their geometry is part of the far view
+      if (await page.evaluate(() => window.__town.join?.info().others.length > 0 || false) || JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', 'index.json'), 'utf8')).some((t) => t.joins?.includes(town) || (t.id === town && t.joins))) {
+        await page.waitForTimeout(3500);
+        await settle(page);
+      }
       const farGeom = await page.evaluate(() => window.__town.memory().geometries);
       const farTris = await page.evaluate(() => window.__town.sceneTriangles);
       await page.mouse.move(640, 400);
@@ -1746,6 +1751,124 @@ try {
         await context.close();
       } finally {
         for (const id of ids) rmSync(tdir(id), { recursive: true, force: true });
+      }
+    }
+  }
+  // 117. Joined scenes: the neighbour appears near the edge; crossing the edge changes the open scene at the same EPSG:3844 point, and back.
+  {
+    const realIndex = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', 'index.json'), 'utf8'));
+    const named = new Set(realIndex.find((t) => t.id === town)?.joins ?? []);
+    const joined = realIndex.filter((t) => t.id !== town && !t.draft && (named.has(t.id) || (t.joins ?? []).includes(town))).map((t) => t.id);
+    const others = (page) => page.evaluate(() => window.__town.join.info().others);
+    if (!joined.length) {
+      const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+      await page.waitForTimeout(3500); // the first view ends: a joined scene would be read now
+      await settle(page);
+      check('joined: a scene without joins reads no neighbour', (await others(page)).length === 0 && errors.length === 0, errors.join(' | '));
+      await context.close();
+    }
+    const read = (id) => JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'manifest.json'), 'utf8'));
+    for (const id of joined) {
+      const there = read(id);
+      const dx = there.origin.east - manifest.origin.east;
+      const dy = (there.origin.elevation ?? 0) - (manifest.origin.elevation ?? 0);
+      const dz = manifest.origin.north - there.origin.north;
+      const [w, d] = [].concat(manifest.size_m, manifest.size_m);
+      const [wn] = [].concat(there.size_m, there.size_m);
+      const side = Math.sign(dz); // the trial joins go north and south
+      const edge = (side * d) / 2;
+      const xm = (Math.max(-w / 2, dx - wn / 2) + Math.min(w / 2, dx + wn / 2)) / 2;
+      const hash = (cz, extra = '') => `#t=${town}&b=0&p=50&z=1&c=${xm},${cz}${extra}`;
+      const other = async (page) => (await others(page)).find((o) => o.id === id);
+      const ready = (page) => page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.state === 'ready'), id, { timeout: 120000 });
+      const en = (m, st) => [m.origin.east + st.cx, m.origin.north - st.cz];
+      /** Pan along z with the arrow keys until the target is at `cz` (metres in the open scene). */
+      const panTo = async (page, cz) => {
+        const from = (await state(page)).cz;
+        const key = cz > from ? 'ArrowDown' : 'ArrowUp';
+        for (let i = 0; i < 200; i++) {
+          const now = (await state(page)).cz;
+          if (cz > from ? now >= cz : now <= cz) break;
+          await page.keyboard.press(key);
+        }
+      };
+      const arrived = async (page, to) => {
+        await page.waitForFunction((t) => window.__town?.state().town === t && window.__town.arrivalMs !== null, to, { timeout: 120000 });
+        await page.waitForFunction(() => !document.getElementById('join-still'), null, { timeout: 30000 });
+        await settle(page);
+        return state(page);
+      };
+
+      // away from the edge: the neighbour is not loaded
+      {
+        const { context, page, errors } = await openView(browser, url, `#t=${town}&b=0&p=80&z=2&c=${xm},${-edge * 0.6}`);
+        await page.waitForTimeout(3500);
+        await settle(page);
+        const o = await other(page);
+        check(`joined: ${id} is not loaded away from the edge`, o?.state === 'idle', JSON.stringify(o?.state));
+        check(`joined: offset of ${id}`, near(o.offset[0], dx, 0.01) && near(o.offset[1], dy, 0.01) && near(o.offset[2], dz, 0.01), JSON.stringify(o.offset));
+        check(`joined: no console errors (${id}, away)`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+      // cross the edge and come back
+      {
+        const { context, page, errors } = await openView(browser, url, hash(edge - side * 250, '&o=method&m=clay'));
+        await ready(page);
+        await settle(page);
+        check(`joined: ${id} appears near the edge`, true);
+        const history0 = await page.evaluate(() => history.length);
+        await panTo(page, edge + side * 90);
+        await page.waitForTimeout(1500);
+        check(`joined: 90 m outside, ${town} stays the open scene`, (await state(page)).town === town && (await state(page)).cz * side > d / 2, JSON.stringify(await state(page)));
+
+        // an open card blocks the change
+        const nearest = Object.entries(buildingsFile).filter(([, b]) => b.centroid && b.kind === 'building' && !b.parent)
+          .sort((a, b) => Math.hypot(a[1].centroid[0] - xm, a[1].centroid[1] - edge) - Math.hypot(b[1].centroid[0] - xm, b[1].centroid[1] - edge)).slice(0, 20);
+        // a record can have no mesh of its own: take the nearest one that opens its card
+        for (const [f] of nearest) {
+          await page.evaluate((n) => window.__town.select(n), Number(f));
+          if ((await state(page)).selected !== null) break;
+        }
+        await panTo(page, edge + side * 400);
+        await page.waitForTimeout(1500);
+        check(`joined: an open card blocks the change to ${id}`, (await state(page)).town === town && (await page.isVisible('#card')), JSON.stringify(await state(page)));
+        const before = await state(page);
+        await page.click('#card-close');
+        const s = await arrived(page, id);
+        const [e0, n0] = en(manifest, before);
+        const [e1, n1] = en(there, s);
+        const err = Math.hypot(e1 - e0, n1 - n0);
+        check(`joined: ${town} -> ${id} at the same point within 5 m`, err <= 5, `error ${err.toFixed(2)} m`);
+        check(`joined: ${town} -> ${id} keeps bearing, tilt, zoom, overlay and look`, near(s.bearing, before.bearing, 0.1) && near(s.tilt, before.tilt, 0.1) && near(s.zoom, before.zoom, 0.002) && s.overlay === 'method' && s.look === 'clay', JSON.stringify(s));
+        check(`joined: ${id}: the link is a normal link, and the history has no new entry`, new RegExp(`#t=${id}&b=`).test(page.url()) && (await page.evaluate(() => history.length)) === history0, page.url());
+        await page.reload();
+        await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+        await ready(page).catch(() => {});
+        await settle(page);
+        const again = await state(page);
+        check(`joined: ${id}: the link reloads to the same view`, again.town === id && near(again.cx, s.cx, 0.06) && near(again.cz, s.cz, 0.06) && near(again.zoom, s.zoom, 0.002), JSON.stringify(again));
+        // back: the old scene is now the neighbour
+        await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.state === 'ready'), town, { timeout: 120000 });
+        const [, dt] = [].concat(there.size_m, there.size_m);
+        await panTo(page, (-side * dt) / 2 - side * 300);
+        const back = await arrived(page, town);
+        const [e2, n2] = en(manifest, back);
+        const wanted = there.origin.north + (side * dt) / 2 + side * 300; // the north of the point that the keys reached, within one key step
+        check(`joined: ${id} -> ${town} works, at the same point`, back.town === town && Math.abs(e2 - e1) <= 5 && Math.abs(n2 - wanted) <= (0.6 * there.tiles.tile_m) / 12 + 1 && Math.abs(back.cz) < d / 2, `east ${(e2 - e1).toFixed(2)} m, north ${(n2 - wanted).toFixed(1)} m ${JSON.stringify(back)}`);
+        check(`joined: no console errors (${id}, crossing)`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+      // a neighbour that does not load: the page behaves as without the join
+      {
+        const { context, page, errors } = await openView(browser, url, hash(edge - side * 250), {}, (p) => void p.route(`**/towns/${id}/overview.glb*`, (r) => r.abort()));
+        await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.state === 'failed'), id, { timeout: 60000 });
+        await panTo(page, edge + side * 400).catch(() => {});
+        await page.waitForTimeout(1500);
+        const s = await state(page);
+        check(`joined: ${id} fails to load: ${town} stays, the target stays at its edge`, s.town === town && s.cz * side <= (d + manifest.buffer_m) / 2 + 0.1, JSON.stringify(s));
+        const bad = errors.filter((e) => !/Failed to load resource/.test(e));
+        check(`joined: ${id} fails to load without an error of the viewer`, bad.length === 0 && (await page.isHidden('#toast')) && (await page.isHidden('#message')), bad.join(' | '));
+        await context.close();
       }
     }
   }

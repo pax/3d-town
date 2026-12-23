@@ -11,6 +11,7 @@ import {
   MeshBasicMaterial,
   MeshLambertMaterial,
   Object3D,
+  Plane,
   Raycaster,
   ShaderChunk,
   Side,
@@ -163,6 +164,18 @@ function materialFor(name: string, hasColour: boolean): Material {
   const key = `${kind}:${hasColour}`;
   let mat = materials.get(key);
   if (mat) return mat;
+  const m = plainMaterial(kind, hasColour);
+  if (kind === 'roads_top' || kind === 'road_marks') m.visible = roadDetailOn;
+  if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
+  if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
+  if (orthoRoofReady && (kind === 'roofs' || kind === 'ov')) patchOrthoRoof(m as MeshLambertMaterial);
+  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees' || kind === 'aerial_trees')) m.visible = false; // the ground photo is on: the photo has its trees
+  materials.set(key, m);
+  return m;
+}
+
+/** The material of a kind of layer before the shader patches. */
+function plainMaterial(kind: string, hasColour: boolean): MeshLambertMaterial | MeshBasicMaterial {
   let m: MeshLambertMaterial | MeshBasicMaterial;
   // Contract v2.4: `landmarks_unlit` is drawn without lighting, so that the white letters of the sign read white from afar.
   if (kind === 'landmarks_unlit') m = new MeshBasicMaterial({ vertexColors: hasColour, side: FrontSide });
@@ -178,12 +191,6 @@ function materialFor(name: string, hasColour: boolean): Material {
     m.polygonOffsetFactor = offset;
     m.polygonOffsetUnits = offset;
   }
-  if (kind === 'roads_top' || kind === 'road_marks') m.visible = roadDetailOn;
-  if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
-  if (winterReady) patchWinter(m, kind, kind === 'forest' ? 'forest' : null);
-  if (orthoRoofReady && (kind === 'roofs' || kind === 'ov')) patchOrthoRoof(m as MeshLambertMaterial);
-  if (LOOK.ortho.value >= 0.7 && (kind === 'forest_trees' || kind === 'trees' || kind === 'aerial_trees')) m.visible = false; // the ground photo is on: the photo has its trees
-  materials.set(key, m);
   return m;
 }
 
@@ -296,7 +303,7 @@ vec3 forestGrain(vec2 p, float mpp, float crowns) {
 }`;
 
 /** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
-function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null, photoOf: PhotoUniforms = scenePhoto): void {
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null, photoOf: PhotoUniforms = scenePhoto, mix: { value: number } = LOOK.ortho): void {
   if (!WINTER_KINDS.includes(kind)) return;
   if (!areaScene && (kind === 'forest_trees' || kind === 'trees')) return; // a town: the cones and trees keep their material; `setOrthoLook` hides them
   const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
@@ -311,7 +318,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uContours = LOOK.contours;
     sh.uniforms.uElev = LOOK.elev;
     sh.uniforms.uHill = LOOK.hill;
-    sh.uniforms.uOrtho = LOOK.ortho;
+    sh.uniforms.uOrtho = mix;
     sh.uniforms.uOrthoBw = LOOK.orthoBw;
     sh.uniforms.uOrthoFlat = LOOK.orthoFlat;
     sh.uniforms.uOrthoMap = photoOf.map;
@@ -691,6 +698,100 @@ export async function loadTown(base: string, version: string): Promise<Town> {
   return town;
 }
 
+// ---- a joined scene (brief 117): the overview of a neighbour, drawn beside the open scene ----
+
+export interface Neighbour {
+  root: Group;
+  /** The terrain meshes: the camera target follows them. */
+  ground: Mesh[];
+  /** Highest point, in the frame of the neighbour. */
+  maxY: number;
+  triangles: number;
+  bytes: number;
+  setLook(look: Look): void;
+  /** Move the clip planes (same order as at the load). */
+  setClip(clip: readonly (readonly number[])[]): void;
+}
+
+/**
+ * Load the overview of another release: no tiles, no picking, no `buildings.json`. It takes nothing from the open scene that
+ * is shared: its materials are its own, without ground photo and without the mask of the loaded tiles. The winter look, the
+ * contour lines and the hill shading follow the open scene. `clip`: planes [nx, ny, nz, constant]; a point behind all of
+ * them is not drawn (the box of the open scene wins).
+ */
+export async function loadNeighbour(base: string, manifest: Manifest, clip: readonly (readonly number[])[]): Promise<Neighbour> {
+  const q = `?v=${encodeURIComponent(manifest.built)}`;
+  const sceneFile = manifest.files.overview!;
+  const gridFile = manifest.files.overview_terrain;
+  const coverFile = gridFile ? manifest.files.overview_cover : undefined;
+  const [glb, gridBytes, coverTex] = await Promise.all([
+    fetchBinary(`${base}/${sceneFile.path}${q}`, sceneFile.path),
+    gridFile ? fetchBinary(`${base}/${gridFile.path}${q}`, gridFile.path) : Promise.resolve(null),
+    coverFile ? loadCoverTexture(`${base}/${coverFile.path}${q}`) : Promise.resolve(null),
+  ]);
+  const root = (await new GLTFLoader().parseAsync(glb, `${base}/`)).scene;
+  if (gridBytes) {
+    const grid = parseOverviewGrid(gridBytes);
+    const normals = gridNormals(grid);
+    for (const t of manifest.tiles!.list) root.add(overviewPiece(grid, normals, t.id, t.bounds, coverTex));
+  }
+  const planes = clip.map(([x, y, z, c]) => new Plane(new Vector3(x, y, z), c));
+  const noPhoto = { value: 0 };
+  const own = new Map<string, MeshLambertMaterial | MeshBasicMaterial>();
+  const ground: Mesh[] = [];
+  let triangles = 0;
+  root.updateMatrixWorld(true);
+  const bounds = new Box3();
+  root.traverse((o: Object3D) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const name = o.name || o.parent?.name || '';
+    const kind = layerKind(name);
+    const g = mesh.geometry;
+    triangles += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+    const map = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null;
+    const cover = map && name.startsWith('ovt_') ? map : null;
+    const key = cover ? 'cover' : `${kind}:${!!g.getAttribute('color')}`;
+    let m = own.get(key);
+    if (!m) {
+      if (cover) {
+        cover.anisotropy = 8;
+        m = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map: cover });
+      } else m = plainMaterial(kind, !!g.getAttribute('color'));
+      if (winterReady) patchWinter(m, cover ? 'terrain' : kind, cover ? 'cover' : null, scenePhoto, noPhoto);
+      // Where the two overlap at the edge, the open scene wins the depth test. Depth only: a lower neighbour would show the skirt of the open scene as a line.
+      m.polygonOffset = true;
+      m.polygonOffsetUnits += 2; // no slope factor: it would move the depth by a pixel, and the skirt would win along the edge
+      m.clippingPlanes = planes;
+      m.clipIntersection = true;
+      m.clipShadows = true;
+      own.set(key, m);
+    }
+    mesh.material = m;
+    mesh.castShadow = SHADOW_CASTERS.includes(kind);
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    bounds.expandByObject(mesh);
+    if (name === 'terrain' || name.startsWith('ovt_')) ground.push(mesh);
+  });
+  /** "Lut" gives the neighbour the same pale tones. The edge lines of "Rețea" and "Lut" are for the open scene only. */
+  const setLook = (look: Look): void => {
+    for (const [key, m] of own) {
+      const kind = key === 'cover' ? 'terrain' : key.split(':')[0]!;
+      if (!(m as MeshLambertMaterial).isMeshLambertMaterial) continue;
+      const tone = look === 'clay' ? CLAY[kind] ?? CLAY['*']! : null;
+      const glsl = tone === 'OVS' ? '(diffuseColor.b > diffuseColor.r ? vec3(0.47, 0.57, 0.6) : vec3(0.76, 0.72, 0.65))' : tone;
+      if ((m.defines?.CLAY ?? null) === glsl) continue;
+      const { CLAY: _, ...rest } = m.defines ?? {};
+      m.defines = glsl ? { ...rest, CLAY: glsl } : rest;
+      m.needsUpdate = true;
+    }
+  };
+  const setClip = (next: readonly (readonly number[])[]): void => planes.forEach((p, i) => (p.constant = next[i]![3]!));
+  return { root, ground, maxY: bounds.max.y, triangles, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0), setLook, setClip };
+}
+
 /** Mean height of the terrain nodes within `r` metres of (x, z), or 0 when there are none. The camera looks at this height. */
 export function groundNear(town: Town, x: number, z: number, r: number): number {
   let sum = 0;
@@ -712,10 +813,15 @@ const DOWN = new Vector3(0, -1, 0);
 /** Height of the terrain under (x, z): a ray down onto the overview terrain (the coarse model, in the same place as the tiles within a few metres).
  * `fallback` when no terrain lies under the point. Used by an area scene to put the camera target on the ground. */
 export function groundHeightAt(town: Town, x: number, z: number, fallback = 0): number {
-  const ray = new Raycaster(new Vector3(x, town.bounds.max.y + 100, z), DOWN);
+  return heightOn(town.ground, x, z, town.bounds.max.y + 100, fallback);
+}
+
+/** The highest hit of a ray down onto `meshes` at (x, z), from height `from`; `fallback` when there is none. */
+export function heightOn(meshes: readonly Mesh[], x: number, z: number, from: number, fallback: number): number {
+  const ray = new Raycaster(new Vector3(x, from, z), DOWN);
   let best = -Infinity;
   const hits: Intersection[] = [];
-  for (const mesh of town.ground) {
+  for (const mesh of meshes) {
     hits.length = 0;
     mesh.raycast(ray, hits);
     for (const h of hits) if (h.point.y > best) best = h.point.y;
@@ -921,6 +1027,11 @@ export class TileLoader {
     this.photosOn = on;
     if (on) for (const id of this.groups.keys()) this.loadPhoto(id);
     else for (const id of [...this.photos.keys()]) this.dropPhoto(id);
+  }
+
+  /** A tile photo is still on its way. */
+  get photosPending(): boolean {
+    return [...this.photos.values()].some((p) => !p.texture);
   }
 
   /** The tiles whose photo is on the ground, and the pixels of each image. Tests and measurements read it. */

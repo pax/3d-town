@@ -26,10 +26,11 @@ import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
-import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
+import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, heightOn, loadNeighbour, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
+import { createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
@@ -49,6 +50,7 @@ const $ = <T extends HTMLElement>(id: string): T => {
 
 function showMessage(title: string, text: string): void {
   $('loading').hidden = true;
+  removeStill(0);
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message').hidden = false;
@@ -260,10 +262,11 @@ async function start(): Promise<void> {
 
   // ---- town ----
   const initial = decodeHash(location.hash);
+  const arrival = takeArrival(); // brief 117: this page is an automatic change of the open scene; a still covers the map
   const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/';
   let townId = initial.town ?? '';
-  $('town-name').textContent = townId;
-  void setupTownMenu(root, () => townId);
+  $('town-name').textContent = arrival?.name ?? townId;
+  const menuReady = setupTownMenu(root, () => townId);
   let town: Town;
   let notice = '';
   try {
@@ -378,11 +381,12 @@ async function start(): Promise<void> {
     // The whole scene fits at the lowest zoom: its depth on the short screen side, or its width on the long one (a landscape screen of 1.6 : 1). A square gives the old value.
     ...(m.tiles ? { zoomMin: ((area ? 1.2 : 0.7) * frame) / Math.max(sceneD, sceneW / 1.6), targetY: groundNear(town, initial.cx ?? homeX, initial.cz ?? homeZ, 300) } : {}),
     // An area scene has 1,000 m of relief: the orbit target follows the terrain under the view centre, also after a pan.
-    ...(area ? { groundAt: (x: number, z: number) => groundHeightAt(town, x, z, extent.targetY) } : {}),
+    ...(area ? { groundAt: (x: number, z: number) => groundHeightAt(town, x, z, joined?.groundAt(x, z) ?? extent.targetY) } : {}),
     minY: town.bounds.min.y,
     maxY: town.bounds.max.y + 60, // allow for tall buildings above the terrain
     radius: R + 60,
   };
+  let joined: ReturnType<typeof createJoined> | null = null;      // the extent asks it, before it exists
   const cam = new TabletopCamera(extent);
   const hereFrame = frameOf(m); // brief 104: where a jump to a related scene starts
   const here = (): { frame: SceneFrame; view: JumpView } | null => (hereFrame ? { frame: hereFrame, view: cam.view } : null);
@@ -491,6 +495,7 @@ async function start(): Promise<void> {
       trails?.update(cam.width, cam.height, cam.camera, cam.metresPerPixel());
       tracks?.update(cam.width, cam.height);
       friends?.update(cam.width, cam.height);
+      joined?.frame();
       renderer.render(scene, cam.camera);
       trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
       frames++;
@@ -516,6 +521,7 @@ async function start(): Promise<void> {
     hashTimer = 0;
     history.replaceState(null, '', `#${withKey(encodeHash(currentState(), !!m.default_layers?.length), readKey(location.hash))}`);
     updateLocate();
+    joined?.changed();
   };
   const scheduleHash = (): void => {
     clearTimeout(hashTimer);
@@ -531,6 +537,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
     scheduleSettle();
+    joined?.moved();
     layersCtl.viewMoved();
     photosCtl.viewMoved();
   };
@@ -556,7 +563,7 @@ async function start(): Promise<void> {
    * that the screen shows load, while they fit the 3 MB budget. `?fvb=<bytes>` sets the budget (debug; 0 = overview only).
    */
   const fvLimit = Number(new URLSearchParams(location.search).get('fvb') ?? FIRST_VIEW_BYTES);
-  let firstView = true;
+  let firstView = !arrival; // a change of the open scene loads the whole view at once
   let firstViewTimer = 0;
   let firstViewLoaded = (): void => {};
   /** Resolves when the tiles of the first screen have loaded, or at the first input: the ground photo waits for it. */
@@ -565,15 +572,15 @@ async function start(): Promise<void> {
   const armFirstView = (): void => {
     firstViewTimer = window.setTimeout(() => (settleTimer !== 0 || !town.tiles?.idle ? armFirstView() : (firstViewLoaded(), (firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS)))), 250);
   };
+  let lateLoads: Promise<unknown> | null = null;
   const endFirstView = (): void => {
-    if (!firstView) return;
+    if (lateLoads) return;
     firstView = false;
     firstViewLoaded();
     clearTimeout(firstViewTimer);
     log('first view over');
     void infoCard.load();
-    void layersCtl.load();
-    void photosCtl.load();
+    lateLoads = Promise.allSettled([layersCtl.load(), photosCtl.load(), joined!.start()]);
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -1014,6 +1021,7 @@ async function start(): Promise<void> {
     btn.setAttribute('aria-label', `Aspect: ${name}`);
     btn.setAttribute('aria-pressed', String(k !== 'normal'));
     setLook(town, k, requestRender);
+    joined?.setLook(k);
     requestRender();
     scheduleHash();
   }
@@ -1154,7 +1162,7 @@ async function start(): Promise<void> {
   let fadeRun = 0;
   /** The photo comes in over ORTHO_FADE_MS. Any later change of a layer ends the fade (`applyFx`). */
   function fadeInOrtho(): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.getElementById('join-still')) return;
     const run = ++fadeRun;
     let from = 0;      // the clock starts after the first frame, which sends the photo to the graphics card
     const step = (): void => {
@@ -1718,6 +1726,25 @@ async function start(): Promise<void> {
     },
   });
 
+  // ---- joined scenes (brief 117) ----
+  joined = createJoined({
+    root, id: townId, manifest: m, scene, renderer, cam, extent, requestRender, log,
+    load: loadNeighbour,
+    list: () => menuReady.then(() => relatedState?.list ?? []),
+    state: currentState,
+    view: () => {
+      const g = viewGround();
+      return [g.x0, g.z0, g.x1, g.z1];
+    },
+    // a change reloads the page: an open card, window or menu would be lost
+    blocked: () => state.selected !== null || !!state.route || !!placer || ['pincard', 'photocard', 'panel', 'town-menu', 'layers', 'display', 'trail-list', 'search'].some((id) => document.getElementById(id)?.hidden === false),
+    renderNow: () => {
+      joined?.frame();
+      renderer.render(scene, cam.camera);
+    },
+    groundHeight: (meshes, x, z) => heightOn(meshes, x, z, 10_000, NaN),
+  });
+
   // ---- go ----
   resize();
   window.addEventListener('resize', resize);
@@ -1754,6 +1781,7 @@ async function start(): Promise<void> {
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
     photosCtl.openLink(h.photo, h.cx === undefined);
   });
+  await joined.reach(state.cx, state.cz);
   if (town.tiles) {
     // First view: the overview is on screen already. Wait for the tile under the view centre and the tile of a linked
     // building; the other tiles stream in afterwards.
@@ -1785,7 +1813,9 @@ async function start(): Promise<void> {
   cam.set({}); // apply the restored view and write the hash
   renderer.render(scene, cam.camera);
   loadMs = performance.now() - t0;
-  if (town.tiles) {
+  if (arrival) {
+    endFirstView();
+  } else if (town.tiles) {
     scheduleSettle(); // the tiles that the first screen shows load now (within the first-view budget)
     armFirstView();
   } else firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS); // schema 1: no tiles to wait for; info.json and layers.json load after the idle wait
@@ -1820,7 +1850,7 @@ async function start(): Promise<void> {
     })();
   }
 
-  const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle);
+  const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle) && joined!.idle;
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
@@ -1829,6 +1859,9 @@ async function start(): Promise<void> {
   });
   // Test and debug hook. It reads state, except `select`.
   (window as unknown as { __town: unknown }).__town = {
+    /** Brief 117: the joined scenes; `arrivalMs` is the time from the still of the page before to the same picture here. */
+    join: joined,
+    arrivalMs: null as number | null,
     info,
     firstFrame,
     state: currentState,
@@ -1950,6 +1983,27 @@ async function start(): Promise<void> {
     settle: settleView,
   };
   log('ready', info());
+
+  if (arrival) {
+    // The still goes when this page shows the same picture: the neighbour, the layers, the tiles and the photo are in.
+    let gone = false;
+    const fade = (why: string): void => {
+      if (gone) return;
+      gone = true;
+      const ms = Date.now() - arrival.t0;
+      (window as unknown as { __town: { arrivalMs: number } }).__town.arrivalMs = ms;
+      log('arrived', why, ms);
+      removeStill();
+    };
+    for (const ev of ['pointerdown', 'wheel', 'keydown'] as const) window.addEventListener(ev, () => fade('input'), { once: true, passive: true });
+    setTimeout(() => fade('timeout'), 10_000);
+    void Promise.resolve(lateLoads).then(async () => {
+      const same = (): boolean => quiet() && (!state.ortho || (orthoReady && !town.tiles?.photosPending));
+      while (!gone && !same()) await new Promise((r) => setTimeout(r, 30));
+      requestRender();
+      requestAnimationFrame(() => requestAnimationFrame(() => fade('quiet')));
+    });
+  }
 
   const key = trails ? readKey(location.hash) : null;
   if (key) {

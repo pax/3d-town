@@ -15,6 +15,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 [hidden] { display: none !important; }
 
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+#join-still { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; transition: opacity .2s; }
+html.joining #loading { display: none; }
 
 #title { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); left: max(var(--gap), env(safe-area-inset-left)); z-index: 11; }
 #town-btn { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 0; background: var(--panel); border-radius: 8px; font: inherit; font-weight: 650; font-size: 15px; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: default; }

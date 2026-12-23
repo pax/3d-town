@@ -12,7 +12,7 @@
   {"id": "cluj", "name": "Cluj-Napoca"},
   {"id": "constanta", "name": "Constanța", "related": ["constanta-port", "mamaia"]},
   {"id": "constanta-port", "name": "Constanța — Portul", "kind": "area", "tag": "port"},
-  {"id": "mamaia", "name": "Mamaia", "kind": "area", "tag": "litoral"},
+  {"id": "mamaia", "name": "Mamaia", "kind": "area", "tag": "litoral", "joins": ["constanta-port", "petromidia"]},
   {"id": "petromidia", "name": "Petromidia și Năvodari", "kind": "area", "tag": "litoral"},
   {"id": "iasi", "name": "Iași"},
   {"id": "timisoara", "name": "Timișoara"},
