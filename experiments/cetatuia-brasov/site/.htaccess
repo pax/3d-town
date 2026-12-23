@@ -13,3 +13,5 @@ Header set Cache-Control "no-cache"
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
+AddType image/webp .webp
+AddType application/octet-stream .bin

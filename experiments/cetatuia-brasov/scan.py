@@ -1,6 +1,6 @@
 """The INP scan in the frame of this model: scan.py <cetatuia_-_brasov.stl> <work folder>. Writes scan.npz (vertices, triangles of the citadel with its ground), relief.npz (ground heights, 0.5 m).
 
-The scan (8,578,011 triangles, metres, no colour) leans 1.5 degrees: 36 wall directions give the slope below. The citadel is one connected piece; the other 727,760 pieces are twelve
+The scan (8,578,011 triangles, metres, no colour) leans 1.5 degrees: 36 wall directions give the slope below. The citadel is one connected piece; the other 727,760 pieces are eleven
 computer trees. Yaw and shift come from the walls of the photo model, which stands on the OSM outlines (site/cetatuia-1.glb). Scale stays that of the scan: the photo model is 0.5% off.
 """
 import sys, os, numpy as np

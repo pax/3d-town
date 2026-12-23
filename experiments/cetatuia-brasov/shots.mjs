@@ -7,6 +7,7 @@ const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] })
 p.on('console', m => m.type() === 'error' && console.log('console:', m.text())); p.on('pageerror', e => console.log('error:', e.message));
 p.on('request', q => !q.url().startsWith('http://localhost') && !q.url().startsWith('data:') && !q.url().startsWith('blob:') && console.log('outside request:', q.url()));
 await p.goto(`http://localhost:${s.address().port}/${page}`); await p.waitForFunction('window.ready', null, { timeout: 60000 });
-for (let i = 0; i < 6; i++) { await p.click('#b' + i); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}${i}.png` }); }
-await p.setViewportSize({ width: 390, height: 800 }); for (let i = 0; i < 6; i++) { await p.click('#b' + i); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}-phone${i}.png` }); }
+const n = await p.$$eval('button[id^=b]', x => x.length); if (page === 'scan.html') await p.waitForFunction('window.sharp', null, { timeout: 30000 });
+for (let i = 0; i < n; i++) { await p.click('#b' + i); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}${i}.png` }); }
+await p.setViewportSize({ width: 390, height: 800 }); for (let i = 0; i < n; i++) { await p.click('#b' + i); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}-phone${i}.png` }); }
 await b.close(); s.close();

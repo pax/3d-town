@@ -1,6 +1,6 @@
 """The light model for the town scene: the parts of build.py, moved onto the scan by scan-fit.json. build_scan.py <work folder>
 Writes site/cetatuia-light.glb (to look at) and light.npz in the work folder: triangles, colours and parts, the ground heights of the scan, the outline of the site."""
-import sys, json, numpy as np, shapely
+import os, sys, json, numpy as np, shapely
 from scipy.ndimage import distance_transform_edt, grey_opening, gaussian_filter, median_filter
 from scipy.interpolate import RegularGridInterpolator
 import build, kit
@@ -13,6 +13,7 @@ def moved(poly, part): c, q = FIT[part]; c0, g = FIT["all"]; p = np.array(poly.e
 
 
 HILL = moved(build.MOUND, "retaining_wall").difference(moved(shapely.Polygon(kit.ccw(build.C2)), "main_block").buffer(1.5))   # the terrace without the main block and its yard
+TOWN_COLOURS = dict(grass="#84a070", path="#aaa69a")                          # the ground colours of the town scene
 STEP, X0, Y0, NX, NY = .5, -64., -52., 250, 232
 
 
@@ -70,3 +71,8 @@ if __name__ == "__main__":
     floors = {k: float(FIT_Z(k)) for k in build.BAST}; g0 = kit.ground
     kit.ground = lambda x, y: stand(g0, floors, x, y)
     export("site/cetatuia-light.glb"); cloth = parts.pop("flag_cloth"); print("in the air:", floating() or "nothing"); parts["flag_cloth"] = cloth
+    if "--town" in sys.argv:                                               # the files for the Brașov scene (docs/specs/mesh-landmarks.md)
+        sys.path.insert(0, os.environ.get("MESH_PIPELINE") or os.path.join(build.H, "..", "..", "pipeline")); from pipeline.meshes import write_mesh
+        import around; ground_, hull, low = around.apron(); print("altitude of z = 0: %.2f m" % (646.5 + around.OFF)); d = os.path.join(build.H, "..", "..", "towns", "brasov", "overrides"); parts["surface"] = [(t, TOWN_COLOURS[c]) for t, c in ground_]
+        P = {k: v for k, v in parts.items() if k not in ("flag", "flag_cloth")}
+        write_mesh(os.path.join(d, "cetatuia-brasov.npz"), P, hull, low); print("highest point", round(max(float(t[:, :, 2].max()) for v in P.values() for t, _ in v if len(t)), 2))

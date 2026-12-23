@@ -323,8 +323,8 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [ ] Râșnov citadel with `/monument rasnov` (owner, 2026-12-23): plain version only, not in the Oltean manner. References in `tmp/images/rasnov/`; the owner adds more. Their source and licence are not known.
 - [x] Cetățuia Brașov with `/monument cetatuia-brasov` (owner, 2026-12-23): plain version built in `experiments/cetatuia-brasov/` (activity log, 2026-12-23).
 - [ ] Waits for owner: Cetățuia Brașov: merge the branch `monument-cetatuia-brasov`, and upload the page to `ro3d/cetatuia-brasov/`.
-- [ ] Waits for owner: Cetățuia Brașov: one download of the INP scan (429 MB, CC BY 4.0, Commons or Sketchfab) to check the heights independently.
-- [ ] Cetățuia Brașov, next: a photo of the east side from eye level (ground and wall feet there are assumed); then the model as a mesh landmark in the `brasov` town (session 3d-monuments writes the pipeline part).
+- [x] Cetățuia Brașov: INP scan downloaded, and used for a demo page and for the model of the scene (activity log, 2026-12-23).
+- [ ] Cetățuia Brașov in the Brașov scene: `meshes.yaml` is ready; it needs `pipeline/pipeline/meshes.py` of session 3d-monuments (branch `monument-brasov-rasnov`). Then rebuild the release and run the pipeline tests.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 
 ## Needs a person

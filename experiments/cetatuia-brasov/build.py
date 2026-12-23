@@ -349,16 +349,18 @@ def terrain():
             t = np.gradient(c, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-6)[:, None]; n = np.c_[t[:, 1], -t[:, 0]] * w; h = .15 + .0009 * np.hypot(*c.T); L, R_ = np.c_[c - n, ground(*(c - n).T) + h], np.c_[c + n, ground(*(c + n).T) + h]; f = np.concatenate([np.stack([L[:-1], R_[:-1], R_[1:]], 1), np.stack([L[:-1], R_[1:], L[1:]], 1)]); put("roads", f, np.broadcast_to(PV, (len(f), 3, 3)).copy())
 
 
-def trees():
+def trees(path="site/trees-1.json", first=None):
     """[x, y, z, height, kind]; kind 1 is a conifer. The first ones are seen in the photos; the woods are scattered inside the OSM outline."""
     rs = np.random.default_rng(7); T = []
     for u, v, h, k in ((1185, 775, 11, 0), (1655, 650, 13, 0), (1160, 1332, 7, 1), (1150, 1345, 7.5, 1), (1172, 1345, 6.5, 1), (1220, 1360, 5, 0), (1350, 1372, 5.5, 0), (1410, 1368, 6, 0), (1475, 1372, 5, 0), (1330, 1235, 3.5, 0), (1390, 1235, 4, 0), (1440, 1225, 3.5, 0), (1300, 1205, 3, 0), (2130, 790, 6, 0), (2075, 790, 3, 0), (2150, 910, 2.4, 1), (2200, 908, 2.6, 1), (2165, 875, 2.2, 0), (2050, 640, 5, 0), (1930, 580, 5, 0), (1795, 1520, 2, 0)): T.append((*p5([(u, v)], 2.)[0], h, k))
+    if first: T = list(first)
+    n0 = len(T)
     allb = shapely.STRtree([Polygon(b[0]).buffer(1.5) for b in WIDE["buildings"] if len(b[0]) > 3]); rd = unary_union([LineString(p).buffer(RW_.get(k, 1) + 2) for k, p in WIDE["roads"]] + [CLEAR]); X, Y = rs.uniform(-1300, 1300, 60000), rs.uniform(-1300, 1300, 60000); R = np.hypot(X, Y); free = ~shapely.intersects_xy(rd, X, Y); hit = np.zeros(len(X), bool); hit[allb.query(shapely.points(X, Y), "intersects")[0]] = True; free &= ~hit; wood = shapely.contains_xy(FOREST, X, Y)
     near = (R < 330) & wood & free; T += [(x, y, h, int(c < .08)) for x, y, h, c in zip(X[near], Y[near], rs.uniform(9, 16, near.sum()), rs.random(near.sum()))]
     a = rs.uniform(0, 2 * np.pi, 9000); r = 60 + 190 * np.sqrt(rs.random(9000)); x, y = r * np.cos(a), r * np.sin(a); k = shapely.contains_xy(FOREST, x, y) & ~shapely.intersects_xy(rd, x, y); T += [(p, q, h, 0) for p, q, h in zip(x[k][:1500], y[k][:1500], rs.uniform(8, 15, 1500))]
     k = np.flatnonzero((R > 330) & wood & free)[:5200]; T += [(X[i], Y[i], rs.uniform(11, 18), int(rs.random() < .15)) for i in k]; k = np.flatnonzero((R > 110) & ~wood & free & (np.sin(X * .021 + 2) * np.sin(Y * .027) > -.2))[:1900]; T += [(X[i], Y[i], rs.uniform(4, 10), int(rs.random() < .15)) for i in k]
-    T = np.array(T); d = shapely.distance(shapely.points(T[21:, 0], T[21:, 1]), FORT); T[21:, 2] *= np.clip(.42 + (d - 13) / 90, .42, 1); z = ground(T[:, 0], T[:, 1]); z[[18, 19]] = BAST["se"][3]                 # scrub near the walls (photo 10), high trees further down
-    json.dump([[round(float(v), 1) for v in (x, y, q, h)] + [int(k)] for (x, y, h, k), q in zip(T, z)], open("site/trees-1.json", "w"), separators=(",", ":")); print("trees", len(T))
+    T = np.array(T); d = shapely.distance(shapely.points(T[n0:, 0], T[n0:, 1]), FORT); T[n0:, 2] *= np.clip(.42 + (d - 13) / 90, .42, 1); z = ground(T[:, 0], T[:, 1]); z[[18, 19]] = z[[18, 19]] if first else BAST["se"][3]                 # scrub near the walls (photo 10), high trees further down
+    json.dump([[round(float(v), 1) for v in (x, y, q, h)] + [int(k)] for (x, y, h, k), q in zip(T, z)], open(path, "w"), separators=(",", ":")); print("trees", len(T))
 
 
 if __name__ == "__main__":
