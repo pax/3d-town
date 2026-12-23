@@ -129,3 +129,102 @@ Follow `docs/specs/mesh-landmarks.md`, as for Râșnov.
 - **Done:** `experiments/cetatea-fagaras/` and one entry in `scenes.js`. 9,975 triangles for the monument. `check.mjs` 330 of 330.
 - **Hard:** the OSM outlines of the castle are up to a few metres off, so the plan comes from the top view. Single-sided walls looked like holes until each face got an outward direction.
 - **Decided:** solve screenshots of the photogrammetry model as pinhole cameras in one bundle (1.0 to 2.8 px); this gave plan and heights without the model file. The alternative (eye estimates on photos) costs accuracy. Show the restored state; the older screenshots give shape only.
+
+## Cathedral and town (brief 121, 2026-12-23)
+
+### What works
+
+- The fortress page has the cathedral Sf. Ioan Botezătorul and two new views, "Catedrala" and "Amândouă". The new views are at the end, so the old links keep their numbers.
+- The town `fagaras` has both models as ready meshes (`towns/fagaras/overrides/`, written by `experiments/cetatea-fagaras/town.py`).
+- The release is in `/Volumes/geana/NAS-devbox/3d-cities/work/monument-cetatea-fagaras/release/fagaras` (built from commit 582a32c). Nothing is uploaded.
+
+### Two errors in the brief
+
+- The cathedral stands about 180 m south-south-west of the fortress, not north-west.
+- Picture 34 does not show the cathedral. Pictures 02, 04, 26 and 36 do.
+
+### Evidence and dimensions
+
+| What | Value | Quality |
+|---|---|---|
+| Plan and place | OSM way 403871217, turned 2.4 degrees | measured |
+| Height with the cross | 50 m | published (Bună Ziua Făgăraș; Adevărul, 2015: at least 50 m high, 30.5 m wide, 33 m long) |
+| Width | 30.8 m | solved on the pictures; agrees with 30.5 m |
+| Drum radius, dome foot | 5.95 m, 38 m | solved, then corrected on the overlays; about 1 m |
+| Side turrets | 7.8 m from the centre, domes to 33.4 m | solved; about 1 m |
+| Gables of the arms | 21.7 m | solved; about 1 m |
+| Cornice of the corner bays | 14 m | read by eye |
+| Windows, arches, bands, porch, stairs, apse | - | read by eye |
+| Two gilded kiosks | 10 m high | pictures; their place does not agree with OSM by about 9 m or more |
+| Forecourt | - | estimated |
+
+Cameras are solved for pictures 00, 27, 37 and 28 (`fit_cathedral.py`, `cathedral.json`), residuals about 3 to 6 px. The pictures alone do not fix the scale well: a fit with a free height gives 58 m, and heights from 50 to 58 m fit about equally. The model uses the published 50 m.
+
+### Triangles and bytes
+
+| Model | Page | Town tile | Town overview |
+|---|---|---|---|
+| Fortress (mesh with paths) | 10,096 without surroundings | 6,169 in the release (limit 8,000) | 3,203 |
+| Cathedral | 12,580 | 3,662 (limit 4,000) | 942 |
+
+- Page file: 1,036,320 bytes, 36,629 triangles; `trees.json` 31 KB.
+- Town meshes: 74 KB and 36 KB. `overview.glb`: 470 KB to 538 KB gzip. First view: 2.53 MB (limit 3 MB).
+
+### Ground
+
+Each mesh brings a flat relief; no foot follows the terrain. The terrain model carries the castle as a hill of about 6 m (424 to 433 m on the island), but the island is flat. The relief puts the island, the moat and 10 m round the moat at 427.0 m, so the water stays level and climbs no wall. The cathedral stands at 429.6 m with 15 m of level ground round it. The terrain change is -6.1 to +2.8 m (fortress) and -2.0 to +1.7 m (cathedral). The town grid is 10 m, so the step at the edge of the relief is spread over one cell. The moat and the two bridges stay outside the walls in the pictures.
+
+### What the rebuild changes
+
+- The newer code alone (build without the meshes against the release of 2026-12-21): only `built` and the new `code.commit` in the manifest. All data files and GLB files are identical. The old release folder also has `thumb.webp`, which the build does not write.
+- With the meshes, expected: the two landmark records; nine generated buildings replaced by the fortress (the eight listed ones and way 356294588 on the island) and one by the cathedral; EUBUCCO matches 1431 to 1420; some `floor_m` values near the reliefs.
+- With the meshes, not explained by the models themselves: the photo stage changes `roof_colour` for about 220 buildings, moves five cells of its shift field, and keeps 80 fewer trees (5299 to 5219). The probable cause is that this stage reads the building outlines, which now include the two hulls. This is an inference; it is not measured.
+- Way 1211352461 (a small building south of the cathedral) stays. It is one of a row of three, and nothing shows that it is a gilded kiosk. So the south kiosk of the model and this building both show.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| Two builds of the page model | same bytes (GLB sha1 2e84f671..., trees 9cf564d2...) |
+| Two runs of `town.py` | same bytes |
+| Two builds of the town | same bytes; only `built` differs in the manifest |
+| Floating parts | none (fortress and cathedral) |
+| `check.mjs` | 336 of 336 passed (with `TOWN3D_TOWNS_DIR` on the main checkout) |
+| Mesh and landmark tests | 346 passed, 30 skipped |
+| Other tests, two parts side by side | 372 passed and 1 skipped; 186 passed (one test builds Brașov twice and took about 20 minutes) |
+| `TOWN=fagaras` e2e on the final release | 204 passed, 4 skipped (checks for other towns or missing data), none failed. The first run stopped on a missing `brasov` release in the worktree (see below) |
+| Overlays on pictures 00, 27, 37, 28 | looked at; they fit |
+| Views of the page at 1300 and 390 px | looked at |
+| Town at 1300 and 390 px: home, fortress from two sides, cathedral, both, high view, `m=clay` | looked at |
+| Winter | not available: this town has no ground photo file, so the viewer has no winter layer |
+
+The e2e needs a release in `viewer/public/towns/`. A link there (git ignores it) points to the work folder. The test also opens the first town of the menu, so it needed a temporary link to the `brasov` release of the main checkout; the link is removed.
+
+### Limits
+
+- The back (east) side and the north side of the cathedral have the least evidence. No vertical view exists.
+- The gold and the bands are flat colours. There are no icons or paintings.
+- The town home view at 390 px cuts the fortress at the right edge. The home camera is not changed.
+- The pictures have no known author. They are used for measurement only; none is in git.
+
+### Own choices
+
+- Published height over the free fit, because the fit is weak in scale.
+- Flat reliefs in place of feet that follow the terrain (see Ground).
+- One origin for both meshes (the fortress origin); the cathedral mesh holds its own place.
+- No credit entries in `meshes.yaml`: no licensed source is in the meshes.
+- Town detail: no window frames, spikes or wall loopholes; the overview also has no openings under 2 m and no merlons.
+
+### Proposed backlog lines
+
+- `[x] Făgăraș: the cathedral on the fortress page, and both models in the town (brief 121).`
+- `[ ] Waits for owner: publish the fagaras release with the two models (and the fortress page with the cathedral).`
+- `[ ] Făgăraș: confirm the place of the two gilded kiosks against OSM ways 1211352461 to 1211352463.`
+- `[ ] Făgăraș: the home camera at 390 px cuts the fortress.`
+
+### Proposed activity-log entry
+
+### 2026-12-23 — Făgăraș: cathedral, and both models in the town
+**Done:** cathedral on the fortress page (12,580 triangles); town meshes of 6,169 and 3,662 triangles; first view 2.53 MB.
+**Hard:** the pictures fix the shape but not the scale (free fit 58 m, published 50 m). The terrain model raises the castle by 6 m on a flat island.
+**Decided:** published height; flat reliefs under both models, because feet on the 10 m terrain would tilt the moat into the walls. The cost: a changed ground of up to 6 m in the town.
