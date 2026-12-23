@@ -1259,7 +1259,7 @@ def composed(P, outline_uv):
     g0 = lambda h: foot if h == 0 else h
     for k, q in enumerate(P["pieces"]):
         t, name, col = q["type"], str(q.get("id", k)), q["color"]
-        if "u" in q:
+        if "u" in q and "v" in q and t not in ("slab_u", "slab_v"):
             rect = (*q["u"], *q["v"])
             mid = ((rect[0] + rect[1]) / 2, (rect[2] + rect[3]) / 2)
         if t == "box":

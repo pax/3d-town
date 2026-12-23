@@ -73,6 +73,25 @@ The release before this brief had 66 generated pieces from the OSM `building:par
 
 Not modelled: the two small inner courtyards, the lettering, the mosaic pictures, the rounded bay windows.
 
+## 5. Sibiu, Catedrala Evanghelică (`catedrala_evanghelica`, way/585720583)
+
+Frame: area 1,983.6 m², `a` +6.26°, centroid (−131.86, 121.33). `u` points to the choir (bearing 84°), `v` to the north.
+OSM maps this church with 21 `building:part` ways. The model takes its plan and most heights from them, and adds what they cannot say.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan of the parts (nave, aisles, chapels, transept, apse, narthex, porches) | u −37 … 38, v −19 … 18 | measured, OSM parts |
+| Tower footprint | 11 × 11 m | measured, OSM part |
+| Tower height | 73.34 m | published (Romanian Wikipedia: Dancu 1968) |
+| Tower walls, spire from | 48 m | OSM part, not checked |
+| Ridge of nave 29 m, of the transept 27 m, of the chapels 21 … 23.5 m | | OSM parts, not checked |
+| Corner turrets: walls to 53 m, cone to 60 m | | measured, photo, ±15 % (OSM says 58.5) |
+| Clock: centre 36 m, radius 2.1 m | | measured, photo, ±15 % |
+| White walls, stone trim, tall pointed windows, gable fronts, dark red tiles, patterned spire | | from the photos; size and count assumed |
+| Floor | terrain at the centroid (2.6 m) | measured, GEDTM30 |
+
+Not modelled: the tracery, the portal carvings, the statue in front, the true tile pattern (the model has diamonds).
+
 ## 9. Photos used (Wikimedia Commons, not committed)
 
 | File | Author | Licence |
@@ -85,3 +104,6 @@ Not modelled: the two small inner courtyards, the lettering, the mosaic pictures
 | Culture Palace of Targu Mures.jpeg | lacihobo | CC BY-SA 4.0 |
 | Palatul Culturii (Targu Mures).jpg | Rsocol | CC BY-SA 3.0 |
 | Tg.Mures Ansamblu urban (3).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Biserica Evanghelica Sibiu, vazuta din turnul Sfatului..JPG | Andreescu N. Stefan | CC BY-SA 3.0 ro |
+| Nagyszeben, evangélikus székesegyház 2023 01.jpg | Attila Terbócs | CC BY-SA 4.0 |
+| Hermannstadt (Sibiu)-Evangelical parish church-06ESD.jpg | Rikki Mitterer | CC BY-SA 4.0 |
