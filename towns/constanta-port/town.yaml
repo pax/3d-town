@@ -23,6 +23,8 @@ eubucco_fill_skip:
   on_water: true
   ids:
     682e162ef6024f9d-0: ship in the dry dock
+    a110c52b68744e72-0: bridge of the ship in the dry dock
+    5f28e5693f9c4368-0: empty quay (a crane, assumed)
     6f6f0cfecad54cac-0: ship and quay crane
     129d3dd04a8a4039-0: ship at the quay
     2b9daffbb65e418c-0: ship at the quay
