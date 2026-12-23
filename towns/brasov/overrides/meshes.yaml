@@ -19,3 +19,23 @@ tampa-sign:              # it replaces the parametric sign (`brasov_sign` in lan
   elevation_m: 932.52
   height_m: 9.75         # height of the letters
   unlit: [sign_letters]
+
+# Ready meshes of this town (docs/specs/mesh-landmarks.md).
+# Written by: python experiments/cetatuia-brasov/build_scan.py <work folder> --town
+cetatuia-brasov:
+  name: Cetățuia Brașovului
+  mesh: cetatuia-brasov.npz
+  osm: way/29603043
+  east: 546245.21            # EPSG:3844 of the model origin
+  north: 461233.17
+  elevation_m: 647.99        # height above sea level of z = 0 of the model (the threshold of the gate), from GEDTM30 at the edge of the scan
+  height_m: 19.7             # main ridge of the scan above the threshold of the gate
+  eave_m: 13.7
+  credits:
+    - name: "Cetățuia Brașov (3D scan)"
+      release: "Sketchfab 68c5f515ae1c4707a2018e4f8ccf028b, 2023-11-08"
+      licence: CC BY 4.0
+      licence_url: https://creativecommons.org/licenses/by/4.0/
+      credit: "“Cetățuia Brașov” by Institutul Național al Patrimoniului, made by SFX iReality Media, CC BY 4.0"
+      url: https://sketchfab.com/3d-models/cetatuia-brasov-68c5f515ae1c4707a2018e4f8ccf028b
+      changes: "levelled and placed; a simplified model was fitted to it"

@@ -321,9 +321,12 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 - [x] Five linked Biertan pages uploaded to `ro3d/biertan/`, behind the login (owner, 2026-12-23). The authors and the licences of the four photos used for measuring are not known; the photos are not on the site.
 - [ ] Biertan, next: a photo from the south-west to fix the Weavers' tower; then a `biertan` town with the parts as a `fortified_church` instance.
 - [ ] Râșnov citadel with `/monument rasnov` (owner, 2026-12-23): plain version only, not in the Oltean manner. References in `tmp/images/rasnov/`; the owner adds more. Their source and licence are not known.
-- [ ] Cetățuia Brașov with `/monument cetatuia` (owner, 2026-12-23): plain version only. Waits for reference pictures in `tmp/images/cetatuia/`.
 - [x] Cazinoul Constanța with `/monument` (owner, 2026-12-23): built in `experiments/cazino-constanta/` (activity log, 2026-12-23). The authors and licences of the photos are not known; no photo is in git or on the page.
 - [ ] Cazinoul Constanța, next: put `build()` into the `constanta` release in place of `way/24786437`, and upload the page. Then a photo of the sea side after the restoration, to check the east bay and the ground-floor doors.
+- [x] Cetățuia Brașov with `/monument cetatuia-brasov` (owner, 2026-12-23): plain version built in `experiments/cetatuia-brasov/` (activity log, 2026-12-23).
+- [ ] Waits for owner: Cetățuia Brașov: merge the branch `monument-cetatuia-brasov`, and upload the page to `ro3d/cetatuia-brasov/`.
+- [x] Cetățuia Brașov: INP scan downloaded, and used for a demo page and for the model of the scene (activity log, 2026-12-23).
+- [ ] Cetățuia Brașov in the Brașov scene: `meshes.yaml` is ready; it needs `pipeline/pipeline/meshes.py` of session 3d-monuments (branch `monument-brasov-rasnov`). Then rebuild the release and run the pipeline tests.
 - [ ] Drone film to a textured model (owner's question, example Constanța Casino): test Apple Object Capture on this Mac (`PhotogrammetrySession.isSupported` is true, 2026-12-23) with a film of the owner.
 
 ## Needs a person
