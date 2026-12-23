@@ -14,6 +14,7 @@ eubucco_region: RO22      # NUTS 2 Sud-Est, as Constanța
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools, port-constanta]   # port-constanta (GISint, 966 OSM features of the port; brief 100 follow-up 2)
 terrain: {source: glo30, cell_m: 20}   # GEDTM30 has NoData over the sea (as for Mamaia)
+sea: {breakwater: body}   # brief 110: sloped rock bodies in place of the flat prisms (crest 5 m, assumed); the cranes are in overrides/cranes.yaml
 cover_mpp: 8
 overview_min_area_m2: 300   # measured (brief 100): 150 gives 3.02 MB of first-view files, 300 gives 2.52 MB; the pictures look the same at the home and low views
 eubucco_transfer: true

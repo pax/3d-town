@@ -54,7 +54,7 @@ function layerKind(name: string): string {
 const SURFACE_OFFSET: Record<string, number> = { green: -1, forest: -1, roads: -2, water: -2, rails: -3, ovs: -2, pistes: -2, roads_top: -2, road_marks: -3 };
 /** Back-face culling for the building layers (roofs.md 5.6). Other layers (trees, surfaces) keep both sides. */
 const SIDES: Record<string, Side> = { walls: FrontSide, roofs: FrontSide, context: FrontSide, landmarks: FrontSide, landmarks_unlit: FrontSide, walls_city: FrontSide };
-const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'bridges', 'trees', 'forest_trees', 'aerial_trees', 'ov'];
+const SHADOW_CASTERS = ['walls', 'roofs', 'context', 'landmarks', 'landmarks_unlit', 'walls_city', 'piers', 'breakwaters', 'bridges', 'trees', 'forest_trees', 'aerial_trees', 'ov'];
 /** Maximum number of tiles that load at the same time. */
 const TILE_CONCURRENCY = 3;
 
@@ -165,7 +165,7 @@ function materialFor(name: string, hasColour: boolean): Material {
   // Brief 107 (experiment): the markings are unlit, white, a little transparent; they write no depth, so that two lines never fight.
   else if (kind === 'road_marks') m = new MeshBasicMaterial({ vertexColors: hasColour, side: DoubleSide, transparent: true, opacity: 0.88, depthWrite: false });
   // The overview volumes have no normals: the shader derives flat normals.
-  else if (kind === 'ov' || kind === 'ovs' || kind === 'lifts') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true }); // `lifts` carries no NORMAL
+  else if (kind === 'ov' || kind === 'ovs' || kind === 'lifts' || kind === 'breakwaters') m = new MeshLambertMaterial({ vertexColors: hasColour, side: FrontSide, flatShading: true }); // `lifts` and `breakwaters` carry no NORMAL
   else m = new MeshLambertMaterial({ vertexColors: hasColour, side: SIDES[kind] ?? DoubleSide });
   const offset = SURFACE_OFFSET[kind];
   if (offset !== undefined) {
@@ -251,9 +251,9 @@ const TILE_PAD = 0.1;
 const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1e9, 1e9, 1, 1) }, pad: { value: 0 } };
 /** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
 let areaScene = false;
-const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails'];
+const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];
 /** The kinds that lie on the ground: hill shading and contour lines go on them. */
-const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails'];
+const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];      // `breakwaters` (v2.48): the photo of the rocks lies on the body
 
 const v3 = (a: number[]): string => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
 /** Shape of the crowns in the overview (brief T07 part D item 1): a crown seen from above is a six-sided cone, light on the north-west side and in the tip, dark on the south-east side and at the rim; it casts a shadow to the south-east. */
