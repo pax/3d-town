@@ -74,8 +74,8 @@ export const MONUMENTS=[
 {id:'cetatea-fagaras',name:'Cetatea Făgăraș',place:'Făgăraș',keep:true,versions:[
  {id:'model',name:'Model',kind:'plain',title:'Cetatea Făgărașului',glb:'../cetatea-fagaras/cetatea-fagaras.glb',trees:'../cetatea-fagaras/trees.json',near:30,shadow:130,presets:[
   ['Ansamblu',{az:255,el:30,d:345,f:30,t:[0,0,4],sun:225},'Cetatea cu cele patru bastioane, în mijlocul șanțului cu apă. '+DRAG],
-  ['Poarta',{az:112,el:24,d:190,f:34,t:[38,-8,6],sun:135},'Turnul porții, între aripa lungă cu acoperiș roșu și aripa veche.'],
-  ['Turnul zvelt',{az:250,el:9,d:135,f:32,t:[-32,-2,13],sun:235},'Turnul de vest: bază rotundă, etaje octogonale și un turnuleț pe colț. Vârful este la circa 31 m.'],
+  ['Poarta',{az:112,el:24,d:190,f:34,t:[38,-8,6],sun:135},'Turnul porții, între aripa lungă cu acoperiș roșu și aripa scundă cu acoperiș cenușiu.'],
+  ['Turnul zvelt',{az:250,el:15,d:135,f:32,t:[-32,-2,13],sun:235},'Turnul de vest: bază rotundă, etaje octogonale și un turnuleț pe colț. Vârful este la circa 31 m.'],
   ['Curtea',{az:20,el:52,d:150,f:30,t:[-7,6,6],sun:20},'Curtea interioară, cu două etaje de arcade pe aripa din sud-vest.'],
   ['Turnurile mari',{az:35,el:18,d:210,f:30,t:[4,18,10],sun:75},'Cele două turnuri mari și turnul de pe latura de nord.'],
   ['De sus',{az:180,el:88,d:470,f:30,t:[0,0,0],sun:215},'Planul vine din OpenStreetMap și din imagini de sus.']],

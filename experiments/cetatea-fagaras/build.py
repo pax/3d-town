@@ -11,9 +11,12 @@ from kit import parts, add, cap, loft, at, rect, ccw, prism, ngon, panel, KIND, 
 from measure import on_plane
 
 # --- colours (E, from the newest photos) ---
-ROOF, ROOF2, OLD, GREYROOF = "#b4583b", "#a44f36", "#8f5240", "#8b837a"
-STONE, PLASTER, WHITE, BRICK, COPING, PAVE, FLOOR, WOODC, DARK, FRAME, GRASS, GRASS2, BANK, WATER, ROAD = "#b0a08a", "#d8ccb0", "#e9e4d6", "#a9785f", "#c3b79e", "#d8d3c6", "#bdb7aa", "#6e5440", "#2f2a28", "#ded3bb", "#76914a", "#6a8743", "#66703f", "#48604f", "#a8a49a"
-KIND.update({ROOF: 1, ROOF2: 1, OLD: 1, GREYROOF: 2, STONE: 5, BRICK: 5, PLASTER: 4, WHITE: 4, WOODC: 3, COPING: 5})
+ROOF, ROOF2, OLD, GREYROOF = "#b4583b", "#a44f36", "#8f5240", "#94867c"
+STONE, PLASTER, WHITE, COPING, PAVE, FLOOR, WOODC, DARK, FRAME, GRASS, GRASS2, BANK, WATER, ROAD = "#b0a08a", "#d8ccb0", "#e9e4d6", "#c3b79e", "#d8d3c6", "#bdb7aa", "#6e5440", "#2f2a28", "#ded3bb", "#76914a", "#6a8743", "#66703f", "#48604f", "#a8a49a"
+# the outer walls: weathered stone and old brick, pale with a light pink tone (E, from sunlit and shaded patches of views 34 and 02)
+OUTER = {"wall_north": "#b5a294", "wall_west": "#b2a092", "wall_south": "#b8a393", "gate_wing_north": "#b4a294"}
+BASTION = "#b3a092"
+KIND.update({ROOF: 1, ROOF2: 1, OLD: 1, GREYROOF: 2, STONE: 5, BASTION: 5, **{c: 5 for c in OUTER.values()}, PLASTER: 4, WHITE: 4, WOODC: 3, COPING: 5})
 
 # --- heights (M: measure.py, +-1 m) ---
 EAVE, RIDGE, RIDGE_S = 16.5, 23.0, 24.0                       # wings of the castle
@@ -67,10 +70,50 @@ def openings(N, a, b, n, z, w, h, step, color=DARK, frame=FRAME, arch=0., margin
 # stations round the ring: (outer eave, ridge, inner eave) as pixels of the crop; ridge height
 ST = [((215, 252), (240, 322), (318, 425), RIDGE),          # north-east corner, at the big tower
       ((712, 392), (690, 440), (668, 524), RIDGE),          # middle of the east wing (gate side)
-      ((1000, 505), (912, 575), (785, 545), RIDGE_S),       # south-east corner
-      ((905, 1125), (795, 1088), (672, 992), RIDGE_S),      # south-west corner, at the slim tower
-      ((268, 990), (325, 1000), (395, 935), RIDGE),         # north-west corner
+      ((1050, 510), (912, 575), (785, 545), RIDGE_S),       # south-east corner
+      ((886, 1197), (795, 1092), (672, 992), RIDGE_S),      # south-west corner, at the slim tower
+      ((267, 1000), (325, 1000), (395, 935), RIDGE),         # north-west corner
       ((216, 645), (262, 640), (350, 645), RIDGE)]          # middle of the north wing
+
+
+# windows of the four outer facades: (centre height, width, height, pediment, distances from the left end as seen from outside).
+# Counted on views 08 and 15 (gate side), 06 and 34 (south and west), 09 and 16 (north). Station segment -> rows.
+OUTSIDE = {0: [(10.8, 1.5, 2.1, False, (2.3, 11.4, 22.8, 30.6))],
+           1: [(10.8, 1.5, 2.1, False, (9.0, 14.9, 21.9))],
+           2: [(11.4, 1.4, 2.2, True, (15.0, 23.0, 30.0, 36.3, 43.4)), (5.4, 1.8, 2.1, False, (11.4, 15.2, 22.0, 28.9, 37.9, 43.8))],
+           3: [(10.8, 1.6, 2.3, True, (6.9, 17.2, 28.3, 33.3, 37.9)), (5.2, 1.7, 2.1, False, (37.7,))],
+           5: [(10.9, 1.3, 2.3, False, (8.4, 15.8))]}
+HOLES = {0: (5.0, (8.0, 25.0)), 1: (4.5, (13.5, 21.0)), 2: (1.6, (18.0, 27.5, 38.0)), 3: (6.0, (13.0, 22.5)), 5: (5.0, (11.0, 20.0))}
+
+
+def ends(a, b, m):
+    """a, b in the order left, right for a viewer who looks at the face that looks towards m."""
+    return (b, a) if (b - a)[0] * -m[1] + (b - a)[1] * m[0] < 0 else (a, b)
+
+
+def window(N, c, m, w, z, h, ped=False, arch=0.):
+    """A framed window with a cross of glazing bars; z is its foot."""
+    panel(N, c, m, w + .45, z - .22, z + h + .22, FRAME, .05, arch); panel(N, c, m, w, z, z + h, DARK, .09, arch)
+    panel(N, c, m, .12, z, z + h, FRAME, .11); panel(N, c, m, w, z + h * .6, z + h * .6 + .12, FRAME, .11)
+    if ped: t = np.array([-m[1], m[0]]); q = c + m * .12; toward(N, [[[*(q - t * w * .75), z + h + .3], [*(q + t * w * .75), z + h + .3], [*q, z + h + .85]]], np.r_[m, 0], FRAME)
+
+
+def courtyard(faces):
+    """faces: station segment -> (a, b, inward normal). Counts per facade on views 10, 11, 17 and 18; even spacing on the two long faces is assumed."""
+    rows = ((10.6, 1.1, 1.9), (5.8, 1.2, 1.6), (1.5, .9, 1.0))       # top, middle, ground
+    for segs, counts in (((0, 1), (6, 7, 7)), ((4, 5), (6, 8, 8))):   # the gate side and the north side, each in two straight parts
+        L = [np.linalg.norm(faces[i][1] - faces[i][0]) for i in segs]
+        for (z, w, h), k in zip(rows, counts):
+            for q in range(k):
+                u = 1.2 + (sum(L) - 2.4) * (q + .5) / k; i = 0 if u < L[0] else 1; u -= i * L[0]
+                a, b, m = faces[segs[i]]; a, b = ends(a, b, m); window("castle", a + (b - a) * u / L[i], m, w, z, h)
+    a, b, m = faces[3]; a, b = ends(a, b, m); t = (b - a) / np.linalg.norm(b - a)
+    for (z, w, h), us in zip(rows, ((4.4, 9.0, 13.3), (3.6, 10.9, 15.2))):
+        for u in us: window("castle", a + t * u, m, w, z, h)
+    panel("castle", a + t * 16.6, m, 1.4, 0, 2.4, DARK, .1, .5); panel("castle", a + t * 9.0, m, 2.0, 9.9, 10.4, FRAME, .5)        # the door and the small balcony
+    a, b, m = faces[0]; t = (b - a) / np.linalg.norm(b - a); p = np.array([20.5, 10.4]); c = a + t * np.clip(np.dot(p - a, t), 2.5, np.linalg.norm(b - a) - 2.5)
+    panel("castle", c, m, 3.6, 0, 4.4, FRAME, .12, .5); panel("castle", c, m, 3.0, 0, 4.0, DARK, .16, .5)                          # the arch of the passage (OSM)
+    a, b, m = faces[5]; panel("castle", (a + b) / 2, m, 1.9, 0, 3.0, FRAME, .12, .5); panel("castle", (a + b) / 2, m, 1.5, 0, 2.7, WOODC, .16, .5)
 
 
 def castle():
@@ -81,21 +124,23 @@ def castle():
             t = np.array([[a[i], a[j], b[j]], [a[i], b[j], b[i]]]); up = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2]; t[up < 0] = t[up < 0][:, ::-1]; add("castle", t, ROOF)
         kit.ridge("castle", R[i], R[j], ROOF2, .22)
     oc, ic = O[:, :2].mean(0), I[:, :2].mean(0)
+    faces = {}
     for ring, sign, low, high in ((O, 1, STONE, PLASTER), (I, -1, WHITE, WHITE)):
         for i in range(n):
             a, b = ring[i, :2], ring[(i + 1) % n, :2]; t = (b - a) / np.linalg.norm(b - a); m = np.array([t[1], -t[0]]); m = m if np.dot(m, (a + b) / 2 - ic) * sign > 0 else -m
-            a2, b2 = a - m * .45, b - m * .45
+            a2, b2 = a - m * .1, b - m * .1
             wall("castle", a2, b2, 0, 9.5, low, m); wall("castle", a2, b2, 9.5, EAVE, high, m)
             wall("castle", a2 + m * .12, b2 + m * .12, EAVE - .45, EAVE, FRAME, m)          # cornice
             if sign > 0:
-                openings("castle", a2, b2, m, 12.0, 1.1, 1.7, 4.2, margin=2.5, ped=True)
-                openings("castle", a2, b2, m, 8.0, .9, 1.2, 4.2, margin=2.5)
-                openings("castle", a2, b2, m, 3.5, .7, .6, 6.0, frame=None, arch=.5, margin=3)
-            elif i != 2:
-                for z, h in ((2.0, 1.5), (7.0, 1.5), (12.0, 1.7)): openings("castle", a2, b2, m, z, .9, h, 3.0, margin=1.5)
-            else: loggia(a2, b2, m)
-    gate = (O[0, :2] + O[2, :2]) / 2; a, b = O[1, :2], O[2, :2]; t = (b - a) / np.linalg.norm(b - a); m = np.array([t[1], -t[0]]); m = m if np.dot(m, a - oc) > 0 else -m
-    panel("castle", a + t * 2 - m * .45, m, 3.2, 0, 4.4, DARK, .12, .5)              # the door of the castle, on the gate side (E)
+                left, right = ends(a2, b2, m); v = (right - left) / np.linalg.norm(right - left)
+                for z, w, h, ped, us in OUTSIDE.get(i, ()):
+                    for u in us: window("castle", left + v * u, m, w, z - h / 2, h, ped)
+                z, us = HOLES.get(i, (0, ()))
+                for u in us: panel("castle", left + v * u, m, .8, z, z + .5, DARK, .09, .5)
+                if i == 0: panel("castle", left + v * 19.3, m, 3.6, 0, 4.8, FRAME, .08, .5); panel("castle", left + v * 19.3, m, 3.0, 0, 4.4, DARK, .12, .5)   # the door on the gate side
+            elif i == 2: loggia(a2, b2, m)
+            else: faces[i] = (a2, b2, m)
+    courtyard(faces)
     # the stair bay in the south-east corner of the courtyard
     q = [C(*p, 17.5) for p in ((690, 522), (732, 528), (815, 578), (822, 605), (765, 630), (676, 600))]; prism("castle", q, 0, 17.5, WHITE, top=False)
     r0, r1 = np.r_[C(730, 570, 20.3), 20.3], np.r_[C(800, 592, 20.3), 20.3]; q3 = [np.r_[p, 17.5] for p in q]
@@ -240,20 +285,20 @@ def gate():
         t = np.array([[a[0], a[1], b[1]], [a[0], b[1], b[0]]]); up = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 2]; t[up < 0] = t[up < 0][:, ::-1]; add(N, t, col)
     kit.ridge(N, R3[0], R3[1], OLD, .18)
     mo, mi = (o[0] + o[1]) / 2, (i[0] + i[1]) / 2; d = (mi - mo) / np.linalg.norm(mi - mo)
-    for k, (line, z, col, m) in enumerate(((o, 9.5, BRICK, -d), (i, 10.0, STONE, d))):
+    for k, (line, z, col, m) in enumerate(((o, 9.5, OUTER[N], -d), (i, 10.0, STONE, d))):
         a, b = line[0] - m * .5, line[1] - m * .5; wall(N, a, b, 0, z - .05, col, m); openings(N, a, b, m, 5.0, .7, .9, 4.0, frame=None, arch=.5)
     for e in (0, 1):
         a, b, top = o[e], i[e], r[e]; out_ = np.r_[((a + b) - (o[0] + o[1] + i[0] + i[1]) / 2) / 2, 0]; toward(N, [[[*a, 0], [*b, 0], [*b, 10]], [[*a, 0], [*b, 10], [*a, 9.5]], [[*a, 9.5], [*b, 10], [*top, 12]]], out_, STONE)
 
 
 # ---------------------------------------------------------------- the outer walls, the bastions and the lower inner walls
-def run(N, pts, h, thick, color=BRICK, merlons=False, loops=True):
+def run(N, pts, h, thick, color=None, merlons=False, loops=True):
     """A wall along traced pixels of view 05; the trace is the outer face, at the top of the wall. h: one height, or one for each point."""
     p = np.array([P(*q, z) for q, z in zip(pts, np.broadcast_to(h, len(pts)))]); H = np.broadcast_to(h, len(pts)).astype(float)
-    return run_xy(N, p, H, thick, color, merlons, loops)
+    return run_xy(N, p, H, thick, color or OUTER[N], merlons, loops)
 
 
-def run_xy(N, p, H, thick, color=BRICK, merlons=False, loops=True, side=None):
+def run_xy(N, p, H, thick, color=BASTION, merlons=False, loops=True, side=None):
     cen = np.array([3., 0.])
     for k in range(len(p) - 1):
         a, b, z = p[k], p[k + 1], (H[k] + H[k + 1]) / 2; L = np.linalg.norm(b - a)
@@ -274,7 +319,7 @@ def run_xy(N, p, H, thick, color=BRICK, merlons=False, loops=True, side=None):
 
 # outlines traced on view 05 (pixels), each at the top of the wall
 BASTIONS = {
-    "bastion_north_east": (9.5, 7.5, PAVE, [(105, 96), (237, 153), (229, 188), (222, 232), (170, 228), (138, 227), (130, 186), (118, 143)]),
+    "bastion_north_east": (9.5, 7.5, GRASS2, [(105, 96), (237, 153), (229, 188), (222, 232), (170, 228), (138, 227), (130, 186), (118, 143)]),
     "bastion_north_west": (9.8, 7.8, GRASS2, [(196, 735), (252, 722), (300, 722), (352, 728), (345, 782), (318, 780), (317, 808), (342, 806), (346, 822), (308, 836), (200, 843)]),
     "bastion_south_west": (8.0, 6.0, GRASS2, [(612, 824), (600, 845), (563, 846), (567, 861), (683, 896), (696, 812), (696, 763), (668, 803), (650, 803), (624, 798)]),
     "bastion_south_east": (7.5, 2.5, GRASS2, [(752, 408), (772, 450), (790, 441), (801, 400), (826, 340), (839, 302), (770, 294), (700, 280), (686, 306), (721, 337), (735, 395)])}
@@ -287,7 +332,7 @@ def walls():
         for q in getattr(inner, "geoms", [inner]):
             if q.area > 4: prism(name, ccw(np.array(q.exterior.coords)), 0, floor, col)
         q = np.r_[p, p[:1]]
-        for k in range(len(p)): run_xy(name, q[k:k + 2], np.array([h, h]), 1.7, merlons=name.endswith(("north_east", "south_west")), loops=True, side=1 if Polygon(p).exterior.is_ccw else -1)
+        for k in range(len(p)): run_xy(name, q[k:k + 2], np.array([h, h]), 1.7, BASTION, merlons=name.endswith(("north_east", "south_west")), loops=True, side=1 if Polygon(p).exterior.is_ccw else -1)
     for a, b, h in (((721, 337), (735, 395), 5.0), ((760, 300), (752, 345), 4.0), ((795, 305), (788, 350), 4.0)): run_xy("bastion_south_east", np.array([P(*a, h), P(*b, h)]), np.array([h, h]), 1.0, STONE, loops=False)
     # curtains: north (image left), west (image bottom), south (image right)
     run("wall_north", [(171, 229), (190, 370), (214, 560), (245, 718)], WALL_N, TH)
@@ -321,8 +366,16 @@ def flat(N, g, z, color):
 
 
 WL = -1.1      # water level under the grass of the island (A)
-PATHS = [[(-50, 86), (-60, 86), (-64.5, 78.5), (-72.5, 55.5), (-77.5, 38), (-83, 21), (-81, 14)], [(19.5, -87.5), (13.5, -96), (-18, -75), (-46.5, -58), (-68, -43.5)],
-         [(-14, 81.5), (3.5, 76), (27, 71.5), (49.5, 64), (87, 60.5)], [(-71.5, 54), (-62.5, 30), (-65.5, 21.5), (-81, 14)]]
+# footpaths of the restored island, traced on the newest drone photos (views 34 and 02, cameras solved on the model; M, +-2 m).
+# PATHS is the loop round the island and two inner lines; the part round the south-west bastion (LOOP_ASSUMED) shows in no picture.
+LOOP_SEEN = [(-68, -43.5), (-46.5, -58), (-18, -75), (13.5, -96), (19.5, -87.5), (37, -61), (38, -40), (55, -17), (62, -5), (73, 12), (93, 19), (111, 50), (112, 57), (101, 62), (67.5, 66), (49.5, 64),
+             (27, 72), (3.5, 76), (-14, 81.5), (-50, 86), (-60, 86), (-64.5, 78.5), (-72.5, 55.5), (-77.5, 38), (-83, 21), (-81, 14)]
+LOOP_ASSUMED = [(-81, 14), (-99, -8), (-100, -20), (-90, -30), (-68, -43.5)]
+PATHS = [LOOP_SEEN, LOOP_ASSUMED,
+         [(-71.5, 54), (-62.5, 30), (-65.5, 21.5), (-81, 14)], [(-71, 29), (-63.5, 26.5)],          # the triangle west of the island (view 34)
+         [(-12.5, 80.6), (-6, 70), (46, 63), (49.5, 64)], [(0, 72.5), (3.5, 78)]]                   # the inner line north of the island
+ESPLANADE = [(-6, 70), (-1, 61), (46, 56), (50, 62), (46, 63)]                                        # the paved square by the north bridge (view 02)
+BRANCHES = [[(49.5, 64)], [(57, -15), (52.5, -8.5)]]      # from the inner end of the north bridge to the loop, and of the gate bridge to the gate
 
 
 def ground_and_around():
@@ -339,14 +392,14 @@ def ground_and_around():
                 add("landscape", t, BANK)
     fort = unary_union([Polygon([P(*q, h) for q in px]).buffer(0) for h, _, _, px in BASTIONS.values()] + [Polygon(A["walls"]).buffer(0)])
     # footpaths of the restored island: traced on the newest drone photo (view 34, camera solved on the model), on the ground (M, +-1.5 m)
-    walk = unary_union([LineString(p).buffer(1.1, 2, join_style="mitre") for p in PATHS]).intersection(island.buffer(-1.0))
-    gate_in = np.array([52.5, -8.5])
+    walk = unary_union([LineString(p).buffer(1.1, 2, join_style="mitre") for p in PATHS] + [Polygon(ESPLANADE)]).intersection(island.buffer(-1.0))
     bridges = []
     for line in A["bridges"]:
         g = LineString(line).intersection(moat.buffer(1.5))
         for s in getattr(g, "geoms", [g]):
             if s.length > 12: bridges.append(np.array([s.coords[0], s.coords[-1]]))
-    paths = unary_union([walk] + [LineString([gate_in, b[np.argmin(np.linalg.norm(b - gate_in, axis=1))]]).buffer(1.8, 2) for b in bridges]).intersection(island).difference(fort)
+    ends_ = np.concatenate(bridges)
+    paths = unary_union([walk] + [LineString([ends_[np.argmin(np.linalg.norm(ends_ - p[0], axis=1))], *p]).buffer(1.6, 2) for p in BRANCHES]).intersection(island).difference(fort)
     flat("roads", paths, .06, PAVE)
     for b in bridges:
         a, c = b; t = (c - a) / np.linalg.norm(c - a); m = np.array([-t[1], t[0]]); L = np.linalg.norm(c - a); z = lambda s: .25 + 1.0 * np.sin(np.pi * s)
