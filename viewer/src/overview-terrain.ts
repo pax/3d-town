@@ -150,16 +150,22 @@ export function overviewPiece(g: OverviewGrid, normals: Float32Array, id: string
   return mesh;
 }
 
-/** The land cover texture of an area overview (an RGBA PNG; the alpha is the wooded share, so it must not be premultiplied). Same sampling as the glTF loader gave it. */
-export async function loadCoverTexture(url: string): Promise<Texture> {
-  let tex: Texture;
+/** An image as a texture with row 0 at v = 0. The browser decodes it off the main thread where it can, so a large photo does not stop the page. */
+export async function loadImageTexture(url: string): Promise<Texture> {
   if (typeof createImageBitmap !== 'undefined') {
     const bitmap = await new ImageBitmapLoader().loadAsync(url); // default options: premultiplyAlpha 'none', no flip
-    tex = new Texture(bitmap);
-  } else {
-    tex = await new TextureLoader().loadAsync(url);
-    tex.flipY = false;
+    const tex = new Texture(bitmap);
+    tex.addEventListener('dispose', () => bitmap.close());
+    return tex;
   }
+  const tex = await new TextureLoader().loadAsync(url);
+  tex.flipY = false;
+  return tex;
+}
+
+/** The land cover texture of an area overview (an RGBA PNG; the alpha is the wooded share, so it must not be premultiplied). Same sampling as the glTF loader gave it. */
+export async function loadCoverTexture(url: string): Promise<Texture> {
+  const tex = await loadImageTexture(url);
   tex.colorSpace = SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;

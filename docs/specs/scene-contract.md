@@ -118,6 +118,12 @@ One glTF binary file. One mesh for each layer. The node name is the layer name.
 | `eubucco_estimate` | EUBUCCO v0.2 match (IoU ≥ 0.65, unique in both directions). | Estimated |
 | `default` | Local type median, else 8 m. | Default |
 
+## v2.47: layers of the first view (2026-12-23)
+
+- **`town.yaml` and manifest: `default_layers`** (optional): a list of tokens of the link key `l=`, copied unchanged, for example `[bike, ortho:70, orthosat:35, relief:0]`. A route kind in the list is off; an information layer or a far-view switch in the list is on.
+- **Viewer.** A link without `l=` opens with these layers. A link with `l=`, also an empty one, keeps its own choice. In such a scene the viewer always writes `l=`. A release without the key behaves as before.
+- **Ground photo.** The viewer loads it after the first view is complete, or at the first input, and fades it in (no fade with `prefers-reduced-motion`). This holds for a link with `ortho` too.
+
 ## Viewer URL state
 
 The viewer keeps its state in the URL hash: `#t=<id>&b=<bearing°>&p=<tilt°>&z=<zoom>&c=<x>,<z>&s=<fid>&o=<overlay>`.

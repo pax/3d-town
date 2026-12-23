@@ -20,7 +20,6 @@ import {
   RedFormat,
   SRGBColorSpace,
   Texture,
-  TextureLoader,
   Vector3,
   Vector2,
   Vector4,
@@ -32,7 +31,7 @@ import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx'
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
 import { addViewerForest } from './forest-scatter';
-import { gridNormals, loadCoverTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
+import { gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import type { AerialOff, Building, BuildingsFile, Group as BuildingGroup, Manifest, Overlay } from './types';
 
@@ -445,7 +444,7 @@ function photoMaterial(src: MeshLambertMaterial, name: string, photo: PhotoUnifo
 
 /** Load the ground photo (`files.ortho`) and make it the texture of the ground materials. It does not turn the layer on. */
 export async function loadOrtho(url: string, box: readonly number[]): Promise<void> {
-  const tex = photoTexture(await new TextureLoader().loadAsync(url));
+  const tex = photoTexture(await loadImageTexture(url));
   const [x0, z0, x1, z1] = box as [number, number, number, number];
   LOOK.orthoMap.value = tex;
   LOOK.orthoBox.value.set(x0, z0, x1 - x0, z1 - z0);
@@ -926,8 +925,7 @@ export class TileLoader {
     if (!file || this.photos.has(id)) return; // a tile without photo has no file
     const entry: { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] } = { texture: null, swapped: [] };
     this.photos.set(id, entry);
-    new TextureLoader()
-      .loadAsync(`${this.base}/${file.path}${this.query}`)
+    loadImageTexture(`${this.base}/${file.path}${this.query}`)
       .then((tex) => {
         if (this.photos.get(id) !== entry) {
           tex.dispose(); // the tile or the layer went away while the photo loaded
