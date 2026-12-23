@@ -1,0 +1,30 @@
+# Petromidia și Năvodari (brief 115, exploration): the Petromidia refinery, the Midia harbour and the north edge of Năvodari. Shape B: an area scene (docs/specs/trails.md).
+# Extent (measured from the pinned OSM extract, EPSG:3844): the box is x 787,500 to 794,500 m and y 320,800 to 325,800 m (7 x 5 km, 35 tiles of 1,000 m).
+# The south edge is the north edge of `mamaia`; the west edge and the tile lattice are the same as `mamaia`.
+# Inside: the refinery (x 789,449 to 793,751, y 320,800 to 323,909), the harbour land north of the south edge (east to 794,485), Midia Sat, half of the part of Năvodari north of the edge.
+# Cut: the south breakwater and the outer mole of the harbour (south of y 320,800, mole tip 794,832 / 320,200), Năvodari west of 787,500, the coast north-east of the harbour, Corbu.
+id: petromidia
+name: Petromidia și Năvodari
+kind: area
+centre: {lon: 28.648971, lat: 44.350327}   # EPSG:3844 (791000, 323300): the middle of the box above
+size_m: [7000, 5000]     # width (east) and depth (north), each an odd multiple of tile_m
+tile_m: 1000
+buffer_m: 0
+forest: true              # the code requires it for an area scene
+eubucco_region: RO22      # NUTS 2 Sud-Est, as Mamaia
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 340, tilt: 45, zoom: 0.17, target: [0, 500]}
+views:   # contract v2.24; scene x east, z south from the centre
+  - {id: rafinarie, name: "Rafinăria", bearing: 300, tilt: 40, zoom: 1.6, cx: 0, cz: 900}
+  - {id: rezervoare, name: "Rezervoare (Terminal Petromidia)", bearing: 0, tilt: 45, zoom: 1.8, cx: 2100, cz: -100}
+  - {id: port, name: "Portul Midia", bearing: 300, tilt: 40, zoom: 1.0, cx: 2000, cz: 1600}
+  - {id: navodari, name: "Năvodari și Midia Sat", bearing: 0, tilt: 45, zoom: 1.5, cx: -2700, cz: 2100}
+  - {id: imbinare, name: "Limita cu Mamaia", bearing: 0, tilt: 50, zoom: 0.6, cx: -1000, cz: 2300}
+terrain: {source: glo30, cell_m: 20}   # as `mamaia`: the sea
+cover_mpp: 8
+overview_min_area_m2: 150
+# Switches by the rules of report 112 (measured in this box): untagged match 92.3 % (>= 90 %: transfer off); EUBUCCO-only area 24.3 % (> 10 %: fill on).
+eubucco_fill: true
+eubucco_fill_skip: {on_water: true}
+# No `aerial` block: the orthophoto window of this box is about 130 to 190 MB (estimate), over the 100 MB limit of brief 115.
