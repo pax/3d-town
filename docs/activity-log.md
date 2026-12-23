@@ -440,6 +440,12 @@
 - **Hard:** the OSM outlines of the castle are up to a few metres off, so the plan comes from the top view. Single-sided walls looked like holes until each face got an outward direction.
 - **Decided:** solve screenshots of the photogrammetry model as pinhole cameras in one bundle (1.0 to 2.8 px); this gave plan and heights without the model file. The alternative (eye estimates on photos) costs accuracy. Show the restored state; the older screenshots give shape only.
 
+### 2026-12-23 — Făgăraș: cathedral, and both models in the town
+
+- **Done:** cathedral on the fortress page (12,580 triangles); town meshes of 6,169 and 3,662 triangles; first view 2.53 MB.
+- **Hard:** the pictures fix the shape but not the scale (free fit 58 m, published 50 m). The terrain model raises the castle by 6 m on a flat island.
+- **Decided:** published height; flat reliefs under both models, because feet on the 10 m terrain would tilt the moat into the walls. The cost: a changed ground of up to 6 m in the town.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
@@ -1534,3 +1540,16 @@
 
 - **Wrong turn:** the check for old upload scripts in `~/.3d-town-deploy.env` stopped each script that reads the file. CFR, GISint and Zeus take the host from it. The CFR uploads failed from 18:39; `tabela-cfr-local0` reported it. I had not searched for other readers.
 - **Fixed:** the check applies only when the calling script sits in a folder with `pipeline/pipeline/build.py`. `htaccess.template` was not a usable mark: CFR and GISint have one too. Two tests: an old 3d-town script stops, a script of another project reads the values.
+
+### 2026-12-23 — Missing roof faces in the large scenes; a message while the next scene loads
+- **Done:** the owner saw open roofs in the port scene. `roofs._half_plane` reached 3 km from the scene origin, so a roof with a cut top lost faces farther out. The half-plane now reaches the building (`_reach`); the value stays 3 km for a scene within 2 km of its origin, so small scenes keep their bytes. A test builds a roof at three distances; the old code fails it. The viewer shows "Se încarcă scena…" 0.6 s after an automatic change of the open scene.
+- **Measured (tile mesh, roof area against wall feet, buildings over 20 m²):** under 90 % covered before: port 2,633 of 20,410, Mamaia 4,276 of 15,855, Petromidia 224, `brasov-mtb` and `brasov-trasee` 2,537 each, Piatra Craiului 711, Bucegi 133, Făgăraș mountains 35, Poiana Brașov 23; 26 other scenes 0. After: 0 in the port, Mamaia and Petromidia. The same fault made roofs flat without a trace: 2,983 in the port and 452 in Mamaia are pitched again.
+- **Measured (change Mamaia to port, headless):** the still stays 1.8 s without a network limit and 18.9 s at 20 Mbit/s.
+- **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
+- **Decided:** no faster change now: brief 120 edits the same viewer files.
+
+### 2026-12-23 — Constanța: six landmarks from photos; the casino in the port scene
+- **Done:** the owner saw a plain block for the casino in `constanta-port`: its mesh was only in the scene `constanta`. Both scenes now read the same `.npz` files. New models in `experiments/constanta-landmarks/`: Moscheea Carol I, the museum in Piața Ovidiu, Palatul Administrativ, Monumentul Victoriei, the Ovid statue, Lupa Capitolina (456 to 3,487 triangles each). Mountain scenes rebuilt with the roof fix: 0 roofs under 90 % in all five.
+- **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
+- **Decided:** each scene has its own `elevation_m`: the terrain sources (GEDTM30, GLO30) differ by up to 3 m at the mosque. The photos have unknown authors: used for measuring only, not in git.
+- **Checked:** pictures in both scenes; the Victory monument stands on the axis of its plaza in the aerial photo. The port build with the landmarks moves the photo fit by 0.25 m, so some roof colours differ from the build before.
