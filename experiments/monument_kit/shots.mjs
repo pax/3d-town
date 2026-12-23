@@ -1,0 +1,9 @@
+// node shots.mjs <folder that serves the monuments> <monument> <out dir>: pictures of each preset, a phone picture, page errors, requests to other hosts. Uses Playwright of ../../viewer in the main checkout.
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs';
+const { chromium } = createRequire('/Users/pax/xdev/l/3d-town/viewer/package.json')('playwright'), [root, name, out] = process.argv.slice(2), MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
+const s = http.createServer((q, r) => { let f = root + q.url.split('?')[0]; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': MIME[f.split('.').pop()] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); }).listen(0), base = `http://localhost:${s.address().port}`;
+const b = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }), p = await b.newPage({ viewport: { width: 1300, height: 900 } }); let bad = 0;
+p.on('console', m => m.type() === 'error' && (bad++, console.log('console:', m.text()))); p.on('pageerror', e => (bad++, console.log('error:', e.message))); p.on('request', q => q.url().startsWith(base) || q.url().startsWith('data:') || q.url().startsWith('blob:') || (bad++, console.log('other host:', q.url())));
+await p.goto(`${base}/${name}/`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); const n = await p.locator('nav button').count();
+for (let i = 0; i < n; i++) { await p.click('#b' + i); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}${i}.png` }); }
+await p.setViewportSize({ width: 390, height: 800 }); await p.click('#b0'); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/${name}-phone.png` }); console.log(name, n, 'presets,', bad, 'problems'); await b.close(); s.close();
