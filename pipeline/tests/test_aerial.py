@@ -633,3 +633,26 @@ def test_the_manifest_holds_the_shift_field(tmp_path):
     stats = aerial.ShiftField(-4, -4, 4, 4, np.zeros((2, 2)), np.ones((2, 2))).to_stats()
     _write_ortho(tmp_path, with_field, {**ortho, "shift_field": stats})
     assert "shift_field" not in plain["files"]["ortho"] and with_field["files"]["ortho"]["shift_field"] == stats
+
+
+def test_sea_fill_continues_the_sea_colour_without_a_step():
+    """Contract v2.53: a hole takes the colour of the sea beside it; land and a breakwater keep the photo."""
+    import shapely
+    ny, nx, px = 600, 800, 2.0
+    img = np.empty((ny, nx, 3), np.uint8)
+    img[:300], img[300:] = (20, 50, 70), (60, 90, 100)          # two flights with other sea colours
+    img[:, :100] = (200, 180, 160)                              # land in the west
+    img[290:300, 100:600] = (150, 146, 136)                     # a breakwater up to the hole
+    nodata = np.zeros((ny, nx), bool)
+    nodata[:, 500:] = True
+    img[nodata] = 253
+    sea = shapely.box(-600, -600, 800, 600).difference(shapely.box(-600, 0, 400, 20))
+    f = aerial.sea_fill(img, nodata, px, sea, (-800.0, 600.0))
+    out = aerial._blend_fill(img, f, np.arange(ny) + 0.5, np.arange(nx) + 0.5)
+    assert np.array_equal(out[:, :380], img[:, :380])           # farther than the feather
+    assert np.array_equal(out[290:300, :494], img[290:300, :494])      # up to the fringe (10 m) of the hole
+    for row, colour in ((50, (20, 50, 70)), (550, (60, 90, 100))):
+        assert np.abs(out[row, 380:520].astype(int) - colour).max() <= 6
+    assert np.abs(np.diff(out[:, 500:].astype(int), axis=0)).max() <= 3 and np.abs(np.diff(out[50].astype(int), axis=0))[380:].max() <= 3
+    assert out[:, 500:].max() <= 105                            # no land, no rock and no white in the hole
+    assert aerial.sea_fill(img, nodata, px, shapely.box(-800, -600, -700, 600), (-800.0, 600.0)) is None

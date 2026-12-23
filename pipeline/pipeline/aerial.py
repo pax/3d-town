@@ -827,7 +827,7 @@ GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the g
 GROUND_QUALITY = 80         # WebP quality
 
 
-def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette", field=None):
+def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALITY, shift=(0.0, 0.0), reference=None, grade_mode="palette", field=None, sea=None):
     """Brief T07 part C: the pinned orthophoto of a scene as one image over the scene square, for the viewer layer "Ortofoto". The pinned window has `Ortho.px`
     metres for one pixel; each output pixel is the mean of `px_m / Ortho.px` squared source pixels (the crop starts on a source pixel: a shift under
     `Ortho.px / 2`). Row 0 is the north edge.
@@ -837,6 +837,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     `grade_mode` (town.yaml `aerial.ground_grade`): "palette" (default: `grade_ground`, needs `reference`), "none" (the pixels as fetched) or "neutral" (`grade_neutral`: one white balance
     and a mild tone curve for the whole image, no pull to the palette). Where the service has no photo (flat 253 grey, `nodata_mask`) the pixels take the palette water colour in every mode
     and do not count in the grade; the share is in "nodata_share". The default mode on a scene without nodata gives the same bytes as before.
+    `sea` (contract v2.53): the open water of the scene (local metres, without piers and breakwaters). With it, a hole takes the sea colour of the photo beside it (`sea_fill`), not the palette colour.
     "cut": what `ground_tiles` needs to cut tile images with the same crop, grade and no-data areas (not for the manifest),
     `field` (brief 109, a ShiftField): each source pixel is read at its place plus the field shift; `shift` is then only reported ("shift_m").
     "box": (x0, y0, x1, y1) local metres, "px_m", "size": pixels a side (a square scene) or [width, depth] (a rectangle, `size_m` a pair; WebP allows 16,383 px a side), "quality", "pinned": [...], "date", "shift_m", "grade"}."""
@@ -884,16 +885,21 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     else:
         raise ValueError(f"aerial.ground_grade must be palette, none or neutral, not {grade_mode!r}")
     curve = grade.pop("_curve", None) if grade else None
-    if nodata.any():
+    fill = sea_fill(out, nodata, px_m, sea, (-hx, hy)) if sea is not None and nodata.any() else None
+    if fill:
+        for i in range(0, ny, 256):
+            j = min(ny, i + 256)
+            out[i:j] = _blend_fill(out[i:j], fill, np.arange(i, j) + 0.5, np.arange(nx) + 0.5)
+    elif nodata.any():
         out[nodata] = NODATA_FILL
     buf = io.BytesIO()
     Image.fromarray(out, "RGB").save(buf, "WEBP", quality=quality, method=6)
     return {"webp": buf.getvalue(), "box": (-hx, -hy, hx, hy), "px_m": px_m, "size": nx if nx == ny else [nx, ny], "quality": quality, "pinned": ortho.files, "date": ortho.date,
             "shift_m": [round(float(shift[0]), 2), round(float(shift[1]), 2)], "grade": grade,
-            "cut": {"c0": c0, "r0": r0, "undo": undo, "curve": curve, "nodata": nodata, "px_m": px_m,
+            "cut": {"c0": c0, "r0": r0, "undo": undo, "curve": curve, "nodata": nodata, "px_m": px_m, "fill": fill,
                     **({"field": field, "centre": (e0, n0), "half": (hx, hy)} if field is not None else {})},
             **({"shift_field": field.to_stats()} if field is not None else {}),
-            **({"nodata_share": round(float(nodata.mean()), 4)} if nodata.any() else {})}
+            **({"nodata_share": round(float(nodata.mean()), 4)} if nodata.any() else {}), **({"nodata_fill": "sea"} if fill else {})}
 
 
 class _Pieces:
@@ -977,7 +983,14 @@ def ground_tiles(town_id, cut, tiling, px_m, quality=GROUND_QUALITY):
         fill = mask | (hole & near[sel])
         if fill.all():
             continue
-        img[fill] = NODATA_FILL
+        if cut.get("fill"):      # the same sea colour and the same soft edge as the whole photo
+            s = px_m / cut["px_m"]
+            img[fill] = 0
+            for a in range(0, n, 256):
+                b = min(n, a + 256)
+                img[a:b] = _blend_fill(img[a:b], cut["fill"], (j * n + np.arange(a, b) + 0.5) * s, (i * n + np.arange(n) + 0.5) * s, hole=fill[a:b])
+        else:
+            img[fill] = NODATA_FILL
         buf = io.BytesIO()
         Image.fromarray(img, "RGB").save(buf, "WEBP", quality=quality, method=6)
         out[tiling.id(i, j)] = buf.getvalue()
@@ -1000,6 +1013,85 @@ def nodata_mask(empty, px_m):
     keep = sizes * px_m ** 2 >= NODATA_MIN_M2
     keep[0] = False
     return keep[lab]
+
+
+FILL_CELL_M = 32.0          # cell of the coarse sea colour
+FILL_BAND_M = 400.0         # the photo within this distance of a hole gives the colour
+FILL_FRINGE_M = 10.0        # the first metres beside a hole can hold half-empty pixels: not used, and covered
+FILL_FEATHER_M = 200.0      # from here on the photo is untouched
+FILL_KEEP_M = 40.0          # the photo stays whole this near to land, a pier or a breakwater ...
+FILL_KEEP_RAMP_M = 40.0     # ... and gives way over the next metres
+
+
+def sea_fill(img, nodata, px_m, sea, corner):
+    """Contract v2.53: the colour of the open sea where the photo has a hole. `img`: the graded photo; `sea`: the open water (local metres); `corner`: (x west, y north) of the image.
+    The mean colour of the sea pixels in coarse cells beside the hole, smoothed, continues into the hole as a harmonic surface (Laplace; no flux through the scene edge): no step at the
+    rim and no invented detail. Return {"colour": (rows, cols, 3) float32, "cell": pixels, "keep": uint8 share of the photo for each pixel (0 in the hole, 255 = untouched)}, or None
+    when no sea pixel lies beside the hole."""
+    from PIL import ImageDraw
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import splu
+    ny, nx = nodata.shape
+    im = Image.new("1", (nx, ny))
+    draw = ImageDraw.Draw(im)
+    to_px = lambda ring: [((x - corner[0]) / px_m, (corner[1] - y) / px_m) for x, y in np.asarray(ring.coords)[:, :2]]
+    for p in shapely.get_parts(sea):
+        if p.geom_type == "Polygon" and not p.is_empty:
+            draw.polygon(to_px(p.exterior), fill=1)
+            for ring in p.interiors:
+                draw.polygon(to_px(ring), fill=0)
+    water = np.asarray(im)
+    far = ndimage.distance_transform_edt(~nodata).astype(np.float32) * px_m
+    clear = ndimage.distance_transform_edt(water | nodata).astype(np.float32) * px_m      # distance to land, a pier or a breakwater
+    use = water & (far > FILL_FRINGE_M) & (far <= FILL_BAND_M) & (clear > FILL_KEEP_M)
+    if not use.any():
+        return None
+    c = int(round(FILL_CELL_M / px_m))
+    my, mx = -(-ny // c), -(-nx // c)
+    cell = (np.arange(ny)[:, None] // c * mx + np.arange(nx)[None] // c)
+    count = np.bincount(cell[use], minlength=my * mx).astype(np.float64)
+    total = np.stack([np.bincount(cell[use], weights=img[..., k][use], minlength=my * mx) for k in range(3)], 1)
+    known = count >= c * c / 4
+    if not known.any():
+        return None
+    blur = lambda a: ndimage.gaussian_filter(a.reshape(my, mx), 3.0, mode="constant").ravel()
+    w = blur(np.where(known, count, 0.0))
+    colour = np.zeros((my * mx, 3))
+    for k in range(3):
+        colour[known, k] = (blur(np.where(known, total[:, k], 0.0)) / np.maximum(w, 1e-9))[known]
+    free = np.flatnonzero(~known)
+    if len(free):
+        idx = np.full(my * mx, -1)
+        idx[free] = np.arange(len(free))
+        r, q = np.divmod(free, mx)
+        rows, cols, vals, diag, rhs = [], [], [], np.zeros(len(free)), np.zeros((len(free), 3))
+        for dr, dq in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            ok = (r + dr >= 0) & (r + dr < my) & (q + dq >= 0) & (q + dq < mx)
+            nb = (r[ok] + dr) * mx + q[ok] + dq
+            here = np.flatnonzero(ok)
+            diag[here] += 1
+            inner = ~known[nb]
+            rows.append(here[inner]), cols.append(idx[nb[inner]]), vals.append(np.full(inner.sum(), -1.0))
+            rhs[here[~inner]] += colour[nb[~inner]]
+        rows.append(np.arange(len(free))), cols.append(np.arange(len(free))), vals.append(diag)
+        a = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(free),) * 2).tocsc()
+        colour[free] = splu(a).solve(rhs)
+    step = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+    keep = np.maximum(step((far - FILL_FRINGE_M) / (FILL_FEATHER_M - FILL_FRINGE_M)), 1 - step((clear - FILL_KEEP_M) / FILL_KEEP_RAMP_M))
+    keep[far <= FILL_FRINGE_M] = 0      # the hole and its fringe
+    return {"colour": colour.reshape(my, mx, 3).astype(np.float32), "cell": c, "keep": np.rint(keep * 255).astype(np.uint8)}
+
+
+def _blend_fill(img, fill, rows, cols, hole=None):
+    """Lay the sea colour of `sea_fill` over a part of the photo. `rows`, `cols`: the pixel centres of `img` in pixels of the whole photo. `hole`: pixels that take the sea colour whole."""
+    keep = fill["keep"][np.ix_(np.minimum(rows.astype(int), fill["keep"].shape[0] - 1), np.minimum(cols.astype(int), fill["keep"].shape[1] - 1))].astype(np.float32) / 255
+    if hole is not None:
+        keep[hole] = 0
+    if (keep == 1).all():
+        return img
+    at = np.meshgrid(rows / fill["cell"] - 0.5, cols / fill["cell"] - 0.5, indexing="ij")
+    sea = np.stack([ndimage.map_coordinates(fill["colour"][..., k], at, order=1, mode="nearest") for k in range(3)], 2)
+    return np.where((keep == 1)[..., None], img, np.clip(np.rint(img * keep[..., None] + sea * (1 - keep[..., None])), 0, 255)).astype(np.uint8)
 
 
 def _tone(x, gain, gamma, knee=None):

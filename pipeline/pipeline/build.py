@@ -727,7 +727,7 @@ def _town_ground_px(size_m):
     return 0.5 if max(size_m if isinstance(size_m, (list, tuple)) else [size_m]) <= 2000 else 1.0      # size_m may be a pair (a rectangle, v2.38)
 
 
-def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None):
+def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None, sea=None):
     """The ground photo (`aerial: {ground_photo: true}`): area scene (brief T07 part C) or town scene, schema 1 or 2 (brief 102). Return None without the switch."""
     ortho = None
     sw = cfg.get("aerial") or {}
@@ -754,8 +754,12 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None):
                 outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in buildings
                             for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
                 field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, cfg["size_m"])
+        open_water = None
+        if sea:      # contract v2.53: a hole of the photo takes the sea colour beside it
+            solid = [p for _, p in sea["piers"]] + list(sea["body"][0] if sea.get("body") else [])
+            open_water = sea["geom"].difference(shapely.unary_union(solid)) if solid else sea["geom"]
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview and overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field)
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field, sea=open_water)
         cut = ortho.pop("cut", None)
         tile_px_m = sw.get("ground_tiles_px_m")
         if tile_px_m is not None:      # brief 105: a photo for each tile next to the whole-scene photo
@@ -788,7 +792,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()),
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
-    ortho = _ground_photo(cfg, buildings, e0, n0, overview, tiling)
+    ortho = _ground_photo(cfg, buildings, e0, n0, overview, tiling, sea)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
