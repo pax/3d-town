@@ -388,8 +388,15 @@ def _skeleton_pieces(cells, outline):
     return pieces
 
 
-def _half_plane(plane, d0, side, big=3000.0):
-    """Polygon of the points with d >= d0 (side=+1) or d <= d0 (side=-1)."""
+def _reach(poly):
+    """Half size of a half-plane that covers `poly`. The half-plane starts at the foot of the scene origin, so it must reach as far as the
+    building stands from the origin. 3 km stays the value of the small scenes: their bytes do not change."""
+    x0, y0, x1, y1 = poly.bounds
+    return max(3000.0, math.hypot(max(abs(x0), abs(x1)), max(abs(y0), abs(y1))) + 1000.0)
+
+
+def _half_plane(plane, d0, side, big):
+    """Polygon of the points with d >= d0 (side=+1) or d <= d0 (side=-1), out to `big` metres (`_reach`)."""
     n, c = np.array(plane[:2]), plane[2]
     t = np.array([-n[1], n[0]])
     o = n * (d0 - c)
@@ -410,7 +417,7 @@ def _gable_pieces(poly, axis):
     up = (-n[0], -n[1], half + mid)
     dn = (n[0], n[1], half - mid)
     pieces = []
-    for plane, side, sign in ((up, _half_plane((n[0], n[1], -mid), 0.0, +1), 1), (dn, _half_plane((n[0], n[1], -mid), 0.0, -1), -1)):
+    for plane, side, sign in ((up, _half_plane((n[0], n[1], -mid), 0.0, +1, _reach(poly)), 1), (dn, _half_plane((n[0], n[1], -mid), 0.0, -1, _reach(poly)), -1)):
         for p in _clip(side, poly):
             pieces.append((p, plane))
     return pieces
@@ -558,9 +565,9 @@ def _fit(pieces, h, theta, theta_min, roof_h_tag=None, eave_hint=None, cap=None)
         if d_cut is None:
             out.append((p, (tan * nx, tan * ny, eave + tan * c)))
             continue
-        for part in _parts(p.intersection(_half_plane(plane, d_cut, -1))):
+        for part in _parts(p.intersection(_half_plane(plane, d_cut, -1, _reach(p)))):
             out.append((part, (tan * nx, tan * ny, eave + tan * c)))
-        for part in _parts(p.intersection(_half_plane(plane, d_cut, +1))):
+        for part in _parts(p.intersection(_half_plane(plane, d_cut, +1, _reach(p)))):
             out.append((part, (0.0, 0.0, eave + r_max)))
     return out, eave, roof_h, kind, tan
 
