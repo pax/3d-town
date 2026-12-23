@@ -1541,3 +1541,9 @@
 - **Measured (change Mamaia to port, headless):** the still stays 1.8 s without a network limit and 18.9 s at 20 Mbit/s.
 - **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
 - **Decided:** no faster change now: brief 120 edits the same viewer files.
+
+### 2026-12-23 — Constanța: six landmarks from photos; the casino in the port scene
+- **Done:** the owner saw a plain block for the casino in `constanta-port`: its mesh was only in the scene `constanta`. Both scenes now read the same `.npz` files. New models in `experiments/constanta-landmarks/`: Moscheea Carol I, the museum in Piața Ovidiu, Palatul Administrativ, Monumentul Victoriei, the Ovid statue, Lupa Capitolina (456 to 3,487 triangles each). Mountain scenes rebuilt with the roof fix: 0 roofs under 90 % in all five.
+- **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
+- **Decided:** each scene has its own `elevation_m`: the terrain sources (GEDTM30, GLO30) differ by up to 3 m at the mosque. The photos have unknown authors: used for measuring only, not in git.
+- **Checked:** pictures in both scenes; the Victory monument stands on the axis of its plaza in the aerial photo. The port build with the landmarks moves the photo fit by 0.25 m, so some roof colours differ from the build before.
