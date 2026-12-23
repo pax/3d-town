@@ -27,4 +27,5 @@ overview_min_area_m2: 150
 # Switches by the rules of report 112 (measured in this box): untagged match 92.3 % (>= 90 %: transfer off); EUBUCCO-only area 24.3 % (> 10 %: fill on).
 eubucco_fill: true
 eubucco_fill_skip: {on_water: true}
-# No `aerial` block: the orthophoto window of this box is about 130 to 190 MB (estimate), over the 100 MB limit of brief 115.
+# Brief 116: roof colour from the MApN photo (window of the 7 x 5 km box plus 50 m). The owner's yes: 2026-12-23.
+aerial: {roof_colour: true}
