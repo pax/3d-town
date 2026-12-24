@@ -1437,8 +1437,9 @@ async function start(): Promise<void> {
   };
   const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
   const creditText = $('credit-text');
+  const sources = photosCtl.has ? m.sources : m.sources.filter((x) => !x.name.startsWith('Fotografii istorice')); // the hidden layer (photos.ts) is not credited
   // layer sources: the panel and the pin card name them, not the footer
-  creditItems(m.sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
+  creditItems(sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
     if (i) creditText.append(' · ');
     creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
   });
@@ -1458,7 +1459,7 @@ async function start(): Promise<void> {
     p.hidden = false;
   }
   const list = $('panel-sources');
-  for (const s of m.sources) {
+  for (const s of sources) {
     const li = document.createElement('li');
     const strong = document.createElement('strong');
     strong.textContent = shortName(s.name);
@@ -1477,7 +1478,7 @@ async function start(): Promise<void> {
   }
   // Release names and file names: for readers who want the exact inputs. Kept apart from the credits.
   const tech = $('panel-tech');
-  for (const s of m.sources) {
+  for (const s of sources) {
     if (!s.release) continue;
     const li = document.createElement('li');
     li.textContent = `${shortName(s.name)}: ${s.release}`;

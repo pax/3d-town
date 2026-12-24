@@ -201,7 +201,8 @@ const FAINT = { fill: 0.13, edge: 0.42 };
 const STRONG = { fill: 0.55, edge: 1 };
 
 export function createPhotos(o: PhotosOpts) {
-  const file = o.manifest.files.photos;
+  // Hidden for visitors (owner, 2026-12-24): the demo positions are invented. `?photos=1` in the address shows the layer, for the tests and for work on it.
+  const file = new URLSearchParams(location.search).has('photos') ? o.manifest.files.photos : undefined;
   let data: PhotosFile | null = null;
   let loading: Promise<void> | null = null;
   let on = false;

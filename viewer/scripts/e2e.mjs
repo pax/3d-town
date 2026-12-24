@@ -1351,8 +1351,13 @@ try {
   // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
   {
     const hasPhotos = !!manifest.files.photos;
+    if (hasPhotos) {      // hidden for visitors (owner, 2026-12-24)
+      const { context, page } = await openView(browser, url, `#t=${town}&l=photos`);
+      check('photos: hidden without ?photos=1', await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0));
+      await context.close();
+    }
     if (!hasPhotos) {
-      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
+      const { context, page, errors } = await openView(browser, `${url}?photos=1`, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
       check('photos: a release without photos.json has no hook data, no row and no marker', (await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0 && document.getElementById('photocard').hidden)));
       check('photos: no console errors (release without photos)', errors.length === 0, errors.join(' | '));
       await context.close();
@@ -1363,7 +1368,7 @@ try {
       const lost = P.places.find((p) => p.lost && p.xz);
       const camPhoto = P.photos.find((p) => p.camera && p.camera.bearing !== undefined && p.camera.bearing_from === 'catalogue');
       const at = (xz, z = 2) => `&c=${xz[0]},${xz[1]}&z=${z}&b=0&p=50`;
-      const { context, page, errors } = await openView(browser, url, `#t=${town}${at(house.xz)}`);
+      const { context, page, errors } = await openView(browser, `${url}?photos=1`, `#t=${town}${at(house.xz)}`);
       await page.waitForFunction(() => window.__town.photos.has, null, { timeout: 15000 });
       check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !page.url().includes('photos'));
       await page.click('#btn-layers');
@@ -1413,7 +1418,7 @@ try {
 
       // a camera photo: the cone is drawn, a click on its camera point opens it
       if (camPhoto) {
-        const v = await openView(browser, url, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
+        const v = await openView(browser, `${url}?photos=1`, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
         await v.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
         await settle(v.page);
         check('photos: cones are drawn for the photos with a camera', (await v.page.evaluate(() => window.__town.photos.coneCount())) > 0);
@@ -1430,7 +1435,7 @@ try {
 
       // link f=: an encoded id opens, an unknown id is ignored
       const target = lost ? P.photos.find((p) => lost.photos.includes(p.id)) : P.photos[0];
-      const l1 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent(target.id)}`);
+      const l1 = await openView(browser, `${url}?photos=1`, `#t=${town}&f=${encodeURIComponent(target.id)}`);
       await l1.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(l1.page);
       check('photos: f= opens the photo, also with the layer off', (await l1.page.evaluate(() => window.__town.photos.openedId())) === target.id && !(await l1.page.$eval('#photocard', (e) => e.hidden)));
@@ -1439,14 +1444,14 @@ try {
         check('photos: a lost place says "dispărut" (with the year when known)', t.includes(lost.gone ? `dispărut (${lost.gone})` : 'dispărut'), t.replace(/\n/g, ' | '));
       }
       await l1.context.close();
-      const l2 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
+      const l2 = await openView(browser, `${url}?photos=1`, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
       await l2.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(l2.page);
       check('photos: an unknown f= is ignored', (await l2.page.$eval('#photocard', (e) => e.hidden)) && (await l2.page.evaluate(() => window.__town.photos.openedId())) === null && l2.errors.length === 0, l2.errors.join(' | '));
       await l2.context.close();
 
       // building card: also with the switch off; invented subjects apart
-      const b = await openView(browser, url, `#t=${town}${at(house.xz)}&s=${house.fid}`);
+      const b = await openView(browser, `${url}?photos=1`, `#t=${town}${at(house.xz)}&s=${house.fid}`);
       await b.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(b.page);
       const head = await b.page.$eval('#card-photos h3', (e) => e.textContent).catch(() => '');
