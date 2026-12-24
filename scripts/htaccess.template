@@ -53,3 +53,6 @@ Options -Indexes
 # AuthName "3DRO"
 # AuthUserFile /home/USER/.htpasswd-3d-town
 # Require valid-user
+
+# Another name for a town: <site>/csíkszereda opens Miercurea Ciuc (the viewer knows the name too, src/hash.ts).
+RedirectMatch 302 "(?i)^(.*)/cs(?:i|í)kszereda/?$" "$1/#t=miercurea-ciuc"
