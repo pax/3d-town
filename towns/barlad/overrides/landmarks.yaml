@@ -83,6 +83,7 @@ muzeul_parvan:
     - {id: n.inner.roof, type: hip, u: [11.3, 24.0], v: [8.1, 22.5], h: [11.5, 13.5], color: "#B4BAC0"}
     - {id: s.back, type: box, u: [-24.0, -8.3], v: [5.3, 22.0], h: [0, 11.0], color: "#EEEBE4"}
     - {id: s.back.cornice, type: box, u: [-24.0, -8.1], v: [5.1, 22.3], h: [11.0, 11.5], color: "#F6F4EE"}
+    - {id: s.back.roof, type: hip, u: [-23.9, -8.3], v: [5.4, 21.9], h: [11.5, 12.8], color: "#B4BAC0"}
     - {id: mid, type: box, u: [-8.3, 9.2], v: [-2.7, 22.0], h: [0, 11.5], color: "#E8D6BE"}
     - {id: mid.roof, type: gable, u: [-8.3, 9.2], v: [-6.0, 22.0], h: [11.5, 15.0], axis: v, color: "#A9B0B7"}
     # corner pavilions: two on the street front, one at the back towards the theatre square
