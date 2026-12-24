@@ -228,3 +228,9 @@ The e2e needs a release in `viewer/public/towns/`. A link there (git ignores it)
 **Done:** cathedral on the fortress page (12,580 triangles); town meshes of 6,169 and 3,662 triangles; first view 2.53 MB.
 **Hard:** the pictures fix the shape but not the scale (free fit 58 m, published 50 m). The terrain model raises the castle by 6 m on a flat island.
 **Decided:** published height; flat reliefs under both models, because feet on the 10 m terrain would tilt the moat into the walls. The cost: a changed ground of up to 6 m in the town.
+
+## Source of the scan screenshots (owner, 2026-12-24)
+
+- FAE_Drones, "3D Fagaras Fortress- Cetatea Fagarasului", https://sketchfab.com/3d-models/3d-fagaras-fortress-cetatea-fagarasului-ec0948d70cfe492896b5e7a63828b628. Licence label on Sketchfab: "Standard". Download is off.
+- OpenMVS, "Făgăraș Citadel", https://sketchfab.com/3d-models/fagaras-citadel-f139c70661144e93961a0d5a182e2207. No licence is given. Download is off.
+- Neither model has an open licence. We measured screenshots; no mesh, texture or screenshot of them is in the project. The page credits both authors.
