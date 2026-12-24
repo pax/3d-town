@@ -225,18 +225,22 @@ def surface():
 
 
 def sign():
-    """The letters RASNOV on the north-west slope, on a steel frame (M: corners from B4 and B10 together, gaps 0.3 to 2 m: 22.5 m long, 4.5 m high, foot at 10.5)."""
+    """The letters RÂȘNOV on the north-west slope, on a steel frame (M: corners from B4 and B10 together, gaps 0.3 to 2 m: 22.5 m long, 4.5 m high, foot at 10.5). The circumflex and the comma are detached; a short strut holds each one."""
     a, b = np.array([142.4, 63.5]) - O, np.array([129.9, 44.6]) - O; K = float(np.linalg.norm(b - a)); u = (b - a) / K; n = np.array([-u[1], u[0]]); n = n if n @ [-1, .8] > 0 else -n; h = 4.5; q = K / 6 + .12; w = q * .8; g0 = 10.6; S = w * .27
     G = {"R": [[(0, 0), (S, 0), (S, h), (0, h)], [(0, h - S), (w, h - S), (w, h), (0, h)], [(w - S, h * .45), (w, h * .45), (w, h), (w - S, h)], [(0, h * .45), (w, h * .45), (w, h * .45 + S), (0, h * .45 + S)], [(w * .35, h * .45), (w - S * 1.1, 0), (w, 0), (w * .35 + S * 1.1, h * .45)]],
          "A": [[(0, 0), (S * 1.1, 0), (w / 2 + S * .5, h), (w / 2 - S * .5, h)], [(w - S * 1.1, 0), (w, 0), (w / 2 + S * .5, h), (w / 2 - S * .5, h)], [(w * .2, h * .22), (w * .8, h * .22), (w * .74, h * .22 + S * .8), (w * .26, h * .22 + S * .8)]],
          "S": [[(0, 0), (w, 0), (w, S), (0, S)], [(0, h - S), (w, h - S), (w, h), (0, h)], [(0, h / 2 - S / 2), (w, h / 2 - S / 2), (w, h / 2 + S / 2), (0, h / 2 + S / 2)], [(0, h / 2), (S, h / 2), (S, h), (0, h)], [(w - S, 0), (w, 0), (w, h / 2), (w - S, h / 2)]],
          "N": [[(0, 0), (S, 0), (S, h), (0, h)], [(w - S, 0), (w, 0), (w, h), (w - S, h)], [(0, h), (w - S * 1.2, 0), (w, 0), (S * 1.2, h)]], "O": [[(0, 0), (w, 0), (w, S), (0, S)], [(0, h - S), (w, h - S), (w, h), (0, h)], [(0, 0), (S, 0), (S, h), (0, h)], [(w - S, 0), (w, 0), (w, h), (w - S, h)]], "V": [[(0, h), (S * 1.1, h), (w / 2 + S * .5, 0), (w / 2 - S * .5, 0)], [(w, h), (w - S * 1.1, h), (w / 2 - S * .5, 0), (w / 2 + S * .5, 0)]]}
+    c, top = w / 2, h + .25      # Â: a chevron above the A. Ș: a comma below the S.
+    G["Â"] = G["A"] + [[(c - .34 * w, top), (c - .34 * w + .7 * S, top), (c, top + .45), (c, top + 1.)], [(c + .34 * w - .7 * S, top), (c + .34 * w, top), (c, top + 1.), (c, top + .45)]]
+    G["Ș"] = G["S"] + [[(c - .45 * S, -.8), (c + .45 * S, -.8), (c + .45 * S, -.27), (c - .45 * S, -.27)], [(c - .7 * S, -1.37), (c - .3 * S, -1.37), (c + .45 * S, -.8), (c - .1 * S, -.8)]]
     P3 = lambda x, z, d: [*(a + u * x + n * d), g0 + z]
-    for i, ch in enumerate("RASNOV"):
+    for i, ch in enumerate("RÂȘNOV"):
         for s in G[ch]:
             x = np.array(s, float); x = x if Polygon(x).exterior.is_ccw else x[::-1]; f, r = [P3(i * q + p, z, .25) for p, z in x], [P3(i * q + p, z, 0) for p, z in x]; fl = np.dot(np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[0]))[:2], n) > 0
             t = [[f[0], f[1], f[2]], [f[0], f[2], f[3]], [r[0], r[2], r[1]], [r[0], r[3], r[2]]] + [q for k in range(4) for q in ([r[k], r[(k + 1) % 4], f[(k + 1) % 4]], [r[k], f[(k + 1) % 4], f[k]])]; add("sign", t if fl else [q[::-1] for q in t], "#f4f3ef")
     for i in range(13): c = a + u * (i * K / 12) - n * .2; prism("sign", rect(c, .16, .16, 0), min(float(ground(*c)) - .8, g0), g0 + h, "#8a8f93", top=False); d = c - n * 2.4; zg = float(ground(*d)); add("sign", [[[*c, g0 + h * .7], [*(c + u * .14), g0 + h * .7], [*d, zg - .4]], [[*d, zg - .4], [*(c + u * .14), g0 + h * .7], [*c, g0 + h * .7]]], "#8a8f93")
+    for x, z0, z1 in ((q + c, g0 + h, g0 + top + .75), (2 * q + c, g0 - .6, g0)): prism("sign", rect(a + u * x - n * .2, .14, .14, 0), z0, z1, "#8a8f93")      # struts of the circumflex and of the comma
     for z in (0, .33, .66, 1): m = [a - u * .2 - n * .2, a + u * (K + .2) - n * .2]; prism("sign", ccw([m[0], m[1], m[1] - n * .12, m[0] - n * .12]), g0 + h * z - .06, g0 + h * z + .06, "#8a8f93")
 
 
