@@ -14,6 +14,37 @@ export const PLAN: [string, ''|'w'|'t'|'b'][] = [
 
 /** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. Returns when the cards stand; pictures and facts load near the screen. */
 export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): Promise<void> {
+  /** Places each card in the first free cells, in list order. Then a small card next to an empty cell grows into it, so that no gap stays. */
+  const fill = (): void => {
+    const cards = [...box.children] as HTMLElement[];
+    const n = Number(box.style.getPropertyValue('--n')) || 1;
+    const at = new Map<string, number>(); // "row,column" -> card
+    const pos = cards.map((c, k) => {
+      const w = n > 1 && c.matches('.w, .b') ? 2 : 1;
+      const h = n > 1 && c.matches('.t, .b') ? 2 : 1;
+      for (let r = 0; ; r++) for (let x = 0; x + w <= n; x++) {
+        const cells = Array.from({ length: w * h }, (_, i) => `${r + Math.floor(i / w)},${x + (i % w)}`);
+        if (cells.some((q) => at.has(q))) continue;
+        for (const q of cells) at.set(q, k);
+        return { r, x, w, h };
+      }
+    });
+    const rows = Math.max(0, ...pos.map((p) => p.r + p.h));
+    for (let r = 0; r < rows; r++) for (let x = 0; x < n; x++) {
+      if (at.has(`${r},${x}`)) continue;
+      for (const [dr, dx] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+        const k = at.get(`${r + dr},${x + dx}`);
+        const p = k === undefined ? undefined : pos[k]!;
+        if (!p || (dr ? p.w > 1 || p.h > 2 : p.h > 1 || p.w > 2)) continue;
+        if (dr) p.h++; else p.w++;
+        p.r = Math.min(p.r, r);
+        p.x = Math.min(p.x, x);
+        at.set(`${r},${x}`, k!);
+        break;
+      }
+    }
+    pos.forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
+  };
   // The card of the old start page: at least 280 px wide, 8 to 5. The number of columns follows the window, and the cards stretch to fill it.
   new ResizeObserver(() => {
     const w = box.clientWidth;
@@ -22,6 +53,7 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     box.style.setProperty('--n', String(n));
     box.style.setProperty('--row', `${((w / n) * 5) / 8}px`);
     box.toggleAttribute('data-one', n === 1);
+    fill();
   }).observe(box);
   const { root, list } = await loadProjects(townsRoot);
   const near = new Set(current ? [...relatedOf(towns, current), ...towns.filter((t) => t.joins?.includes(current) || towns.find((c) => c.id === current)?.joins?.includes(t.id))].map((t) => t.id) : []);
@@ -66,4 +98,5 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     });
     return a;
   }));
+  fill();
 }
