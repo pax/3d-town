@@ -436,3 +436,51 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | RO CV Sf Gheorghe reformed church.jpg | Nicu Farcaș at Romanian Wikipedia | Public domain |
 | Sfantu Gheorghe Cetatea (2).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
 | Sf. Gheorghe - Cetatea și biserica reformată.jpg | NeaAlecu | CC BY-SA 4.0 |
+
+## 20. Brief 132: Castelul Peleș (`castelul_peles`, way/1454368027), Sinaia
+
+Brief 132, 2026-12-24. All models of this brief use `composed`; no new Python. Each entry has `outline` = the building outline of the OSM group, so that all its parts go away with it.
+
+Frame: area 2,467.2 m², `u` bearing 96° (east), `v` bearing 6° (north), centroid (−142.93, 568.81). Plan from the outline and the 21 OSM `building:part` ways. 2,494 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan of the wings, the hall block, the terrace arm | u −49 … 58, v −32 … 36 | measured, OSM parts |
+| Wing eaves and ridges | 14.5 … 16.5 and 20 … 24 m | OSM parts (walls 16 … 19 m), not checked; ridges measured from photos, ±15 % |
+| Clock tower: footprint 11.2 × 11.2 m, clock 34 m, eave 36.7 m, spire 59.5 m, finial 61 m | | measured, photo from the meadow, ±15 %; the footprint follows OSM `way/1453992529` |
+| Tower height in OSM | 21 m | OSM; the photos show that this is not the tower height. Not used |
+| White stair turret with a green dome, 46 m | | from a photo; place ±5 m |
+| Octagonal half-timber tower, 44 m, at u 21.5, v −19.5 | | from two photos; place ±5 m, height ±15 % |
+| Glass roof of the Hall of Honour | | from the orthophoto |
+| Half-timbering, arched windows, dormers, chimneys, colours | | from the photos; size and count assumed |
+| Floor | terrain at the centroid (4.4 m above the lowest outline point; relief 14 m) | measured, GEDTM30 |
+
+Not modelled: the carved balconies, the paintings, the statues, the terraces of the garden.
+
+## 21. Castelul Pelișor (`castelul_pelisor`, way/242580048)
+
+Frame: area 1,010.8 m², `u` bearing 125°, `v` bearing 35°. 1,386 triangles. One OSM part, no height tag.
+
+| Number | Value | Label |
+|---|---|---|
+| The front with the porch is at `-v` (south-west) | | assumed from the approach path (`way/242628805`); no photo states it |
+| Tower 8.6 m square, loggia at 17 … 19.4 m, tiled roof to 27.2 m, finial 30 m | | measured, photo, ±20 % |
+| Ridges of the roofs | 14 … 20 m | measured, photos, ±20 % |
+| Porte-cochère of dark wood, in front of the outline | | from the photos; size assumed |
+| Metal roofs, orange tiles with green bands, half-timbering | | from the photos |
+| Floor | terrain at the centroid (4.0 m above the lowest outline point) | measured, GEDTM30 |
+
+## 22. Cazinoul Sinaia (way/243027350): not modelled
+
+This brief found two photos, both of the front (south) side. No photo shows another side. The orthophoto shows the roofs only. The release keeps the generated block. A photo of the back or of one end would be enough.
+
+## 23. Biserica nouă, Sinaia Monastery (`biserica_sinaia`, way/136985962)
+
+Frame: area 601.7 m², `u` bearing 90° (altar), `v` north. 1,510 triangles. Plan and heights from the 33 OSM parts.
+
+| Number | Value | Label |
+|---|---|---|
+| Walls to 9 m, roof to 12.2 m, porch and stairs at the west end | | OSM parts, not checked |
+| Main tower: cross at 23 m; two west towers: 19.8 m | | OSM parts (domes to 20 and 17 m) plus the photos, ±15 % |
+| Stripes of brick and stone, tall windows, green-grey roofs, dark domes, gilded crosses | | from the photos; count assumed |
+| Floor | terrain at the centroid (1.3 m) | measured, GEDTM30 |
