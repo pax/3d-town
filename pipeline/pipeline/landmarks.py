@@ -12,6 +12,7 @@ import numpy as np
 from shapely.geometry import Polygon, box as shapely_box
 from shapely.geometry.polygon import orient
 import yaml
+import shapely.affinity
 
 from .scene import Building, building_base
 
@@ -311,10 +312,14 @@ def _wrap180(a):
     return (a + 180) % 360 - 180
 
 
-def check_guard(name, outline, frame_part, expect, guard):
+def check_guard(name, outline, frame_part, expect, guard, origin=(0.0, 0.0)):
     """Stop when OSM changed: area off by more than 2 percent, or the frame angle off by more than 1 degree.
     `expect.axis_fold` (spec 7.2): for an almost square outline, take the angle a_raw + k * fold nearest to the
-    expected one, so that a swap of the long side does not stop the build. Return the frame angle."""
+    expected one, so that a swap of the long side does not stop the build. Return the frame angle.
+    `origin` (brief 131, town.yaml `detail`): the centre of the town in a wider scene. GEOS gives another rectangle for an almost
+    square outline far from (0, 0) (measured: 1.8 degrees at 4.1 km), so the angle is taken about this point."""
+    if origin != (0.0, 0.0):
+        frame_part = shapely.affinity.translate(frame_part, -origin[0], -origin[1])
     area, ang = outline.area, frame_angle(frame_part)
     fold = expect.get("axis_fold")
     if fold:
@@ -1377,11 +1382,11 @@ def floor_of(P, outline, terrain, low):
     return float(f)
 
 
-def build_model(key, cfg, outline, frame_part, terrain):
+def build_model(key, cfg, outline, frame_part, terrain, origin=(0.0, 0.0)):
     """Build one landmark. `outline`, `frame_part`: shapely polygons in scene metres (x east, y north). `key` names the
     YAML entry; `model:` in the entry names the function (several entries can share one, like `wall_tower`)."""
     P = cfg[key]
-    ang = check_guard(P["name"], outline, frame_part, P["expect"], cfg["guard"])
+    ang = check_guard(P["name"], outline, frame_part, P["expect"], cfg["guard"], origin)
     c = outline.centroid
     ca, sa = np.cos(np.radians(ang)), np.sin(np.radians(ang))
     uv = Polygon([((x - c.x) * ca + (y - c.y) * sa, -(x - c.x) * sa + (y - c.y) * ca) for x, y in outline.exterior.coords])
@@ -1440,7 +1445,7 @@ def build_line_model(key, cfg, line, terrain):
     return model
 
 
-def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None):
+def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None, origin=(0.0, 0.0)):
     """Replace the generated volumes of the landmarks by their models.
 
     `items`: list of (osm id, polygon) for outlines and parts, local metres. `lines`: {osm id: LineString} for landmarks
@@ -1482,7 +1487,7 @@ def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None):
             from .fortified import build_castle_tower
             model, hull, _ = build_castle_tower(key, cfg, polys, terrain)
         else:
-            model, hull = build_model(key, cfg, outline, polys[P["frame_part"]], terrain), None
+            model, hull = build_model(key, cfg, outline, polys[P["frame_part"]], terrain, origin), None
         zone = outline.buffer(1.0)
         gone = [b for b in out if b.osm in P["suppress"] or b.parent == P["outline"]      # brief 28: the model replaces the whole group
                 or (b.tags.get("building:part") and zone.contains(b.poly.representative_point()))
