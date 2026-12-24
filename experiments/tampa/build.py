@@ -1,4 +1,4 @@
-"""Tâmpa, Brașov: the BRASOV sign, the Panoramic restaurant with the cable-car station and the mast. build.py -> parts (kit). Metres, x east, y north from (500, -760) of the
+"""Tâmpa, Brașov: the BRAȘOV sign, the Panoramic restaurant with the cable-car station and the mast. build.py -> parts (kit). Metres, x east, y north from (500, -760) of the
 Brașov town scene; z = 0 is the ground in front of the terrace, 345 m above the origin of the town scene.
 Plan: OSM and the orthophoto of MApN (CC BY 4.0). Heights: proportions in photos, scale from the 13 m circle of the mast (OSM) and the lean of the mast on the orthophoto (22 m at 0.33 per metre = 66 m).
 M = measured, E = read by eye, A = assumed. The architect's renders are a proposal: only the shape of the station roof was compared with them."""
@@ -53,6 +53,8 @@ def shapes(ch, w, t):
     if ch == "M": return [B(0, t, 0, 1), B(w - t, w, 0, 1), [(0, 1), (w / 2 - k / 2, .25), (w / 2 + k / 2, .25), (k, 1)], [(w, 1), (w - k, 1), (w / 2 - k / 2, .25), (w / 2 + k / 2, .25)]]
     if ch == "I": return [B(0, t, 0, 1)]
     if ch == "C": g = _chamfer_ring(0, w, 0, 1, t, .3 * w); return [g.difference(shapely.box(w * .55, .3, w * 2, .7))]
+    if ch == "Ș":      # S with a detached comma below: 0.04 h under the letter, 0.18 h high
+        c = w / 2; return _letter_shapes("S", w, t) + [[(c - .45 * t, -.04), (c + .45 * t, -.04), (c + .45 * t, -.13), (c - .35 * t, -.22), (c - .75 * t, -.22), (c - .1 * t, -.13), (c - .45 * t, -.13)]]
     return _letter_shapes(ch, w, t)
 
 
@@ -175,10 +177,11 @@ def flag():
 
 B_, V_ = np.array([371., -811.]) - O, np.array([332., -825.]) - O; SL = float(np.linalg.norm(V_ - B_)); SA = (V_ - B_) / SL; SN = np.array([SA[1], -SA[0]])      # SA: from the B to the V, the reading direction; SN: to the reader
 def sign():
-    """BRASOV (M: 41 m long on the orthophoto, 4.2 letter heights long in the photos: 9.8 m letters; the line climbs with the slope, 7 m to the V)."""
-    n = SN if SN @ [-.3, 1] > 0 else -SN; h = 9.75; s = np.linspace(0, SL, 15); g = np.array([float(ground(*(B_ + SA * x))) for x in s]); k, z0 = np.polyfit(s, g, 1); z0 += max((g - (z0 + k * s)).max(), 0) + 1.4; w, gap = 5.95, 1.15; got = text("sign_letters", "BRASOV", B_, SA, n, h, w, gap, 1.7, .5, "#f6f5f1", z0, None, k); assert abs(got - SL) < 1.2, got
+    """BRAȘOV (M: 41 m long on the orthophoto, 4.2 letter heights long in the photos: 9.8 m letters; the line climbs with the slope, 7 m to the V)."""
+    n = SN if SN @ [-.3, 1] > 0 else -SN; h = 9.75; s = np.linspace(0, SL, 15); g = np.array([float(ground(*(B_ + SA * x))) for x in s]); k, z0 = np.polyfit(s, g, 1); z0 += max((g - (z0 + k * s)).max(), 0) + 2.4; w, gap = 5.95, 1.15; got = text("sign_letters", "BRAȘOV", B_, SA, n, h, w, gap, 1.7, .5, "#f6f5f1", z0, None, k); assert abs(got - SL) < 1.2, got
     for x in np.linspace(.6, SL - .6, 13):
         c = B_ + SA * x - n * .25; z = z0 + k * x; bar("sign_frame", [*c, float(ground(*c)) - 1], [*c, z + h - .3], .3, "#8a8f93"); d = c - n * 3.5; zg = float(ground(*d)); bar("sign_frame", [*c, z + h * .72], [*d, zg - .6], .22, "#8a8f93")
+    x = 3 * (w + gap) + w / 2; c = B_ + SA * x - n * .15; bar("sign_frame", [*c, z0 + k * x - .6], [*c, z0 + k * x + .3], .25, "#8a8f93")      # holds the comma of the S
     for f in (.02, .34, .66, .98): bar("sign_frame", [*(B_ - n * .15), z0 + h * f], [*(V_ - n * .15), z0 + k * SL + h * f], .2, "#8a8f93")
 
 
