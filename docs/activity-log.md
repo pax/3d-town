@@ -1561,6 +1561,13 @@
 - **Hard:** the plan-ratio check R4 of the solver logged nothing for these roofs (`r4_violations: []` in the new builds; the old logs were not read), and the tests built roofs near the origin only.
 - **Decided:** no faster change now: brief 120 edits the same viewer files.
 
+### 2026-12-24 — Faster change between the joined scenes (branch `large-scene-roofs`, session 3d-monuments)
+- **Done:** (1) When the target is within 600 m of a neighbour, the page reads the building file, the routes and the places of that neighbour at low priority. It reads the tile under the target when the target is over the neighbour. Not with the data saver of the browser. (2) The still waits 1.5 s at most for the complete picture. After that, the first tile and the neighbour are enough. (3) The message "Se încarcă ortofotoplanul…" shows when the photo takes more than 0.6 s, also at a normal start. On a phone it stands under the place name.
+- **Measured** (Mamaia to the port, a local server with the cache and gzip rules of the host): at 20 Mbit/s the still goes after 1.5 s (before: 6.1 s); without a limit 1.0 s (before: 1.1 s). At 5 Mbit/s 2.4 s, no value from before. The earlier number of 19 s came from the preview server, which forbids the browser cache: too high for the live site.
+- **Tests:** Vitest 229; e2e `constanta-port` and `fixture-tiled` pass; `mamaia` has its three known failures only.
+- **Decided:** the photo stays on in the harbour. No wireframe: the overview is on screen as fast.
+- **Hard:** the Mac went to sleep during the first test runs (01:56 to 03:32) and gave a false console error. `caffeinate -ims` for the test process kept it awake; `caffeinate -i` alone did not.
+
 ### 2026-12-24 — Grădina Tomis as an open-air theatre; `brasov-mtb` with whole roofs
 - **Done:** a seventh model in `experiments/constanta-landmarks/`. OSM draws the whole theatre as one building, and EUBUCCO gives it 16.7 m. The orthophoto shows one narrow building (41 × 6.5 m) and an open sand floor. `brasov-mtb`: new base build and `pipeline mtb` with the trail file of the owner; no request to Trailforks.
 - **Measured:** `brasov-mtb` has 0 of 23,765 roofs under 90 % of the outline (before: 2,537); 259 bike routes with the same name, link and length as before. Port build 968 s, Constanța 54 s.
