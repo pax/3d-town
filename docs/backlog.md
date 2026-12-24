@@ -78,7 +78,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
 - [ ] Terrain under large buildings (Craiova theatre: a 9 m bump in GEDTM30): flatten it under the outline.
 - [ ] Herculane, Pavilionul 4: needs a photo of a second side.
-- [~] (3d-worker-2312, 2026-12-24, branch `brief-125`) Bârlad, a new bare scene (owner, 2026-12-24). The owner gives Bârlad a light priority; its first landmark models follow the bare scene.
+- [x] (2026-12-24, brief 125, merged to local main, draft, not uploaded) Bârlad with six landmark models.
+- [ ] Bârlad, next: the orthophoto is off at opening although the owner asked for it on (6.71 MB first view, limit 3 MB; needs a smaller photo for the first view); Piața Victoriei is a blank square; Biserica Domnească needs photos of two sides; no credit line for the Google Earth measurements (a town cannot add one yet).
+- [ ] The viewpoints of a town (`views`) need a new place on the map: the new start page and picker do not show them (owner, 2026-12-24).
 - [x] (2026-12-24, brief 126, merged to local main, draft, not uploaded) Sinaia and Baia Mare, bare scenes.
 - [ ] Sinaia, next: models of Peleș, Pelișor, the monastery and the Casino; the souvenir stalls under Peleș draw 11.5 m high; 2000 m window when the open-ground rule of check T1 also covers wooded towns; remove the `draft` flag at the upload (this opens the jump from `bucegi`).
 - [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Without a model file today: Oradea, Cluj-Napoca, Ploiești, Alba Iulia, Sinaia, Baia Mare, Făgăraș — Combinat, Mândra, Calbor, Șona (check Timișoara and Viscri: they have an override file). First: Cluj (Sf. Mihail), Oradea (Vulturul Negru or the town hall), Alba Iulia (the Catholic cathedral), Sinaia (Peleș), Baia Mare (Turnul Ștefan), Timișoara (the Orthodox cathedral), Ploiești (Halele Centrale). For the villages: the church. Rule: photos of two sides, or Google Earth screenshots of the owner.
