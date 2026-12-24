@@ -71,6 +71,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-24, brief 124, merged to local main, not uploaded) Seven landmark models in Galați, Brăila, Sfântu Gheorghe and Miercurea Ciuc.
 - [ ] Landmarks left out of brief 124: Sfinții Arhangheli (Brăila), Biserica Mileniului and Sfântul Augustin (Miercurea Ciuc). They need photos from two sides.
 - [ ] `test_brasov_build_is_valid_and_stable` failed once on a loaded Mac, then passed twice. Find which limit fails.
+- [~] (3d-worker-2312, 2026-12-24, branch `brief-129`) The orthophoto ground layer in all towns (owner, 2026-12-24), off at opening, with the general rebuild and audit item 5. Bârlad gets it on at opening; Sinaia, Baia Mare and Suceava get it in their own briefs.
+- [ ] The looks "rețea" and "lut" exist in all scenes behind one icon button that cycles, and the owner did not find them there (2026-12-24). Show the names as on the monument pages (Normal, Rețea, Lut), after brief 122 frees the viewer files.
 - [ ] Owner decision, 2026-12-24: Google Earth screenshots that the owner takes by hand may be used for measuring ("to the best of their use"), with the provenance and credit rules of `CLAUDE.md`. Automated fetching from Google: never from the owner's Mac; acceptable in principle on another machine. Before a first run: agree the machine, the product, the amount and the cost with the owner.
 - [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
