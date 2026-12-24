@@ -1389,6 +1389,43 @@ try {
     check('search: no console errors', errors.length === 0, errors.join(' | '));
     await context.close();
   }
+  // 18b. A small building is not in the overview: the first search must select it, before and after its tile loads (audit 2026-12-24, item 1).
+  if (manifest.tiles) {
+    const { context, page, errors } = await openView(browser, url, `#t=${town}&l=`);
+    await settle(page);
+    const names = Object.entries(buildingsFile).filter(([, b]) => b.name && b.tile && !b.parent && b.kind === 'building').map(([k, b]) => [Number(k), b.name]);
+    const count = new Map();
+    for (const [, n] of names) count.set(fold(n), (count.get(fold(n)) ?? 0) + 1);
+    const absent = await page.evaluate((list) => list.filter(([id]) => window.__town.screenOf(id) === null).slice(0, 40), names.filter(([, n]) => count.get(fold(n)) === 1));
+    if (absent.length < 2) console.log('SKIP search for a building without faces: every named building is drawn at the home view');
+    else {
+      const go = async (name) => {
+        await page.keyboard.press('/');
+        await page.fill('#search-input', name);
+        await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0);
+        await page.keyboard.press('Enter');
+      };
+      const [[a, an], [b, bn]] = [absent[0], absent[absent.length - 1]];
+      await go(an);
+      check('search, tile not loaded: the first search opens the card at once', (await state(page)).selected === a && (await page.textContent('#card-title')) === an, an);
+      await go(bn); // the next one while the first may still load
+      await settle(page);
+      const h = await page.evaluate(() => window.__town.highlight());
+      check('search, tile not loaded: the last search wins and gets its highlight', (await state(page)).selected === b && h.faces > 0 && h.faces === h.expected, `${bn} ${JSON.stringify(h)}`);
+      const link = page.url();
+      check('search, tile not loaded: the link names the building', /[#&]s=/.test(link), link);
+      await page.reload();
+      await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+      await settle(page);
+      check('search, tile not loaded: a reload restores the selection', (await state(page)).selected === b && (await page.isVisible('#card')));
+      await go(an);
+      await page.click('#card-close');
+      await settle(page);
+      check('search, tile not loaded: a card closed while the tile loads stays closed', (await state(page)).selected === null && !(await page.isVisible('#card')));
+    }
+    check('search, tile not loaded: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
   // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
   {
     const hasPhotos = !!manifest.files.photos;

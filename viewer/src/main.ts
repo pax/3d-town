@@ -683,7 +683,13 @@ async function start(): Promise<void> {
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
     if (trails) trails.refreshOcclusion(cam.camera, terrainMeshes(town));
-    if (state.selected !== null) setHighlight(selectionFids());
+    if (state.selected !== null) {
+      const waited = highlight === null;
+      if (setHighlight(selectionFids()) && waited) {
+        if (revealed === state.selected) revealAboveCard(revealed);
+        updateLocate();
+      }
+    }
     requestRender();
   }
 
@@ -708,7 +714,8 @@ async function start(): Promise<void> {
   /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
   function select(fid: number | null, reveal: boolean | 'jump' = false, group: string | null = null): void {
     if (fid !== null) clearRoute();
-    if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
+    // A small building is not in the overview: its faces come with its tile, and onTilesChanged() then draws the highlight.
+    if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid) && !(fid !== null && town.tiles && town.buildings.get(fid)?.tile)) fid = null;
     if (fid === null) group = null;
     state.selected = fid;
     state.group = group;
