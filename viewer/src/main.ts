@@ -34,7 +34,7 @@ import { createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
-import { buildAtlas } from './atlas';
+import { buildAtlas, sceneHash } from './atlas';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -231,7 +231,7 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
       close();
       if (id === currentId()) return;
       if (near) return void jumpTo(root, id);
-      history.replaceState(null, '', `#${withKey(`t=${id}`, readKey(location.hash))}`);
+      history.replaceState(null, '', `#${withKey(sceneHash(id), readKey(location.hash))}`);
       location.reload();
     })));
   }
