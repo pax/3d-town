@@ -84,7 +84,7 @@ function renderViews(): void {
     });
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-related, #town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-related, #town-head, #town-list'));
 }
 
 /** Related scenes (brief 104): the place picker lists them under "În apropiere", between "Vederi" and the towns. `here` is set when the scene is loaded. */
@@ -110,7 +110,7 @@ function renderRelated(): void {
     b.addEventListener('click', () => void jumpTo(root, t.id));
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-head, #town-list'));
 }
 
 /** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
@@ -139,7 +139,13 @@ function placeCard(el: HTMLElement, name: string, thumb: string): void {
   img.decoding = 'async';
   img.addEventListener('error', () => img.remove());
   img.src = thumb;
-  pic.append(img);
+  const cut = document.createElement('span'); // trial: the shape that cuts the picture; the angle comes from the name, so that it stays the same
+  cut.className = 'cut';
+  cut.append(img);
+  let n = 7;
+  for (const c of name) n = (n * 31 + c.charCodeAt(0)) % 9973;
+  pic.style.setProperty('--r', `${(n % 45) - 22}deg`);
+  pic.append(cut);
   const text = document.createElement('span');
   text.textContent = name;
   el.append(pic, text);
@@ -196,6 +202,10 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     location.hash = ''; // a new history entry: back returns to the town
   });
   const grid = $('town-list');
+  const head = document.createElement('div');
+  head.id = 'town-head';
+  head.textContent = 'Orașe și zone';
+  grid.before(head);
   for (const t of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');

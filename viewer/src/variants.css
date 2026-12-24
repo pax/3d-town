@@ -56,7 +56,6 @@ html[data-ui=c] #town-btn { color: #1f3d2b; }
 /* ---- the picker: full screen, monuments beside the towns ---- */
 #maps-btn { display: none; }
 html[data-ui] #title { display: flex; align-items: center; gap: 8px; }
-html[data-ui] #town-caret { display: none; }
 html[data-ui] #maps-btn { display: grid; place-items: center; width: var(--btn); height: var(--btn); padding: 0; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
 html[data-ui] #maps-btn svg { width: 27px; height: 27px; }
 html[data-ui] #maps-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -88,34 +87,6 @@ html[data-ui=b] #town-top { background: #211813; } html[data-ui=b] #town-top #to
 html[data-ui] { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
 html[data-ui] :is(#controls button, #maps-btn) { transition: translate .08s, box-shadow .08s; }
 
-/* A: printed on card. A second ink sits a little off the first, as in cheap offset print; a pressed key sinks into the card. */
-html[data-ui=a] :is(#controls button, #maps-btn) { background: var(--paper), linear-gradient(#fffdf4, #efe6cc); border-color: #2a2822; box-shadow: inset 0 0 0 2px #fdf9ea, inset 0 0 0 3px #a5562a66, 0 2px 0 #cbbd97, 0 3px 0 #2a2822, 0 5px 6px rgb(40 25 5 / .35); }
-html[data-ui=a] #controls { gap: 5px; }
-html[data-ui=a] #controls button { margin-bottom: 0; border-radius: 3px; } html[data-ui=a] #maps-btn { border-radius: 3px; }
-html[data-ui=a] :is(#controls, #maps-btn) svg { filter: drop-shadow(1.3px 1px 0 #d9642acc) drop-shadow(-.9px -.5px 0 #3f8fb0aa); }
-html[data-ui=a] #controls button:hover { background: var(--paper), linear-gradient(#fff9e2, #ecdcb0); }
-html[data-ui=a] :is(#controls button, #maps-btn):active, html[data-ui=a] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 3px; background: var(--paper), linear-gradient(#b8632f, #c97440); color: #fffaf0; box-shadow: inset 0 3px 5px rgb(60 20 0 / .55), inset 0 0 0 1px #7d3b16, 0 0 0 #2a2822; }
-html[data-ui=a] #controls button:is([aria-pressed=true], [aria-expanded=true]) svg { filter: drop-shadow(0 -1px 0 rgb(80 30 0 / .6)); }
-
-/* B: the cloth binding of an atlas. Blind-stamped edge, gilt icons. */
-html[data-ui=b] :is(#controls button, #maps-btn) { background: var(--cloth), linear-gradient(#4a2f22, #2e1c14); border-radius: 5px; border: 0; color: #e9c98a; box-shadow: inset 0 1px 0 #8a6248, inset 0 -2px 2px #160c07, inset 0 0 0 4px #2b1a1300, inset 0 0 0 5px #c99b5555, 0 1px 0 #120a06, 0 3px 6px rgb(20 10 5 / .5); }
-html[data-ui=b] #controls { gap: 4px; }
-html[data-ui=b] #controls :is(#btn-compass, #btn-overlay, #btn-share, #btn-zoom-out, #btn-info) { border-radius: 5px; border: 0; }
-html[data-ui=b] :is(#controls, #maps-btn) svg { filter: drop-shadow(0 -1px 0 #140a05) drop-shadow(0 .7px 0 #fff0c455); }
-html[data-ui=b] #controls button:hover { background: var(--cloth), linear-gradient(#5b3b2b, #3a251b); }
-html[data-ui=b] :is(#controls button, #maps-btn):active, html[data-ui=b] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 1px; color: #2b1a14; background: var(--paper), linear-gradient(#d9b06a, #f0d59b); box-shadow: inset 0 2px 4px rgb(70 35 0 / .6), inset 0 0 0 4px #0000, inset 0 0 0 5px #7a531f88; }
-html[data-ui=b] #controls button:is([aria-pressed=true], [aria-expanded=true]) svg { filter: drop-shadow(0 1px 0 #fff3cf); }
-
-/* C: the enamel plate of a trail sign. Rolled edge, a gloss, the blaze painted by hand. */
-html[data-ui=c] #controls { gap: 5px; }
-html[data-ui=c] :is(#controls button, #maps-btn) { --m: #1d5fae; padding-left: 8px; border-radius: 6px; background: linear-gradient(160deg, #fff 0 38%, #fff0 39%), linear-gradient(90deg, #0000 4px, var(--m) 4px 10px, #0000 10px), linear-gradient(#fbfaf4, #dfe2da); box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px #23372b66, inset 0 -3px 3px #0002, 0 1px 0 #7c857d, 0 3px 6px rgb(0 0 0 / .4); }
-html[data-ui=c] :is(#controls button, #maps-btn) { background-blend-mode: soft-light, normal, normal; }
-html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --m: #eab21a; }
-html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --m: #c8322b; }
-html[data-ui=c] :is(#controls :is(#btn-share, #btn-info), #maps-btn) { --m: #2f7d46; }
-html[data-ui=c] #controls button:hover { filter: brightness(1.04); }
-html[data-ui=c] :is(#controls button, #maps-btn):active, html[data-ui=c] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 1px; background: linear-gradient(#0000 6px, var(--m) 6px 11px, #0000 11px calc(100% - 11px), var(--m) calc(100% - 11px) calc(100% - 6px), #0000 calc(100% - 6px)), linear-gradient(#d3d7ce, #f4f4ec); background-blend-mode: normal; box-shadow: inset 0 2px 4px rgb(0 0 0 / .4), inset 0 0 0 2px #23372b66; }
-
 /* the panels: the same paper */
 html[data-ui=a] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu), html[data-ui=b] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu) { background-image: var(--paper); }
 
@@ -131,3 +102,53 @@ html[data-ui] #town-menu .place-grid button[aria-current] .pic { background: var
 html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
 @media (max-width: 760px) { html[data-ui] #town-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } html[data-ui] #town-projects .place-grid li { flex-basis: 36%; } }
 @media (prefers-reduced-motion: reduce) { html[data-ui] #town-menu .place-grid img { transition: none; } }
+
+/* ==== third round (owner): no boxes. The controls are map symbols, printed on the sheet with a pale halo ==== */
+html[data-ui] { --halo: #fffaea; --ink2: #0000; }
+html[data-ui] #town-caret { font-size: 22px; -webkit-text-stroke-width: 2px; margin: 10px 0 0 -4px; }
+html[data-ui] #controls { gap: 0 !important; }
+html[data-ui] :is(#controls button, #maps-btn) { position: relative; background: none !important; border: 0 !important; border-radius: 50% !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 0 !important; translate: none !important; color: var(--c, var(--ink)) !important; outline: 0; }
+html[data-ui] :is(#controls, #maps-btn) svg { width: 30px; height: 30px; overflow: visible;
+  filter: drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 1.2px var(--halo)) drop-shadow(0 0 3px var(--halo)); }
+html[data-ui] :is(#controls button, #maps-btn):hover svg { scale: 1.12; }
+html[data-ui] :is(#controls button, #maps-btn):focus-visible { outline: 3px solid var(--accent) !important; outline-offset: -2px; }
+/* on: a ring by hand, as with a pencil on the map */
+html[data-ui] #controls button::after { content: ''; position: absolute; inset: 1px; border: 2.5px solid #0000; border-radius: 47% 53% 50% 50% / 54% 48% 52% 46%; rotate: -12deg; pointer-events: none; }
+html[data-ui] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--accent); filter: drop-shadow(0 0 1px var(--halo)); }
+
+/* A: two inks that do not meet */
+html[data-ui=a] :is(#controls, #maps-btn) svg { filter: drop-shadow(1.4px 1.1px 0 #e0703a) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 1.4px var(--halo)) drop-shadow(0 0 3px var(--halo)); }
+/* B: one ink on a margin of the paper itself: the sheet has a blank strip, the symbols stand on it */
+html[data-ui=b] { --ink: #3a2418; }
+html[data-ui=b] #controls { top: 0; right: 0; bottom: var(--credit-h, 26px); padding: 18px 13px 0 10px; background: var(--paper), linear-gradient(90deg, #f8efda00, #f8efdacc 30%, #f8efda 70%); }
+html[data-ui=b] #controls svg { filter: none; opacity: .92; mix-blend-mode: multiply; }
+html[data-ui=b] :is(#display, #layers, #search, #trail-list) { right: 76px; }
+/* C: the colours of the legend, one for each group */
+html[data-ui=c] { --halo: #fff; }
+html[data-ui=c] #controls button { --c: #1b4f94; } html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --c: #8a5200; }
+html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --c: #a82420; } html[data-ui=c] :is(#controls :is(#btn-share, #btn-info), #maps-btn) { --c: #1f6335; }
+html[data-ui=c] #controls button::after { border-color: #0000; }
+html[data-ui=c] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--c); }
+
+/* ---- pictures: `data-pic` o = octagon, r = octagon turned by chance, h = honeycomb ---- */
+html[data-ui] #town-list::before { content: none; }
+html[data-ui] #town-head { padding: 14px 5px 6px; font: 600 28px/1.1 "Grenze Gotisch", serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+html:not([data-ui]) #town-head { display: none; }
+html[data-ui] .place-grid .cut { display: block; width: 100%; height: 100%; overflow: hidden; clip-path: var(--oct); }
+html[data-ui] #town-menu .place-grid img { clip-path: none; }
+html[data-pic=r] #town-menu .place-grid .pic { rotate: var(--r); }
+html[data-pic=r] #town-menu .place-grid img { rotate: calc(-1 * var(--r)); scale: 1.1; }
+html[data-pic=h] #town-menu { --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+html[data-pic=h] #town-menu .place-grid.comb { display: grid; gap: 0; margin: 0; padding: 0 0 calc(var(--row) * .34); grid-template-columns: repeat(var(--half), minmax(0, 1fr)); grid-auto-rows: var(--row); overflow: visible; }
+html[data-pic=h] #town-menu .comb li { grid-column-end: span 2; min-width: 0; }
+html[data-pic=h] #town-menu .comb :is(button, a) { position: relative; display: block; padding: 0; width: 100%; height: calc(var(--row) * 1.3333); clip-path: var(--hex); }
+html[data-pic=h] #town-menu .comb .pic { position: absolute; inset: 2px; width: auto; aspect-ratio: auto; margin: 0; padding: 0; background: none; clip-path: var(--hex); }
+html[data-pic=h] #town-menu .comb .cut { clip-path: none; }
+html[data-pic=h] #town-menu .comb .pic + span { position: absolute; left: 2px; right: 2px; bottom: 0; height: 37%; padding: 5px 13% 0; background: color-mix(in srgb, var(--panel) 90%, transparent); font-size: 12.5px; line-height: 1.12; font-weight: 600; }
+html[data-pic=h] #town-menu .comb button[aria-current] { background: var(--accent); } html[data-pic=h] #town-menu .comb button[aria-current] .pic { inset: 5px; background: none; padding: 0; } html[data-pic=h] #town-menu .comb button[aria-current] .pic + span { background: var(--accent); color: #fff; }
+#ui-pick { z-index: 80 !important; flex-wrap: wrap; justify-content: center; } #ui-pick i { width: 1px; background: #0003; }
+html[data-pic=h] #town-menu .comb .pic + span { height: 56%; padding: 0 15% 23%; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(#1a120c00, #1a120cb8 62%); color: #fffaf0; text-shadow: 0 1px 2px #000a; }
+html[data-pic=h] #town-menu .comb button[aria-current] .pic + span { background: linear-gradient(#1a120c00, #1a120cb8 62%); left: 5px; right: 5px; bottom: 5px; }
+html[data-ui=b] #needle path:last-child { fill: #3a2418; }
+@media (min-width: 761px) { #ui-pick { flex-wrap: nowrap; } #ui-pick a { padding: 9px 11px; font-size: 13px; } }
+@media (max-width: 760px) { html[data-pic=h] #town-menu .comb .pic + span { font-size: 11.5px; padding: 0 9% 24%; line-height: 1.05; } #ui-pick a { padding: 10px 11px; } #ui-pick { flex-wrap: nowrap; } }
