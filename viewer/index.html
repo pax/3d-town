@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/src/style.css" />
   <script>if (!/[#&]t=[A-Za-z0-9_-]+(&|$)/.test(location.hash)) document.documentElement.classList.add('landing');</script>
   <link rel="stylesheet" href="/src/variants.css" />
-  <script>{ const u = new URLSearchParams(location.search).get('ui'); if (/^[abc]$/.test(u ?? '')) document.documentElement.dataset.ui = u; }</script>
+  <script>document.documentElement.dataset.ui = 'c';</script>
 </head>
 <body>
   <main id="landing">
@@ -185,17 +185,5 @@
 
   <script type="module" src="/src/boot.ts"></script>
   <div id="sheet" aria-hidden="true"></div>
-  <nav id="ui-pick" aria-label="Variante"></nav>
-  <script>{ // trial: the bar of choices
-    const root = document.documentElement, q = new URLSearchParams(location.search), bar = document.getElementById('ui-pick');
-    const draw = () => { bar.replaceChildren(); const small = innerWidth < 700;
-      const add = (key, v, long, short) => { const a = document.createElement('a'); a.href = '#'; a.textContent = small ? short : long;
-        if ((root.dataset[key] ?? '') === v) a.setAttribute('aria-current', 'true');
-        a.onclick = (e) => { e.preventDefault(); if (v) root.dataset[key] = v; else delete root.dataset[key];
-          history.replaceState(null, '', `?ui=${root.dataset.ui ?? ''}${location.hash}`); draw(); }; bar.append(a); };
-      add('ui', '', 'Acum', '–'); add('ui', 'a', 'A · Două cerneluri', 'A'); add('ui', 'b', 'B · Margine de hârtie', 'B'); add('ui', 'c', 'C · Culori de legendă', 'C');
-    };
-    draw();
-  }</script>
 </body>
 </html>

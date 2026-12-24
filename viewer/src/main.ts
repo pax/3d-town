@@ -34,6 +34,7 @@ import { createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
+import { buildAtlas } from './atlas';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -222,6 +223,18 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   renderRelated();
   renderViews();
   void addProjects(menu, root);
+  if (document.documentElement.dataset.ui) { // trial: the picker is the same atlas as the start page
+    const box = document.createElement('div');
+    box.className = 'atlas';
+    menu.append(box);
+    btn.addEventListener('click', () => void (box.childElementCount || buildAtlas(box, root, list, currentId(), (id, near) => {
+      close();
+      if (id === currentId()) return;
+      if (near) return void jumpTo(root, id);
+      history.replaceState(null, '', `#${withKey(`t=${id}`, readKey(location.hash))}`);
+      location.reload();
+    })));
+  }
   const leave = (): void => {
     close();
     btn.focus();
