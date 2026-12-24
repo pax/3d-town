@@ -10,8 +10,8 @@ forest: true         # the valley sides are wooded; Peleș stands in the forest
 eubucco_region: RO31   # Prahova county
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
-# The home view looks north-west: the monastery and the town in front, Peleș in the forest behind.
-home_camera: {bearing: 310, tilt: 30, zoom: 1.4, target: [0, -380]}
+# The home view looks north-north-east: the town in front, the valley, then Peleș in the forest.
+home_camera: {bearing: 30, tilt: 30, zoom: 1.5, target: [-70, -420]}
 thumb_camera: {bearing: 295, tilt: 30, zoom: 3.2, cx: -150, cz: -560}   # Castelul Peleș with the forest
 views:
   - {id: peles, name: "Castelul Peleș", bearing: 290, tilt: 35, zoom: 3.8, cx: -150, cz: -565}
