@@ -493,3 +493,30 @@ Frame: area 663.1 m², `a` −21.82°, centroid (2.15, −120.91). `u` to bearin
 | Gilded sphere of the moon clock on the front | | from the photos; size assumed |
 | Cream walls, dark grey roof | | from the photos and the orthophoto |
 | Window count on the sides | | assumed |
+
+### 21.5 Timișoara, Catedrala Mitropolitană (`way/194450516` with its 29 parts)
+
+Frame: area 1,330.2 m², `a` +67.65°, centroid (−423.02, −689.24). `u` to bearing 22° (the entrance); the apse is at `−u`.
+The release before this brief showed the OSM parts as plain volumes. The model replaces the whole group.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan, and the place of each tower and turret | | measured, OSM parts |
+| Body walls 18 m, apse tower 31 m, front towers 33 to 41 m, turrets 38 m | | OSM part heights as a base, adjusted to the photos, ±15 % |
+| Main tower: drum 35 to 49 m, tiled cone to 73 m, lantern 80 m, cross 83.5 m | | OSM gives 50, 75 and 80 m; the cross is assumed from the photos |
+| Brick with light bands, green and ochre glazed tiles, lozenge pattern, arched porch | | from the photos and the orthophoto; band count and pattern size assumed |
+| Window count, side facades | | assumed |
+
+### 21.6 Timișoara, Teatrul Național and Opera (`way/194401985` with its parts)
+
+Frame: area 3,884.1 m², `a` +72.20°, centroid (−261.67, −283.32). `u` to bearing 18°; the front on Piața Victoriei faces `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan and the order of the blocks behind the front | | measured, OSM parts |
+| Front block 30 m, attic 32.6 m; niche 11.2 m wide, crown 23.6 m; loggia with four columns and three arches | | measured in proportion from two photos of the front, ±15 % |
+| Wings: walls 20 m, roofs to 23.6 m; hall 27 m, stage house 34 m | | OSM part heights, not checked |
+| Light stone front, white wings, light metal roofs | | from the photos and the orthophoto |
+| Side and rear windows | | assumed; the two photos show the front only |
+
+The rear and the long sides have no photo in this brief. The orthophoto and the OSM parts give their mass and roofs.

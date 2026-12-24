@@ -14,7 +14,8 @@ from test_landmarks_sighisoara import steep
 
 HERE = Path(__file__).parent
 OUTLINES = json.loads((HERE / "landmark_outlines_133.json").read_text())
-KEYS = [("oradea", "primaria"), ("oradea", "vulturul_negru"), ("oradea", "teatru"), ("oradea", "biserica_luna")]
+KEYS = [("oradea", "primaria"), ("oradea", "vulturul_negru"), ("oradea", "teatru"), ("oradea", "biserica_luna"),
+        ("timisoara", "catedrala_mitropolitana"), ("timisoara", "teatrul_national")]
 EXTRA = {"primaria": ["way/1207602388"]}      # parts and separate outlines that the model includes
 
 
