@@ -86,7 +86,7 @@ Total: about 71 MB. EUBUCCO RO21 and the OSM file were pinned before.
 
 ## 8. Checks
 
-See the final report of the session for `pytest`. Two builds: the same bytes, except the `built` line. `TOWN=suceava pnpm e2e`: passed. `pnpm test`: 229 passed.
+Full `pytest`: 934 passed, 31 skipped (26 min). Two builds: the same bytes, except the `built` line. `TOWN=suceava pnpm e2e`: passed. `pnpm test`: 229 passed.
 
 ## 9. Pictures
 
