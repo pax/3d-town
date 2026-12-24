@@ -111,6 +111,14 @@
     "sha256": "bf102dbfb92d6dec3aaa631d802a36848253e826a0f7012c5d4627e0e37621de",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E026_00_DEM/Copernicus_DSM_COG_10_N46_00_E026_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N46_00_E027_00_DEM.tif": {
+    "bytes": 44757977,
+    "date": "2026-12-24",
+    "last_modified": "Mon, 09 May 2022 14:25:50 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "259b341538020b9bd37cde17807c503fe5558eb5a3e964d6af391ad089b2f9a8",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E027_00_DEM/Copernicus_DSM_COG_10_N46_00_E027_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N47_00_E021_00_DEM.tif": {
     "bytes": 43167837,
     "date": "2026-12-11",
@@ -204,6 +212,21 @@
       46.058457,
       23.58174,
       46.074942
+    ]
+  },
+  "gedtm30_barlad_window.tif": {
+    "bytes": 16215,
+    "date": "2026-12-24",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "f620ebe7edbc9efcb6f76703e135fe1ea968c0cf006f1f615140bfcc931bf0a0",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      27.653564,
+      46.216412,
+      27.684361,
+      46.237786
     ]
   },
   "gedtm30_braila_window.tif": {
@@ -2110,6 +2133,78 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=388704.00,507637.00,390304.00,509237.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-barlad-p0_0.png": {
+    "bbox_epsg3844": [
+      704898.0,
+      528723.5,
+      705948.0,
+      529773.5
+    ],
+    "bytes": 8673440,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6fcba9fbaf6cb78345465b940b0e36a995bee9971273802c62916385f907f260",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=704898.00,528723.50,705948.00,529773.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-barlad-p0_1.png": {
+    "bbox_epsg3844": [
+      705948.0,
+      528723.5,
+      706998.0,
+      529773.5
+    ],
+    "bytes": 8423204,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8756be36ba4028a776825cce8fb3e9a8f13037bcbda0f23d4b5a91336dc2a61a",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=705948.00,528723.50,706998.00,529773.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-barlad-p1_0.png": {
+    "bbox_epsg3844": [
+      704898.0,
+      527673.5,
+      705948.0,
+      528723.5
+    ],
+    "bytes": 8779599,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "5818149c0e2244a4f331a0b3bf579333e8f30f47859c0e869b5e675baad84982",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=704898.00,527673.50,705948.00,528723.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-barlad-p1_1.png": {
+    "bbox_epsg3844": [
+      705948.0,
+      527673.5,
+      706998.0,
+      528723.5
+    ],
+    "bytes": 8459440,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "59e8ae2e8273d9ee653084380ad830b3d012daa46d1dad288529cc73b2ab8d39",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=705948.00,527673.50,706998.00,528723.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-braila-p0_0.png": {
     "bbox_epsg3844": [
