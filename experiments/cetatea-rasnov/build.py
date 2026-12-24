@@ -240,7 +240,7 @@ def sign():
             x = np.array(s, float); x = x if Polygon(x).exterior.is_ccw else x[::-1]; f, r = [P3(i * q + p, z, .25) for p, z in x], [P3(i * q + p, z, 0) for p, z in x]; fl = np.dot(np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[0]))[:2], n) > 0
             t = [[f[0], f[1], f[2]], [f[0], f[2], f[3]], [r[0], r[2], r[1]], [r[0], r[3], r[2]]] + [q for k in range(4) for q in ([r[k], r[(k + 1) % 4], f[(k + 1) % 4]], [r[k], f[(k + 1) % 4], f[k]])]; add("sign", t if fl else [q[::-1] for q in t], "#f4f3ef")
     for i in range(13): c = a + u * (i * K / 12) - n * .2; prism("sign", rect(c, .16, .16, 0), min(float(ground(*c)) - .8, g0), g0 + h, "#8a8f93", top=False); d = c - n * 2.4; zg = float(ground(*d)); add("sign", [[[*c, g0 + h * .7], [*(c + u * .14), g0 + h * .7], [*d, zg - .4]], [[*d, zg - .4], [*(c + u * .14), g0 + h * .7], [*c, g0 + h * .7]]], "#8a8f93")
-    for x, z0, z1 in ((q + c, g0 + h, g0 + top + .75), (2 * q + c, g0 - .6, g0)): prism("sign", rect(a + u * x - n * .2, .14, .14, 0), z0, z1, "#8a8f93")      # struts of the circumflex and of the comma
+    for x, z0, z1 in ((q + w / 2, g0 + h, g0 + top + .75), (2 * q + w / 2, g0 - .6, g0)): prism("sign", rect(a + u * x - n * .2, .14, .14, 0), z0, z1, "#8a8f93")      # struts of the circumflex and of the comma
     for z in (0, .33, .66, 1): m = [a - u * .2 - n * .2, a + u * (K + .2) - n * .2]; prism("sign", ccw([m[0], m[1], m[1] - n * .12, m[0] - n * .12]), g0 + h * z - .06, g0 + h * z + .06, "#8a8f93")
 
 
