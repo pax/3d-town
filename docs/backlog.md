@@ -71,6 +71,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [~] (3d-worker-2312, 2026-12-24, branches `brief-123`, `brief-124`) Next landmark models (owner, 2026-12-24): Onești, Herculane, Craiova, Rădăuți; Galați, Brăila, Sfântu Gheorghe, Miercurea Ciuc.
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-125`) Bârlad, a new bare scene (owner, 2026-12-24). The owner gives Bârlad a light priority; its first landmark models follow the bare scene.
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-126`) Sinaia and Baia Mare, new bare scenes (owner, 2026-12-24).
+- [ ] Next places (owner, 2026-12-24), after briefs 122 to 126: Suceava with a measured model of Cetatea de Scaun (94 % height-ready); Buzău (90 %, 1,871 OSM buildings); Castelul Bran (a monument model, with a small scene of its own; `bucegi` holds the Bran side only from far).
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-122`) Coast scenes: a sign that points to the next scene, and its detail in place before the change (owner, 2026-12-24: still 1 to 2 s of waiting).
 - [ ] Page Cetatea Făgăraș: the new credit line (FAE_Drones and OpenMVS on Sketchfab) goes out with the next upload of the page `scene`. Neither model has an open licence: an email to FAE_Drones for permission is a good idea (owner).
 - [x] (2026-12-23, owner's yes) Uploaded: Iași, Târgu Mureș and Sibiu with the new landmark models, Miercurea Ciuc, the page Cetatea Făgăraș, the menu, and the viewer with the joined coast scenes.
