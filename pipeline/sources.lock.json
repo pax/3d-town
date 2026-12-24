@@ -135,6 +135,14 @@
     "sha256": "ae53b3bb23e0b5e6bb0d4c0ef9b8025c9db5761b426f7291a12e2599783997c1",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E025_00_DEM/Copernicus_DSM_COG_10_N47_00_E025_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N47_00_E026_00_DEM.tif": {
+    "bytes": 42793170,
+    "date": "2026-12-24",
+    "last_modified": "Mon, 09 May 2022 14:26:41 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "2a206cc22265174655ef16327bda639cf608a3e9a3b88a46c635210c45066e91",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E026_00_DEM/Copernicus_DSM_COG_10_N47_00_E026_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N47_00_E027_00_DEM.tif": {
     "bytes": 45057261,
     "date": "2026-12-14",
@@ -767,6 +775,21 @@
       45.839696,
       25.053197,
       45.855903
+    ]
+  },
+  "gedtm30_suceava_window.tif": {
+    "bytes": 17262,
+    "date": "2026-12-24",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "9e2dc2d4d7f868cd13cf6ae575293039097fbe4aab98411cabcfdd79d2971e0c",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      26.244954,
+      47.634491,
+      26.276052,
+      47.655507
     ]
   },
   "gedtm30_targu-mures_window.tif": {
@@ -6810,6 +6833,78 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=502551.00,482319.50,504151.00,483919.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-suceava-p0_0.png": {
+    "bbox_epsg3844": [
+      593773.0,
+      683628.0,
+      594823.0,
+      684678.0
+    ],
+    "bytes": 7803572,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "d08fa606c40d967c53d4e13880875125d9fc593f60a750f97d81dcf6f6eee64f",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=593773.00,683628.00,594823.00,684678.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-suceava-p0_1.png": {
+    "bbox_epsg3844": [
+      594823.0,
+      683628.0,
+      595873.0,
+      684678.0
+    ],
+    "bytes": 6518376,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a763b21900e22cc9fb7db3792ae7fad89e6491b3ba7f2ae9cb160522b5b109e1",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=594823.00,683628.00,595873.00,684678.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-suceava-p1_0.png": {
+    "bbox_epsg3844": [
+      593773.0,
+      682578.0,
+      594823.0,
+      683628.0
+    ],
+    "bytes": 7131334,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a44224aef801cfb076e7f94b972db35454a3dde485cbb387dd392f6ffa1325e7",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=593773.00,682578.00,594823.00,683628.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-suceava-p1_1.png": {
+    "bbox_epsg3844": [
+      594823.0,
+      682578.0,
+      595873.0,
+      683628.0
+    ],
+    "bytes": 6504213,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b2578249f64ea881aa91580e95b22710a598663de26bd2ced9547b67a5107720",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=594823.00,682578.00,595873.00,683628.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-targu-mures-p0_0.png": {
     "bbox_epsg3844": [
