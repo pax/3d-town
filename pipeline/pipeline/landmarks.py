@@ -1275,6 +1275,8 @@ def composed(P, outline_uv):
             du0, du1, dv0, dv1 = d if len(d) == 4 else (d[0], d[0], d[1], d[1])
             top = (rect[0] + du0, rect[1] - du1, rect[2] + dv0, rect[3] - dv1)
             m = frustum(_rect_ring(rect), q["h"][0], _rect_ring(top), q["h"][1])
+        elif t == "frustum":             # brief 124: a roof on an irregular plan, from `ring` to `top` (same vertex count)
+            m = frustum(q["ring"], q["h"][0], q["top"], q["h"][1])
         elif t == "spire":               # one apex above the middle of a polygon (`ring`) or of the rectangle
             ring = np.array(q["ring"], float) if "ring" in q else _rect_ring(rect)
             m = cone(ring, q["h"][0], q.get("apex", ring.mean(0) if "ring" in q else mid), q["h"][1])

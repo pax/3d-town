@@ -22,6 +22,7 @@ Each piece has `type`, `color` and `id`. `at: [[du, dv], ...]` repeats it. A hei
 | `gable` | `u`, `v`, `h` [eave, ridge], `axis` | gable roof |
 | `hip` | `u`, `v`, `h` [eave, ridge] | hip roof |
 | `mansard` | `u`, `v`, `inset`, `h` | four slopes to a smaller flat top |
+| `frustum` | `ring`, `top`, `h` | sloped faces from a ring to a second ring with the same vertex count (brief 124) |
 | `spire` | `u`, `v` or `ring`, `h`, `apex` | one apex above a base |
 | `turned` | `c`, `n`, `rings` [(r, h)] | stack of `n`-gon frustums (turret, onion dome) |
 | `slab_u`, `slab_v` | `poly`, `v` or `u` | upright polygon with thickness (a gable front) |
@@ -157,3 +158,139 @@ A photo from two sides of the church would be enough to model it.
 | Turn clopotniță Golia (2).jpg | Manole Alexandru | CC BY-SA 4.0 |
 | Golia Tower Iaşi 1.JPG | Argenna | CC BY-SA 3.0 |
 | RO IS Iasi Golia tower 1.jpeg | Andrei Stroe | CC BY 3.0 |
+
+## 10. Brief 124: Galați, Brăila, Sfântu Gheorghe, Miercurea Ciuc (2026-12-24)
+
+Method: as section 1. The section also uses the labels of section 1. All seven models are `composed` parameter sets with `floor_m: centroid`.
+The pipeline got one new piece type, `frustum` (section 2), for the roof of the theatre.
+No number here was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part or for a photo from below.
+
+### 10.1 Palatul Navigației, Galați (`way/42505464`)
+
+Frame: area 1,371.5 m², `a` +41.50°, centroid (624.36, −433.87). `u` to bearing 48°, `−v` to the Danube.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: body 66 × 19 m, two end pavilions that go 5 m further to the town side | | measured, OSM |
+| Wing eave 17 m, ridge 23.5 m | | measured, one photo from the river |
+| West pavilion roof top 27.5 m, east 23.5 m | | measured, photo |
+| Tower at the east end: walls 24 m, roof to 32 m, finial 39 m | | measured, photo; the position is measured on the orthophoto and two aerial photos |
+| Light stone walls, light grey metal roof | | from the photos and the orthophoto |
+| Window rows and bays, dormers, chimneys, entrance canopy, town-side facade | | assumed |
+
+### 10.2 Biserica Precista, Galați (`way/685047508`)
+
+Frame: area 239.1 m², `a` +0.75°, centroid (−27.16, −697.00). `u` points east to the apse.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan with the two side apses, 26 × 13 m | | measured, OSM |
+| Walls 10.2 m, nave ridge 15 m | | measured in proportion from photos, ±20 % |
+| Central octagonal tower: roof from 22.4 to 28.2 m, cross 30 m | | measured in proportion from photos, ±20 % |
+| West tower: walls 14.5 m, roof to 21 m; wooden gallery at 9 to 11 m on the west face | | measured in proportion from photos |
+| Stone and brick walls, dark shingle roofs, two rows of blind arches | | from the photos; count assumed |
+
+### 10.3 Biserica Greacă, Brăila (`way/586672572`)
+
+Frame: area 1,136.8 m², `a` +7.00°, centroid (116.99, −140.68). `u` to bearing 83°; the front is at `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: body, wider front bay, one arm on each long side | | measured, OSM |
+| Cornice 13 to 14 m | | measured, photo of the front |
+| Clock tower 30.6 m | | measured in proportion from the front photo, ±20 % |
+| Dome: radius 5.4 m, top of the cross 29 m | | measured in proportion from a photo and the orthophoto, ±20 % |
+| Stepped gables on the arms, pinnacles, small cupolas, portico, rows of round-headed windows | | from the photos; size and count assumed |
+| Cream walls, light grey metal roofs | | from the photos and the orthophoto |
+
+### 10.4 Teatrul Maria Filotti, Brăila (`way/586666594`)
+
+Frame: area 3,647.2 m², `a` +64.45°, centroid (−84.39, 47.62). The main front is the line from (−26, −32.5) to (18.9, −8.3); it faces east.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: the OSM outline as one prism, plus the north-east annex | | measured, OSM |
+| Cornice 15 m, attic gable to 21.4 m | | measured, front photo, ±15 % |
+| Domed roof on the south corner of the front | | from a photo; size assumed |
+| Main roof 15 to 17.4 m, annex 12.6 m with a light roof | | assumed; the orthophoto shows the two roof colours |
+| Window rows, pediments, canopy | | from the photos; count assumed |
+| Rear and annex facades | | assumed: no photo shows them |
+
+### 10.5 Vártemplom, Sfântu Gheorghe (`way/143059483` and `way/144133252`)
+
+Frame: area 362.0 m², `a` +4.31°, centroid (−55.60, 635.91). `u` points east.
+The model takes the church and the bell tower (`way/144133252`, 28 m to the south). The tower is the part that people recognise.
+
+| Number | Value | Label |
+|---|---|---|
+| Church and tower plans | | measured, OSM |
+| Church walls 8 m, red roof to 15.2 m | | measured in proportion from photos, ±20 % |
+| Tower shaft 22 m, spire 36 m | | measured in proportion from photos, ±20 % |
+| Buttresses, silver onion dome with lantern, clock faces | | from the photos; size and count assumed |
+
+The ring wall comes from `walls` in `town.yaml`, not from this model.
+
+### 10.6 Muzeul Național Secuiesc, Sfântu Gheorghe (`way/143232918`)
+
+Frame: area 1,507.1 m², `a` −35.94°, centroid (−105.30, −623.50). `u` to bearing 126°, the court side.
+
+| Number | Value | Label |
+|---|---|---|
+| Outer rectangle | | measured, OSM |
+| Wings around the court, open to `+u` | | measured, orthophoto and one photo |
+| Eaves 7.8 to 9 m, ridges 14 to 15.5 m | | measured in proportion from photos, ±20 % |
+| Tower with a wooden gallery and a green pyramid, to 29 m; porch with a green pyramid, to 11.5 m | | measured in proportion from one photo, ±25 % |
+| White walls, stone plinth, red-brown steep roofs, gable fronts | | from the photos |
+| Cross wing, windows, chimneys, the rear side | | assumed |
+
+### 10.7 Castelul Mikó, Miercurea Ciuc (`relation/4438693`)
+
+Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to bearing 158°.
+
+| Number | Value | Label |
+|---|---|---|
+| Four corner towers, four wings, the courtyard | | measured, OSM and orthophoto |
+| Wing eave 9.6 m, ridge 15 m | | ridge from the OSM `height=15` tag; eave measured from a photo |
+| Tower walls 13.2 m, roof apex 22 m | | measured in proportion from photos, ±15 % |
+| Cream walls, bright red tiles | | photo after the restoration and orthophoto |
+| Windows, gate, chimneys, courtyard gallery | | from the photos; count assumed |
+
+### 10.8 Not modelled
+
+| Building | Reason |
+|---|---|
+| Brăila, Biserica Sfinții Arhangheli (`way/494572983`) | The free photos show only the entrance front. |
+| Miercurea Ciuc, Biserica Mileniului (`way/224539481`) | The free photos show only the inside. |
+| Miercurea Ciuc, Sfântul Augustin (`way/217349329`) | No free photo was found. The Commons search was busy for two of the tries, so a later search can find one. |
+
+### 10.9 Photos used (Wikimedia Commons, not committed)
+
+| File | Author | Licence |
+|---|---|---|
+| Teatro Maria Filotti, Braila, Rumanía, 2016-05-28, DD 118-120 HDR.jpg | Diego Delso | CC BY-SA 4.0 |
+| Maria Filotti Theatre, Braila.jpg | Gabriel from Bucharest, Romania | CC BY 2.0 |
+| Teatrul "Maria Filotti".jpg | Krysthy | CC BY-SA 3.0 ro |
+| Biserica Greaca din Braila.jpg | EISZ | CC BY-SA 4.0 |
+| The Greek Church - Right side view.JPG | Mr.Felix | Public domain |
+| Biserica Buna Vestire - Brăila.jpg | Malenki | CC BY-SA 3.0 ro |
+| BisericaGreceasca1.jpg | Andymxm | CC BY-SA 4.0 |
+| RO HR Miercurea Ciuc Miko castle.jpg | Andrei Stroe | CC BY-SA 3.0 |
+| Mikó vár Csíkszereda.jpg | Hektor894 | CC BY-SA 3.0 |
+| Miercurea Ciuc Cetatea (2).JPG | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Muzeul National Secuiesc din Sfantul Gheorghe.jpg | Andreea.anghel | CC BY-SA 4.0 |
+| Sfantu Gheorghe Muzeul (1).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sfantu Gheorghe Muzeul (4).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Székely Nemzeti Múzeum - Szekler National Museum - panoramio.jpg | Imreh Ábel | CC BY-SA 3.0 |
+| PalatulNavigatieiGalati.jpg | George Nica | CC BY-SA 4.0 |
+| Palatul Navigației Galați.jpg | all-free-photos.com | CC0 |
+| DunareaSiPalatulNavigatiei.jpg | George Nica | CC BY-SA 4.0 |
+| Biserica "Precista", mun. Galati (1).JPG | Mihai Lutasu | CC BY-SA 4.0 |
+| Biserica Fortificata "Sfanta Precista" Galati, Romania, iarna 2.JPG | Daniela Horovitz | CC BY-SA 3.0 ro |
+| Precista Church, Galati, Romania, Biserica Precista, Galatz 2.JPG | Daniela Horovitz | CC BY-SA 3.0 ro |
+| Biserica fortificată Precista 1.JPG | Monicaburghelea | CC BY-SA 3.0 ro |
+| Biserica fortificată Precista 2.JPG | Monicaburghelea | CC BY-SA 3.0 ro |
+| Biserica Fortificata Precista Galati.jpg | Iulian.crintea at Romanian Wikipedia | Public domain |
+| Sepsiszentgyorgyi reformatus vartemplom.jpg | Márkó Laci | CC BY-SA 3.0 |
+| RO CV Sf Gheorghe reformed church.jpg | Nicu Farcaș at Romanian Wikipedia | Public domain |
+| Sfantu Gheorghe Cetatea (2).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sf. Gheorghe - Cetatea și biserica reformată.jpg | NeaAlecu | CC BY-SA 4.0 |
