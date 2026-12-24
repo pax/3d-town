@@ -21,6 +21,7 @@
   <div id="labels" aria-hidden="true"></div>
 
   <header id="title">
+    <button id="maps-btn" type="button" aria-label="Toate hărțile" title="Toate hărțile" onclick="document.getElementById('town-btn').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <button id="town-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
     <div id="town-menu" role="dialog" aria-modal="true" aria-label="Alege locul" hidden>
       <div id="town-top"><button id="town-all" type="button">Toate orașele</button><button id="town-close" type="button" aria-label="Închide" title="Închide">✕</button></div>

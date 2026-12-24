@@ -3,7 +3,7 @@
 @font-face { font-family: "Grenze Gotisch"; font-weight: 600; font-display: swap; src: url(/ui-fonts/GrenzeGotisch-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
 
 /* ---- all three: the place name is the title of the sheet ---- */
-html[data-ui] #town-btn { background: none; box-shadow: none; padding: 0 4px; min-height: 44px; font: 600 clamp(32px, 4vw, 48px)/1 "Grenze Gotisch", serif; color: var(--ink); -webkit-text-stroke: 4px #fff; paint-order: stroke fill; filter: drop-shadow(0 1px 1.5px rgb(30 20 10 / .5)); }
+html[data-ui] #town-btn { background: none; box-shadow: none; padding: 0 4px; min-height: 44px; font: 600 clamp(32px, 4vw, 48px)/1 "Grenze Gotisch", serif; color: var(--ink); -webkit-text-stroke: 2px rgb(255 255 255 / .55); paint-order: stroke fill; filter: drop-shadow(0 0 5px rgb(255 255 255 / .55)) drop-shadow(0 1px 2px rgb(30 20 10 / .4)); }
 html[data-ui] #town-caret { font: 26px/1 system-ui; -webkit-text-stroke-width: 3px; align-self: center; margin: 6px 0 0 -2px; }
 html[data-ui] :is(#card, #route-card, #pincard) { top: calc(var(--gap) + 58px); }
 html[data-ui] #controls { gap: 0; }
@@ -52,3 +52,69 @@ html[data-ui=c] #town-btn { color: #1f3d2b; }
 #ui-pick a { padding: 10px 14px; font: 600 14px/1.2 system-ui; color: #222; text-decoration: none; white-space: nowrap; }
 #ui-pick a[aria-current] { background: #222; color: #fff; }
 .landing :is(#ui-pick, #sheet) { display: none !important; }
+
+/* ---- the picker: full screen, monuments beside the towns ---- */
+#maps-btn { display: none; }
+html[data-ui] #title { display: flex; align-items: center; gap: 8px; }
+html[data-ui] #town-caret { display: none; }
+html[data-ui] #maps-btn { display: grid; place-items: center; width: var(--btn); height: var(--btn); padding: 0; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
+html[data-ui] #maps-btn svg { width: 27px; height: 27px; }
+html[data-ui] #maps-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html[data-ui=a] #maps-btn { border: 1px solid var(--ink); }
+html[data-ui=b] #maps-btn { background: #211813; color: #f3e6cb; border-radius: 6px; }
+html[data-ui=c] #maps-btn { border-radius: 3px; background: linear-gradient(90deg, #2f7d46 5px, #fff 5px); padding-left: 5px; }
+html[data-ui] #town-menu { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; background: var(--panel); padding: 0 24px 24px; }
+html[data-ui] #town-menu:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); grid-template-rows: auto; grid-auto-rows: min-content; column-gap: 28px; align-content: start; }
+html[data-ui] #town-menu > * { grid-column: 1; }
+html[data-ui] #town-top { grid-column: 1 / -1 !important; margin: 0 -24px; padding: 10px 16px 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 2; }
+html[data-ui] #town-projects { grid-column: 2 !important; grid-row: 2 / span 20; border-left: 1px solid var(--line); padding-left: 24px; }
+html[data-ui] #town-projects .place-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+html[data-ui] #town-list::before, html[data-ui] #town-projects .menu-head { grid-column: 1 / -1; padding: 14px 5px 6px; font: 600 28px/1.1 "Grenze Gotisch", serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+html[data-ui] #town-list::before { content: 'Orașe și zone'; }
+html[data-ui] #town-projects .menu-head { font-size: 0; } html[data-ui] #town-projects .menu-head::before { content: 'Monumente'; font-size: 28px; }
+html[data-ui=b] #town-top { background: #211813; } html[data-ui=b] #town-top #town-close { color: #f3e6cb; }
+@media (max-width: 760px) { /* a phone: the monuments are a strip that slides, above the towns */
+  html[data-ui] #town-menu { padding: 0 12px 24px; }
+  html[data-ui] #town-menu:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  html[data-ui] #town-top { margin: 0 -12px; padding: 8px 6px 8px 14px; }
+  html[data-ui] #town-projects { grid-column: 1 !important; grid-row: 2; border: 0; padding: 0; }
+  html[data-ui] #town-projects .place-grid { display: flex; overflow-x: auto; margin: 0 -12px; padding: 0 12px 6px; scroll-snap-type: x proximity; }
+  html[data-ui] #town-projects .place-grid li { flex: 0 0 42%; scroll-snap-align: start; scroll-margin-left: 12px; }
+  html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+}
+
+/* ==== faux print, half skeuomorphic: the material of the buttons (owner, 2026-12-24) ==== */
+html[data-ui] { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-ui] :is(#controls button, #maps-btn) { transition: translate .08s, box-shadow .08s; }
+
+/* A: printed on card. A second ink sits a little off the first, as in cheap offset print; a pressed key sinks into the card. */
+html[data-ui=a] :is(#controls button, #maps-btn) { background: var(--paper), linear-gradient(#fffdf4, #efe6cc); border-color: #2a2822; box-shadow: inset 0 0 0 2px #fdf9ea, inset 0 0 0 3px #a5562a66, 0 2px 0 #cbbd97, 0 3px 0 #2a2822, 0 5px 6px rgb(40 25 5 / .35); }
+html[data-ui=a] #controls { gap: 5px; }
+html[data-ui=a] #controls button { margin-bottom: 0; border-radius: 3px; } html[data-ui=a] #maps-btn { border-radius: 3px; }
+html[data-ui=a] :is(#controls, #maps-btn) svg { filter: drop-shadow(1.3px 1px 0 #d9642acc) drop-shadow(-.9px -.5px 0 #3f8fb0aa); }
+html[data-ui=a] #controls button:hover { background: var(--paper), linear-gradient(#fff9e2, #ecdcb0); }
+html[data-ui=a] :is(#controls button, #maps-btn):active, html[data-ui=a] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 3px; background: var(--paper), linear-gradient(#b8632f, #c97440); color: #fffaf0; box-shadow: inset 0 3px 5px rgb(60 20 0 / .55), inset 0 0 0 1px #7d3b16, 0 0 0 #2a2822; }
+html[data-ui=a] #controls button:is([aria-pressed=true], [aria-expanded=true]) svg { filter: drop-shadow(0 -1px 0 rgb(80 30 0 / .6)); }
+
+/* B: the cloth binding of an atlas. Blind-stamped edge, gilt icons. */
+html[data-ui=b] :is(#controls button, #maps-btn) { background: var(--cloth), linear-gradient(#4a2f22, #2e1c14); border-radius: 5px; border: 0; color: #e9c98a; box-shadow: inset 0 1px 0 #8a6248, inset 0 -2px 2px #160c07, inset 0 0 0 4px #2b1a1300, inset 0 0 0 5px #c99b5555, 0 1px 0 #120a06, 0 3px 6px rgb(20 10 5 / .5); }
+html[data-ui=b] #controls { gap: 4px; }
+html[data-ui=b] #controls :is(#btn-compass, #btn-overlay, #btn-share, #btn-zoom-out, #btn-info) { border-radius: 5px; border: 0; }
+html[data-ui=b] :is(#controls, #maps-btn) svg { filter: drop-shadow(0 -1px 0 #140a05) drop-shadow(0 .7px 0 #fff0c455); }
+html[data-ui=b] #controls button:hover { background: var(--cloth), linear-gradient(#5b3b2b, #3a251b); }
+html[data-ui=b] :is(#controls button, #maps-btn):active, html[data-ui=b] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 1px; color: #2b1a14; background: var(--paper), linear-gradient(#d9b06a, #f0d59b); box-shadow: inset 0 2px 4px rgb(70 35 0 / .6), inset 0 0 0 4px #0000, inset 0 0 0 5px #7a531f88; }
+html[data-ui=b] #controls button:is([aria-pressed=true], [aria-expanded=true]) svg { filter: drop-shadow(0 1px 0 #fff3cf); }
+
+/* C: the enamel plate of a trail sign. Rolled edge, a gloss, the blaze painted by hand. */
+html[data-ui=c] #controls { gap: 5px; }
+html[data-ui=c] :is(#controls button, #maps-btn) { --m: #1d5fae; padding-left: 8px; border-radius: 6px; background: linear-gradient(160deg, #fff 0 38%, #fff0 39%), linear-gradient(90deg, #0000 4px, var(--m) 4px 10px, #0000 10px), linear-gradient(#fbfaf4, #dfe2da); box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 2px #23372b66, inset 0 -3px 3px #0002, 0 1px 0 #7c857d, 0 3px 6px rgb(0 0 0 / .4); }
+html[data-ui=c] :is(#controls button, #maps-btn) { background-blend-mode: soft-light, normal, normal; }
+html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --m: #eab21a; }
+html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --m: #c8322b; }
+html[data-ui=c] :is(#controls :is(#btn-share, #btn-info), #maps-btn) { --m: #2f7d46; }
+html[data-ui=c] #controls button:hover { filter: brightness(1.04); }
+html[data-ui=c] :is(#controls button, #maps-btn):active, html[data-ui=c] #controls button:is([aria-pressed=true], [aria-expanded=true]) { translate: 0 1px; background: linear-gradient(#0000 6px, var(--m) 6px 11px, #0000 11px calc(100% - 11px), var(--m) calc(100% - 11px) calc(100% - 6px), #0000 calc(100% - 6px)), linear-gradient(#d3d7ce, #f4f4ec); background-blend-mode: normal; box-shadow: inset 0 2px 4px rgb(0 0 0 / .4), inset 0 0 0 2px #23372b66; }
+
+/* the panels: the same paper */
+html[data-ui=a] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu), html[data-ui=b] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu) { background-image: var(--paper); }
