@@ -533,6 +533,23 @@ Frame: area 2,539.1 m², `u` bearing 103°, `v` bearing 13°. 609 triangles. The
 
 The citadel gate is not modelled: the photos of Poarta a IV-a show one outer face and the passage only.
 
+## 29. Gara Constanța (`gara_constanta`, way/46765868)
+
+Frame: area 4,290.1 m², `u` bearing 156° (to the south-south-east), `v` bearing 66° (to the square). The platforms are at `-v`. 1,318 triangles.
+The station is in OSM: an outline (`building=train_station`, name "Constanța") with ten parts. The release named the parts "Constanța" and dropped the outline, so no building had the name "Gara Constanța". The parts stood as plain blocks.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: end tower, long wing, hall, round-fronted block, curved east wing | u −80 … 79, v −18 … 21 | OSM outline, parts and orthophoto |
+| End tower: 14.2 m to the red roof edge at 15 m, side parts 10.6 m | | photo of the platform face plus OSM levels, ±15 % |
+| Hall: flat front at 10.4 m, glass vault to 19 m with raised tips and a clock | | one photo from the square, ±25 % |
+| Curved wing: 8 m and 12 m; round-fronted block: 8 to 12 m | | OSM levels and the same photo; roof shape of the upper storey assumed |
+| Platform roof along the long wing (posts) | | from the photo of the platform face |
+| Platform roof on platform 2 and 3 (`way/707610497`) | u −58 … 38 | OSM tags a shelter, one photo shows a canopy with a red edge; length, width and height assumed |
+| Floor | terrain at the centroid | measured, GEDTM30 |
+
+The platform roofs are part of the landmark, so a pick on a roof selects the station. No platform roof on platform 4 and 5: no photo shows it.
+
 ## Photos of brief 132 (Wikimedia Commons; Cazinoul: ro.wikipedia). Evidence only, not in git
 
 | Building | Photo (author, licence) |

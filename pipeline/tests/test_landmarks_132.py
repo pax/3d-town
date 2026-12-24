@@ -17,6 +17,7 @@ HERE = Path(__file__).parent
 OUTLINES = json.loads((HERE / "landmark_outlines_132.json").read_text())
 KEYS = [("sinaia", "castelul_peles"), ("sinaia", "castelul_pelisor"), ("sinaia", "biserica_sinaia")]
 KEYS += [("alba-iulia", k) for k in ("sf_mihail_alba", "catedrala_reintregirii", "clopotnita_reintregirii", "arhiepiscopia_galerii", "batthyaneum")]
+KEYS += [("constanta-port", "gara_constanta")]
 
 
 def config(town):
