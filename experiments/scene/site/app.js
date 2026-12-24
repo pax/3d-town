@@ -1,6 +1,7 @@
 // The special projects in one page: list, monument, about. One header, one footer, one canvas; a change of monument, version, view or look loads no new page.
 // Address: #<monument>[/<version>][&m=mesh|clay][&cmp=<version>[.<look>],...][&v=<view>|&c=<camera>]; # is the list, #despre the credits.
 import { MONUMENTS } from './scenes.js';
+import { renderAbout } from './about.js';
 
 const $ = (id) => document.getElementById(id);
 const stageBox = $('stage'), canvas = $('view'), last = $('last'), poster = $('poster');
@@ -137,7 +138,7 @@ function view(i, fly = true) {
 }
 
 // ---- header, footer and the texts on the stage
-$('bar').append(link('#', 'Toate'), ...MONUMENTS.map((m) => link('#' + m.id, m.name)), Object.assign(link('#despre', 'Despre și credite'), { className: 'about' }));
+$('bar').append(link('#', 'Toate'), ...MONUMENTS.map((m) => link('#' + m.id, m.name)), Object.assign(link('#despre', 'Credite și informații'), { className: 'about' }));
 function link(href, name) { return el('a', { href, textContent: name }); }
 function header() {
   const at = now.page == 'scene' ? '#' + now.mon.id : now.page == 'about' ? '#despre' : '#';
@@ -299,24 +300,9 @@ function list() {
   $('page').replaceChildren(el('h1', { textContent: 'Proiecte speciale' }), el('p', { textContent: 'Monumente modelate una câte una, din fotografii, scanări și date deschise. Fiecare se poate vedea normal, ca rețea sau în lut, și în două sau trei vederi alăturate.' }),
     el('ul', { className: 'cards' }, ...one.map((m) => card(m, m.versions[0], m.versions.length > 1 ? `${m.versions.length} versiuni` : m.place))), el('h2', { textContent: 'Scanări foto' }), el('ul', { className: 'cards' }, ...scans.versions.map((v) => card(scans, v, v.place))));
 }
-async function about() {
-  document.title = 'Despre și credite — ro3d';
-  const page = $('page'), item = (html) => el('li', { innerHTML: html });
-  page.replaceChildren(el('h1', { textContent: 'Despre și credite' }),
-    el('p', { innerHTML: 'ro3d arată orașe, munți și monumente din România în 3D, construite din date deschise, fotografii și scanări. Înălțimile multor clădiri sunt estimări. Codul este pe <a href="https://github.com/pax/3d-town">GitHub</a>.' }),
-    el('h2', { textContent: 'Proiecte speciale' }));
-  for (const m of MONUMENTS) page.append(el('h3', { textContent: m.name }), el('ul', { className: 'sources' }, ...m.versions.map((v) => item((m.versions.length > 1 ? `<b>${v.name}.</b> ` : '') + v.credit))));
-  const towns = el('ul', { className: 'sources', id: 'town-sources' }, el('li', { textContent: 'Se încarcă…' }));
-  page.append(el('h2', { textContent: 'Orașe și zone' }), towns, el('h2', { textContent: 'Programe și fonturi' }), el('ul', { className: 'sources' },
-    item('<a href="https://threejs.org/">Three.js</a>, licență MIT.'), item('<a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a> de Arseny Kapoulkine, licență MIT.'), item('Fonturile <a href="https://fonts.google.com/specimen/Alegreya+Sans">Alegreya Sans</a> și <a href="https://fonts.google.com/specimen/Grenze+Gotisch">Grenze Gotisch</a>, SIL Open Font License 1.1.')));
-  // each town release names its own sources: collect them, so that this page is never behind
-  const get = async (u) => { const r = await fetch(u); if (!r.ok) throw Error(u); return r.json(); };
-  try {
-    const all = (await get('../towns/index.json')).filter((t) => !t.draft), found = new Map();
-    await Promise.all(all.map(async (t) => { const m = await get(`../towns/${t.id}/manifest.json`).catch(() => null); for (const s of m?.sources || []) { const k = s.name + '|' + s.licence, x = found.get(k) || { ...s, credits: new Set(), towns: [] }; x.credits.add(s.credit); if (!x.towns.includes(t.name)) x.towns.push(t.name); found.set(k, x); } }));
-    const count = all.length, web = (u) => /^https?:\/\//.test(u || '');
-    towns.replaceChildren(...[...found.values()].sort((a, b) => b.towns.length - a.towns.length || a.name.localeCompare(b.name, 'ro')).map((s) => el('li', {}, el('b', { textContent: s.name + '. ' }), [...s.credits].join('; ') + '. ', web(s.licence_url) ? el('a', { href: s.licence_url, textContent: s.licence }) : s.licence || '', el('br'), el('small', { textContent: s.towns.length == count ? 'În toate scenele.' : 'În: ' + s.towns.sort((a, b) => a.localeCompare(b, 'ro')).join(', ') + '.' }))));
-  } catch (e) { console.warn(e); towns.replaceChildren(el('li', { textContent: 'Lista surselor nu s-a încărcat. Fiecare oraș își arată sursele la butonul de informații.' })); }
+function about() {
+  document.title = 'Credite și informații — ro3d';
+  renderAbout($('page'));
 }
 window.app = { get now() { return now; }, get shown() { return shown; }, get flying() { return !!flight; }, get G() { return G; }, cache, view, frame };
 go(read());

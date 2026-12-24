@@ -1,0 +1,156 @@
+/* The look of the page (owner, 2026-12-24), over style.css. The title fonts that were not chosen stay: `?fonts=1` shows the switch. */
+@font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(/ui-fonts/Figtree-var.woff2) format("woff2"); }
+
+/* ---- all three: the place name is the title of the sheet ---- */
+html[data-ui] #town-btn { background: none; box-shadow: none; padding: 0 4px; min-height: 44px; font: 800 clamp(28px, 3.2vw, 40px)/1 "Figtree", system-ui, sans-serif; color: var(--ink); -webkit-text-stroke: 2px rgb(255 255 255 / .55); paint-order: stroke fill; filter: drop-shadow(0 0 5px rgb(255 255 255 / .55)) drop-shadow(0 1px 2px rgb(30 20 10 / .4)); }
+html[data-ui] #town-caret { font: 26px/1 system-ui; -webkit-text-stroke-width: 3px; align-self: center; margin: 6px 0 0 -2px; }
+html[data-ui] :is(#card, #route-card, #pincard) { top: calc(var(--gap) + 58px); }
+html[data-ui] #controls { gap: 0; }
+html[data-ui] #controls :is(#btn-overlay, #btn-share) { margin-top: 10px; }
+#sheet { display: none; position: fixed; inset: 0 0 var(--credit-h, 26px) 0; z-index: 4; pointer-events: none; }
+
+/* ---- A: the topographic sheet. Neatline with a black and white scale, paper legend boxes, contour brown ---- */
+
+/* ---- B: the old atlas. The brown and cream of the monument pages ---- */
+
+/* ---- C: the trail blazes. White enamel plates; each group has the colour of a Romanian trail mark ---- */
+html[data-ui=c] { --ink: #1f3327; --muted: #5a6b60; --panel: #fff; --line: #1f332733; --accent: #c8322b; --gap: 12px; --mark: #1d5fae; }
+html[data-ui=c] #controls { gap: 3px; }
+html[data-ui=c] #controls button { --m: #1d5fae; border-radius: 3px; background: linear-gradient(90deg, var(--m) 5px, #fff 5px); padding-left: 9px; box-shadow: 0 0 0 1px #1f332755, 0 1px 4px rgb(0 0 0 / .3); }
+html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --m: #f0b818; }
+html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --m: #c8322b; }
+html[data-ui=c] #controls :is(#btn-share, #btn-info) { --m: #2f7d46; }
+html[data-ui=c] #controls button:hover { background: linear-gradient(90deg, var(--m) 9px, #fff 9px); }
+html[data-ui=c] #controls button[aria-pressed=true], html[data-ui=c] #controls button[aria-expanded=true] { outline: 0; background: linear-gradient(#fff 5px, var(--m) 5px 9px, #fff 9px calc(100% - 9px), var(--m) calc(100% - 9px) calc(100% - 5px), #fff calc(100% - 5px)); }
+html[data-ui=c] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 3px; border-left: 6px solid #2f7d46; }
+html[data-ui=c] #town-btn { color: #1f3d2b; }
+
+@media (max-width: 600px) { html[data-ui=a] { --gap: 13px; } html[data-ui=b] { --gap: 13px; } html[data-ui] :is(#card, #route-card) { top: auto; } html[data-ui=a] #sheet { --s: 4px; --on: #2a2822 0 28px, #fcfaf1 28px 56px; } html[data-ui=a] #sheet::after { inset: 4px; } }
+
+/* ---- the picker: full screen, monuments beside the towns ---- */
+html[data-ui] #title { display: flex; align-items: center; gap: 8px; }
+html[data-ui] #maps-btn svg { width: 27px; height: 27px; }
+html[data-ui] #maps-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+html[data-ui] #town-menu { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; background: var(--panel); padding: 0 24px 24px; }
+html[data-ui] #town-menu:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); grid-template-rows: auto; grid-auto-rows: min-content; column-gap: 28px; align-content: start; }
+html[data-ui] #town-menu > * { grid-column: 1; }
+html[data-ui] #town-top { grid-column: 1 / -1 !important; margin: 0 -24px; padding: 10px 16px 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 2; }
+html[data-ui] #town-projects { grid-column: 2 !important; grid-row: 2 / span 20; border-left: 1px solid var(--line); padding-left: 24px; }
+html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+html[data-ui] #town-list::before, html[data-ui] #town-projects .menu-head { grid-column: 1 / -1; padding: 14px 5px 6px; font: 800 28px/1.1 "Figtree", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+html[data-ui] #town-list::before { content: 'Orașe și zone'; }
+html[data-ui] #town-projects .menu-head { font-size: 0; } html[data-ui] #town-projects .menu-head::before { content: 'Monumente'; font-size: 28px; }
+@media (max-width: 760px) { /* a phone: the monuments are a strip that slides, above the towns */
+  html[data-ui] #town-menu { padding: 0 12px 24px; }
+  html[data-ui] #town-menu:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  html[data-ui] #town-top { margin: 0 -12px; padding: 8px 6px 8px 14px; }
+  html[data-ui] #town-projects { grid-column: 1 !important; grid-row: 2; border: 0; padding: 0; }
+  html[data-ui] #town-projects .place-grid { display: flex; overflow-x: auto; margin: 0 -12px; padding: 0 12px 6px; scroll-snap-type: x proximity; }
+  html[data-ui] #town-projects .place-grid li { flex: 0 0 42%; scroll-snap-align: start; scroll-margin-left: 12px; }
+  html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+}
+
+/* ==== faux print, half skeuomorphic: the material of the buttons (owner, 2026-12-24) ==== */
+html[data-ui] { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+html[data-ui] :is(#controls button, #maps-btn) { transition: translate .08s, box-shadow .08s; }
+
+/* the panels: the same paper */
+
+/* ==== third round (owner): no boxes. The controls are map symbols, printed on the sheet with a pale halo ==== */
+html[data-ui] { --halo: #fffaea; --ink2: #0000; }
+html[data-ui] #town-caret { margin: 0 0 0 2px; align-self: center; font-size: 0; -webkit-text-stroke-width: 0; width: 22px; height: 22px; translate: 0 5px; background: currentColor; clip-path: polygon(0 28%, 15% 13%, 50% 50%, 85% 13%, 100% 28%, 50% 80%); }
+html[data-ui] #controls { gap: 0 !important; }
+html[data-ui] :is(#controls button, #maps-btn) { position: relative; background: none !important; border: 0 !important; border-radius: 50% !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 0 !important; translate: none !important; color: var(--c, var(--ink)) !important; outline: 0; }
+html[data-ui] :is(#controls, #maps-btn) svg { width: 30px; height: 30px; overflow: visible;
+  filter: drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 1.2px var(--halo)) drop-shadow(0 0 3px var(--halo)); }
+html[data-ui] :is(#controls button, #maps-btn):hover svg { scale: 1.12; }
+html[data-ui] :is(#controls button, #maps-btn):focus-visible { outline: 3px solid var(--accent) !important; outline-offset: -2px; }
+/* on: a ring by hand, as with a pencil on the map */
+html[data-ui] #controls button::after { content: ''; position: absolute; inset: 1px; border: 2.5px solid #0000; border-radius: 47% 53% 50% 50% / 54% 48% 52% 46%; rotate: -12deg; pointer-events: none; }
+html[data-ui] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--accent); filter: drop-shadow(0 0 1px var(--halo)); }
+
+/* A: two inks that do not meet */
+/* B: one ink on a margin of the paper itself: the sheet has a blank strip, the symbols stand on it */
+/* C: the colours of the legend, one for each group */
+html[data-ui=c] { --halo: #fff; }
+html[data-ui=c] #controls button { --c: #1b4f94; } html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --c: #8a5200; }
+html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --c: #a82420; } html[data-ui=c] :is(#controls :is(#btn-share, #btn-info), #maps-btn) { --c: #1f6335; }
+html[data-ui=c] #controls button::after { border-color: #0000; }
+html[data-ui=c] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--c); }
+
+html[data-ui] #town-list::before { content: none; }
+html[data-ui] #town-head { padding: 14px 5px 6px; font: 800 28px/1.1 "Figtree", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+html:not([data-ui]) #town-head { display: none; }
+
+/* ---- pictures: cards with 1 px between them, the name inside ---- */
+html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+
+/* ==== fourth round (owner): C, with half of the halo; one atlas for the start page and the picker ==== */
+html[data-ui=c] { --halo: rgb(255 255 255 / .75); }
+html[data-ui=c] #controls svg { filter: drop-shadow(0 0 .6px var(--halo)) drop-shadow(0 0 1.2px var(--halo)); }
+html[data-ui] #town-menu > :not(.atlas, #town-top), html[data-ui] #town-all { display: none !important; }
+html[data-ui] #town-menu:not([hidden]) { display: block; padding: 0; background: var(--sheet); }
+html[data-ui] { --sheet: #b3b48d url(/contours.svg) 0 0 / 900px; }
+html.landing[data-ui] body { background: var(--sheet); }
+html[data-ui] #landing { max-width: none; margin: 0; padding: 0; }
+html[data-ui] #landing-credit { margin: 0; padding: 14px 16px 18px; color: #2f2c1c; } html[data-ui] #landing-credit a { color: #2f2c1c; }
+html[data-ui] #town-top { position: fixed; top: 0; right: 0; left: auto; margin: 0; padding: 0; border: 0; background: none; }
+html[data-ui] #town-menu #town-close { width: 52px; height: 52px; font-size: 24px; color: #fff; text-shadow: 0 0 4px #000, 0 1px 3px #000a; background: none; }
+.atlas { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); grid-auto-rows: var(--row, 200px); grid-auto-flow: dense; gap: 3px; background: #f4eedd; }   /* atlas.ts sets both from the width of the window */
+html[data-ui] .atlas a.card, html[data-ui] #town-menu .atlas a.card { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; overflow: hidden; border-radius: 0; background: #8f9a6b; color: #fff; text-decoration: none; }
+.atlas:not([data-one]) .w { grid-column: span 2; } .atlas .t { grid-row: span 2; } .atlas:not([data-one]) .b { grid-area: span 2 / span 2; }
+.atlas img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .5s cubic-bezier(.2, .7, .3, 1); }
+.atlas a:hover img { scale: 1.04; }
+.atlas .text { position: absolute; left: 11px; right: 10px; bottom: 9px; display: block; }
+.atlas b { display: block; font: 800 23px/1 "Figtree", system-ui, sans-serif; -webkit-text-stroke: 1px rgb(0 0 0 / .3); paint-order: stroke fill; text-shadow: 0 1px 3px rgb(0 0 0 / .75), 0 0 14px rgb(0 0 0 / .6); }
+.atlas .b b { font-size: 36px; } .atlas :is(.w, .t) b { font-size: 28px; }
+.atlas small { display: block; margin-top: 3px; font: 500 12.5px/1.25 system-ui, sans-serif; text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 0 8px rgb(0 0 0 / .8); }
+.atlas small:empty { display: none; }
+.atlas a[data-mark]::before { content: attr(data-mark); position: absolute; z-index: 1; left: 0; top: 0; padding: 5px 10px 6px; background: #1f6335; color: #fff; font: 600 13px/1 system-ui, sans-serif; }
+.atlas a[aria-current]::before { background: #c8322b; }
+html[data-ui] .atlas a:focus-visible { outline: 4px solid #fff; outline-offset: -4px; }
+@media (max-width: 620px) { .atlas b { font-size: 21px; } .atlas .b b { font-size: 32px; } .atlas small { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .atlas img { transition: none; } }
+
+/* fifth round: a modern title font (Figtree, OFL); it is wider than Grenze Gotisch, so the sizes go down */
+.atlas b { font-size: 19px; letter-spacing: -.02em; line-height: 1.05; } .atlas .b b { font-size: 31px; } .atlas :is(.w, .t) b { font-size: 24px; }
+@media (max-width: 620px) { .atlas b, .atlas :is(.w, .t) b { font-size: 21px; } .atlas .b b { font-size: 26px; } }
+html[data-ui] #town-menu .atlas a.card :is(b, small) { color: #fff; }
+html[data-ui] #town-btn { letter-spacing: -.025em; }
+
+/* trial: title fonts to choose from (`?font=`); all OFL 1.1 */
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url(/ui-fonts/bricolage-grotesque-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url(/ui-fonts/bricolage-grotesque-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+html[data-font=bricolage] { --tf: "Bricolage Grotesque"; --tw: 800; --tz: 1; --tl: -.02em; }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: swap; src: url(/ui-fonts/big-shoulders-display-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: swap; src: url(/ui-fonts/big-shoulders-display-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+html[data-font=shoulders] { --tf: "Big Shoulders Display"; --tw: 800; --tz: 1.22; --tl: 0; }
+@font-face { font-family: "Young Serif"; font-weight: 400; font-display: swap; src: url(/ui-fonts/young-serif-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Young Serif"; font-weight: 400; font-display: swap; src: url(/ui-fonts/young-serif-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+html[data-font=young] { --tf: "Young Serif"; --tw: 400; --tz: 0.96; --tl: -.01em; }
+@font-face { font-family: "Unbounded"; font-weight: 700; font-display: swap; src: url(/ui-fonts/unbounded-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Unbounded"; font-weight: 700; font-display: swap; src: url(/ui-fonts/unbounded-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+html[data-font=unbounded] { --tf: "Unbounded"; --tw: 700; --tz: 0.78; --tl: -.03em; }
+html[data-font=figtree] { --tf: "Figtree"; --tw: 800; --tz: 1; --tl: -.02em; }
+html[data-font] #town-btn { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); font-size: calc(clamp(28px, 3.2vw, 40px) * var(--tz)); }
+html[data-font] .atlas b { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); font-size: calc(20px * var(--tz)); } html[data-font] .atlas :is(.w, .t) b { font-size: calc(25px * var(--tz)); } html[data-font] .atlas .b b { font-size: calc(33px * var(--tz)); }
+#font-pick { position: fixed; z-index: 90; left: 50%; bottom: 16px; translate: -50% 0; display: flex; background: #fff; box-shadow: 0 2px 10px #0005; } #font-pick button { all: unset; cursor: pointer; padding: 10px 13px; font: 600 13px/1 system-ui, sans-serif; color: #222; white-space: nowrap; } #font-pick button[aria-pressed=true] { background: #222; color: #fff; }
+html.landing[data-font] body > #font-pick { display: flex !important; } @media (max-width: 620px) { #font-pick button { padding: 10px 8px; font-size: 11px; } }
+
+/* the information page: full screen, the shared page of the monuments in it */
+html[data-ui] #panel { display: block; padding: 0; background: #eceee8; } html[data-ui] #panel .panel-body { max-width: none; height: 100%; border-radius: 0; background: none; padding: 26px max(20px, env(safe-area-inset-right)) 50px max(20px, env(safe-area-inset-left)); }
+html[data-ui] #panel .panel-body :is(p, details) { color: inherit; } html[data-ui] #panel .panel-body .about-page ul { padding: 0; font-size: 15px; }
+html[data-ui] #panel #panel-close { z-index: 1; top: 14px; right: 22px; width: 44px; height: 44px; font-size: 30px; color: #2b1a14; }
+html[data-ui] #panel .about-page :is(h1, h2) { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); } html[data-ui] #panel .about-page h1 { font-size: calc(34px * var(--tz)); margin-top: 0; } html[data-ui] #panel .about-page h2 { font-size: calc(21px * var(--tz)); margin: 0 0 10px; }
+html[data-ui] #panel[hidden] { display: none; }
+html[data-ui]:has(#panel:not([hidden])) #font-pick { display: none; }
+
+/* ==== the owner's choice, 2026-12-24: Bricolage Grotesque, white titles, white flat controls (not the colour button) ==== */
+html[data-ui] #town-btn { color: #fff; -webkit-text-stroke: 1.5px rgb(0 0 0 / .4); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .65)) drop-shadow(0 0 9px rgb(0 0 0 / .45)); }
+html[data-ui] #controls { gap: 1px !important; }
+html[data-ui] #controls button { border-radius: 0 !important; background: #fff !important; }
+html[data-ui] #controls #btn-overlay { background: none !important; }
+html[data-ui] #controls svg { width: 25px; height: 25px; } html[data-ui] #controls button:not(#btn-overlay) svg { filter: none; } html[data-ui] #controls #btn-overlay svg { width: 30px; height: 30px; }
+html[data-ui] #controls button::after { display: none; }
+html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) { background: var(--c) !important; color: #fff; } html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) svg { color: #fff; }
+@media (max-width: 620px) { html[data-ui] #title { max-width: calc(100vw - 84px); } html[data-font] #town-btn { max-width: 100%; font-size: calc(24px * var(--tz)); text-align: left; } }

@@ -34,6 +34,7 @@ import { createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
+import { buildAtlas, sceneHash } from './atlas';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -84,7 +85,7 @@ function renderViews(): void {
     });
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-related, #town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-related, #town-head, #town-list'));
 }
 
 /** Related scenes (brief 104): the place picker lists them under "În apropiere", between "Vederi" and the towns. `here` is set when the scene is loaded. */
@@ -110,7 +111,7 @@ function renderRelated(): void {
     b.addEventListener('click', () => void jumpTo(root, t.id));
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-head, #town-list'));
 }
 
 /** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
@@ -139,7 +140,10 @@ function placeCard(el: HTMLElement, name: string, thumb: string): void {
   img.decoding = 'async';
   img.addEventListener('error', () => img.remove());
   img.src = thumb;
-  pic.append(img);
+  const cut = document.createElement('span'); // trial
+  cut.className = 'cut';
+  cut.append(img);
+  pic.append(cut);
   const text = document.createElement('span');
   text.textContent = name;
   el.append(pic, text);
@@ -196,6 +200,10 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     location.hash = ''; // a new history entry: back returns to the town
   });
   const grid = $('town-list');
+  const head = document.createElement('div');
+  head.id = 'town-head';
+  head.textContent = 'Orașe și zone';
+  grid.before(head);
   for (const t of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -215,6 +223,18 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   renderRelated();
   renderViews();
   void addProjects(menu, root);
+  if (document.documentElement.dataset.ui) { // trial: the picker is the same atlas as the start page
+    const box = document.createElement('div');
+    box.className = 'atlas';
+    menu.append(box);
+    btn.addEventListener('click', () => void (box.childElementCount || buildAtlas(box, root, list, currentId(), (id, near) => {
+      close();
+      if (id === currentId()) return;
+      if (near) return void jumpTo(root, id);
+      history.replaceState(null, '', `#${withKey(sceneHash(id), readKey(location.hash))}`);
+      location.reload();
+    })));
+  }
   const leave = (): void => {
     close();
     btn.focus();
@@ -1403,8 +1423,12 @@ async function start(): Promise<void> {
 
   // ---- credits ----
   const panel = $('panel');
+  let page: Promise<void> | null = null; // the shared information page (experiments/scene/site/about.js), loaded at the first opening
   const openPanel = (): void => {
     panel.hidden = false;
+    page ??= import(/* @vite-ignore */ new URL(`${root.replace(/towns\/$/, 'scene/')}about.js`, location.href).href)
+      .then((x: { renderAbout: (box: HTMLElement, o: { own: HTMLElement }) => void }) => x.renderAbout($('panel-page'), { own: $('panel-own') }))
+      .catch((e) => { page = null; console.warn('information page:', e); }); // the sources of this map stay visible
     $('panel-close').focus();
   };
   const link = (text: string, href: string): HTMLAnchorElement => {
@@ -1417,8 +1441,9 @@ async function start(): Promise<void> {
   };
   const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
   const creditText = $('credit-text');
+  const sources = photosCtl.has ? m.sources : m.sources.filter((x) => !x.name.startsWith('Fotografii istorice')); // the hidden layer (photos.ts) is not credited
   // layer sources: the panel and the pin card name them, not the footer
-  creditItems(m.sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
+  creditItems(sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
     if (i) creditText.append(' · ');
     creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
   });
@@ -1437,8 +1462,9 @@ async function start(): Promise<void> {
     if (safe(m.licence_url)) p.append(link('Textul licenței', m.licence_url));
     p.hidden = false;
   }
+  $('panel-title').textContent = `Harta aceasta: ${m.name}`;
   const list = $('panel-sources');
-  for (const s of m.sources) {
+  for (const s of sources) {
     const li = document.createElement('li');
     const strong = document.createElement('strong');
     strong.textContent = shortName(s.name);
@@ -1457,7 +1483,7 @@ async function start(): Promise<void> {
   }
   // Release names and file names: for readers who want the exact inputs. Kept apart from the credits.
   const tech = $('panel-tech');
-  for (const s of m.sources) {
+  for (const s of sources) {
     if (!s.release) continue;
     const li = document.createElement('li');
     li.textContent = `${shortName(s.name)}: ${s.release}`;

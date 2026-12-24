@@ -1,6 +1,7 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
 import { loadProjects } from './projects';
 import { relatedOf } from './related';
+import { buildAtlas } from './atlas';
 interface Entry { id: string; name: string; kind?: string; tag?: string; draft?: boolean; related?: string[] } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
 
@@ -51,6 +52,13 @@ export async function showLanding(root: string): Promise<void> {
     li.className = 'empty';
     li.textContent = 'Lista orașelor nu este disponibilă acum.';
     list.append(li);
+    return;
+  }
+  if (document.documentElement.dataset.ui) { // trial: the atlas is the start page
+    const box = document.createElement('div');
+    box.className = 'atlas';
+    list.replaceWith(box);
+    await buildAtlas(box, root, towns, null);
     return;
   }
   for (const t of towns) {

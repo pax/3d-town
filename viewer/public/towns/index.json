@@ -18,14 +18,14 @@
   {"id": "timisoara", "name": "Timișoara"},
   {"id": "ploiesti", "name": "Ploiești"},
   {"id": "craiova", "name": "Craiova"},
-  {"id": "sinaia", "name": "Sinaia", "draft": true, "related": ["bucegi"]},
-  {"id": "baia-mare", "name": "Baia Mare", "draft": true},
+  {"id": "sinaia", "name": "Sinaia", "related": ["bucegi"]},
+  {"id": "baia-mare", "name": "Baia Mare"},
   {"id": "herculane", "name": "Băile Herculane"},
   {"id": "braila", "name": "Brăila"},
   {"id": "galati", "name": "Galați"},
   {"id": "radauti", "name": "Rădăuți"},
   {"id": "onesti", "name": "Onești"},
-  {"id": "barlad", "name": "Bârlad", "draft": true},
+  {"id": "barlad", "name": "Bârlad"},
   {"id": "rasnov", "name": "Râșnov"},
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},
@@ -38,5 +38,5 @@
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
   {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
-  {"id": "suceava", "name": "Suceava", "draft": true}
+  {"id": "suceava", "name": "Suceava"}
 ]

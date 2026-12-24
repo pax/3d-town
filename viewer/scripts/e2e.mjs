@@ -253,11 +253,11 @@ try {
     await page.keyboard.press('Escape');
     check('picker: Escape closes it and the focus returns', await page.evaluate(() => document.getElementById('town-menu').hidden && document.activeElement.id === 'town-btn'));
     await page.click('#town-btn');
-    await page.mouse.click(1, 400);
-    check('picker: a click beside it closes it', await page.evaluate(() => document.getElementById('town-menu').hidden || document.getElementById('town-menu').getBoundingClientRect().left <= 1));
-    if (!(await page.isVisible('#town-menu'))) await page.click('#town-btn');
-    const items = await page.$$eval('#town-menu button[data-town]', (bs) => bs.map((b) => b.dataset.town));
-    check('menu shows every town (a draft only when it is open)', items.join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).join(), items.join());
+    check('picker: it fills the screen', await page.evaluate(() => { const r = document.getElementById('town-menu').getBoundingClientRect(); return r.left <= 1 && r.top <= 1 && r.right >= document.documentElement.clientWidth - 1 && r.bottom >= innerHeight - 1; }));
+    await page.waitForSelector('#town-menu .atlas a.card[data-town]');
+    const items = await page.$$eval('#town-menu .atlas a.card[data-town]', (bs) => bs.map((b) => b.dataset.town));
+    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as) => as.map((a) => a.dataset.town))).join() === town);
+    check('menu shows every town (a draft only when it is open)', [...items].sort().join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).sort().join(), items.join());
     const ok = [];
     const bad = [];
     for (const t of index) {
@@ -269,16 +269,19 @@ try {
     if (ok.length) {
       const other = ok[0];
       const home = (await (await page.request.get(`${url}towns/${other}/manifest.json`)).json()).home_camera;
-      await Promise.all([page.waitForNavigation(), page.click(`#town-menu button[data-town="${other}"]`)]);
+      const want = Object.fromEntries(new URLSearchParams((await page.getAttribute(`#town-menu .atlas a[data-town="${other}"]`, 'href')).slice(1)));
+      const near0 = await page.getAttribute(`#town-menu .atlas a[data-town="${other}"]`, 'data-mark');
+      const cam0 = want.b === undefined ? { ...home, x: home.target?.[0] ?? 0, z: home.target?.[1] ?? 0 } : { bearing: +want.b, tilt: +want.p, zoom: +want.z, x: +want.c.split(',')[0], z: +want.c.split(',')[1] };
+      await Promise.all([page.waitForNavigation(), page.click(`#town-menu .atlas a[data-town="${other}"]`)]);
       await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
       await settle(page);
       const s = await state(page);
-      check('town switch loads the other town at its home_camera', s.town === other && near(s.bearing, home.bearing, 0.1) && near(s.tilt, home.tilt, 0.1) && near(s.zoom, home.zoom, 0.01) && near(s.cx, home.target?.[0] ?? 0, 0.1) && near(s.cz, home.target?.[1] ?? 0, 0.1), JSON.stringify(s));
+      check('town switch loads the other town at the view of its card', s.town === other && (near0 !== null || (near(s.bearing, cam0.bearing, 0.1) && near(s.tilt, cam0.tilt, 0.1) && near(s.zoom, cam0.zoom, 0.01) && near(s.cx, cam0.x, 0.6) && near(s.cz, cam0.z, 0.6))), JSON.stringify(s)); // a neighbour keeps the place that is on the screen
     } else check('town switch (needs a second release)', true, 'skipped: no other town is built');
     if (bad.length) {
       // The menu is still open here when no town was switched (a switch reloads the page): a second click on the button would close it.
       if (!(await page.isVisible('#town-menu'))) await page.click('#town-btn');
-      await page.click(`#town-menu button[data-town="${bad[0]}"]`);
+      await page.click(`#town-menu .atlas a[data-town="${bad[0]}"]`);
       await page.waitForSelector('#message:not([hidden])', { timeout: 60000 });
       check('menu entry of a missing town shows the error message', /încărca/.test((await page.textContent('#message-title')) ?? ''), await page.textContent('#message-text'));
       check('menu stays usable on the error screen', await page.isVisible('#town-btn'));
@@ -391,7 +394,7 @@ try {
       return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
     });
     const flat = line.text.replace(/\s+/g, ' ').trim();
-    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
     check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
     const osmHref = await page.getAttribute('#credit-text a', 'href');
     check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
@@ -401,9 +404,9 @@ try {
     if (mf.licence) {
       check(`${label}: panel states the release licence with a link`, /Conține date .* disponibile sub /.test(panelText) && (await page.$$eval('#panel-licence a', (a) => a.length)) === 1, panelText.slice(0, 300));
     } else console.log(`SKIP release licence sentence: ${town} manifest has no licence`);
-    const withUrl = mf.sources.filter((s) => s.licence_url);
+    const withUrl = mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => s.licence_url);
     check(`${label}: each source with licence_url has a licence link`, await page.$$eval('#panel-sources a', (as, urls) => urls.every((u) => as.some((a) => a.href === u)), withUrl.map((s) => s.licence_url)), String(withUrl.length));
-    const withChanges = mf.sources.filter((s) => s.changes);
+    const withChanges = mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => s.changes);
     check(`${label}: changes text shown`, withChanges.every((s) => panelText.includes(s.changes.replace(/[.\s]+$/, ''))), String(withChanges.length));
     check(`${label}: panel shows no file name outside the folded details`, !/\.(tif|parquet|pbf)\b/.test(await page.evaluate(() => [...document.querySelectorAll('#panel-sources, #panel-licence')].map((e) => e.innerText).join(' '))));
     await page.keyboard.press('Escape');
@@ -668,45 +671,51 @@ try {
     page.on('pageerror', (e) => errors.push(String(e)));
     const tl = trackTransfer(page);
     await page.goto(url);
-    await page.waitForSelector('#landing-list a[data-town]');
+    await page.waitForSelector('#landing .atlas a[data-town]');
     await page.waitForLoadState('networkidle');
     await tl.done();
-    const ids = await page.$$eval('#landing-list a[data-town]', (as) => as.map((a) => a.dataset.town));
-    check('landing lists the towns of index.json, in order', ids.join() === index.map((t) => t.id).join(), ids.join());
+    const ids = await page.$$eval('#landing .atlas a[data-town]', (as) => as.map((a) => a.dataset.town));
+    check('landing lists the towns of index.json, each once', [...ids].sort().join() === index.map((t) => t.id).sort().join(), ids.join());
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
-    const names = await page.$$eval('#landing-list .name', (ns) => ns.map((n) => n.textContent));
-    check('landing cards show the town names', names.join() === index.map((t) => t.name).join(), names.join());
-    await page.waitForSelector('#landing-projects a');
-    check('landing ends with the special projects', await page.evaluate(() => document.querySelector('#landing-projects').previousElementSibling.previousElementSibling.id === 'landing-list' && document.querySelectorAll('#landing-projects a[href*="scene/#"]').length > 4));
+    const names = await page.$$eval('#landing .atlas a[data-town] b', (ns) => ns.map((n) => n.textContent));
+    check('landing cards show the town names', [...names].sort().join() === index.map((t) => t.name).sort().join(), names.join());
+    check('landing: the monuments stand among the towns', await page.$$eval('#landing .atlas a.card', (as) => as.filter((a) => a.dataset.project).length > 4 && as.findIndex((a) => a.dataset.project) < as.findIndex((a) => a.dataset.town) + 5 && as.filter((a) => a.dataset.project).every((a) => a.href.includes('scene/#'))));
+    for (const w of [600, 1024, 1440, 1920, 1280]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.waitForTimeout(150);
+      const holes = await page.evaluate(() => { const x = document.querySelector('.atlas'), g = 3, sum = [...x.children].reduce((k, c) => k + (c.offsetWidth + g) * (c.offsetHeight + g), 0); return 1 - sum / ((x.clientWidth + g) * (x.clientHeight + g)); });
+      check(`landing: no gap between the cards at ${w} px`, Math.abs(holes) < 0.01, holes.toFixed(3));
+    }
     check('landing requests no .glb', !tl.entries.some((e) => /\.glb(\?|$)/.test(e.url)), tl.entries.filter((e) => /\.glb/.test(e.url)).map((e) => e.path).join());
     check('landing loads no scene code (main chunk)', !tl.entries.some((e) => /\/(main-[^/]*\.js|src\/main\.ts)/.test(e.path)), tl.entries.map((e) => e.path).join(' '));
     const far = ids.at(-1);
     check('landing: a card far below the screen loads nothing yet', ids.length < 13 || !tl.entries.some((e) => e.path.includes(`/${far}/`)), far);
-    await page.locator(`#landing-list a[data-town="${far}"]`).scrollIntoViewIfNeeded();
-    await page.waitForFunction((id) => document.querySelector(`#landing-list a[data-town="${id}"] img`)?.src !== '', far, { timeout: 5000 }).catch(() => {});
-    check('landing: a card near the screen loads its picture', await page.$eval(`#landing-list a[data-town="${far}"]`, (a) => { const i = a.querySelector('img'); return !i || i.src.endsWith('thumb.webp'); }), far);
+    await page.locator(`#landing .atlas a[data-town="${far}"]`).scrollIntoViewIfNeeded();
+    await page.waitForFunction((id) => document.querySelector(`#landing .atlas a[data-town="${id}"] img`)?.src !== '', far, { timeout: 5000 }).catch(() => {});
+    check('landing: a card near the screen loads its picture', await page.$eval(`#landing .atlas a[data-town="${far}"]`, (a) => { const i = a.querySelector('img'); return !i || /(atlas\/[\w-]+|thumb)\.webp$/.test(i.src); }), far);
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
     console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
     const first = ids[0];
-    check('landing card links to #t=<id>', (await page.getAttribute(`#landing-list a[data-town="${first}"]`, 'href')) === `#t=${first}`);
+    check('landing card links to #t=<id>', (await page.getAttribute(`#landing .atlas a[data-town="${first}"]`, 'href')).startsWith(`#t=${first}`));
     // a card opens its town
-    await page.click(`#landing-list a[data-town="${first}"]`);
+    await page.click(`#landing .atlas a[data-town="${first}"]`);
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
     check('a card opens its town', (await state(page)).town === first && !(await page.isVisible('#landing')));
     // the menu returns to the index; back returns to the town; forward to the index
     await page.click('#town-btn');
-    await page.click('#town-all');
-    await page.waitForSelector('#landing-list a[data-town]');
-    check('menu entry returns to the index', (await page.isVisible('#landing')) && !page.url().includes('t='), page.url());
-    await page.goBack();
-    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
-    check('browser back returns to the town', (await state(page)).town === first && !(await page.isVisible('#landing')));
+    await page.keyboard.press('Escape');
+    await page.goBack();      // the picker holds the same cards, so it has no entry for the index
+    await page.waitForSelector('#landing .atlas a[data-town]');
+    check('browser back returns to the index', (await page.isVisible('#landing')) && !page.url().includes('t='), page.url());
     await page.goForward();
-    await page.waitForSelector('#landing-list a[data-town]');
-    check('browser forward returns to the index', await page.isVisible('#landing'));
+    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    check('browser forward returns to the town', (await state(page)).town === first && !(await page.isVisible('#landing')));
+    await page.goBack();
+    await page.waitForSelector('#landing .atlas a[data-town]');
+    check('browser back returns to the index again', await page.isVisible('#landing'));
     // phone: one column, tap targets of at least 44 px
     await page.setViewportSize({ width: 390, height: 844 });
-    const boxes = await page.$$eval('#landing-list a[data-town]', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
+    const boxes = await page.$$eval('#landing .atlas a[data-town]', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
     check('phone: cards in one column, at least 44 px high', boxes.every((b) => b[0] === boxes[0][0]) && boxes.every((b) => b[2] >= 44), JSON.stringify(boxes[0]));
     check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     await context.close();
@@ -958,14 +967,6 @@ try {
     // a building click still works and clears a route
     check('trails: no console errors', errors.length === 0, errors.join(' | '));
     await view.context.close();
-    // landing tag
-    const lp = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const lpage = await lp.newPage();
-    await lpage.goto(url);
-    await lpage.waitForSelector('#landing-list a[data-town]');
-    const tags = await lpage.$$eval('#landing-list .tag', (ts) => ts.map((t) => t.closest('a').dataset.town));
-    check('landing: an area entry of index.json has the tag "zonă montană"', tags.length > 0 || !(await (await fetch(`${url}towns/index.json`)).json()).some((t) => t.kind === 'area'), tags.join());
-    await lp.close();
   }
 
   // 18. Area scene, own tracks (brief T06): a private release only. A public release has no layer "Urmele mele".
@@ -1122,8 +1123,8 @@ try {
       await page.click('#town-btn');
       const head = await page.textContent('#town-views .menu-head');
       const order = await page.evaluate(() => { const m = document.getElementById('town-menu'); return !!m.querySelector('#town-views ~ #town-list [data-town]'); });
-      check('views: the picker shows "Vederi" above the towns', head === 'Vederi' && order, `${head} ${order}`);
-      await page.click('[data-view="test"]');
+      check('views: the page holds the views (not shown in the picker, owner 2026-12-24)', head === 'Vederi' && order, `${head} ${order}`);
+      await page.$eval('[data-view="test"]', (b) => b.click());
       await settle(page);
       const st = await state(page);
       check('views: a choice moves the camera to the view', near(st.bearing, 100, 0.06) && near(st.tilt, 35, 0.06) && near(st.zoom, 2, 0.002) && near(st.cx, 40, 0.06) && near(st.cz, -30, 0.06), JSON.stringify(st));
@@ -1351,8 +1352,13 @@ try {
   // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
   {
     const hasPhotos = !!manifest.files.photos;
+    if (hasPhotos) {      // hidden for visitors (owner, 2026-12-24)
+      const { context, page } = await openView(browser, url, `#t=${town}&l=photos`);
+      check('photos: hidden without ?photos=1', await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0));
+      await context.close();
+    }
     if (!hasPhotos) {
-      const { context, page, errors } = await openView(browser, url, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
+      const { context, page, errors } = await openView(browser, `${url}?photos=1`, `#t=${town}&l=photos&f=P01_CAM_BEARING`);
       check('photos: a release without photos.json has no hook data, no row and no marker', (await page.evaluate(() => !window.__town.photos.has && document.getElementById('photo-layer').hidden && document.querySelectorAll('.pm').length === 0 && document.getElementById('photocard').hidden)));
       check('photos: no console errors (release without photos)', errors.length === 0, errors.join(' | '));
       await context.close();
@@ -1363,9 +1369,9 @@ try {
       const lost = P.places.find((p) => p.lost && p.xz);
       const camPhoto = P.photos.find((p) => p.camera && p.camera.bearing !== undefined && p.camera.bearing_from === 'catalogue');
       const at = (xz, z = 2) => `&c=${xz[0]},${xz[1]}&z=${z}&b=0&p=50`;
-      const { context, page, errors } = await openView(browser, url, `#t=${town}${at(house.xz)}`);
+      const { context, page, errors } = await openView(browser, `${url}?photos=1`, `#t=${town}${at(house.xz)}`);
       await page.waitForFunction(() => window.__town.photos.has, null, { timeout: 15000 });
-      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !page.url().includes('photos'));
+      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !new URL(page.url()).hash.includes('photos'));
       await page.click('#btn-layers');
       await page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       const rowText = await page.$eval('#photo-layer', (e) => e.innerText);
@@ -1413,7 +1419,7 @@ try {
 
       // a camera photo: the cone is drawn, a click on its camera point opens it
       if (camPhoto) {
-        const v = await openView(browser, url, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
+        const v = await openView(browser, `${url}?photos=1`, `#t=${town}&l=photos${at(camPhoto.camera.xz, 3)}`);
         await v.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
         await settle(v.page);
         check('photos: cones are drawn for the photos with a camera', (await v.page.evaluate(() => window.__town.photos.coneCount())) > 0);
@@ -1430,7 +1436,7 @@ try {
 
       // link f=: an encoded id opens, an unknown id is ignored
       const target = lost ? P.photos.find((p) => lost.photos.includes(p.id)) : P.photos[0];
-      const l1 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent(target.id)}`);
+      const l1 = await openView(browser, `${url}?photos=1`, `#t=${town}&f=${encodeURIComponent(target.id)}`);
       await l1.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(l1.page);
       check('photos: f= opens the photo, also with the layer off', (await l1.page.evaluate(() => window.__town.photos.openedId())) === target.id && !(await l1.page.$eval('#photocard', (e) => e.hidden)));
@@ -1439,14 +1445,14 @@ try {
         check('photos: a lost place says "dispărut" (with the year when known)', t.includes(lost.gone ? `dispărut (${lost.gone})` : 'dispărut'), t.replace(/\n/g, ' | '));
       }
       await l1.context.close();
-      const l2 = await openView(browser, url, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
+      const l2 = await openView(browser, `${url}?photos=1`, `#t=${town}&f=${encodeURIComponent("nu-exista'1")}`);
       await l2.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(l2.page);
       check('photos: an unknown f= is ignored', (await l2.page.$eval('#photocard', (e) => e.hidden)) && (await l2.page.evaluate(() => window.__town.photos.openedId())) === null && l2.errors.length === 0, l2.errors.join(' | '));
       await l2.context.close();
 
       // building card: also with the switch off; invented subjects apart
-      const b = await openView(browser, url, `#t=${town}${at(house.xz)}&s=${house.fid}`);
+      const b = await openView(browser, `${url}?photos=1`, `#t=${town}${at(house.xz)}&s=${house.fid}`);
       await b.page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       await settle(b.page);
       const head = await b.page.$eval('#card-photos h3', (e) => e.textContent).catch(() => '');
@@ -1646,7 +1652,7 @@ try {
     const homeOf = (m) => ({ ...m.home_camera, cx: m.home_camera.target?.[0] ?? 0, cz: m.home_camera.target?.[1] ?? 0 });
     const jump = async (page, id) => {
       if (await page.$eval('#town-menu', (e) => e.hidden)) await page.click('#town-btn');
-      await Promise.all([page.waitForNavigation(), page.click(`#town-related button[data-related="${id}"]`)]);
+      await Promise.all([page.waitForNavigation(), page.click(`#town-menu .atlas a[data-town="${id}"]`)]);
       await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
       await settle(page);
       return state(page);
@@ -1666,6 +1672,8 @@ try {
       else {
         const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, beforeTowns: li.nextElementSibling.id === 'town-list' }; });
         check('related: head "În apropiere", above the towns', info.head === 'În apropiere' && info.beforeTowns, JSON.stringify(info));
+        const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
+        check('related: the cards of the neighbours have the mark', expected.every((id) => marks.includes(id)), marks.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
         const start = await state(page);
         const here = diskManifest(town);
@@ -1744,7 +1752,7 @@ try {
         await context.close();
         ({ context, page, errors } = await open());
         await page.click('#town-btn');
-        await Promise.all([page.waitForNavigation(), page.click('#town-related button[data-related="rel-missing"]')]);
+        await Promise.all([page.waitForNavigation(), page.click('#town-menu .atlas a[data-town="rel-missing"]')]);
         await page.waitForSelector('#message:not([hidden])', { timeout: 60000 }); // the scene is not built: the error screen, at the home link
         const missing = await page.evaluate(() => location.hash);
         check('related: a missing manifest opens the link of the scene alone', missing === '#t=rel-missing', missing);

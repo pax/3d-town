@@ -175,13 +175,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string): HTMLE
 /** Layer title and the Romanian label; without a label, the layer title only (contract v2.25). */
 export const kindText = (f: Pick<LayerFeature, 'kind_label'>, layer: Pick<LayerDef, 'title'>): string => (f.kind_label ? `${layer.title} · ${f.kind_label}` : layer.title);
 
+/** Fields of the LMI register that the cards do not show (owner, 2026-12-24). The data file keeps them, and the address line of a building still uses `Adresă`. */
+const LMI_HIDDEN = new Set(['Adresă', 'Datare', 'Grupa', 'Categorie', 'Tip', 'Destinație']);
+
 /** The title, kind, fields, quality and link of one feature, as DOM. `withTitle` false: the caller made the title. */
 export function featureBody(f: LayerFeature, layer: LayerDef, big: boolean): HTMLElement {
   const box = el('div');
   box.className = 'feat';
   const head = el(big ? 'h2' : 'strong', f.title);
   box.append(head);
-  const addr = big ? validAddress(f.fields['Adresă']) : null;      // brief 92: a pin card shows a valid address under the title
+  const addr = big && layer.id !== 'lmi' ? validAddress(f.fields['Adresă']) : null;      // brief 92: a pin card shows a valid address under the title
   if (addr) {
     const p = el('p', addr);
     p.id = 'pin-addr';
@@ -189,7 +192,7 @@ export function featureBody(f: LayerFeature, layer: LayerDef, big: boolean): HTM
   }
   box.append(el('p', kindText(f, layer)));
   const dl = el('dl');
-  for (const [k, v] of Object.entries(f.fields)) if (!(addr && k === 'Adresă')) dl.append(el('dt', k), el('dd', v));
+  for (const [k, v] of Object.entries(f.fields)) if (!(addr && k === 'Adresă') && !(layer.id === 'lmi' && LMI_HIDDEN.has(k))) dl.append(el('dt', k), el('dd', v));
   if (dl.children.length) box.append(dl);
   if (!f.lines) box.append(el('p', qualityText(f)));      // a polygon has no point quality
   const href = safeHttp(f.url);
