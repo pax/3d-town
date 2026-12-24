@@ -47,4 +47,4 @@ eubucco_fill_skip:
     "579b8e8d86f847eb-0": "a car park"
 
 # Aerial stage (brief 50).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}   # ground_photo: the orthophoto ground layer, off at opening (contract v2.39, v2.40)

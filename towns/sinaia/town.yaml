@@ -67,4 +67,4 @@ eubucco_fill_skip:
     "f23d6c87702147f2-0": "a path at Peleș"
 
 # Aerial stage (brief 50).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}   # ground_photo: the orthophoto ground layer, off at opening (contract v2.39, v2.40)
