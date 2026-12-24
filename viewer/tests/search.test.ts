@@ -82,6 +82,10 @@ describe('index', () => {
     expect(whereOnMap([0, -500])).toBe('500 m N de centrul hărții');
     expect(whereOnMap([-400, 400])).toBe('570 m SV de centrul hărții');
   });
+  it('puts a building with the exact name before a shop with the same name', () => {
+    const e = [makeEntry('Rompetrol', 'Aleea', 'poi', { fid: 7, group: null }), makeEntry('Rompetrol', 'Nume', 'name', { fid: 8, group: null })];
+    expect(search(e, 'rompetrol').map((h) => h.kind)).toEqual(['name', 'poi']);
+  });
   it('indexes only the layers that are on; a feature without a building opens its pin', () => {
     const def = { id: 'l', title: 'Muzee', features: [
       { id: 'a', title: 'Muzeul Țării Bârsei', fid: 1 }, { id: 'c', title: 'Muzeul liber' },

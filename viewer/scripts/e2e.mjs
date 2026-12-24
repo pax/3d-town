@@ -1391,6 +1391,7 @@ try {
   }
   // 18b. A small building is not in the overview: the first search must select it, before and after its tile loads (audit 2026-12-24, item 1).
   if (manifest.tiles) {
+    const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const { context, page, errors } = await openView(browser, url, `#t=${town}&l=`);
     await settle(page);
     const names = Object.entries(buildingsFile).filter(([, b]) => b.name && b.tile && !b.parent && b.kind === 'building').map(([k, b]) => [Number(k), b.name]);
