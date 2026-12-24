@@ -44,7 +44,7 @@ credit, which Section 3(a)(4) requires.
    sample), so about 30 MB for Brașov and 110 MB for all nine towns.
 2. **Pin.** Write the window under `sources/aerial/<town>/` and register it through `fetch.pin` (URL, date, sha256,
    licence). The build reads only the pinned file.
-3. **Align.** Fit one shift (east, north) for each 500 m tile: move the OSM outlines over a grid of ±5 m in 0.25 m steps
+3. **Align.** The fit uses the building outlines as they are before the landmark, sign and mesh replacements (brief 129), so that a model edit does not move it. The lightness ranks and the neighbour votes of the roof colour use the same buildings. Fit one shift (east, north) for each 500 m tile: move the OSM outlines over a grid of ±5 m in 0.25 m steps
    and keep the shift with the strongest mean image gradient along the outlines (method of brief 34). Measured on the
    0.5 m service: Brașov +1.75 m east, -0.75 m north (gradient ratio 1.19 against no shift). Cluj: the fit is flat
    (ratio 1.04); the overlay shows the outlines on the roofs at zero shift within 1 to 2 m by eye. **Trust rule:** use

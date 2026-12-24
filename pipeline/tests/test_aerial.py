@@ -666,3 +666,22 @@ def test_a_fixed_neutral_gain_gives_two_scenes_the_same_colours():
     fixed = [aerial.grade_neutral(s, np.ones(s.shape[:2], bool), [1.2, 1.1, 1.3])[0][:20] for s in scenes]
     assert not np.array_equal(own[0], own[1])
     assert np.array_equal(fixed[0], fixed[1])
+
+
+def test_a_landmark_edit_moves_neither_the_shift_nor_other_roofs():
+    """Project audit 2026-12-24, item 5: the fit, the field, the ranks and the votes use the buildings before the replacement."""
+    o, polys, e0, n0 = _drift_image(lambda x: 1.0 if x < 40 else 3.0)
+
+    def run(replaced):
+        stable = [Building(fid=k, osm=f"way/{k}", poly=p, height_m=9.0) for k, p in enumerate(polys, start=1)]
+        hall = Building(fid=replaced[0] + 1, osm="way/hall", poly=box(-60, -60, 40, 40), kind="landmark", model=object())
+        finished = [b for i, b in enumerate(stable) if i not in replaced] + [hall]
+        stats = aerial.apply_roof_colour(finished, e0, n0, "t-stable", ortho=o, stable=stable)
+        assert hall.aerial is None and stats["buildings"] == len(finished) - 1
+        return stats, {b.osm: (b.aerial.method, b.aerial.family, b.aerial.rank) for b in finished if b.aerial}
+
+    s1, roofs1 = run(range(0, 1))
+    s2, roofs2 = run(range(20, 60))
+    assert s1.get("shift_field") and (s1["shift_m"], s1["fit"], s1["shift_field"]) == (s2["shift_m"], s2["fit"], s2["shift_field"])
+    common = roofs1.keys() & roofs2.keys()
+    assert len(common) > 90 and all(roofs1[k] == roofs2[k] for k in common)

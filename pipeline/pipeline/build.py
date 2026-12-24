@@ -415,6 +415,10 @@ def _build_town(town_yaml, out_dir, cfg):
         c = b.poly.representative_point()
         b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x, c.y)) <= core_r)
 
+    # The aerial stages fit and rank on the buildings as they are before the landmark, sign and mesh replacements, so that a model
+    # edit does not move the shift or recolour other roofs (project audit 2026-12-24, item 5). The results go to the finished buildings.
+    stable = list(buildings)
+
     buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"])
 
@@ -429,7 +433,7 @@ def _build_town(town_yaml, out_dir, cfg):
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"))
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"), stable=stable)
     if "eubucco_fill_roofs" in cfg:      # brief 113: an irregular fill outline loses the flat tag only under a trusted tile colour
         for b in buildings:
             if b.osm is None and b.source and b.aerial and b.aerial.method == "trusted" and b.aerial.family in ("red", "brown"):
@@ -567,7 +571,7 @@ def _build_town(town_yaml, out_dir, cfg):
         cfg["_layers"] = cfg["_layers_fn"]()
 
     # 7. export
-    ortho = _ground_photo(cfg, buildings, e0, n0)
+    ortho = _ground_photo(cfg, stable, e0, n0)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2), "crs": crs}
     manifest = write_release(out_dir, cfg, origin, layers, buildings, credit, instances=(aerial_extra or {}).get("instances"), tint=(aerial_extra or {}).get("tint"), ortho=ortho)
@@ -749,7 +753,7 @@ def _town_ground_px(size_m):
     return 0.5 if max(size_m if isinstance(size_m, (list, tuple)) else [size_m]) <= 2000 else 1.0      # size_m may be a pair (a rectangle, v2.38)
 
 
-def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None, sea=None):
+def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
     """The ground photo (`aerial: {ground_photo: true}`): area scene (brief T07 part C) or town scene, schema 1 or 2 (brief 102). Return None without the switch."""
     ortho = None
     sw = cfg.get("aerial") or {}
@@ -765,7 +769,8 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None, sea=None):
             raise ValueError(f"aerial.ground_shift must be true, false or field, not {mode!r}")
         field = None
         if mode:      # brief T07 part D: the image meets the OSM outlines (one mean shift of the trusted fits at three places)
-            rings = [shapely.Polygon(b.poly.exterior).exterior for b in buildings]
+            rings = [shapely.Polygon(p.exterior).exterior for b in stable      # the outlines before the landmarks
+                     for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
             groups = aerial_mod.ground_shift(aerial_mod.Ortho(aerial_mod.source_id(cfg)), e0, n0, rings) if len(rings) >= 3 else []
             for g in groups:
                 log.info("ortho shift check: %s", json.dumps(g))
@@ -773,7 +778,7 @@ def _ground_photo(cfg, buildings, e0, n0, overview=None, tiling=None, sea=None):
             shift = (dx, dy)
             log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
             if mode == "field":      # brief 109: a slow shift field replaces the one shift, which stays in `shift_m`
-                outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in buildings
+                outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in stable
                             for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
                 field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, cfg["size_m"])
         open_water = None
@@ -814,7 +819,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
                                         None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()),
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
-    ortho = _ground_photo(cfg, buildings, e0, n0, overview, tiling, sea)
+    ortho = _ground_photo(cfg, stable, e0, n0, overview, tiling, sea)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
     origin = {"lon": lon0, "lat": lat0, "east": round(e0, 2), "north": round(n0, 2), "elevation": round(elevation0, 2),
               "crs": cfg.get("crs", "EPSG:3844")}
