@@ -15,4 +15,4 @@ eubucco_transfer: true   # one-to-one match of untagged outlines is 9 % (under 9
 eubucco_fill: true       # 92 % of the EUBUCCO area in the scene has no OSM building (measured, brief 98): without fill the village is empty. Fill alone gives flat roofs
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs; without it 314 of 336 roofs are flat slabs
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

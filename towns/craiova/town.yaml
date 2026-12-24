@@ -16,4 +16,4 @@ eubucco_fill: true       # 16.7 % of the EUBUCCO area in the window has no OSM b
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 
 # Aerial stage (brief 50).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
