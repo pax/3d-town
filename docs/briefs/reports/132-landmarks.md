@@ -29,7 +29,7 @@ The station was in OSM and in the release. The release named its parts "Constan»
 - `pytest`, all files in four parts: 1,003 passed, 31 skipped, 0 failed. (The last station commit changed YAML, `town.yaml` and the spec; `test_landmarks_132.py` ran again after it: 36 passed.)
 - Two builds: Sinaia and Alba Iulia give the same bytes; only `built` in the manifest differs. The port was not built twice.
 - e2e: Sinaia 227 PASS, Alba Iulia 217 PASS, port 254 PASS. 0 FAIL. The first Sinaia run had one console error on a tile while I rebuilt the release under it; the repeat run passed.
-- First view: Sinaia 2.93 MB of 3 MB (about 0.1 MB more than live, estimated), Alba Iulia 2.69 MB.
+- First view: Sinaia 2.93 MB of 3 MB (about 0.1 MB more than live, estimated), Alba Iulia 2.69 MB, port 4.06 MB of 8 MB (area limit).
 - Heights of the other buildings: equal in all three towns.
 - Colours, Sinaia: no other building changed. Alba Iulia: no other building changed.
 - Colours, port: 732 roofs differ from the live release; see fault 1.
