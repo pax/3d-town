@@ -191,3 +191,11 @@ html[data-font] #town-btn { font-family: var(--tf); font-weight: var(--tw); lett
 html[data-font] .atlas b { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); font-size: calc(20px * var(--tz)); } html[data-font] .atlas :is(.w, .t) b { font-size: calc(25px * var(--tz)); } html[data-font] .atlas .b b { font-size: calc(33px * var(--tz)); }
 #font-pick { position: fixed; z-index: 90; left: 50%; bottom: 16px; translate: -50% 0; display: flex; background: #fff; box-shadow: 0 2px 10px #0005; } #font-pick button { all: unset; cursor: pointer; padding: 10px 13px; font: 600 13px/1 system-ui, sans-serif; color: #222; white-space: nowrap; } #font-pick button[aria-pressed=true] { background: #222; color: #fff; }
 html.landing[data-font] body > #font-pick { display: flex !important; } @media (max-width: 620px) { #font-pick button { padding: 10px 8px; font-size: 11px; } }
+
+/* the information page: full screen, the shared page of the monuments in it */
+html[data-ui] #panel { display: block; padding: 0; background: #eceee8; } html[data-ui] #panel .panel-body { max-width: none; height: 100%; border-radius: 0; background: none; padding: 26px max(20px, env(safe-area-inset-right)) 50px max(20px, env(safe-area-inset-left)); }
+html[data-ui] #panel .panel-body :is(p, details) { color: inherit; } html[data-ui] #panel .panel-body .about-page ul { padding: 0; font-size: 15px; }
+html[data-ui] #panel #panel-close { z-index: 1; top: 14px; right: 22px; width: 44px; height: 44px; font-size: 30px; color: #2b1a14; }
+html[data-ui] #panel .about-page :is(h1, h2) { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); } html[data-ui] #panel .about-page h1 { font-size: calc(34px * var(--tz)); margin-top: 0; } html[data-ui] #panel .about-page h2 { font-size: calc(21px * var(--tz)); margin: 0 0 10px; }
+html[data-ui] #panel[hidden] { display: none; }
+html[data-ui]:has(#panel:not([hidden])) #font-pick { display: none; }

@@ -1423,8 +1423,12 @@ async function start(): Promise<void> {
 
   // ---- credits ----
   const panel = $('panel');
+  let page: Promise<void> | null = null; // the shared information page (experiments/scene/site/about.js), loaded at the first opening
   const openPanel = (): void => {
     panel.hidden = false;
+    page ??= import(/* @vite-ignore */ new URL(`${root.replace(/towns\/$/, 'scene/')}about.js`, location.href).href)
+      .then((x: { renderAbout: (box: HTMLElement, o: { own: HTMLElement }) => void }) => x.renderAbout($('panel-page'), { own: $('panel-own') }))
+      .catch((e) => { page = null; console.warn('information page:', e); }); // the sources of this map stay visible
     $('panel-close').focus();
   };
   const link = (text: string, href: string): HTMLAnchorElement => {
@@ -1458,6 +1462,7 @@ async function start(): Promise<void> {
     if (safe(m.licence_url)) p.append(link('Textul licenței', m.licence_url));
     p.hidden = false;
   }
+  $('panel-title').textContent = `Harta aceasta: ${m.name}`;
   const list = $('panel-sources');
   for (const s of sources) {
     const li = document.createElement('li');
