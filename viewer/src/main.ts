@@ -688,6 +688,8 @@ async function start(): Promise<void> {
   }
 
   // ---- selection and card ----
+  /** The building that the map made room for, until the user moves the map. */
+  let revealed: number | null = null;
   let highlight: Group | null = null;
   /** The pieces of the selection: every piece of the selected group, or the one selected building. */
   const selectionFids = (): number[] | null => (state.group ? (groups.get(state.group)?.fids ?? null) : state.selected === null ? null : [state.selected]);
@@ -716,6 +718,7 @@ async function start(): Promise<void> {
     }
     renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
+    revealed = reveal && fid !== null ? fid : null;
     if (reveal && fid !== null) revealAboveCard(fid, reveal !== 'jump');
     updateLocate();
     requestRender();
@@ -820,6 +823,11 @@ async function start(): Promise<void> {
     cam.set(from);
     cam.animateTo(to, 450);
   }
+  // On the phone the card grows when its details arrive (info.json): make room again, unless the user has moved the map since.
+  new ResizeObserver(() => {
+    if (phoneLayout.matches && revealed !== null && revealed === state.selected && !$('card').hidden) requestAnimationFrame(() => revealed !== null && revealAboveCard(revealed));
+  }).observe($('card'));
+  for (const type of ['pointerdown', 'wheel'] as const) canvas.addEventListener(type, () => (revealed = null), { capture: true, passive: true });
   $('card-locate').addEventListener('click', () => {
     if (state.selected !== null) revealAboveCard(state.selected);
   });

@@ -11,7 +11,9 @@ const isArea = manifest.kind === 'area'; // an area scene has its own home view 
 /** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
-const buildingCentre = isArea ? `${median(centres.map((c) => c[0])).toFixed(1)},${median(centres.map((c) => c[1])).toFixed(1)}` : '0,0';
+const middle = [median(centres.map((c) => c[0])), median(centres.map((c) => c[1]))];
+const nearest = centres.reduce((a, c) => (Math.hypot(c[0] - middle[0], c[1] - middle[1]) < Math.hypot(a[0] - middle[0], a[1] - middle[1]) ? c : a), centres[0] ?? [0, 0]); // the middle itself can be water (Mamaia: the lake)
+const buildingCentre = isArea ? `${nearest[0].toFixed(1)},${nearest[1].toFixed(1)}` : '0,0';
 const { server, url } = await startServer(Number(process.env.PORT ?? 5198));
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
@@ -91,7 +93,7 @@ try {
     const href = page.url();
     check('hash holds the state, the building as OSM reference', /s=(way|node|relation)\/\d+/.test(href) && /o=method/.test(href), href);
     check('selection is the clicked building', before.selected === fid, `selected=${before.selected}`);
-    check('bearing changed by keys', near(before.bearing, manifest.home_camera.bearing + 15, 0.5), `bearing=${before.bearing}`);
+    check('bearing changed by keys', near(before.bearing, (manifest.home_camera.bearing + 15) % 360, 0.5), `bearing=${before.bearing}`);
 
     await page.reload();
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
