@@ -34,5 +34,9 @@
   {"id": "viscri", "name": "Viscri"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
-  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"}
+  {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
+  {"id": "sinaia", "name": "Sinaia"},
+  {"id": "baia-mare", "name": "Baia Mare"},
+  {"id": "barlad", "name": "Bârlad"},
+  {"id": "suceava", "name": "Suceava"}
 ]

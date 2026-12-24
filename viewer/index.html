@@ -185,5 +185,12 @@
 
   <script type="module" src="/src/boot.ts"></script>
   <div id="sheet" aria-hidden="true"></div>
+  <nav id="font-pick" aria-label="Probă: fontul titlurilor"></nav>
+  <script>{ // trial: the title font
+    const R = document.documentElement, bar = document.getElementById('font-pick');
+    const set = (k) => { R.dataset.font = k; const u = new URL(location.href); u.searchParams.set('font', k); history.replaceState(null, '', u); for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
+    for (const [k, n] of [['bricolage', 'Bricolage'], ['shoulders', 'Shoulders'], ['young', 'Young Serif'], ['unbounded', 'Unbounded'], ['figtree', 'Figtree']]) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = n; b.onclick = () => set(k); bar.append(b); }
+    set(new URLSearchParams(location.search).get('font') || 'bricolage');
+  }</script>
 </body>
 </html>

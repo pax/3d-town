@@ -6,10 +6,10 @@ import { relatedOf, type IndexEntry } from './related';
 /** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
 export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['m:cetatea-fagaras', 'b'], ['sighisoara', 't'], ['brasov', 'w'], ['constanta-port', 'w'], ['m:biertan', 'b'], ['iasi', 'w'], ['m:cazino-constanta', 'w'], ['m:tampa', 't'],
-  ['sibiu', 'b'], ['bucegi', 'w'], ['cluj', 't'], ['m:cetatea-rasnov', 'w'], ['hunedoara', 'b'], ['oradea', ''], ['timisoara', ''], ['fagaras', 'w'], ['m:cetatuia-brasov', 'w'],
-  ['onesti', 't'], ['fagaras-mountains', 'w'], ['constanta', ''], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''], ['sinaia', 'w'], ['galati', 'w'], ['braila', ''],
+  ['sibiu', 'b'], ['bucegi', 'w'], ['cluj', 't'], ['m:cetatea-rasnov', 'w'], ['hunedoara', 'b'], ['suceava', 'w'], ['oradea', ''], ['timisoara', ''], ['fagaras', 'w'], ['m:cetatuia-brasov', 'w'],
+  ['onesti', 't'], ['fagaras-mountains', 'w'], ['constanta', ''], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''], ['sinaia', 'w'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''],
   ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['mamaia', ''], ['m:scanari', ''], ['rasnov', ''], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['poiana-brasov', ''],
-  ['brasov-trasee', ''], ['brasov-mtb', ''], ['petromidia', ''], ['herculane', ''], ['ploiesti', ''], ['barlad', ''], ['baia-mare', 't'],
+  ['brasov-trasee', ''], ['brasov-mtb', ''], ['petromidia', ''], ['herculane', ''], ['ploiesti', ''], ['baia-mare', 't'],
 ];
 
 /** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. Returns when the cards stand; pictures and facts load near the screen. */
