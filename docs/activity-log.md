@@ -477,6 +477,13 @@
 - **Hard:** the orthophoto on at opening gives a first view of 6.71 MB (limit 3 MB), so it is off. `sources.lock.json` conflicted with brief 126: both sides only added entries, and both stay.
 - **Decided:** the college and one block height (18.4 to 28 m) are measured from Google Earth screenshots of the owner; both are tagged and removable.
 
+### 2026-12-24 — New design, Bran, Suceava, and the Christmas show-off (overseer; Sonnet for the scenes)
+
+- **Done:** One atlas page (`viewer/src/atlas.ts`) is the start page and the place picker: towns and monuments mixed, 49 cards, no gaps, double size for the better models. Each scene opens at the view of its card (`CAMERA` in the same file; pictures by `viewer/scripts/atlas-pics.mjs`). White titles in Bricolage Grotesque, light symbols without boxes. One information page for the maps and the monuments (`experiments/scene/site/about.js`), usage first. Brief 127: Castelul Bran (371 page checks). Brief 128: the Suceava fortress page (367 checks) and the town, 2000 m, 3,400 buildings, first view 2.75 MB.
+- **Hidden for the show-off:** the historical photos of Brașov (`?photos=1` shows them) and six fields of the LMI card (Adresă, Datare, Grupa, Categorie, Tip, Destinație). The data files keep both.
+- **Hard:** the first version of the hidden photo layer broke the placement tool (`?place=photos`); the full e2e run found it. Two sessions of pictures failed because a source edit reloaded the dev server during the render: do not edit the source while a render runs.
+- **Decided:** the owner chose each point of the design in seven rounds. The four other title fonts stay in the repository behind `?fonts=1`. The viewpoints of a town have no place on the page now. `brasov-mtb` stays: the site is behind a password and the circle is closed (owner). Bran: the scale is ±10 %, and the licence of the source video is not checked.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
