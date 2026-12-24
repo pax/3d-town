@@ -520,3 +520,4 @@ Frame: area 3,884.1 m², `a` +72.20°, centroid (−261.67, −283.32). `u` to b
 | Side and rear windows | | assumed; the two photos show the front only |
 
 The rear and the long sides have no photo in this brief. The orthophoto and the OSM parts give their mass and roofs.
+The floor is fixed at 7.0 m above the lowest outline point: the terrain model has a false hill under the building (8.9 m of relief).

@@ -92,14 +92,14 @@ catedrala_mitropolitana:
     - {id: drum.stripe1, type: turned, c: [-5.6, -0.35], n: 8, rings: [[6.52, 46.0], [6.52, 46.8]], color: "#D9B36E"}
     - {id: drum.cornice, type: turned, c: [-5.6, -0.35], n: 8, rings: [[7.2, 49.0], [7.2, 50.4]], color: "#E6D7B4"}
     - {id: spire, type: turned, c: [-5.6, -0.35], n: 8, rings: [[7.1, 50.4], [5.6, 54.0], [1.5, 73.5]], color: "#788450"}
-    - {id: spire.mark0, type: marks, quad: [[-0.43, 1.79, 54.0], [-3.46, 4.82, 54.0], [-5.03, 1.04, 73.5], [-4.21, 0.22, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark1, type: marks, quad: [[-3.46, 4.82, 54.0], [-7.74, 4.82, 54.0], [-6.17, 1.04, 73.5], [-5.03, 1.04, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark2, type: marks, quad: [[-7.74, 4.82, 54.0], [-10.77, 1.79, 54.0], [-6.99, 0.22, 73.5], [-6.17, 1.04, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark3, type: marks, quad: [[-10.77, 1.79, 54.0], [-10.77, -2.49, 54.0], [-6.99, -0.92, 73.5], [-6.99, 0.22, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark4, type: marks, quad: [[-10.77, -2.49, 54.0], [-7.74, -5.52, 54.0], [-6.17, -1.74, 73.5], [-6.99, -0.92, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark5, type: marks, quad: [[-7.74, -5.52, 54.0], [-3.46, -5.52, 54.0], [-5.03, -1.74, 73.5], [-6.17, -1.74, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark6, type: marks, quad: [[-3.46, -5.52, 54.0], [-0.43, -2.49, 54.0], [-4.21, -0.92, 73.5], [-5.03, -1.74, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
-    - {id: spire.mark7, type: marks, quad: [[-0.43, -2.49, 54.0], [-0.43, 1.79, 54.0], [-4.21, 0.22, 73.5], [-4.21, -0.92, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark0, type: marks, quad: [[-0.43, 1.79, 54.0], [-3.46, 4.82, 54.0], [-5.03, 1.04, 73.5], [-4.21, 0.22, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark1, type: marks, quad: [[-3.46, 4.82, 54.0], [-7.74, 4.82, 54.0], [-6.17, 1.04, 73.5], [-5.03, 1.04, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark2, type: marks, quad: [[-7.74, 4.82, 54.0], [-10.77, 1.79, 54.0], [-6.99, 0.22, 73.5], [-6.17, 1.04, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark3, type: marks, quad: [[-10.77, 1.79, 54.0], [-10.77, -2.49, 54.0], [-6.99, -0.92, 73.5], [-6.99, 0.22, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark4, type: marks, quad: [[-10.77, -2.49, 54.0], [-7.74, -5.52, 54.0], [-6.17, -1.74, 73.5], [-6.99, -0.92, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark5, type: marks, quad: [[-7.74, -5.52, 54.0], [-3.46, -5.52, 54.0], [-5.03, -1.74, 73.5], [-6.17, -1.74, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark6, type: marks, quad: [[-3.46, -5.52, 54.0], [-0.43, -2.49, 54.0], [-4.21, -0.92, 73.5], [-5.03, -1.74, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
+    - {id: OP.spire.mark7, type: marks, quad: [[-0.43, -2.49, 54.0], [-0.43, 1.79, 54.0], [-4.21, 0.22, 73.5], [-4.21, -0.92, 73.5]], nu: 2, nv: 5, size: 0.75, color: "#CBB45A"}
     - {id: lantern, type: turned, c: [-5.6, -0.35], n: 8, rings: [[1.7, 73.0], [1.7, 76.6]], color: "#E6D7B4"}
     - {id: lantern.cap, type: turned, c: [-5.6, -0.35], n: 8, rings: [[2.1, 76.6], [0.0, 80.2]], color: "#788450"}
     - {id: cross, type: box, u: [-5.76, -5.44], v: [-0.51, -0.19], h: [79.8, 83.5], color: "#C9A645"}
@@ -187,7 +187,7 @@ teatrul_national:
   frame_part: way/194401985
   suppress: [way/194401985]
   expect: {area_m2: 3884.1, angle_deg: 72.2, centroid: [-261.67, -283.32]}
-  floor_m: centroid
+  floor_m: 7.0
   height_m: 34.0
   eave_m: 21.0
   openings_color: "#3C4450"
