@@ -1,0 +1,46 @@
+[
+ {
+  "name": "ph5",
+  "pos_lev": [
+   2.71034,
+   -1.68797,
+   0.49408
+  ],
+  "rotvec": [
+   1.068552,
+   0.710723,
+   -0.986098
+  ],
+  "focal": 1054.1,
+  "size": [
+   1280,
+   960
+  ],
+  "residual_median_px": 0.31,
+  "distance_fit_m": 77.6,
+  "distance_geotag_m": 66.2,
+  "ground_asl": 757.8
+ },
+ {
+  "name": "ph9",
+  "pos_lev": [
+   -0.24488,
+   -0.58945,
+   2.02026
+  ],
+  "rotvec": [
+   1.636015,
+   -0.233558,
+   0.137325
+  ],
+  "focal": 1614.0,
+  "size": [
+   1280,
+   853
+  ],
+  "residual_median_px": 6.3,
+  "distance_fit_m": 18.0,
+  "distance_geotag_m": 174.3,
+  "ground_asl": 776.5
+ }
+]
