@@ -12,7 +12,7 @@ halele_centrale:
   frame_part: way/40666664
   suppress: [way/40666664, way/952600267]
   expect: {area_m2: 7794.6, angle_deg: 57.28, centroid: [265.67, 147.1]}
-  floor_m: centroid
+  floor_m: 3.0
   height_m: 36.0
   eave_m: 9.0
   openings_color: "#3C4450"
@@ -142,7 +142,7 @@ palatul_culturii:
   frame_part: relation/12044068
   suppress: [relation/12044068]
   expect: {area_m2: 4621.6, angle_deg: -29.93, centroid: [285.52, -29.57]}
-  floor_m: centroid
+  floor_m: 6.0
   height_m: 27.0
   eave_m: 16.0
   openings_color: "#3C4450"

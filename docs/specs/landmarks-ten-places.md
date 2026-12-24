@@ -439,8 +439,10 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 
 ## 21. Brief 133: Oradea, Timișoara, Baia Mare, Ploiești (2026-12-24)
 
-Method: as section 1, with the labels of section 1. All models are `composed` parameter sets with `floor_m: centroid`.
-No number was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part.
+Method: as section 1, with the labels of section 1. All models are `composed` parameter sets. No number was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part.
+The terrain model (GEDTM30) has false rises under large buildings (up to 11 m of relief). So several models have a fixed `floor_m`
+at about the terrain height on the front side, measured on 24 points of the outline: Primăria 3.5, Vulturul Negru 2.5, Oradea theatre 2.0,
+Biserica cu Lună 0.8, Halele 3.0, Palatul Culturii 6.0, Timișoara theatre 7.0. The cathedral and Turnul Ștefan use `centroid`.
 
 ### 21.1 Oradea, Primăria (`relation/6481078` and `way/1207602388`)
 
