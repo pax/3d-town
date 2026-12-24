@@ -14,4 +14,4 @@ terrain: {source: gedtm30}
 # eubucco_transfer off: 99.7 % of the untagged buildings match one to one. eubucco_fill off: 2.4 % of the EUBUCCO area has no OSM outline (measured, brief 66); fill gives flat roofs (report 65).
 
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

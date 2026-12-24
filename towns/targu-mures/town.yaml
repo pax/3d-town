@@ -16,4 +16,4 @@ terrain: {source: gedtm30}
 # eubucco_transfer off: 98.5 % of the untagged outlines match one to one. eubucco_fill on: 13.0 % of the EUBUCCO area has no OSM building (measured, report 112).
 eubucco_fill: true
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

@@ -759,8 +759,10 @@ def _rank(sorted_values, v):
     return float((np.searchsorted(sorted_values, v, "left") + np.searchsorted(sorted_values, v, "right")) / 2 / len(sorted_values))
 
 
-def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None):
+def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None, stable=None):
     """Sample the pinned orthophoto for every generated building (not a landmark, not context) and set `Building.aerial`.
+    `stable`: the buildings before the landmark replacements (default: `buildings`). The fit, the field, the lightness ranks and the
+    neighbour votes use them, so that a landmark edit changes none of these; the counts in the result name `buildings` only.
     Return the `manifest.stats.aerial` dict. Reads pinned files only."""
     from shapely import STRtree
     t0 = time.time()
@@ -769,12 +771,14 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     else:
         GRADE.pop(town_id, None)
     ortho = ortho or Ortho(town_id)
-    cand = [b for b in buildings if b.kind == "building" and b.model is None and not getattr(b, "tank", False)]
-    fit = fit_shift(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0)
+    pool = buildings if stable is None else stable
+    cand = [b for b in pool if b.kind == "building" and b.model is None and not getattr(b, "tank", False)]
+    rings = [p.exterior for b in pool for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))]
+    fit = fit_shift(ortho, rings, e0, n0)
     shift = (fit["dx"], fit["dy"]) if fit["trusted"] else (0.0, 0.0)
     field = None
     if fit["trusted"]:
-        field = fit_field(ortho, [p.exterior for b in buildings for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))], e0, n0, shift)
+        field = fit_field(ortho, rings, e0, n0, shift)
     log.info("aerial %s: shift east %+.2f north %+.2f m (gradient ratio %.3f, %d points)%s", town_id, shift[0], shift[1], fit["ratio"], fit["points"],
              "" if fit["trusted"] else f"; NOT TRUSTED ({fit['reason']}): zero shift used")
     trusted, rows = {}, {}
@@ -811,7 +815,8 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
         own = rows[b.fid].get("lab_med")        # the family comes from the neighbours, the lightness from the roof's own pixels when it has any
         rank = _rank(Ls[fam], own[0]) if own is not None and rows[b.fid]["clean"] >= MIN_PX // 2 else float(np.median([tb[i].aerial.rank for i in sorted(idx) if tb[i].aerial.family == fam]))
         b.aerial = RoofColour("fallback_neighbour", fam, rank)
-    n = max(len(cand), 1)
+    present = {id(b) for b in buildings}
+    cand = [b for b in cand if id(b) in present]      # a replaced building takes no part in the counts
     by = {k: sum(b.aerial.method == k for b in cand) for k in ("trusted", "fallback_neighbour", "fallback_palette")}
     fams = {f: sum(b.aerial.family == f for b in cand if b.aerial.method == "trusted") for f in FAMILY_TONES}
     if debug_dump:

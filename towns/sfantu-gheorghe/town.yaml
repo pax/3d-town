@@ -22,4 +22,4 @@ eubucco_fill_skip:
     "7314a17694754d2c-0": "open paving on Piața Mihai Viteazul"
     "98a6eac1b5df4793-0": "tents on Piața Libertății"
     "a5a4c41b24104f37-0": "open paving on Piața Libertății"
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

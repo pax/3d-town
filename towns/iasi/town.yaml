@@ -18,4 +18,4 @@ eubucco_fill: true       # 14.5 % of the EUBUCCO area in the window has no OSM b
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings
 
 # Aerial stage (brief 50). A new source name: the pin `iasi` holds the old 1.5 km window, and a pin never changes.
-aerial: {roof_colour: true, trees: true, yard_green: true, source: iasi-2000}
+aerial: {roof_colour: true, trees: true, yard_green: true, source: iasi-2000, ground_photo: true, ground_grade: neutral}
