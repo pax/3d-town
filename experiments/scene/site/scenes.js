@@ -7,6 +7,8 @@ const INP='Institutul Național al Patrimoniului',DRAG='Trage ca să rotești, d
 const OLTEAN='Desen de referință: Radu Oltean, folosit cu permisiune.',OTTO='Fotografie de referință: Otto Schemmel.',MANNER='În maniera lui Radu Oltean, nu o lucrare a sa.';
 const VLAD='„Cetatea Rasnov - Rasnov citadel - Romania” de <a href="https://sketchfab.com/3d-models/cetatea-rasnov-rasnov-citadel-romania-694c38aab24f44e281297aca1a6c13de">Popa Cristian Vlad</a>, '+BY;
 
+const BYSA='<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
+const BRAN='<a href="https://sketchfab.com/3d-models/bran-castle-romania-b90f2e25cfbd47ae9487e7db5a985abb">„Bran Castle - Romania”</a> de VibrantNebula ('+BYSA+'), făcută din filmul „Bran Castle, Romania (aerial view 4K)” de Alex -124';
 const biertanPlain=[['Ansamblu',{az:150,el:24,d:330,f:26,t:[0,0,2],sun:200},DRAG],
 ['Ca în desen, din nord-vest',{az:313,el:42,d:400,f:22,t:[-2,2,-3],sun:250},'Partea pe care o desenează Radu Oltean în vederea sa din zbor, fără secțiune.'],
 ['Ca în fotografie, din est',{az:109.8,el:2.5,d:275,f:26,t:[6,12,7],sun:185},'Camera calculată a fotografiei de referință. De aici vin înălțimile bisericii și ale turnurilor.'],
@@ -109,6 +111,24 @@ export const MONUMENTS=[
   ['Dinspre mare',{az:150,el:10,d:135,f:30,t:[2,-4,7],sun:165},'Câte cinci ferestre înalte pe etaj privesc peste dig.'],
   ['De sus',{az:328.5,el:88,d:190,f:30,t:[0,0,5],sun:290},'Planul vine din OpenStreetMap și din nouă fotografii cu camera calculată.']],
   credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO, ODbL. ${GED}.`}]},
+{id:'castelul-bran',name:'Castelul Bran',place:'Bran',keep:true,versions:[
+ {id:'model',name:'Model',kind:'plain',title:'Castelul Bran',glb:'../castelul-bran/castelul-bran.glb',trees:'../castelul-bran/trees.json',near:20,shadow:90,presets:[
+  ['Ansamblu',{az:232,el:27,d:200,f:30,t:[-6,10,0],sun:230},'Castelul pe stânca lui, deasupra drumului spre pasul Bran. '+DRAG],
+  ['Din parc',{az:23,el:3,d:125,f:34,t:[-2,16,0],sun:65},'Vederea cunoscută, din parc: turnul mare cu creneluri, iar jos casa din lemn.'],
+  ['Intrarea',{az:128,el:20,d:105,f:34,t:[9,-1,-2],sun:135},'Scara de piatră urcă spre ușă, lângă turnul pătrat. La filmare, zidul de aici era sub schele.'],
+  ['Curtea',{az:195,el:56,d:78,f:34,t:[-10,15,3],sun:200},'Curtea interioară: galerii de lemn, arcade, fântâna și turnul rotund.'],
+  ['Turnul rotund',{az:272,el:14,d:105,f:32,t:[-22,17,5],sun:255},'Turnul rotund și bastionul de vest.'],
+  ['Turnul mare de piatră',{az:135,el:24,d:130,f:32,t:[8,4,5],sun:150},'Turnul pătrat din blocuri de piatră, cu acoperiș în patru ape.'],
+  ['Din nord',{az:338,el:16,d:150,f:32,t:[-8,20,4],sun:305},'Zidul de nord și cele două fronturi cu creneluri și arcade.'],
+  ['De sus',{az:180,el:88,d:215,f:30,t:[-4,12,0],sun:225},'Planul vine din scanare și din OpenStreetMap.']],
+  credit:`Model derivat din scanarea ${BRAN}; modificată: îndreptată, scalată, măsurată și redesenată. Acest model are aceeași licență, ${BYSA}. Hartă: ${OSM}. ${GED}. Verificat pe fotografii de Prymasal (CC BY-SA 4.0) și Michal Gorski (CC BY-SA 3.0) de pe Wikimedia Commons. Casele din jur și copacii sunt estimate.`},
+ {id:'scanare',name:'Scanare',kind:'scan',title:'Castelul Bran',scan:'../castelul-bran/scan.glb',near:20,presets:[
+  ['Ansamblu',{az:232,el:27,d:200,f:30,t:[-6,10,0],sun:230},'Scanare din filmare aeriană, de VibrantNebula. Schela de pe latura de sud era acolo la filmare. '+DRAG],
+  ['Din parc',{az:23,el:3,d:125,f:34,t:[-2,16,0],sun:65},'Vederea cunoscută, din parc.'],
+  ['Intrarea',{az:128,el:22,d:105,f:34,t:[9,-1,-2],sun:135},'Latura de sud-est, cu schela.'],
+  ['Curtea',{az:195,el:56,d:78,f:34,t:[-10,15,3],sun:200},'Curtea interioară.'],
+  ['De sus',{az:180,el:88,d:215,f:30,t:[-4,12,0],sun:225},'Modelul a fost măsurat pe această vedere.']],
+  credit:`Scanare: ${BRAN}; îndreptată, scalată, simplificată, cu textura micșorată; aceeași licență, ${BYSA}. Așezată cu: ${OSM}.`}]},
 {id:'scanari',name:'Scanări foto',place:'Brașov și Hunedoara',keep:false,versions:Object.entries(SCANS).map(scanVersion)}];
 
 /** The small list for the ro3d landing and menu (index.json, written by build.mjs). */

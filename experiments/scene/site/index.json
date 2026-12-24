@@ -42,6 +42,13 @@
   "versions": 1
  },
  {
+  "id": "castelul-bran",
+  "name": "Castelul Bran",
+  "place": "Bran",
+  "thumb": "thumbs/castelul-bran-model.webp",
+  "versions": 2
+ },
+ {
   "id": "scanari",
   "name": "Scanări foto",
   "place": "Brașov și Hunedoara",
