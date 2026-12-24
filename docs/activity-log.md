@@ -485,6 +485,14 @@
 - **Hard:** the first version of the hidden photo layer broke the placement tool (`?place=photos`); the full e2e run found it. Two sessions of pictures failed because a source edit reloaded the dev server during the render: do not edit the source while a render runs.
 - **Decided:** the owner chose each point of the design in seven rounds. The four other title fonts stay in the repository behind `?fonts=1`. The viewpoints of a town have no place on the page now. `brasov-mtb` stays: the site is behind a password and the circle is closed (owner). Bran: the scale is ±10 %, and the licence of the source video is not checked.
 
+### 2026-12-24 — Orthophoto on in all towns, kept settings, a faster start page (overseer; brief 129 by Sonnet)
+
+- **Done:** 25 more towns have `ortho.webp` (brief 129). The viewer opens each scene that has a photo with it on, at 66 % and saturation 66 % (owner); it loads after the map. `viewer/src/prefs.ts` keeps photo, look and display switches in the browser, from town to town. The start page draws its cards from data in the build, before any request; card pictures are 75 % clay and 25 % colour at half saturation, in AVIF (49 pictures, 915 KB).
+- **Measured** (180 ms latency, 16 Mbit/s, 1440 x 900, median of 3): layout 1,004 → 438 ms, pictures on screen 2,176 → 1,077 ms, 1,111 → 545 KB, 43 → 24 requests.
+- **Hard:** the start page read all 40 manifests (456 KB gzip) for one line on each card, and each monument card first asked for a picture that did not exist. The edge lines of the clay look made WebP as heavy as the colour pictures; AVIF at quality 40 is half of that.
+- **Found:** repeated password prompts on the live site. `/tabele-cfr/admin/` on the same host has the same login label ("Private preview") and refuses the user, so Chrome drops the login for both (server log; the owner confirmed). A label of its own for this site needs the owner's yes.
+- **Decided:** the viewer now always writes `l=` in a link: a link with it is complete and wins over the kept settings. The mountain scenes have no photo file, so nothing changes there.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

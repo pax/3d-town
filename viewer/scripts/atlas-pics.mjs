@@ -1,13 +1,19 @@
-// Trial: candidate pictures for the atlas. JOBS = JSON file: [[town, cx, cz, zoom, tilt, [bearings], extra?], ...]; OUT = folder.
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { launch, openView, settle } from './lib.mjs';
-const jobs = JSON.parse(readFileSync(process.env.JOBS, 'utf8')); const url = 'http://127.0.0.1:8161/';
+// The two shots of each card (clay and colour) at the camera of `src/atlas.ts`, for scripts/atlas-pack.py. Usage: OUT=<folder> URL=<dev server> node scripts/atlas-pics.mjs [id ...]. It stops after 80 s: run it again until "left 0".
+const W = fileURLToPath(new URL('..', import.meta.url));
+const src = readFileSync(W + '/src/atlas.ts', 'utf8'); const PLAN = new Map([...src.matchAll(/\['([a-z0-9:-]+)', '([wtb]?)'\]/g)].map((m) => [m[1], m[2]])); const CAM = Object.fromEntries([...src.matchAll(/^  '([a-z-]+)': '([^']+)'/gm)].map((m) => [m[1], m[2]]));
+const O = process.env.OUT; mkdirSync(O, { recursive: true }); const url = process.env.URL ?? 'http://127.0.0.1:5173/';
 const SH = { b: [1120, 700], w: [1120, 350], t: [560, 700], '': [560, 350] };
-const browser = await launch(); const queue = [...jobs];
-const work = async () => { for (let j; (j = queue.shift());) { const [t, cx, cz, z, p, bs, shape = '', extra = '', out = t] = j; const [W, H] = SH[shape];
-  for (const b of bs) { try {
-    const { context, page } = await openView(browser, url, `#t=${t}&b=${b}&p=${p}&z=${z}&c=${cx},${cz}${extra}`, { viewport: { width: W, height: H }, deviceScaleFactor: 1.5 });
-    await page.addStyleTag({ content: '#title,#controls,#credit-line,#legend,#card,#toast,#ui-pick,#sheet,#labels{display:none !important}' });
-    await settle(page); await page.screenshot({ path: `${process.env.OUT}/${out}.png` }); await context.close();
-  } catch (e) { console.log('FAIL', t, b, String(e).slice(0, 120)); } } } };
-await Promise.all([work(), work(), work()]); await browser.close(); console.log('done');
+const DL = {'petromidia': '', 'constanta-port': 'bike,relief:0', 'mamaia': ''}; // default layers without the photo
+const only = process.argv.slice(2); const q = [];
+for (const id of Object.keys(CAM)) for (const look of ['col', 'clay']) q.push([id, look]); for (const k of PLAN.keys()) if (k.startsWith('m:')) for (const look of ['col', 'clay']) q.push([k, look]);
+const todo = q.filter(([id, l]) => (only.length ? only.includes(id) : true) && !existsSync(`${O}/${id.replace(':', '-')}~${l}.png`)); const n0 = todo.length; const b = await launch(); const end = Date.now() + 80000;
+const work = async () => { for (let j; Date.now() < end && (j = todo.shift());) { const [id, look] = j; const [w, h] = SH[PLAN.get(id) ?? '']; const f = `${O}/${id.replace(':', '-')}~${look}.png`; try {
+  if (id.startsWith('m:')) { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1.5 }); const p = await c.newPage(); await p.addInitScript(() => addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'header,footer,#panes,#text,#labels,#wait,#last,#poster{display:none!important}'; document.head.append(st); })); await p.goto(`${url}scene/#${id.slice(2)}${look === 'clay' ? '&m=clay' : ''}`); await p.waitForFunction((c) => window.ready && (!c || window.lined), look === 'clay', { timeout: 60000 }); await p.waitForTimeout(1200); await p.screenshot({ path: f }); await c.close(); }
+  else { const { context, page } = await openView(b, url, `#t=${id}&${CAM[id]}${look === 'clay' ? '&m=clay&l=' + (DL[id] ?? '') : ''}`, { viewport: { width: w, height: h }, deviceScaleFactor: 1.5 });
+    if (look === 'col') await page.waitForFunction(() => !window.__town.look().ortho || window.__town.look().orthoLoaded, null, { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(900);
+    await page.addStyleTag({ content: '#title,#controls,#credit-line,#legend,#card,#toast,#ui-pick,#sheet,#labels,.pill{display:none !important}' }); await settle(page); await page.screenshot({ path: f }); await context.close(); }
+} catch (e) { console.log('FAIL', id, look, String(e).slice(0, 160)); } } };
+await Promise.all([work(), work(), work()]); await b.close(); console.log('left', todo.length, 'of', n0);

@@ -14,7 +14,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, decodeLink, encodeHash, readKey, withKey, wrapDeg } from './hash';
+import { PHOTO_START, keepPrefs, openingState, readPrefs } from './prefs';
+import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, readKey, withKey, wrapDeg } from './hash';
 import type { FriendsLayer } from './friends';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
@@ -300,7 +301,7 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
-  Object.assign(initial, decodeLink(location.hash, m.default_layers));      // the layers that the scene opens with, for a link that names none (contract v2.48)
+  Object.assign(initial, openingState(location.hash, m.default_layers, !!m.files.ortho, readPrefs()));      // the layers that the scene opens with, for a link that names none (contract v2.48)
   // An area scene (contract v2.31): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
   let trails: Trails | null = null;
   if (m.kind === 'area' && m.files.routes) {
@@ -541,7 +542,7 @@ async function start(): Promise<void> {
   const writeHash = (): void => {
     clearTimeout(hashTimer);
     hashTimer = 0;
-    history.replaceState(null, '', `#${withKey(encodeHash(currentState(), !!m.default_layers?.length), readKey(location.hash))}`);
+    history.replaceState(null, '', `#${withKey(encodeHash(currentState(), true), readKey(location.hash))}`);
     updateLocate();
     joined?.changed();
   };
@@ -1054,6 +1055,17 @@ async function start(): Promise<void> {
     toast(`Aspect: ${next[1]}`);
   });
 
+  // The settings go along to the next town (prefs.ts). Only an act of the visitor writes them, not a link that opens.
+  const keep = (): void => void setTimeout(() => keepPrefs({
+    look: state.look, overlay: state.overlay,
+    ...(town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green ? { off: state.off } : {}),
+    ...(trails ? { winter: !!state.winter, contours: !!state.contours } : {}),
+    ...(m.files.ortho ? { ortho: !!state.ortho } : {}),
+    fx: { ...(m.files.ortho ? { ortho: state.fx?.ortho, orthoSat: state.fx?.orthoSat } : {}), ...(trails ? { contours: state.fx?.contours, relief: state.fx?.relief } : {}) },
+  }));
+  for (const id of ['btn-look', 'btn-overlay']) $(id).addEventListener('click', keep);
+  for (const id of ['display', 'layers']) for (const e of ['change', 'input']) $(id).addEventListener(e, keep);
+
   // ---- display menu: details from the aerial photo (contract v2.20) ----
   const displayMenu = $('display');
   const displayBtn = $('btn-display');
@@ -1105,7 +1117,7 @@ async function start(): Promise<void> {
   const reliefRow = layersMenu.querySelector<HTMLElement>('[data-key="relief"]')!;
   const reliefBox = reliefRow.querySelector('input')!;
   // Sliders of the far-view layers (brief T07 part E): percent. The value is kept when the layer is off.
-  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? 100, relief: initial.fx?.relief || 100, orthoSat: initial.fx?.orthoSat ?? ORTHO_SAT_DEFAULT };   // relief 0 in a link = the layer is off; the slider keeps 100
+  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? PHOTO_START.ortho, relief: initial.fx?.relief || 100, orthoSat: initial.fx?.orthoSat ?? (initial.ortho ? ORTHO_SAT_DEFAULT : PHOTO_START.orthoSat) };   // relief 0 in a link = the layer is off; the slider keeps 100
   const orthoRoofBox = layersMenu.querySelector<HTMLInputElement>('[data-fx="orthoroof"] input')!;
   const fxRows = {
     contours: layersMenu.querySelector<HTMLElement>('[data-fx="contours"]')!,
@@ -1536,7 +1548,7 @@ async function start(): Promise<void> {
   const shareLink = async (): Promise<void> => {
     writeHash();
     const link = new URL(location.href);
-    link.hash = encodeHash(currentState(), !!m.default_layers?.length); // never with the key of the friends layer
+    link.hash = encodeHash(currentState(), true); // never with the key of the friends layer
     const url = link.href;
     try {
       await navigator.clipboard.writeText(url);
@@ -1789,7 +1801,7 @@ async function start(): Promise<void> {
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('hashchange', () => {
-    const h = decodeLink(location.hash, m.default_layers);
+    const h = openingState(location.hash, m.default_layers, !!m.files.ortho, readPrefs());
     if (h.town && h.town !== townId) {
       location.reload();
       return;

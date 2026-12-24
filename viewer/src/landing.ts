@@ -1,4 +1,5 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
+import { TOWNS } from 'virtual:atlas';
 import { loadProjects } from './projects';
 import { relatedOf } from './related';
 import { buildAtlas } from './atlas';
@@ -45,8 +46,20 @@ async function json<T>(url: string): Promise<T | null> {
 export async function showLanding(root: string): Promise<void> {
   const list = document.getElementById('landing-list');
   if (!list) return;
-  const raw = await json<unknown>(`${root}index.json`);
-  const towns = (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
+  const listed = (raw: unknown): Entry[] => (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
+  if (document.documentElement.dataset.ui) { // the atlas is the start page: it stands before any request
+    const box = document.createElement('div');
+    box.className = 'atlas';
+    const built = listed(TOWNS);
+    if (built.length) {
+      list.replaceWith(box);
+      buildAtlas(box, root, built, null);
+      const now = listed(await json<unknown>(`${root}index.json`));      // the list on the host can be newer than this build
+      if (now.length && JSON.stringify(now) !== JSON.stringify(built)) buildAtlas(box, root, now, null);
+      return;
+    }
+  }
+  const towns = listed(await json<unknown>(`${root}index.json`));
   if (towns.length === 0) {
     const li = document.createElement('li');
     li.className = 'empty';
@@ -58,7 +71,7 @@ export async function showLanding(root: string): Promise<void> {
     const box = document.createElement('div');
     box.className = 'atlas';
     list.replaceWith(box);
-    await buildAtlas(box, root, towns, null);
+    buildAtlas(box, root, towns, null);
     return;
   }
   for (const t of towns) {

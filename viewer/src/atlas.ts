@@ -1,6 +1,7 @@
 // The atlas (trial, owner 2026-12-24): one page of cards for the start page and for the place picker. Towns, areas and monuments are mixed; a better model gets a larger card.
+import { FACTS, PROJECTS } from 'virtual:atlas';
 import { factsLine } from './landing';
-import { loadProjects } from './projects';
+import { readProjects } from './projects';
 import { relatedOf, type IndexEntry } from './related';
 
 /** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
@@ -59,8 +60,8 @@ const CAMERA: Record<string, string> = {
 /** The hash of a scene, with the view of its card. */
 export const sceneHash = (id: string): string => (CAMERA[id] ? `t=${id}&${CAMERA[id]}` : `t=${id}`);
 
-/** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. Returns when the cards stand; pictures and facts load near the screen. */
-export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): Promise<void> {
+/** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
+export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): void {
   /** Places each card in the first free cells, in list order. Then a small card next to an empty cell grows into it, so that no gap stays. */
   const fill = (): void => {
     const cards = [...box.children] as HTMLElement[];
@@ -93,16 +94,20 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     pos.forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
   };
   // The card of the old start page: at least 280 px wide, 8 to 5. The number of columns follows the window, and the cards stretch to fill it.
-  new ResizeObserver(() => {
+  let width = 0;
+  const measure = (): void => {
     const w = box.clientWidth;
-    if (!w) return;
+    if (!w || w === width) return;
+    width = w;
     const n = Math.max(1, Math.floor(w / 280));
     box.style.setProperty('--n', String(n));
     box.style.setProperty('--row', `${((w / n) * 5) / 8}px`);
     box.toggleAttribute('data-one', n === 1);
     fill();
-  }).observe(box);
-  const { root, list } = await loadProjects(townsRoot);
+  };
+  new ResizeObserver(measure).observe(box);
+  const root = townsRoot.replace(/towns\/$/, 'scene/');
+  const list = readProjects(PROJECTS);
   const near = new Set(current ? [...relatedOf(towns, current), ...towns.filter((t) => t.joins?.includes(current) || towns.find((c) => c.id === current)?.joins?.includes(t.id))].map((t) => t.id) : []);
   const rank = new Map(PLAN.map(([id], k) => [id, k]));
   const size = new Map(PLAN);
@@ -124,7 +129,7 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     const name = document.createElement('b');
     name.textContent = it.name;
     const facts = document.createElement('small');
-    facts.textContent = it.place;
+    facts.textContent = it.town ? factsLine(FACTS[it.town] ?? null) : it.place;
     text.append(name, facts);
     a.append(img, text);
     const mark = it.town && it.town === current ? 'ești aici' : near.has(it.town) ? 'în apropiere' : '';
@@ -134,8 +139,7 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     }
     load.set(a, () => {
       img.onerror = () => { img.onerror = () => img.remove(); img.src = it.old; };
-      img.src = `${import.meta.env.BASE_URL}atlas/${it.key.replace(':', '-')}.webp`;
-      if (it.town) void fetch(`${townsRoot}${it.town}/manifest.json`).then((r) => (r.ok ? r.json() : null)).then((m) => { facts.textContent = factsLine(m); }).catch(() => undefined);
+      img.src = `${import.meta.env.BASE_URL}atlas/${it.key.replace(':', '-')}.avif`;
     });
     seen.observe(a);
     if (it.town && open) a.addEventListener('click', (e) => {
@@ -145,5 +149,5 @@ export async function buildAtlas(box: HTMLElement, townsRoot: string, towns: Ind
     });
     return a;
   }));
-  fill();
+  measure();
 }

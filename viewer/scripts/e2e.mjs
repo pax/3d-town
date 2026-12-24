@@ -39,19 +39,31 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const state = (page) => page.evaluate(() => window.__town.state());
 
 try {
-  // 0. Layers of the first view (contract v2.48): a link without `l=` takes them; the photo waits for the tiles; a link with an empty `l=` opens without them.
-  if (manifest.default_layers?.some((t) => t.startsWith('ortho:'))) {
-    const share = Number(manifest.default_layers.find((t) => t.startsWith('ortho:')).split(':')[1]) / 100;
+  // 0. The ground photo is on at opening, at 66 % and saturation 66 % (owner, 2026-12-24). It waits for the map. A link with an empty `l=` opens without it. The settings go along to the next page.
+  if (manifest.files?.ortho) {
     const { context, page } = await openView(browser, url, `#t=${town}`);
-    await page.waitForFunction((v) => window.__town.look().ortho === v, share, { timeout: 60000 });
-    const [asked, ready] = await page.evaluate(() => [performance.getEntriesByType('resource').find((e) => e.name.includes('/ortho.webp'))?.startTime, window.__town.info().loadMs]);
-    check('default layers: the photo is asked for after the map is ready', asked > ready, `${Math.round(asked)} ms, map ${Math.round(ready)} ms`);
-    check('default layers: the link names the photo', page.url().includes(manifest.default_layers.find((t) => t.startsWith('ortho:'))), page.url());
+    await page.waitForFunction(() => window.__town.look().ortho === 0.66, null, { timeout: 60000 });
+    const [asked, ready, bw] = await page.evaluate(() => [performance.getEntriesByType('resource').find((e) => e.name.includes('/ortho.webp'))?.startTime, window.__town.info().loadMs, window.__town.look().orthoBw]);
+    check('photo at opening: asked for after the map is ready', asked > ready, `${Math.round(asked)} ms, map ${Math.round(ready)} ms`);
+    check('photo at opening: saturation 66 %', near(bw, 0.34, 1e-6), String(bw));
+    await page.waitForFunction(() => location.hash.includes('ortho:66,orthosat:66'), null, { timeout: 5000 }).catch(() => {});
+    check('photo at opening: the link names the photo', page.url().includes('ortho:66,orthosat:66'), page.url());
+    const menu = isArea ? '#layers' : '#display';
+    await page.click(isArea ? '#btn-layers' : '#btn-display');
+    await page.fill(`${menu} [data-fx="ortho"] input`, '40');
+    await page.click('#btn-look'); // mesh
+    await settle(page);
+    const next = await context.newPage();
+    await next.goto(`${url}#t=${town}`);
+    await next.waitForFunction(() => window.__town?.look().ortho === 0.4, null, { timeout: 60000 }).catch(() => {});
+    const kept = await next.evaluate(() => ({ ortho: window.__town.look().ortho, look: document.getElementById('btn-look').getAttribute('aria-label') }));
+    check('settings: strength and look go along to the next page', kept.ortho === 0.4 && kept.look === 'Aspect: rețea', JSON.stringify(kept));
+    const shared = await context.newPage();
+    await shared.goto(`${url}#t=${town}&l=`);
+    await shared.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 60000 });
+    await settle(shared);
+    check('settings: a complete link wins over them', await shared.evaluate(() => !window.__town.look().orthoLoaded && document.getElementById('btn-look').getAttribute('aria-label') !== 'Aspect: rețea') && /&l=(&|$)/.test(shared.url()), shared.url());
     await context.close();
-    const bare = await openView(browser, url, `#t=${town}&l=`);
-    await settle(bare.page);
-    check('default layers: a link with an empty l= opens without the photo, and keeps the empty l=', !(await bare.page.evaluate(() => window.__town.look().orthoLoaded)) && /&l=(&|$)/.test(bare.page.url()), bare.page.url());
-    await bare.context.close();
   }
 
   // 1. Link round trip: set a view by real input, select a building, turn on the overlay, reload.
@@ -692,7 +704,7 @@ try {
     check('landing: a card far below the screen loads nothing yet', ids.length < 13 || !tl.entries.some((e) => e.path.includes(`/${far}/`)), far);
     await page.locator(`#landing .atlas a[data-town="${far}"]`).scrollIntoViewIfNeeded();
     await page.waitForFunction((id) => document.querySelector(`#landing .atlas a[data-town="${id}"] img`)?.src !== '', far, { timeout: 5000 }).catch(() => {});
-    check('landing: a card near the screen loads its picture', await page.$eval(`#landing .atlas a[data-town="${far}"]`, (a) => { const i = a.querySelector('img'); return !i || /(atlas\/[\w-]+|thumb)\.webp$/.test(i.src); }), far);
+    check('landing: a card near the screen loads its picture', await page.$eval(`#landing .atlas a[data-town="${far}"]`, (a) => { const i = a.querySelector('img'); return !i || /(atlas\/[\w-]+\.avif|thumb\.webp)$/.test(i.src); }), far);
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
     console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
     const first = ids[0];
@@ -889,6 +901,8 @@ try {
       await page.check('#layers [data-key="ortho"] input');
       await page.waitForFunction(() => window.__town.look().orthoLoaded && window.__town.look().ortho > 0, null, { timeout: 60000 });
       await page.fill('#layers [data-fx="ortho"] input', '60');
+      await page.fill('#layers [data-fx="orthosat"] input', '100');
+      await settle(page);
       check('far view: the saturation slider shows with the photo, at 100 %, and the link has no token', (await page.isVisible('#layers [data-fx="orthosat"]')) && (await page.evaluate(() => window.__town.look().orthoBw)) === 0 && !(await hash(page)).includes('orthosat'), await hash(page));
       for (const [v, bw] of [[50, 0.5], [0, 1], [100, 0]]) {
         await page.fill('#layers [data-fx="orthosat"] input', String(v));
@@ -1604,10 +1618,11 @@ try {
       writeFileSync(join(dir, 'manifest.json'), JSON.stringify(fm));
       const count = { n: 0 };
       const { context, page, errors } = await openView(browser, url, `#t=${copy}`, {}, (pg) => pg.on('request', (r) => r.url().includes('/ortho.webp') && count.n++));
-      check('town photo: the first view does not load ortho.webp', count.n === 0 && !(await page.evaluate(() => window.__town.look().orthoLoaded)), String(count.n));
+      await page.waitForFunction(() => window.__town.look().ortho === 0.66, null, { timeout: 60000 }).catch(() => {});
+      check('town photo: it is on at opening, at 66 %, and loads once', count.n === 1 && (await page.evaluate(() => window.__town.look().ortho)) === 0.66, String(count.n));
       await page.click('#btn-display');
       check('town photo: the row, the slider and the grey switch are in the display menu', (await page.locator('#display [data-key="ortho"]:not([hidden])').count()) === 1
-        && (await page.locator('#display [data-fx="ortho"][hidden]').count()) === 1);
+        && (await page.locator('#display [data-fx="ortho"]:not([hidden])').count()) === 1);
       await page.check('#display [data-key="ortho"] input');
       await page.waitForFunction(() => window.__town.look().orthoLoaded && window.__town.look().ortho > 0, null, { timeout: 60000 });
       await page.uncheck('#display [data-key="ortho"] input');
