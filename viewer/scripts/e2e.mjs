@@ -1845,7 +1845,7 @@ try {
         check(`joined: ${id} appears near the edge`, true);
         const history0 = await page.evaluate(() => history.length);
         await panTo(page, edge + side * 90);
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(4500);
         check(`joined: 90 m outside, ${town} stays the open scene`, (await state(page)).town === town && (await state(page)).cz * side > d / 2, JSON.stringify(await state(page)));
 
         // an open card blocks the change
@@ -1857,7 +1857,7 @@ try {
           if ((await state(page)).selected !== null) break;
         }
         await panTo(page, edge + side * 400);
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(4500);
         check(`joined: an open card blocks the change to ${id}`, (await state(page)).town === town && (await page.isVisible('#card')), JSON.stringify(await state(page)));
         const before = await state(page);
         await page.click('#card-close');
@@ -1884,6 +1884,92 @@ try {
         check(`joined: ${id} -> ${town} works, at the same point`, back.town === town && Math.abs(e2 - e1) <= 5 && Math.abs(n2 - wanted) <= (0.6 * there.tiles.tile_m) / 12 + 1 && Math.abs(back.cz) < d / 2, `east ${(e2 - e1).toFixed(2)} m, north ${(n2 - wanted).toFixed(1)} m ${JSON.stringify(back)}`);
         check(`joined: no console errors (${id}, crossing)`, errors.length === 0, errors.join(' | '));
         await context.close();
+      }
+      // brief 122: the detail of the neighbour is drawn in place, the change comes later, and a need for the scene brings it at once
+      {
+        const near3 = hash(edge - side * 250).replace('&z=1&', '&z=1.6&');
+        const open = async () => {
+          const v = await openView(browser, url, near3);
+          await ready(v.page);
+          await settle(v.page);
+          return v;
+        };
+        /** The view as it was, and the tiles, at the moment the page left. */
+        const onLeave = (page) => page.evaluate((i) => addEventListener('pagehide', () => {
+          const o = window.__town.join.info().others.find((n) => n.id === i);
+          sessionStorage.setItem('e2e-left', JSON.stringify({ open: JSON.parse(sessionStorage.getItem('joined-still') ?? '{}').open, at: Date.now(), there: o.tiles.ready, here: Object.values(window.__town.tiles()).filter((st) => st === 'ready').length, state: window.__town.state() }));
+        }), id);
+        const left = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e-left')));
+        {
+          const { context, page, errors } = await open();
+          await onLeave(page);
+          await panTo(page, edge + side * 250);
+          const moved = await page.evaluate(() => Date.now());
+          const s = await arrived(page, id);
+          const l = await left(page);
+          check(`joined detail: tiles of ${id} load in the open scene ${town} before the change`, l.state.town === town && l.there.length > 0, JSON.stringify(l.there));
+          check(`joined detail: one budget of 12 tiles for both scenes (${id})`, l.there.length + l.here <= 12, `${l.there.length} + ${l.here}`);
+          check(`joined detail: the change to ${id} waits for a rest of about 2.5 s`, l.at - moved >= 2200, `${l.at - moved} ms`);
+          const [e0, n0] = en(manifest, l.state);
+          const [e1, n1] = en(there, s);
+          check(`joined detail: then ${id} is the open scene, at the same point`, s.town === id && Math.hypot(e1 - e0, n1 - n0) <= 5, JSON.stringify(s));
+          check(`joined detail: no console errors (${id})`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        {
+          const { context, page, errors } = await open();
+          await panTo(page, edge + side * 250);
+          // screen points from the middle outwards: the first one on a building of the neighbour brings its card
+          const at = await page.evaluate(() => [...Array(400).keys()].map((n) => [innerWidth / 2 + ((n % 20) - 10) * 17, innerHeight / 2 + (Math.floor(n / 20) - 10) * 17])
+            .sort((a, b) => Math.hypot(a[0] - innerWidth / 2, a[1] - innerHeight / 2) - Math.hypot(b[0] - innerWidth / 2, b[1] - innerHeight / 2)));
+          let leaving = false;
+          page.on('request', (r) => r.isNavigationRequest() && (leaving = true));
+          for (const [x, y] of at.slice(0, 40)) {
+            if (leaving) break;
+            await page.mouse.click(x, y);
+            await page.waitForTimeout(300);
+          }
+          const s = await arrived(page, id);
+          check(`joined detail: a click on a building of ${id} changes the scene and selects it there`, s.selected !== null && (await page.isVisible('#card')), JSON.stringify(s));
+          check(`joined detail: no console errors (${id}, click)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        {
+          const { context, page, errors } = await open();
+          await onLeave(page);
+          await panTo(page, edge + side * 250);
+          await page.click('#btn-search');
+          await arrived(page, id);
+          const l = await left(page);
+          // the change carries the button to press only when the button asked for it (an automatic change has none)
+          check(`joined detail: search over ${id} changes at once and opens there`, l.open === 'btn-search' && (await page.isVisible('#search')), `${l.open} ${page.url()}`);
+          check(`joined detail: no console errors (${id}, search)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        // a drag that starts while the next page loads is passed on
+        {
+          const { context, page, errors } = await open();
+          let slow = false;
+          await page.route(`**/towns/${id}/manifest.json*`, async (r) => {
+            if (slow) await new Promise((res) => setTimeout(res, 2000));
+            await r.continue();
+          });
+          await panTo(page, edge + side * 250);
+          slow = true;
+          const from = await state(page);
+          await page.waitForEvent('framenavigated', { timeout: 60000 });
+          await page.waitForSelector('#join-still', { state: 'attached' });
+          await page.mouse.move(400, 300);
+          await page.mouse.down();
+          await page.mouse.move(400, 400, { steps: 5 });
+          await page.mouse.up();
+          const s = await arrived(page, id);
+          const [, n0] = en(manifest, from);
+          const [, n1] = en(there, s);
+          check(`joined detail: a drag during the still moves the map (${id})`, Math.abs(n1 - n0) > 50, `${(n1 - n0).toFixed(0)} m`);
+          check(`joined detail: no console errors (${id}, drag)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
       }
       // the ground photo of the neighbour (brief 120): it follows the switch of the visitor, in both directions of a change
       if (manifest.files.ortho && there.files.ortho) {

@@ -1,11 +1,11 @@
 // Brief 117: neighbour scenes that load as one place. All scenes share EPSG:3844, so a neighbour needs an offset only.
 // The pure functions are on top; `createJoined` draws the neighbours and changes the open scene (a reload behind a still picture).
-import { Vector3, type Scene, type WebGLRenderer } from 'three';
+import { Vector3, type Mesh, type Object3D, type Raycaster, type Scene, type WebGLRenderer } from 'three';
 import type { Box, SceneExtent, TabletopCamera } from './camera';
 import { ZOOM_MAX, decodeHash, encodeHash, readKey, withKey } from './hash';
 import { frameOf, type IndexEntry, type SceneFrame } from './related';
 import type { Neighbour, loadNeighbour } from './town'; // types only: the unit tests load this file without a page
-import { sceneSides, type Look, type Manifest, type ViewState } from './types';
+import { sceneSides, type BuildingsFile, type Look, type Manifest, type ViewState } from './types';
 
 /** The view must come this near (metres) to the box of a neighbour before its overview loads. */
 export const NEAR_M = 500;
@@ -18,10 +18,14 @@ export const PILL_M = 1000;
 /** A click on the pill glides to this far (metres) inside the neighbour. */
 const GLIDE_INSIDE_M = 400;
 /** The view must rest this long before a change of the open scene. */
-const REST_MS = 450;
+const REST_MS = 2500;
+/** A change that is due, and waits for a file or for the visitor, is looked at again after this time. */
+const RETRY_MS = 200;
 const STILL_KEY = 'joined-still';
 /** A still older than this is not the still of this load. */
 const STILL_MAX_AGE_MS = 30_000;
+
+const isVisible = (o: Object3D | null): boolean => !o || (o.visible && isVisible(o.parent));
 
 type Origin = { east: number; north: number; elevation?: number };
 
@@ -131,12 +135,12 @@ export function switchHash(s: ViewState, id: string, at: { zoom: number; cx: num
 }
 
 /** The still picture that the page before this one left (index.html shows it before the first paint). Read once. */
-export function takeArrival(): { t0: number; name: string } | null {
+export function takeArrival(): { t0: number; name: string; open?: string } | null {
   try {
     const raw = sessionStorage.getItem(STILL_KEY);
     if (!raw) return null;
     sessionStorage.removeItem(STILL_KEY);
-    const s = JSON.parse(raw) as { hash: string; t0: number; name: string };
+    const s = JSON.parse(raw) as { hash: string; t0: number; name: string; open?: string };
     if (s.hash === location.hash && Date.now() - s.t0 < STILL_MAX_AGE_MS && document.getElementById('join-still')) return s;
   } catch {
     // no storage: no still
@@ -173,6 +177,12 @@ export interface JoinedDeps {
   requestRender: () => void;
   /** The part of the window that no control, card or credit line covers (client px). */
   freeArea: () => { left: number; top: number; right: number; bottom: number };
+  /** A tile of a neighbour has joined or left the scene. */
+  tilesChanged: () => void;
+  /** The tile plan is out of date: a neighbour can load tiles now. */
+  replan: () => void;
+  /** The aerial switches of the open scene: the tiles of a neighbour follow them. */
+  aerial: Parameters<typeof loadNeighbour>[3];
   /** Close the open card: it blocks the change, and the visitor asked to go. */
   clearSelection: () => void;
   /** `loadNeighbour` of town.ts. */
@@ -195,6 +205,8 @@ interface Other {
   /** Files that were asked for early. */
   warm: Set<string>;
   job: Promise<void> | null;
+  /** Early file requests that are not done. */
+  warming: number;
   pill: HTMLButtonElement | null;
 }
 
@@ -225,7 +237,7 @@ export function createJoined(dep: JoinedDeps) {
         const frame = frameOf(manifest);
         if (!frame || manifest.schema !== 2 || !manifest.tiles || !manifest.files.overview) continue;
         const offset = offsetOf({ ...me, east: me.east, north: me.north }, { ...manifest.origin!, east: frame.east, north: frame.north });
-        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set(), job: null, pill: null });
+        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set(), job: null, warming: 0, pill: null });
       } catch (e) {
         dep.log('join manifest', id, e);
       }
@@ -240,7 +252,7 @@ export function createJoined(dep: JoinedDeps) {
     o.state = 'loading';
     pending++;
     try {
-      const n = await dep.load(`${dep.root}${o.id}`, o.manifest, clipOutside(own));
+      const n = await dep.load(`${dep.root}${o.id}`, o.manifest, clipOutside(own), dep.aerial);
       n.root.position.set(...o.offset);
       n.root.name = `join_${o.id}`;
       n.setLook(look);
@@ -251,6 +263,11 @@ export function createJoined(dep: JoinedDeps) {
       o.state = 'ready';
       widen(o);
       pills();
+      if (n.tiles) {
+        n.tiles.onLoad = n.tiles.onUnload = dep.tilesChanged;
+        n.tiles.onPhoto = dep.requestRender;
+        dep.replan();
+      }
       dep.renderer.shadowMap.needsUpdate = true;
       dep.requestRender();
       dep.log('join ready', o.id, o.offset);
@@ -267,7 +284,11 @@ export function createJoined(dep: JoinedDeps) {
     o.photo = 'loading';
     pending++;
     try {
-      await o.scene!.loadPhoto!();
+      // brief 122: send it to the graphics card now. The tiles hide the pieces that show it, so the first draw could come in the middle of a pan.
+      const tex = await o.scene!.loadPhoto!();
+      // Behind the still of a change the upload would only hold the still longer: after it.
+      const send = (): void => void (document.getElementById('join-still') ? setTimeout(send, 500) : dep.renderer.initTexture(tex));
+      send();
       o.photo = 'ready';
       dep.requestRender();
     } catch (e) {
@@ -297,7 +318,11 @@ export function createJoined(dep: JoinedDeps) {
     for (const path of warmFiles(o.manifest, v.cx - o.offset[0], v.cz - o.offset[2])) {
       if (o.warm.has(path)) continue;
       o.warm.add(path);
-      fetch(`${dep.root}${o.id}/${path}?v=${encodeURIComponent(o.manifest.built)}`, { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer()).catch((e: unknown) => dep.log('warm', path, e));
+      o.warming++;
+      fetch(`${dep.root}${o.id}/${path}?v=${encodeURIComponent(o.manifest.built)}`, { priority: 'low' } as RequestInit)
+        .then((r) => r.arrayBuffer())
+        .catch((e: unknown) => dep.log('warm', path, e))
+        .finally(() => o.warming--);
     }
   }
 
@@ -371,31 +396,67 @@ export function createJoined(dep: JoinedDeps) {
     timer = window.setTimeout(change, REST_MS);
   }
 
-  function change(): void {
-    if (leaving || !here) return;
+  /** The neighbour that must become the open scene for this view, when both can show the same ground width. */
+  function due(): Other | null {
     const v = dep.cam.view;
     const to = switchTo(own, others.filter((o) => o.state === 'ready'), v.cx, v.cz);
-    if (!to) return;
-    const zoom = keptZoom(here, to.frame, v.zoom);
-    if (zoom === null) return; // a view wider than the other scene allows: it stays
-    if (pointers > 0 || dep.cam.moving || dep.blocked()) {
-      timer = window.setTimeout(change, REST_MS);
+    return to && here && keptZoom(here, to.frame, v.zoom) !== null ? to : null;
+  }
+
+  /** The view has rested: change the open scene, when the next page finds its files in the cache. */
+  function change(): void {
+    const to = due();
+    if (leaving || !to) return;
+    const tiles = to.scene!.tiles;
+    if (pointers > 0 || dep.cam.moving || dep.blocked() || to.warming > 0 || (tiles && !tiles.idle)) {
+      timer = window.setTimeout(change, RETRY_MS);
       return;
     }
+    changeTo(to);
+  }
+
+  /** Make `to` the open scene: a reload behind a still picture of this view. `ref`: a building of `to` to select; `open`: a button to press there. */
+  function changeTo(to: Other, ref: string | null = null, open?: string): void {
+    if (leaving || !here) return;
     leaving = true;
+    clearTimeout(timer);
+    const v = dep.cam.view;
+    // the other scene may not show a view this wide (only a visit asks for it then)
+    const zoom = keptZoom(here, to.frame, v.zoom) ?? to.frame.zoomMin;
     const at = { zoom, cx: v.cx - to.offset[0], cz: v.cz - to.offset[2] };
-    const hash = `#${withKey(switchHash(dep.state(), to.id, at, !!dep.manifest.files.ortho, to.manifest.default_layers), readKey(location.hash))}`;
+    const next = switchHash(dep.state(), to.id, at, !!dep.manifest.files.ortho, to.manifest.default_layers);
+    const hash = `#${withKey(ref ? `${next}&s=${ref}` : next, readKey(location.hash))}`;
     const t0 = Date.now();
     try {
       dep.renderNow();
       const img = dep.renderer.domElement.toDataURL('image/jpeg', 0.92);
-      sessionStorage.setItem(STILL_KEY, JSON.stringify({ hash, t0, name: to.manifest.name, img }));
+      sessionStorage.setItem(STILL_KEY, JSON.stringify({ hash, t0, name: to.manifest.name, img, open }));
     } catch (e) {
       dep.log('no still', e); // no storage or a full one: the change has no still
     }
     history.replaceState(null, '', hash); // no history entry for an automatic change
     location.reload();
   }
+
+  // Search, the layers and the trail list belong to the open scene: over a neighbour they change the scene first.
+  const needScene = (ev: Event, button: string): void => {
+    const v = dep.cam.view;
+    const to = switchTo(own, others.filter((o) => o.state === 'ready'), v.cx, v.cz);
+    if (!to) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    changeTo(to, null, button);
+  };
+  window.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest?.('#btn-search, #btn-layers, #btn-trails');
+    if (b) needScene(e, b.id);
+  }, true);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element | null)?.closest?.('input')) needScene(e, 'btn-search');
+  }, true);
+
+  /** The tile loaders of the loaded neighbours. */
+  const loaders = () => others.flatMap((o) => (o.scene?.tiles ? [{ o, tiles: o.scene.tiles }] : []));
 
   return {
     /** After the first view: read the neighbours, then load what the view needs. Resolves when those loads end. */
@@ -438,21 +499,69 @@ export function createJoined(dep: JoinedDeps) {
       pills();
       if (!others.some((o) => o.scene)) return;
       const clip = clipOutside(shrink(own, seamInset(dep.cam.metresPerPixel(), dep.cam.view.tilt)));
-      for (const o of others) o.scene?.setClip(clip);
+      for (const o of others) {
+        o.scene?.setClip(clip);
+        o.scene?.tiles?.setPhotos(dep.photoOn());
+      }
       if (!dep.photoOn()) return;
       const view = dep.view();
       for (const o of others) if (o.photo === 'none' && o.scene?.loadPhoto && boxesTouch(view, o.box, NEAR_M)) void loadPhoto(o);
+    },
+    /** The tiles of each loaded neighbour, with their bounds in the frame of the open scene. A tile under the open scene is left out. */
+    sceneTiles() {
+      return loaders().map(({ o, tiles }) => {
+        const boxes = tiles.boxes.map((t) => ({ id: t.id, bounds: [t.bounds[0] + o.offset[0], t.bounds[1] + o.offset[2], t.bounds[2] + o.offset[0], t.bounds[3] + o.offset[2]] as const }));
+        return {
+          loader: tiles,
+          tiles: boxes.filter(({ bounds: b }) => b[0] < own[0] || b[1] < own[1] || b[2] > own[2] || b[3] > own[3]),
+          ready: [...tiles.state].flatMap(([id, st]) => (st === 'ready' ? [id] : [])),
+        };
+      });
+    },
+    /** The building of a neighbour under a ray, nearer than `within`: its scene and feature id. */
+    hit(ray: Raycaster, within: number): { id: string; fid: number } | null {
+      let best: { id: string; fid: number } | null = null;
+      for (const o of others) {
+        if (!o.scene?.root.visible) continue;
+        for (const h of ray.intersectObject(o.scene.root, true)) {
+          const g = (h.object as Mesh).geometry;
+          const feature = g && (g.getAttribute('_feature_id') ?? g.getAttribute('_FEATURE_ID'));
+          if (h.distance >= within) break;
+          // the raycaster sees hidden pieces and the part that the open scene covers
+          if (!feature || h.faceIndex == null || !isVisible(h.object) || outsideBy(own, h.point.x, h.point.z) === 0) continue;
+          best = { id: o.id, fid: Math.round(feature.getX(g.index ? g.index.getX(h.faceIndex * 3) : h.faceIndex * 3)) };
+          within = h.distance;
+          break;
+        }
+      }
+      return best;
+    },
+    /** The visitor clicked a building of a neighbour: change now, and select it there. `ref` turns its feature id into the reference of a link. */
+    async visit(hit: { id: string; fid: number }, ref: (file: BuildingsFile, fid: number) => string | null): Promise<void> {
+      const o = others.find((x) => x.id === hit.id);
+      if (!o) return;
+      let name: string | null = null;
+      try {
+        const res = await fetch(`${dep.root}${o.id}/${o.manifest.files.buildings.path}?v=${encodeURIComponent(o.manifest.built)}`);
+        name = ref((await res.json()) as BuildingsFile, hit.fid);
+      } catch (e) {
+        dep.log('visit', e);
+      }
+      changeTo(o, name);
     },
     setLook(k: Look): void {
       look = k;
       for (const o of others) o.scene?.setLook(k);
     },
     get idle(): boolean {
-      return pending === 0;
+      return pending === 0 && loaders().every(({ tiles }) => tiles.idle && !tiles.photosPending);
     },
     /** Tests and measurements. */
     info: () => ({
-      others: others.map((o) => ({ id: o.id, state: o.state, photo: o.photo, offset: o.offset, box: o.box, triangles: o.scene?.triangles ?? 0, bytes: o.scene?.bytes ?? 0 })),
+      others: others.map((o) => ({
+        id: o.id, state: o.state, photo: o.photo, offset: o.offset, box: o.box, triangles: o.scene?.triangles ?? 0, bytes: o.scene?.bytes ?? 0,
+        tiles: o.scene?.tiles ? { ready: [...o.scene.tiles.state].filter(([, s]) => s === 'ready').map(([id]) => id), idle: o.scene.tiles.idle, photos: o.scene.tiles.photoList().length } : null,
+      })),
       own,
     }),
     /** Show or hide the neighbours (measurements and pictures). */
