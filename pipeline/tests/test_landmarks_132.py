@@ -60,4 +60,4 @@ def test_each_model_starts_at_the_foot(built):
 def test_each_model_replaces_its_own_outline(built):
     """Nothing stands twice: `suppress` holds the outline; the parts of the group go away with it."""
     _, P, _ = built
-    assert P["suppress"] == [P["outline"]]
+    assert P["outline"] in P["suppress"]

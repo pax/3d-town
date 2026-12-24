@@ -441,16 +441,16 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 
 Brief 132, 2026-12-24. All models of this brief use `composed`; no new Python. Each entry has `outline` = the building outline of the OSM group, so that all its parts go away with it.
 
-Frame: area 2,467.2 m², `u` bearing 96° (east), `v` bearing 6° (north), centroid (−142.93, 568.81). Plan from the outline and the 21 OSM `building:part` ways. 2,494 triangles.
+Frame: area 2,467.2 m², `u` bearing 96° (east), `v` bearing 6° (north), centroid (−142.93, 568.81). 2,488 triangles.
+OSM maps the palace with two building outlines: `way/1454368027` (north, 21 parts) and `way/1454368026` (the south range with the clock tower, 23 parts). `suppress` holds both and each part of the south one. A first version took the north outline only: the south range then stood a second time, in front of the model.
 
 | Number | Value | Label |
 |---|---|---|
-| Plan of the wings, the hall block, the terrace arm | u −49 … 58, v −32 … 36 | measured, OSM parts |
-| Wing eaves and ridges | 14.5 … 16.5 and 20 … 24 m | OSM parts (walls 16 … 19 m), not checked; ridges measured from photos, ±15 % |
-| Clock tower: footprint 11.2 × 11.2 m, clock 34 m, eave 36.7 m, spire 59.5 m, finial 61 m | | measured, photo from the meadow, ±15 %; the footprint follows OSM `way/1453992529` |
-| Tower height in OSM | 21 m | OSM; the photos show that this is not the tower height. Not used |
-| White stair turret with a green dome, 46 m | | from a photo; place ±5 m |
-| Octagonal half-timber tower, 44 m, at u 21.5, v −19.5 | | from two photos; place ±5 m, height ±15 % |
+| Plan of the wings, the hall block, the south range, the terrace arm | u −52 … 58, v −38 … 36 | measured, OSM parts |
+| Wing eaves and ridges | 14 … 17 and 17.5 … 24.5 m | OSM parts, not checked; ridges measured from photos, ±15 % |
+| Clock tower: 11 × 11 m at u −10.1, v −31.6; clock 30 m, eave 33 m, spire 54 m, finial 56 m | | plan from OSM parts; heights from photos, ±15 %. OSM gives 39 m for the top of the roof |
+| White stair turret with a green dome, 38.5 m, at u −4.9, v −24.4 | | place from OSM; height from a photo |
+| Octagonal half-timbered tower, 40 m, at u 23.6, v −30.4 | | place from OSM; height from photos, ±15 % (OSM: dome to 24 m) |
 | Glass roof of the Hall of Honour | | from the orthophoto |
 | Half-timbering, arched windows, dormers, chimneys, colours | | from the photos; size and count assumed |
 | Floor | terrain at the centroid (4.4 m above the lowest outline point; relief 14 m) | measured, GEDTM30 |
