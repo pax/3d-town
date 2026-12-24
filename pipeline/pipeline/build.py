@@ -561,7 +561,7 @@ def _build_town(town_yaml, out_dir, cfg):
         # an area: the bands also colour the coarse terrain of the overview, so that the edge of a slope has no dusty halo
         cover_green = shapely.make_valid(green.union(bands)) if bands is not None else green
         harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box)
-        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra),
+        return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra, stable),
                              {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     if (cfg.get("sea") or {}).get("breakwater") or (town_dir / "overrides" / "cranes.yaml").exists():
@@ -807,7 +807,7 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
 def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, extra, cover,
                   elevation0, lon0, lat0, e0, n0, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src):
     """Tiles, overview and release of schema 2."""
-    main_road, walls, sea, decks, aerial_extra = extra
+    main_road, walls, sea, decks, aerial_extra, stable = extra
     trail_data = cfg.get("_trails")
     stored = np.zeros((0, 2)) if cfg.get("_forest_rule") else forest_points      # an area stores no tree (v2.37)
     tiles, bases = build_tiles(buildings, terrain, surfaces, feats["trees"], stored, seed, tiling, walls, sea, decks, aerial_extra,
