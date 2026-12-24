@@ -11,7 +11,7 @@ catedrala_ortodoxa:
   frame_part: way/1145644476
   suppress: [way/1145644476]
   expect: {area_m2: 1361.4, angle_deg: -34.34, centroid: [195.66, -701.61]}
-  floor_m: centroid
+  floor_m: 1.5
   height_m: 48.0
   eave_m: 17.0
   openings_color: "#3C4450"

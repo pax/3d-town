@@ -11,7 +11,7 @@ bai_imperiale:
   frame_part: way/271718930
   suppress: [way/271718930]
   expect: {area_m2: 2321.4, angle_deg: 76.71, centroid: [273.14, 376.08]}
-  floor_m: centroid
+  floor_m: 2.0
   height_m: 22.5
   eave_m: 8.4
   openings_color: "#3C4450"

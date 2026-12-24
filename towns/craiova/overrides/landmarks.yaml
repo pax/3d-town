@@ -254,7 +254,7 @@ teatrul_sorescu:
   frame_part: way/151414404
   suppress: [way/151414404]
   expect: {area_m2: 5866.7, angle_deg: -3.79, centroid: [339.10, 133.35]}
-  floor_m: centroid
+  floor_m: 2.6
   height_m: 29.5
   eave_m: 11.6
   openings_color: "#3C4450"

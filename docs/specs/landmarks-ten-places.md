@@ -164,7 +164,9 @@ Brief 123, 2026-12-24. Eight models with `composed`; no new Python. This replace
 
 - Outlines, frames, tags: OSM crops of the pinned extract. Orthophoto: the pinned MApN windows. It shows positions in the plan, not heights.
 - Photo heights are pixel ratios against a length of the outline. No camera model. Error about ±10 % for Onești, ±20 % for the other buildings.
-- Floor of each model: terrain at the outline centroid (GEDTM30). `height_m` is the highest point of the model (finial or cross).
+- `height_m` is the highest point of the model above the floor (finial or cross).
+- Floor of each model: terrain at the outline centroid (GEDTM30), with four exceptions. GEDTM30 has bumps and slopes there, and a centroid floor puts a blank wall of up to 9 m under the model.
+  Measured, height above the lowest outline point (perimeter median, centroid) and the chosen `floor_m`: Onești 2.4 and 3.2 → 1.5 (the entrance side is at 0); Băile Imperiale 4.5 and 4.8 → 2.0 (river front 0 … 2.7, hill side 7.8); theatre 2.6 and 9.1 → 2.6; Pogorârea 2.3 and 3.9 → 2.3.
 - Window and arch counts are assumed from the photos, not counted. Each colour is taken from the photos by eye.
 - Every model: frame and outline measured on OSM. `suppress` holds its own outline, so that nothing stands twice.
 

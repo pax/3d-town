@@ -66,7 +66,7 @@ pogorarea:
   frame_part: way/328023037
   suppress: [way/328023037]
   expect: {area_m2: 927.3, angle_deg: 31.23, centroid: [21.86, -35.87]}
-  floor_m: centroid
+  floor_m: 2.3
   height_m: 36.6
   eave_m: 12.0
   openings_color: "#3C4450"
