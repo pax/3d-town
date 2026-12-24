@@ -25,6 +25,7 @@
   {"id": "galati", "name": "Galați"},
   {"id": "radauti", "name": "Rădăuți"},
   {"id": "onesti", "name": "Onești"},
+  {"id": "barlad", "name": "Bârlad", "draft": true},
   {"id": "rasnov", "name": "Râșnov"},
   {"id": "hunedoara", "name": "Hunedoara"},
   {"id": "alba-iulia", "name": "Alba Iulia"},

@@ -471,6 +471,12 @@
 - **Hard:** Sinaia at 2000 m stops at check T1 (-10.3 m, limit 10): the tree canopy is in the terrain model. The lower gondola station is outside for this reason. EUBUCCO gave 8.3 m for Turnul Ștefan.
 - **Decided:** 61 false fill outlines are skipped (40 and 21). Turnul Ștefan has 40 m from Wikipedia. The jump from `bucegi` to `sinaia` shows only when the draft flag is removed.
 
+### 2026-12-24 — Brief 125: Bârlad with six landmark models (Sonnet; overseer reviewed and merged)
+
+- **Done:** 2000 m, 5,577 buildings, first view 2.81 MB. Models: town hall, museum with theatre, Sf. Ilie, Sf. Dumitru, cathedral, Colegiul Codreanu. e2e 189 passed; landmark tests 341 passed, 30 skipped; the full pytest was not run. Draft; not uploaded.
+- **Hard:** the orthophoto on at opening gives a first view of 6.71 MB (limit 3 MB), so it is off. `sources.lock.json` conflicted with brief 126: both sides only added entries, and both stay.
+- **Decided:** the college and one block height (18.4 to 28 m) are measured from Google Earth screenshots of the owner; both are tagged and removable.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

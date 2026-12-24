@@ -1,0 +1,369 @@
+# Brief 125: landmarks of Bârlad. Evidence and labels: docs/briefs/reports/125-barlad.md, section 11.
+# Photos, for measuring only, never committed: Wikimedia Commons (report 125, section 11) and pictures of the owner, authors unknown.
+# Heights come from photo pixels (about 15 % error). Plans come from OSM, checked on the MApN photo. Window counts and colours are read from the photos.
+# way/1233065967 (in the suppress list of the cathedral) is its churchyard, drawn in OSM with building=yes. It is no building and it hides the church.
+# A landmark `suppress` list is the only town override that removes an OSM outline.
+schema: 1
+foot_m: 0.5
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+# Frame: u to bearing 101 (east), v to bearing 11 (north, the front with the tower and the fountain).
+primaria_barlad:
+  model: composed
+  name: Primăria Municipiului Bârlad
+  outline: way/208567814
+  frame_part: way/208567814
+  suppress: [way/208567814]
+  expect: {area_m2: 859.1, angle_deg: -10.63, centroid: [-13.60, 13.24]}
+  floor_m: centroid
+  height_m: 32.0
+  eave_m: 13.6
+  openings_color: "#4A3A30"
+  pieces:
+    - {id: front, type: box, u: [-24.2, 24.2], v: [1.1, 10.6], h: [0, 13.6], color: "#DCB596"}
+    - {id: west, type: box, u: [-24.2, -8.2], v: [-13.0, 1.1], h: [0, 13.6], color: "#DCB596"}
+    - {id: east, type: box, u: [8.9, 24.2], v: [-13.7, 1.1], h: [0, 13.6], color: "#DCB596"}
+    - {id: front.parapet, type: box, u: [-24.45, 24.45], v: [1.0, 10.85], h: [13.6, 14.2], color: "#EDE8DC"}
+    - {id: front.roof, type: hip, u: [-23.9, 23.9], v: [1.4, 10.2], h: [14.2, 15.4], color: "#7C746C"}
+    - {id: west.parapet, type: box, u: [-24.45, -8.0], v: [-13.25, 1.3], h: [13.6, 14.1], color: "#EDE8DC"}
+    - {id: west.roof, type: hip, u: [-23.9, -8.5], v: [-12.7, 1.6], h: [14.1, 15.2], color: "#7C746C"}
+    - {id: east.parapet, type: box, u: [8.7, 24.45], v: [-13.95, 1.3], h: [13.6, 14.1], color: "#EDE8DC"}
+    - {id: east.roof, type: hip, u: [9.2, 23.9], v: [-13.4, 1.6], h: [14.1, 15.2], color: "#7C746C"}
+    - {id: cornice.w, type: box, u: [-22.0, -3.1], v: [10.6, 11.0], h: [10.3, 10.8], color: "#EDE8DC"}
+    - {id: cornice.e, type: box, u: [4.0, 22.0], v: [10.6, 11.0], h: [10.3, 10.8], color: "#EDE8DC"}
+    - {id: tower, type: box, u: [-3.0, 3.9], v: [4.4, 11.3], h: [0, 28.4], color: "#DCB596"}
+    - {id: tower.cap, type: box, u: [-3.15, 4.05], v: [4.25, 11.45], h: [28.4, 28.8], color: "#EDE8DC"}
+    - {id: tower.pil, type: box, u: [-2.0, -1.75], v: [11.3, 11.42], h: [11.0, 27.6], at: [[0.0, 0.0], [4.65, 0.0]], color: "#EDE8DC"}
+    - {id: tower.string, type: box, u: [-2.0, 2.9], v: [11.3, 11.42], h: [14.3, 14.5], at: [[0.0, 0.0], [0.0, 5.4], [0.0, 10.3]], color: "#EDE8DC"}
+    - {id: mast, type: box, u: [0.38, 0.52], v: [7.78, 7.92], h: [28.8, 32.0], color: "#8A8A8A"}
+    - {id: flag, type: box, u: [0.52, 2.3], v: [7.82, 7.88], h: [30.6, 31.8], color: "#C9A227"}
+    - {id: steps, type: box, u: [-2.6, 3.5], v: [11.3, 13.0], h: [0, 0.6], color: "#BFB7A8"}
+  openings:
+    - {face: [v, 10.6, 1], at: [-17.5, -13.5, -9.3, -5.3, 6.2, 10.1, 14.3, 18.2], w: 2.25, h: [1.9, 4.7], color: "#4A3A30"}
+    - {face: [v, 10.6, 1], at: [-17.5, -13.5, -9.3, -5.3, 6.2, 10.1, 14.3, 18.2], w: 2.25, h: [6.6, 9.4], color: "#4A3A30"}
+    - {face: [v, 10.6, 1], at: [-17.5, -13.5, -9.3, -5.3, 6.2, 10.1, 14.3, 18.2], w: 1.6, h: [11.4, 12.7], head: round, color: "#4A3A30"}
+    - {face: [v, 11.3, 1], at: [0.45], w: 3.0, h: [0.6, 4.6], color: "#3A2E26"}
+    - {face: [v, 11.3, 1], at: [0.45], w: 2.5, h: [6.6, 9.4], color: "#4A3A30"}
+    - {face: [v, 11.3, 1], at: [0.45], w: 1.15, h: [11.5, 13.7], color: "#9C7A62"}
+    - {face: [v, 11.3, 1], at: [0.45], w: 1.15, h: [15.3, 19.4], color: "#9C7A62"}
+    - {face: [v, 11.3, 1], at: [0.45], w: 1.15, h: [20.6, 24.0], color: "#9C7A62"}
+    - {face: [u, -3.0, -1], at: [7.85], w: 0.9, h: [20.6, 24.0], color: "#9C7A62"}
+    - {face: [u, 3.9, 1], at: [7.85], w: 0.9, h: [20.6, 24.0], color: "#9C7A62"}
+    - {face: [u, -24.2, -1], along: [-11.5, 9.5], n: 5, w: 1.6, h: [1.9, 4.7], color: "#4A3A30"}
+    - {face: [u, -24.2, -1], along: [-11.5, 9.5], n: 5, w: 1.6, h: [6.6, 9.4], color: "#4A3A30"}
+    - {face: [u, 24.2, 1], along: [-12.0, 9.5], n: 5, w: 1.6, h: [1.9, 4.7], color: "#4A3A30"}
+    - {face: [u, 24.2, 1], along: [-12.0, 9.5], n: 5, w: 1.6, h: [6.6, 9.4], color: "#4A3A30"}
+    - {face: [v, 1.1, -1], along: [-7.0, 8.0], n: 4, w: 1.8, h: [6.6, 9.4], color: "#4A3A30"}
+  clocks:
+    - {face: [v, 11.3, 1], along: 0.45, h: 25.8, r: 0.85, color: "#D8DCDE", rim: "#4A3A30"}
+    - {face: [u, -3.0, -1], along: 7.85, h: 25.8, r: 0.85, color: "#D8DCDE", rim: "#4A3A30"}
+    - {face: [u, 3.9, 1], along: 7.85, h: 25.8, r: 0.85, color: "#D8DCDE", rim: "#4A3A30"}
+
+# Frame: u to bearing 19 (NNE), v to bearing 289 (WNW). The street front is -v. The theatre hall is +v.
+muzeul_parvan:
+  model: composed
+  name: Muzeul Vasile Pârvan și Teatrul Victor Ion Popa
+  outline: way/228960247
+  frame_part: way/228960247
+  suppress: [way/228960247, way/228960244]
+  expect: {area_m2: 2088.9, angle_deg: 70.80, centroid: [195.19, 413.29]}
+  floor_m: centroid
+  height_m: 19.0
+  eave_m: 11.5
+  openings_color: "#3E3A38"
+  pieces:
+    - {id: front, type: box, u: [-24.3, 25.3], v: [-16.0, -2.7], h: [0, 11.5], color: "#E8D6BE"}
+    - {id: front.cornice, type: box, u: [-24.3, 25.3], v: [-16.3, -2.5], h: [11.5, 12.0], color: "#F0ECE3"}
+    - {id: front.roof, type: hip, u: [-26.0, 27.0], v: [-15.8, -2.7], h: [12.0, 14.0], color: "#B4BAC0"}
+    - {id: base, type: box, u: [-24.3, 25.3], v: [-16.15, -16.0], h: [5.6, 6.0], color: "#F0ECE3"}
+    - {id: s, type: box, u: [-34.2, -24.0], v: [-2.7, 12.0], h: [0, 11.5], color: "#E8D6BE"}
+    - {id: s.roof, type: hip, u: [-34.4, -23.8], v: [-9.0, 14.0], h: [11.5, 13.8], color: "#B4BAC0"}
+    - {id: n, type: box, u: [22.0, 35.5], v: [-2.7, 22.4], h: [0, 11.5], color: "#E8D6BE"}
+    - {id: n.roof, type: hip, u: [21.8, 35.7], v: [-9.0, 22.6], h: [11.5, 14.0], color: "#B4BAC0"}
+    - {id: n.inner, type: box, u: [11.5, 22.0], v: [8.3, 22.3], h: [0, 11.5], color: "#E8D6BE"}
+    - {id: n.inner.roof, type: hip, u: [11.3, 24.0], v: [8.1, 22.5], h: [11.5, 13.5], color: "#B4BAC0"}
+    - {id: s.back, type: box, u: [-24.0, -8.3], v: [5.3, 22.0], h: [0, 11.0], color: "#EEEBE4"}
+    - {id: s.back.cornice, type: box, u: [-24.0, -8.1], v: [5.1, 22.3], h: [11.0, 11.5], color: "#F6F4EE"}
+    - {id: s.back.roof, type: hip, u: [-23.9, -8.3], v: [5.4, 21.9], h: [11.5, 12.8], color: "#B4BAC0"}
+    - {id: mid, type: box, u: [-8.3, 9.2], v: [-2.7, 22.0], h: [0, 11.5], color: "#E8D6BE"}
+    - {id: mid.roof, type: gable, u: [-8.3, 9.2], v: [-6.0, 22.0], h: [11.5, 15.0], axis: v, color: "#A9B0B7"}
+    # corner pavilions: two on the street front, one at the back towards the theatre square
+    - {id: ps, type: box, u: [-34.3, -24.0], v: [-17.9, -6.0], h: [0, 13.6], color: "#E8D6BE"}
+    - {id: ps.cornice, type: box, u: [-34.55, -23.75], v: [-18.15, -5.75], h: [13.6, 14.1], color: "#F0ECE3"}
+    - {id: ps.roof, type: mansard, u: [-33.9, -24.4], v: [-17.5, -6.4], inset: [2.2, 2.6], h: [14.1, 18.2], color: "#73808E"}
+    - {id: ps.crest, type: box, u: [-31.9, -26.4], v: [-15.1, -8.8], h: [18.2, 18.55], color: "#B4BAC0"}
+    - {id: pn, type: box, u: [25.0, 35.5], v: [-17.7, -6.0], h: [0, 13.6], color: "#E8D6BE"}
+    - {id: pn.cornice, type: box, u: [24.75, 35.75], v: [-17.95, -5.75], h: [13.6, 14.1], color: "#F0ECE3"}
+    - {id: pn.roof, type: mansard, u: [25.4, 35.1], v: [-17.3, -6.4], inset: [2.2, 2.6], h: [14.1, 18.2], color: "#73808E"}
+    - {id: pn.crest, type: box, u: [27.4, 33.1], v: [-14.9, -8.8], h: [18.2, 18.55], color: "#B4BAC0"}
+    - {id: pw, type: box, u: [-34.3, -23.8], v: [11.0, 22.5], h: [0, 13.6], color: "#E8D6BE"}
+    - {id: pw.cornice, type: box, u: [-34.55, -23.55], v: [10.75, 22.75], h: [13.6, 14.1], color: "#F0ECE3"}
+    - {id: pw.roof, type: mansard, u: [-33.9, -24.2], v: [11.4, 22.1], inset: [2.2, 2.6], h: [14.1, 18.2], color: "#73808E"}
+    # centre pavilion and the portico with its balcony
+    - {id: pc, type: box, u: [-7.9, 8.0], v: [-17.4, -6.0], h: [0, 14.6], color: "#E8D6BE"}
+    - {id: pc.cornice, type: box, u: [-8.2, 8.3], v: [-17.7, -5.7], h: [14.6, 15.1], color: "#F0ECE3"}
+    - {id: pc.roof, type: mansard, u: [-7.5, 7.6], v: [-17.0, -6.4], inset: [1.3, 1.6], h: [15.1, 17.4], color: "#7C8996"}
+    - {id: pc.roof2, type: mansard, u: [-6.2, 6.3], v: [-15.4, -8.0], inset: [2.0, 1.8], h: [17.4, 18.6], color: "#73808E"}
+    - {id: pc.crest, type: box, u: [-4.2, 4.3], v: [-13.6, -9.8], h: [18.6, 19.0], color: "#B4BAC0"}
+    - {id: pc.pediment, type: slab_u, poly: [[-2.6, 14.6], [2.6, 14.6], [0.0, 16.7]], v: [-17.75, -17.3], color: "#F0ECE3"}
+    - {id: portico, type: box, u: [-7.5, 8.0], v: [-24.1, -17.4], h: [0, 6.0], color: "#E8D6BE"}
+    - {id: portico.top, type: box, u: [-7.7, 8.2], v: [-24.3, -17.4], h: [6.0, 6.4], color: "#F0ECE3"}
+    - {id: balustrade, type: box, u: [-7.5, 8.0], v: [-24.1, -23.9], h: [6.4, 7.4], color: "#EDE7DA"}
+    - {id: balustrade.s, type: box, u: [-7.5, -7.3], v: [-23.9, -17.4], h: [6.4, 7.4], at: [[0.0, 0.0], [15.3, 0.0]], color: "#EDE7DA"}
+    # theatre: a low porch with a colonnade on the square, a pale upper wall, and the modern wing with glass bands
+    - {id: column, type: turned, c: [-22.9, 23.5], n: 6, rings: [[0.28, 0.3], [0.23, 4.7]], at: [[0.0, 0.0], [2.0, 0.0], [4.0, 0.0], [6.0, 0.0], [8.0, 0.0], [9.6, 0.0], [10.2, 0.0]], color: "#F6F4EE"}
+    - {id: column.beam, type: box, u: [-23.5, -12.2], v: [22.0, 24.0], h: [4.7, 6.0], color: "#F6F4EE"}
+    - {id: porch.steps, type: box, u: [-23.8, -12.2], v: [22.0, 24.6], h: [0, 0.4], color: "#9C7A66"}
+    - {id: hall, type: box, u: [-12.2, 15.5], v: [22.0, 47.6], h: [0, 12.6], color: "#F0EFEC"}
+    - {id: hall.glass, type: box, u: [-12.35, 15.65], v: [21.85, 47.75], h: [8.2, 11.4], color: "#6E5F4A"}
+    - {id: hall.clad, type: box, u: [-12.45, 15.75], v: [21.75, 47.85], h: [11.4, 12.9], color: "#BDB09A"}
+    - {id: hall.glass2, type: box, u: [-12.3, -10.0], v: [21.8, 22.2], h: [2.6, 11.4], color: "#4A3F36"}
+    - {id: stage, type: box, u: [-9.0, 12.0], v: [26.0, 42.0], h: [12.9, 17.0], color: "#F0EFEC"}
+    - {id: stage.cornice, type: box, u: [-9.3, 12.3], v: [25.7, 42.3], h: [16.5, 17.0], color: "#D8D5CF"}
+  openings:
+    - {face: [v, -16.0, -1], along: [-24.0, -8.4], n: 4, w: 1.5, h: [1.4, 4.4], head: round}
+    - {face: [v, -16.0, -1], along: [-24.0, -8.4], n: 4, w: 1.5, h: [7.0, 10.0]}
+    - {face: [v, -16.0, -1], along: [8.6, 24.8], n: 4, w: 1.5, h: [1.4, 4.4], head: round}
+    - {face: [v, -16.0, -1], along: [8.6, 24.8], n: 4, w: 1.5, h: [7.0, 10.0]}
+    - {face: [v, -17.9, -1], at: [-29.2], w: 2.6, h: [1.4, 4.6], head: round}
+    - {face: [v, -17.9, -1], at: [-29.2], w: 2.6, h: [7.0, 10.4]}
+    - {face: [v, -17.7, -1], at: [30.2], w: 2.6, h: [1.4, 4.6], head: round}
+    - {face: [v, -17.7, -1], at: [30.2], w: 2.6, h: [7.0, 10.4]}
+    - {face: [v, -24.1, -1], at: [-4.6, 0.25, 5.1], w: 3.0, h: [0.3, 5.0], head: round, arc: 5, color: "#4A423C"}
+    - {face: [u, -7.5, -1], at: [-20.7], w: 3.6, h: [0.3, 4.6], color: "#4A423C"}
+    - {face: [u, 8.0, 1], at: [-20.7], w: 3.6, h: [0.3, 4.6], color: "#4A423C"}
+    - {face: [v, -17.4, -1], at: [-3.6, 0.0, 3.6], w: 2.0, h: [7.8, 11.6], head: round}
+    - {face: [u, -34.3, -1], along: [-17.5, -6.4], n: 3, w: 1.4, h: [1.4, 4.4], head: round}
+    - {face: [u, -34.3, -1], along: [-17.5, -6.4], n: 3, w: 1.4, h: [7.0, 10.2]}
+    - {face: [u, -34.3, -1], along: [11.4, 22.1], n: 3, w: 1.4, h: [1.4, 4.4]}
+    - {face: [u, -34.3, -1], along: [11.4, 22.1], n: 3, w: 1.4, h: [7.0, 10.2]}
+    - {face: [u, -34.2, -1], along: [-5.6, 10.6], n: 4, w: 1.4, h: [1.4, 4.4], head: round}
+    - {face: [u, -34.2, -1], along: [-5.6, 10.6], n: 4, w: 1.4, h: [7.0, 10.0]}
+    - {face: [u, 35.5, 1], along: [-17.3, -6.4], n: 3, w: 1.4, h: [1.4, 4.4], head: round}
+    - {face: [u, 35.5, 1], along: [-17.3, -6.4], n: 3, w: 1.4, h: [7.0, 10.2]}
+    - {face: [u, 35.5, 1], along: [-5.6, 22.0], n: 7, w: 1.4, h: [1.4, 4.4], head: round}
+    - {face: [u, 35.5, 1], along: [-5.6, 22.0], n: 7, w: 1.4, h: [7.0, 10.0]}
+    - {face: [v, 22.5, 1], at: [-32.2, -29.0, -25.8], w: 1.4, h: [1.4, 4.4]}
+    - {face: [v, 22.5, 1], at: [-32.2, -29.0, -25.8], w: 1.4, h: [7.0, 10.2]}
+    - {face: [v, 22.0, 1], along: [-23.4, -12.4], n: 4, w: 1.4, h: [0.3, 3.8], color: "#3A302A"}
+    - {face: [v, 22.0, 1], along: [-22.6, -13.0], n: 4, w: 1.2, h: [6.4, 7.4]}
+    - {face: [v, 22.0, 1], along: [-22.6, -13.0], n: 4, w: 1.2, h: [8.1, 10.0]}
+  clocks:
+    - {face: [v, -17.75, -1], along: 0.0, h: 15.5, r: 0.55, color: "#EDE7DA", rim: "#4A423C"}
+
+# Frame: u to bearing 102 (east, the apse), v to bearing 12 (north). The tower is at the west end.
+biserica_sf_ilie:
+  model: composed
+  name: Biserica Sfântul Ilie
+  outline: way/208644073
+  frame_part: way/208644073
+  suppress: [way/208644073]
+  expect: {area_m2: 349.4, angle_deg: -12.12, centroid: [307.01, -271.26]}
+  floor_m: centroid
+  height_m: 31.0
+  eave_m: 10.8
+  openings_color: "#6B4A2E"
+  pieces:
+    - {id: plinth, type: box, u: [-5.6, 11.6], v: [-5.05, 5.05], h: [0, 1.0], color: "#D9CC93"}
+    - {id: plinth.tower, type: box, u: [-12.45, -5.3], v: [-3.65, 3.65], h: [0, 1.0], color: "#D9CC93"}
+    - {id: nave, type: box, u: [-5.4, 11.5], v: [-4.9, 4.9], h: [0, 10.6], color: "#EEEDE8"}
+    - {id: apse, type: prism, ring: [[11.5, -4.9], [13.4, -4.1], [14.6, -2.4], [15.0, 0.0], [14.6, 2.4], [13.4, 4.1], [11.5, 4.9]], h: [0, 10.6], color: "#EEEDE8"}
+    - {id: cornice, type: box, u: [-5.4, 11.6], v: [-5.15, 5.15], h: [10.0, 10.8], color: "#F8F7F3"}
+    - {id: roof, type: gable, u: [-5.4, 11.6], v: [-5.2, 5.2], h: [10.8, 12.2], axis: u, color: "#59626A"}
+    - {id: apse.roof, type: spire, ring: [[11.6, -5.1], [13.6, -4.2], [14.8, -2.5], [15.2, 0.0], [14.8, 2.5], [13.6, 4.2], [11.6, 5.1]], apex: [11.6, 0.0], h: [10.8, 12.2], color: "#59626A"}
+    - {id: porch, type: box, u: [4.3, 11.6], v: [-5.8, 5.8], h: [9.4, 11.0], color: "#F8F7F3"}
+    - {id: porch.pediment, type: slab_u, poly: [[4.3, 11.0], [11.6, 11.0], [7.95, 13.0]], v: [-5.8, -5.5], at: [[0.0, 0.0], [0.0, 11.3]], color: "#F8F7F3"}
+    - {id: porch.roof, type: gable, u: [4.3, 11.6], v: [-5.7, 5.7], h: [11.0, 13.0], axis: v, color: "#59626A"}
+    - {id: porch.column, type: turned, c: [4.7, -5.45], n: 8, rings: [[0.38, 0.0], [0.34, 9.4]], at: [[0.0, 0.0], [1.9, 0.0], [4.4, 0.0], [6.5, 0.0], [0.0, 10.9], [1.9, 10.9], [4.4, 10.9], [6.5, 10.9]], color: "#F8F7F3"}
+    - {id: turret, type: turned, c: [8.0, 0.0], n: 8, rings: [[0.75, 12.0], [0.75, 15.4], [0.95, 15.6], [0.5, 16.3], [0.12, 16.6]], color: "#2E3438"}
+    - {id: turret.cross, type: box, u: [7.94, 8.06], v: [-0.06, 0.06], h: [16.6, 18.0], color: "#2E3438"}
+    - {id: tower, type: box, u: [-12.3, -5.4], v: [-3.5, 3.5], h: [0, 13.4], color: "#EEEDE8"}
+    - {id: tower.string1, type: box, u: [-12.5, -5.2], v: [-3.7, 3.7], h: [10.0, 10.8], color: "#F8F7F3"}
+    - {id: tower.string2, type: box, u: [-12.45, -5.25], v: [-3.65, 3.65], h: [12.7, 13.4], color: "#F8F7F3"}
+    - {id: belfry, type: box, u: [-12.1, -5.6], v: [-3.25, 3.25], h: [13.4, 21.0], color: "#EEEDE8"}
+    - {id: belfry.cornice, type: box, u: [-12.5, -5.2], v: [-3.65, 3.65], h: [21.0, 21.6], color: "#F8F7F3"}
+    - {id: octagon, type: turned, c: [-8.85, 0.0], n: 8, rings: [[2.6, 21.6], [2.6, 25.4], [2.95, 25.6], [2.95, 25.9]], color: "#EEEDE8"}
+    - {id: dome, type: turned, c: [-8.85, 0.0], n: 8, rings: [[2.6, 25.9], [2.4, 26.9], [1.6, 27.7], [0.3, 28.2]], color: "#44605C"}
+    - {id: cross.stem, type: box, u: [-8.95, -8.75], v: [-0.1, 0.1], h: [28.1, 31.0], color: "#3A3430"}
+    - {id: cross.arm, type: box, u: [-8.91, -8.79], v: [-0.7, 0.7], h: [29.8, 30.05], color: "#3A3430"}
+    - {id: portico, type: box, u: [-15.0, -12.3], v: [-3.1, 3.1], h: [6.6, 8.2], color: "#F8F7F3"}
+    - {id: portico.roof, type: gable, u: [-15.1, -12.3], v: [-3.3, 3.3], h: [8.2, 9.6], axis: u, color: "#59626A"}
+    - {id: portico.column, type: turned, c: [-14.55, -2.6], n: 8, rings: [[0.42, 0.0], [0.36, 6.6]], at: [[0.0, 0.0], [0.0, 1.3], [0.0, 3.9], [0.0, 5.2]], color: "#F8F7F3"}
+  openings:
+    - {face: [v, -4.9, -1], at: [-0.5, 7.95], w: 1.3, h: [3.4, 8.4], head: round}
+    - {face: [v, 4.9, 1], at: [-0.5, 7.95], w: 1.3, h: [3.4, 8.4], head: round}
+    - {face: [v, -3.5, -1], at: [-8.85], w: 1.0, h: [2.4, 4.8], head: round}
+    - {face: [v, -3.5, -1], at: [-8.85], w: 1.1, h: [8.0, 9.1], head: round, arc: 5}
+    - {face: [v, 3.5, 1], at: [-8.85], w: 1.0, h: [2.4, 4.8], head: round}
+    - {face: [v, -3.25, -1], at: [-8.85], w: 1.7, h: [13.8, 17.2], head: round}
+    - {face: [v, 3.25, 1], at: [-8.85], w: 1.7, h: [13.8, 17.2], head: round}
+    - {face: [u, -12.1, -1], at: [0.0], w: 1.7, h: [13.8, 17.2], head: round}
+    - {face: [u, -5.6, 1], at: [0.0], w: 1.7, h: [13.8, 17.2], head: round}
+    - {face: [u, -12.3, -1], at: [0.0], w: 1.7, h: [0.0, 3.8], head: round, color: "#4A3626"}
+  clocks:
+    - {face: [v, -3.25, -1], along: -8.85, h: 19.2, r: 1.15, color: "#23252B", rim: "#D8D6CE"}
+    - {face: [v, 3.25, 1], along: -8.85, h: 19.2, r: 1.15, color: "#23252B", rim: "#D8D6CE"}
+    - {face: [u, -12.1, -1], along: 0.0, h: 19.2, r: 1.15, color: "#B8934A", rim: "#4A4034"}
+
+# Frame: u to bearing 98 (east), v to bearing 8 (north). The tower is at the west end.
+biserica_sf_dumitru:
+  model: composed
+  name: Biserica Sfântul Dumitru
+  outline: way/208571661
+  frame_part: way/208571661
+  suppress: [way/208571661]
+  expect: {area_m2: 445.4, angle_deg: -8.17, centroid: [-12.65, -26.38]}
+  floor_m: centroid
+  height_m: 29.2
+  eave_m: 8.6
+  openings_color: "#33302E"
+  pieces:
+    - {id: nave, type: box, u: [-7.2, 9.0], v: [-5.8, 5.8], h: [0, 8.6], color: "#EAE7DE"}
+    - {id: nave.cornice, type: box, u: [-7.2, 9.1], v: [-6.05, 6.05], h: [7.9, 8.6], color: "#D5D0C2"}
+    - {id: nave.roof, type: hip, u: [-8.0, 9.6], v: [-6.3, 6.3], h: [8.6, 13.0], color: "#7E868E"}
+    - {id: apse, type: prism, ring: [[9.0, -5.0], [11.6, -4.2], [13.2, -2.3], [13.8, 0.0], [13.2, 2.3], [11.6, 4.2], [9.0, 5.0]], h: [0, 8.6], color: "#EAE7DE"}
+    - {id: apse.roof, type: spire, ring: [[9.0, -5.2], [11.8, -4.4], [13.4, -2.4], [14.0, 0.0], [13.4, 2.4], [11.8, 4.4], [9.0, 5.2]], apex: [9.0, 0.0], h: [8.6, 11.8], color: "#7E868E"}
+    - {id: side.s, type: prism, ring: [[-0.8, -5.8], [0.0, -7.2], [1.8, -8.1], [4.0, -8.1], [5.8, -7.2], [6.6, -5.8]], h: [0, 8.6], color: "#EAE7DE"}
+    - {id: side.n, type: prism, ring: [[6.6, 5.8], [5.8, 7.2], [4.0, 8.1], [1.8, 8.1], [0.0, 7.2], [-0.8, 5.8]], h: [0, 8.6], color: "#EAE7DE"}
+    - {id: side.s.roof, type: spire, ring: [[-1.0, -5.8], [-0.1, -7.4], [1.8, -8.3], [4.0, -8.3], [5.9, -7.4], [6.8, -5.8]], apex: [2.9, -5.0], h: [8.6, 11.2], color: "#7E868E"}
+    - {id: side.n.roof, type: spire, ring: [[6.8, 5.8], [5.9, 7.4], [4.0, 8.3], [1.8, 8.3], [-0.1, 7.4], [-1.0, 5.8]], apex: [2.9, 5.0], h: [8.6, 11.2], color: "#7E868E"}
+    - {id: tower, type: box, u: [-13.8, -7.0], v: [-3.4, 3.4], h: [0, 19.6], color: "#EAE7DE"}
+    - {id: tower.band1, type: box, u: [-14.0, -6.8], v: [-3.6, 3.6], h: [8.4, 9.6], color: "#D5D0C2"}
+    - {id: tower.band2, type: box, u: [-13.95, -6.85], v: [-3.55, 3.55], h: [13.7, 14.4], color: "#D5D0C2"}
+    - {id: gallery, type: box, u: [-14.2, -6.6], v: [-3.8, 3.8], h: [19.6, 21.2], color: "#A9B1B8"}
+    - {id: pinnacle, type: turned, c: [-13.8, -3.4], n: 8, rings: [[0.25, 17.8], [0.75, 19.6], [0.75, 21.6], [0.0, 22.8]], at: [[0.0, 0.0], [6.8, 0.0], [0.0, 6.8], [6.8, 6.8]], color: "#A9B1B8"}
+    - {id: gable.u, type: slab_u, poly: [[-12.0, 21.2], [-8.8, 21.2], [-10.4, 22.6]], v: [-3.8, -3.5], at: [[0.0, 0.0], [0.0, 7.3]], color: "#A9B1B8"}
+    - {id: gable.v, type: slab_v, poly: [[-1.6, 21.2], [1.6, 21.2], [0.0, 22.6]], u: [-14.2, -13.9], at: [[0.0, 0.0], [7.3, 0.0]], color: "#A9B1B8"}
+    - {id: lantern1, type: turned, c: [-10.4, 0.0], n: 8, rings: [[3.0, 21.2], [2.7, 23.3], [2.95, 23.6]], color: "#A9B1B8"}
+    - {id: lantern2, type: turned, c: [-10.4, 0.0], n: 8, rings: [[2.2, 23.6], [2.2, 25.4], [2.55, 25.6]], color: "#B4BCC2"}
+    - {id: dome, type: turned, c: [-10.4, 0.0], n: 8, rings: [[2.4, 25.6], [2.0, 26.7], [1.0, 27.5], [0.15, 27.8]], color: "#7E868E"}
+    - {id: cross.stem, type: box, u: [-10.48, -10.32], v: [-0.08, 0.08], h: [27.7, 29.2], color: "#C9CDD1"}
+    - {id: cross.arm, type: box, u: [-10.45, -10.35], v: [-0.5, 0.5], h: [28.55, 28.75], color: "#C9CDD1"}
+  openings:
+    - {face: [u, -13.8, -1], at: [0.0], w: 2.4, h: [0.0, 3.2], head: round, color: "#4A3626"}
+    - {face: [u, -13.8, -1], at: [0.0], w: 1.8, h: [4.6, 7.6], head: round, color: "#B4553F"}
+    - {face: [u, -13.8, -1], at: [0.0], w: 3.8, h: [10.6, 12.6], color: "#D9A83C"}
+    - {face: [u, -13.8, -1], at: [0.0], w: 1.8, h: [15.0, 18.4], head: lancet, arc: 3}
+    - {face: [v, -3.4, -1], at: [-10.4], w: 1.6, h: [15.0, 18.4], head: lancet, arc: 3}
+    - {face: [v, 3.4, 1], at: [-10.4], w: 1.6, h: [15.0, 18.4], head: lancet, arc: 3}
+    - {face: [v, -5.8, -1], at: [-4.8, -2.4, 7.9], w: 0.9, h: [2.6, 6.0], head: round}
+    - {face: [v, 5.8, 1], at: [-4.8, -2.4, 7.9], w: 0.9, h: [2.6, 6.0], head: round}
+    - {face: [v, -8.1, -1], at: [2.9], w: 0.9, h: [2.6, 6.0], head: round}
+    - {face: [v, 8.1, 1], at: [2.9], w: 0.9, h: [2.6, 6.0], head: round}
+  clocks:
+    - {face: [u, -14.2, -1], along: 0.0, h: 20.7, r: 0.8, color: "#23252B", rim: "#6FA8A0"}
+    - {face: [v, -3.8, -1], along: -10.4, h: 20.7, r: 0.8, color: "#23252B", rim: "#6FA8A0"}
+    - {face: [v, 3.8, 1], along: -10.4, h: 20.7, r: 0.8, color: "#23252B", rim: "#6FA8A0"}
+
+# Frame: u to bearing 104 (east, the apses), v to bearing 14 (north). The entrance tower is at the west end, the nave tower over the naos.
+catedrala_barlad:
+  model: composed
+  name: Catedrala Sfinții Petru și Pavel și Sfântul Grigorie Palama
+  outline: way/1233065968
+  frame_part: way/1233065968
+  suppress: [way/1233065968, way/1233065967]
+  expect: {area_m2: 271.6, angle_deg: -13.54, centroid: [-137.72, -936.49]}
+  floor_m: centroid
+  height_m: 29.0
+  eave_m: 9.0
+  openings_color: "#4E3A2C"
+  pieces:
+    - {id: narthex, type: box, u: [-11.1, -6.0], v: [-5.5, 5.6], h: [0, 9.0], color: "#F2F1EC"}
+    - {id: nave, type: box, u: [-6.0, 7.0], v: [-4.3, 4.3], h: [0, 9.0], color: "#F2F1EC"}
+    - {id: apse.e, type: prism, ring: [[7.0, -4.5], [10.6, -4.8], [14.2, -0.7], [12.2, 3.8], [7.0, 4.6]], h: [0, 9.0], color: "#F2F1EC"}
+    - {id: apse.s, type: prism, ring: [[-1.0, -4.3], [1.6, -7.3], [4.8, -7.3], [6.8, -4.3]], h: [0, 9.0], color: "#F2F1EC"}
+    - {id: apse.n, type: prism, ring: [[7.0, 4.3], [5.3, 7.3], [1.6, 7.3], [-0.8, 4.3]], h: [0, 9.0], color: "#F2F1EC"}
+    # wide eaves: a brown underside and a green roof above it
+    - {id: narthex.eave, type: box, u: [-11.7, -5.6], v: [-6.2, 6.3], h: [8.8, 9.1], color: "#6B4330"}
+    - {id: narthex.roof, type: hip, u: [-11.7, -5.6], v: [-6.2, 6.3], h: [9.1, 11.2], color: "#3F5A52"}
+    - {id: nave.eave, type: box, u: [-6.2, 7.4], v: [-5.0, 5.0], h: [8.8, 9.1], color: "#6B4330"}
+    - {id: nave.roof, type: gable, u: [-6.2, 7.4], v: [-5.0, 5.0], h: [9.1, 11.8], axis: u, color: "#3F5A52"}
+    - {id: apse.e.roof, type: spire, ring: [[7.0, -5.1], [10.8, -5.4], [14.9, -0.7], [12.6, 4.4], [7.0, 5.2]], apex: [7.4, 0.0], h: [9.0, 11.8], color: "#3F5A52"}
+    - {id: apse.s.roof, type: spire, ring: [[-1.7, -4.4], [1.4, -8.0], [5.1, -8.0], [7.5, -4.4]], apex: [3.2, -3.5], h: [9.0, 11.6], color: "#3F5A52"}
+    - {id: apse.n.roof, type: spire, ring: [[7.7, 4.4], [5.6, 8.0], [1.4, 8.0], [-1.5, 4.4]], apex: [3.2, 3.5], h: [9.0, 11.6], color: "#3F5A52"}
+    # entrance tower
+    - {id: tower, type: box, u: [-13.7, -8.3], v: [-2.7, 2.9], h: [0, 15.0], color: "#F2F1EC"}
+    - {id: tower.eave, type: box, u: [-14.3, -7.7], v: [-3.3, 3.5], h: [14.8, 15.1], color: "#6B4330"}
+    - {id: tower.skirt, type: mansard, u: [-14.3, -7.7], v: [-3.3, 3.5], inset: [1.1, 1.1], h: [15.1, 16.1], color: "#3F5A52"}
+    - {id: tower.drum, type: turned, c: [-11.0, 0.1], n: 8, rings: [[2.35, 16.0], [2.35, 17.0], [2.15, 17.2], [2.15, 21.4], [2.4, 21.8]], color: "#F2F1EC"}
+    - {id: tower.drum.eave, type: turned, c: [-11.0, 0.1], n: 8, rings: [[2.4, 21.8], [3.4, 22.0], [3.4, 22.2]], color: "#6B4330"}
+    - {id: tower.cone, type: turned, c: [-11.0, 0.1], n: 8, rings: [[3.45, 22.2], [1.3, 23.3], [0.1, 26.0]], color: "#3F5A52"}
+    - {id: tower.cross, type: box, u: [-11.08, -10.92], v: [0.02, 0.18], h: [25.8, 28.0], color: "#C9AE62"}
+    - {id: tower.cross.arm, type: box, u: [-11.05, -10.95], v: [-0.45, 0.65], h: [27.2, 27.4], color: "#C9AE62"}
+    # nave tower: two skirts, then the drum and the cone
+    - {id: dome.base, type: turned, c: [2.6, 0.0], n: 8, rings: [[3.7, 9.0], [3.7, 12.8]], color: "#F2F1EC"}
+    - {id: dome.skirt1, type: turned, c: [2.6, 0.0], n: 8, rings: [[4.6, 12.6], [3.2, 13.8]], color: "#3F5A52"}
+    - {id: dome.neck, type: turned, c: [2.6, 0.0], n: 8, rings: [[3.0, 13.6], [3.0, 15.0]], color: "#F2F1EC"}
+    - {id: dome.skirt2, type: turned, c: [2.6, 0.0], n: 8, rings: [[3.8, 14.8], [2.4, 16.0]], color: "#3F5A52"}
+    - {id: dome.drum, type: turned, c: [2.6, 0.0], n: 8, rings: [[2.3, 15.9], [2.15, 16.2], [2.15, 22.2], [2.4, 22.6]], color: "#F2F1EC"}
+    - {id: dome.eave, type: turned, c: [2.6, 0.0], n: 8, rings: [[2.4, 22.6], [3.4, 22.8], [3.4, 23.0]], color: "#6B4330"}
+    - {id: dome.cone, type: turned, c: [2.6, 0.0], n: 8, rings: [[3.45, 23.0], [1.3, 24.2], [0.1, 27.0]], color: "#3F5A52"}
+    - {id: dome.cross, type: box, u: [2.52, 2.68], v: [-0.08, 0.08], h: [26.8, 29.0], color: "#C9AE62"}
+    - {id: dome.cross.arm, type: box, u: [2.55, 2.65], v: [-0.55, 0.55], h: [28.2, 28.4], color: "#C9AE62"}
+  openings:
+    - {face: [u, -13.7, -1], at: [0.1], w: 2.0, h: [0.0, 3.6], head: round, color: "#33261E"}
+    - {face: [u, -13.7, -1], at: [0.1], w: 1.7, h: [4.4, 8.4], head: round, color: "#B89B5E"}
+    - {face: [u, -13.7, -1], at: [0.1], w: 1.8, h: [10.8, 12.6], head: round, arc: 5, color: "#B87A4A"}
+    - {face: [v, -5.5, -1], at: [-7.2], w: 0.8, h: [2.4, 5.6], head: round}
+    - {face: [v, 5.6, 1], at: [-7.2], w: 0.8, h: [2.4, 5.6], head: round}
+    - {face: [v, -4.3, -1], at: [-4.4, -2.2], w: 0.8, h: [2.4, 5.6], head: round}
+    - {face: [v, 4.3, 1], at: [-4.4, -2.2], w: 0.8, h: [2.4, 5.6], head: round}
+    - {face: [v, -7.3, -1], at: [3.2], w: 0.9, h: [2.4, 5.6], head: round}
+    - {face: [v, 7.3, 1], at: [3.2], w: 0.9, h: [2.4, 5.6], head: round}
+
+# ---- Google Earth block start. Google Earth screenshots by the owner, 2026-12-24 (owner approval, same day). ----
+# To remove the Google-derived data, delete this block to its end line. No texture and no pixel from the screenshots is in the release.
+# Frame: u to bearing 172 (south, along the front), v to bearing 82 (east). The street front is -v (west).
+# Evidence: pictures of the owner, authors unknown (front); Google Earth screenshots by the owner, 2026-12-24 (roof plan, back, ends,
+# height proportions, window counts, roof and wall colours).
+colegiul_codreanu:
+  model: composed
+  name: Colegiul Național Gheorghe Roșca Codreanu
+  outline: way/208577612
+  frame_part: way/208577612
+  suppress: [way/208577612]
+  expect: {area_m2: 1209.0, angle_deg: -81.84, centroid: [-339.58, -114.05]}
+  floor_m: centroid
+  height_m: 19.0
+  eave_m: 12.5
+  openings_color: "#55585E"
+  pieces:
+    # five parts along the front: end pavilion, wing, centre pavilion, wing, end pavilion
+    - {id: wing, type: box, u: [-16.8, -6.8], v: [-10.6, 10.6], h: [0, 12.5], at: [[0.0, 0.0], [23.6, 0.0]], color: "#E2E2DF"}
+    - {id: wing.cornice, type: box, u: [-16.8, -6.8], v: [-11.0, 11.0], h: [12.5, 13.0], at: [[0.0, 0.0], [23.6, 0.0]], color: "#F0EFEB"}
+    - {id: wing.roof, type: gable, u: [-18.4, -5.2], v: [-11.0, 11.0], h: [13.0, 16.0], axis: u, at: [[0.0, 0.0], [23.6, 0.0]], color: "#AEBBCB"}
+    - {id: end, type: box, u: [-25.4, -16.8], v: [-11.9, 11.9], h: [0, 13.0], at: [[0.0, 0.0], [42.2, 0.0]], color: "#E2E2DF"}
+    - {id: end.cornice, type: box, u: [-25.65, -16.55], v: [-12.15, 12.15], h: [13.0, 13.6], at: [[0.0, 0.0], [42.2, 0.0]], color: "#F0EFEB"}
+    - {id: end.roof, type: mansard, u: [-25.4, -16.8], v: [-11.9, 11.9], inset: [1.3, 2.0], h: [13.6, 17.2], at: [[0.0, 0.0], [42.2, 0.0]], color: "#BCAFB1"}
+    - {id: end.cap, type: hip, u: [-24.1, -18.1], v: [-9.9, 9.9], h: [17.2, 18.4], at: [[0.0, 0.0], [42.2, 0.0]], color: "#AEBBCB"}
+    - {id: centre, type: box, u: [-6.8, 6.8], v: [-11.9, 11.9], h: [0, 13.4], color: "#E2E2DF"}
+    - {id: centre.cornice, type: box, u: [-7.1, 7.1], v: [-12.2, 12.2], h: [13.4, 14.1], color: "#F0EFEB"}
+    - {id: centre.roof, type: mansard, u: [-6.8, 6.8], v: [-11.9, 11.9], inset: [1.5, 2.0], h: [14.1, 17.8], color: "#BCAFB1"}
+    - {id: centre.cap, type: hip, u: [-5.3, 5.3], v: [-9.9, 9.9], h: [17.8, 19.0], color: "#AEBBCB"}
+    - {id: clock.housing, type: box, u: [-1.3, 1.3], v: [-12.0, -10.6], h: [14.1, 16.8], color: "#E2E2DF"}
+    - {id: plinth, type: box, u: [-16.8, 16.8], v: [-10.85, -10.6], h: [0, 1.4], color: "#B9B6AE"}
+    - {id: band, type: box, u: [-16.8, -6.8], v: [-10.85, -10.6], h: [6.6, 7.2], at: [[0.0, 0.0], [23.6, 0.0]], color: "#F0EFEB"}
+    - {id: band.centre, type: box, u: [-6.9, 6.9], v: [-12.05, -11.9], h: [6.6, 7.2], color: "#F0EFEB"}
+    - {id: pediment, type: slab_u, poly: [[-1.0, 11.5], [1.0, 11.5], [0.0, 12.3]], v: [-12.1, -11.9], at: [[-5.2, 0.0], [-2.6, 0.0], [0.0, 0.0], [2.6, 0.0], [5.2, 0.0]], color: "#F7F6F2"}
+    - {id: steps, type: box, u: [-4.5, 4.5], v: [-13.6, -11.9], h: [0, 0.8], color: "#C9C5BC"}
+    - {id: steps.back, type: box, u: [-2.2, 2.2], v: [11.9, 14.0], h: [0, 1.0], color: "#C9C5BC"}
+    - {id: steps.south, type: box, u: [25.4, 27.6], v: [-3.0, 3.0], h: [0, 1.0], color: "#C9C5BC"}
+  openings:
+    - {face: [v, -11.9, -1], at: [-5.2, -2.6, 2.6, 5.2], w: 1.4, h: [2.6, 5.9], head: round, arc: 5}
+    - {face: [v, -11.9, -1], at: [0.0], w: 1.8, h: [1.4, 6.0], head: round, arc: 5, color: "#3C3A38"}
+    - {face: [v, -11.9, -1], at: [-5.2, -2.6, 0.0, 2.6, 5.2], w: 1.2, h: [8.1, 11.3]}
+    - {face: [v, -10.6, -1], at: [-15.0, -11.8, -8.6, 8.6, 11.8, 15.0], w: 1.3, h: [2.6, 5.9], head: round}
+    - {face: [v, -10.6, -1], at: [-15.0, -11.8, -8.6, 8.6, 11.8, 15.0], w: 1.2, h: [8.1, 11.3]}
+    - {face: [v, -11.9, -1], at: [-23.0, -19.2, 19.2, 23.0], w: 1.3, h: [2.6, 5.9], head: round}
+    - {face: [v, -11.9, -1], at: [-23.0, -19.2, 19.2, 23.0], w: 1.2, h: [8.1, 11.3]}
+    - {face: [u, -25.4, -1], along: [-10.8, 10.8], n: 5, w: 1.3, h: [2.6, 5.9], head: round}
+    - {face: [u, -25.4, -1], along: [-10.8, 10.8], n: 5, w: 1.2, h: [8.1, 11.3]}
+    - {face: [u, 25.4, 1], along: [-10.8, 10.8], n: 5, w: 1.3, h: [2.6, 5.9], head: round}
+    - {face: [u, 25.4, 1], along: [-10.8, 10.8], n: 5, w: 1.2, h: [8.1, 11.3]}
+    - {face: [v, 11.9, 1], at: [-23.0, -19.2, -4.0, 0.0, 4.0, 19.2, 23.0], w: 1.2, h: [8.1, 11.3]}
+    - {face: [v, 11.9, 1], at: [-23.0, -19.2, -4.0, 4.0, 19.2, 23.0], w: 1.3, h: [2.6, 5.9], head: round}
+    - {face: [v, 10.6, 1], at: [-15.0, -11.8, -8.6, 8.6, 11.8, 15.0], w: 1.2, h: [8.1, 11.3]}
+    - {face: [v, 10.6, 1], at: [-15.0, -11.8, -8.6, 8.6, 11.8, 15.0], w: 1.3, h: [2.6, 5.9], head: round}
+  clocks:
+    - {face: [v, -12.0, -1], along: 0.0, h: 15.5, r: 0.75, color: "#E6E2D8", rim: "#3C3A38"}
+# ---- Google Earth block end. ----

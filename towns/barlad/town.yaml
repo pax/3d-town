@@ -1,0 +1,35 @@
+id: barlad
+name: Bârlad
+# 100 m south of Piața Victoriei (way/208643593), so that the Catedrala (way/1233065967) is inside (brief 125,
+# report section 1). The Grădina Publică (way/208636037) starts 1.3 km north of the square: outside.
+centre: {lon: 27.66896, lat: 46.22710}
+size_m: 2000         # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles, and 2000 / 500 is 4
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO21   # Vaslui county
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The orthophoto layer is off at the opening: with `default_layers: [ortho:60]` the e2e counts 6.71 MB for the first view (limit 3 MB).
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0, target: [30, -100]}
+thumb_camera: {bearing: 0, tilt: 42, zoom: 2.2, cx: 50, cz: -130}
+views:
+  - {id: piata, name: "Piața Victoriei", bearing: 30, tilt: 45, zoom: 3.2, cx: 50, cz: -70}
+  - {id: muzeu, name: "Muzeul Vasile Pârvan", bearing: 30, tilt: 40, zoom: 3.5, cx: 205, cz: -400}
+  - {id: catedrala, name: "Catedrala", bearing: 30, tilt: 45, zoom: 4.0, cx: -138, cz: 936}
+  - {id: colegiu, name: "Colegiul Codreanu", bearing: 90, tilt: 45, zoom: 3.5, cx: -340, cz: 114}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 75.8 %, under 90 % (measured, report 125)
+eubucco_fill: true       # 51.1 % of the EUBUCCO area in the window has no OSM building (measured, report 125)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+
+# Aerial stage (brief 50).
+aerial: {ground_photo: true, ground_grade: neutral, roof_colour: true, trees: true, yard_green: true}
+# Machine outlines on open ground that are no building (reviewed against the pinned orthophoto; report 125).
+eubucco_fill_skip:
+  ids:
+    "6f58516bb04c4e9d-0": "a sports court of the Codreanu college"
+    "0f77e141d7d1455e-0": "the checkered paving of Piața Victoriei"
+    "6a323aeb621b4adc-0": "a street"
+    "14ec6c70795a49e4-0": "bare ground beside a street"
+    "5a3300cc6c5d4d5c-0": "a street"
