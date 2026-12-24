@@ -53,6 +53,22 @@ export function colourOnHover(a: HTMLElement, img: HTMLImageElement, src: string
   a.addEventListener('focus', () => { if (a.matches(':focus-visible')) on(); });
 }
 
+/** The table under the land: a mesh of triangles like the ground of the clay scenes, on the same tilted plane. Uneven, but the same each time. */
+function mesh(put: (x: number, y: number) => [number, number, number], W: number, H: number): string {
+  const step = 52, x0 = -900, y0 = -1300, nx = 54, ny = 34;
+  const p = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => { const a = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453, b = Math.sin(i * 39.346 + j * 11.135) * 24634.6345; return put(x0 + (i + (a - Math.floor(a)) * 0.62) * step, y0 + (j + (b - Math.floor(b)) * 0.62) * step); }));
+  const seen = (q: readonly number[]): boolean => q[2]! > 0 && q[2]! < 4 && q[0]! > -200 && q[0]! < W + 200 && q[1]! > -200 && q[1]! < H + 200;
+  let d = '';
+  const line = (a: readonly number[], b: readonly number[]): void => { if (seen(a) && seen(b)) d += `M${a[0]!.toFixed(1)} ${a[1]!.toFixed(1)}L${b[0]!.toFixed(1)} ${b[1]!.toFixed(1)}`; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const q = p[j]![i]!;
+    if (i + 1 < nx) line(q, p[j]![i + 1]!);
+    if (j + 1 < ny) line(q, p[j + 1]![i]!);
+    if (i + 1 < nx && j + 1 < ny) { if ((i + j) % 2) line(q, p[j + 1]![i + 1]!); else line(p[j]![i + 1]!, p[j + 1]![i]!); }
+  }
+  return d;
+}
+
 export function buildCountry(box: HTMLElement, pins: Pin[]): void {
   const base = `${import.meta.env.BASE_URL}atlas/icons/`;
   const link = (p: Pin, text: string): HTMLAnchorElement => {
@@ -91,7 +107,7 @@ export function buildCountry(box: HTMLElement, pins: Pin[]): void {
     const draw1 = (d: string): string => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x: string, y: string) => { const p = put(+x, +y); return `${p[0].toFixed(1)} ${p[1].toFixed(1)}`; });
     const land = draw1(COUNTRY.land);
     const thick = Math.round(Math.max(8, W * 0.018)); // the front side of the slab
-    box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><g class="edge">${Array.from({ length: thick }, (_, i) => `<path transform="translate(0 ${thick - i})" d="${land}"/>`).join('')}</g><path class="land" d="${land}"/><path class="counties" d="${draw1(COUNTRY.counties)}"/></svg>`;
+    box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><path class="sea" d="${mesh(put, W, H)}"/><g class="edge">${Array.from({ length: thick }, (_, i) => `<path transform="translate(0 ${thick - i})" d="${land}"/>`).join('')}</g><path class="land" d="${land}"/><path class="counties" d="${draw1(COUNTRY.counties)}"/></svg>`;
     const list = document.createElement('div');
     list.className = 'pin-list';
     list.hidden = true;
@@ -137,6 +153,6 @@ export function buildCountry(box: HTMLElement, pins: Pin[]): void {
   };
   box.addEventListener('click', (e) => { if (!(e.target as Element).closest('.pin-list')) shut(); });
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.querySelector<HTMLElement>('.pin-list')!.hidden) { e.stopPropagation(); const b = box.querySelector<HTMLElement>('[aria-expanded=true]'); shut(); b?.focus(); } });
-  new ResizeObserver(draw).observe(box);
+  new ResizeObserver(() => requestAnimationFrame(draw)).observe(box);
   draw();
 }

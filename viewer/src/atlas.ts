@@ -91,16 +91,12 @@ export function sceneLinks(townsRoot: string, towns: IndexEntry[], current: stri
   return [...same.map((k) => row(k, false)), ...near.map((k) => row(k, true))];
 }
 
-/** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
-export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): void {
-  /** Places each card in the first free cells, in list order. Then a small card next to an empty cell grows into it, so that no gap stays. */
-  const fill = (): void => {
-    const cards = [...box.children] as HTMLElement[];
-    const n = Number(box.style.getPropertyValue('--n')) || 1;
+interface Cell { r: number; x: number; w: number; h: number }
+/** Places each card in the first free cells, in list order. A small card next to an empty cell grows into it. If a gap stays, the last large cards become small, one more each time, until the page is full. */
+export function layout(sizes: readonly (readonly [number, number])[], n: number): Cell[] {
+  const attempt = (size: readonly (readonly [number, number])[]): { pos: Cell[]; gaps: number } => {
     const at = new Map<string, number>(); // "row,column" -> card
-    const pos = cards.map((c, k) => {
-      const w = c === map ? (n < 4 ? n : n === 4 ? 3 : 4) : n > 1 && c.matches('.w, .b') ? 2 : 1;
-      const h = c === map ? (n === 1 ? 1 : n < 5 ? 2 : 3) : n > 1 && c.matches('.t, .b') ? 2 : 1;
+    const pos = size.map(([w, h], k): Cell => {
       for (let r = 0; ; r++) for (let x = 0; x + w <= n; x++) {
         const cells = Array.from({ length: w * h }, (_, i) => `${r + Math.floor(i / w)},${x + (i % w)}`);
         if (cells.some((q) => at.has(q))) continue;
@@ -109,8 +105,10 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
       }
     });
     const rows = Math.max(0, ...pos.map((p) => p.r + p.h));
+    let gaps = 0;
     for (let r = 0; r < rows; r++) for (let x = 0; x < n; x++) {
       if (at.has(`${r},${x}`)) continue;
+      gaps++;
       for (const [dr, dx] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
         const k = at.get(`${r + dr},${x + dx}`);
         const p = k === undefined ? undefined : pos[k]!;
@@ -119,10 +117,29 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
         p.r = Math.min(p.r, r);
         p.x = Math.min(p.x, x);
         at.set(`${r},${x}`, k!);
+        gaps--;
         break;
       }
     }
-    pos.forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
+    return { pos, gaps };
+  };
+  let size = sizes, best = attempt(size);
+  for (let k = sizes.length - 1; k > 0 && best.gaps; k--) {
+    if (sizes[k]![0] * sizes[k]![1] === 1) continue;
+    size = size.map((q, i) => (i === k ? [1, 1] as const : q));
+    const now = attempt(size);
+    if (now.gaps < best.gaps) best = now;
+  }
+  return best.pos;
+}
+
+/** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
+export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): void {
+  const fill = (): void => {
+    const cards = [...box.children] as HTMLElement[];
+    const n = Number(box.style.getPropertyValue('--n')) || 1;
+    const sizes = cards.map((c): [number, number] => (c === map ? [n < 4 ? n : n === 4 ? 3 : 4, n === 1 ? 1 : n < 5 ? 2 : 3] : [n > 1 && c.matches('.w, .b') ? 2 : 1, n > 1 && c.matches('.t, .b') ? 2 : 1]));
+    layout(sizes, n).forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
   };
   // The card of the old start page: at least 280 px wide, 8 to 5. The number of columns follows the window, and the cards stretch to fill it.
   let width = 0;
@@ -137,7 +154,7 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
     box.style.gridTemplateRows = map && n === 1 ? `${w * 0.86}px` : ''; // one column: the map is a little taller than a card
     fill();
   };
-  new ResizeObserver(measure).observe(box);
+  new ResizeObserver(() => requestAnimationFrame(measure)).observe(box);
   const root = townsRoot.replace(/towns\/$/, 'scene/');
   const list = readProjects(PROJECTS);
   const has = (id: string): boolean => towns.some((t) => t.id === id) || list.some((p) => `m:${p.id}` === id);

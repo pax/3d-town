@@ -270,7 +270,7 @@ try {
     await page.waitForSelector('#town-menu .atlas a.card[data-town]');
     const items = await page.$$eval('#town-menu .atlas a.card[data-town]', (bs) => bs.map((b) => b.dataset.town));
     const parts0 = await page.$$eval('#town-menu .atlas a[data-parts]', (as) => as.flatMap((a) => a.dataset.parts.split(' ')).filter((x) => !x.startsWith('m:')));
-    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as, here) => as.map((a) => [a.dataset.town, ...(a.dataset.parts ?? '').split(' ')].includes(here)).join(), town).catch(() => '')) === (index.some((t) => t.id === town) ? 'true' : ''));      // a test scene is not in the list
+    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a.card[aria-current]', (as, here) => as.map((a) => [a.dataset.town, ...(a.dataset.parts ?? '').split(' ')].includes(here)).join(), town).catch(() => '')) === (index.some((t) => t.id === town) ? 'true' : ''));      // a test scene is not in the list
     check('menu shows every town (a draft only when it is open)', [...items, ...parts0].sort().join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).sort().join(), `${items.join()} parts ${parts0.join()}`);
     const ok = [];
     const bad = [];
@@ -1717,8 +1717,9 @@ try {
         check('related: head "În apropiere"', info.head === 'În apropiere', JSON.stringify(info));
         await page.waitForSelector('#town-menu .atlas a.card');
         const cards = await page.$$eval('#town-menu .atlas a.card[data-town]', (as) => as.map((x) => x.dataset.town));
+        const hereCard = await page.$eval('#town-menu .atlas a.card[aria-current]', (a) => a.dataset.town);
         const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
-        check('related: the cards of the neighbours have the mark', expected.filter((id) => cards.includes(id)).every((id) => marks.includes(id)), marks.join());
+        check('related: the cards of the neighbours have the mark', expected.filter((id) => cards.includes(id) && id !== hereCard).every((id) => marks.includes(id)), marks.join());
         const links = await page.$$eval('#scene-links a', (as) => as.map((x) => x.dataset.scene));
         check('title links: the related scenes are there', expected.every((id) => links.includes(id)), links.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
