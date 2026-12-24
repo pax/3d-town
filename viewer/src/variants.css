@@ -1,4 +1,4 @@
-/* Trial of the owner, 2026-12-24: three looks of the controls. `?ui=a|b|c`; without it the look of today. */
+/* The look of the page (owner, 2026-12-24), over style.css. The title fonts that were not chosen stay: `?fonts=1` shows the switch. */
 @font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(/ui-fonts/Figtree-var.woff2) format("woff2"); }
 
 /* ---- all three: the place name is the title of the sheet ---- */
@@ -10,28 +10,8 @@ html[data-ui] #controls :is(#btn-overlay, #btn-share) { margin-top: 10px; }
 #sheet { display: none; position: fixed; inset: 0 0 var(--credit-h, 26px) 0; z-index: 4; pointer-events: none; }
 
 /* ---- A: the topographic sheet. Neatline with a black and white scale, paper legend boxes, contour brown ---- */
-html[data-ui=a] { --ink: #2a2822; --muted: #6b6454; --panel: #fcfaf1; --line: #2a282240; --accent: #a5562a; --gap: 20px; }
-html[data-ui=a] #sheet { display: block; border: 1px solid #2a2822; --s: 6px; --on: #2a2822 0 48px, #fcfaf1 48px 96px;
-  background: repeating-linear-gradient(90deg, var(--on)) top/100% var(--s) no-repeat, repeating-linear-gradient(90deg, var(--on)) bottom/100% var(--s) no-repeat, repeating-linear-gradient(var(--on)) left/var(--s) 100% no-repeat, repeating-linear-gradient(var(--on)) right/var(--s) 100% no-repeat; }
-html[data-ui=a] #sheet::after { content: ''; position: absolute; inset: 6px; border: 1px solid #2a2822; outline: 1px solid #fcfaf1; outline-offset: -2px; }
-html[data-ui=a] #controls button { border-radius: 0; border: 1px solid var(--ink); margin-bottom: -1px; box-shadow: 0 1px 3px rgb(30 20 10 / .25); }
-html[data-ui=a] #controls button:hover { background: #f1e7cf; }
-html[data-ui=a] #controls button[aria-pressed=true], html[data-ui=a] #controls button[aria-expanded=true] { outline: 0; background: var(--accent); color: #fff; }
-html[data-ui=a] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 0; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -5px; background: var(--panel); padding: 14px 16px; }
-html[data-ui=a] #credit-line { background: var(--panel); }
 
 /* ---- B: the old atlas. The brown and cream of the monument pages ---- */
-html[data-ui=b] { --ink: #2b1a14; --muted: #75604f; --panel: #f8efda; --line: #2b1a1433; --accent: #b3602a; --gap: 18px; }
-html[data-ui=b] #sheet { display: block; border: 5px solid #211813; box-shadow: inset 0 0 0 2px #f3e6cb, inset 0 0 0 3px #211813; }
-html[data-ui=b] #controls button { border-radius: 0; background: #211813; color: #f3e6cb; border-bottom: 1px solid #f3e6cb33; box-shadow: 0 2px 5px rgb(20 10 5 / .35); }
-html[data-ui=b] #controls :is(#btn-compass, #btn-overlay, #btn-share) { border-radius: 6px 6px 0 0; }
-html[data-ui=b] #controls :is(#btn-zoom-out, #btn-info) { border-radius: 0 0 6px 6px; border-bottom: 0; }
-html[data-ui=b] #needle path:last-child { fill: #f3e6cb; }
-html[data-ui=b] #controls button:hover { background: #3d2c22; }
-html[data-ui=b] #controls button[aria-pressed=true], html[data-ui=b] #controls button[aria-expanded=true] { outline: 0; background: #f3e6cb; color: #211813; box-shadow: inset 4px 0 #e08a4a; }
-html[data-ui=b] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 4px; border-top: 4px solid #211813; background: var(--panel); }
-html[data-ui=b] #credit-line { background: #211813; color: #f3e6cb; }
-html[data-ui=b] #credit-line :is(a, button) { color: #ffc48f; }
 
 /* ---- C: the trail blazes. White enamel plates; each group has the colour of a Romanian trail mark ---- */
 html[data-ui=c] { --ink: #1f3327; --muted: #5a6b60; --panel: #fff; --line: #1f332733; --accent: #c8322b; --gap: 12px; --mark: #1d5fae; }
@@ -47,31 +27,19 @@ html[data-ui=c] #town-btn { color: #1f3d2b; }
 
 @media (max-width: 600px) { html[data-ui=a] { --gap: 13px; } html[data-ui=b] { --gap: 13px; } html[data-ui] :is(#card, #route-card) { top: auto; } html[data-ui=a] #sheet { --s: 4px; --on: #2a2822 0 28px, #fcfaf1 28px 56px; } html[data-ui=a] #sheet::after { inset: 4px; } }
 
-#ui-pick { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--credit-h, 26px) + 16px); translate: -50% 0; display: flex; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
-#ui-pick a { padding: 10px 14px; font: 600 14px/1.2 system-ui; color: #222; text-decoration: none; white-space: nowrap; }
-#ui-pick a[aria-current] { background: #222; color: #fff; }
-.landing :is(#ui-pick, #sheet) { display: none !important; }
-
 /* ---- the picker: full screen, monuments beside the towns ---- */
-#maps-btn { display: none; }
 html[data-ui] #title { display: flex; align-items: center; gap: 8px; }
-html[data-ui] #maps-btn { display: grid; place-items: center; width: var(--btn); height: var(--btn); padding: 0; border: 0; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
 html[data-ui] #maps-btn svg { width: 27px; height: 27px; }
 html[data-ui] #maps-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-html[data-ui=a] #maps-btn { border: 1px solid var(--ink); }
-html[data-ui=b] #maps-btn { background: #211813; color: #f3e6cb; border-radius: 6px; }
-html[data-ui=c] #maps-btn { border-radius: 3px; background: linear-gradient(90deg, #2f7d46 5px, #fff 5px); padding-left: 5px; }
 html[data-ui] #town-menu { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; background: var(--panel); padding: 0 24px 24px; }
 html[data-ui] #town-menu:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); grid-template-rows: auto; grid-auto-rows: min-content; column-gap: 28px; align-content: start; }
 html[data-ui] #town-menu > * { grid-column: 1; }
 html[data-ui] #town-top { grid-column: 1 / -1 !important; margin: 0 -24px; padding: 10px 16px 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 2; }
 html[data-ui] #town-projects { grid-column: 2 !important; grid-row: 2 / span 20; border-left: 1px solid var(--line); padding-left: 24px; }
-html[data-ui] #town-projects .place-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 html[data-ui] #town-list::before, html[data-ui] #town-projects .menu-head { grid-column: 1 / -1; padding: 14px 5px 6px; font: 800 28px/1.1 "Figtree", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
 html[data-ui] #town-list::before { content: 'Orașe și zone'; }
 html[data-ui] #town-projects .menu-head { font-size: 0; } html[data-ui] #town-projects .menu-head::before { content: 'Monumente'; font-size: 28px; }
-html[data-ui=b] #town-top { background: #211813; } html[data-ui=b] #town-top #town-close { color: #f3e6cb; }
 @media (max-width: 760px) { /* a phone: the monuments are a strip that slides, above the towns */
   html[data-ui] #town-menu { padding: 0 12px 24px; }
   html[data-ui] #town-menu:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
@@ -87,7 +55,6 @@ html[data-ui] { --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 html[data-ui] :is(#controls button, #maps-btn) { transition: translate .08s, box-shadow .08s; }
 
 /* the panels: the same paper */
-html[data-ui=a] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu), html[data-ui=b] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #town-menu) { background-image: var(--paper); }
 
 /* ==== third round (owner): no boxes. The controls are map symbols, printed on the sheet with a pale halo ==== */
 html[data-ui] { --halo: #fffaea; --ink2: #0000; }
@@ -103,12 +70,7 @@ html[data-ui] #controls button::after { content: ''; position: absolute; inset: 
 html[data-ui] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--accent); filter: drop-shadow(0 0 1px var(--halo)); }
 
 /* A: two inks that do not meet */
-html[data-ui=a] :is(#controls, #maps-btn) svg { filter: drop-shadow(1.4px 1.1px 0 #e0703a) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 1.4px var(--halo)) drop-shadow(0 0 3px var(--halo)); }
 /* B: one ink on a margin of the paper itself: the sheet has a blank strip, the symbols stand on it */
-html[data-ui=b] { --ink: #3a2418; }
-html[data-ui=b] #controls { top: 0; right: 0; bottom: var(--credit-h, 26px); padding: 18px 13px 0 10px; background: var(--paper), linear-gradient(90deg, #f8efda00, #f8efdacc 30%, #f8efda 70%); }
-html[data-ui=b] #controls svg { filter: none; opacity: .92; mix-blend-mode: multiply; }
-html[data-ui=b] :is(#display, #layers, #search, #trail-list) { right: 76px; }
 /* C: the colours of the legend, one for each group */
 html[data-ui=c] { --halo: #fff; }
 html[data-ui=c] #controls button { --c: #1b4f94; } html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --c: #8a5200; }
@@ -119,26 +81,9 @@ html[data-ui=c] #controls button:is([aria-pressed=true], [aria-expanded=true])::
 html[data-ui] #town-list::before { content: none; }
 html[data-ui] #town-head { padding: 14px 5px 6px; font: 800 28px/1.1 "Figtree", system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
 html:not([data-ui]) #town-head { display: none; }
-#ui-pick { z-index: 80 !important; flex-wrap: wrap; justify-content: center; } #ui-pick i { width: 1px; background: #0003; }
-html[data-ui=b] #needle path:last-child { fill: #3a2418; }
-@media (min-width: 761px) { #ui-pick { flex-wrap: nowrap; } #ui-pick a { padding: 9px 11px; font-size: 13px; } }
-@media (max-width: 760px) { #ui-pick a { padding: 10px 11px; } #ui-pick { flex-wrap: nowrap; } }
 
 /* ---- pictures: cards with 1 px between them, the name inside ---- */
-html[data-ui] #maps-btn { display: none; }
-html[data-ui] #town-menu .place-grid { gap: 1px; }
 html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
-html[data-ui] #town-projects .place-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
-html[data-ui] #town-menu .place-grid :is(button, a) { position: relative; display: block; height: auto; padding: 0; border-radius: 0; background: none; overflow: hidden; }
-html[data-ui] #town-menu .place-grid .pic { margin: 0; aspect-ratio: 4 / 3; border-radius: 0; }
-html[data-ui] #town-menu .place-grid .cut { display: block; width: 100%; height: 100%; }
-html[data-ui] #town-menu .place-grid img { transition: scale .3s; }
-html[data-ui] #town-menu .place-grid :is(button, a):hover img { scale: 1.05; }
-html[data-ui] #town-menu .place-grid .pic + span { position: absolute; left: 9px; right: 8px; bottom: 7px; text-align: left; color: #fff; font: 800 21px/1 "Figtree", system-ui, sans-serif; -webkit-text-stroke: 1.5px rgb(0 0 0 / .35); paint-order: stroke fill; text-shadow: 0 1px 3px rgb(0 0 0 / .75), 0 0 12px rgb(0 0 0 / .55); }
-html[data-ui] #town-menu .place-grid button[aria-current] { background: none; } html[data-ui] #town-menu .place-grid button[aria-current]::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--accent); }
-html[data-ui] #town-menu .place-grid :is(button, a):focus-visible { outline-offset: -3px; }
-@media (max-width: 760px) { html[data-ui] #town-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } html[data-ui] #town-projects .place-grid li { flex: 0 0 62%; } }
-@media (prefers-reduced-motion: reduce) { html[data-ui] #town-menu .place-grid img { transition: none; } }
 
 /* ==== fourth round (owner): C, with half of the halo; one atlas for the start page and the picker ==== */
 html[data-ui=c] { --halo: rgb(255 255 255 / .75); }
@@ -199,3 +144,13 @@ html[data-ui] #panel #panel-close { z-index: 1; top: 14px; right: 22px; width: 4
 html[data-ui] #panel .about-page :is(h1, h2) { font-family: var(--tf); font-weight: var(--tw); letter-spacing: var(--tl); } html[data-ui] #panel .about-page h1 { font-size: calc(34px * var(--tz)); margin-top: 0; } html[data-ui] #panel .about-page h2 { font-size: calc(21px * var(--tz)); margin: 0 0 10px; }
 html[data-ui] #panel[hidden] { display: none; }
 html[data-ui]:has(#panel:not([hidden])) #font-pick { display: none; }
+
+/* ==== the owner's choice, 2026-12-24: Bricolage Grotesque, white titles, white flat controls (not the colour button) ==== */
+html[data-ui] #town-btn { color: #fff; -webkit-text-stroke: 1.5px rgb(0 0 0 / .4); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .65)) drop-shadow(0 0 9px rgb(0 0 0 / .45)); }
+html[data-ui] #controls { gap: 1px !important; }
+html[data-ui] #controls button { border-radius: 0 !important; background: #fff !important; }
+html[data-ui] #controls #btn-overlay { background: none !important; }
+html[data-ui] #controls svg { width: 25px; height: 25px; } html[data-ui] #controls button:not(#btn-overlay) svg { filter: none; } html[data-ui] #controls #btn-overlay svg { width: 30px; height: 30px; }
+html[data-ui] #controls button::after { display: none; }
+html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) { background: var(--c) !important; color: #fff; } html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) svg { color: #fff; }
+@media (max-width: 620px) { html[data-ui] #title { max-width: calc(100vw - 84px); } html[data-font] #town-btn { max-width: 100%; font-size: calc(24px * var(--tz)); text-align: left; } }

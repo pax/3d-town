@@ -179,12 +179,12 @@
 
   <script type="module" src="/src/boot.ts"></script>
   <div id="sheet" aria-hidden="true"></div>
-  <nav id="font-pick" aria-label="Probă: fontul titlurilor"></nav>
-  <script>{ // trial: the title font
-    const R = document.documentElement, bar = document.getElementById('font-pick');
-    const set = (k) => { R.dataset.font = k; const u = new URL(location.href); u.searchParams.set('font', k); history.replaceState(null, '', u); for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
-    for (const [k, n] of [['bricolage', 'Bricolage'], ['shoulders', 'Shoulders'], ['young', 'Young Serif'], ['unbounded', 'Unbounded'], ['figtree', 'Figtree']]) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = n; b.onclick = () => set(k); bar.append(b); }
-    set(new URLSearchParams(location.search).get('font') || 'bricolage');
+  <nav id="font-pick" aria-label="Fontul titlurilor"></nav>
+  <script>{ // the title font; `?fonts=1` shows the switch between the parked fonts, `?font=<key>` sets one
+    const R = document.documentElement, bar = document.getElementById('font-pick'), q = new URLSearchParams(location.search);
+    const set = (k) => { R.dataset.font = k; for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
+    if (q.has('fonts')) for (const [k, n] of [['bricolage', 'Bricolage'], ['shoulders', 'Shoulders'], ['young', 'Young Serif'], ['unbounded', 'Unbounded'], ['figtree', 'Figtree']]) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = n; b.onclick = () => set(k); bar.append(b); }
+    set(/^(shoulders|young|unbounded|figtree)$/.exec(q.get('font') || '')?.[0] || 'bricolage');
   }</script>
 </body>
 </html>
