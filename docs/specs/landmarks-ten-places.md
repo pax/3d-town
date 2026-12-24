@@ -22,6 +22,7 @@ Each piece has `type`, `color` and `id`. `at: [[du, dv], ...]` repeats it. A hei
 | `gable` | `u`, `v`, `h` [eave, ridge], `axis` | gable roof |
 | `hip` | `u`, `v`, `h` [eave, ridge] | hip roof |
 | `mansard` | `u`, `v`, `inset`, `h` | four slopes to a smaller flat top |
+| `frustum` | `ring`, `top`, `h` | sloped faces from a ring to a second ring with the same vertex count (brief 124) |
 | `spire` | `u`, `v` or `ring`, `h`, `apex` | one apex above a base |
 | `turned` | `c`, `n`, `rings` [(r, h)] | stack of `n`-gon frustums (turret, onion dome) |
 | `slab_u`, `slab_v` | `poly`, `v` or `u` | upright polygon with thickness (a gable front) |
