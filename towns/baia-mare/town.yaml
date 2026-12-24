@@ -1,0 +1,50 @@
+id: baia-mare
+name: Baia Mare
+# South of Piața Libertății, so that the new Orthodox cathedral (way/443642540, 1.5 km south) fits too (report 126).
+centre: {lon: 23.57850, lat: 47.65450}
+size_m: 2000         # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles (report 126)
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO11   # Maramureș county
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks north-north-east over Piața Libertății with Turnul Ștefan.
+home_camera: {bearing: 30, tilt: 30, zoom: 2.0, target: [270, -500]}
+thumb_camera: {bearing: 0, tilt: 28, zoom: 3.2, cx: 270, cz: -500}   # the old square with Turnul Ștefan
+views:
+  - {id: piata, name: "Piața Libertății", bearing: 30, tilt: 40, zoom: 3.5, cx: 250, cz: -580}
+  - {id: turn, name: "Turnul Ștefan", bearing: 0, tilt: 30, zoom: 4.5, cx: 290, cz: -460}
+  - {id: bastion, name: "Bastionul Măcelarilor", bearing: 30, tilt: 35, zoom: 4.5, cx: 300, cz: -144}
+  - {id: catedrala, name: "Catedrala Sfânta Treime", bearing: 0, tilt: 30, zoom: 3.0, cx: -435, cz: 890}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 77.1 %, under 90 % (measured, report 126)
+eubucco_fill: true       # 34.3 % of the EUBUCCO area has no OSM building (measured, report 126)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Machine outlines on open ground that are no building (reviewed against the pinned orthophoto; report 126).
+eubucco_fill_skip:
+  ids:
+    "579b8e8d86f847eb-1": "a road and parked cars"
+    "170746192ba145f8-0": "white terrace tents on a square"
+    "198c48a054014e8c-0": "terrace tents on a square"
+    "6e57c0663f2b4701-0": "a market canopy"
+    "7da491a4456049cd-0": "a monument on a roundabout"
+    "9747b7d37c9f4a32-0": "a green bed in a park"
+    "9eb6c788171c436f-0": "shadow on a square"
+    "d09818e1c5db4d02-0": "market stalls, no building"
+    "c23d3c7ecd234456-0": "market stalls, no building"
+    "26a9b780cc1f450c-0": "market stalls, no building"
+    "d681b8048f714663-0": "market stalls, no building"
+    "28558cef5da54b12-0": "shadow in a yard"
+    "148e2616bad3419e-0": "market stalls, no building"
+    "6ee12bd6347a4a5c-0": "a street"
+    "dc3beb4ac88040ec-0": "a road"
+    "bdf73307acdd4a87-0": "market stalls, no building"
+    "e948a57477504085-0": "a car park"
+    "d7c68f179c88479c-0": "a street"
+    "b907914470c04f73-0": "a road"
+    "771a732a4d7d4c0d-0": "trees"
+    "579b8e8d86f847eb-0": "a car park"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}
