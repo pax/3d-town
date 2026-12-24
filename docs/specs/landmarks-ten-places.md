@@ -545,10 +545,11 @@ The station is in OSM: an outline (`building=train_station`, name "Constanța") 
 | Hall: flat front at 10.4 m, glass vault to 19 m with raised tips and a clock | | one photo from the square, ±25 % |
 | Curved wing: 8 m and 12 m; round-fronted block: 8 to 12 m | | OSM levels and the same photo; roof shape of the upper storey assumed |
 | Platform roof along the long wing (posts) | | from the photo of the platform face |
-| Platform roof on platform 2 and 3 (`way/707610497`) | u −58 … 38 | OSM tags a shelter, one photo shows a canopy with a red edge; length, width and height assumed |
+| Roofs on the island platforms: 118 × 9 m (platform 2 and 3) and 45 × 9 m (platform 4 and 5), 4.4 m high | u −57 … 61 and −20 … 26 | plan from two EUBUCCO footprints on the platforms; one photo shows a canopy with a red edge; height and posts assumed |
 | Floor | terrain at the centroid | measured, GEDTM30 |
 
-The platform roofs are part of the landmark, so a pick on a roof selects the station. No platform roof on platform 4 and 5: no photo shows it.
+The release showed the two EUBUCCO footprints as closed blocks, 10 and 12 m high. `towns/constanta-port/town.yaml` drops them (`eubucco_fill_skip`); it is assumed from their place and shape that they are roofs.
+The platform roofs are part of the landmark, so a pick on a roof selects the station.
 
 ## Photos of brief 132 (Wikimedia Commons; Cazinoul: ro.wikipedia). Evidence only, not in git
 
