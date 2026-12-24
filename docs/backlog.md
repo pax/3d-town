@@ -71,7 +71,10 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-24, brief 124, merged to local main, not uploaded) Seven landmark models in Galați, Brăila, Sfântu Gheorghe and Miercurea Ciuc.
 - [ ] Landmarks left out of brief 124: Sfinții Arhangheli (Brăila), Biserica Mileniului and Sfântul Augustin (Miercurea Ciuc). They need photos from two sides.
 - [ ] `test_brasov_build_is_valid_and_stable` failed once on a loaded Mac, then passed twice. Find which limit fails.
-- [~] (3d-worker-2312, 2026-12-24, branches `brief-123`, `brief-124`) Next landmark models (owner, 2026-12-24): Onești, Herculane, Craiova, Rădăuți; Galați, Brăila, Sfântu Gheorghe, Miercurea Ciuc.
+- [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
+- [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
+- [ ] Terrain under large buildings (Craiova theatre: a 9 m bump in GEDTM30): flatten it under the outline.
+- [ ] Herculane, Pavilionul 4: needs a photo of a second side.
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-125`) Bârlad, a new bare scene (owner, 2026-12-24). The owner gives Bârlad a light priority; its first landmark models follow the bare scene.
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-126`) Sinaia and Baia Mare, new bare scenes (owner, 2026-12-24).
 - [~] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).

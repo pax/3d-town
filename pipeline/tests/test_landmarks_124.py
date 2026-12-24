@@ -1,4 +1,4 @@
-"""Landmarks of brief 124 (docs/specs/landmarks-ten-places.md section 10): the `frustum` piece and seven parameter sets.
+"""Landmarks of brief 124 (docs/specs/landmarks-ten-places.md section 20): the `frustum` piece and seven parameter sets.
 The outlines in landmark_outlines_124.json are the pinned OSM ones in the local frame of each landmark."""
 import json
 from pathlib import Path

@@ -458,6 +458,13 @@
 - **Hard:** Commons had no usable outside photo for three buildings. `test_brasov_build_is_valid_and_stable` failed once under load, then passed alone and again on the merged code (367 passed, 30 skipped in the landmark selection). The cause is not known.
 - **Decided:** one new piece type, `frustum`, for a sloped roof on an irregular plan; no new generator. The bell tower is part of the Vártemplom model; the cost is one building record less. Heights are from photo proportions, ±15 to 25 %.
 
+### 2026-12-24 — Brief 123: eight landmarks in Onești, Herculane, Craiova and Rădăuți (Sonnet; overseer reviewed and merged)
+
+- **Done:** the Orthodox cathedral (Onești, four pictures of the owner), Băile Imperiale (Herculane), Palatul Constantin Mihail, Madona Dudu and the Sorescu theatre (Craiova), Bogdana, Pogorârea and the Jewish temple (Rădăuți). 642 to 2,491 triangles. Releases linked from `work/brief-123/release`; not uploaded.
+- **Hard:** the terrain model has bumps under large buildings (the Craiova theatre stood 9 m high): fixed floors for four models. The first view of Onești is at the limit: 2.62 MB with 7 tiles loaded, 3.23 MB with 9 (limit 3 MB); the e2e check failed once and passed on the rerun. The cathedral adds about 0.09 MB.
+- **Decided:** ship Onești as it is; the cause is the unstable number of tiles before idle, not the model. Pavilionul 4 is left out (one photo).
+- **Merge:** briefs 123 and 124 both wrote section 10 of `landmarks-ten-places.md`. Brief 124 is now section 20.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

@@ -126,7 +126,7 @@ The OSM tunnel way through the tower runs along `u`.
 
 The thin rod on the roof is left out.
 
-## 8. Onești, Catedrala Ortodoxă (way/1145644476): not modelled
+## 8. Onești, Catedrala Ortodoxă (way/1145644476): not modelled in brief 118, see section 11
 
 The evidence is not sufficient, so the release keeps the 48 m block.
 
@@ -159,13 +159,155 @@ A photo from two sides of the church would be enough to model it.
 | Golia Tower Iaşi 1.JPG | Argenna | CC BY-SA 3.0 |
 | RO IS Iasi Golia tower 1.jpeg | Andrei Stroe | CC BY 3.0 |
 
-## 10. Brief 124: Galați, Brăila, Sfântu Gheorghe, Miercurea Ciuc (2026-12-24)
+## 10. Brief 123: Onești, Băile Herculane, Craiova, Rădăuți
+
+Brief 123, 2026-12-24. Eight models with `composed`; no new Python. This replaces section 8: the owner gave four photos of the Onești cathedral.
+
+- Outlines, frames, tags: OSM crops of the pinned extract. Orthophoto: the pinned MApN windows. It shows positions in the plan, not heights.
+- Photo heights are pixel ratios against a length of the outline. No camera model. Error about ±10 % for Onești, ±20 % for the other buildings.
+- `height_m` is the highest point of the model above the floor (finial or cross).
+- Floor of each model: terrain at the outline centroid (GEDTM30), with four exceptions. GEDTM30 has bumps and slopes there, and a centroid floor puts a blank wall of up to 9 m under the model.
+  Measured, height above the lowest outline point (perimeter median, centroid) and the chosen `floor_m`: Onești 2.4 and 3.2 → 1.5 (the entrance side is at 0); Băile Imperiale 4.5 and 4.8 → 2.0 (river front 0 … 2.7, hill side 7.8); theatre 2.6 and 9.1 → 2.6; Pogorârea 2.3 and 3.9 → 2.3.
+- Window and arch counts are assumed from the photos, not counted. Each colour is taken from the photos by eye.
+- Every model: frame and outline measured on OSM. `suppress` holds its own outline, so that nothing stands twice.
+
+## 11. Onești, Catedrala Ortodoxă (`catedrala_ortodoxa`, way/1145644476)
+
+Frame: area 1,361.5 m², `u` bearing 124° (altar), `v` bearing 34°. Evidence: four photos of the owner (`tmp/images/onesti/catedrala/`, not in git), three sides. One photo shows copper roofs; the newer ones show dark roofs. The model has the dark roofs.
+
+| Number | Value | Label |
+|---|---|---|
+| Height with the cross | 48 m | OSM `height`, not checked; agrees with a photo ratio against the 30 m between the outer faces of two towers |
+| Main drum, dome | walls to 40 m, dome to 45 m, radius 5.2 m | measured, photos, ±10 % |
+| Four corner towers | 8.6 m square to 23 m, dome to 34 m, cross to 36.6 m | plan from the OSM protrusions; heights from photos, ±10 % |
+| Western nave | walls 13.6 m, ribbed barrel roof to 20 m | measured, photos |
+| Great arches of the side arms, half-dome apses | arch to 23 m, apse dome to 18 m | measured, photos |
+| Entrance gable, mosaic window, portico with three arches, red stair | gable to 22 m | measured in proportion, photos; the mosaic is coloured panels |
+| East end | not on a photo | assumed from the outline: a round apse with a half dome |
+
+## 12. Băile Herculane, Băile Imperiale Austriece (`bai_imperiale`, way/271718930)
+
+Frame: area 2,321.7 m², a 174 × 13.4 m rectangle, `u` bearing 13°, `v` bearing 283°. The river front is at `-v`.
+
+| Number | Value | Label |
+|---|---|---|
+| Symmetric plan: end, link, pavilion, link, centre, link, pavilion, link, end | centres at 0, ±43, ±78 m | measured, photo across the river and orthophoto, ±5 m |
+| Links | brick wing 5 m at the front, clerestory 8.4 m with round windows, roof to 11 m | measured, photos, ±20 % |
+| Central pavilion | walls 12.5 m, curved dome to 19.6 m, finial 22.5 m; portico with three arches, 8 m | measured, photo from the bridge, ±20 % |
+| Middle and end pavilions | walls 12 and 10.5 m, mansard roofs to 17.6 and 17 m | measured, photo, ±20 % |
+| Rear side | same windows as the front | assumed; one photo shows it in part |
+
+Pavilionul 4 (relation/3626417) is not modelled. Wikimedia Commons has one photo of its front that this brief found, and no second side.
+
+## 13. Craiova, Palatul Constantin Mihail (`palatul_mihail`, way/292832237)
+
+Frame: area 1,003.3 m², `u` bearing 174°, `v` bearing 84°. The front is at `-v` (west, Calea Unirii): OSM maps the main entrance there.
+
+| Number | Value | Label |
+|---|---|---|
+| Cornice, mansard top | 14 m, 19 m | measured, photos, ±20 % |
+| Four corner pavilions | 8 m square, roof to 22 m, finial 24 m | front two measured on photos; rear two assumed by symmetry |
+| Front pavilion | tall mansard to 26 m, finials 28 m | measured, photo, ±20 % |
+| Carriage porch with balcony | to 7 m | plan from `way/1408831351`, which the model suppresses |
+| Rear (east) side | not on a photo | assumed |
+
+## 14. Craiova, Biserica Madona Dudu (`madona_dudu`, way/843620632)
+
+Frame: area 628.1 m², `u` bearing 81° (altar), `v` bearing 351°. The photos show the west front and one side.
+
+| Number | Value | Label |
+|---|---|---|
+| Walls, barrel roof | 14 m, 19.4 m | measured, photos, ±20 % |
+| Front gable with mosaic, red portal, stair | gable to 24 m, cross 26 m | measured, photos, ±20 % |
+| Main drum and dome | radius 5.2 m, dome to 31 m, cross 33 m | measured, photo, ±20 % |
+| Two front turrets | dome to 23 m | measured, photos |
+| Two small eastern drums, apse | dome to 22 m; apse to 16 m | positions assumed; the photos show them in part |
+
+## 15. Craiova, Teatrul Național Marin Sorescu (`teatrul_sorescu`, way/151414404)
+
+Frame: area 5,866.7 m², `u` bearing 94° (east). Two photos show the south and west sides; the orthophoto shows the roof.
+
+| Number | Value | Label |
+|---|---|---|
+| Flat cantilevered roof slab | the OSM outline, 9.6 … 11.6 m | measured, photos, ±20 % |
+| Fly tower and stage house | 25 × 25 m to 29 m; 17 × 26 m to 18.5 m, with ribs | plan from the orthophoto ±3 m; heights from photos ±20 % |
+| Glass foyer west and south-west, fins on the south | | from the photos; counts assumed |
+| North and east sides | plain wall | assumed; not on a photo |
+
+## 16. Rădăuți, Mânăstirea Bogdana (`manastirea_bogdana`, way/328014654)
+
+Frame: area 587.3 m², `u` bearing 67° (altar).
+
+| Number | Value | Label |
+|---|---|---|
+| Walls, ridge, crosses | 8.6 m, 18 m, 20.6 m | measured, photos, ±15 % |
+| One steep roof with conical ends, 1.1 m overhang | | photos; plan from OSM |
+| Buttresses, small round windows, plinth | 12 buttresses | from the photos; count and places assumed |
+
+The roof has no flare at the eaves.
+
+## 17. Rădăuți, Biserica Pogorârea Sfântului Duh (`pogorarea`, way/328023037)
+
+Frame: area 927.6 m², `u` bearing 59° (altar). A drone photo and three street photos.
+
+| Number | Value | Label |
+|---|---|---|
+| Two front towers with open belfries | 7 m wide, walls 13 m, dome to 22 m, cross 24.4 m | plan from OSM; heights from photos, ±20 % |
+| Central gable, portal, two small turrets on it | gable to 19 m | measured in proportion, photos |
+| Main drum, green main dome | dome to 33 m, cross 36.6 m | measured, drone photo, ±20 % |
+| Four turrets around the drum, apse | dome to 24 m | positions from the drone photo |
+
+## 18. Rădăuți, Templul evreiesc (`templul_evreiesc`, way/328034869)
+
+Frame: area 592.9 m², a 30 × 20 m rectangle, `u` bearing 83° (east). The front is at `-u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Two front towers, silver domes | walls 18 m, dome to 23 m, finial 24.6 m | measured, photo with the 19.7 m front width, ±15 % |
+| Front gable, three-arch portal, arcade of windows | gable to 17.6 m | measured in proportion, photo |
+| Body walls, ridge | 13.4 m, 17 m | measured, photos, ±15 % |
+| East side | three windows | assumed; not on a photo |
+
+## 19. Photos of brief 123 (Wikimedia Commons, not committed)
+
+| File | Author | Licence |
+|---|---|---|
+| Herkulesfürdő, Szapáry fürdő 2022 01.jpg | Pasztilla aka Attila Terbócs | CC BY-SA 4.0 |
+| Ansambul Băilor Neptun, vedere de pe Podul de fier forjat.jpg | Aiciastat | CC BY-SA 4.0 |
+| Băile Neptun (1).JPG | Strainu | CC BY-SA 3.0 ro |
+| Herkulesfürdő, Szapáry fürdő 2022 10.jpg | Pasztilla aka Attila Terbócs | CC BY-SA 4.0 |
+| Băile Neptun - vedere.jpg | Aiciastat | CC BY-SA 4.0 |
+| RO CS Pavilionul 4 din Baile Herculane (2).JPG | Țetcu Mircea Rareș | CC BY-SA 4.0 |
+| Palatul Constantin Mihail, (azi Muzeul de Artă) vedere centrală.JPG | Transcedentalia | CC BY-SA 3.0 ro |
+| Palatul Constantin Mihail, (azi Muzeul de Artă) vedere lateral dreapta.JPG | Transcedentalia | CC BY-SA 3.0 ro |
+| Palatul Constantin Mihail, (azi Muzeul de Artă) vedere lateral stânga.JPG | Transcedentalia | CC BY-SA 3.0 ro |
+| Craiova - Art Museum (28159360564).jpg | Ștefan Jurcă from Munich, Germany | CC BY 2.0 |
+| Craiova - Biserica Madona Dudu.jpg | User:Mvelam | CC BY-SA 3.0 |
+| Biserica Madona Dudu.jpg | Dan Tiganila | CC BY-SA 3.0 ro |
+| Biserica Madona Dudu DJ-II-m-A-21015 (1).jpg | Leontin l | CC BY-SA 3.0 ro |
+| Craiova - Teatrul National.jpg | Mvelam | CC BY-SA 3.0 |
+| Craiova 2017 (4).jpg | Leontin l | CC BY-SA 4.0 |
+| Craiova, Centru - panoramio.jpg | kossxtreeme | CC BY-SA 3.0 |
+| Mănăstirea Bogdana.jpg | Cezar Suceveanu | CC BY 3.0 |
+| RO SV Mănăstirea Bogdana.JPG | Nicu Farcaș | CC BY-SA 4.0 |
+| Manastirea Bogdana31.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Mănăstirea Bogdana din Rădăuți, fotografie de Ionel Curcan (15).jpg | Curcan ionel | CC BY-SA 4.0 |
+| Biserica Pogorârea Sfântului Duh din Rădăuți (1).jpg | Curcan ionel | CC BY-SA 4.0 |
+| Catedrala din Radauti3.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Biserica "Pogorârea Sfântului Duh" din Rădăuți.jpg | Curcan ionel | CC BY-SA 4.0 |
+| Catedrala din Rădăuţi1.jpg | Cezar Suceveanu | CC BY 3.0 |
+| The Jewish Temple from Rădăuți (1).jpg | Ciobotaruionuțandrei2002 | CC BY-SA 4.0 |
+| Templul evreiesc din Radauti4.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Rădăuți Great Synagogue.jpg | O.Denysenko | CC BY-SA 4.0 |
+| Templul evreiesc din Rădăuţi2.jpg | Cezar Suceveanu | CC BY 3.0 |
+
+## 20. Brief 124: Galați, Brăila, Sfântu Gheorghe, Miercurea Ciuc (2026-12-24)
 
 Method: as section 1. The section also uses the labels of section 1. All seven models are `composed` parameter sets with `floor_m: centroid`.
 The pipeline got one new piece type, `frustum` (section 2), for the roof of the theatre.
 No number here was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part or for a photo from below.
 
-### 10.1 Palatul Navigației, Galați (`way/42505464`)
+### 20.1 Palatul Navigației, Galați (`way/42505464`)
 
 Frame: area 1,371.5 m², `a` +41.50°, centroid (624.36, −433.87). `u` to bearing 48°, `−v` to the Danube.
 
@@ -178,7 +320,7 @@ Frame: area 1,371.5 m², `a` +41.50°, centroid (624.36, −433.87). `u` to bear
 | Light stone walls, light grey metal roof | | from the photos and the orthophoto |
 | Window rows and bays, dormers, chimneys, entrance canopy, town-side facade | | assumed |
 
-### 10.2 Biserica Precista, Galați (`way/685047508`)
+### 20.2 Biserica Precista, Galați (`way/685047508`)
 
 Frame: area 239.1 m², `a` +0.75°, centroid (−27.16, −697.00). `u` points east to the apse.
 
@@ -190,7 +332,7 @@ Frame: area 239.1 m², `a` +0.75°, centroid (−27.16, −697.00). `u` points e
 | West tower: walls 14.5 m, roof to 21 m; wooden gallery at 9 to 11 m on the west face | | measured in proportion from photos |
 | Stone and brick walls, dark shingle roofs, two rows of blind arches | | from the photos; count assumed |
 
-### 10.3 Biserica Greacă, Brăila (`way/586672572`)
+### 20.3 Biserica Greacă, Brăila (`way/586672572`)
 
 Frame: area 1,136.8 m², `a` +7.00°, centroid (116.99, −140.68). `u` to bearing 83°; the front is at `−u`.
 
@@ -203,7 +345,7 @@ Frame: area 1,136.8 m², `a` +7.00°, centroid (116.99, −140.68). `u` to beari
 | Stepped gables on the arms, pinnacles, small cupolas, portico, rows of round-headed windows | | from the photos; size and count assumed |
 | Cream walls, light grey metal roofs | | from the photos and the orthophoto |
 
-### 10.4 Teatrul Maria Filotti, Brăila (`way/586666594`)
+### 20.4 Teatrul Maria Filotti, Brăila (`way/586666594`)
 
 Frame: area 3,647.2 m², `a` +64.45°, centroid (−84.39, 47.62). The main front is the line from (−26, −32.5) to (18.9, −8.3); it faces east.
 
@@ -216,7 +358,7 @@ Frame: area 3,647.2 m², `a` +64.45°, centroid (−84.39, 47.62). The main fron
 | Window rows, pediments, canopy | | from the photos; count assumed |
 | Rear and annex facades | | assumed: no photo shows them |
 
-### 10.5 Vártemplom, Sfântu Gheorghe (`way/143059483` and `way/144133252`)
+### 20.5 Vártemplom, Sfântu Gheorghe (`way/143059483` and `way/144133252`)
 
 Frame: area 362.0 m², `a` +4.31°, centroid (−55.60, 635.91). `u` points east.
 The model takes the church and the bell tower (`way/144133252`, 28 m to the south). The tower is the part that people recognise.
@@ -230,7 +372,7 @@ The model takes the church and the bell tower (`way/144133252`, 28 m to the sout
 
 The ring wall comes from `walls` in `town.yaml`, not from this model.
 
-### 10.6 Muzeul Național Secuiesc, Sfântu Gheorghe (`way/143232918`)
+### 20.6 Muzeul Național Secuiesc, Sfântu Gheorghe (`way/143232918`)
 
 Frame: area 1,507.1 m², `a` −35.94°, centroid (−105.30, −623.50). `u` to bearing 126°, the court side.
 
@@ -243,7 +385,7 @@ Frame: area 1,507.1 m², `a` −35.94°, centroid (−105.30, −623.50). `u` to
 | White walls, stone plinth, red-brown steep roofs, gable fronts | | from the photos |
 | Cross wing, windows, chimneys, the rear side | | assumed |
 
-### 10.7 Castelul Mikó, Miercurea Ciuc (`relation/4438693`)
+### 20.7 Castelul Mikó, Miercurea Ciuc (`relation/4438693`)
 
 Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to bearing 158°.
 
@@ -255,7 +397,7 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | Cream walls, bright red tiles | | photo after the restoration and orthophoto |
 | Windows, gate, chimneys, courtyard gallery | | from the photos; count assumed |
 
-### 10.8 Not modelled
+### 20.8 Not modelled
 
 | Building | Reason |
 |---|---|
@@ -263,7 +405,7 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | Miercurea Ciuc, Biserica Mileniului (`way/224539481`) | The free photos show only the inside. |
 | Miercurea Ciuc, Sfântul Augustin (`way/217349329`) | No free photo was found. The Commons search was busy for two of the tries, so a later search can find one. |
 
-### 10.9 Photos used (Wikimedia Commons, not committed)
+### 20.9 Photos used (Wikimedia Commons, not committed)
 
 | File | Author | Licence |
 |---|---|---|
