@@ -82,6 +82,17 @@ export const MONUMENTS=[
   ['Catedrala',{az:245,el:13,d:145,f:32,t:[-77,-162,20],sun:245},'Catedrala ortodoxă Sfântul Ioan Botezătorul. Are cupole aurite și circa 50 m cu crucea.'],
   ['Amândouă',{az:232,el:19,d:400,f:30,t:[-42,-88,8],sun:235},'Catedrala și cetatea. Între ele sunt circa 180 m și șanțul cu apă.']],
   credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO v0.2, ODbL. Forme și înălțimi măsurate pe capturi ale modelelor 3D publicate pe Sketchfab de FAE_Drones („3D Fagaras Fortress”) și OpenMVS („Făgăraș Citadel”) și pe o fotografie din dronă de autor necunoscut; capturile și fotografia nu sunt publicate. Culorile, ferestrele și copacii sunt estimate. Catedrala: formele sunt măsurate pe patru fotografii de autori necunoscuți, care nu sunt publicate; înălțimea de 50 m cu crucea vine din presa locală (Bună Ziua Făgăraș; Adevărul, 2015).`}]},
+{id:'cetatea-suceava',name:'Cetatea de Scaun a Sucevei',place:'Suceava',keep:true,versions:[
+ {id:'model',name:'Model',kind:'plain',title:'Cetatea de Scaun a Sucevei',glb:'../cetatea-suceava/cetatea-suceava.glb',trees:'../cetatea-suceava/trees.json',near:25,shadow:120,presets:[
+  ['Ansamblu',{az:112,el:33,d:250,f:30,t:[2,-4,-2],sun:150},'Cetatea pe pintenul de deasupra orașului, cu șanțul de apărare și podul. '+DRAG],
+  ['Intrarea',{az:80,el:29,d:145,f:32,t:[47,20,0],sun:110},'Podul pe stâlpi de piatră duce la bastionul de nord-est.'],
+  ['Turnul acoperit',{az:104,el:20,d:92,f:34,t:[24,9,7],sun:125},'Turnul cu acoperiș piramidal și poarta cu arc a fortului. Vârful este la circa 20 m peste curte.'],
+  ['Bastioanele de sud',{az:148,el:25,d:165,f:30,t:[8,-36,-3],sun:185},'Zidul de incintă, cu bastioane semicirculare. De pe fundul șanțului are între 8 și 13 m.'],
+  ['Curtea',{az:145,el:52,d:125,f:30,t:[0,-2,2],sun:170},'Fortul interior: camere fără acoperiș, turnuri pătrate și curtea cu un copac.'],
+  ['Zidul de vest',{az:65,el:38,d:125,f:30,t:[-30,-14,1],sun:80},'Zidul curb de vest are două rânduri de ziduri.'],
+  ['Dinspre oraș',{az:292,el:10,d:330,f:30,t:[0,0,-6],sun:265},'Versantul împădurit dinspre oraș. O parte din latura de nord a fortului s-a prăbușit în 1684 și nu a fost refăcută.'],
+  ['De sus',{az:180,el:88,d:340,f:30,t:[4,-4,0],sun:215},'Planul vine din OpenStreetMap, din planul expus în muzeu și dintr-o fotografie din dronă.']],
+  credit:`Hartă: ${OSM}. ${GED}. Ziduri trasate și măsurate pe o fotografie aeriană din 2019 și pe alte fotografii de autori în parte necunoscuți; planul cetății vine dintr-un panou de muzeu. Fotografiile și planul nu sunt publicate. Înălțimile zidurilor, culorile, copacii și o parte din înălțimile caselor sunt estimate.`}]},
 {id:'biertan',name:'Biertan',place:'Biertan',keep:true,versions:[
  {id:'model',name:'Model detaliat',kind:'plain',title:'Biertan',glb:'../biertan/biertan-2.glb',trees:'../biertan/trees-2.json',presets:[...biertanPlain,
   ['Piața, din nord-vest',{az:335,el:9,d:165,f:36,t:[-14,28,2],sun:262},'Primăria veche, zidul de vest și scara acoperită, măsurate pe a doua fotografie.'],
