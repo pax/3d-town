@@ -71,6 +71,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-24, brief 124, merged to local main, not uploaded) Seven landmark models in Galați, Brăila, Sfântu Gheorghe and Miercurea Ciuc.
 - [ ] Landmarks left out of brief 124: Sfinții Arhangheli (Brăila), Biserica Mileniului and Sfântul Augustin (Miercurea Ciuc). They need photos from two sides.
 - [ ] `test_brasov_build_is_valid_and_stable` failed once on a loaded Mac, then passed twice. Find which limit fails.
+- [ ] Owner decision, 2026-12-24: Google Earth screenshots that the owner takes by hand may be used for measuring ("to the best of their use"), with the provenance and credit rules of `CLAUDE.md`. Automated fetching from Google: never from the owner's Mac; acceptable in principle on another machine. Before a first run: agree the machine, the product, the amount and the cost with the owner.
 - [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
 - [ ] Terrain under large buildings (Craiova theatre: a 9 m bump in GEDTM30): flatten it under the outline.
