@@ -45,24 +45,25 @@ try {
     await page.waitForFunction(() => window.__town.look().ortho === 0.66, null, { timeout: 60000 });
     const [asked, ready, bw] = await page.evaluate(() => [performance.getEntriesByType('resource').find((e) => e.name.includes('/ortho.webp'))?.startTime, window.__town.info().loadMs, window.__town.look().orthoBw]);
     check('photo at opening: asked for after the map is ready', asked > ready, `${Math.round(asked)} ms, map ${Math.round(ready)} ms`);
+    check('look at opening: mesh', (await page.getAttribute('#btn-look', 'aria-label')) === 'Aspect: rețea' && /&m=mesh/.test(page.url()));
     check('photo at opening: saturation 66 %', near(bw, 0.34, 1e-6), String(bw));
     await page.waitForFunction(() => location.hash.includes('ortho:66,orthosat:66'), null, { timeout: 5000 }).catch(() => {});
     check('photo at opening: the link names the photo', page.url().includes('ortho:66,orthosat:66'), page.url());
     const menu = isArea ? '#layers' : '#display';
     await page.click(isArea ? '#btn-layers' : '#btn-display');
     await page.fill(`${menu} [data-fx="ortho"] input`, '40');
-    await page.click('#btn-look'); // mesh
+    await page.click('#btn-look'); // the maps open in mesh (owner, 2026-12-24): the next look is clay
     await settle(page);
     const next = await context.newPage();
     await next.goto(`${url}#t=${town}`);
     await next.waitForFunction(() => window.__town?.look().ortho === 0.4, null, { timeout: 60000 }).catch(() => {});
     const kept = await next.evaluate(() => ({ ortho: window.__town.look().ortho, look: document.getElementById('btn-look').getAttribute('aria-label') }));
-    check('settings: strength and look go along to the next page', kept.ortho === 0.4 && kept.look === 'Aspect: rețea', JSON.stringify(kept));
+    check('settings: strength and look go along to the next page', kept.ortho === 0.4 && kept.look === 'Aspect: lut', JSON.stringify(kept));
     const shared = await context.newPage();
     await shared.goto(`${url}#t=${town}&l=`);
     await shared.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 60000 });
     await settle(shared);
-    check('settings: a complete link wins over them', await shared.evaluate(() => !window.__town.look().orthoLoaded && document.getElementById('btn-look').getAttribute('aria-label') !== 'Aspect: rețea') && /&l=(&|$)/.test(shared.url()), shared.url());
+    check('settings: a complete link wins over them', await shared.evaluate(() => !window.__town.look().orthoLoaded && document.getElementById('btn-look').getAttribute('aria-label') === 'Aspect: normal') && /&l=(&|$)/.test(shared.url()), shared.url());
     await context.close();
   }
 

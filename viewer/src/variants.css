@@ -101,6 +101,8 @@ html[data-ui] .atlas a.card, html[data-ui] #town-menu .atlas a.card { position: 
 .atlas:not([data-one]) .w { grid-column: span 2; } .atlas .t { grid-row: span 2; } .atlas:not([data-one]) .b { grid-area: span 2 / span 2; }
 .atlas img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .5s cubic-bezier(.2, .7, .3, 1); }
 .atlas a:hover img { scale: 1.04; }
+.atlas a.card::after { content: ""; position: absolute; inset: auto 0 0; height: min(120px, 60%); background: linear-gradient(transparent, rgb(46 36 26 / .42)); pointer-events: none; }   /* the clay pictures are pale: the white text needs a ground */
+.atlas .text { z-index: 1; }
 .atlas .text { position: absolute; left: 11px; right: 10px; bottom: 9px; display: block; }
 .atlas b { display: block; font: 800 23px/1 "Figtree", system-ui, sans-serif; -webkit-text-stroke: 1px rgb(0 0 0 / .3); paint-order: stroke fill; text-shadow: 0 1px 3px rgb(0 0 0 / .75), 0 0 14px rgb(0 0 0 / .6); }
 .atlas .b b { font-size: 36px; } .atlas :is(.w, .t) b { font-size: 28px; }

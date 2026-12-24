@@ -10,6 +10,8 @@ describe('view settings', () => {
     expect(openingState('#t=x', undefined, true, {})).toMatchObject({ ortho: true, fx: { ortho: 66, orthoSat: 66 } });
     expect(openingState('#t=x', ['ortho:70', 'orthosat:35', 'relief:0'], true, {})).toMatchObject({ ortho: true, fx: { ortho: 66, orthoSat: 66, relief: 0 } });
     expect(openingState('#t=x', undefined, false, {}).ortho).toBeUndefined();
+    expect(openingState('#t=x', undefined, false, {}).look).toBe('mesh');
+    expect(openingState('#t=x', undefined, false, { look: 'normal' }).look).toBe('normal');
   });
   it('a link with l= wins over the settings, also when it is empty', () => {
     const p = { ortho: true, look: 'clay' as const };

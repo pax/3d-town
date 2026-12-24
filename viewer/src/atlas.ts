@@ -112,7 +112,7 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
   const rank = new Map(PLAN.map(([id], k) => [id, k]));
   const size = new Map(PLAN);
   const items = [...towns.map((t) => ({ key: t.id, name: t.name, town: t.id, href: `#${sceneHash(t.id)}`, old: `${townsRoot}${t.id}/thumb.webp`, place: '' })),
-    ...list.map((p) => ({ key: `m:${p.id}`, name: p.name, town: '', href: `${root}#${p.id}`, old: root + p.thumb, place: p.place === p.name ? 'monument' : `monument · ${p.place}` }))]
+    ...list.map((p) => ({ key: `m:${p.id}`, name: p.name, town: '', href: `${root}#${p.id}${p.id === 'scanari' ? '' : '&m=mesh'}`, old: root + p.thumb, place: p.place === p.name ? 'monument' : `monument · ${p.place}` }))]
     .sort((a, b) => (rank.get(a.key) ?? 999) - (rank.get(b.key) ?? 999));
   const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); load.get(e.target)?.(); } }, { rootMargin: '400px' });
   const load = new Map<Element, () => void>();
