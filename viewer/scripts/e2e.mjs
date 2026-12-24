@@ -1370,7 +1370,7 @@ try {
       const at = (xz, z = 2) => `&c=${xz[0]},${xz[1]}&z=${z}&b=0&p=50`;
       const { context, page, errors } = await openView(browser, `${url}?photos=1`, `#t=${town}${at(house.xz)}`);
       await page.waitForFunction(() => window.__town.photos.has, null, { timeout: 15000 });
-      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !page.url().includes('photos'));
+      check('photos: off by default (no marker, no l=photos in the link)', await page.evaluate(() => !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)) && !new URL(page.url()).hash.includes('photos'));
       await page.click('#btn-layers');
       await page.waitForFunction(() => window.__town.photos.data, null, { timeout: 15000 });
       const rowText = await page.$eval('#photo-layer', (e) => e.innerText);
