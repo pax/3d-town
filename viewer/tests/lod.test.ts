@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_VIEW_BYTES, KEEP_MARGIN_M, KEEP_MPP, LOAD_MPP, MAX_DETAIL, firstViewBudget, planTiles, type TileBox, type ViewBox } from '../src/lod';
+import { FIRST_VIEW_BYTES, KEEP_MARGIN_M, KEEP_MPP, LOAD_MPP, MAX_DETAIL, firstViewBudget, planScenes, planTiles, type TileBox, type ViewBox } from '../src/lod';
 
 // 5 x 5 tiles of 500 m, ids "i_j", scene bounds from -1250 to 1250
 const tiles: TileBox[] = [];
@@ -69,5 +69,28 @@ describe('first view budget (brief 37)', () => {
   it('counts routes.json and places.json of an area scene', () => {
     const b = firstViewBudget({ files: { overview: { bytes: 5e6, gzip_bytes: 1_000_000 }, buildings: { bytes: 1_000_000 }, routes: { gzip_bytes: 50_000 }, places: { gzip_bytes: 1_000 } }, tiles: { list: [] } });
     expect(b.bytes).toBe(FIRST_VIEW_BYTES - 190_000 - 1_080_000 - 54_000 - 1_080 - 150_000);
+  });
+});
+
+describe('one plan for joined scenes (brief 122)', () => {
+  const row = (z: number) => Array.from({ length: 10 }, (_, i) => ({ id: `${i}`, bounds: [i * 100, z, i * 100 + 100, z + 100] as const }));
+  const view = { x0: 0, z0: 0, x1: 1000, z1: 200, cx: 500, cz: 100, mpp: 1 };
+  it('loads and keeps at most 12 tiles for all scenes, the nearest first', () => {
+    const [a, b] = planScenes([{ tiles: row(0), ready: [] }, { tiles: row(100), ready: [] }], view, null);
+    expect(a!.load.length + b!.load.length).toBe(12);
+    expect(a!.load).toContain('4');
+    expect(b!.load).toContain('4');
+    expect(a!.load).not.toContain('9');
+  });
+  it('drops the farthest tiles in memory when the wanted tiles need the room', () => {
+    const [a, b] = planScenes([{ tiles: row(0), ready: row(0).map((t) => t.id) }, { tiles: row(100), ready: ['0', '9'] }], view, null);
+    expect(new Set([...a!.keep, ...b!.load.map((id) => `b${id}`)]).size).toBeLessThanOrEqual(12);
+    expect(b!.keep.has('0')).toBe(false);
+  });
+  it('gives the same plan as planTiles for one scene', () => {
+    const [a] = planScenes([{ tiles: row(0), ready: [] }], view, '9');
+    const one = planTiles(row(0), view, '9');
+    expect(a!.load).toEqual(one.load);
+    expect([...a!.keep].sort()).toEqual([...one.keep].sort());
   });
 });

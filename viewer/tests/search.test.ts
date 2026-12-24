@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
+import { whereOnMap, buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
 import type { Building, Group } from '../src/types';
 import type { LayerDef } from '../src/layers';
 import type { InfoMap } from '../src/info';
@@ -68,6 +68,23 @@ describe('index', () => {
     expect(hit.target).toEqual({ fid: 2, group: 'way/9' });
     expect(search(full, 'cafeneaua')[0]!.kind).toBe('poi');
     expect(search(full, 'biserica neagra')[0]!.text).toBe('Biserica Neagră');
+  });
+  it('tells equal names apart by address, street or place on the map, and reaches every exact match', () => {
+    const many = new Map<number, Building>(Array.from({ length: 12 }, (_, i) => [i + 1, b({ name: 'Bloc C1', centroid: [100 * (i + 1), 0] })]));
+    const some: InfoMap = new Map([[1, { addr: [{ street: 'Strada Portului', housenumber: '3', from: 'building' }] }], [2, { near_street: 'Strada Gării' }], [3, { near_street: 'Strada Gării' }]]);
+    const hits = search(buildIndex(many, new Map(), some), 'bloc c1');
+    expect(hits).toHaveLength(12);
+    expect(new Set(hits.map((h) => h.sub)).size).toBe(12);
+    const subs = hits.map((h) => h.sub);
+    expect(subs).toContain('Strada Portului 3');
+    expect(subs).toContain('lângă Strada Gării · 200 m E de centrul hărții');
+    expect(subs).toContain('1,2 km E de centrul hărții');
+    expect(whereOnMap([0, -500])).toBe('500 m N de centrul hărții');
+    expect(whereOnMap([-400, 400])).toBe('570 m SV de centrul hărții');
+  });
+  it('puts a building with the exact name before a shop with the same name', () => {
+    const e = [makeEntry('Rompetrol', 'Aleea', 'poi', { fid: 7, group: null }), makeEntry('Rompetrol', 'Nume', 'name', { fid: 8, group: null })];
+    expect(search(e, 'rompetrol').map((h) => h.kind)).toEqual(['name', 'poi']);
   });
   it('indexes only the layers that are on; a feature without a building opens its pin', () => {
     const def = { id: 'l', title: 'Muzee', features: [

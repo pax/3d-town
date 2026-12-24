@@ -110,3 +110,27 @@ export function planTiles(tiles: readonly TileBox[], v: ViewBox, pinned: string 
   }
   return { load, keep };
 }
+
+/** The tiles of one scene, with their bounds in the frame of the open scene, and the tiles that are in memory. */
+export interface SceneTiles {
+  tiles: readonly TileBox[];
+  ready: readonly string[];
+}
+
+/**
+ * Brief 122: one plan for the open scene (the first entry) and its joined scenes, with the rules of `planTiles` and one
+ * budget: at most `MAX_DETAIL` tiles load, and at most `MAX_RESIDENT` tiles stay, for all scenes together.
+ */
+export function planScenes(scenes: readonly SceneTiles[], v: ViewBox, pinned: string | null): TilePlan[] {
+  const all = scenes.flatMap((s, i) => s.tiles.map((t) => ({ id: `${i}/${t.id}`, bounds: t.bounds })));
+  const plan = planTiles(all, v, pinned === null ? null : `0/${pinned}`);
+  const resident = new Set(scenes.flatMap((s, i) => s.ready.map((id) => `${i}/${id}`)));
+  const wanted = new Set(plan.load);
+  const room = MAX_RESIDENT - wanted.size;
+  // the tiles that stay without being wanted now: the nearest first, while there is room
+  near(all.filter((t) => resident.has(t.id) && plan.keep.has(t.id) && !wanted.has(t.id)), v, Infinity).slice(Math.max(0, room)).forEach((t) => plan.keep.delete(t.id));
+  return scenes.map((_, i) => {
+    const mine = (ids: Iterable<string>): string[] => [...ids].filter((id) => id.startsWith(`${i}/`)).map((id) => id.slice(id.indexOf('/') + 1));
+    return { load: mine(plan.load), keep: new Set(mine(plan.keep)) };
+  });
+}

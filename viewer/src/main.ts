@@ -24,7 +24,7 @@ import { createLayers } from './layers';
 import { createPhotos } from './photos';
 import { createSearch } from './search';
 import { createTrailList } from './trail-list';
-import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planTiles } from './lod';
+import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planScenes, planTiles } from './lod';
 import { fxWindows } from './fx';
 import { forestStats } from './forest-scatter';
 import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidOfHit, groundHeightAt, groundNear, loadTown, setAerial, setLook, setOverlay, loadOrtho, overviewHasCover, setOrthoLook, setRoadDetail, setWinterLook, heightOn, loadNeighbour, HILL_STRENGTH, LOOK, ORTHO_ROOF_TRIAL, terrainMeshes, type ColourSource, type Town } from './town';
@@ -585,6 +585,7 @@ async function start(): Promise<void> {
     scheduleHash();
     scheduleSettle();
     joined?.moved();
+    if (performance.now() - planAt.t > AHEAD_MS && joined?.sceneTiles().length) planNow();
     layersCtl.viewMoved();
     photosCtl.viewMoved();
   };
@@ -634,6 +635,32 @@ async function start(): Promise<void> {
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
   /** The tile of the selected building: it loads and stays, so that the selection has its detailed faces. */
   const selectedTile = (): string | null => (state.selected === null ? null : (town.buildings.get(state.selected)?.tile ?? null));
+  // Brief 122: with a joined scene loaded, the plan covers both scenes, also while the view moves, and reaches ahead of the pan.
+  const AHEAD_MS = 250;
+  const AHEAD_MAX_M = 500;
+  let planAt = { t: 0, cx: state.cx, cz: state.cz };
+  function planNow(g = viewGround()): void {
+    const tiles = town.tiles!;
+    const mpp = cam.metresPerPixel();
+    const view = { x0: g.x0, z0: g.z0, x1: g.x1, z1: g.z1, cx: cam.view.cx, cz: cam.view.cz, mpp };
+    const others = firstView ? [] : (joined?.sceneTiles() ?? []);
+    const lead = (d: number): number => (others.length ? Math.max(-AHEAD_MAX_M, Math.min(AHEAD_MAX_M, d * 1.5)) : 0);
+    const dx = lead(view.cx - planAt.cx);
+    const dz = lead(view.cz - planAt.cz);
+    planAt = { t: performance.now(), cx: view.cx, cz: view.cz };
+    if (!others.length) {
+      const plan = planTiles(tiles.boxes, view, selectedTile(), firstView && fvLimit >= 0 ? firstViewBudget(m, fvLimit) : undefined);
+      log('settle', { mpp: +mpp.toFixed(2), load: plan.load.length, keep: plan.keep.size, ready: tiles.resident });
+      tiles.update(plan, cam.view.cx, cam.view.cz);
+      return;
+    }
+    const ahead = { x0: view.x0 + Math.min(0, dx), z0: view.z0 + Math.min(0, dz), x1: view.x1 + Math.max(0, dx), z1: view.z1 + Math.max(0, dz), cx: view.cx + dx / 2, cz: view.cz + dz / 2, mpp };
+    const own = { tiles: tiles.boxes, ready: [...tiles.state].flatMap(([id, s]) => (s === 'ready' ? [id] : [])) };
+    const plans = planScenes([own, ...others], ahead, selectedTile());
+    log('settle', { mpp: +mpp.toFixed(2), load: plans.map((p) => p.load.length), keep: plans.map((p) => p.keep.size) });
+    // the far tiles leave first, so that the budget holds at each moment
+    plans.forEach((plan, i) => (i ? others[i - 1]!.loader : tiles).update(plan, view.cx, view.cz));
+  }
   function settleView(): void {
     settleTimer = 0;
     if (trails) {
@@ -642,13 +669,9 @@ async function start(): Promise<void> {
       trails.refreshOcclusion(cam.camera, terrainMeshes(town));
       requestRender();
     }
-    const tiles = town.tiles;
-    if (!tiles) return;
+    if (!town.tiles) return;
     const g = viewGround();
-    const mpp = cam.metresPerPixel();
-    const plan = planTiles(tiles.boxes, { x0: g.x0, z0: g.z0, x1: g.x1, z1: g.z1, cx: cam.view.cx, cz: cam.view.cz, mpp }, selectedTile(), firstView && fvLimit >= 0 ? firstViewBudget(m, fvLimit) : undefined);
-    log('settle', { mpp: +mpp.toFixed(2), load: plan.load.length, keep: plan.keep.size, ready: tiles.resident });
-    tiles.update(plan, cam.view.cx, cam.view.cz);
+    planNow(g);
     const half = Math.min(1300, Math.max(420, g.radius * 1.1 + 100));
     const moved = Math.hypot(cam.view.cx - shadowFit.cx, cam.view.cz - shadowFit.cz) > 0.2 * shadowFit.half;
     if (moved || half > shadowFit.half * 1.05 || half < shadowFit.half * 0.7) {
@@ -660,11 +683,19 @@ async function start(): Promise<void> {
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
     if (trails) trails.refreshOcclusion(cam.camera, terrainMeshes(town));
-    if (state.selected !== null) setHighlight(selectionFids());
+    if (state.selected !== null) {
+      const waited = highlight === null;
+      if (setHighlight(selectionFids()) && waited) {
+        if (revealed === state.selected) revealAboveCard(revealed);
+        updateLocate();
+      }
+    }
     requestRender();
   }
 
   // ---- selection and card ----
+  /** The building that the map made room for, until the user moves the map. */
+  let revealed: number | null = null;
   let highlight: Group | null = null;
   /** The pieces of the selection: every piece of the selected group, or the one selected building. */
   const selectionFids = (): number[] | null => (state.group ? (groups.get(state.group)?.fids ?? null) : state.selected === null ? null : [state.selected]);
@@ -683,7 +714,8 @@ async function start(): Promise<void> {
   /** Select one building, or a whole group (`group`: the OSM id of the outline; `fid` is then a piece of it). */
   function select(fid: number | null, reveal: boolean | 'jump' = false, group: string | null = null): void {
     if (fid !== null) clearRoute();
-    if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid)) fid = null;
+    // A small building is not in the overview: its faces come with its tile, and onTilesChanged() then draws the highlight.
+    if (!setHighlight(fid !== null && group ? (groups.get(group)?.fids ?? fid) : fid) && !(fid !== null && town.tiles && town.buildings.get(fid)?.tile)) fid = null;
     if (fid === null) group = null;
     state.selected = fid;
     state.group = group;
@@ -693,6 +725,7 @@ async function start(): Promise<void> {
     }
     renderCard(fid, group);
     scheduleSettle(); // the tile of the selected building must be loaded
+    revealed = reveal && fid !== null ? fid : null;
     if (reveal && fid !== null) revealAboveCard(fid, reveal !== 'jump');
     updateLocate();
     requestRender();
@@ -746,7 +779,7 @@ async function start(): Promise<void> {
     return {
       left: shown && !phoneLayout.matches ? rect.right + 8 : 0,
       right: $('controls').getBoundingClientRect().left - 8,
-      top: $('town-btn').getBoundingClientRect().bottom + 4,
+      top: Math.max($('town-btn').getBoundingClientRect().bottom, document.getElementById('scene-links')?.getBoundingClientRect().bottom ?? 0) + 4,
       bottom: shown && phoneLayout.matches ? rect.top : $('credit-line').getBoundingClientRect().top,
     };
   }
@@ -797,6 +830,11 @@ async function start(): Promise<void> {
     cam.set(from);
     cam.animateTo(to, 450);
   }
+  // On the phone the card grows when its details arrive (info.json): make room again, unless the user has moved the map since.
+  new ResizeObserver(() => {
+    if (phoneLayout.matches && revealed !== null && revealed === state.selected && !$('card').hidden) requestAnimationFrame(() => revealed !== null && revealAboveCard(revealed));
+  }).observe($('card'));
+  for (const type of ['pointerdown', 'wheel'] as const) canvas.addEventListener(type, () => (revealed = null), { capture: true, passive: true });
   $('card-locate').addEventListener('click', () => {
     if (state.selected !== null) revealAboveCard(state.selected);
   });
@@ -1725,6 +1763,12 @@ async function start(): Promise<void> {
     const fid = hit ? fidOfHit(town, hit.object, hit.faceIndex) : null;
     return hit && fid !== null ? { fid, distance: hit.distance } : null;
   }
+  /** Brief 122: a building of a joined scene, nearer than the hit of the open scene. */
+  function joinedHit(clientX: number, clientY: number, within: number): { id: string; fid: number } | null {
+    const rect = canvas.getBoundingClientRect();
+    raycaster.setFromCamera(new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1)), cam.camera);
+    return joined?.hit(raycaster, within) ?? null;
+  }
   const fidAt = (clientX: number, clientY: number): number | null => hitAt(clientX, clientY)?.fid ?? null;
   /** Brief P03: the nearest building or ground point under a screen position, with the OSM reference of the building (a group: the id of the group). */
   function placeHit(clientX: number, clientY: number): { x: number; y: number; z: number; osm?: string } | null {
@@ -1760,6 +1804,16 @@ async function start(): Promise<void> {
     }
     const t = performance.now();
     const hit = hitAt(clientX, clientY);
+    const there = joinedHit(clientX, clientY, hit?.distance ?? Infinity);
+    if (there) {
+      void joined!.visit(there, (file, fid) => {
+        const buildings = new Map(Object.entries(file.buildings).map(([k, v]) => [Number(k), v]));
+        const groupsThere = new Map(Object.entries(file.groups ?? {}));
+        const sel = pickSelection(buildings, groupsThere, null, fid);
+        return sel ? (sel.group ?? linkReference(buildOsmIndex(buildings), buildings, sel.fid, groupsThere)) : null;
+      });
+      return;
+    }
     const fid = hit?.fid ?? null;
     log('pick', fid, `${(performance.now() - t).toFixed(2)} ms`);
     if (trails) {
@@ -1804,6 +1858,29 @@ async function start(): Promise<void> {
   joined = createJoined({
     root, id: townId, manifest: m, scene, renderer, cam, extent, requestRender, log,
     load: loadNeighbour,
+    freeArea: () => {
+      const free = freeArea();
+      // the other cards and the message of a slow photo cover the map too
+      for (const id of ['route-card', 'pincard', 'join-wait']) {
+        const r = $(id).getBoundingClientRect();
+        if (!r.height) continue;
+        if (id === 'join-wait') free.top = Math.max(free.top, r.bottom);
+        else if (phoneLayout.matches) free.bottom = Math.min(free.bottom, r.top);
+        else free.left = Math.max(free.left, r.right + 8);
+      }
+      return free;
+    },
+    aerial: town.aerial,
+    tilesChanged: () => {
+      renderer.shadowMap.needsUpdate = true;
+      requestRender();
+    },
+    // behind the still of a change, the plan does not wait: the still holds until these tiles are in
+    replan: () => (arrival && document.getElementById('join-still') ? settleView() : scheduleSettle()),
+    clearSelection: () => {
+      select(null);
+      selectRoute(null);
+    },
     list: () => menuReady.then(() => relatedState?.list ?? []),
     state: currentState,
     view: () => {
@@ -1857,6 +1934,25 @@ async function start(): Promise<void> {
     if (selectFromLink(h)) toast(NOT_FOUND, 4500);
     photosCtl.openLink(h.photo, h.cx === undefined);
   });
+  // Brief 122: take over a drag that started behind the still, before this page listened (index.html records it).
+  const early = (window as unknown as { __early?: { id: number | null; x: number; y: number; dx: number; dy: number; on: (e: Event) => void } }).__early;
+  if (early) {
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) window.removeEventListener(t, early.on, true);
+    if (early.dx || early.dy) cam.panByPixels(early.dx, early.dy);
+    if (early.id !== null) {
+      pointers.set(early.id, { x: early.x, y: early.y });
+      travel = 99; // no click at its end
+      multi = false;
+      mode = 'pan';
+      samples = [];
+      try {
+        canvas.setPointerCapture(early.id);
+      } catch {
+        pointers.delete(early.id); // the pointer is gone
+      }
+    }
+    Object.assign(state, { cx: cam.view.cx, cz: cam.view.cz });
+  }
   await joined.reach(state.cx, state.cz);
   if (town.tiles) {
     // First view: the overview is on screen already. Wait for the tile under the view centre and the tile of a linked
@@ -1891,6 +1987,7 @@ async function start(): Promise<void> {
   loadMs = performance.now() - t0;
   if (arrival) {
     endFirstView();
+    settleView();
   } else if (town.tiles) {
     scheduleSettle(); // the tiles that the first screen shows load now (within the first-view budget)
     armFirstView();
@@ -2059,6 +2156,7 @@ async function start(): Promise<void> {
     settle: settleView,
   };
   log('ready', info());
+  if (arrival?.open) document.getElementById(arrival.open)?.click(); // brief 122: the visitor asked for it on the neighbour
 
   if (arrival) {
     // The still goes when this page shows the same picture: the neighbour, the layers, the tiles and the photo are in.
@@ -2073,6 +2171,7 @@ async function start(): Promise<void> {
       removeStill();
     };
     for (const ev of ['pointerdown', 'wheel', 'keydown'] as const) window.addEventListener(ev, () => fade('input'), { once: true, passive: true });
+    if (early && (early.id !== null || early.dx || early.dy)) requestAnimationFrame(() => fade('input'));
     setTimeout(() => fade('timeout'), 10_000);
     void joinsIn.then(async () => {
       await new Promise((r) => setTimeout(r, Math.max(0, arrival.t0 + ARRIVAL_WAIT_MS - Date.now())));
