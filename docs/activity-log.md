@@ -485,6 +485,14 @@
 - **Hard:** the first version of the hidden photo layer broke the placement tool (`?place=photos`); the full e2e run found it. Two sessions of pictures failed because a source edit reloaded the dev server during the render: do not edit the source while a render runs.
 - **Decided:** the owner chose each point of the design in seven rounds. The four other title fonts stay in the repository behind `?fonts=1`. The viewpoints of a town have no place on the page now. `brasov-mtb` stays: the site is behind a password and the circle is closed (owner). Bran: the scale is ±10 %, and the licence of the source video is not checked.
 
+### 2026-12-24 — Upload: country map, one card for each place, photos in 25 more towns (session 3d-worker-2312)
+
+- **Done** (owner: "the upload"): 21:01 to 21:02, commit 63d05c3 from the branch `ortho-start`, which contains `main` f246370. Sent: 25 towns (brief 129; Brașov and Râșnov from brief 130), the pages `tampa` and `cetatea-rasnov`, the viewer and `.htaccess`. A second dry run found no content to send. Backups on the host: `3d-town-backup-20261224-2101` and `-2102`.
+- **Checked:** Vitest 244; e2e Brașov 301, Constanța 228, fixture 154, 0 failed (one time-out of fixture under three parallel runs, not seen again alone). The alias came after the e2e runs: unit tests, two links in a browser, and the redirect in a local Apache.
+- **Not checked:** a real phone, Safari, Firefox. The redirect on the host stands behind the login.
+- **Decided:** the sea colour of the clay look (#cbd5d2) with a tilted mesh replaces the olive sheet (owner). `layout()` in `atlas.ts` makes the last large cards small until no gap stays; a unit test covers 2 to 12 columns.
+- **Open:** `main` gets this branch when the movie session, which serves from the main checkout, has finished its capture.
+
 ### 2026-12-24 — A country map among the cards, one card for each place, signs with diacritics (overseer; brief 130 by Sonnet)
 
 - **Done:** the largest card of the start page and of the picker is a map of Romania that leans back in perspective (borders from OSM, `src/country.json`) ; one miniature landmark stands for each place, cut out of its own scene (`scripts/atlas-icons.mjs`). Pins that would cover each other share one pin with a list. The map was a screen of its own above the cards at first; the owner wanted it as a card. `src/places.ts` gathers the parts of Brașov, Constanța, Suceava, Făgăraș and Râșnov, so 49 cards became 33. The parts and up to three places within 70 km are small links under the title of each map. Cards and pins get their colour on hover, with a slow drift; the colour pictures (904 KB for all) load on hover only. Cards are 100 % clay, maps open in Rețea, the login label is 3DRO (live). BRAȘOV and RÂȘNOV have Ș and Â.
