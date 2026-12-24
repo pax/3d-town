@@ -436,3 +436,60 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | RO CV Sf Gheorghe reformed church.jpg | Nicu Farcaș at Romanian Wikipedia | Public domain |
 | Sfantu Gheorghe Cetatea (2).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
 | Sf. Gheorghe - Cetatea și biserica reformată.jpg | NeaAlecu | CC BY-SA 4.0 |
+
+## 21. Brief 133: Oradea, Timișoara, Baia Mare, Ploiești (2026-12-24)
+
+Method: as section 1, with the labels of section 1. All models are `composed` parameter sets with `floor_m: centroid`.
+No number was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part.
+
+### 21.1 Oradea, Primăria (`relation/6481078` and `way/1207602388`)
+
+Frame: area 3,432.9 m², `a` +70.75°, centroid (−96.37, 133.37). `u` to bearing 19°; the main front faces `−v` (ESE).
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: five wings around an open court, one diagonal wing to the tower | | measured, OSM and orthophoto |
+| Wing cornice 17 m, ridge 23 m | | measured, photo of the front, ±15 % |
+| Central pavilion: walls 19.5 m, mansard to 28 m, curved attic gable, two side turrets | | from the photos; heights ±15 % |
+| Tower: square 6.7 m, clock stage at 30 to 35 m, octagon to 44 m, cupola, 50 m total | | plan and 50 m from OSM; stages measured in proportion from photos |
+| Pale yellow walls, red tile roofs, grey tower cupola | | from the photos and the orthophoto |
+| Window count and spacing, rear and court facades | | assumed |
+
+### 21.2 Oradea, Palatul Vulturul Negru (`relation/19826329`)
+
+Frame: area 5,881.3 m², `a` −17.83°, centroid (92.26, −10.60). `u` to bearing 108°; the front on Piața Unirii faces `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: two front blocks with a recess between them, wings, glass passage roof with a dome, south-east house | | measured, OSM and orthophoto |
+| Eave 18.5 m, roofs to 25.5 m | | measured, photos of the front, ±15 % |
+| Round tower on the south front block, green helmet, 37.8 m | | height from EUBUCCO; it agrees with the photos within ±15 % |
+| Curved gables with a green edge, round corner bays, balconies | | from the photos; size assumed |
+| Cream walls, red roofs, grey glass roof | | from the photos and the orthophoto |
+| Street and court facades, window count | | assumed |
+
+### 21.3 Oradea, Teatrul de Stat (`relation/7211172`)
+
+Frame: area 1,513.8 m², `a` +54.81°, centroid (174.34, 281.33). `u` to bearing 35°; the portico faces `−u`.
+The building is in the context ring, outside the 500 m square. The orthophoto does not cover it.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: the OSM rectangle; the two inner rings of the relation are not courts and are filled | | measured, OSM; the second part is assumed |
+| Cornice 14 m, pediment 20.4 m, six columns | | measured, front photos, ±15 % |
+| Roofs: hipped over the auditorium with a low dome to 27 m, a higher stage house | | assumed from one oblique photo |
+| Cream walls, white columns, grey metal roofs | | from the photos |
+| Side and rear windows | | assumed |
+
+### 21.4 Oradea, Biserica cu Lună (`way/651522972`)
+
+Frame: area 663.1 m², `a` −21.82°, centroid (2.15, −120.91). `u` to bearing 112° (the altar); the tower is at `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: nave with a rounded apse | | measured, OSM |
+| Walls 13 m, ridge 21.5 m, front gable 22.5 m | | measured in proportion from photos, ±15 % |
+| Tower: masonry to 33 m, dark baroque helm, cross at 48 m | | measured in proportion from a ground photo and a view from above, ±20 % |
+| Gilded sphere of the moon clock on the front | | from the photos; size assumed |
+| Cream walls, dark grey roof | | from the photos and the orthophoto |
+| Window count on the sides | | assumed |
