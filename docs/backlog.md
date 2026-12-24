@@ -79,7 +79,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Terrain under large buildings (Craiova theatre: a 9 m bump in GEDTM30): flatten it under the outline.
 - [ ] Herculane, Pavilionul 4: needs a photo of a second side.
 - [~] (3d-worker-2312, 2026-12-24, branch `brief-125`) Bârlad, a new bare scene (owner, 2026-12-24). The owner gives Bârlad a light priority; its first landmark models follow the bare scene.
-- [~] (3d-worker-2312, 2026-12-24, branch `brief-126`) Sinaia and Baia Mare, new bare scenes (owner, 2026-12-24).
+- [x] (2026-12-24, brief 126, merged to local main, draft, not uploaded) Sinaia and Baia Mare, bare scenes.
+- [ ] Sinaia, next: models of Peleș, Pelișor, the monastery and the Casino; the souvenir stalls under Peleș draw 11.5 m high; 2000 m window when the open-ground rule of check T1 also covers wooded towns; remove the `draft` flag at the upload (this opens the jump from `bucegi`).
+- [ ] Baia Mare, next: models of Turnul Ștefan, the new cathedral, Bastionul Măcelarilor and Casa Iancu de Hunedoara; blank squares; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [~] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [ ] Suceava (owner, 2026-12-24): brief 128 is written, it waits for a free slot. The fortress first (ten pictures of the owner with the ground plan, in `tmp/images/suceava/`), then the town (94 % height-ready).
 - [ ] Buzău (owner, 2026-12-24): a bare scene (90 %, 1,871 OSM buildings). Waits for a free slot.

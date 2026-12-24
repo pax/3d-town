@@ -465,6 +465,12 @@
 - **Decided:** ship Onești as it is; the cause is the unstable number of tiles before idle, not the model. Pavilionul 4 is left out (one photo).
 - **Merge:** briefs 123 and 124 both wrote section 10 of `landmarks-ten-places.md`. Brief 124 is now section 20.
 
+### 2026-12-24 — Brief 126: Sinaia and Baia Mare, bare scenes (Sonnet; overseer reviewed and merged)
+
+- **Done:** Sinaia, 1500 m, 1,211 buildings, first view 2.80 MB; Baia Mare, 2000 m, 4,134 buildings (47 % only in EUBUCCO), first view 2.76 MB. Both have the orthophoto ground layer, off at opening. Draft entries; releases in `work/brief-126/release`; not uploaded. e2e 208 and 193 passed; the full pytest was not run on the branch.
+- **Hard:** Sinaia at 2000 m stops at check T1 (-10.3 m, limit 10): the tree canopy is in the terrain model. The lower gondola station is outside for this reason. EUBUCCO gave 8.3 m for Turnul Ștefan.
+- **Decided:** 61 false fill outlines are skipped (40 and 21). Turnul Ștefan has 40 m from Wikipedia. The jump from `bucegi` to `sinaia` shows only when the draft flag is removed.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
