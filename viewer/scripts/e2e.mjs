@@ -1918,14 +1918,20 @@ try {
         }
         {
           const { context, page, errors } = await open();
-          await panTo(page, edge + side * 250);
-          // screen points from the middle outwards: the first one on a building of the neighbour brings its card
-          const at = await page.evaluate(() => [...Array(400).keys()].map((n) => [innerWidth / 2 + ((n % 20) - 10) * 17, innerHeight / 2 + (Math.floor(n / 20) - 10) * 17])
-            .sort((a, b) => Math.hypot(a[0] - innerWidth / 2, a[1] - innerHeight / 2) - Math.hypot(b[0] - innerWidth / 2, b[1] - innerHeight / 2)));
+          await panTo(page, edge + side * 90); // over the neighbour, but no automatic change: only the click can bring it
+          await settle(page);
+          // click on buildings of the neighbour beyond the edge, the nearest to the view first
+          const from = await state(page);
+          const spots = Object.values(JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'buildings.json'), 'utf8')).buildings)
+            .filter((b) => b.centroid && b.kind === 'building').map((b) => [b.centroid[0] + dx, b.centroid[1] + dz])
+            .filter(([, z]) => side * (z - edge) > 15)
+            .sort((a, b) => Math.hypot(a[0] - from.cx, a[1] - from.cz) - Math.hypot(b[0] - from.cx, b[1] - from.cz)).slice(0, 40);
           let leaving = false;
           page.on('request', (r) => r.isNavigationRequest() && (leaving = true));
-          for (const [x, y] of at.slice(0, 40)) {
+          for (const [bx, bz] of spots) {
             if (leaving) break;
+            const [x, y] = await page.evaluate(([a, b, c]) => window.__town.join.project(a, b, c), [bx, dy + 3, bz]).catch(() => [-1, -1]);
+            if (x < 0 || y < 60 || x > 1200 || y > 760) continue;
             await page.mouse.click(x, y);
             await page.waitForTimeout(300);
           }
