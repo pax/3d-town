@@ -484,3 +484,97 @@ Frame: area 601.7 m², `u` bearing 90° (altar), `v` north. 1,510 triangles. Pla
 | Main tower: cross at 23 m; two west towers: 19.8 m | | OSM parts (domes to 20 and 17 m) plus the photos, ±15 % |
 | Stripes of brick and stone, tall windows, green-grey roofs, dark domes, gilded crosses | | from the photos; count assumed |
 | Floor | terrain at the centroid (1.3 m) | measured, GEDTM30 |
+
+## 24. Catedrala Sfântul Mihail, Alba Iulia (`sf_mihail_alba`, way/1450031018)
+
+Frame: area 2,161 m², `u` bearing 101° (altar), `v` bearing 11°. 942 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan of nave, aisles, transept, apse, porches and chapels | | OSM outline and orthophoto |
+| South-west tower: cross at 57 m, cornice 50 m, four clocks at 36 m; the north-west tower stops at the roof | | from the photos; heights ±10 % |
+| Nave ridge 23 m, aisle walls 8.2 m | | measured from photos, ±15 % |
+| Window count, buttresses, colours | | from the photos; count assumed |
+
+## 25. Catedrala Reîntregirii, Alba Iulia (`catedrala_reintregirii`, way/24040912)
+
+Frame: area 680.2 m², `u` bearing 106° (altar), `v` bearing 16°. 1,257 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan, the two front towers, the main drum | | OSM parts and orthophoto |
+| Cross of the main dome at 37 m, front towers 31.4 m | | OSM parts and photos, ±10 % |
+| Open west porch with three arches, round barrel gables, tile and grey roofs | | from the photos |
+
+## 26. Clopotnița Catedralei Reîntregirii (`clopotnita_reintregirii`, way/24040825)
+
+Frame: area 202.8 m², `u` bearing 15°, `v` bearing 285°. 686 triangles. A gate passage, two side pavilions, two shafts, the belfry and the cupola; cross at 46 m.
+The evidence from the sides is weak: the OSM parts give the plan and the stages, and one close photo gives the belfry. The other three faces repeat it (assumed).
+
+## 27. The galleries around the cathedral (`arhiepiscopia_galerii`, way/24040864)
+
+Frame: area 3,192 m², `u` bearing 104°, `v` bearing 14°. 1,604 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: four gallery wings, two west pavilions, the eastern buildings | | OSM outline and orthophoto |
+| Walls 7.2 to 10 m, ridges 10.6 to 15 m | | measured from photos, ±20 % |
+| Arcades on the long faces | | photos of the court side of two wings; the other faces repeat them (assumed) |
+
+## 28. Batthyaneum (`batthyaneum`, relation/2873197)
+
+Frame: area 2,539.1 m², `u` bearing 103°, `v` bearing 13°. 609 triangles. The release had one flat block of 28 m (an estimate).
+
+| Number | Value | Label |
+|---|---|---|
+| Former church at the west end with a pediment front, cross at 26 m | | photos; the end with the church is assumed |
+| Three wings around a court: eaves 10 to 10.5 m, ridges 13.5 to 14.5 m | | plan from the outline; heights from photos, ±20 % |
+| Chimney, dormers, window count | | chimney from a photo, its place assumed |
+
+The citadel gate is not modelled: the photos of Poarta a IV-a show one outer face and the passage only.
+
+## Photos of brief 132 (Wikimedia Commons; Cazinoul: ro.wikipedia). Evidence only, not in git
+
+| Building | Photo (author, licence) |
+|---|---|
+| Peleș | 20140628 Peleş Castle 01.jpg (Mark Ahsmann, CC BY-SA 4.0) |
+| Peleș | Ansamblul Castelului Peleș, oraș Sinaia.jpg (Prymasal, CC BY-SA 4.0) |
+| Peleș | Castello di Peleș.jpg (Anto.cast, CC BY 4.0) |
+| Peleș | An out view of Peleș Castle Romania Castle.jpg (Zaid.irshaid, CC BY-SA 4.0) |
+| Peleș | Castelul Peles vedere laterala.jpg (J.Alex.George, CC BY-SA 3.0 ro) |
+| Pelișor | Castelul Pelișor, oraș Sinaia.jpg (Prymasal, CC BY-SA 4.0) |
+| Pelișor | Pelișor Castle 001.jpg (Vislupus, CC BY-SA 4.0) |
+| Pelișor | Castelul Pelisor-vedere din curte.JPG (Bodor Istvan, CC BY-SA 3.0 ro) |
+| Pelișor | Pelișor, Sinaia 104.jpg (Superchilum, CC BY-SA 4.0) |
+| Pelișor | Castelul Pelisor - panoramio (2).jpg (Mister No, CC BY 3.0) |
+| Pelișor | Castelul Pelisor - panoramio (4).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (1).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Manastirea Sinaia, jud. Prahova.jpg (Doru10stefan, CC BY-SA 3.0 ro) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (24).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (29).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Mânăstirea Sinaia (14).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Manastirea Sinaia - panoramio (1).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Manastirea Sinaia - panoramio (2).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (12).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (36).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (17).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (27).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (37).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (42).jpg (fusion-of-horizons, CC BY 2.0) |
+| Cazinoul | Casino Sinaia - Petre Antonescu.JPG (Dan Mihai Pitea, CC-BY-SA-3.0) |
+| Cazinoul | Cazino parc.jpg (Rotaru Florin, CC-BY-SA-3.0-RO) |
+| Sf. Mihail | Alba Iulia Catedrala romano catolica (1).jpg (Andrei kokelburg, CC BY-SA 3.0 ro) |
+| Sf. Mihail | Alba-Iulia, Catedrala Catolica.jpg (Ciprian Lazar, CC BY-SA 4.0) |
+| Sf. Mihail | Alba Iulia 2011 - Orthodox and Roman Catholic Cathedrals.jpg (Codrinb, CC BY-SA 3.0 ro) |
+| Reîntregirii, bell tower, galleries | Alba Iulia (Gyulafehérvár, Karlsburg) - Orthodox Cathedral.jpg (Pudelek, CC BY-SA 4.0) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxa - Manastirea.jpg (Cristian Bortes, CC BY 2.0) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxă (11).jpg (Albuțiu Gabriel Gábor, CC BY-SA 3.0 ro) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxă - clopot si turlă.jpg (Cristian Bortes from Cluj-Napoca, Romania, CC BY 2.0) |
+| Batthyaneum | Biblioteca Batthyaneum Alba Iulia.JPG (Tiberiu Neag, CC BY-SA 3.0 ro) |
+| Batthyaneum | Batthyaneaum.jpg (Oguszt, CC BY-SA 3.0) |
+| Poarta a IV-a | Alba Iulia Poarta a IV-a a Cetatii.jpg (Andrei kokelburg, CC BY-SA 3.0 ro) |
+| Poarta a IV-a | Alba Carolina Fortress 2011 - Fourth Gate.jpg (Codrinb, CC BY-SA 3.0 ro) |
+| Poarta a IV-a | Alba Iulia - Interior Poarta IV CETATE Februarie 2014.JPG (Daniel JURCA, CC BY-SA 4.0) |
+| Gara Constanța | Gara Constanţa.jpg (Dogaru Florin, CC0) |
+| Gara Constanța | Constanta railway station.jpg (TrainSimFan, CC BY-SA 4.0) |
+| Gara Constanța | Constanta station.jpg (Nils Öberg, CC BY-SA 3.0) |
