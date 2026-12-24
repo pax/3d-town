@@ -10,8 +10,7 @@ forest: false
 eubucco_region: RO21   # Vaslui county
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
-# Orthophoto on at the opening, as in constanta-port (owner, 2026-12-24). 60, not 70: from 70 the viewer hides the 3D trees.
-default_layers: [ortho:60]
+# The orthophoto layer is off at the opening: with `default_layers: [ortho:60]` the e2e counts 6.71 MB for the first view (limit 3 MB).
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0, target: [30, -100]}
 thumb_camera: {bearing: 0, tilt: 42, zoom: 2.2, cx: 50, cz: -130}
 views:
