@@ -1,0 +1,133 @@
+# Brief 133: landmarks of Baia Mare.
+# Numbers and their evidence: docs/specs/landmarks-ten-places.md.
+schema: 1
+foot_m: 0.5
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+# Turnul Ștefan (brief 133). Frame: u to bearing 70, v to bearing 340. Height 40 m is published.
+turnul_stefan:
+  model: composed
+  name: Turnul Sf. Ștefan
+  outline: way/443628297
+  frame_part: way/443628297
+  suppress: [way/443628297]
+  expect: {area_m2: 94.2, angle_deg: 19.84, centroid: [289.53, 458.81]}
+  floor_m: centroid
+  height_m: 41.5
+  eave_m: 31.5
+  openings_color: "#3C4450"
+  pieces:
+    - {id: shaft, type: frustum, ring: [[-4.9, -4.9], [4.9, -4.9], [4.9, 4.9], [-4.9, 4.9]], top: [[-4.05, -4.05], [4.05, -4.05], [4.05, 4.05], [-4.05, 4.05]], h: [0, 28.0], color: "#94826A"}
+    - {id: plinth, type: box, u: [-5.25, 5.25], v: [-5.25, 5.25], h: [0, 1.6], color: "#85745E"}
+    - {id: band, type: frustum, ring: [[-4.79, -4.79], [4.79, -4.79], [4.79, 4.79], [-4.79, 4.79]], top: [[-4.78, -4.78], [4.78, -4.78], [4.78, 4.78], [-4.78, 4.78]], h: [9.6, 10.05], color: "#C9BA98"}
+    - {id: band1, type: frustum, ring: [[-4.56, -4.56], [4.56, -4.56], [4.56, 4.56], [-4.56, 4.56]], top: [[-4.55, -4.55], [4.55, -4.55], [4.55, 4.55], [-4.55, 4.55]], h: [17.0, 17.45], color: "#C9BA98"}
+    - {id: band2, type: frustum, ring: [[-4.38, -4.38], [4.38, -4.38], [4.38, 4.38], [-4.38, 4.38]], top: [[-4.36, -4.36], [4.36, -4.36], [4.36, 4.36], [-4.36, 4.36]], h: [23.2, 23.65], color: "#C9BA98"}
+    - {id: cornice, type: frustum, ring: [[-4.5, -4.5], [4.5, -4.5], [4.5, 4.5], [-4.5, 4.5]], top: [[-4.5, -4.5], [4.5, -4.5], [4.5, 4.5], [-4.5, 4.5]], h: [28.0, 28.8], color: "#C9BA98"}
+    - {id: belt, type: frustum, ring: [[-4.05, -4.05], [4.05, -4.05], [4.05, 4.05], [-4.05, 4.05]], top: [[-4.05, -4.05], [4.05, -4.05], [4.05, 4.05], [-4.05, 4.05]], h: [28.8, 31.0], color: "#94826A"}
+    - {id: cornice2, type: frustum, ring: [[-4.5, -4.5], [4.5, -4.5], [4.5, 4.5], [-4.5, 4.5]], top: [[-4.5, -4.5], [4.5, -4.5], [4.5, 4.5], [-4.5, 4.5]], h: [31.0, 31.6], color: "#C9BA98"}
+    - {id: quoin, type: box, u: [-4.94, -3.44], v: [-4.94, -4.14], h: [1.7, 2.55], color: "#C1B08E"}
+    - {id: quoin1, type: box, u: [-4.89, -4.09], v: [-4.89, -3.39], h: [3.08, 3.93], color: "#C1B08E"}
+    - {id: quoin2, type: box, u: [-4.85, -3.35], v: [-4.85, -4.05], h: [4.46, 5.31], color: "#C1B08E"}
+    - {id: quoin3, type: box, u: [-4.81, -4.01], v: [-4.81, -3.31], h: [5.84, 6.69], color: "#C1B08E"}
+    - {id: quoin4, type: box, u: [-4.77, -3.27], v: [-4.77, -3.97], h: [7.22, 8.07], color: "#C1B08E"}
+    - {id: quoin5, type: box, u: [-4.73, -3.93], v: [-4.73, -3.23], h: [8.6, 9.45], color: "#C1B08E"}
+    - {id: quoin6, type: box, u: [-4.68, -3.18], v: [-4.68, -3.88], h: [9.98, 10.83], color: "#C1B08E"}
+    - {id: quoin7, type: box, u: [-4.64, -3.84], v: [-4.64, -3.14], h: [11.36, 12.21], color: "#C1B08E"}
+    - {id: quoin8, type: box, u: [-4.6, -3.1], v: [-4.6, -3.8], h: [12.74, 13.59], color: "#C1B08E"}
+    - {id: quoin9, type: box, u: [-4.56, -3.76], v: [-4.56, -3.06], h: [14.12, 14.97], color: "#C1B08E"}
+    - {id: quoin10, type: box, u: [-4.52, -3.02], v: [-4.52, -3.72], h: [15.5, 16.35], color: "#C1B08E"}
+    - {id: quoin11, type: box, u: [-4.48, -3.68], v: [-4.48, -2.98], h: [16.88, 17.73], color: "#C1B08E"}
+    - {id: quoin12, type: box, u: [-4.43, -2.93], v: [-4.43, -3.63], h: [18.26, 19.11], color: "#C1B08E"}
+    - {id: quoin13, type: box, u: [-4.39, -3.59], v: [-4.39, -2.89], h: [19.64, 20.49], color: "#C1B08E"}
+    - {id: quoin14, type: box, u: [-4.35, -2.85], v: [-4.35, -3.55], h: [21.02, 21.87], color: "#C1B08E"}
+    - {id: quoin15, type: box, u: [-4.31, -3.51], v: [-4.31, -2.81], h: [22.4, 23.25], color: "#C1B08E"}
+    - {id: quoin16, type: box, u: [-4.27, -2.77], v: [-4.27, -3.47], h: [23.78, 24.63], color: "#C1B08E"}
+    - {id: quoin17, type: box, u: [-4.22, -3.42], v: [-4.22, -2.72], h: [25.16, 26.01], color: "#C1B08E"}
+    - {id: quoin18, type: box, u: [-4.18, -2.68], v: [-4.18, -3.38], h: [26.54, 27.39], color: "#C1B08E"}
+    - {id: quoin19, type: box, u: [-4.94, -3.44], v: [4.14, 4.94], h: [1.7, 2.55], color: "#C1B08E"}
+    - {id: quoin20, type: box, u: [-4.89, -4.09], v: [3.39, 4.89], h: [3.08, 3.93], color: "#C1B08E"}
+    - {id: quoin21, type: box, u: [-4.85, -3.35], v: [4.05, 4.85], h: [4.46, 5.31], color: "#C1B08E"}
+    - {id: quoin22, type: box, u: [-4.81, -4.01], v: [3.31, 4.81], h: [5.84, 6.69], color: "#C1B08E"}
+    - {id: quoin23, type: box, u: [-4.77, -3.27], v: [3.97, 4.77], h: [7.22, 8.07], color: "#C1B08E"}
+    - {id: quoin24, type: box, u: [-4.73, -3.93], v: [3.23, 4.73], h: [8.6, 9.45], color: "#C1B08E"}
+    - {id: quoin25, type: box, u: [-4.68, -3.18], v: [3.88, 4.68], h: [9.98, 10.83], color: "#C1B08E"}
+    - {id: quoin26, type: box, u: [-4.64, -3.84], v: [3.14, 4.64], h: [11.36, 12.21], color: "#C1B08E"}
+    - {id: quoin27, type: box, u: [-4.6, -3.1], v: [3.8, 4.6], h: [12.74, 13.59], color: "#C1B08E"}
+    - {id: quoin28, type: box, u: [-4.56, -3.76], v: [3.06, 4.56], h: [14.12, 14.97], color: "#C1B08E"}
+    - {id: quoin29, type: box, u: [-4.52, -3.02], v: [3.72, 4.52], h: [15.5, 16.35], color: "#C1B08E"}
+    - {id: quoin30, type: box, u: [-4.48, -3.68], v: [2.98, 4.48], h: [16.88, 17.73], color: "#C1B08E"}
+    - {id: quoin31, type: box, u: [-4.43, -2.93], v: [3.63, 4.43], h: [18.26, 19.11], color: "#C1B08E"}
+    - {id: quoin32, type: box, u: [-4.39, -3.59], v: [2.89, 4.39], h: [19.64, 20.49], color: "#C1B08E"}
+    - {id: quoin33, type: box, u: [-4.35, -2.85], v: [3.55, 4.35], h: [21.02, 21.87], color: "#C1B08E"}
+    - {id: quoin34, type: box, u: [-4.31, -3.51], v: [2.81, 4.31], h: [22.4, 23.25], color: "#C1B08E"}
+    - {id: quoin35, type: box, u: [-4.27, -2.77], v: [3.47, 4.27], h: [23.78, 24.63], color: "#C1B08E"}
+    - {id: quoin36, type: box, u: [-4.22, -3.42], v: [2.72, 4.22], h: [25.16, 26.01], color: "#C1B08E"}
+    - {id: quoin37, type: box, u: [-4.18, -2.68], v: [3.38, 4.18], h: [26.54, 27.39], color: "#C1B08E"}
+    - {id: quoin38, type: box, u: [3.44, 4.94], v: [-4.94, -4.14], h: [1.7, 2.55], color: "#C1B08E"}
+    - {id: quoin39, type: box, u: [4.09, 4.89], v: [-4.89, -3.39], h: [3.08, 3.93], color: "#C1B08E"}
+    - {id: quoin40, type: box, u: [3.35, 4.85], v: [-4.85, -4.05], h: [4.46, 5.31], color: "#C1B08E"}
+    - {id: quoin41, type: box, u: [4.01, 4.81], v: [-4.81, -3.31], h: [5.84, 6.69], color: "#C1B08E"}
+    - {id: quoin42, type: box, u: [3.27, 4.77], v: [-4.77, -3.97], h: [7.22, 8.07], color: "#C1B08E"}
+    - {id: quoin43, type: box, u: [3.93, 4.73], v: [-4.73, -3.23], h: [8.6, 9.45], color: "#C1B08E"}
+    - {id: quoin44, type: box, u: [3.18, 4.68], v: [-4.68, -3.88], h: [9.98, 10.83], color: "#C1B08E"}
+    - {id: quoin45, type: box, u: [3.84, 4.64], v: [-4.64, -3.14], h: [11.36, 12.21], color: "#C1B08E"}
+    - {id: quoin46, type: box, u: [3.1, 4.6], v: [-4.6, -3.8], h: [12.74, 13.59], color: "#C1B08E"}
+    - {id: quoin47, type: box, u: [3.76, 4.56], v: [-4.56, -3.06], h: [14.12, 14.97], color: "#C1B08E"}
+    - {id: quoin48, type: box, u: [3.02, 4.52], v: [-4.52, -3.72], h: [15.5, 16.35], color: "#C1B08E"}
+    - {id: quoin49, type: box, u: [3.68, 4.48], v: [-4.48, -2.98], h: [16.88, 17.73], color: "#C1B08E"}
+    - {id: quoin50, type: box, u: [2.93, 4.43], v: [-4.43, -3.63], h: [18.26, 19.11], color: "#C1B08E"}
+    - {id: quoin51, type: box, u: [3.59, 4.39], v: [-4.39, -2.89], h: [19.64, 20.49], color: "#C1B08E"}
+    - {id: quoin52, type: box, u: [2.85, 4.35], v: [-4.35, -3.55], h: [21.02, 21.87], color: "#C1B08E"}
+    - {id: quoin53, type: box, u: [3.51, 4.31], v: [-4.31, -2.81], h: [22.4, 23.25], color: "#C1B08E"}
+    - {id: quoin54, type: box, u: [2.77, 4.27], v: [-4.27, -3.47], h: [23.78, 24.63], color: "#C1B08E"}
+    - {id: quoin55, type: box, u: [3.42, 4.22], v: [-4.22, -2.72], h: [25.16, 26.01], color: "#C1B08E"}
+    - {id: quoin56, type: box, u: [2.68, 4.18], v: [-4.18, -3.38], h: [26.54, 27.39], color: "#C1B08E"}
+    - {id: quoin57, type: box, u: [3.44, 4.94], v: [4.14, 4.94], h: [1.7, 2.55], color: "#C1B08E"}
+    - {id: quoin58, type: box, u: [4.09, 4.89], v: [3.39, 4.89], h: [3.08, 3.93], color: "#C1B08E"}
+    - {id: quoin59, type: box, u: [3.35, 4.85], v: [4.05, 4.85], h: [4.46, 5.31], color: "#C1B08E"}
+    - {id: quoin60, type: box, u: [4.01, 4.81], v: [3.31, 4.81], h: [5.84, 6.69], color: "#C1B08E"}
+    - {id: quoin61, type: box, u: [3.27, 4.77], v: [3.97, 4.77], h: [7.22, 8.07], color: "#C1B08E"}
+    - {id: quoin62, type: box, u: [3.93, 4.73], v: [3.23, 4.73], h: [8.6, 9.45], color: "#C1B08E"}
+    - {id: quoin63, type: box, u: [3.18, 4.68], v: [3.88, 4.68], h: [9.98, 10.83], color: "#C1B08E"}
+    - {id: quoin64, type: box, u: [3.84, 4.64], v: [3.14, 4.64], h: [11.36, 12.21], color: "#C1B08E"}
+    - {id: quoin65, type: box, u: [3.1, 4.6], v: [3.8, 4.6], h: [12.74, 13.59], color: "#C1B08E"}
+    - {id: quoin66, type: box, u: [3.76, 4.56], v: [3.06, 4.56], h: [14.12, 14.97], color: "#C1B08E"}
+    - {id: quoin67, type: box, u: [3.02, 4.52], v: [3.72, 4.52], h: [15.5, 16.35], color: "#C1B08E"}
+    - {id: quoin68, type: box, u: [3.68, 4.48], v: [2.98, 4.48], h: [16.88, 17.73], color: "#C1B08E"}
+    - {id: quoin69, type: box, u: [2.93, 4.43], v: [3.63, 4.43], h: [18.26, 19.11], color: "#C1B08E"}
+    - {id: quoin70, type: box, u: [3.59, 4.39], v: [2.89, 4.39], h: [19.64, 20.49], color: "#C1B08E"}
+    - {id: quoin71, type: box, u: [2.85, 4.35], v: [3.55, 4.35], h: [21.02, 21.87], color: "#C1B08E"}
+    - {id: quoin72, type: box, u: [3.51, 4.31], v: [2.81, 4.31], h: [22.4, 23.25], color: "#C1B08E"}
+    - {id: quoin73, type: box, u: [2.77, 4.27], v: [3.47, 4.27], h: [23.78, 24.63], color: "#C1B08E"}
+    - {id: quoin74, type: box, u: [3.42, 4.22], v: [2.72, 4.22], h: [25.16, 26.01], color: "#C1B08E"}
+    - {id: quoin75, type: box, u: [2.68, 4.18], v: [3.38, 4.18], h: [26.54, 27.39], color: "#C1B08E"}
+    - {id: spire, type: spire, ring: [[-3.7, -3.7], [3.7, -3.7], [3.7, 3.7], [-3.7, 3.7]], h: [31.6, 40.0], color: "#484C54"}
+    - {id: turret, type: turned, c: [-3.55, -3.55], n: 6, rings: [[0.85, 31.6], [0.85, 33.0]], color: "#94826A"}
+    - {id: turret.cap, type: turned, c: [-3.55, -3.55], n: 6, rings: [[1.05, 33.0], [0.0, 37.0]], color: "#3A3E46"}
+    - {id: turret1, type: turned, c: [-3.55, 3.55], n: 6, rings: [[0.85, 31.6], [0.85, 33.0]], color: "#94826A"}
+    - {id: turret.cap1, type: turned, c: [-3.55, 3.55], n: 6, rings: [[1.05, 33.0], [0.0, 37.0]], color: "#3A3E46"}
+    - {id: turret2, type: turned, c: [3.55, -3.55], n: 6, rings: [[0.85, 31.6], [0.85, 33.0]], color: "#94826A"}
+    - {id: turret.cap2, type: turned, c: [3.55, -3.55], n: 6, rings: [[1.05, 33.0], [0.0, 37.0]], color: "#3A3E46"}
+    - {id: turret3, type: turned, c: [3.55, 3.55], n: 6, rings: [[0.85, 31.6], [0.85, 33.0]], color: "#94826A"}
+    - {id: turret.cap3, type: turned, c: [3.55, 3.55], n: 6, rings: [[1.05, 33.0], [0.0, 37.0]], color: "#3A3E46"}
+    - {id: rod, type: box, u: [-0.1, 0.1], v: [-0.1, 0.1], h: [39.6, 41.5], color: "#55565A"}
+    - {id: vane, type: box, u: [-0.1, 0.1], v: [-0.55, 0.55], h: [40.7, 40.95], color: "#C9A645"}
+  openings:
+    - {face: [v, -4.34, -1], at: [0.0], w: 1.0, h: [19.3, 21.4], head: round, arc: 3}
+    - {face: [v, -4.53, -1], at: [0.0], w: 1.3, h: [12.6, 15.8], head: round, arc: 3}
+    - {face: [v, -4.09, -1], at: [-2.3, 0.0, 2.3], w: 0.95, h: [29.0, 30.6], head: round, arc: 3}
+    - {face: [v, 4.34, 1], at: [0.0], w: 1.0, h: [19.3, 21.4], head: round, arc: 3}
+    - {face: [v, 4.53, 1], at: [0.0], w: 1.3, h: [12.6, 15.8], head: round, arc: 3}
+    - {face: [v, 4.09, 1], at: [-2.3, 0.0, 2.3], w: 0.95, h: [29.0, 30.6], head: round, arc: 3}
+    - {face: [u, -4.34, -1], at: [0.0], w: 1.0, h: [19.3, 21.4], head: round, arc: 3}
+    - {face: [u, -4.53, -1], at: [0.0], w: 1.3, h: [12.6, 15.8], head: round, arc: 3}
+    - {face: [u, -4.09, -1], at: [-2.3, 0.0, 2.3], w: 0.95, h: [29.0, 30.6], head: round, arc: 3}
+    - {face: [u, 4.34, 1], at: [0.0], w: 1.0, h: [19.3, 21.4], head: round, arc: 3}
+    - {face: [u, 4.53, 1], at: [0.0], w: 1.3, h: [12.6, 15.8], head: round, arc: 3}
+    - {face: [u, 4.09, 1], at: [-2.3, 0.0, 2.3], w: 0.95, h: [29.0, 30.6], head: round, arc: 3}
+  clocks:
+    - {face: [v, -4.19, -1], along: 0.0, h: 26.0, r: 1.45, color: "#F1EEE4", rim: "#3A3228"}
+    - {face: [v, 4.19, 1], along: 0.0, h: 26.0, r: 1.45, color: "#F1EEE4", rim: "#3A3228"}
+    - {face: [u, -4.19, -1], along: 0.0, h: 26.0, r: 1.45, color: "#F1EEE4", rim: "#3A3228"}
+    - {face: [u, 4.19, 1], along: 0.0, h: 26.0, r: 1.45, color: "#F1EEE4", rim: "#3A3228"}
+    - {face: [v, -4.78, -1], along: 0.0, h: 5.6, r: 1.6, color: "#5A5044", rim: "#C9BA98"}

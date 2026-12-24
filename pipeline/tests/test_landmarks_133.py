@@ -15,8 +15,9 @@ from test_landmarks_sighisoara import steep
 HERE = Path(__file__).parent
 OUTLINES = json.loads((HERE / "landmark_outlines_133.json").read_text())
 KEYS = [("oradea", "primaria"), ("oradea", "vulturul_negru"), ("oradea", "teatru"), ("oradea", "biserica_luna"),
-        ("timisoara", "catedrala_mitropolitana"), ("timisoara", "teatrul_national")]
-EXTRA = {"primaria": ["way/1207602388"]}      # parts and separate outlines that the model includes
+        ("timisoara", "catedrala_mitropolitana"), ("timisoara", "teatrul_national"),
+        ("baia-mare", "turnul_stefan"), ("ploiesti", "halele_centrale"), ("ploiesti", "palatul_culturii")]
+EXTRA = {"primaria": ["way/1207602388"], "halele_centrale": ["way/952600267"]}      # parts and separate outlines that the model includes
 
 
 def outline(osm):

@@ -521,3 +521,78 @@ Frame: area 3,884.1 m², `a` +72.20°, centroid (−261.67, −283.32). `u` to b
 
 The rear and the long sides have no photo in this brief. The orthophoto and the OSM parts give their mass and roofs.
 The floor is fixed at 7.0 m above the lowest outline point: the terrain model has a false hill under the building (8.9 m of relief).
+
+### 21.7 Baia Mare, Turnul Sfântului Ștefan (`way/443628297`)
+
+Frame: area 94.2 m², `a` +19.84°, centroid (289.53, 458.81). `u` to bearing 70°.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: square, about 9.8 m at the foot | | measured, OSM; the taper to 8.1 m is measured on photos |
+| Height 40 m (model: rod to 41.5 m) | | published (`towns/baia-mare/overrides/heights.json`) |
+| Clock at 26 m, arcaded belt 28.8 to 31 m, slate spire with four corner turrets | | measured in proportion from photos, ±15 % |
+| Rubble stone, light corner stones, three string courses, rose window on one side | | from the photos; size and count assumed |
+
+Not modelled: Catedrala Sfânta Treime (`way/443642540`). The brief found no free photo of it within the request limit.
+
+### 21.8 Ploiești, Halele Centrale (`way/40666664` and `way/952600267`)
+
+Frame: area 7,794.6 m², `a` +57.28°, centroid (265.67, 147.10). `u` to bearing 33°; the front with the arch is at `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: body, corner block with the clock tower, long hall behind the dome | | measured, OSM and orthophoto |
+| Octagonal dome: radius 20.8 m, centre `u` −12.3, `v` 0.9; four small pyramid roofs | | measured, orthophoto |
+| Walls 9 m, corner block 18 m, dome top 30 m, tower 36 m | | from two photos (one from a drone) and the OSM 5 levels, ±20 % |
+| Ribbed light grey dome, brick walls with cream bands, chequer brick on the tower | | from the photos |
+| Window count and the long sides | | assumed |
+
+### 21.9 Ploiești, Palatul Culturii (`relation/12044068`)
+
+Frame: area 4,621.6 m², `a` −29.93°, centroid (285.52, −29.57). `u` to bearing 120°; the colonnade is at `+u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: two long wings, a west wing, a central wing, two courts | | measured, OSM and orthophoto |
+| Wing eave 15 m, pavilion eave 16.5 m and roof 23.5 m, central ridge 25 m, top 27 m | | measured in proportion from one photo of the front, ±20 %; top from EUBUCCO |
+| Ten columns on a podium with steps, skylights on the central roof | | from the photo and the orthophoto; count of columns assumed |
+| Stone walls, light metal roofs | | from the photos and the orthophoto |
+| Sides and rear | | assumed: the two photos show the front only |
+
+### 21.10 Photos of brief 133 (Wikimedia Commons, for measurement only, not committed)
+
+80 requests (the limit), 14.9 MB. Generic client name.
+
+| File | Author | Licence |
+|---|---|---|
+| Primaria Oradea - tricolor.jpg | Mihairomeob | CC BY-SA 4.0 |
+| Primăria Oradea 2.jpg | Edelheid Amschel | CC BY-SA 4.0 |
+| Oradea - primaria peste Crisul Repede.jpg | Stanciu Radu Eduard from bucharest, romania | CC BY-SA 2.0 |
+| Nagyvárad - Oradea City Hall.jpg | MarculescuEugenIancuD60Alaska from Anchorage, Alaska, USA | CC BY-SA 2.0 |
+| Black Eagle palace, Oradea.jpg | Planck | CC BY-SA 4.0 |
+| Black Eagle Palace, Oradea, Romania, 2020.jpg | Paralelogram | CC BY-SA 4.0 |
+| RO BH Oradea Black Eagle palace.jpg | Andrei Stroe | CC BY-SA 3.0 ro |
+| Biserica cu lună, Centru Oradea.jpg | MariBo99 | CC BY-SA 4.0 |
+| Biserica cu Lună Oradea (2023) - img 01.jpg | Chainwit. | CC BY 4.0 |
+| Biserica cu luna Oradea 2021 04.jpg | Leontin l | CC BY-SA 4.0 |
+| Teatrul de Stat Oradea (2023) - img 02.jpg | Chainwit. | CC BY 4.0 |
+| Teatrul de Stat.jpg | Mihairomeob | CC BY-SA 4.0 |
+| Theater Oradea.jpg | Wikizoli | CC BY-SA 3.0 ro |
+| 20180912 084710Teatrul de Stat Oradea.jpg | Amalia Simona | CC BY-SA 4.0 |
+| Catedrala Mitropolitana primavara.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Catedrala Mitropolitană Rusalii, 2025.jpg | Irimia florin | CC BY-SA 4.0 |
+| Catedrala Mitropolitana din Timisoara, Romania.jpg | Silviunastase | CC BY-SA 4.0 |
+| Catedrala-2010-IMG 9002.jpg | Ana Maria Catalina | CC BY-SA 3.0 |
+| Catedrala mitropolitană „Sf. Trei Ierarhi”.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Catedrala mitropolitană „Sf. Trei Ierarhi” 20180817 210636 HDR.jpg | Korinna | CC BY-SA 3.0 ro |
+| 2023 - Victory Square, Timișoara - img 01.jpg | Chainwit. | CC BY 4.0 |
+| 2023 - Victory Square, Timișoara - img 05.jpg | Chainwit. | CC BY 4.0 |
+| Opera din Timișoara (Teatrul Național „Mihai Eminescu”).JPG | Dan Mihai Pitea | CC BY-SA 3.0 ro |
+| Teatrul National Timisoara.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Turnul Ștefan din Baia Mare 01.jpg | Nenea hartia | CC BY-SA 4.0 |
+| Turnul Ștefan.jpg | POPOVICI Dan Cristian | CC BY-SA 3.0 ro |
+| Turnul Ștefan din Baia Mare 05.jpg | Nenea hartia | CC BY-SA 4.0 |
+| Halele Centrale Ploiesti.JPG | Stefan.marinica | CC BY-SA 3.0 ro |
+| Halele Centrale, Ploiești (1).JPG | Razvan Socol | CC BY-SA 3.0 ro |
+| Palatul Culturii Ploiesti, vedere dinspre parc.jpg | Georgiad | CC BY-SA 3.0 ro |
+| Palatul Culturii Ploiesti, vedere dinspre primarie.jpg | Georgiad | CC BY-SA 3.0 ro |
