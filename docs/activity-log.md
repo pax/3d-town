@@ -1643,3 +1643,9 @@
 - **Reproduced:** the first search moved the camera but lost the building card and selection in Constanța Port, Mamaia and Piatra Craiului. Repeating the search worked and the link survived reload. “Bloc C1” returned eight identical rows in both coast scenes tested.
 - **Measured:** 434 of 5,411 named ungrouped area records were absent from their overviews. This counts exposure to the search failure. The audit also compared heights across overlapping releases and counted 10,518 EUBUCCO-only footprints in 58,087 detailed town records.
 - **Proposed:** keep the selection while its tile loads, distinguish duplicate names by address, isolate browser fixtures and test recognition with residents of four places.
+
+### 2026-12-24 — Brief 131: `brasov-mare`, one Brașov scene (branch `brief-131`, not uploaded)
+- **Done:** the area of `brasov-trasee` with the centre of `brasov`. New `town.yaml` keys `overrides`, `detail`, `terrain.window`. `brasov` and `brasov-trasee` build to the same bytes, except `manifest.json`.
+- **Measured (10 Mbit/s):** first view 8.30 MB and 7.9 s, against 3.03 MB and 3.7 s (`brasov`), and 6.72 MB and 6.9 s (`brasov-trasee`). A 10 m terrain cell doubles the tiles (117 MB gzip against 49).
+- **Hard:** GEOS gives another minimum rectangle far from the origin: 54.23 against 56.06 degrees for one landmark. The frame angle is now taken about the centre of the town.
+- **Decided:** 20 m terrain. No replacement of the Brașov card: it breaks the 1.3 limit. To meet it needs overview and `buildings.json` by region (a contract change).
