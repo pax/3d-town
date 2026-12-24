@@ -1,0 +1,50 @@
+id: suceava
+name: Suceava
+centre: {lon: 26.2605, lat: 47.6450}   # between Piața 22 Decembrie (relation/20312145) and the fortress (brief 128)
+size_m: 2000         # 5 x 5 tiles of 400 m. It holds the cathedral, Hanul Domnesc, Sf. Gheorghe, Mirăuți and the fortress
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # natural=wood and landuse=forest cover 5.4 % of the window (measured, brief 128)
+eubucco_region: RO21
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 45, zoom: 4.0, cx: 737, cz: -5}   # brief 128: the fortress, the symbol of the town
+views:
+  - {id: cetatea, name: "Cetatea de Scaun", bearing: 30, tilt: 45, zoom: 5.0, cx: 737, cz: 0}
+  - {id: piata, name: "Piața 22 Decembrie", bearing: 0, tilt: 45, zoom: 3.0, cx: -60, cz: 30}
+  - {id: sf-ioan, name: "Sf. Ioan cel Nou", bearing: 0, tilt: 45, zoom: 5.0, cx: 186, cz: 379}
+  - {id: mirauti, name: "Mirăuți", bearing: 20, tilt: 45, zoom: 5.0, cx: 462, cz: -199}
+  - {id: catedrala, name: "Catedrala", bearing: 0, tilt: 45, zoom: 4.0, cx: -846, cz: -209}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 40.1 %, under 90 % (measured, brief 128)
+eubucco_fill: true       # 18.4 % of the EUBUCCO area in the window has no OSM building (measured, brief 128)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+
+# Brief 128: machine outlines that are no building (the 42 outlines on open ground, checked against the pinned orthophoto).
+eubucco_fill_skip:
+  ids:
+    "809bef5104b3473e-0": "road and trees, no roof"
+    "1934bfdb33fc4778-0": "parking in shadow"
+    "9d731a1e6d274a4e-0": "paving on Piața 22 Decembrie"
+    "fb9b009e1d634349-0": "paving on Piața 22 Decembrie"
+    "668abed9b7924bca-1": "trees only"
+    "effa5b667ddc4903-0": "trees only"
+    "d7510a369b7e4c7f-0": "trees only"
+    "7683d1c010cb4741-0": "trees only"
+    "608e9ed18c884094-0": "trees only"
+    "6669896815d44088-0": "trees only"
+    "108dcc6ef9ec47b0-0": "trees only"
+    "ecffb481612642bd-0": "trees only"
+    "842c8881a22f47f8-0": "trees only"
+    "40684796f49542a9-0": "street and shadow"
+    "5293a0ce899c4076-0": "street and shadow"
+    "ff4ae19be1ca4b6a-0": "parked cars on a street"
+    "a918c92da0df4526-0": "graves, no roof"
+    "54697ffcca284bc9-1": "trees only"
+    "54697ffcca284bc9-0": "trees only"
+    "59d27a4c9cbc4f17-0": "sport ground"
+    "edbfe64905ee4539-0": "playground"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}
