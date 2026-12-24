@@ -145,12 +145,11 @@ html[data-ui] #panel .about-page :is(h1, h2) { font-family: var(--tf); font-weig
 html[data-ui] #panel[hidden] { display: none; }
 html[data-ui]:has(#panel:not([hidden])) #font-pick { display: none; }
 
-/* ==== the owner's choice, 2026-12-24: Bricolage Grotesque, white titles, white flat controls (not the colour button) ==== */
+/* ==== the owner's choice, 2026-12-24: Bricolage Grotesque, white titles, light symbols without boxes, a tint for each group ==== */
 html[data-ui] #town-btn { color: #fff; -webkit-text-stroke: 1.5px rgb(0 0 0 / .4); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .65)) drop-shadow(0 0 9px rgb(0 0 0 / .45)); }
-html[data-ui] #controls { gap: 1px !important; }
-html[data-ui] #controls button { border-radius: 0 !important; background: #fff !important; }
-html[data-ui] #controls #btn-overlay { background: none !important; }
-html[data-ui] #controls svg { width: 25px; height: 25px; } html[data-ui] #controls button:not(#btn-overlay) svg { filter: none; } html[data-ui] #controls #btn-overlay svg { width: 30px; height: 30px; }
-html[data-ui] #controls button::after { display: none; }
-html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) { background: var(--c) !important; color: #fff; } html[data-ui] #controls button:not(#btn-overlay):is([aria-pressed=true], [aria-expanded=true]) svg { color: #fff; }
+/* light tints by group: move = sky, looks = amber, places and search = coral, share and information = mint */
+html[data-ui=c] #controls button[id] { --c: #bfe3ff; color: var(--c); } html[data-ui=c] #controls button:is(#btn-look, #btn-display)[id] { --c: #ffdf8a; }
+html[data-ui=c] #controls button:is(#btn-layers, #btn-trails, #btn-search, #btn-trail-list)[id] { --c: #ffc2b5; } html[data-ui=c] #controls button:is(#btn-share, #btn-info)[id] { --c: #c4f2c6; }
+html[data-ui] #controls button:not(#btn-overlay) svg { filter: drop-shadow(0 0 .5px #000) drop-shadow(0 0 .5px rgb(0 0 0 / .8)) drop-shadow(0 1px 2px rgb(0 0 0 / .6)) drop-shadow(0 0 5px rgb(0 0 0 / .35)); }
+html[data-ui] #controls button:is([aria-pressed=true], [aria-expanded=true])::after { border-color: var(--c); filter: drop-shadow(0 0 .5px #000) drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
 @media (max-width: 620px) { html[data-ui] #title { max-width: calc(100vw - 84px); } html[data-font] #town-btn { max-width: 100%; font-size: calc(24px * var(--tz)); text-align: left; } }
