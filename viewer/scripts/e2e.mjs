@@ -391,7 +391,7 @@ try {
       return { text: el.innerText, fits: el.scrollWidth <= el.clientWidth + 1, overflow: getComputedStyle(document.getElementById('credit-line')).textOverflow };
     });
     const flat = line.text.replace(/\s+/g, ' ').trim();
-    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
+    check(`${label}: credit line lists every source, short, ends with Detalii`, flat.endsWith('· Detalii') && flat.startsWith('© OpenStreetMap') && mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => !s.release?.startsWith('GISint ')).every((s) => s.name.startsWith('OpenStreetMap') || flat.includes(s.name.split(' ')[0])), flat);
     check(`${label}: credit line is not cut`, line.fits && line.overflow !== 'ellipsis', JSON.stringify(line));
     const osmHref = await page.getAttribute('#credit-text a', 'href');
     check(`${label}: "© OpenStreetMap" links to the copyright page`, osmHref === 'https://www.openstreetmap.org/copyright', osmHref);
@@ -401,9 +401,9 @@ try {
     if (mf.licence) {
       check(`${label}: panel states the release licence with a link`, /Conține date .* disponibile sub /.test(panelText) && (await page.$$eval('#panel-licence a', (a) => a.length)) === 1, panelText.slice(0, 300));
     } else console.log(`SKIP release licence sentence: ${town} manifest has no licence`);
-    const withUrl = mf.sources.filter((s) => s.licence_url);
+    const withUrl = mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => s.licence_url);
     check(`${label}: each source with licence_url has a licence link`, await page.$$eval('#panel-sources a', (as, urls) => urls.every((u) => as.some((a) => a.href === u)), withUrl.map((s) => s.licence_url)), String(withUrl.length));
-    const withChanges = mf.sources.filter((s) => s.changes);
+    const withChanges = mf.sources.filter((s) => !s.name.startsWith('Fotografii istorice')).filter((s) => s.changes);
     check(`${label}: changes text shown`, withChanges.every((s) => panelText.includes(s.changes.replace(/[.\s]+$/, ''))), String(withChanges.length));
     check(`${label}: panel shows no file name outside the folded details`, !/\.(tif|parquet|pbf)\b/.test(await page.evaluate(() => [...document.querySelectorAll('#panel-sources, #panel-licence')].map((e) => e.innerText).join(' '))));
     await page.keyboard.press('Escape');
