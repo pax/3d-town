@@ -21,7 +21,6 @@
   <div id="labels" aria-hidden="true"></div>
 
   <header id="title">
-    <button id="maps-btn" type="button" aria-label="Toate hărțile" title="Toate hărțile" onclick="document.getElementById('town-btn').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
     <button id="town-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="town-menu" aria-label="Alege orașul" title="Alege orașul"><span id="town-name"></span><span id="town-caret" aria-hidden="true" hidden>▾</span></button>
     <div id="town-menu" role="dialog" aria-modal="true" aria-label="Alege locul" hidden>
       <div id="town-top"><button id="town-all" type="button">Toate orașele</button><button id="town-close" type="button" aria-label="Închide" title="Închide">✕</button></div>
@@ -187,26 +186,15 @@
   <script type="module" src="/src/boot.ts"></script>
   <div id="sheet" aria-hidden="true"></div>
   <nav id="ui-pick" aria-label="Variante"></nav>
-  <script>{ // trial: the two bars of choices, and the honeycomb
+  <script>{ // trial: the bar of choices
     const root = document.documentElement, q = new URLSearchParams(location.search), bar = document.getElementById('ui-pick');
-    root.dataset.pic = /^[orh]$/.test(q.get('pic') ?? '') ? q.get('pic') : 'h';
-    const comb = () => { for (const g of document.querySelectorAll('#town-menu .place-grid')) {
-      const on = root.dataset.pic === 'h' && root.dataset.ui, w = g.clientWidth; g.classList.toggle('comb', !!on);
-      const li = [...g.children]; for (const e of li) e.style.gridColumnStart = '';
-      if (!on || !w) continue;
-      const cols = Math.max(2, Math.floor(w / (innerWidth < 760 ? 116 : g.id ? 140 : 150))), half = 2 * cols + 1, s = (w / half) * 2;
-      g.style.setProperty('--half', half); g.style.setProperty('--row', `${s * 1.1547 * .75}px`);
-      li.forEach((e, k) => { if (k % cols === 0) e.style.gridColumnStart = (k / cols) % 2 ? 2 : 1; });
-    } };
-    new MutationObserver(comb).observe(document.getElementById('town-menu'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
-    addEventListener('resize', comb);
     const draw = () => { bar.replaceChildren(); const small = innerWidth < 700;
       const add = (key, v, long, short) => { const a = document.createElement('a'); a.href = '#'; a.textContent = small ? short : long;
         if ((root.dataset[key] ?? '') === v) a.setAttribute('aria-current', 'true');
         a.onclick = (e) => { e.preventDefault(); if (v) root.dataset[key] = v; else delete root.dataset[key];
-          history.replaceState(null, '', `?ui=${root.dataset.ui ?? ''}&pic=${root.dataset.pic}${location.hash}`); draw(); comb(); }; bar.append(a); };
+          history.replaceState(null, '', `?ui=${root.dataset.ui ?? ''}${location.hash}`); draw(); }; bar.append(a); };
       add('ui', '', 'Acum', '–'); add('ui', 'a', 'A · Două cerneluri', 'A'); add('ui', 'b', 'B · Margine de hârtie', 'B'); add('ui', 'c', 'C · Culori de legendă', 'C');
-      bar.append(document.createElement('i')); add('pic', 'o', 'Octogoane', '8'); add('pic', 'r', 'Rotite', '8↻'); add('pic', 'h', 'Hexagoane', '6'); };
+    };
     draw();
   }</script>
 </body>

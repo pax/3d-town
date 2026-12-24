@@ -139,12 +139,9 @@ function placeCard(el: HTMLElement, name: string, thumb: string): void {
   img.decoding = 'async';
   img.addEventListener('error', () => img.remove());
   img.src = thumb;
-  const cut = document.createElement('span'); // trial: the shape that cuts the picture; the angle comes from the name, so that it stays the same
+  const cut = document.createElement('span'); // trial
   cut.className = 'cut';
   cut.append(img);
-  let n = 7;
-  for (const c of name) n = (n * 31 + c.charCodeAt(0)) % 9973;
-  pic.style.setProperty('--r', `${(n % 45) - 22}deg`);
   pic.append(cut);
   const text = document.createElement('span');
   text.textContent = name;
