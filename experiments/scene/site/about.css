@@ -1,0 +1,14 @@
+/* The information page (about.js), the same on the maps and on the monuments. */
+.about-page { max-width: 1320px; margin: 0 auto; color: #2b1a14; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+:is(#page, #panel-page) .about-page h1 { margin: 0 48px 18px 0; font-size: 32px; line-height: 1.1; }
+:is(#page, #panel-page) .about-page h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.15; }
+:is(#page, #panel-page) .about-page h3 { margin: 14px 0 3px; font-size: 16px; line-height: 1.2; }
+.about-page ul { margin: 0; padding: 0; list-style: none; } .about-page li { margin: 0 0 7px; break-inside: avoid; }
+.about-page a { color: #8a2a18; } .about-page small { font-size: 13px; opacity: .75; }
+.about-page .use { padding: 18px 22px 14px; background: #f3e6cb; } :is(#page, #panel-page) .about-page .use h3 { margin-top: 0; }
+.about-page .use-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 28px; }
+.about-page .intro { max-width: 80ch; margin: 18px 0 24px; font-size: 15px; color: inherit; }
+.about-page .cols { columns: 3 300px; column-gap: 36px; } .about-page .cols > section { margin: 0 0 28px; } .about-page .cols :is(h2, h3) { break-after: avoid; }
+.about-page details { margin: 10px 0; font-size: 13px; }
+@media (max-width: 1000px) { .about-page .use-cols { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .about-page .use-cols { grid-template-columns: 1fr; } .about-page .use { padding: 14px 16px 8px; } :is(#page, #panel-page) .about-page h1 { font-size: 27px; } }

@@ -7,6 +7,8 @@ const INP='Institutul Național al Patrimoniului',DRAG='Trage ca să rotești, d
 const OLTEAN='Desen de referință: Radu Oltean, folosit cu permisiune.',OTTO='Fotografie de referință: Otto Schemmel.',MANNER='În maniera lui Radu Oltean, nu o lucrare a sa.';
 const VLAD='„Cetatea Rasnov - Rasnov citadel - Romania” de <a href="https://sketchfab.com/3d-models/cetatea-rasnov-rasnov-citadel-romania-694c38aab24f44e281297aca1a6c13de">Popa Cristian Vlad</a>, '+BY;
 
+const BYSA='<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
+const BRAN='<a href="https://sketchfab.com/3d-models/bran-castle-romania-b90f2e25cfbd47ae9487e7db5a985abb">„Bran Castle - Romania”</a> de VibrantNebula ('+BYSA+'), făcută din filmul „Bran Castle, Romania (aerial view 4K)” de Alex -124';
 const biertanPlain=[['Ansamblu',{az:150,el:24,d:330,f:26,t:[0,0,2],sun:200},DRAG],
 ['Ca în desen, din nord-vest',{az:313,el:42,d:400,f:22,t:[-2,2,-3],sun:250},'Partea pe care o desenează Radu Oltean în vederea sa din zbor, fără secțiune.'],
 ['Ca în fotografie, din est',{az:109.8,el:2.5,d:275,f:26,t:[6,12,7],sun:185},'Camera calculată a fotografiei de referință. De aici vin înălțimile bisericii și ale turnurilor.'],
@@ -82,6 +84,17 @@ export const MONUMENTS=[
   ['Catedrala',{az:245,el:13,d:145,f:32,t:[-77,-162,20],sun:245},'Catedrala ortodoxă Sfântul Ioan Botezătorul. Are cupole aurite și circa 50 m cu crucea.'],
   ['Amândouă',{az:232,el:19,d:400,f:30,t:[-42,-88,8],sun:235},'Catedrala și cetatea. Între ele sunt circa 180 m și șanțul cu apă.']],
   credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO v0.2, ODbL. Forme și înălțimi măsurate pe capturi ale modelelor 3D publicate pe Sketchfab de FAE_Drones („3D Fagaras Fortress”) și OpenMVS („Făgăraș Citadel”) și pe o fotografie din dronă de autor necunoscut; capturile și fotografia nu sunt publicate. Culorile, ferestrele și copacii sunt estimate. Catedrala: formele sunt măsurate pe patru fotografii de autori necunoscuți, care nu sunt publicate; înălțimea de 50 m cu crucea vine din presa locală (Bună Ziua Făgăraș; Adevărul, 2015).`}]},
+{id:'cetatea-suceava',name:'Cetatea de Scaun a Sucevei',place:'Suceava',keep:true,versions:[
+ {id:'model',name:'Model',kind:'plain',title:'Cetatea de Scaun a Sucevei',glb:'../cetatea-suceava/cetatea-suceava.glb',trees:'../cetatea-suceava/trees.json',near:25,shadow:120,presets:[
+  ['Ansamblu',{az:112,el:33,d:250,f:30,t:[2,-4,-2],sun:150},'Cetatea pe pintenul de deasupra orașului, cu șanțul de apărare și podul. '+DRAG],
+  ['Intrarea',{az:80,el:29,d:145,f:32,t:[47,20,0],sun:110},'Podul pe stâlpi de piatră duce la bastionul de nord-est.'],
+  ['Turnul acoperit',{az:104,el:20,d:92,f:34,t:[24,9,7],sun:125},'Turnul cu acoperiș piramidal și poarta cu arc a fortului. Vârful este la circa 20 m peste curte.'],
+  ['Bastioanele de sud',{az:148,el:25,d:165,f:30,t:[8,-36,-3],sun:185},'Zidul de incintă, cu bastioane semicirculare. De pe fundul șanțului are între 8 și 13 m.'],
+  ['Curtea',{az:145,el:52,d:125,f:30,t:[0,-2,2],sun:170},'Fortul interior: camere fără acoperiș, turnuri pătrate și curtea cu un copac.'],
+  ['Zidul de vest',{az:65,el:38,d:125,f:30,t:[-30,-14,1],sun:80},'Zidul curb de vest are două rânduri de ziduri.'],
+  ['Dinspre oraș',{az:292,el:10,d:330,f:30,t:[0,0,-6],sun:265},'Versantul împădurit dinspre oraș. O parte din latura de nord a fortului s-a prăbușit în 1684 și nu a fost refăcută.'],
+  ['De sus',{az:180,el:88,d:340,f:30,t:[4,-4,0],sun:215},'Planul vine din OpenStreetMap, din planul expus în muzeu și dintr-o fotografie din dronă.']],
+  credit:`Hartă: ${OSM}. ${GED}. Ziduri trasate și măsurate pe o fotografie aeriană din 2019 și pe alte fotografii de autori în parte necunoscuți; planul cetății vine dintr-un panou de muzeu. Fotografiile și planul nu sunt publicate. Înălțimile zidurilor, culorile, copacii și o parte din înălțimile caselor sunt estimate.`}]},
 {id:'biertan',name:'Biertan',place:'Biertan',keep:true,versions:[
  {id:'model',name:'Model detaliat',kind:'plain',title:'Biertan',glb:'../biertan/biertan-2.glb',trees:'../biertan/trees-2.json',presets:[...biertanPlain,
   ['Piața, din nord-vest',{az:335,el:9,d:165,f:36,t:[-14,28,2],sun:262},'Primăria veche, zidul de vest și scara acoperită, măsurate pe a doua fotografie.'],
@@ -109,6 +122,24 @@ export const MONUMENTS=[
   ['Dinspre mare',{az:150,el:10,d:135,f:30,t:[2,-4,7],sun:165},'Câte cinci ferestre înalte pe etaj privesc peste dig.'],
   ['De sus',{az:328.5,el:88,d:190,f:30,t:[0,0,5],sun:290},'Planul vine din OpenStreetMap și din nouă fotografii cu camera calculată.']],
   credit:`Hartă: ${OSM}. Înălțimile caselor: OSM și EUBUCCO, ODbL. ${GED}.`}]},
+{id:'castelul-bran',name:'Castelul Bran',place:'Bran',keep:true,versions:[
+ {id:'model',name:'Model',kind:'plain',title:'Castelul Bran',glb:'../castelul-bran/castelul-bran.glb',trees:'../castelul-bran/trees.json',near:20,shadow:90,presets:[
+  ['Ansamblu',{az:232,el:27,d:200,f:30,t:[-6,10,0],sun:230},'Castelul pe stânca lui, deasupra drumului spre pasul Bran. '+DRAG],
+  ['Din parc',{az:23,el:3,d:125,f:34,t:[-2,16,0],sun:65},'Vederea cunoscută, din parc: turnul mare cu creneluri, iar jos casa din lemn.'],
+  ['Intrarea',{az:128,el:20,d:105,f:34,t:[9,-1,-2],sun:135},'Scara de piatră urcă spre ușă, lângă turnul pătrat. La filmare, zidul de aici era sub schele.'],
+  ['Curtea',{az:195,el:56,d:78,f:34,t:[-10,15,3],sun:200},'Curtea interioară: galerii de lemn, arcade, fântâna și turnul rotund.'],
+  ['Turnul rotund',{az:272,el:14,d:105,f:32,t:[-22,17,5],sun:255},'Turnul rotund și bastionul de vest.'],
+  ['Turnul mare de piatră',{az:135,el:24,d:130,f:32,t:[8,4,5],sun:150},'Turnul pătrat din blocuri de piatră, cu acoperiș în patru ape.'],
+  ['Din nord',{az:338,el:16,d:150,f:32,t:[-8,20,4],sun:305},'Zidul de nord și cele două fronturi cu creneluri și arcade.'],
+  ['De sus',{az:180,el:88,d:215,f:30,t:[-4,12,0],sun:225},'Planul vine din scanare și din OpenStreetMap.']],
+  credit:`Model derivat din scanarea ${BRAN}; modificată: îndreptată, scalată, măsurată și redesenată. Acest model are aceeași licență, ${BYSA}. Hartă: ${OSM}. ${GED}. Verificat pe fotografii de Prymasal (CC BY-SA 4.0) și Michal Gorski (CC BY-SA 3.0) de pe Wikimedia Commons. Casele din jur și copacii sunt estimate.`},
+ {id:'scanare',name:'Scanare',kind:'scan',title:'Castelul Bran',scan:'../castelul-bran/scan.glb',near:20,presets:[
+  ['Ansamblu',{az:232,el:27,d:200,f:30,t:[-6,10,0],sun:230},'Scanare din filmare aeriană, de VibrantNebula. Schela de pe latura de sud era acolo la filmare. '+DRAG],
+  ['Din parc',{az:23,el:3,d:125,f:34,t:[-2,16,0],sun:65},'Vederea cunoscută, din parc.'],
+  ['Intrarea',{az:128,el:22,d:105,f:34,t:[9,-1,-2],sun:135},'Latura de sud-est, cu schela.'],
+  ['Curtea',{az:195,el:56,d:78,f:34,t:[-10,15,3],sun:200},'Curtea interioară.'],
+  ['De sus',{az:180,el:88,d:215,f:30,t:[-4,12,0],sun:225},'Modelul a fost măsurat pe această vedere.']],
+  credit:`Scanare: ${BRAN}; îndreptată, scalată, simplificată, cu textura micșorată; aceeași licență, ${BYSA}. Așezată cu: ${OSM}.`}]},
 {id:'scanari',name:'Scanări foto',place:'Brașov și Hunedoara',keep:false,versions:Object.entries(SCANS).map(scanVersion)}];
 
 /** The small list for the ro3d landing and menu (index.json, written by build.mjs). */

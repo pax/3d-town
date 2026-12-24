@@ -28,6 +28,13 @@
   "versions": 1
  },
  {
+  "id": "cetatea-suceava",
+  "name": "Cetatea de Scaun a Sucevei",
+  "place": "Suceava",
+  "thumb": "thumbs/cetatea-suceava-model.webp",
+  "versions": 1
+ },
+ {
   "id": "biertan",
   "name": "Biertan",
   "place": "Biertan",
@@ -40,6 +47,13 @@
   "place": "Constanța",
   "thumb": "thumbs/cazino-constanta-model.webp",
   "versions": 1
+ },
+ {
+  "id": "castelul-bran",
+  "name": "Castelul Bran",
+  "place": "Bran",
+  "thumb": "thumbs/castelul-bran-model.webp",
+  "versions": 2
  },
  {
   "id": "scanari",

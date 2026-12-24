@@ -76,4 +76,4 @@ roofs:
 
 # Aerial stage (brief 36, tuned in brief 38): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 # `source`: the pin `sibiu` holds the old 500 m window and never changes, so the 1.5 km window has its own name.
-aerial: {roof_colour: true, trees: true, yard_green: true, source: sibiu-1500}
+aerial: {roof_colour: true, trees: true, yard_green: true, source: sibiu-1500, ground_photo: true, ground_grade: neutral}

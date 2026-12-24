@@ -88,12 +88,19 @@ export function encodeHash(s: ViewState, keepEmpty = false): string {
   return parts.join('&');
 }
 
+/** Other names of a town in a link, without accents and in small letters (owner, 2026-12-24: `#t=csíkszereda`, or `#csíkszereda` alone). */
+const ALIAS: Record<string, string> = { csikszereda: 'miercurea-ciuc' };
+const alias = (t: string): string | undefined => ALIAS[t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()];
+
 /** Decode a hash. Missing or invalid fields stay out of the result. */
 export function decodeHash(hash: string): Partial<ViewState> {
   const out: Partial<ViewState> = {};
   const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const t = params.get('t');
-  if (t && /^[A-Za-z0-9_-]+$/.test(t)) out.town = t;
+  const first = params.keys().next().value;
+  const t = params.get('t') ?? (first && params.get(first) === '' && alias(first) ? first : null);
+  const other = t && alias(t);
+  if (other) out.town = other;
+  else if (t && /^[A-Za-z0-9_-]+$/.test(t)) out.town = t;
   const b = num(params.get('b'));
   if (b !== null) out.bearing = wrapDeg(b);
   const p = num(params.get('p'));

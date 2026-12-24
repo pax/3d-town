@@ -15,4 +15,4 @@ eubucco_transfer: false  # one-to-one match of untagged outlines 99.6 % (measure
 eubucco_fill: false      # 5.0 % of the EUBUCCO area has no OSM building, under 10 % (measured, report 112)
 
 # Aerial stage (brief 50).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

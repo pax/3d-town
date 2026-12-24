@@ -2,6 +2,7 @@
 import { decodeHash, readKey, withKey } from './hash';
 import './style.css';
 import './landing.css';
+import { showLanding } from './landing';
 
 const inTown = (): boolean => decodeHash(location.hash).town !== undefined;
 const town = inTown();
@@ -17,4 +18,4 @@ window.addEventListener('hashchange', (e) => {
 });
 
 if (town) void import('./main');
-else void import('./landing').then((m) => m.showLanding(import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/'));
+else void showLanding(import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/'); // in this file, not in a second download: the layout comes first

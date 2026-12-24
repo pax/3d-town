@@ -50,6 +50,9 @@ Options -Indexes
 # 2. Replace the path below with the real path of that file (an absolute path, outside the web folder).
 # 3. Remove the "#" signs.
 # AuthType Basic
-# AuthName "Private preview"
+# AuthName "3DRO"
 # AuthUserFile /home/USER/.htpasswd-3d-town
 # Require valid-user
+
+# Another name for a town: <site>/csíkszereda opens Miercurea Ciuc (the viewer knows the name too, src/hash.ts).
+RedirectMatch 302 "(?i)^(.*)/cs(?:i|í)kszereda/?$" "$1/#t=miercurea-ciuc"

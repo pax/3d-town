@@ -173,3 +173,13 @@ describe('default layers of a scene (contract v2.48)', () => {
     expect(decodeLink(encodeHash(base, true), defaults).ortho).toBeUndefined();
   });
 });
+
+describe('other names of a town', () => {
+  it('opens Miercurea Ciuc by its Hungarian name, with and without accents', () => {
+    for (const h of ['t=csíkszereda', 't=csikszereda', 't=Cs%C3%ADkszereda', '#csíkszereda', '#cs%C3%ADkszereda', 't=csi\u0301kszereda&z=3']) expect(decodeHash(h).town).toBe('miercurea-ciuc');
+  });
+  it('leaves other links alone', () => {
+    expect(decodeHash('t=brasov').town).toBe('brasov');
+    expect(decodeHash('brasov').town).toBeUndefined();
+  });
+});

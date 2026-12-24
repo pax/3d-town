@@ -14,7 +14,8 @@ import {
   WebGLRenderer,
 } from 'three';
 import { TabletopCamera, type SceneExtent } from './camera';
-import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, decodeLink, encodeHash, readKey, withKey, wrapDeg } from './hash';
+import { PHOTO_START, keepPrefs, openingState, readPrefs } from './prefs';
+import { ORTHO_SAT_DEFAULT, TILT_MIN, decodeHash, encodeHash, readKey, withKey, wrapDeg } from './hash';
 import type { FriendsLayer } from './friends';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
@@ -30,10 +31,12 @@ import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidO
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
-import { createJoined, removeStill, takeArrival } from './joined';
+import { joinsOf, createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
+import { buildPlaces, sceneHash, sceneLinks } from './atlas';
+import { placeName } from './places';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -84,7 +87,7 @@ function renderViews(): void {
     });
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-related, #town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-related, #town-head, #town-list'));
 }
 
 /** Related scenes (brief 104): the place picker lists them under "În apropiere", between "Vederi" and the towns. `here` is set when the scene is loaded. */
@@ -110,7 +113,7 @@ function renderRelated(): void {
     b.addEventListener('click', () => void jumpTo(root, t.id));
     li.append(b);
   }
-  menu.insertBefore(li, menu.querySelector('#town-list'));
+  menu.insertBefore(li, menu.querySelector('#town-head, #town-list'));
 }
 
 /** Open another scene on the same ground point. This scene converts: it fetches the manifest of the other scene on the click. Any failure opens the home view. */
@@ -139,7 +142,10 @@ function placeCard(el: HTMLElement, name: string, thumb: string): void {
   img.decoding = 'async';
   img.addEventListener('error', () => img.remove());
   img.src = thumb;
-  pic.append(img);
+  const cut = document.createElement('span'); // trial
+  cut.className = 'cut';
+  cut.append(img);
+  pic.append(cut);
   const text = document.createElement('span');
   text.textContent = name;
   el.append(pic, text);
@@ -196,6 +202,10 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
     location.hash = ''; // a new history entry: back returns to the town
   });
   const grid = $('town-list');
+  const head = document.createElement('div');
+  head.id = 'town-head';
+  head.textContent = 'Orașe și zone';
+  grid.before(head);
   for (const t of list) {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -215,6 +225,41 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   renderRelated();
   renderViews();
   void addProjects(menu, root);
+  if (document.documentElement.dataset.ui) { // trial: the picker is the same atlas as the start page
+    const box = document.createElement('div');
+    box.className = 'places';
+    menu.append(box);
+    btn.addEventListener('click', () => void (box.childElementCount || buildPlaces(box, root, list, currentId(), (id, near) => {
+      close();
+      go(id, near);
+    })));
+    const nav = document.createElement('nav');
+    nav.id = 'scene-links';
+    nav.setAttribute('aria-label', 'Alte scene');
+    const related = new Set([...relatedOf(list, currentId()).map((t) => t.id), ...joinsOf(list, currentId())]);
+    let split = false;
+    for (const l of sceneLinks(root, list, currentId())) {
+      if (l.near && !split) { split = true; const s = document.createElement('span'); s.textContent = 'în apropiere'; nav.append(s); }
+      const a = document.createElement('a');
+      a.href = l.href;
+      a.textContent = l.name;
+      a.dataset.scene = l.key;
+      if (!l.key.startsWith('m:')) a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        go(l.key, related.has(l.key));
+      });
+      nav.append(a);
+    }
+    if (nav.childElementCount) $('title').append(nav);
+  }
+  /** Open another scene: `near` keeps the ground point, else the view of its card. */
+  function go(id: string, near: boolean): void {
+    if (id === currentId()) return;
+    if (near) return void jumpTo(root, id);
+    history.replaceState(null, '', `#${withKey(sceneHash(id), readKey(location.hash))}`);
+    location.reload();
+  }
   const leave = (): void => {
     close();
     btn.focus();
@@ -280,7 +325,7 @@ async function start(): Promise<void> {
   }
   let loadMs = performance.now() - t0;
   const m = town.manifest;
-  Object.assign(initial, decodeLink(location.hash, m.default_layers));      // the layers that the scene opens with, for a link that names none (contract v2.48)
+  Object.assign(initial, openingState(location.hash, m.default_layers, !!m.files.ortho, readPrefs()));      // the layers that the scene opens with, for a link that names none (contract v2.48)
   // An area scene (contract v2.31): the routes and the places. A failure here leaves the scene without lines; it does not stop the map.
   let trails: Trails | null = null;
   if (m.kind === 'area' && m.files.routes) {
@@ -303,8 +348,8 @@ async function start(): Promise<void> {
       notice = notice ?? 'Urmele nu s-au putut încărca.';
     }
   }
-  document.title = `${m.name} 3D`;
-  $('town-name').textContent = m.name;
+  document.title = `${placeName(townId, m.name)} 3D`;
+  $('town-name').textContent = placeName(townId, m.name);
 
   // ---- scene ----
   const scene = new Scene();
@@ -521,7 +566,7 @@ async function start(): Promise<void> {
   const writeHash = (): void => {
     clearTimeout(hashTimer);
     hashTimer = 0;
-    history.replaceState(null, '', `#${withKey(encodeHash(currentState(), !!m.default_layers?.length), readKey(location.hash))}`);
+    history.replaceState(null, '', `#${withKey(encodeHash(currentState(), true), readKey(location.hash))}`);
     updateLocate();
     joined?.changed();
   };
@@ -1057,6 +1102,17 @@ async function start(): Promise<void> {
     toast(`Aspect: ${next[1]}`);
   });
 
+  // The settings go along to the next town (prefs.ts). Only an act of the visitor writes them, not a link that opens.
+  const keep = (): void => void setTimeout(() => keepPrefs({
+    look: state.look, overlay: state.overlay,
+    ...(town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green ? { off: state.off } : {}),
+    ...(trails ? { winter: !!state.winter, contours: !!state.contours } : {}),
+    ...(m.files.ortho ? { ortho: !!state.ortho } : {}),
+    fx: { ...(m.files.ortho ? { ortho: state.fx?.ortho, orthoSat: state.fx?.orthoSat } : {}), ...(trails ? { contours: state.fx?.contours, relief: state.fx?.relief } : {}) },
+  }));
+  for (const id of ['btn-look', 'btn-overlay']) $(id).addEventListener('click', keep);
+  for (const id of ['display', 'layers']) for (const e of ['change', 'input']) $(id).addEventListener(e, keep);
+
   // ---- display menu: details from the aerial photo (contract v2.20) ----
   const displayMenu = $('display');
   const displayBtn = $('btn-display');
@@ -1108,7 +1164,7 @@ async function start(): Promise<void> {
   const reliefRow = layersMenu.querySelector<HTMLElement>('[data-key="relief"]')!;
   const reliefBox = reliefRow.querySelector('input')!;
   // Sliders of the far-view layers (brief T07 part E): percent. The value is kept when the layer is off.
-  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? 100, relief: initial.fx?.relief || 100, orthoSat: initial.fx?.orthoSat ?? ORTHO_SAT_DEFAULT };   // relief 0 in a link = the layer is off; the slider keeps 100
+  const fxLevel = { contours: initial.fx?.contours ?? 100, ortho: initial.fx?.ortho ?? PHOTO_START.ortho, relief: initial.fx?.relief || 100, orthoSat: initial.fx?.orthoSat ?? (initial.ortho ? ORTHO_SAT_DEFAULT : PHOTO_START.orthoSat) };   // relief 0 in a link = the layer is off; the slider keeps 100
   const orthoRoofBox = layersMenu.querySelector<HTMLInputElement>('[data-fx="orthoroof"] input')!;
   const fxRows = {
     contours: layersMenu.querySelector<HTMLElement>('[data-fx="contours"]')!,
@@ -1426,8 +1482,12 @@ async function start(): Promise<void> {
 
   // ---- credits ----
   const panel = $('panel');
+  let page: Promise<void> | null = null; // the shared information page (experiments/scene/site/about.js), loaded at the first opening
   const openPanel = (): void => {
     panel.hidden = false;
+    page ??= import(/* @vite-ignore */ new URL(`${root.replace(/towns\/$/, 'scene/')}about.js`, location.href).href)
+      .then((x: { renderAbout: (box: HTMLElement, o: { own: HTMLElement }) => void }) => x.renderAbout($('panel-page'), { own: $('panel-own') }))
+      .catch((e) => { page = null; console.warn('information page:', e); }); // the sources of this map stay visible
     $('panel-close').focus();
   };
   const link = (text: string, href: string): HTMLAnchorElement => {
@@ -1440,8 +1500,9 @@ async function start(): Promise<void> {
   };
   const safe = (u: string | undefined): u is string => !!u && /^https?:\/\//.test(u);
   const creditText = $('credit-text');
+  const sources = photosCtl.has ? m.sources : m.sources.filter((x) => !x.name.startsWith('Fotografii istorice')); // the hidden layer (photos.ts) is not credited
   // layer sources: the panel and the pin card name them, not the footer
-  creditItems(m.sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
+  creditItems(sources.filter((x) => !x.release?.startsWith('GISint '))).forEach((c, i) => {
     if (i) creditText.append(' · ');
     creditText.append(c.href && safe(c.href) ? link(c.text, c.href) : c.text);
   });
@@ -1460,8 +1521,9 @@ async function start(): Promise<void> {
     if (safe(m.licence_url)) p.append(link('Textul licenței', m.licence_url));
     p.hidden = false;
   }
+  $('panel-title').textContent = `Harta aceasta: ${m.name}`;
   const list = $('panel-sources');
-  for (const s of m.sources) {
+  for (const s of sources) {
     const li = document.createElement('li');
     const strong = document.createElement('strong');
     strong.textContent = shortName(s.name);
@@ -1480,7 +1542,7 @@ async function start(): Promise<void> {
   }
   // Release names and file names: for readers who want the exact inputs. Kept apart from the credits.
   const tech = $('panel-tech');
-  for (const s of m.sources) {
+  for (const s of sources) {
     if (!s.release) continue;
     const li = document.createElement('li');
     li.textContent = `${shortName(s.name)}: ${s.release}`;
@@ -1533,7 +1595,7 @@ async function start(): Promise<void> {
   const shareLink = async (): Promise<void> => {
     writeHash();
     const link = new URL(location.href);
-    link.hash = encodeHash(currentState(), !!m.default_layers?.length); // never with the key of the friends layer
+    link.hash = encodeHash(currentState(), true); // never with the key of the friends layer
     const url = link.href;
     try {
       await navigator.clipboard.writeText(url);
@@ -1825,7 +1887,7 @@ async function start(): Promise<void> {
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('hashchange', () => {
-    const h = decodeLink(location.hash, m.default_layers);
+    const h = openingState(location.hash, m.default_layers, !!m.files.ortho, readPrefs());
     if (h.town && h.town !== townId) {
       location.reload();
       return;

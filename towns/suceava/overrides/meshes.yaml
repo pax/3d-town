@@ -1,0 +1,19 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/cetatea-suceava/town.py
+cetatea-suceava:
+  name: Cetatea de Scaun a Sucevei
+  mesh: fortress-suceava.npz
+  osm: way/233236934
+  east: 595559.0                 # EPSG:3844 of the model origin
+  north: 683629.0
+  elevation_m: 332.5             # height above sea level of z = 0 of the model: the inner courtyard
+  height_m: 20                   # the roof of the covered tower
+  eave_m: 14
+  replaces: [way/233236934, way/346471912, way/346471913, way/346471918, way/346471919, way/688267832, relation/5164220, relation/5164221, relation/5164222, relation/5164223, relation/5164224, relation/5164225, relation/5164226]
+  credits:
+    - name: Model propriu al Cetății de Scaun a Sucevei
+      release: "2026-12-24"
+      licence: ODbL 1.0 (conturul OSM); cote din GEDTM30 (CC BY 4.0)
+      licence_url: https://opendatacommons.org/licenses/odbl/1-0/
+      credit: "Ziduri trasate și măsurate pe o fotografie aeriană din 2019 și pe alte fotografii, unele cu autor necunoscut; plan după un panou de muzeu"
+      url: https://ro.wikipedia.org/wiki/Cetatea_de_Scaun_a_Sucevei
+      changes: Model redesenat; fotografiile și planul nu sunt publicate

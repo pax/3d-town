@@ -1,0 +1,215 @@
+// The atlas (trial, owner 2026-12-24): one page of cards for the start page and for the place picker. Towns, areas and monuments are mixed; a better model gets a larger card.
+import { FACTS, PROJECTS } from 'virtual:atlas';
+import { factsLine } from './landing';
+import { readProjects } from './projects';
+import { relatedOf, type IndexEntry } from './related';
+import { MONUMENT_AT, headOf, linksOf, partsOf, placeName, shortName } from './places';
+import { buildCountry, colourOnHover, type Pin } from './country';
+
+/** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
+export const PLAN: [string, ''|'w'|'t'|'b'][] = [
+  ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['m:biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
+  ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', ''], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
+  ['sinaia', 'w'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
+  ['ploiesti', ''], ['baia-mare', 't'], ['m:scanari', ''],
+];
+
+/** The camera of the picture on the card: the scene opens with the same view (owner, 2026-12-24). Keep it equal to the picture in `public/atlas/`. */
+const CAMERA: Record<string, string> = {
+  'alba-iulia': 'b=290&p=23&z=3&c=5,-130',
+  'baia-mare': 'b=110&p=23&z=3.6&c=289,-458',
+  'barlad': 'b=290&p=23&z=3.6&c=207,-414',
+  'braila': 'b=110&p=23&z=5&c=117,140',
+  'brasov': 'b=20&p=24&z=3.2&c=-60,60',
+  'brasov-mtb': 'b=180&p=30&z=0.45&c=0,-1000',
+  'brasov-trasee': 'b=300&p=24&z=0.3&c=0,-1500',
+  'bucegi': 'b=300&p=22&z=0.25&c=800,-1500',
+  'calbor': 'b=110&p=23&z=4&c=38,-44',
+  'cluj': 'b=110&p=23&z=4&c=-17,-30',
+  'constanta': 'b=110&p=22&z=4.2&c=415,370',
+  'constanta-port': 'b=300&p=24&z=1.5&c=-1100,-5200',
+  'craiova': 'b=110&p=23&z=5&c=28,-139',
+  'fagaras': 'b=20&p=26&z=3.2&c=230,-5',
+  'fagaras-combinat': 'b=20&p=23&z=2.5&c=0,0',
+  'fagaras-mountains': 'b=160&p=22&z=0.25&c=-5500,-1500',
+  'galati': 'b=20&p=22&z=3.6&c=633,427',
+  'herculane': 'b=60&p=30&z=2.6&c=310,-380',
+  'hunedoara': 'b=290&p=23&z=3.8&c=-602,254',
+  'iasi': 'b=110&p=23&z=3.2&c=400,735',
+  'mamaia': 'b=200&p=24&z=1&c=650,4900',
+  'mandra': 'b=20&p=23&z=3&c=0,0',
+  'miercurea-ciuc': 'b=110&p=24&z=4.4&c=-85,378',
+  'onesti': 'b=110&p=22&z=5&c=199,690',
+  'oradea': 'b=20&p=23&z=2.2&c=90,-20',
+  'petromidia': 'b=340&p=24&z=2.4&c=-50,650',
+  'piatra-craiului': 'b=310&p=22&z=0.28&c=500,-1500',
+  'ploiesti': 'b=20&p=23&z=3&c=262,-125',
+  'poiana-brasov': 'b=20&p=24&z=0.5&c=300,-200',
+  'radauti': 'b=110&p=23&z=5&c=20,42',
+  'rasnov': 'b=20&p=23&z=3.4&c=290,-175',
+  'sfantu-gheorghe': 'b=20&p=24&z=4.4&c=-110,611',
+  'sibiu': 'b=20&p=23&z=4.4&c=-130,-130',
+  'sighisoara': 'b=200&p=22&z=3.6&c=104,6',
+  'sinaia': 'b=20&p=22&z=3.6&c=-117,-580',
+  'sona': 'b=20&p=23&z=3&c=0,0',
+  'suceava': 'b=150&p=23&z=4.6&c=737,-5',
+  'targu-mures': 'b=20&p=23&z=4.6&c=-214,155',
+  'timisoara': 'b=200&p=22&z=4&c=-425,685',
+  'viscri': 'b=20&p=23&z=5.5&c=-390,20',
+};
+
+/** The hash of a scene, with the view of its card. */
+export const sceneHash = (id: string): string => (CAMERA[id] ? `t=${id}&${CAMERA[id]}` : `t=${id}`);
+
+/** The miniature of a place on the country map; the mountain areas share one. */
+const ICON = (key: string): string => (['bucegi', 'piatra-craiului', 'fagaras-mountains'].includes(key) ? 'munte' : key.replace(':', '-'));
+/** Longitude and latitude of a place. */
+const placeAt = (key: string): [number, number] | undefined => FACTS[key]?.at ?? MONUMENT_AT[key];
+const projectHref = (townsRoot: string, id: string): string => `${townsRoot.replace(/towns\/$/, 'scene/')}#${id}${id === 'scanari' ? '' : '&m=mesh'}`;
+
+/** The cards, with the country map as the largest one. `host` is empty (the start page and the picker use the same page). */
+export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): void {
+  const map = document.createElement('div'), cards = document.createElement('div');
+  map.className = 'country';
+  cards.className = 'atlas';
+  host.replaceChildren(cards);
+  buildAtlas(cards, townsRoot, towns, current, open, map);
+  const has = (id: string): boolean => towns.some((t) => t.id === id);
+  const here = current && (headOf(current, has) ?? current);
+  const rank = new Map(PLAN.map(([id], k) => [id, k]));
+  const pins: Pin[] = [...towns.filter((t) => !headOf(t.id, has)).map((t) => ({ key: t.id, name: shortName(t.id, t.name), href: `#${sceneHash(t.id)}`, ...(open ? { open: () => open(t.id, false) } : {}) })),
+    ...readProjects(PROJECTS).filter((p) => MONUMENT_AT[`m:${p.id}`]).map((p) => ({ key: `m:${p.id}`, name: shortName(`m:${p.id}`, p.name), href: projectHref(townsRoot, p.id) }))]
+    .flatMap((p) => { const at = placeAt(p.key); return at ? [{ ...p, icon: ICON(p.key), lon: at[0], lat: at[1], rank: rank.get(p.key) ?? 999, note: '', current: p.key === here }] : []; });
+  buildCountry(map, pins);
+}
+
+/** The small links under the title of a map: the other scenes of this place, then its neighbours. */
+export function sceneLinks(townsRoot: string, towns: IndexEntry[], current: string): { key: string; name: string; href: string; near: boolean }[] {
+  const names = new Map([...towns.map((t) => [t.id, t.name] as const), ...readProjects(PROJECTS).map((p) => [`m:${p.id}`, p.name] as const)]);
+  const { same, near } = linksOf(current, [...names.keys()], placeAt);
+  const row = (key: string, isNear: boolean) => ({ key, name: shortName(key, names.get(key)!), href: key.startsWith('m:') ? projectHref(townsRoot, key.slice(2)) : `#${sceneHash(key)}`, near: isNear });
+  return [...same.map((k) => row(k, false)), ...near.map((k) => row(k, true))];
+}
+
+interface Cell { r: number; x: number; w: number; h: number }
+/** Places each card in the first free cells, in list order. A small card next to an empty cell grows into it. If a gap stays, the last large cards become small, one more each time, until the page is full. */
+export function layout(sizes: readonly (readonly [number, number])[], n: number): Cell[] {
+  const attempt = (size: readonly (readonly [number, number])[]): { pos: Cell[]; gaps: number } => {
+    const at = new Map<string, number>(); // "row,column" -> card
+    const pos = size.map(([w, h], k): Cell => {
+      for (let r = 0; ; r++) for (let x = 0; x + w <= n; x++) {
+        const cells = Array.from({ length: w * h }, (_, i) => `${r + Math.floor(i / w)},${x + (i % w)}`);
+        if (cells.some((q) => at.has(q))) continue;
+        for (const q of cells) at.set(q, k);
+        return { r, x, w, h };
+      }
+    });
+    const rows = Math.max(0, ...pos.map((p) => p.r + p.h));
+    let gaps = 0;
+    for (let r = 0; r < rows; r++) for (let x = 0; x < n; x++) {
+      if (at.has(`${r},${x}`)) continue;
+      gaps++;
+      for (const [dr, dx] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+        const k = at.get(`${r + dr},${x + dx}`);
+        const p = k === undefined ? undefined : pos[k]!;
+        if (!p || (dr ? p.w > 1 || p.h > 2 : p.h > 1 || p.w > 2)) continue;
+        if (dr) p.h++; else p.w++;
+        p.r = Math.min(p.r, r);
+        p.x = Math.min(p.x, x);
+        at.set(`${r},${x}`, k!);
+        gaps--;
+        break;
+      }
+    }
+    return { pos, gaps };
+  };
+  let size = sizes, best = attempt(size);
+  for (let k = sizes.length - 1; k > 0 && best.gaps; k--) {
+    if (sizes[k]![0] * sizes[k]![1] === 1) continue;
+    size = size.map((q, i) => (i === k ? [1, 1] as const : q));
+    const now = attempt(size);
+    if (now.gaps < best.gaps) best = now;
+  }
+  return best.pos;
+}
+
+/** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
+export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): void {
+  const fill = (): void => {
+    const cards = [...box.children] as HTMLElement[];
+    const n = Number(box.style.getPropertyValue('--n')) || 1;
+    const sizes = cards.map((c): [number, number] => (c === map ? [n < 4 ? n : n === 4 ? 3 : 4, n === 1 ? 1 : n < 5 ? 2 : 3] : [n > 1 && c.matches('.w, .b') ? 2 : 1, n > 1 && c.matches('.t, .b') ? 2 : 1]));
+    layout(sizes, n).forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
+  };
+  // The card of the old start page: at least 280 px wide, 8 to 5. The number of columns follows the window, and the cards stretch to fill it.
+  let width = 0;
+  const measure = (): void => {
+    const w = box.clientWidth;
+    if (!w || w === width) return;
+    width = w;
+    const n = Math.max(1, Math.floor(w / 280));
+    box.style.setProperty('--n', String(n));
+    box.style.setProperty('--row', `${((w / n) * 5) / 8}px`);
+    box.toggleAttribute('data-one', n === 1);
+    box.style.gridTemplateRows = map && n === 1 ? `${w * 0.86}px` : ''; // one column: the map is a little taller than a card
+    fill();
+  };
+  new ResizeObserver(() => requestAnimationFrame(measure)).observe(box);
+  const root = townsRoot.replace(/towns\/$/, 'scene/');
+  const list = readProjects(PROJECTS);
+  const has = (id: string): boolean => towns.some((t) => t.id === id) || list.some((p) => `m:${p.id}` === id);
+  const here = current && (headOf(current, has) ?? current); // an open part marks the card of its place
+  const names = new Map([...towns.map((t) => [t.id, t.name] as const), ...list.map((p) => [`m:${p.id}`, p.name] as const)]);
+  const near = new Set(current ? [...relatedOf(towns, current), ...towns.filter((t) => t.joins?.includes(current) || towns.find((c) => c.id === current)?.joins?.includes(t.id))].map((t) => t.id) : []);
+  const rank = new Map(PLAN.map(([id], k) => [id, k]));
+  const size = new Map(PLAN);
+  const items = [...towns.map((t) => ({ key: t.id, name: placeName(t.id, t.name), town: t.id, href: `#${sceneHash(t.id)}`, old: `${townsRoot}${t.id}/thumb.webp`, place: '' })),
+    ...list.map((p) => ({ key: `m:${p.id}`, name: p.name, town: '', href: projectHref(townsRoot, p.id), old: root + p.thumb, place: p.place === p.name ? 'monument' : `monument · ${p.place}` }))]
+    .filter((it) => !headOf(it.key, has)) // the parts are links under the title of their place
+    .sort((a, b) => (rank.get(a.key) ?? 999) - (rank.get(b.key) ?? 999));
+  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); load.get(e.target)?.(); } }, { rootMargin: '400px' });
+  const load = new Map<Element, () => void>();
+  box.replaceChildren(...(map ? [map] : []), ...items.map((it) => {
+    const a = document.createElement('a');
+    a.href = it.href;
+    a.className = `card ${size.get(it.key) ?? ''}`;
+    if (it.town) a.dataset.town = it.town; else a.dataset.project = it.key.slice(2);
+    const img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    const text = document.createElement('span');
+    text.className = 'text';
+    const name = document.createElement('b');
+    name.textContent = it.name;
+    const facts = document.createElement('small');
+    facts.textContent = it.town ? factsLine(FACTS[it.town] ?? null) : it.place;
+    text.append(name, facts);
+    const parts = partsOf(it.key, has);
+    if (parts.length) {
+      a.dataset.parts = parts.join(' ');
+      const more = document.createElement('small');
+      more.className = 'parts';
+      more.textContent = `cu ${parts.map((k) => shortName(k, names.get(k)!)).join(', ')}`;
+      text.append(more);
+    }
+    a.append(img, text);
+    const mark = it.town && it.town === here ? 'ești aici' : near.has(it.town) ? 'în apropiere' : '';
+    if (mark) {
+      a.dataset.mark = mark;
+      if (it.town === here) a.setAttribute('aria-current', 'true');
+    }
+    load.set(a, () => {
+      img.onerror = () => { img.onerror = () => img.remove(); img.src = it.old; };
+      img.src = `${import.meta.env.BASE_URL}atlas/${it.key.replace(':', '-')}.avif`;
+    });
+    seen.observe(a);
+    colourOnHover(a, img, `${import.meta.env.BASE_URL}atlas/${it.key.replace(':', '-')}-c.avif`);
+    if (it.town && open) a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      open(it.town, near.has(it.town));
+    });
+    return a;
+  }));
+  measure();
+}

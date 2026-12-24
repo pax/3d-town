@@ -131,7 +131,7 @@ export function switchHash(s: ViewState, id: string, at: { zoom: number; cx: num
     next.ortho = true;
     next.fx = { ...next.fx, ortho: d.fx?.ortho, orthoSat: d.fx?.orthoSat };
   }
-  return encodeHash(next, defaults.length > 0);
+  return encodeHash(next, hasPhoto || defaults.length > 0);
 }
 
 /** The still picture that the page before this one left (index.html shows it before the first paint). Read once. */

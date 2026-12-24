@@ -7,11 +7,13 @@
   <title>Hartă 3D</title>
   <link rel="stylesheet" href="/src/style.css" />
   <script>if (!/[#&]t=[A-Za-z0-9_-]+(&|$)/.test(location.hash)) document.documentElement.classList.add('landing');</script>
+  <link rel="stylesheet" href="/src/variants.css" />
+  <script>document.documentElement.dataset.ui = 'c';</script>
 </head>
 <body>
   <main id="landing">
     <ul id="landing-list" aria-label="Orașe"></ul>
-    <p id="landing-credit">Date: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors și EUBUCCO. Detaliile sunt în fiecare hartă. · <a href="jurnal/">Jurnal</a> · <a href="scene/#despre">Despre și credite</a> · <a href="https://github.com/pax/3d-town">GitHub</a> · versiunea <a href="https://github.com/pax/3d-town/commit/%VITE_COMMIT%">%VITE_COMMIT%</a></p>
+    <p id="landing-credit">Date: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors și EUBUCCO. Detaliile sunt în fiecare hartă. · <a href="jurnal/">Jurnal</a> · <a href="scene/#despre">Credite și informații</a> · <a href="https://github.com/pax/3d-town">GitHub</a> · versiunea <a href="https://github.com/pax/3d-town/commit/%VITE_COMMIT%">%VITE_COMMIT%</a></p>
   </main>
 
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
@@ -164,22 +166,16 @@
   <footer id="credit-line"><span id="credit-text"></span></footer>
 
   <section id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <button id="panel-close" type="button" aria-label="Închide">×</button>
     <div class="panel-body">
-      <button id="panel-close" type="button" aria-label="Închide">×</button>
-      <h2 id="panel-title">Credite și informații</h2>
-      <p class="warn">Înălțimile sunt estimări. Ferestrele și fațadele sunt ilustrative. Harta nu este făcută pentru măsurători.</p>
-      <p id="panel-licence" hidden></p>
-      <h3>Surse de date</h3>
-      <ul id="panel-sources"></ul>
-      <details id="panel-tech-box" hidden><summary>Ediții exacte ale datelor</summary><ul id="panel-tech"></ul></details>
-      <h3>Comenzi</h3>
-      <ul class="help">
-        <li>Mouse: trage pentru a deplasa. Clic dreapta sau Shift și tragere pentru a roti. Rotița mărește.</li>
-        <li>Touch: un deget deplasează. Două degete rotesc, măresc și înclină.</li>
-        <li>Tastatură: săgeți pentru deplasare, Q și E pentru rotire, + și − pentru mărire, PgUp și PgDn pentru înclinare.</li>
-        <li>Atinge o clădire pentru a vedea baza înălțimii ei.</li>
-      </ul>
-      <p id="panel-build"></p>
+      <div id="panel-page"></div>
+      <section id="panel-own">
+        <h2 id="panel-title">Harta aceasta</h2>
+        <p id="panel-licence" hidden></p>
+        <ul id="panel-sources"></ul>
+        <details id="panel-tech-box" hidden><summary>Ediții exacte ale datelor</summary><ul id="panel-tech"></ul></details>
+        <p id="panel-build"></p>
+      </section>
     </div>
   </section>
 
@@ -189,5 +185,13 @@
   <div id="toast" role="status" hidden></div>
 
   <script type="module" src="/src/boot.ts"></script>
+  <div id="sheet" aria-hidden="true"></div>
+  <nav id="font-pick" aria-label="Fontul titlurilor"></nav>
+  <script>{ // the title font; `?fonts=1` shows the switch between the parked fonts, `?font=<key>` sets one
+    const R = document.documentElement, bar = document.getElementById('font-pick'), q = new URLSearchParams(location.search);
+    const set = (k) => { R.dataset.font = k; for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.k === k)); };
+    if (q.has('fonts')) for (const [k, n] of [['bricolage', 'Bricolage'], ['shoulders', 'Shoulders'], ['young', 'Young Serif'], ['unbounded', 'Unbounded'], ['figtree', 'Figtree']]) { const b = document.createElement('button'); b.dataset.k = k; b.textContent = n; b.onclick = () => set(k); bar.append(b); }
+    set(/^(shoulders|young|unbounded|figtree)$/.exec(q.get('font') || '')?.[0] || 'bricolage');
+  }</script>
 </body>
 </html>

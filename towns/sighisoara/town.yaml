@@ -18,4 +18,4 @@ roofs:
   old_core_radius_m: 250   # brief 29: the citadel wall ring. Measured: 78 wall vertices at a median 156 m, 95th percentile 244 m, maximum 269 m from the centre. No flat block of 18 m or more stands within 450 m, so the key changes no roof today; it protects the citadel from the tall-block rule (roofs.md section 10)
 
 # Aerial stage (brief 50): the fit rule now accepts a sharp peak near zero shift (aerial.py FIT_MIN_SHARP).
-aerial: {roof_colour: true, trees: true, yard_green: true}
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

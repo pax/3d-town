@@ -452,6 +452,61 @@
 - **Measured:** the source pixels are identical in the overlaps. A white balance for each image would give a step of about 4 % and 17 % (computed). Change of the open scene 0.6 to 1.1 s on localhost, 0.9 to 1.7 s on 20 Mbit/s. Photo 2.36 MB (Mamaia) and 1.07 MB (Petromidia).
 - **Decided:** a fixed gain (the gain of the port), not a new port release. Cost: Petromidia is darker than with its own balance. A touch device does not load the neighbour photo: two photos take about 280 MB of graphics memory (computed). Cost: the hard line stays on phones.
 
+### 2026-12-24 — Brief 124: seven landmarks in four towns (Sonnet; overseer reviewed and merged)
+
+- **Done:** Palatul Navigației and Precista (Galați), the Greek church and the Filotti theatre (Brăila), Vártemplom and the Székely museum (Sfântu Gheorghe), Mikó castle (Miercurea Ciuc). 622 to 1,655 triangles each. e2e 214, 200, 197 and 212 passed. Releases linked from `work/brief-124/release`; not uploaded.
+- **Hard:** Commons had no usable outside photo for three buildings. `test_brasov_build_is_valid_and_stable` failed once under load, then passed alone and again on the merged code (367 passed, 30 skipped in the landmark selection). The cause is not known.
+- **Decided:** one new piece type, `frustum`, for a sloped roof on an irregular plan; no new generator. The bell tower is part of the Vártemplom model; the cost is one building record less. Heights are from photo proportions, ±15 to 25 %.
+
+### 2026-12-24 — Brief 123: eight landmarks in Onești, Herculane, Craiova and Rădăuți (Sonnet; overseer reviewed and merged)
+
+- **Done:** the Orthodox cathedral (Onești, four pictures of the owner), Băile Imperiale (Herculane), Palatul Constantin Mihail, Madona Dudu and the Sorescu theatre (Craiova), Bogdana, Pogorârea and the Jewish temple (Rădăuți). 642 to 2,491 triangles. Releases linked from `work/brief-123/release`; not uploaded.
+- **Hard:** the terrain model has bumps under large buildings (the Craiova theatre stood 9 m high): fixed floors for four models. The first view of Onești is at the limit: 2.62 MB with 7 tiles loaded, 3.23 MB with 9 (limit 3 MB); the e2e check failed once and passed on the rerun. The cathedral adds about 0.09 MB.
+- **Decided:** ship Onești as it is; the cause is the unstable number of tiles before idle, not the model. Pavilionul 4 is left out (one photo).
+- **Merge:** briefs 123 and 124 both wrote section 10 of `landmarks-ten-places.md`. Brief 124 is now section 20.
+
+### 2026-12-24 — Brief 126: Sinaia and Baia Mare, bare scenes (Sonnet; overseer reviewed and merged)
+
+- **Done:** Sinaia, 1500 m, 1,211 buildings, first view 2.80 MB; Baia Mare, 2000 m, 4,134 buildings (47 % only in EUBUCCO), first view 2.76 MB. Both have the orthophoto ground layer, off at opening. Draft entries; releases in `work/brief-126/release`; not uploaded. e2e 208 and 193 passed; the full pytest was not run on the branch.
+- **Hard:** Sinaia at 2000 m stops at check T1 (-10.3 m, limit 10): the tree canopy is in the terrain model. The lower gondola station is outside for this reason. EUBUCCO gave 8.3 m for Turnul Ștefan.
+- **Decided:** 61 false fill outlines are skipped (40 and 21). Turnul Ștefan has 40 m from Wikipedia. The jump from `bucegi` to `sinaia` shows only when the draft flag is removed.
+
+### 2026-12-24 — Brief 125: Bârlad with six landmark models (Sonnet; overseer reviewed and merged)
+
+- **Done:** 2000 m, 5,577 buildings, first view 2.81 MB. Models: town hall, museum with theatre, Sf. Ilie, Sf. Dumitru, cathedral, Colegiul Codreanu. e2e 189 passed; landmark tests 341 passed, 30 skipped; the full pytest was not run. Draft; not uploaded.
+- **Hard:** the orthophoto on at opening gives a first view of 6.71 MB (limit 3 MB), so it is off. `sources.lock.json` conflicted with brief 126: both sides only added entries, and both stay.
+- **Decided:** the college and one block height (18.4 to 28 m) are measured from Google Earth screenshots of the owner; both are tagged and removable.
+
+### 2026-12-24 — New design, Bran, Suceava, and the Christmas show-off (overseer; Sonnet for the scenes)
+
+- **Done:** One atlas page (`viewer/src/atlas.ts`) is the start page and the place picker: towns and monuments mixed, 49 cards, no gaps, double size for the better models. Each scene opens at the view of its card (`CAMERA` in the same file; pictures by `viewer/scripts/atlas-pics.mjs`). White titles in Bricolage Grotesque, light symbols without boxes. One information page for the maps and the monuments (`experiments/scene/site/about.js`), usage first. Brief 127: Castelul Bran (371 page checks). Brief 128: the Suceava fortress page (367 checks) and the town, 2000 m, 3,400 buildings, first view 2.75 MB.
+- **Uploaded** (session 3d-worker-2312, 2026-12-24 17:24, commit 2d75974, owner: "upload everything we have now"): the viewer, the menu, 12 towns (Sfântu Gheorghe, Miercurea Ciuc, Craiova, Sinaia, Baia Mare, Herculane, Brăila, Galați, Rădăuți, Onești, Bârlad, Suceava) and the pages `scene`, `castelul-bran`, `cetatea-suceava`. A second dry run found no difference. e2e: Brașov 298, Suceava 207, Constanța 214, all passed; monument pages 402 of 402. Not in it: briefs 122 and 129.
+- **Hidden for the show-off:** the historical photos of Brașov (`?photos=1` shows them) and six fields of the LMI card (Adresă, Datare, Grupa, Categorie, Tip, Destinație). The data files keep both.
+- **Hard:** the first version of the hidden photo layer broke the placement tool (`?place=photos`); the full e2e run found it. Two sessions of pictures failed because a source edit reloaded the dev server during the render: do not edit the source while a render runs.
+- **Decided:** the owner chose each point of the design in seven rounds. The four other title fonts stay in the repository behind `?fonts=1`. The viewpoints of a town have no place on the page now. `brasov-mtb` stays: the site is behind a password and the circle is closed (owner). Bran: the scale is ±10 %, and the licence of the source video is not checked.
+
+### 2026-12-24 — Upload: country map, one card for each place, photos in 25 more towns (session 3d-worker-2312)
+
+- **Done** (owner: "the upload"): 21:01 to 21:02, commit 63d05c3 from the branch `ortho-start`, which contains `main` f246370. Sent: 25 towns (brief 129; Brașov and Râșnov from brief 130), the pages `tampa` and `cetatea-rasnov`, the viewer and `.htaccess`. A second dry run found no content to send. Backups on the host: `3d-town-backup-20261224-2101` and `-2102`.
+- **Checked:** Vitest 244; e2e Brașov 301, Constanța 228, fixture 154, 0 failed (one time-out of fixture under three parallel runs, not seen again alone). The alias came after the e2e runs: unit tests, two links in a browser, and the redirect in a local Apache.
+- **Not checked:** a real phone, Safari, Firefox. The redirect on the host stands behind the login.
+- **Decided:** the sea colour of the clay look (#cbd5d2) with a tilted mesh replaces the olive sheet (owner). `layout()` in `atlas.ts` makes the last large cards small until no gap stays; a unit test covers 2 to 12 columns.
+- **Open:** `main` gets this branch when the movie session, which serves from the main checkout, has finished its capture.
+
+### 2026-12-24 — A country map among the cards, one card for each place, signs with diacritics (overseer; brief 130 by Sonnet)
+
+- **Done:** the largest card of the start page and of the picker is a map of Romania that leans back in perspective (borders from OSM, `src/country.json`) ; one miniature landmark stands for each place, cut out of its own scene (`scripts/atlas-icons.mjs`). Pins that would cover each other share one pin with a list. The map was a screen of its own above the cards at first; the owner wanted it as a card. `src/places.ts` gathers the parts of Brașov, Constanța, Suceava, Făgăraș and Râșnov, so 49 cards became 33. The parts and up to three places within 70 km are small links under the title of each map. Cards and pins get their colour on hover, with a slow drift; the colour pictures (904 KB for all) load on hover only. Cards are 100 % clay, maps open in Rețea, the login label is 3DRO (live). BRAȘOV and RÂȘNOV have Ș and Â.
+- **Decided:** `constanta-port` is "Constanța": it holds every building and landmark of the small scene. Brașov stays in several scenes: the large ones have no landmark models (backlog). The county grid of the owner's example was not built: 33 places lie in few counties, and the landmarks say more than squares.
+- **Hard:** `all: unset` under `html[data-ui]` was stronger than the pin rule and threw all pins to the left edge.
+
+### 2026-12-24 — Orthophoto on in all towns, kept settings, a faster start page (overseer; brief 129 by Sonnet)
+
+- **Done:** 25 more towns have `ortho.webp` (brief 129). The viewer opens each scene that has a photo with it on, at 66 % and saturation 66 % (owner); it loads after the map. `viewer/src/prefs.ts` keeps photo, look and display switches in the browser, from town to town. The start page draws its cards from data in the build, before any request; card pictures are 75 % clay and 25 % colour at half saturation, in AVIF (49 pictures, 915 KB).
+- **Measured** (180 ms latency, 16 Mbit/s, 1440 x 900, median of 3): layout 1,004 → 438 ms, pictures on screen 2,176 → 1,077 ms, 1,111 → 545 KB, 43 → 24 requests.
+- **Hard:** the start page read all 40 manifests (456 KB gzip) for one line on each card, and each monument card first asked for a picture that did not exist. The edge lines of the clay look made WebP as heavy as the colour pictures; AVIF at quality 40 is half of that.
+- **Found:** repeated password prompts on the live site. `/tabele-cfr/admin/` on the same host has the same login label ("Private preview") and refuses the user, so Chrome drops the login for both (server log; the owner confirmed). A label of its own for this site needs the owner's yes.
+- **Decided:** the viewer now always writes `l=` in a link: a link with it is complete and wins over the kept settings. The mountain scenes have no photo file, so nothing changes there.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
@@ -1581,3 +1636,10 @@
 - **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
 - **Decided:** each scene has its own `elevation_m`: the terrain sources (GEDTM30, GLO30) differ by up to 3 m at the mosque. The photos have unknown authors: used for measuring only, not in git.
 - **Checked:** pictures in both scenes; the Victory monument stands on the axis of its plaza in the aerial photo. The port build with the landmarks moves the photo fit by 0.25 m, so some roof colours differ from the build before.
+
+### 2026-12-24 — Project audit of 36 local scenes
+
+- **Report:** [Project audit, including structure, stack, code and UI recommendations](reviews/2026-12-24-project-audit.md). Local releases at `771362c`. No implementation changes.
+- **Reproduced:** the first search moved the camera but lost the building card and selection in Constanța Port, Mamaia and Piatra Craiului. Repeating the search worked and the link survived reload. “Bloc C1” returned eight identical rows in both coast scenes tested.
+- **Measured:** 434 of 5,411 named ungrouped area records were absent from their overviews. This counts exposure to the search failure. The audit also compared heights across overlapping releases and counted 10,518 EUBUCCO-only footprints in 58,087 detailed town records.
+- **Proposed:** keep the selection while its tile loads, distinguish duplicate names by address, isolate browser fixtures and test recognition with residents of four places.

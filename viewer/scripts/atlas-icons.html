@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><canvas id="c"></canvas>
+<script type="module">
+// One landmark, cut out of its scene, for the country map of the start page. scripts/atlas-icons.mjs drives this page on the dev server.
+import * as T from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { meshLines, lineMaterial } from '/src/mesh-lines.ts';
+const R = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+const load = (u) => new GLTFLoader().loadAsync(u);
+const only = (g, fids) => { // the triangles of these buildings
+  const f = g.getAttribute('_feature_id'), ix = g.index, out = []; const n = ix ? ix.count : f.count;
+  for (let i = 0; i < n; i += 3) { const a = ix ? ix.getX(i) : i; if (fids.has(Math.round(f.getX(a)))) for (let k = 0; k < 3; k++) out.push(ix ? ix.getX(i + k) : i + k); }
+  const h = new T.BufferGeometry(); for (const n of ['position', 'color']) { const s = g.getAttribute(n); if (!s) continue; const d = new Float32Array(out.length * 3); out.forEach((v, i) => { d[i * 3] = s.getX(v); d[i * 3 + 1] = s.getY(v); d[i * 3 + 2] = s.getZ(v); }); h.setAttribute(n, new T.BufferAttribute(d, 3)); }
+  h.computeVertexNormals(); return h;
+};
+const peaks = () => { // a mountain scene has no building: three low-poly summits
+  const p = [], c = []; const rnd = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+  for (const [x, z, r, h] of [[0, 0, 62, 74], [-52, 14, 44, 46], [50, 16, 46, 40]]) { const n = 9, ring = (q, y, j) => Array.from({ length: n }, (_, i) => { const a = (i + j) / n * 6.2832; const k = q * (0.82 + 0.36 * rnd()); return [x + Math.cos(a) * k, y * (0.9 + 0.2 * rnd()), z + Math.sin(a) * k]; });
+    const L = [ring(r, 0, 0).map((v) => [v[0], 0, v[2]]), ring(r * 0.62, h * 0.4, 0.5), ring(r * 0.26, h * 0.76, 0)], top = [x, h, z];
+    const tri = (a, b, d) => { p.push(...a, ...b, ...d); const y = (a[1] + b[1] + d[1]) / 3 / h; const k = y > 0.62 ? [0.8, 0.8, 0.78] : y > 0.3 ? [0.36, 0.38, 0.27] : [0.13, 0.25, 0.1]; c.push(...k, ...k, ...k); };
+    for (let i = 0; i < n; i++) { const m = (i + 1) % n; for (const [A, B, s] of [[L[0], L[1], 0], [L[1], L[2], 1]]) { if (!s) { tri(A[i], B[i], A[m]); tri(A[m], B[i], B[m]); } else { tri(A[i], B[i], A[m]); tri(B[i], B[m], A[m]); } } tri(L[2][i], top, L[2][m]); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(c), 3)); g.computeVertexNormals(); return [g];
+};
+window.icon = async ({ urls, fids, skip, bearing, size, clay }) => {
+  const S = new T.Scene(), set = fids && new Set(fids), geos = [];
+  if (!urls) geos.push(...peaks());
+  for (const u of urls ?? []) { const g = (await load(u)).scene; g.updateMatrixWorld(true); g.traverse((o) => { if (!o.isMesh) return; const name = o.name || o.parent?.name || ''; let h = null; if (set) { if (o.geometry.getAttribute('_feature_id')) h = only(o.geometry, set); } else if (!skip.some((s) => name.startsWith(s) || (o.parent?.name || '').startsWith(s))) { h = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); h.computeVertexNormals(); } if (h && h.getAttribute('position').count) { h.applyMatrix4(o.matrixWorld); geos.push(h); } }); }
+  if (!geos.length) throw Error('no geometry');
+  for (const g of geos) { const m = new T.Mesh(g, new T.MeshLambertMaterial({ color: clay || !g.getAttribute('color') ? 0xe2d8c6 : 0xffffff, vertexColors: !clay && !!g.getAttribute('color'), side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; S.add(m); }
+  const box = new T.Box3().setFromObject(S), c = box.getCenter(new T.Vector3()), rad = box.getSize(new T.Vector3()).length() / 2;
+  const b = bearing * Math.PI / 180, e = 32 * Math.PI / 180, dir = new T.Vector3(-Math.sin(b) * Math.cos(e), Math.sin(e), Math.cos(b) * Math.cos(e));
+  const cam = new T.OrthographicCamera(-rad, rad, rad, -rad, 0.1, rad * 8); cam.position.copy(c).addScaledVector(dir, rad * 4); cam.lookAt(c); cam.updateMatrixWorld(true);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new T.Vector3(); for (const g of geos) { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }
+  const k = size / Math.max(x1 - x0, y1 - y0), w = Math.ceil((x1 - x0) * k) + 8, h = Math.ceil((y1 - y0) * k) + 8; Object.assign(cam, { left: x0 - 4 / k, right: x1 + 4 / k, top: y1 + 4 / k, bottom: y0 - 4 / k }); cam.updateProjectionMatrix();
+  const sun = new T.DirectionalLight(0xfff4e2, 2.5); sun.position.copy(c).add(new T.Vector3(-Math.sin(b) * 0.4 - Math.cos(b), 1.25, Math.cos(b) * 0.4 - Math.sin(b)).multiplyScalar(rad * 2)); sun.target.position.copy(c); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -rad, right: rad, top: rad, bottom: -rad, near: 0.1, far: rad * 8 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = rad / 300; S.add(sun, sun.target, new T.HemisphereLight(0xffffff, 0xb9a88c, 1.35));
+  R.setPixelRatio(1); R.setSize(w * 2, h * 2, false); const mat = lineMaterial(0x2b211a, clay ? 0.6 : 0.4); S.children.filter((o) => o.isMesh).forEach((m) => m.add(meshLines(m, mat, { crease: true }))); R.render(S, cam); return R.domElement.toDataURL('image/png');
+};
+window.iconReady = true;
+</script>

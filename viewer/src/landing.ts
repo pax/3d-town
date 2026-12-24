@@ -1,6 +1,8 @@
 // Index of towns: one card for each town of towns/index.json. It loads no GLB and no Three.js code.
+import { TOWNS } from 'virtual:atlas';
 import { loadProjects } from './projects';
 import { relatedOf } from './related';
+import { buildPlaces } from './atlas';
 interface Entry { id: string; name: string; kind?: string; tag?: string; draft?: boolean; related?: string[] } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
 
@@ -44,13 +46,32 @@ async function json<T>(url: string): Promise<T | null> {
 export async function showLanding(root: string): Promise<void> {
   const list = document.getElementById('landing-list');
   if (!list) return;
-  const raw = await json<unknown>(`${root}index.json`);
-  const towns = (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
+  const listed = (raw: unknown): Entry[] => (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
+  if (document.documentElement.dataset.ui) { // the atlas is the start page: it stands before any request
+    const box = document.createElement('div');
+    box.className = 'places';
+    const built = listed(TOWNS);
+    if (built.length) {
+      list.replaceWith(box);
+      buildPlaces(box, root, built, null);
+      const now = listed(await json<unknown>(`${root}index.json`));      // the list on the host can be newer than this build
+      if (now.length && JSON.stringify(now) !== JSON.stringify(built)) buildPlaces(box, root, now, null);
+      return;
+    }
+  }
+  const towns = listed(await json<unknown>(`${root}index.json`));
   if (towns.length === 0) {
     const li = document.createElement('li');
     li.className = 'empty';
     li.textContent = 'Lista orașelor nu este disponibilă acum.';
     list.append(li);
+    return;
+  }
+  if (document.documentElement.dataset.ui) { // trial: the atlas is the start page
+    const box = document.createElement('div');
+    box.className = 'places';
+    list.replaceWith(box);
+    buildPlaces(box, root, towns, null);
     return;
   }
   for (const t of towns) {
