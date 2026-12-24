@@ -269,12 +269,13 @@ try {
     check('picker: it fills the screen', await page.evaluate(() => { const r = document.getElementById('town-menu').getBoundingClientRect(); return r.left <= 1 && r.top <= 1 && r.right >= document.documentElement.clientWidth - 1 && r.bottom >= innerHeight - 1; }));
     await page.waitForSelector('#town-menu .atlas a.card[data-town]');
     const items = await page.$$eval('#town-menu .atlas a.card[data-town]', (bs) => bs.map((b) => b.dataset.town));
-    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as) => as.map((a) => a.dataset.town))).join() === (items.includes(town) ? town : ''));      // a test scene is not in the list
-    check('menu shows every town (a draft only when it is open)', [...items].sort().join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).sort().join(), items.join());
+    const parts0 = await page.$$eval('#town-menu .atlas a[data-parts]', (as) => as.flatMap((a) => a.dataset.parts.split(' ')).filter((x) => !x.startsWith('m:')));
+    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as, here) => as.map((a) => [a.dataset.town, ...(a.dataset.parts ?? '').split(' ')].includes(here)).join(), town).catch(() => '')) === (index.some((t) => t.id === town) ? 'true' : ''));      // a test scene is not in the list
+    check('menu shows every town (a draft only when it is open)', [...items, ...parts0].sort().join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).sort().join(), `${items.join()} parts ${parts0.join()}`);
     const ok = [];
     const bad = [];
     for (const t of index) {
-      if (t.id === town) continue;
+      if (t.id === town || !items.includes(t.id)) continue; // a part has no card: the links under the title open it
       // The dev server answers a missing file with index.html (HTTP 200), so test for real JSON.
       const json = await (await page.request.get(`${url}towns/${t.id}/manifest.json`)).json().catch(() => null);
       (json?.schema === 1 || json?.schema === 2 ? ok : bad).push(t.id);
@@ -691,11 +692,12 @@ try {
     await page.waitForLoadState('networkidle');
     await tl.done();
     const ids = await page.$$eval('#landing .atlas a[data-town]', (as) => as.map((a) => a.dataset.town));
-    check('landing lists the towns of index.json, each once', [...ids].sort().join() === index.map((t) => t.id).sort().join(), ids.join());
+    const parts = await page.$$eval('#landing .atlas a[data-parts]', (as) => as.flatMap((a) => a.dataset.parts.split(' ')).filter((x) => !x.startsWith('m:')));
+    check('landing has each town of index.json once, as a card or as a part of one', [...ids, ...parts].sort().join() === index.map((t) => t.id).sort().join(), ids.join());
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
     const names = await page.$$eval('#landing .atlas a[data-town] b', (ns) => ns.map((n) => n.textContent));
-    check('landing cards show the town names', [...names].sort().join() === index.map((t) => t.name).sort().join(), names.join());
-    check('landing: the monuments stand among the towns', await page.$$eval('#landing .atlas a.card', (as) => as.filter((a) => a.dataset.project).length > 4 && as.findIndex((a) => a.dataset.project) < as.findIndex((a) => a.dataset.town) + 5 && as.filter((a) => a.dataset.project).every((a) => a.href.includes('scene/#'))));
+    check('landing cards show the town names', names.length === ids.length && names.every((n, k) => n && index.find((t) => t.id === ids[k]).name.startsWith(n)), names.join());
+    check('landing: the monuments stand among the towns', await page.$$eval('#landing .atlas a.card', (as) => as.filter((a) => a.dataset.project).length > 1 && as.findIndex((a) => a.dataset.project) < as.findIndex((a) => a.dataset.town) + 5 && as.filter((a) => a.dataset.project).every((a) => a.href.includes('scene/#'))));
     for (const w of [600, 1024, 1440, 1920, 1280]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.waitForTimeout(150);
@@ -712,6 +714,23 @@ try {
     check('landing: no console errors', errors.length === 0, errors.join(' | '));
     console.log(`landing transfer: ${tl.entries.length} requests, ${wireSum(tl.entries)} bytes gzip, ${tl.entries.reduce((a, e) => a + e.raw, 0)} bytes raw`);
     const first = ids[0];
+    // the country map: every place has a pin (its own, or in the list of a shared one); the colour comes on hover
+    const pins = await page.$$eval('.country .pin', (ps) => ps.flatMap((p) => (p.dataset.pins ?? p.dataset.pin).split(' ')));
+    check('country map: each place has one pin', ids.every((id) => pins.filter((p) => p === id).length === 1), ids.filter((id) => !pins.includes(id)).join());
+    check('country map: the pins stand inside the map', await page.evaluate(() => { const c = document.querySelector('.country').getBoundingClientRect(); return [...document.querySelectorAll('.pin')].every((p) => { const r = p.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1; }); }));
+    check('landing: no colour picture before a hover', !tl.entries.some((e) => /-c\.avif/.test(e.path)), tl.entries.filter((e) => /-c\.avif/.test(e.path)).map((e) => e.path).join());
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.hover('.country .pin >> nth=0');
+    check('country map: a hover brings the colour', await page.waitForSelector('.country .pin .col.in', { timeout: 5000 }).then(() => true, () => false));
+    const group = await page.$('.country .pin[data-pins]');
+    if (group) {
+      const want = (await group.getAttribute('data-pins')).split(' ');
+      await group.click();
+      const shown = await page.$$eval('.pin-list a', (as) => as.map((a) => a.dataset.pin));
+      check('country map: a shared pin opens the list of its places', shown.join() === want.join() && (await page.isVisible('.pin-list')), shown.join());
+      await page.keyboard.press('Escape');
+      check('country map: Escape closes the list', !(await page.isVisible('.pin-list')));
+    }
     check('landing card links to #t=<id>', (await page.getAttribute(`#landing .atlas a[data-town="${first}"]`, 'href')).startsWith(`#t=${first}`));
     // a card opens its town
     await page.click(`#landing .atlas a[data-town="${first}"]`);
@@ -1672,7 +1691,11 @@ try {
     const homeOf = (m) => ({ ...m.home_camera, cx: m.home_camera.target?.[0] ?? 0, cz: m.home_camera.target?.[1] ?? 0 });
     const jump = async (page, id) => {
       if (await page.$eval('#town-menu', (e) => e.hidden)) await page.click('#town-btn');
-      await Promise.all([page.waitForNavigation(), page.click(`#town-menu .atlas a[data-town="${id}"]`)]);
+      const card = `#town-menu .atlas a[data-town="${id}"]`;
+      await page.waitForSelector('#town-menu .atlas a.card');
+      const inMenu = (await page.locator(card).count()) > 0;
+      if (!inMenu) await page.keyboard.press('Escape'); // a part of a place: the link under the title
+      await Promise.all([page.waitForNavigation(), page.click(inMenu ? card : `#scene-links a[data-scene="${id}"]`)]);
       await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
       await settle(page);
       return state(page);
@@ -1693,8 +1716,11 @@ try {
         const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, beforeTowns: li.nextElementSibling.id === 'town-list' }; });
         check('related: head "În apropiere"', info.head === 'În apropiere', JSON.stringify(info));
         await page.waitForSelector('#town-menu .atlas a.card');
+        const cards = await page.$$eval('#town-menu .atlas a.card[data-town]', (as) => as.map((x) => x.dataset.town));
         const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
-        check('related: the cards of the neighbours have the mark', expected.every((id) => marks.includes(id)), marks.join());
+        check('related: the cards of the neighbours have the mark', expected.filter((id) => cards.includes(id)).every((id) => marks.includes(id)), marks.join());
+        const links = await page.$$eval('#scene-links a', (as) => as.map((x) => x.dataset.scene));
+        check('title links: the related scenes are there', expected.every((id) => links.includes(id)), links.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
         const start = await state(page);
         const here = diskManifest(town);

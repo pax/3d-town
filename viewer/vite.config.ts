@@ -26,7 +26,7 @@ const atlas = (): string => {
   const facts: Record<string, unknown> = {};
   for (const t of read(join(towns, 'index.json')) ?? []) {
     const m = read(join(towns, t.id, 'manifest.json'));
-    if (m) facts[t.id] = { size_m: m.size_m, stats: { buildings: m.stats?.buildings, selections: m.stats?.selections } };
+    if (m) facts[t.id] = { size_m: m.size_m, at: m.origin?.lon ? [m.origin.lon, m.origin.lat] : undefined, stats: { buildings: m.stats?.buildings, selections: m.stats?.selections } };
   }
   return `export const TOWNS = ${JSON.stringify(read(join(towns, 'index.json')) ?? [])}; export const FACTS = ${JSON.stringify(facts)}; export const PROJECTS = ${JSON.stringify(read(join(import.meta.dirname, '../experiments/scene/site/index.json')) ?? [])};`;
 };

@@ -31,11 +31,12 @@ import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidO
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
-import { createJoined, removeStill, takeArrival } from './joined';
+import { joinsOf, createJoined, removeStill, takeArrival } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
-import { buildAtlas, sceneHash } from './atlas';
+import { buildPlaces, sceneHash, sceneLinks } from './atlas';
+import { placeName } from './places';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -226,15 +227,38 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
   void addProjects(menu, root);
   if (document.documentElement.dataset.ui) { // trial: the picker is the same atlas as the start page
     const box = document.createElement('div');
-    box.className = 'atlas';
+    box.className = 'places';
     menu.append(box);
-    btn.addEventListener('click', () => void (box.childElementCount || buildAtlas(box, root, list, currentId(), (id, near) => {
+    btn.addEventListener('click', () => void (box.childElementCount || buildPlaces(box, root, list, currentId(), (id, near) => {
       close();
-      if (id === currentId()) return;
-      if (near) return void jumpTo(root, id);
-      history.replaceState(null, '', `#${withKey(sceneHash(id), readKey(location.hash))}`);
-      location.reload();
+      go(id, near);
     })));
+    const nav = document.createElement('nav');
+    nav.id = 'scene-links';
+    nav.setAttribute('aria-label', 'Alte scene');
+    const related = new Set([...relatedOf(list, currentId()).map((t) => t.id), ...joinsOf(list, currentId())]);
+    let split = false;
+    for (const l of sceneLinks(root, list, currentId())) {
+      if (l.near && !split) { split = true; const s = document.createElement('span'); s.textContent = 'în apropiere'; nav.append(s); }
+      const a = document.createElement('a');
+      a.href = l.href;
+      a.textContent = l.name;
+      a.dataset.scene = l.key;
+      if (!l.key.startsWith('m:')) a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        go(l.key, related.has(l.key));
+      });
+      nav.append(a);
+    }
+    if (nav.childElementCount) $('title').append(nav);
+  }
+  /** Open another scene: `near` keeps the ground point, else the view of its card. */
+  function go(id: string, near: boolean): void {
+    if (id === currentId()) return;
+    if (near) return void jumpTo(root, id);
+    history.replaceState(null, '', `#${withKey(sceneHash(id), readKey(location.hash))}`);
+    location.reload();
   }
   const leave = (): void => {
     close();
@@ -324,8 +348,8 @@ async function start(): Promise<void> {
       notice = notice ?? 'Urmele nu s-au putut încărca.';
     }
   }
-  document.title = `${m.name} 3D`;
-  $('town-name').textContent = m.name;
+  document.title = `${placeName(townId, m.name)} 3D`;
+  $('town-name').textContent = placeName(townId, m.name);
 
   // ---- scene ----
   const scene = new Scene();

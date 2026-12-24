@@ -2,7 +2,7 @@
 import { TOWNS } from 'virtual:atlas';
 import { loadProjects } from './projects';
 import { relatedOf } from './related';
-import { buildAtlas } from './atlas';
+import { buildPlaces } from './atlas';
 interface Entry { id: string; name: string; kind?: string; tag?: string; draft?: boolean; related?: string[] } // tag: the label of an area entry (default "zonă montană")
 interface Facts { size_m?: number | number[]; stats?: { buildings?: number; selections?: number } }
 
@@ -49,13 +49,13 @@ export async function showLanding(root: string): Promise<void> {
   const listed = (raw: unknown): Entry[] => (Array.isArray(raw) ? raw : []).filter((t): t is Entry => typeof t?.id === 'string' && /^[A-Za-z0-9_-]+$/.test(t.id) && typeof t?.name === 'string' && t?.draft !== true); // a draft entry is not listed
   if (document.documentElement.dataset.ui) { // the atlas is the start page: it stands before any request
     const box = document.createElement('div');
-    box.className = 'atlas';
+    box.className = 'places';
     const built = listed(TOWNS);
     if (built.length) {
       list.replaceWith(box);
-      buildAtlas(box, root, built, null);
+      buildPlaces(box, root, built, null);
       const now = listed(await json<unknown>(`${root}index.json`));      // the list on the host can be newer than this build
-      if (now.length && JSON.stringify(now) !== JSON.stringify(built)) buildAtlas(box, root, now, null);
+      if (now.length && JSON.stringify(now) !== JSON.stringify(built)) buildPlaces(box, root, now, null);
       return;
     }
   }
@@ -69,9 +69,9 @@ export async function showLanding(root: string): Promise<void> {
   }
   if (document.documentElement.dataset.ui) { // trial: the atlas is the start page
     const box = document.createElement('div');
-    box.className = 'atlas';
+    box.className = 'places';
     list.replaceWith(box);
-    buildAtlas(box, root, towns, null);
+    buildPlaces(box, root, towns, null);
     return;
   }
   for (const t of towns) {
