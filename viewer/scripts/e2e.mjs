@@ -268,7 +268,7 @@ try {
     check('picker: it fills the screen', await page.evaluate(() => { const r = document.getElementById('town-menu').getBoundingClientRect(); return r.left <= 1 && r.top <= 1 && r.right >= document.documentElement.clientWidth - 1 && r.bottom >= innerHeight - 1; }));
     await page.waitForSelector('#town-menu .atlas a.card[data-town]');
     const items = await page.$$eval('#town-menu .atlas a.card[data-town]', (bs) => bs.map((b) => b.dataset.town));
-    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as) => as.map((a) => a.dataset.town))).join() === town);
+    check('picker: the open town has the mark', (await page.$$eval('#town-menu .atlas a[aria-current]', (as) => as.map((a) => a.dataset.town))).join() === (items.includes(town) ? town : ''));      // a test scene is not in the list
     check('menu shows every town (a draft only when it is open)', [...items].sort().join() === index.filter((t) => !t.draft || t.id === town).map((t) => t.id).sort().join(), items.join());
     const ok = [];
     const bad = [];
@@ -633,7 +633,10 @@ try {
     let tr;
     const { context, page, errors } = await openView(browser, url, `#t=${town}`, {}, (p) => { tr = trackTransfer(p); });
     await tr.done();
-    const used = spent(tr);
+    // The photo is on at opening, and it starts after the map stands. The budget is for the files asked for before it; the later ones came after the idle wait before, too.
+    const before = manifest.files?.ortho ? await page.evaluate(() => { const es = performance.getEntriesByType('resource'); const at = es.find((e) => e.name.includes('/ortho.webp'))?.startTime ?? Infinity; return es.filter((e) => e.startTime < at).map((e) => new URL(e.name).pathname); }) : null;
+    if (before) check('first view: the photo starts after the map files', before.some((f) => f.endsWith('/overview.glb') || f.endsWith('/scene.glb')) && !before.some((f) => f.endsWith('/ortho.webp')));
+    const used = spent({ entries: before ? tr.entries.filter((e) => !e.path.includes(`/towns/${town}/`) || before.includes(e.path)) : tr.entries });
     // A wide area scene (brief T09) has a larger first view: the cover texture alone is 2.6 to 3.4 MB (measured 4.8 to 6.2 MB gzip, report T09).
     const budget = isArea && Math.max(...[].concat(manifest.size_m)) > 12000 ? 8_000_000 : FIRST_VIEW_BUDGET;
     check(`first view: at most ${budget / 1e6} MB compressed`, used <= budget, `${(used / 1e6).toFixed(2)} MB`);
