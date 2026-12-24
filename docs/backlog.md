@@ -94,7 +94,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (fixed 2026-12-23: the script looks at the building first) e2e on area scenes: four card checks call `select()` on a building whose tile is not loaded (`petromidia`: 157 pass, 4 fail). The cards are correct when the tile is loaded (agent's check).
 - [x] (2026-12-23, brief 117: port, Mamaia and Petromidia; Constanța town lies inside the port scene and keeps its link) Neighbour scenes that load as one place (owner, 2026-12-23): Constanța port, Constanța, Mamaia and Petromidia, without a break for the user. Today the "În apropiere" link (brief 104) keeps the camera position but reloads the page. All scenes share EPSG:3844, so a neighbour needs only an offset from the two origins in the manifests.
 - [x] (2026-12-24, brief 120) Ground photo on the coast: Mamaia and Petromidia get a photo from the pieces that are on the disk (no download), and the viewer draws the photo of a joined neighbour. Both parts are necessary to remove the hard line at the port edge.
-- [ ] Waits for owner: upload the viewer, Mamaia and Petromidia with the coast photo.
+- [x] (2026-12-24, uploaded by 3d-monuments on the owner's yes) The viewer, Mamaia and Petromidia with the coast photo.
 - [ ] Coast photo on phones: a touch device does not load the photo of a neighbour, so the hard line stays there. Test on a real phone, or make a smaller neighbour photo (4 m pixels).
 - [ ] Joined scenes: test on a real phone, in Safari and in Firefox (a short blank at the change is possible there), and measure the frame rate with a neighbour.
 - [ ] e2e mamaia: three checks fail, also before brief 117: "bearing changed by keys" (the home bearing plus 15 degrees passes 360) and two phone-tap checks.
