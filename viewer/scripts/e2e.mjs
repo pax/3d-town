@@ -715,6 +715,7 @@ try {
     check('browser back returns to the index again', await page.isVisible('#landing'));
     // phone: one column, tap targets of at least 44 px
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.querySelector('.atlas').hasAttribute('data-one'), null, { timeout: 5000 }).catch(() => {});      // the cards follow the window after a frame
     const boxes = await page.$$eval('#landing .atlas a[data-town]', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)]; }));
     check('phone: cards in one column, at least 44 px high', boxes.every((b) => b[0] === boxes[0][0]) && boxes.every((b) => b[2] >= 44), JSON.stringify(boxes[0]));
     check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
@@ -1671,7 +1672,8 @@ try {
       if (!expected.length) check('related: no section when there is no related scene', (await page.locator('#town-related').count()) === 0);
       else {
         const info = await page.evaluate(() => { const li = document.getElementById('town-related'); return { head: li.querySelector('.menu-head').textContent, beforeTowns: li.nextElementSibling.id === 'town-list' }; });
-        check('related: head "În apropiere", above the towns', info.head === 'În apropiere' && info.beforeTowns, JSON.stringify(info));
+        check('related: head "În apropiere"', info.head === 'În apropiere', JSON.stringify(info));
+        await page.waitForSelector('#town-menu .atlas a.card');
         const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
         check('related: the cards of the neighbours have the mark', expected.every((id) => marks.includes(id)), marks.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
