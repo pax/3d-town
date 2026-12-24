@@ -21,6 +21,20 @@ export function groupPins<T extends { x: number; y: number; rank: number }>(pins
   return groups;
 }
 
+/** The land lies on a table: turned a little, leaning back `lean` degrees above the ground, with perspective. km on the plane -> plane of the picture, and how near the point is (1 = the middle). */
+export function tilted(lean: number, turn = -9, distance = 1150): (x: number, y: number) => [number, number, number] {
+  const e = (lean * Math.PI) / 180, t = (turn * Math.PI) / 180, cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2;
+  return (x, y) => {
+    const u = (x - cx) * Math.cos(t) - (y - cy) * Math.sin(t), v = (x - cx) * Math.sin(t) + (y - cy) * Math.cos(t);
+    const near = distance / (distance - v * Math.cos(e));
+    return [u * near, v * Math.sin(e) * near, near];
+  };
+}
+const bounds = (see: ReturnType<typeof tilted>, path: string): [number, number, number, number] => {
+  const p = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => see(+m[1]!, +m[2]!));
+  return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
+};
+
 const [X0, Y0, X1, Y1] = COUNTRY.box as [number, number, number, number];
 
 /** The colour picture of a card or a pin comes on the first hover, and fades in over the clay one. */
@@ -66,19 +80,22 @@ export function buildCountry(box: HTMLElement, pins: Pin[]): void {
     const W = box.clientWidth, H = box.clientHeight;
     if (!W || !H || was === `${W},${H}`) return;
     was = `${W},${H}`;
-    const small = W < 700, side = small ? 14 : 60, top = small ? 64 : 92, low = small ? 34 : 46;
-    const s = Math.min((W - 2 * side) / (X1 - X0), (H - top - low) / ((Y1 - Y0) * 0.6));
-    const tilt = Math.min(1, Math.max(0.6, (H - top - low) / ((Y1 - Y0) * s)), small ? 0.95 : 0.78);
-    const ox = (W - (X1 - X0) * s) / 2, oy = top + (H - top - low - (Y1 - Y0) * s * tilt) / 2;
-    const size = Math.max(46, Math.min(112, W * 0.068));
-    const at = pins.map((p) => { const [x, y] = toKm(p.lon, p.lat); return { ...p, x: ox + (x - X0) * s, y: oy + (y - Y0) * s * tilt }; });
-    const m = `matrix(${s} 0 0 ${s * tilt} ${ox - X0 * s} ${oy - Y0 * s * tilt})`;
-    const thick = small ? 7 : 13;
-    box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><g class="edge">${Array.from({ length: thick }, (_, i) => `<path transform="translate(0 ${thick - i}) ${m}" d="${COUNTRY.land}"/>`).join('')}</g><path class="land" transform="${m}" d="${COUNTRY.land}"/><path class="counties" transform="${m}" d="${COUNTRY.counties}"/></svg>`;
+    const small = W < 560, side = small ? 20 : 26, low = small ? 28 : 34;
+    const size = Math.max(44, Math.min(112, W * 0.074)), top = size * 0.8;
+    const see = tilted(small && H > W ? 58 : 40);
+    const [x0, y0, x1, y1] = bounds(see, COUNTRY.land);
+    const s = Math.min((W - 2 * side) / (x1 - x0), (H - top - low) / (y1 - y0));
+    const ox = (W - (x1 - x0) * s) / 2 - x0 * s, oy = top + (H - top - low - (y1 - y0) * s) / 2 - y0 * s;
+    const put = (x: number, y: number): [number, number, number] => { const [a, b, near] = see(x, y); return [ox + a * s, oy + b * s, near]; };
+    const at = pins.map((p) => { const [x, y, near] = put(...toKm(p.lon, p.lat)); return { ...p, x, y, size: size * near }; });
+    const draw1 = (d: string): string => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x: string, y: string) => { const p = put(+x, +y); return `${p[0].toFixed(1)} ${p[1].toFixed(1)}`; });
+    const land = draw1(COUNTRY.land);
+    const thick = Math.round(Math.max(8, W * 0.018)); // the front side of the slab
+    box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true"><g class="edge">${Array.from({ length: thick }, (_, i) => `<path transform="translate(0 ${thick - i})" d="${land}"/>`).join('')}</g><path class="land" d="${land}"/><path class="counties" d="${draw1(COUNTRY.counties)}"/></svg>`;
     const list = document.createElement('div');
     list.className = 'pin-list';
     list.hidden = true;
-    for (const g of groupPins(at, small ? size * 1.25 : Math.max(68, size * 0.72), small ? size * 0.9 : Math.max(52, size * 0.6)).sort((a, b) => a[0]!.y - b[0]!.y)) {
+    for (const g of groupPins(at, small ? size * 1.4 : Math.max(70, size * 0.8), small ? size * 0.95 : Math.max(48, size * 0.62)).sort((a, b) => a[0]!.y - b[0]!.y)) {
       const p = g[0]!;
       let el: HTMLElement = link(p, p.name);
       if (g.length > 1) { // a button that opens the list
@@ -102,13 +119,13 @@ export function buildCountry(box: HTMLElement, pins: Pin[]): void {
           list.replaceChildren(...g.map((q) => link(q, q.name)));
           list.hidden = false;
           list.style.left = `${Math.max(8, Math.min(W - list.offsetWidth - 8, p.x - list.offsetWidth / 2))}px`;
-          list.style.top = `${Math.max(8, Math.min(H - list.offsetHeight - 8, p.y + 26))}px`;
+          list.style.top = `${Math.max(8, Math.min(H - list.offsetHeight - 8, p.y + 24))}px`;
           list.querySelector('a')!.focus({ preventScroll: true });
         });
         el = b;
       }
       el.classList.add('pin');
-      el.style.cssText = `left:${p.x}px;top:${p.y}px;--size:${size}px`;
+      el.style.cssText = `left:${p.x}px;top:${p.y}px;--size:${p.size.toFixed(1)}px`;
       box.append(el);
     }
     box.append(list);

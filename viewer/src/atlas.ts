@@ -67,13 +67,13 @@ const ICON = (key: string): string => (['bucegi', 'piatra-craiului', 'fagaras-mo
 const placeAt = (key: string): [number, number] | undefined => FACTS[key]?.at ?? MONUMENT_AT[key];
 const projectHref = (townsRoot: string, id: string): string => `${townsRoot.replace(/towns\/$/, 'scene/')}#${id}${id === 'scanari' ? '' : '&m=mesh'}`;
 
-/** The country map, then the cards. `host` is empty (the start page and the picker use the same page). */
+/** The cards, with the country map as the largest one. `host` is empty (the start page and the picker use the same page). */
 export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): void {
   const map = document.createElement('div'), cards = document.createElement('div');
   map.className = 'country';
   cards.className = 'atlas';
-  host.replaceChildren(map, cards);
-  buildAtlas(cards, townsRoot, towns, current, open);
+  host.replaceChildren(cards);
+  buildAtlas(cards, townsRoot, towns, current, open, map);
   const has = (id: string): boolean => towns.some((t) => t.id === id);
   const here = current && (headOf(current, has) ?? current);
   const rank = new Map(PLAN.map(([id], k) => [id, k]));
@@ -92,15 +92,15 @@ export function sceneLinks(townsRoot: string, towns: IndexEntry[], current: stri
 }
 
 /** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
-export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): void {
+export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): void {
   /** Places each card in the first free cells, in list order. Then a small card next to an empty cell grows into it, so that no gap stays. */
   const fill = (): void => {
     const cards = [...box.children] as HTMLElement[];
     const n = Number(box.style.getPropertyValue('--n')) || 1;
     const at = new Map<string, number>(); // "row,column" -> card
     const pos = cards.map((c, k) => {
-      const w = n > 1 && c.matches('.w, .b') ? 2 : 1;
-      const h = n > 1 && c.matches('.t, .b') ? 2 : 1;
+      const w = c === map ? (n < 4 ? n : n === 4 ? 3 : 4) : n > 1 && c.matches('.w, .b') ? 2 : 1;
+      const h = c === map ? (n === 1 ? 1 : n < 5 ? 2 : 3) : n > 1 && c.matches('.t, .b') ? 2 : 1;
       for (let r = 0; ; r++) for (let x = 0; x + w <= n; x++) {
         const cells = Array.from({ length: w * h }, (_, i) => `${r + Math.floor(i / w)},${x + (i % w)}`);
         if (cells.some((q) => at.has(q))) continue;
@@ -134,6 +134,7 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
     box.style.setProperty('--n', String(n));
     box.style.setProperty('--row', `${((w / n) * 5) / 8}px`);
     box.toggleAttribute('data-one', n === 1);
+    box.style.gridTemplateRows = map && n === 1 ? `${w * 0.86}px` : ''; // one column: the map is a little taller than a card
     fill();
   };
   new ResizeObserver(measure).observe(box);
@@ -151,7 +152,7 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
     .sort((a, b) => (rank.get(a.key) ?? 999) - (rank.get(b.key) ?? 999));
   const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); load.get(e.target)?.(); } }, { rootMargin: '400px' });
   const load = new Map<Element, () => void>();
-  box.replaceChildren(...items.map((it) => {
+  box.replaceChildren(...(map ? [map] : []), ...items.map((it) => {
     const a = document.createElement('a');
     a.href = it.href;
     a.className = `card ${size.get(it.key) ?? ''}`;

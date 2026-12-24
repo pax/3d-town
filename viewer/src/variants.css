@@ -88,7 +88,7 @@ html[data-ui] #town-list { grid-template-columns: repeat(auto-fill, minmax(168px
 /* ==== fourth round (owner): C, with half of the halo; one atlas for the start page and the picker ==== */
 html[data-ui=c] { --halo: rgb(255 255 255 / .75); }
 html[data-ui=c] #controls svg { filter: drop-shadow(0 0 .6px var(--halo)) drop-shadow(0 0 1.2px var(--halo)); }
-html[data-ui] #town-menu > :not(.atlas, #town-top), html[data-ui] #town-all { display: none !important; }
+html[data-ui] #town-menu > :not(.places, #town-top), html[data-ui] #town-all { display: none !important; }
 html[data-ui] #town-menu:not([hidden]) { display: block; padding: 0; background: var(--sheet); }
 html[data-ui] { --sheet: #b3b48d url(/contours.svg) 0 0 / 900px; }
 html.landing[data-ui] body { background: var(--sheet); }
@@ -157,21 +157,20 @@ html[data-ui] #controls button:is([aria-pressed=true], [aria-expanded=true])::af
 @media (max-width: 620px) { html[data-ui] #title { max-width: calc(100vw - 84px); } html[data-font] #town-btn { max-width: 100%; font-size: calc(24px * var(--tz)); text-align: left; } }
 
 /* ==== the country map, colour on hover, links under the title (owner, 2026-12-24) ==== */
-.country { position: relative; height: calc(100svh - 96px); min-height: 380px; overflow: hidden; }   /* the first row of cards shows below it */
-#town-menu .country { background: none; }
+.country { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: var(--sheet); }   /* the largest card of the atlas */
 .country svg { position: absolute; inset: 0; overflow: visible; }
 .country .edge path { fill: #6f6a4a; } .country .edge path:first-child { fill: #4d4a33; filter: drop-shadow(0 14px 12px rgb(40 36 18 / .5)); }
 .country .land { fill: #e9e1cb; } .country .counties { fill: none; stroke: #a89d7e; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .country :is(.pin, .pin-list a) { all: unset; box-sizing: border-box; cursor: pointer; color: #fff; }
-html[data-ui] .country .pin { position: absolute; color: #fff; width: var(--size); translate: -50% calc(var(--size) * -.8); display: flex; flex-direction: column; align-items: center; }
+html[data-ui] .country .pin, html[data-ui] #town-menu .country .pin { position: absolute; background: none; box-shadow: none; border: 0; padding: 0; color: #fff; width: var(--size); margin: calc(var(--size) * -.8) 0 0 calc(var(--size) / -2); display: flex; flex-direction: column; align-items: center; }
 .country .mini { position: relative; display: block; width: var(--size); height: calc(var(--size) * .8); transition: translate .25s, scale .25s; transform-origin: 50% 100%; }
 .country .mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 2px 2px rgb(60 48 24 / .45)); }
-.country b { margin-top: 1px; font: var(--tw) calc(16px * var(--tz))/1 var(--tf); letter-spacing: var(--tl); white-space: nowrap; color: #fff; -webkit-text-stroke: 2px rgb(0 0 0 / .5); paint-order: stroke fill; text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
+html[data-ui] .atlas .country b { position: relative; z-index: 2; margin-top: 1px; font: var(--tw) calc(15px * var(--tz))/1 var(--tf); letter-spacing: var(--tl); white-space: nowrap; color: #fff; -webkit-text-stroke: 2px rgb(0 0 0 / .5); paint-order: stroke fill; text-shadow: 0 1px 3px rgb(0 0 0 / .6); }
 .country b i { display: inline-block; margin-left: 5px; padding: 2px 5px 3px; background: #1f6335; font: 700 12px/1 system-ui, sans-serif; letter-spacing: 0; -webkit-text-stroke: 0; text-shadow: none; }
 .country [aria-current] b { color: #ffd9d2; } .country .pin[aria-current] .mini::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 60%; height: 10px; translate: -50% 0; border: 3px solid #c8322b; border-radius: 50%; }
 .country .pin:is(:hover, :focus-visible, [aria-expanded=true]) { z-index: 3; } .country .pin:is(:hover, :focus-visible, [aria-expanded=true]) .mini { scale: 1.22; translate: 0 -4px; }
 html[data-ui] .country :is(.pin, .pin-list a):focus-visible { outline: 3px solid #1f6335; outline-offset: 3px; }
-.pin-list { position: absolute; z-index: 5; display: grid; grid-template-columns: repeat(2, auto); gap: 2px; padding: 3px; background: #f4eedd; box-shadow: 0 8px 26px rgb(40 36 18 / .55); } .pin-list[hidden] { display: none; }
+.pin-list { position: absolute; z-index: 5; display: grid; grid-template-columns: repeat(2, auto); gap: 2px; padding: 3px; background: #f4eedd; box-shadow: 0 8px 26px rgb(40 36 18 / .55); } .pin-list[hidden] { display: none; } .pin-list a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 html[data-ui] .country .pin-list a { --size: 64px; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 14px 4px 8px; background: #b5ae98; } html[data-ui] .country .pin-list a:hover { background: #8d8a67; }
 :is(.atlas, .country) .col { opacity: 0; transition: opacity .35s, scale 7s linear, translate 7s linear; } :is(.atlas a, .country .pin, .pin-list a):is(:hover, :focus-visible) .col.in { opacity: 1; }
 .atlas a:is(:hover, :focus-visible) .col.in { scale: 1.12; translate: -1.6% 1.2%; }   /* a slow drift, like a camera that starts to move */
@@ -180,5 +179,5 @@ html[data-ui] #title { flex-wrap: wrap; row-gap: 0; }
 #scene-links { flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 0 5px; font: 600 14px/1.1 system-ui, sans-serif; }
 #scene-links a { padding: 6px 0; color: #fff; text-decoration: none; text-shadow: 0 0 2px #000, 0 1px 3px rgb(0 0 0 / .85), 0 0 9px rgb(0 0 0 / .5); } #scene-links a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 #scene-links span { color: #ffdf8a; font-weight: 500; text-shadow: 0 0 2px #000, 0 1px 3px rgb(0 0 0 / .85); }
-@media (max-width: 620px) { .country b { font-size: calc(12.5px * var(--tz)); } .country { height: min(100svh - 70px, 112vw); min-height: 0; } .pin-list { position: fixed; z-index: 95; inset: auto 0 0 !important; grid-template-columns: 1fr 1fr; max-height: 72svh; overflow-y: auto; overscroll-behavior: contain; } html[data-ui] .country .pin-list a { --size: 44px; min-height: 52px; gap: 6px; padding: 4px 6px; min-width: 0; } .country .pin-list b { white-space: normal; } #scene-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 14px; } #scene-links > * { flex: none; } #scene-links a { padding: 10px 0; } }
+@media (max-width: 620px) { html[data-ui] .atlas .country b { font-size: calc(11.5px * var(--tz)); } .pin-list { position: fixed; z-index: 95; inset: auto 0 0 !important; grid-template-columns: 1fr 1fr; max-height: 72svh; overflow-y: auto; overscroll-behavior: contain; } html[data-ui] .country .pin-list a { --size: 44px; min-height: 52px; gap: 6px; padding: 4px 6px; min-width: 0; } .country .pin-list b { white-space: normal; } #scene-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 14px; } #scene-links > * { flex: none; } #scene-links a { padding: 10px 0; } }
 @media (prefers-reduced-motion: reduce) { .atlas a .col.in, .country .mini { transition: none; scale: none !important; translate: none !important; } }
