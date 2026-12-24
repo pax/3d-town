@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TabletopCamera, type SceneExtent } from '../src/camera';
 import { decodeHash } from '../src/hash';
-import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, joinsOf, keptZoom, offsetOf, outsideBy, seamInset, shrink, switchHash, switchTo, warmFiles } from '../src/joined';
+import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, glideTarget, joinsOf, keptZoom, offsetOf, onEdge, outsideBy, screenDirection, seamInset, shrink, switchHash, switchTo, warmFiles } from '../src/joined';
 import type { Manifest, ViewState } from '../src/types';
 
 const port = { east: 793999.88, north: 298500.43, elevation: 0 };
@@ -136,5 +136,36 @@ describe('files that load early', () => {
   });
   it('takes no tile while the target is outside the scene', () => {
     expect(warmFiles(m, 10, -300)).toEqual(['buildings.json', 'routes.json']);
+  });
+});
+
+describe('the pill (brief 122)', () => {
+  const open = boxOf([5000, 15000]);
+  const north = boxOf([7000, 5000], 1000, -10000); // touches the north edge
+  const south = boxOf([9000, 15000], 3999.9, 14799.5); // 200 m of overlap
+
+  it('glides 400 m into the neighbour, at the point nearest to the view', () => {
+    expect(glideTarget(open, north, 200, -7000)).toEqual([200, -7900]);
+    expect(glideTarget(open, south, -2000, 7000)).toEqual([expect.closeTo(-100, 0), 7699.5]);
+    expect(outsideBy(open, ...glideTarget(open, south, 0, 0))).toBeGreaterThan(HYSTERESIS_M);
+  });
+  it('goes deeper when 400 m inside is still in the open scene', () => {
+    const overlap = boxOf(1000, 0, -700); // 300 m of it lie in the open square
+    const small = boxOf(1000);
+    expect(outsideBy(small, ...glideTarget(small, overlap, 0, -450))).toBeGreaterThan(HYSTERESIS_M);
+  });
+  it('turns the direction with the bearing and flattens it with the tilt', () => {
+    const at = (dx: number, dz: number, b: number, t: number): number[] => screenDirection(dx, dz, b, t).map((v) => Math.round(v * 100) / 100 + 0);
+    expect(at(0, -100, 0, 90)).toEqual([0, -100]); // north is up
+    expect(at(0, -100, 90, 90)).toEqual([-100, 0]); // looking east, north is left
+    expect(at(100, 0, 0, 90)).toEqual([100, 0]);
+    expect(at(0, 100, 0, 30)).toEqual([0, 50]);
+  });
+  it('puts the label on the edge of the free area', () => {
+    const area = { left: 0, top: 0, right: 400, bottom: 800 };
+    expect(onEdge(area, 100, 40, 0, -1)).toEqual([150, 0]);
+    expect(onEdge(area, 100, 40, 1, 0)).toEqual([300, 380]);
+    expect(onEdge(area, 100, 40, -1, 1)).toEqual([0, 530]);
+    expect(onEdge(area, 100, 40, 0, 0)).toEqual([150, 380]);
   });
 });

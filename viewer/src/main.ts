@@ -1742,6 +1742,22 @@ async function start(): Promise<void> {
   joined = createJoined({
     root, id: townId, manifest: m, scene, renderer, cam, extent, requestRender, log,
     load: loadNeighbour,
+    freeArea: () => {
+      const free = freeArea();
+      // the other cards and the message of a slow photo cover the map too
+      for (const id of ['route-card', 'pincard', 'join-wait']) {
+        const r = $(id).getBoundingClientRect();
+        if (!r.height) continue;
+        if (id === 'join-wait') free.top = Math.max(free.top, r.bottom);
+        else if (phoneLayout.matches) free.bottom = Math.min(free.bottom, r.top);
+        else free.left = Math.max(free.left, r.right + 8);
+      }
+      return free;
+    },
+    clearSelection: () => {
+      select(null);
+      selectRoute(null);
+    },
     list: () => menuReady.then(() => relatedState?.list ?? []),
     state: currentState,
     view: () => {

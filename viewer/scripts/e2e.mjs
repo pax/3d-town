@@ -1806,8 +1806,35 @@ try {
         await settle(page);
         const o = await other(page);
         check(`joined: ${id} is not loaded away from the edge`, o?.state === 'idle', JSON.stringify(o?.state));
+        check(`joined pill: none for ${id} away from the edge`, await page.locator(`.join-pill[data-join="${id}"]:visible`).count() === 0);
         check(`joined: offset of ${id}`, near(o.offset[0], dx, 0.01) && near(o.offset[1], dy, 0.01) && near(o.offset[2], dz, 0.01), JSON.stringify(o.offset));
         check(`joined: no console errors (${id}, away)`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+      // the pill (brief 122): it shows near the edge, clear of the controls, and a click or a tap goes there
+      for (const [label, options] of [['desktop', {}], ['phone, reduced motion', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }]]) {
+        const { context, page, errors } = await openView(browser, url, hash(edge - side * 700), options);
+        await ready(page).catch(() => {});
+        const pill = page.locator(`.join-pill[data-join="${id}"]`);
+        await pill.waitFor({ timeout: 120000 });
+        await ready(page);
+        await settle(page);
+        const seen = await page.evaluate((i) => {
+          const p = document.querySelector(`.join-pill[data-join="${i}"]`);
+          const r = p.getBoundingClientRect();
+          const over = ['controls', 'town-btn', 'credit-line'].filter((k) => { const q = document.getElementById(k).getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+          return { label: p.getAttribute('aria-label'), state: p.dataset.state, over, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, hit: p.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), n: document.querySelectorAll(`.join-pill[data-join="${i}"]`).length };
+        }, id);
+        check(`joined pill (${label}): one button "Mergi la ${there.name}", ready`, seen.n === 1 && seen.label === `Mergi la ${there.name}` && seen.state === 'ready', JSON.stringify(seen));
+        check(`joined pill (${label}): inside the window, on top, clear of the controls, the name and the credit`, seen.inside && seen.hit && seen.over.length === 0, JSON.stringify(seen));
+        const before = await state(page);
+        if (options.hasTouch) await pill.tap();
+        else await pill.click();
+        const s = await arrived(page, id);
+        const [, nb] = en(there, s);
+        const inside = side * (manifest.origin.north - edge - nb);
+        check(`joined pill (${label}): goes to ${id}, about 400 m inside, same bearing, tilt, zoom`, s.town === id && inside > 150 && inside < 800 && near(s.bearing, before.bearing, 0.1) && near(s.tilt, before.tilt, 0.1) && near(s.zoom, before.zoom, 0.002), `${inside.toFixed(0)} m ${JSON.stringify(s)}`);
+        check(`joined pill (${label}): no console errors (${id})`, errors.length === 0, errors.join(' | '));
         await context.close();
       }
       // cross the edge and come back

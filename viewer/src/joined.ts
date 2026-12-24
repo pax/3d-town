@@ -13,6 +13,10 @@ export const NEAR_M = 500;
 export const HYSTERESIS_M = 150;
 /** The camera target must come this near (metres) to a neighbour before the files of its page load early. */
 export const WARM_M = 600;
+/** The pill that points to a neighbour shows when the view comes this near (metres) to its box (brief 122). */
+export const PILL_M = 1000;
+/** A click on the pill glides to this far (metres) inside the neighbour. */
+const GLIDE_INSIDE_M = 400;
 /** The view must rest this long before a change of the open scene. */
 const REST_MS = 450;
 const STILL_KEY = 'joined-still';
@@ -69,6 +73,32 @@ export function boxesTouch(a: Box, b: Box, margin = 0): boolean {
 export function switchTo<T extends { box: Box }>(open: Box, others: readonly T[], x: number, z: number): T | null {
   if (outsideBy(open, x, z) <= HYSTERESIS_M) return null;
   return others.find((o) => outsideBy(o.box, x, z) === 0) ?? null;
+}
+
+/** The point that a click on the pill glides to: the point of the neighbour nearest to (x, z), `GLIDE_INSIDE_M` inside it, and far enough outside the open scene for the change. */
+export function glideTarget(open: Box, to: Box, x: number, z: number): [number, number] {
+  const max = Math.min(to[2] - to[0], to[3] - to[1]) / 2;
+  let p: [number, number] = [x, z];
+  for (let m = GLIDE_INSIDE_M; ; m += 200) {
+    const [x0, z0, x1, z1] = shrink(to, Math.min(m, max));
+    p = [Math.min(Math.max(x, x0), x1), Math.min(Math.max(z, z0), z1)];
+    if (outsideBy(open, p[0], p[1]) > HYSTERESIS_M || m >= max) return p;
+  }
+}
+
+/** The direction on screen (x right, y down, any length) of the ground vector (dx, dz). */
+export function screenDirection(dx: number, dz: number, bearing: number, tilt: number): [number, number] {
+  const b = (bearing * Math.PI) / 180;
+  return [dx * Math.cos(b) + dz * Math.sin(b), -(dx * Math.sin(b) - dz * Math.cos(b)) * Math.sin((tilt * Math.PI) / 180)];
+}
+
+/** Top left corner of a label of size w x h on the edge of the area, in the direction (dx, dy) from its middle. */
+export function onEdge(area: { left: number; top: number; right: number; bottom: number }, w: number, h: number, dx: number, dy: number): [number, number] {
+  const hx = Math.max(0, (area.right - area.left - w) / 2);
+  const hy = Math.max(0, (area.bottom - area.top - h) / 2);
+  const k = Math.min(dx ? hx / Math.abs(dx) : Infinity, dy ? hy / Math.abs(dy) : Infinity);
+  const t = Number.isFinite(k) ? k : 0;
+  return [(area.left + area.right - w) / 2 + dx * t, (area.top + area.bottom - h) / 2 + dy * t];
 }
 
 /**
@@ -141,6 +171,10 @@ export interface JoinedDeps {
   /** The ground photo of the open scene is on the ground (brief 120). False before the first view and when the visitor turned it off. */
   photoOn: () => boolean;
   requestRender: () => void;
+  /** The part of the window that no control, card or credit line covers (client px). */
+  freeArea: () => { left: number; top: number; right: number; bottom: number };
+  /** Close the open card: it blocks the change, and the visitor asked to go. */
+  clearSelection: () => void;
   /** `loadNeighbour` of town.ts. */
   load: typeof loadNeighbour;
   /** Draw now: the still is read from the canvas in the same task. */
@@ -160,6 +194,8 @@ interface Other {
   photo: 'none' | 'loading' | 'ready' | 'failed';
   /** Files that were asked for early. */
   warm: Set<string>;
+  job: Promise<void> | null;
+  pill: HTMLButtonElement | null;
 }
 
 export function createJoined(dep: JoinedDeps) {
@@ -189,15 +225,18 @@ export function createJoined(dep: JoinedDeps) {
         const frame = frameOf(manifest);
         if (!frame || manifest.schema !== 2 || !manifest.tiles || !manifest.files.overview) continue;
         const offset = offsetOf({ ...me, east: me.east, north: me.north }, { ...manifest.origin!, east: frame.east, north: frame.north });
-        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set() });
+        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set(), job: null, pill: null });
       } catch (e) {
         dep.log('join manifest', id, e);
       }
     }
   }
 
-  async function load(o: Other): Promise<void> {
-    if (o.state !== 'idle') return;
+  function load(o: Other): Promise<void> {
+    return (o.job ??= loadNow(o));
+  }
+
+  async function loadNow(o: Other): Promise<void> {
     o.state = 'loading';
     pending++;
     try {
@@ -211,6 +250,7 @@ export function createJoined(dep: JoinedDeps) {
       o.scene = n;
       o.state = 'ready';
       widen(o);
+      pills();
       dep.renderer.shadowMap.needsUpdate = true;
       dep.requestRender();
       dep.log('join ready', o.id, o.offset);
@@ -261,11 +301,72 @@ export function createJoined(dep: JoinedDeps) {
     }
   }
 
+  function makePill(o: Other): HTMLButtonElement {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'join-pill';
+    b.dataset.join = o.id;
+    b.setAttribute('aria-label', `Mergi la ${o.manifest.name}`);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 20l-8-4-8 4z" fill="currentColor"/></svg><span></span><i aria-hidden="true"></i>';
+    b.querySelector('span')!.textContent = o.manifest.name;
+    b.addEventListener('click', () => void go(o));
+    document.body.append(b);
+    return b;
+  }
+
+  /** Brief 122: one pill for each neighbour near the view that is not under the view centre, at the screen edge in its direction. */
+  function pills(): void {
+    const view = dep.view();
+    const v = dep.cam.view;
+    const away = outsideBy(own, v.cx, v.cz) > 0;
+    let area: ReturnType<JoinedDeps['freeArea']> | null = null;
+    for (const o of others) {
+      const show = o.state !== 'failed' && boxesTouch(view, o.box, PILL_M) && !(away && outsideBy(o.box, v.cx, v.cz) === 0);
+      if (!show) {
+        if (o.pill) o.pill.hidden = true;
+        continue;
+      }
+      const b = (o.pill ??= makePill(o));
+      b.hidden = false;
+      const { state } = o;
+      if (b.dataset.state !== state) {
+        b.dataset.state = state;
+        b.setAttribute('aria-busy', String(state === 'loading'));
+      }
+      const [tx, tz] = glideTarget(own, o.box, v.cx, v.cz);
+      const [dx, dy] = screenDirection(tx - v.cx, tz - v.cz, v.bearing, v.tilt);
+      (b.firstElementChild as SVGElement).style.rotate = `${Math.round((Math.atan2(dx, -dy) * 180) / Math.PI)}deg`;
+      if (!area) {
+        const free = dep.freeArea();
+        area = { left: free.left + 8, top: free.top + 4, right: free.right, bottom: free.bottom - 8 };
+      }
+      const [left, top] = onEdge(area, b.offsetWidth, b.offsetHeight, dx, dy);
+      b.style.translate = `${Math.round(left)}px ${Math.round(top)}px`;
+    }
+  }
+
+  /** A click on a pill: load the neighbour, then glide into it. The normal change follows. A move of the visitor during the load cancels the glide. */
+  async function go(o: Other): Promise<void> {
+    dep.clearSelection();
+    const from = { ...dep.cam.view };
+    const job = load(o);
+    pills();
+    await job;
+    const v = dep.cam.view;
+    if (o.state !== 'ready' || v.cx !== from.cx || v.cz !== from.cz) return pills();
+    const [cx, cz] = glideTarget(own, o.box, v.cx, v.cz);
+    // the other scene may not show a view this wide: zoom in until it can, or no change would follow
+    const zoom = here ? Math.max(v.zoom, (o.frame.zoomMin * here.frame) / o.frame.frame) : v.zoom;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dep.cam.set({ cx, cz, zoom });
+    else dep.cam.animateTo({ cx, cz, zoom }, 800);
+  }
+
   /** Load what the view comes near, then look for a change of the open scene. */
   function consider(): void {
     const view = dep.view();
     for (const o of others) if (o.state === 'idle' && boxesTouch(view, o.box, NEAR_M)) void load(o).then(() => warm(o));
     others.forEach(warm);
+    pills();
     clearTimeout(timer);
     timer = window.setTimeout(change, REST_MS);
   }
@@ -333,6 +434,8 @@ export function createJoined(dep: JoinedDeps) {
     },
     /** Before each frame: the margin under the open scene follows the zoom. */
     frame(): void {
+      if (!others.length) return;
+      pills();
       if (!others.some((o) => o.scene)) return;
       const clip = clipOutside(shrink(own, seamInset(dep.cam.metresPerPixel(), dep.cam.view.tilt)));
       for (const o of others) o.scene?.setClip(clip);
