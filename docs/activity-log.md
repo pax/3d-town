@@ -485,6 +485,12 @@
 - **Hard:** the first version of the hidden photo layer broke the placement tool (`?place=photos`); the full e2e run found it. Two sessions of pictures failed because a source edit reloaded the dev server during the render: do not edit the source while a render runs.
 - **Decided:** the owner chose each point of the design in seven rounds. The four other title fonts stay in the repository behind `?fonts=1`. The viewpoints of a town have no place on the page now. `brasov-mtb` stays: the site is behind a password and the circle is closed (owner). Bran: the scale is ±10 %, and the licence of the source video is not checked.
 
+### 2026-12-24 — A country map as the first screen, one card for each place, signs with diacritics (overseer; brief 130 by Sonnet)
+
+- **Done:** the start page and the picker open with a tilted map of Romania (borders from OSM, `src/country.json`) with one miniature landmark for each place, cut out of its own scene (`scripts/atlas-icons.mjs`). Pins that would cover each other share one pin with a list. Below it are the cards: `src/places.ts` gathers the parts of Brașov, Constanța, Suceava, Făgăraș and Râșnov, so 49 cards became 33. The parts and up to three places within 70 km are small links under the title of each map. Cards and pins get their colour on hover, with a slow drift; the colour pictures (904 KB for all) load on hover only. Cards are 100 % clay, maps open in Rețea, the login label is 3DRO (live). BRAȘOV and RÂȘNOV have Ș and Â.
+- **Decided:** `constanta-port` is "Constanța": it holds every building and landmark of the small scene. Brașov stays in several scenes: the large ones have no landmark models (backlog). The county grid of the owner's example was not built: 33 places lie in few counties, and the landmarks say more than squares.
+- **Hard:** `all: unset` under `html[data-ui]` was stronger than the pin rule and threw all pins to the left edge.
+
 ### 2026-12-24 — Orthophoto on in all towns, kept settings, a faster start page (overseer; brief 129 by Sonnet)
 
 - **Done:** 25 more towns have `ortho.webp` (brief 129). The viewer opens each scene that has a photo with it on, at 66 % and saturation 66 % (owner); it loads after the map. `viewer/src/prefs.ts` keeps photo, look and display switches in the browser, from town to town. The start page draws its cards from data in the build, before any request; card pictures are 75 % clay and 25 % colour at half saturation, in AVIF (49 pictures, 915 KB).
