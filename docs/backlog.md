@@ -78,7 +78,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [~] (3d-worker-2312, 2026-12-24, brief-132) Landmarks for Sinaia, Alba Iulia and the station of Constanța. Order of the owner: details before more land.
 - [ ] Brief 133: landmarks for Oradea, Timișoara, Baia Mare, Ploiești.
 - [ ] Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu (owner, 2026-12-24).
-- [ ] Waits for owner: brief 135, Yogyakarta, from south of Prawirotaman to north of UGM (owner, 2026-12-24). Needs a yes for the downloads: OSM Java 901 MB, terrain 46 MB, and Google Open Buildings heights (from which machine?).
+- [ ] Brief 135: Yogyakarta, from south of Prawirotaman to north of UGM (owner, 2026-12-24). Inputs are here, heights measured (99 % of the outlines, median error 1.5 m against floor counts). Open: 75,567 buildings in 3 x 7 km, three times the largest scene.
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
 - [ ] Constanța: `constanta-port` ("Constanța") has all 710 buildings and 8 landmarks of `constanta`. When the owner likes the one scene, redirect the old links and drop the small one.
