@@ -18,6 +18,8 @@
   {"id": "timisoara", "name": "Timișoara"},
   {"id": "ploiesti", "name": "Ploiești"},
   {"id": "craiova", "name": "Craiova"},
+  {"id": "sinaia", "name": "Sinaia", "draft": true, "related": ["bucegi"]},
+  {"id": "baia-mare", "name": "Baia Mare", "draft": true},
   {"id": "herculane", "name": "Băile Herculane"},
   {"id": "braila", "name": "Brăila"},
   {"id": "galati", "name": "Galați"},

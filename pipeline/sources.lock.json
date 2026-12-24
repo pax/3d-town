@@ -716,6 +716,21 @@
       46.227419
     ]
   },
+  "gedtm30_sinaia_window.tif": {
+    "bytes": 12197,
+    "date": "2026-12-24",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "aaeea4d4de25b9e35f559bf8787e012683a8456e0a4ea4a343193470b9df0d0e",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.533046,
+      45.346755,
+      25.556178,
+      45.363064
+    ]
+  },
   "gedtm30_sona_window.tif": {
     "bytes": 9236,
     "date": "2026-12-22",
@@ -6610,6 +6625,78 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=483268.00,523622.00,484868.00,525222.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sinaia-p0_0.png": {
+    "bbox_epsg3844": [
+      541736.0,
+      428355.0,
+      542786.0,
+      429405.0
+    ],
+    "bytes": 6834860,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "c787e25e401f70036eeda4fc383c0e820017c899d76155f266fb337d6c85c07e",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541736.00,428355.00,542786.00,429405.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sinaia-p0_1.png": {
+    "bbox_epsg3844": [
+      542786.0,
+      428355.0,
+      543836.0,
+      429405.0
+    ],
+    "bytes": 6992902,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "9ab52d02ddb27f96a020281a98b1d5b2241a59a5131ad0e045fc1e8af25ea1bf",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=542786.00,428355.00,543836.00,429405.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sinaia-p1_0.png": {
+    "bbox_epsg3844": [
+      541736.0,
+      427305.0,
+      542786.0,
+      428355.0
+    ],
+    "bytes": 6917864,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "54e20a1547043cfc4cced7a7b2563f2a0677559f8e8ae9fe31ac6c0169e6f210",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=541736.00,427305.00,542786.00,428355.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-sinaia-p1_1.png": {
+    "bbox_epsg3844": [
+      542786.0,
+      427305.0,
+      543836.0,
+      428355.0
+    ],
+    "bytes": 6943281,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "6d1f63258d811f864e97dfc5f246c478d7f35f450aba9ef69438d18a62652b47",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=542786.00,427305.00,543836.00,428355.00&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-sona-p0_0.png": {
     "bbox_epsg3844": [

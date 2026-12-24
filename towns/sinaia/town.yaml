@@ -1,0 +1,70 @@
+id: sinaia
+name: Sinaia
+# South of the Casino and east of Peleș: Castelul Peleș (north-west) and the town hall (south) both fit (report 126).
+# 2000 m holds more of the town, but it fails check T1 by 0.3 m (GLO-30 carries the forest canopy; report 126).
+centre: {lon: 25.54461, lat: 45.35491}
+size_m: 1500         # 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # the valley sides are wooded; Peleș stands in the forest
+eubucco_region: RO31   # Prahova county
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks north-west: the monastery and the town in front, Peleș in the forest behind.
+home_camera: {bearing: 310, tilt: 30, zoom: 1.4, target: [0, -380]}
+thumb_camera: {bearing: 295, tilt: 30, zoom: 3.2, cx: -150, cz: -560}   # Castelul Peleș with the forest
+views:
+  - {id: peles, name: "Castelul Peleș", bearing: 290, tilt: 35, zoom: 3.8, cx: -150, cz: -565}
+  - {id: manastire, name: "Mănăstirea Sinaia", bearing: 0, tilt: 35, zoom: 4.0, cx: 380, cz: -55}
+  - {id: cazino, name: "Cazinoul și parcul", bearing: 330, tilt: 40, zoom: 3.0, cx: 620, cz: 20}
+  - {id: gara, name: "Gara", bearing: 60, tilt: 35, zoom: 3.5, cx: 640, cz: 250}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 76.0 %, under 90 % (measured, report 126)
+eubucco_fill: true       # 12.0 % of the EUBUCCO area has no OSM building (measured, report 126)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Machine outlines that are no building (reviewed against the pinned orthophoto, all 143 fill outlines; report 126).
+eubucco_fill_skip:
+  ids:
+    "53a2524c6f444129-0": "forest, no roof (2070 m2)"
+    "8249403ea6b94da3-0": "forest, no roof (1422 m2)"
+    "8b65a3c84d174b07-0": "tents and a playground in the park"
+    "71f65d60305f4b70-0": "open ground beside the railway"
+    "857f96d5de7348ee-2": "bare soil of a building site"
+    "15303e8307434248-0": "a sports court"
+    "128eb8929bb24bb0-0": "grass in the rail yard"
+    "857f96d5de7348ee-1": "bare soil of a building site"
+    "3d983897aa094c16-0": "grass in the rail yard"
+    "8fd6b90372a445bf-0": "grass in the rail yard"
+    "230672a6a15f4f05-0": "trees"
+    "ddd524caa30b4cd5-0": "a terrace with a fountain at Peleș"
+    "cb369898512d4847-0": "a station platform"
+    "857f96d5de7348ee-0": "bare soil of a building site"
+    "ecaab309afa14a91-0": "shadow beside a tall building"
+    "0a37e9e1bb5c4afd-0": "trees"
+    "30b984b42b484c20-0": "road under trees"
+    "a11c076ad16746eb-0": "a paved viewpoint"
+    "c28f6a98fc444f7f-0": "bare ground"
+    "7a71f872a42e4cf4-0": "grass"
+    "78623f5ec1fd4574-0": "a car park and a fence"
+    "e6baf7ff66d74773-0": "parked buses"
+    "22dad92cb1314adf-0": "a lawn"
+    "1c5c13d79aa14bfb-0": "grass and shadow"
+    "746d40019c164d3d-0": "a car park"
+    "280b379042d34e93-0": "trees"
+    "8fc4b83272e14073-0": "trees"
+    "823b96bf78094324-0": "road under trees"
+    "51b5a5a0f6594adf-0": "trees"
+    "265820ac1f5a4a54-0": "grass"
+    "cc317b2eb99340a4-0": "bare ground"
+    "575f0f6bf9bf4f4e-0": "trees"
+    "f3132d246eff4eaf-0": "a paved square"
+    "25ed18180ae74fcf-0": "railway tracks"
+    "81a68b01f384407b-0": "the Peleș garden"
+    "951d17367bb54902-0": "bushes"
+    "f1bd91d1b3b2425d-0": "railway tracks"
+    "6a93c82ca0c24642-0": "a road"
+    "5c89c2a292674b64-0": "railway tracks"
+    "f23d6c87702147f2-0": "a path at Peleș"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true}
