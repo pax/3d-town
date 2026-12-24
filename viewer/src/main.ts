@@ -769,7 +769,7 @@ async function start(): Promise<void> {
     return {
       left: shown && !phoneLayout.matches ? rect.right + 8 : 0,
       right: $('controls').getBoundingClientRect().left - 8,
-      top: $('town-btn').getBoundingClientRect().bottom + 4,
+      top: Math.max($('town-btn').getBoundingClientRect().bottom, document.getElementById('scene-links')?.getBoundingClientRect().bottom ?? 0) + 4,
       bottom: shown && phoneLayout.matches ? rect.top : $('credit-line').getBoundingClientRect().top,
     };
   }

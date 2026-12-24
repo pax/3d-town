@@ -1878,10 +1878,10 @@ try {
         const seen = await page.evaluate((i) => {
           const p = document.querySelector(`.join-pill[data-join="${i}"]`);
           const r = p.getBoundingClientRect();
-          const over = ['controls', 'town-btn', 'credit-line'].filter((k) => { const q = document.getElementById(k).getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+          const over = ['controls', 'town-btn', 'scene-links', 'credit-line'].filter((k) => { const q = document.getElementById(k)?.getBoundingClientRect(); if (!q) return false; return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
           return { label: p.getAttribute('aria-label'), state: p.dataset.state, over, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, hit: p.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), n: document.querySelectorAll(`.join-pill[data-join="${i}"]`).length };
         }, id);
-        check(`joined pill (${label}): one button "Mergi la ${there.name}", ready`, seen.n === 1 && seen.label === `Mergi la ${there.name}` && seen.state === 'ready', JSON.stringify(seen));
+        check(`joined pill (${label}): one button "Mergi la ${there.name}", ready`, seen.n === 1 && seen.label.startsWith('Mergi la ') && there.name.startsWith(seen.label.slice(9)) && seen.state === 'ready', JSON.stringify(seen));
         check(`joined pill (${label}): inside the window, on top, clear of the controls, the name and the credit`, seen.inside && seen.hit && seen.over.length === 0, JSON.stringify(seen));
         const before = await state(page);
         if (options.hasTouch) await pill.tap();

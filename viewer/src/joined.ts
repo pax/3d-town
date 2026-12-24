@@ -3,6 +3,7 @@
 import { Vector3, type Mesh, type Object3D, type Raycaster, type Scene, type WebGLRenderer } from 'three';
 import type { Box, SceneExtent, TabletopCamera } from './camera';
 import { ZOOM_MAX, decodeHash, encodeHash, readKey, withKey } from './hash';
+import { placeName } from './places';
 import { frameOf, type IndexEntry, type SceneFrame } from './related';
 import type { Neighbour, loadNeighbour } from './town'; // types only: the unit tests load this file without a page
 import { sceneSides, type BuildingsFile, type Look, type Manifest, type ViewState } from './types';
@@ -331,9 +332,9 @@ export function createJoined(dep: JoinedDeps) {
     b.type = 'button';
     b.className = 'join-pill';
     b.dataset.join = o.id;
-    b.setAttribute('aria-label', `Mergi la ${o.manifest.name}`);
+    b.setAttribute('aria-label', `Mergi la ${placeName(o.id, o.manifest.name)}`);
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 20l-8-4-8 4z" fill="currentColor"/></svg><span></span><i aria-hidden="true"></i>';
-    b.querySelector('span')!.textContent = o.manifest.name;
+    b.querySelector('span')!.textContent = placeName(o.id, o.manifest.name);
     b.addEventListener('click', () => void go(o));
     document.body.append(b);
     return b;
@@ -430,7 +431,7 @@ export function createJoined(dep: JoinedDeps) {
     try {
       dep.renderNow();
       const img = dep.renderer.domElement.toDataURL('image/jpeg', 0.92);
-      sessionStorage.setItem(STILL_KEY, JSON.stringify({ hash, t0, name: to.manifest.name, img, open }));
+      sessionStorage.setItem(STILL_KEY, JSON.stringify({ hash, t0, name: placeName(to.id, to.manifest.name), img, open }));
     } catch (e) {
       dep.log('no still', e); // no storage or a full one: the change has no still
     }
