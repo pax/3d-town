@@ -452,6 +452,12 @@
 - **Measured:** the source pixels are identical in the overlaps. A white balance for each image would give a step of about 4 % and 17 % (computed). Change of the open scene 0.6 to 1.1 s on localhost, 0.9 to 1.7 s on 20 Mbit/s. Photo 2.36 MB (Mamaia) and 1.07 MB (Petromidia).
 - **Decided:** a fixed gain (the gain of the port), not a new port release. Cost: Petromidia is darker than with its own balance. A touch device does not load the neighbour photo: two photos take about 280 MB of graphics memory (computed). Cost: the hard line stays on phones.
 
+### 2026-12-24 — Brief 124: seven landmarks in four towns (Sonnet; overseer reviewed and merged)
+
+- **Done:** Palatul Navigației and Precista (Galați), the Greek church and the Filotti theatre (Brăila), Vártemplom and the Székely museum (Sfântu Gheorghe), Mikó castle (Miercurea Ciuc). 622 to 1,655 triangles each. e2e 214, 200, 197 and 212 passed. Releases linked from `work/brief-124/release`; not uploaded.
+- **Hard:** Commons had no usable outside photo for three buildings. `test_brasov_build_is_valid_and_stable` failed once under load, then passed alone and again on the merged code (367 passed, 30 skipped in the landmark selection). The cause is not known.
+- **Decided:** one new piece type, `frustum`, for a sloped roof on an irregular plan; no new generator. The bell tower is part of the Vártemplom model; the cost is one building record less. Heights are from photo proportions, ±15 to 25 %.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
