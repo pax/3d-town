@@ -1,3 +1,11 @@
 {
-  "way/208571660": {"roof_colour": "#77808a", "note": "Biserica Domnească: grey metal roof on the pinned orthophoto (report 125)"}
+ "way/208571660": {
+  "roof_colour": "#77808a",
+  "note": "Biserica Domnească: grey metal roof on the pinned orthophoto (report 125)"
+ },
+ "way/208737523": {
+  "height_m": 28.0,
+  "eave_m": 28.0,
+  "note": "Google Earth screenshots by the owner, 2026-12-24: block of 9 to 10 storeys west of the town hall (EUBUCCO 18.4 m). Height = storeys x 3 m, about 15 % error. Remove this entry to remove the Google-derived value."
+ }
 }
