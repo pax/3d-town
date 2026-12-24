@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { TabletopCamera, type SceneExtent } from '../src/camera';
 import { decodeHash } from '../src/hash';
-import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, joinsOf, keptZoom, offsetOf, outsideBy, seamInset, shrink, switchHash, switchTo } from '../src/joined';
-import type { ViewState } from '../src/types';
+import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, joinsOf, keptZoom, offsetOf, outsideBy, seamInset, shrink, switchHash, switchTo, warmFiles } from '../src/joined';
+import type { Manifest, ViewState } from '../src/types';
 
 const port = { east: 793999.88, north: 298500.43, elevation: 0 };
 const mamaia = { east: 789999.98, north: 313299.96, elevation: 0 };
@@ -125,5 +125,16 @@ describe('camera limits with a joined box', () => {
     expect([cam.view.cx, cam.view.cz]).toEqual([300, 100]);
     cam.set({ cx: -200, cz: 0 });
     expect([cam.view.cx, cam.view.cz]).toEqual([-100, 0]);
+  });
+});
+
+describe('files that load early', () => {
+  const tile = (id: string, x: number) => ({ id, i: 0, j: 0, bounds: [x, 0, x + 500, 500] as [number, number, number, number], path: `tiles/${id}.glb`, bytes: 1 });
+  const m = { files: { buildings: { path: 'buildings.json' }, routes: { path: 'routes.json' } }, tiles: { tile_m: 500, grid: [2, 1], list: [tile('a', -500), tile('b', 0)] } } as unknown as Manifest;
+  it('takes the data files, and the tile under the target', () => {
+    expect(warmFiles(m, 10, 10)).toEqual(['buildings.json', 'routes.json', 'tiles/b.glb']);
+  });
+  it('takes no tile while the target is outside the scene', () => {
+    expect(warmFiles(m, 10, -300)).toEqual(['buildings.json', 'routes.json']);
   });
 });

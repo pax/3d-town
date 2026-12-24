@@ -36,6 +36,8 @@ import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFram
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
 import './style.css';
 
+/** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
+const ARRIVAL_WAIT_MS = 1500;
 const ORTHO_FADE_MS = 700; // the ground photo comes in over this time
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -573,6 +575,7 @@ async function start(): Promise<void> {
     firstViewTimer = window.setTimeout(() => (settleTimer !== 0 || !town.tiles?.idle ? armFirstView() : (firstViewLoaded(), (firstViewTimer = window.setTimeout(endFirstView, FIRST_VIEW_IDLE_MS)))), 250);
   };
   let lateLoads: Promise<unknown> | null = null;
+  let joinsIn: Promise<unknown> = Promise.resolve(); // the neighbours that the first view shows
   const endFirstView = (): void => {
     if (lateLoads) return;
     firstView = false;
@@ -580,7 +583,7 @@ async function start(): Promise<void> {
     clearTimeout(firstViewTimer);
     log('first view over');
     void infoCard.load();
-    lateLoads = Promise.allSettled([layersCtl.load(), photosCtl.load(), joined!.start()]);
+    lateLoads = Promise.allSettled([layersCtl.load(), photosCtl.load(), (joinsIn = joined!.start())]);
     scheduleSettle(); // the tiles that the budget held back load now
   };
   for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const) window.addEventListener(ev, endFirstView, { once: true, passive: true });
@@ -1201,24 +1204,32 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
   }
+  /** The message "Se încarcă ortofotoplanul…" (index.html, style.css): it shows after 0.6 s, and not over the message of a scene change. */
+  const photoWait = (on: boolean): void => void document.documentElement.classList.toggle('photo-wait', on);
   /** The layer "Ortofoto" (brief T07 part C): the ground photo, loaded on first use. */
   let orthoLoad: Promise<void> | null = null;
   async function applyOrtho(on: boolean): Promise<void> {
     const file = m.files.ortho;
     if (!file) return;
     orthoBox.checked = on;
-    if (!on) orthoReady = false;
+    if (!on) {
+      orthoReady = false;
+      photoWait(false);
+    }
     applyFx();
     syncLayerState();
     scheduleHash();
     if (on) {
       await firstViewDone;      // the map first, then the photo
       if (!orthoBox.checked) return;
+      if (!orthoReady) photoWait(true);
       const [x0, y0, x1, y1] = file.box ?? [-sceneW / 2, -sceneD / 2, sceneW / 2, sceneD / 2]; // local box (y north): scene z = -north
       orthoLoad ??= loadOrtho(`${root}${townId}/${file.path}?v=${encodeURIComponent(m.built)}`, [x0!, -y1!, x1!, -y0!]);
       try {
         await orthoLoad;
+        photoWait(false);
       } catch (e) {
+        photoWait(false);
         console.error('ortho:', e);
         orthoLoad = null;
         orthoBox.checked = false;
@@ -1989,6 +2000,7 @@ async function start(): Promise<void> {
 
   if (arrival) {
     // The still goes when this page shows the same picture: the neighbour, the layers, the tiles and the photo are in.
+    // A slow connection does not wait for that: after ARRIVAL_WAIT_MS the first tile and the neighbour are enough, and the map can be used while the rest comes in.
     let gone = false;
     const fade = (why: string): void => {
       if (gone) return;
@@ -2000,6 +2012,11 @@ async function start(): Promise<void> {
     };
     for (const ev of ['pointerdown', 'wheel', 'keydown'] as const) window.addEventListener(ev, () => fade('input'), { once: true, passive: true });
     setTimeout(() => fade('timeout'), 10_000);
+    void joinsIn.then(async () => {
+      await new Promise((r) => setTimeout(r, Math.max(0, arrival.t0 + ARRIVAL_WAIT_MS - Date.now())));
+      requestRender();
+      requestAnimationFrame(() => requestAnimationFrame(() => fade('map')));
+    });
     void Promise.resolve(lateLoads).then(async () => {
       const same = (): boolean => quiet() && (!state.ortho || (orthoReady && !town.tiles?.photosPending));
       while (!gone && !same()) await new Promise((r) => setTimeout(r, 30));

@@ -11,6 +11,8 @@ import { sceneSides, type Look, type Manifest, type ViewState } from './types';
 export const NEAR_M = 500;
 /** The camera target must be this far (metres) outside the open scene before the neighbour becomes the open scene. */
 export const HYSTERESIS_M = 150;
+/** The camera target must come this near (metres) to a neighbour before the files of its page load early. */
+export const WARM_M = 600;
 /** The view must rest this long before a change of the open scene. */
 const REST_MS = 450;
 const STILL_KEY = 'joined-still';
@@ -67,6 +69,15 @@ export function boxesTouch(a: Box, b: Box, margin = 0): boolean {
 export function switchTo<T extends { box: Box }>(open: Box, others: readonly T[], x: number, z: number): T | null {
   if (outsideBy(open, x, z) <= HYSTERESIS_M) return null;
   return others.find((o) => outsideBy(o.box, x, z) === 0) ?? null;
+}
+
+/**
+ * The files that the page of a neighbour reads before its first picture and that the join has not read yet, for a target at (x, z) in the frame
+ * of the neighbour. The tile under the target goes along only when the target is inside the scene: before that, another tile can become the first one.
+ */
+export function warmFiles(m: Manifest, x: number, z: number): string[] {
+  const tile = m.tiles?.list.find(({ bounds: [x0, z0, x1, z1] }) => x >= x0 && x < x1 && z >= z0 && z < z1);
+  return [m.files.buildings, m.files.routes, m.files.places, tile].flatMap((f) => (f ? [f.path] : []));
 }
 
 /** The zoom that keeps the ground width on screen, or null when the other scene cannot show that width. */
@@ -147,6 +158,8 @@ interface Other {
   state: 'idle' | 'loading' | 'ready' | 'failed';
   scene: Neighbour | null;
   photo: 'none' | 'loading' | 'ready' | 'failed';
+  /** Files that were asked for early. */
+  warm: Set<string>;
 }
 
 export function createJoined(dep: JoinedDeps) {
@@ -176,7 +189,7 @@ export function createJoined(dep: JoinedDeps) {
         const frame = frameOf(manifest);
         if (!frame || manifest.schema !== 2 || !manifest.tiles || !manifest.files.overview) continue;
         const offset = offsetOf({ ...me, east: me.east, north: me.north }, { ...manifest.origin!, east: frame.east, north: frame.north });
-        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none' });
+        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set() });
       } catch (e) {
         dep.log('join manifest', id, e);
       }
@@ -236,10 +249,23 @@ export function createJoined(dep: JoinedDeps) {
     dep.cam.resize(dep.cam.width, dep.cam.height); // apply the new planes; the view does not change, so the link is not written
   }
 
+  /** Read the files of the next page into the browser cache, with the same addresses. A failure or a browser without a cache costs nothing: the page reads them again. */
+  function warm(o: Other): void {
+    const v = dep.cam.view;
+    if (o.state !== 'ready' || outsideBy(o.box, v.cx, v.cz) > WARM_M) return;
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    for (const path of warmFiles(o.manifest, v.cx - o.offset[0], v.cz - o.offset[2])) {
+      if (o.warm.has(path)) continue;
+      o.warm.add(path);
+      fetch(`${dep.root}${o.id}/${path}?v=${encodeURIComponent(o.manifest.built)}`, { priority: 'low' } as RequestInit).then((r) => r.arrayBuffer()).catch((e: unknown) => dep.log('warm', path, e));
+    }
+  }
+
   /** Load what the view comes near, then look for a change of the open scene. */
   function consider(): void {
     const view = dep.view();
-    for (const o of others) if (o.state === 'idle' && boxesTouch(view, o.box, NEAR_M)) void load(o);
+    for (const o of others) if (o.state === 'idle' && boxesTouch(view, o.box, NEAR_M)) void load(o).then(() => warm(o));
+    others.forEach(warm);
     clearTimeout(timer);
     timer = window.setTimeout(change, REST_MS);
   }
