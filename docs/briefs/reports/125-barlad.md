@@ -11,7 +11,7 @@ Brief: `docs/briefs/125-barlad.md`. Date: 2026-12-24. Branch `brief-125`.
 - The Grădina Publică does not fit a useful window. The railway station is outside too.
 - The old table said "more than 15 %" of the area is missing in OSM. In this window it is 51 %.
 
-Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-125/release/barlad` (built from commit `b5fac7f`, clean tree).
+Release: `/Volumes/geana/NAS-devbox/3d-cities/work/brief-125/release/barlad` (final build: commit `c1aa796`, clean tree; see section 11).
 
 ## 1. Windows (measured)
 
@@ -119,18 +119,47 @@ EUBUCCO RO21 and the OSM extract were pinned before. `layers-pin` copies local G
 - Height accuracy.
 - Layer pins one by one (only the build log).
 
+## 11. Models, orthophoto and one height (phases 2 and 3, the same day)
+
+Sections 1 to 10 describe the bare scene. This section replaces their faults 1, 3, 4 and 7, and their backlog lines.
+
+**Six `composed` models** (triangles): Primăria (394), Muzeul Pârvan with the theatre (875), Sf. Ilie (934), Sf. Dumitru (791), the cathedral (775), Colegiul Gheorghe Roșca Codreanu (541). The college is inside the window (`way/208577612`, 340 m west of the centre), so the window did not move.
+
+**Provenance.**
+
+- Pictures of the owner, authors unknown: all models except the town hall. For measuring only. Not in git.
+- Wikimedia Commons: "Primaria si Consiliul Municipal Barlad" (CC BY-SA 4.0, ElaG), "Primaria Barlad" (CC BY-SA 3.0, Mihai Petrovici), "Museo Vasile Pârvan" (CC BY-SA 3.0, Bogdan29roman), the "Muzeul" and "Teatrul" files (CC BY-SA 3.0 ro, ElaG), "Biserica Sf Ilie" and "Esglesia de bd" (CC BY-SA 3.0, Bogdan29roman), "Biserica Sf. Ilie" (CC BY-SA 2.0, Felix O), "Esglesia Sf Dimitrie" and "Turlă Sf Dimitrie" (CC BY-SA 3.0, Bogdan29roman).
+- **Google Earth screenshots by the owner, 2026-12-24** (owner approval, relayed by the coordinator; backlog of `main`). Two uses, both tagged: the college block in `landmarks.yaml` (between the two "Google Earth block" lines) and `way/208737523` in `heights.json`. No pixel and no texture is in the release. I fetched nothing from Google.
+- **No credit line** for Google is in the release. A town can add credits only through a mesh model or a layer file. That needs a pipeline change.
+
+**Town views against the scene (by eye).**
+
+- Block west of the town hall (`way/208737523`): 18.4 m in EUBUCCO, 9 to 10 storeys in the screenshot. Set to 28 m.
+- Not corrected: the white tower north of it (EUBUCCO fill `f991e06aad764d70-0`, 17.7 m, about 9 storeys). A height override cannot reach a fill outline.
+- Not corrected: the round tower (`way/208607634`, 17.6 m, about 11 storeys). One OSM outline holds the tower and its low wing.
+- I did not compare the outer districts block by block.
+
+**Orthophoto.** `aerial.ground_photo`, `ground_grade: neutral`. The layer "Ortofoto" is in the menu and is **off at the opening**. With `default_layers: [ortho:60]` the e2e failed: the first view was 6.71 MB (limit 3 MB). `ortho.webp` is 3,894,324 bytes (4000 px). With the layer off, the first view is 2.81 MB, and the file loads only when the user switches the layer on. The fit on the buildings is good by eye (fit shift -0.50, -2.08 m, three trusted fits). If the owner accepts a larger first view, or the e2e stops counting layers that load after the map, use 60: from 70 the viewer hides the 3D trees. The photo does not show through the Piața Victoriei polygon.
+
+**The smallest rule for the garden of Piața Victoriei** (not done, `pipeline/` is outside the brief): a `town.yaml` key `plaza_skip: [OSM ids]` that drops those pedestrian polygons from the surfaces, so that grass, trees and the photo show there.
+
+**Checks on the final build** (commit `c1aa796`): two builds of commit `21a1eea` give the same bytes except `built`; the build of `c1aa796` differs from them only in `manifest.json` (`built`, `commit`, `default_layers`); `pytest tests/test_landmarks*.py` 341 passed, 30 skipped; `TOWN=barlad pnpm e2e` 189 PASS, 0 FAIL. The full `pytest` was not run. The wider pytest set of section 7 was not run again.
+
+**Faults of the models, ranked (assumed).** The town hall and the museum have flat walls with few details. Sf. Dumitru has no mosaic and no icon niche. Model heights come from photo pixels (about 15 % error). The Biserica Domnească stays a plain house with a grey roof: its photo identity is not sure.
+
 ## 10. Proposed lines (not added: the brief forbids it)
 
 Backlog:
 
-- [ ] Bârlad cathedral: OSM `way/1233065967` is the church yard with `building=yes`. Replace it with a model, or correct OSM.
-- [ ] Bârlad Piața Victoriei: the pedestrian polygon covers a garden. The square has no trees.
-- [ ] Bârlad models: town hall, museum and theatre, Sf. Ilie, Sf. Dumitru, Biserica Domnească (report 125, section 5).
-- [ ] Bârlad roof colour: 82 % palette.
+- [ ] Bârlad Piața Victoriei: a `town.yaml` key `plaza_skip` (report 125, section 11).
+- [ ] Bârlad heights: the white tower and the round tower near the town hall are about half their height.
+- [ ] A town cannot add a credit line without a mesh or a layer (Google Earth screenshots, Bârlad).
+- [ ] Waits for owner: orthophoto on at the opening in Bârlad costs a 6.7 MB first view (limit 3 MB).
+- [ ] Bârlad Biserica Domnească: needs a sure photo before a model.
 - [ ] `scripts/thumbs.mjs`: take the port from `PORT`.
 - [ ] Waits for owner: does the Grădina Publică need its own small scene?
 - [ ] Waits for owner: remove `"draft": true` for Bârlad and upload.
 
 Activity log:
 
-`### 2026-12-24 — Bârlad, bare scene (brief 125)` — Done: 2000 m draft scene, 5580 buildings, first view 2.69 MB, e2e passed. Hard: 51 % of the EUBUCCO area is not in OSM; the cathedral yard is mapped as a building. Decided: the window holds the cathedral and not the public garden (both do not fit); 2000 m and not 1500 m (holds the cathedral, costs 2800 more buildings).
+`### 2026-12-24 — Bârlad, draft scene with six models (brief 125)` — Done: 2000 m draft, 5577 buildings, six models, orthophoto layer. Hard: 51 % of the EUBUCCO area is not in OSM; EUBUCCO is about half the height of the tallest blocks. Decided: the window holds the cathedral and not the public garden; orthophoto layer off at the opening, because it breaks the 3 MB first view; two Google Earth derived entries, tagged for removal.
