@@ -1,0 +1,285 @@
+# Brief 123: landmarks of Rădăuți. Numbers and their evidence: docs/specs/landmarks-ten-places.md.
+schema: 1
+foot_m: 0.5
+guard: {area_tol: 0.02, angle_tol_deg: 1.0}
+
+# Mânăstirea Bogdana (biserica Sf. Nicolae). Frame: u to bearing 67 (the altar), v to bearing 337. Spec section 16.
+manastirea_bogdana:
+  model: composed
+  name: Mânăstirea Bogdana
+  outline: way/328014654
+  frame_part: way/328014654
+  suppress: [way/328014654]
+  expect: {area_m2: 587.2, angle_deg: 22.88, centroid: [88.17, -277.32]}
+  floor_m: centroid
+  height_m: 20.6
+  eave_m: 8.6
+  openings_color: "#3C4450"
+  pieces:
+    - {id: walls, type: prism, ring: [[-13.87, 8.19], [11.22, 8.19], [14.46, 6.52], [16.38, 6.1], [18.08, 5.12], [20.18, 2.3], [20.62, 0.19], [20.35, -1.96], [19.46, -3.8], [18.05, -5.28], [14.67, -6.62], [11.26, -8.17], [-13.83, -8.17], [-15.24, -7.74], [-17.62, -5.65], [-19.14, -2.86], [-19.6, 0.28], [-18.97, 3.38], [-17.29, 6.07], [-14.8, 8.02]], h: [0, 8.6], color: "#D8CDB0"}
+    - {id: plinth, type: prism, ring: [[-13.89, 8.44], [11.28, 8.44], [14.55, 6.76], [16.47, 6.34], [18.25, 5.31], [20.41, 2.41], [20.87, 0.2], [20.59, -2.03], [19.67, -3.94], [18.19, -5.49], [14.77, -6.85], [11.31, -8.42], [-13.87, -8.42], [-15.36, -7.96], [-17.82, -5.81], [-19.38, -2.94], [-19.85, 0.29], [-19.21, 3.47], [-17.48, 6.24], [-14.91, 8.25]], h: [0, 1.1], color: "#B9A886"}
+    - {id: eave, type: prism, ring: [[11.49, 9.29], [14.84, 7.56], [16.78, 7.14], [18.83, 5.96], [21.21, 2.76], [21.73, 0.23], [21.42, -2.28], [20.38, -4.43], [18.68, -6.21], [15.1, -7.63], [11.5, -9.27], [-13.99, -9.27], [-15.79, -8.72], [-18.49, -6.35], [-20.2, -3.21], [-20.72, 0.31], [-20.01, 3.79], [-18.12, 6.82], [-15.26, 9.05], [-13.97, 9.29]], h: [8.6, 9.0], color: "#46484E"}
+    - {id: roof, type: gable, u: [-11.5, 12.0], v: [-9.27, 9.29], h: [9.0, 18.0], axis: u, color: "#53555C"}
+    - {id: roof.w, type: spire, ring: [[-11.5, 9.29], [-11.5, -9.27], [-13.99, -9.27], [-15.79, -8.72], [-18.49, -6.35], [-20.2, -3.21], [-20.72, 0.31], [-20.01, 3.79], [-18.12, 6.82], [-15.26, 9.05], [-13.97, 9.29]], apex: [-11.5, 0.0], h: [9.0, 18.0], color: "#53555C"}
+    - {id: roof.e, type: spire, ring: [[14.84, 7.56], [16.78, 7.14], [18.83, 5.96], [21.21, 2.76], [21.73, 0.23], [21.42, -2.28], [20.38, -4.43], [18.68, -6.21], [15.1, -7.63], [12.0, -9.04], [12.0, 9.03]], apex: [12.0, 0.0], h: [9.0, 18.0], color: "#53555C"}
+    - {id: cross0.post, type: box, u: [-11.62, -11.38], v: [-0.12, 0.12], h: [17.8, 20.6], color: "#33353A"}
+    - {id: cross0.arm, type: box, u: [-11.62, -11.38], v: [-0.62, 0.62], h: [19.54, 19.78], color: "#33353A"}
+    - {id: cross1.post, type: box, u: [11.88, 12.12], v: [-0.12, 0.12], h: [17.8, 20.6], color: "#33353A"}
+    - {id: cross1.arm, type: box, u: [11.88, 12.12], v: [-0.62, 0.62], h: [19.54, 19.78], color: "#33353A"}
+    - {id: butt.s0, type: box, u: [-11.6, -10.4], v: [-9.4, -8.0], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.s0.top, type: box, u: [-11.48, -10.52], v: [-9.12, -8.28], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.n0, type: box, u: [-11.6, -10.4], v: [8.0, 9.4], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.n0.top, type: box, u: [-11.48, -10.52], v: [8.28, 9.12], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.s1, type: box, u: [-6.1, -4.9], v: [-9.4, -8.0], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.s1.top, type: box, u: [-5.98, -5.02], v: [-9.12, -8.28], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.n1, type: box, u: [-6.1, -4.9], v: [8.0, 9.4], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.n1.top, type: box, u: [-5.98, -5.02], v: [8.28, 9.12], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.s2, type: box, u: [-0.1, 1.1], v: [-9.4, -8.0], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.s2.top, type: box, u: [0.02, 0.98], v: [-9.12, -8.28], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.n2, type: box, u: [-0.1, 1.1], v: [8.0, 9.4], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.n2.top, type: box, u: [0.02, 0.98], v: [8.28, 9.12], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.s3, type: box, u: [5.9, 7.1], v: [-9.4, -8.0], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.s3.top, type: box, u: [6.02, 6.98], v: [-9.12, -8.28], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.n3, type: box, u: [5.9, 7.1], v: [8.0, 9.4], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.n3.top, type: box, u: [6.02, 6.98], v: [8.28, 9.12], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.end0, type: box, u: [14.9, 16.3], v: [-7.2, -5.8], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.end0.top, type: box, u: [15.04, 16.16], v: [-6.92, -6.08], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.end1, type: box, u: [14.9, 16.3], v: [5.8, 7.2], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.end1.top, type: box, u: [15.04, 16.16], v: [6.08, 6.92], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.end2, type: box, u: [-18.6, -17.2], v: [-6.3, -4.9], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.end2.top, type: box, u: [-18.46, -17.34], v: [-6.02, -5.18], h: [5.6, 7.0], color: "#B9A886"}
+    - {id: butt.end3, type: box, u: [-18.6, -17.2], v: [5.1, 6.5], h: [0, 5.6], color: "#B9A886"}
+    - {id: butt.end3.top, type: box, u: [-18.46, -17.34], v: [5.38, 6.22], h: [5.6, 7.0], color: "#B9A886"}
+  openings:
+    - {face: [v, -8.17, -1], along: [-10.0, 8.5], n: 3, w: 0.9, h: [3.4, 5.6], color: "#3B3A38", head: round, arc: 3}
+    - {face: [v, 8.19, 1], along: [-10.0, 8.5], n: 3, w: 0.9, h: [3.4, 5.6], color: "#3B3A38", head: round, arc: 3}
+    - {face: [seg, 20.62, 0.19, 20.35, -1.96, 0.0, 0.0], at: ["mid"], w: 0.7, h: [3.6, 5.6], color: "#3B3A38", head: round, arc: 3}
+    - {face: [seg, 20.35, -1.96, 19.46, -3.8, 0.0, 0.0], at: ["mid"], w: 0.7, h: [3.6, 5.6], color: "#3B3A38", head: round, arc: 3}
+    - {face: [seg, 19.46, -3.8, 18.05, -5.28, 0.0, 0.0], at: ["mid"], w: 0.7, h: [3.6, 5.6], color: "#3B3A38", head: round, arc: 3}
+    - {face: [seg, 18.05, -5.28, 14.67, -6.62, 0.0, 0.0], at: ["mid"], w: 0.7, h: [3.6, 5.6], color: "#3B3A38", head: round, arc: 3}
+
+# Biserica Pogorârea Sfântului Duh. Frame: u to bearing 59 (the altar), v to bearing 329. Spec section 17.
+pogorarea:
+  model: composed
+  name: Biserica Pogorârea Sfântului Duh
+  outline: way/328023037
+  frame_part: way/328023037
+  suppress: [way/328023037]
+  expect: {area_m2: 927.3, angle_deg: 31.23, centroid: [21.86, -35.87]}
+  floor_m: centroid
+  height_m: 36.6
+  eave_m: 12.0
+  openings_color: "#3C4450"
+  pieces:
+    - {id: tower.s, type: box, u: [-16.8, -9.8], v: [-18.45, -10.15], h: [0, 13.2], color: "#E9E6DE"}
+    - {id: tower.s.cornice, type: box, u: [-17.2, -9.4], v: [-18.85, -9.75], h: [13.2, 14.0], color: "#48474E"}
+    - {id: tower.s.belfry, type: turned, c: [-13.3, -14.3], n: 8, rings: [[2.7, 14.0], [2.7, 18.6]], color: "#E9E6DE"}
+    - {id: tower.s.ring, type: turned, c: [-13.3, -14.3], n: 8, rings: [[3.1, 18.6], [3.1, 19.3]], color: "#C3C6CC"}
+    - {id: tower.s.dome, type: turned, c: [-13.3, -14.3], n: 8, rings: [[2.85, 19.3], [2.56, 20.65], [1.57, 21.79], [0.0, 22.3]], color: "#48474E"}
+    - {id: tower.s.cross.post, type: box, u: [-13.44, -13.16], v: [-14.44, -14.16], h: [22.1, 24.4], color: "#B99A55"}
+    - {id: tower.s.cross.arm, type: box, u: [-13.44, -13.16], v: [-14.81, -13.79], h: [23.53, 23.81], color: "#B99A55"}
+    - {id: tower.n, type: box, u: [-16.8, -9.8], v: [11.25, 19.55], h: [0, 13.2], color: "#E9E6DE"}
+    - {id: tower.n.cornice, type: box, u: [-17.2, -9.4], v: [10.85, 19.95], h: [13.2, 14.0], color: "#48474E"}
+    - {id: tower.n.belfry, type: turned, c: [-13.3, 15.4], n: 8, rings: [[2.7, 14.0], [2.7, 18.6]], color: "#E9E6DE"}
+    - {id: tower.n.ring, type: turned, c: [-13.3, 15.4], n: 8, rings: [[3.1, 18.6], [3.1, 19.3]], color: "#C3C6CC"}
+    - {id: tower.n.dome, type: turned, c: [-13.3, 15.4], n: 8, rings: [[2.85, 19.3], [2.56, 20.65], [1.57, 21.79], [0.0, 22.3]], color: "#48474E"}
+    - {id: tower.n.cross.post, type: box, u: [-13.44, -13.16], v: [15.26, 15.54], h: [22.1, 24.4], color: "#B99A55"}
+    - {id: tower.n.cross.arm, type: box, u: [-13.44, -13.16], v: [14.89, 15.91], h: [23.53, 23.81], color: "#B99A55"}
+    - {id: loggia.s, type: box, u: [-15.4, -10.5], v: [-10.2, -6.4], h: [0, 11.0], color: "#E9E6DE"}
+    - {id: loggia.s.roof, type: gable, u: [-15.6, -10.5], v: [-10.2, -6.4], h: [11.0, 12.6], axis: v, color: "#575960"}
+    - {id: loggia.n, type: box, u: [-15.4, -10.5], v: [7.2, 11.3], h: [0, 11.0], color: "#E9E6DE"}
+    - {id: loggia.n.roof, type: gable, u: [-15.6, -10.5], v: [7.2, 11.3], h: [11.0, 12.6], axis: v, color: "#575960"}
+    - {id: front, type: box, u: [-16.8, -10.0], v: [-6.6, 7.4], h: [0, 15.0], color: "#E9E6DE"}
+    - {id: front.cornice, type: box, u: [-17.1, -10.0], v: [-6.9, 7.7], h: [13.6, 14.2], color: "#C3C6CC"}
+    - {id: front.gable, type: slab_v, poly: [[-3.4, 15.0], [4.2, 15.0], [4.2, 16.6], [2.99, 17.59], [2.38, 18.44], [1.47, 19.0], [0.4, 19.2], [-0.67, 19.0], [-1.58, 18.44], [-2.19, 17.59], [-3.4, 16.6]], u: [-16.8, -15.8], color: "#E9E6DE"}
+    - {id: front.gable.rim, type: slab_v, poly: [[-2.9, 16.6], [-2.65, 17.79], [-1.93, 18.79], [-0.86, 19.46], [0.4, 19.7], [1.66, 19.46], [2.73, 18.79], [3.45, 17.79], [3.7, 16.6], [3.15, 16.6], [2.94, 17.58], [2.34, 18.4], [1.45, 18.96], [0.4, 19.15], [-0.65, 18.96], [-1.54, 18.4], [-2.14, 17.58], [-2.35, 16.6]], u: [-17.0, -15.7], color: "#C3C6CC"}
+    - {id: front.base, type: box, u: [-17.1, -16.8], v: [-6.6, 7.4], h: [0, 2.0], color: "#B08E66"}
+    - {id: ft.s.base, type: box, u: [-15.7, -11.9], v: [-6.9, -3.1], h: [15.0, 17.0], color: "#E9E6DE"}
+    - {id: ft.s.drum, type: turned, c: [-13.8, -5.0], n: 8, rings: [[1.55, 17.0], [1.55, 20.2]], color: "#E9E6DE"}
+    - {id: ft.s.dome, type: turned, c: [-13.8, -5.0], n: 8, rings: [[1.75, 20.2], [1.57, 21.14], [0.96, 21.94], [0.0, 22.3]], color: "#48474E"}
+    - {id: ft.s.cross.post, type: box, u: [-13.9, -13.7], v: [-5.1, -4.9], h: [22.2, 23.6], color: "#B99A55"}
+    - {id: ft.s.cross.arm, type: box, u: [-13.9, -13.7], v: [-5.31, -4.69], h: [23.07, 23.27], color: "#B99A55"}
+    - {id: ft.n.base, type: box, u: [-15.7, -11.9], v: [3.9, 7.7], h: [15.0, 17.0], color: "#E9E6DE"}
+    - {id: ft.n.drum, type: turned, c: [-13.8, 5.8], n: 8, rings: [[1.55, 17.0], [1.55, 20.2]], color: "#E9E6DE"}
+    - {id: ft.n.dome, type: turned, c: [-13.8, 5.8], n: 8, rings: [[1.75, 20.2], [1.57, 21.14], [0.96, 21.94], [0.0, 22.3]], color: "#48474E"}
+    - {id: ft.n.cross.post, type: box, u: [-13.9, -13.7], v: [5.7, 5.9], h: [22.2, 23.6], color: "#B99A55"}
+    - {id: ft.n.cross.arm, type: box, u: [-13.9, -13.7], v: [5.49, 6.11], h: [23.07, 23.27], color: "#B99A55"}
+    - {id: body, type: box, u: [-10.0, 17.2], v: [-11.6, 11.9], h: [0, 12.0], color: "#E9E6DE"}
+    - {id: body.cornice, type: box, u: [-10.0, 17.5], v: [-12.2, 12.3], h: [12.0, 12.6], color: "#C3C6CC"}
+    - {id: body.roof, type: gable, u: [-16.0, 17.2], v: [-6.8, 7.6], h: [14.0, 19.0], axis: u, color: "#575960"}
+    - {id: body.roof.low, type: hip, u: [-10.0, 17.4], v: [-12.2, 12.3], h: [12.6, 16.4], color: "#575960"}
+    - {id: body.cross, type: gable, u: [2.6, 13.0], v: [-11.9, 12.0], h: [13.5, 18.0], axis: v, color: "#575960"}
+    - {id: drum.base, type: box, u: [2.4, 13.2], v: [-5.0, 5.8], h: [15.0, 20.0], color: "#E9E6DE"}
+    - {id: drum.base.cornice, type: box, u: [2.0, 13.6], v: [-5.4, 6.2], h: [20.0, 20.6], color: "#48474E"}
+    - {id: drum, type: turned, c: [7.8, 0.4], n: 12, rings: [[4.3, 20.6], [4.3, 27.6]], color: "#E9E6DE"}
+    - {id: drum.ring, type: turned, c: [7.8, 0.4], n: 12, rings: [[4.8, 27.6], [4.8, 28.6]], color: "#C3C6CC"}
+    - {id: dome, type: turned, c: [7.8, 0.4], n: 12, rings: [[4.5, 28.6], [4.05, 30.76], [2.48, 32.58], [0.0, 33.4]], color: "#47464C"}
+    - {id: lantern, type: turned, c: [7.8, 0.4], n: 8, rings: [[0.8, 33.0], [0.8, 34.2], [0.0, 35.0]], color: "#47464C"}
+    - {id: cross.post, type: box, u: [7.64, 7.96], v: [0.24, 0.56], h: [34.6, 36.6], color: "#B99A55"}
+    - {id: cross.arm, type: box, u: [7.64, 7.96], v: [-0.04, 0.84], h: [35.84, 36.16], color: "#B99A55"}
+    - {id: q0.base, type: box, u: [0.7, 4.1], v: [-7.7, -4.3], h: [12.0, 18.4], color: "#E9E6DE"}
+    - {id: q0.drum, type: turned, c: [2.4, -6.0], n: 8, rings: [[1.45, 18.4], [1.45, 22.4]], color: "#E9E6DE"}
+    - {id: q0.dome, type: turned, c: [2.4, -6.0], n: 8, rings: [[1.65, 22.4], [1.48, 23.3], [0.91, 24.06], [0.0, 24.4]], color: "#48474E"}
+    - {id: q0.cross.post, type: box, u: [2.31, 2.49], v: [-6.09, -5.91], h: [24.3, 25.6], color: "#B99A55"}
+    - {id: q0.cross.arm, type: box, u: [2.31, 2.49], v: [-6.29, -5.71], h: [25.11, 25.29], color: "#B99A55"}
+    - {id: q1.base, type: box, u: [11.7, 15.1], v: [-7.7, -4.3], h: [12.0, 18.4], color: "#E9E6DE"}
+    - {id: q1.drum, type: turned, c: [13.4, -6.0], n: 8, rings: [[1.45, 18.4], [1.45, 22.4]], color: "#E9E6DE"}
+    - {id: q1.dome, type: turned, c: [13.4, -6.0], n: 8, rings: [[1.65, 22.4], [1.48, 23.3], [0.91, 24.06], [0.0, 24.4]], color: "#48474E"}
+    - {id: q1.cross.post, type: box, u: [13.31, 13.49], v: [-6.09, -5.91], h: [24.3, 25.6], color: "#B99A55"}
+    - {id: q1.cross.arm, type: box, u: [13.31, 13.49], v: [-6.29, -5.71], h: [25.11, 25.29], color: "#B99A55"}
+    - {id: q2.base, type: box, u: [11.7, 15.1], v: [5.1, 8.5], h: [12.0, 18.4], color: "#E9E6DE"}
+    - {id: q2.drum, type: turned, c: [13.4, 6.8], n: 8, rings: [[1.45, 18.4], [1.45, 22.4]], color: "#E9E6DE"}
+    - {id: q2.dome, type: turned, c: [13.4, 6.8], n: 8, rings: [[1.65, 22.4], [1.48, 23.3], [0.91, 24.06], [0.0, 24.4]], color: "#48474E"}
+    - {id: q2.cross.post, type: box, u: [13.31, 13.49], v: [6.71, 6.89], h: [24.3, 25.6], color: "#B99A55"}
+    - {id: q2.cross.arm, type: box, u: [13.31, 13.49], v: [6.51, 7.09], h: [25.11, 25.29], color: "#B99A55"}
+    - {id: q3.base, type: box, u: [0.7, 4.1], v: [5.1, 8.5], h: [12.0, 18.4], color: "#E9E6DE"}
+    - {id: q3.drum, type: turned, c: [2.4, 6.8], n: 8, rings: [[1.45, 18.4], [1.45, 22.4]], color: "#E9E6DE"}
+    - {id: q3.dome, type: turned, c: [2.4, 6.8], n: 8, rings: [[1.65, 22.4], [1.48, 23.3], [0.91, 24.06], [0.0, 24.4]], color: "#48474E"}
+    - {id: q3.cross.post, type: box, u: [2.31, 2.49], v: [6.71, 6.89], h: [24.3, 25.6], color: "#B99A55"}
+    - {id: q3.cross.arm, type: box, u: [2.31, 2.49], v: [6.51, 7.09], h: [25.11, 25.29], color: "#B99A55"}
+    - {id: apse, type: turned, c: [17.2, 0.3], n: 12, rings: [[5.0, 0.0], [5.0, 10.6]], color: "#E9E6DE"}
+    - {id: apse.cornice, type: turned, c: [17.2, 0.3], n: 12, rings: [[5.3, 10.6], [5.3, 11.2]], color: "#C3C6CC"}
+    - {id: apse.roof, type: turned, c: [17.2, 0.3], n: 12, rings: [[5.4, 11.2], [0.0, 15.6]], color: "#575960"}
+  openings:
+    - {face: [seg, -10.81, -13.27, -12.27, -11.81, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -12.27, -11.81, -14.33, -11.81, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -14.33, -11.81, -15.79, -13.27, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -15.79, -13.27, -15.79, -15.33, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -15.79, -15.33, -14.33, -16.79, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -14.33, -16.79, -12.27, -16.79, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -12.27, -16.79, -10.81, -15.33, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -10.81, -15.33, -10.81, -13.27, -13.3, -14.3], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [u, -16.8, -1], along: [-17.1, -11.5], n: 3, w: 1.1, h: [8.0, 11.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [u, -16.8, -1], along: [-17.1, -11.5], n: 2, w: 1.8, h: [2.4, 5.8], color: "#4A5566", head: round, arc: 5}
+    - {face: [v, -18.45, -1], along: [-16.1, -10.5], n: 3, w: 1.1, h: [8.0, 11.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, -18.45, -1], along: [-16.1, -10.5], n: 2, w: 1.8, h: [2.4, 5.8], color: "#4A5566", head: round, arc: 5}
+    - {face: [seg, -10.81, 16.43, -12.27, 17.89, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -12.27, 17.89, -14.33, 17.89, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -14.33, 17.89, -15.79, 16.43, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -15.79, 16.43, -15.79, 14.37, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -15.79, 14.37, -14.33, 12.91, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -14.33, 12.91, -12.27, 12.91, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -12.27, 12.91, -10.81, 14.37, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [seg, -10.81, 14.37, -10.81, 16.43, -13.3, 15.4], at: ["mid"], w: 1.3, h: [14.8, 17.8], color: "#2E333C", head: round, arc: 3}
+    - {face: [u, -16.8, -1], along: [12.6, 18.2], n: 3, w: 1.1, h: [8.0, 11.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [u, -16.8, -1], along: [12.6, 18.2], n: 2, w: 1.8, h: [2.4, 5.8], color: "#4A5566", head: round, arc: 5}
+    - {face: [v, 19.55, 1], along: [-16.1, -10.5], n: 3, w: 1.1, h: [8.0, 11.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, 19.55, 1], along: [-16.1, -10.5], n: 2, w: 1.8, h: [2.4, 5.8], color: "#4A5566", head: round, arc: 5}
+    - {face: [u, -15.4, -1], along: [-10.2, -6.4], n: 2, w: 1.5, h: [2.6, 6.2], color: "#3A404A", head: round, arc: 3}
+    - {face: [u, -15.4, -1], along: [-10.2, -6.4], n: 2, w: 1.5, h: [7.2, 10.2], color: "#3A404A", head: round, arc: 3}
+    - {face: [u, -15.4, -1], along: [7.2, 11.3], n: 2, w: 1.5, h: [2.6, 6.2], color: "#3A404A", head: round, arc: 3}
+    - {face: [u, -15.4, -1], along: [7.2, 11.3], n: 2, w: 1.5, h: [7.2, 10.2], color: "#3A404A", head: round, arc: 3}
+    - {face: [u, -17.1, -1], at: [0.4], w: 4.6, h: [1.4, 7.6], color: "#B9BEC8", head: round, arc: 5}
+    - {face: [u, -17.1, -1], at: [0.4], w: 2.2, h: [1.4, 5.6], color: "#5A3A2A", head: round, arc: 5, offset: 0.09}
+    - {face: [u, -16.8, -1], along: [-5.8, 6.6], n: 7, w: 1.0, h: [8.6, 13.0], color: "#4A5566", head: round, arc: 3}
+    - {face: [u, -16.8, -1], at: [0.4], w: 2.4, h: [15.2, 18.2], color: "#4A5566", head: round, arc: 5}
+    - {face: [seg, -12.37, -4.41, -13.21, -3.57, -13.8, -5.0], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -14.39, -3.57, -15.23, -4.41, -13.8, -5.0], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -15.23, -5.59, -14.39, -6.43, -13.8, -5.0], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -13.21, -6.43, -12.37, -5.59, -13.8, -5.0], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -12.37, 6.39, -13.21, 7.23, -13.8, 5.8], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -14.39, 7.23, -15.23, 6.39, -13.8, 5.8], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -15.23, 5.21, -14.39, 4.37, -13.8, 5.8], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, -13.21, 4.37, -12.37, 5.21, -13.8, 5.8], at: ["mid"], w: 0.55, h: [17.6, 19.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, -11.6, -1], along: [-6.0, 17.0], n: 6, w: 1.3, h: [7.2, 11.0], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, -11.6, -1], along: [-6.0, 17.0], n: 6, w: 1.3, h: [2.4, 5.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, 11.9, 1], along: [-6.0, 17.0], n: 6, w: 1.3, h: [7.2, 11.0], color: "#4A5566", head: round, arc: 3}
+    - {face: [v, 11.9, 1], along: [-6.0, 17.0], n: 6, w: 1.3, h: [2.4, 5.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 11.95, 1.51, 10.84, 3.44, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 10.84, 3.44, 8.91, 4.55, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 8.91, 4.55, 6.69, 4.55, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 6.69, 4.55, 4.76, 3.44, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 4.76, 3.44, 3.65, 1.51, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 3.65, 1.51, 3.65, -0.71, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 3.65, -0.71, 4.76, -2.64, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 4.76, -2.64, 6.69, -3.75, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 6.69, -3.75, 8.91, -3.75, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 8.91, -3.75, 10.84, -2.64, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 10.84, -2.64, 11.95, -0.71, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 11.95, -0.71, 11.95, 1.51, 7.8, 0.4], at: ["mid"], w: 1.1, h: [22.0, 26.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 3.74, -5.45, 2.95, -4.66, 2.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 1.85, -4.66, 1.06, -5.45, 2.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 1.06, -6.55, 1.85, -7.34, 2.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 2.95, -7.34, 3.74, -6.55, 2.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 14.74, -5.45, 13.95, -4.66, 13.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 12.85, -4.66, 12.06, -5.45, 13.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 12.06, -6.55, 12.85, -7.34, 13.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 13.95, -7.34, 14.74, -6.55, 13.4, -6.0], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 14.74, 7.35, 13.95, 8.14, 13.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 12.85, 8.14, 12.06, 7.35, 13.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 12.06, 6.25, 12.85, 5.46, 13.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 13.95, 5.46, 14.74, 6.25, 13.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 3.74, 7.35, 2.95, 8.14, 2.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 1.85, 8.14, 1.06, 7.35, 2.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 1.06, 6.25, 1.85, 5.46, 2.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 2.95, 5.46, 3.74, 6.25, 2.4, 6.8], at: ["mid"], w: 0.5, h: [19.2, 21.6], color: "#4A5566"}
+    - {face: [seg, 20.74, -3.24, 22.03, -0.99, 17.2, 0.3], at: ["mid"], w: 1.0, h: [4.0, 8.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 22.03, -0.99, 22.03, 1.59, 17.2, 0.3], at: ["mid"], w: 1.0, h: [4.0, 8.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 22.03, 1.59, 20.74, 3.84, 17.2, 0.3], at: ["mid"], w: 1.0, h: [4.0, 8.6], color: "#4A5566", head: round, arc: 3}
+    - {face: [seg, 20.74, 3.84, 18.49, 5.13, 17.2, 0.3], at: ["mid"], w: 1.0, h: [4.0, 8.6], color: "#4A5566", head: round, arc: 3}
+
+# Templul evreiesc (Templul Mare). Frame: u to bearing 83 (east), v to bearing 353; the front with two towers is at u -15. Spec section 18.
+templul_evreiesc:
+  model: composed
+  name: Templul evreiesc
+  outline: way/328034869
+  frame_part: way/328034869
+  suppress: [way/328034869]
+  expect: {area_m2: 592.9, angle_deg: 7.27, centroid: [-154.79, 215.35]}
+  floor_m: centroid
+  height_m: 24.6
+  eave_m: 13.4
+  openings_color: "#3C4450"
+  pieces:
+    - {id: body, type: box, u: [-13.6, 15.05], v: [-9.6, 9.6], h: [0, 12.6], color: "#DEDBD2"}
+    - {id: body.cornice, type: box, u: [-13.6, 15.4], v: [-10.0, 10.0], h: [12.6, 13.4], color: "#C5C0B2"}
+    - {id: body.roof, type: gable, u: [-12.8, 15.2], v: [-9.8, 9.8], h: [13.4, 17.0], axis: u, color: "#80868E"}
+    - {id: pil-6.-1, type: box, u: [-6.3, -5.7], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil-6.1, type: box, u: [-6.3, -5.7], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil-2.-1, type: box, u: [-2.3, -1.7], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil-2.1, type: box, u: [-2.3, -1.7], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil2.-1, type: box, u: [1.7, 2.3], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil2.1, type: box, u: [1.7, 2.3], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil6.-1, type: box, u: [5.7, 6.3], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil6.1, type: box, u: [5.7, 6.3], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil10.-1, type: box, u: [9.7, 10.3], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil10.1, type: box, u: [9.7, 10.3], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil14.-1, type: box, u: [13.7, 14.3], v: [-9.85, -9.6], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: pil14.1, type: box, u: [13.7, 14.3], v: [9.6, 9.85], h: [0, 12.6], color: "#C5C0B2"}
+    - {id: tower.s, type: box, u: [-15.1, -9.1], v: [-9.85, -4.05], h: [0, 18.2], color: "#DEDBD2"}
+    - {id: tower.s.band, type: box, u: [-15.3, -8.9], v: [-10.05, -3.85], h: [11.8, 12.4], color: "#C5C0B2"}
+    - {id: tower.s.cornice, type: box, u: [-15.5, -8.7], v: [-10.25, -3.65], h: [18.2, 19.0], color: "#C5C0B2"}
+    - {id: tower.s.neck, type: turned, c: [-12.1, -6.95], n: 8, rings: [[2.95, 19.0], [2.95, 19.8]], color: "#DEDBD2"}
+    - {id: tower.s.dome, type: turned, c: [-12.1, -6.95], n: 8, rings: [[3.1, 19.8], [2.95, 21.2], [2.2, 22.4], [1.0, 23.0], [0.0, 23.2]], color: "#AEB6BE"}
+    - {id: tower.s.finial, type: box, u: [-12.2, -12.0], v: [-7.05, -6.85], h: [23.0, 24.6], color: "#6A7078"}
+    - {id: tower.n, type: box, u: [-15.1, -9.1], v: [4.05, 9.85], h: [0, 18.2], color: "#DEDBD2"}
+    - {id: tower.n.band, type: box, u: [-15.3, -8.9], v: [3.85, 10.05], h: [11.8, 12.4], color: "#C5C0B2"}
+    - {id: tower.n.cornice, type: box, u: [-15.5, -8.7], v: [3.65, 10.25], h: [18.2, 19.0], color: "#C5C0B2"}
+    - {id: tower.n.neck, type: turned, c: [-12.1, 6.95], n: 8, rings: [[2.95, 19.0], [2.95, 19.8]], color: "#DEDBD2"}
+    - {id: tower.n.dome, type: turned, c: [-12.1, 6.95], n: 8, rings: [[3.1, 19.8], [2.95, 21.2], [2.2, 22.4], [1.0, 23.0], [0.0, 23.2]], color: "#AEB6BE"}
+    - {id: tower.n.finial, type: box, u: [-12.2, -12.0], v: [6.85, 7.05], h: [23.0, 24.6], color: "#6A7078"}
+    - {id: front.gable, type: slab_v, poly: [[-4.3, 12.6], [4.3, 12.6], [4.3, 14.6], [0.0, 17.6], [-4.3, 14.6]], u: [-14.6, -13.6], color: "#DEDBD2"}
+    - {id: front.gable.cop, type: slab_v, poly: [[-4.4, 14.6], [0.0, 17.6], [4.4, 14.6], [4.4, 15.2], [0.0, 18.3], [-4.4, 15.2]], u: [-14.75, -13.6], color: "#C5C0B2"}
+    - {id: front, type: box, u: [-14.6, -13.0], v: [-4.1, 4.1], h: [0, 12.6], color: "#DEDBD2"}
+  openings:
+    - {face: [v, -9.6, -1], along: [-8.0, 14.0], n: 5, w: 1.6, h: [7.0, 11.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, -9.6, -1], along: [-8.0, 14.0], n: 5, w: 1.3, h: [2.0, 5.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, 9.6, 1], along: [-8.0, 14.0], n: 5, w: 1.6, h: [7.0, 11.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, 9.6, 1], along: [-8.0, 14.0], n: 5, w: 1.3, h: [2.0, 5.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [-7.6, -6.3], w: 1.0, h: [13.4, 17.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [-7.75, -6.15], w: 0.9, h: [7.4, 10.6], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [-6.95], w: 1.1, h: [2.0, 5.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, -9.85, -1], at: [-12.75, -11.45], w: 1.0, h: [13.4, 17.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, -9.85, -1], at: [-12.9, -11.3], w: 0.9, h: [7.4, 10.6], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, -9.85, -1], at: [-12.1], w: 1.1, h: [2.0, 5.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [6.3, 7.6], w: 1.0, h: [13.4, 17.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [6.15, 7.75], w: 0.9, h: [7.4, 10.6], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -15.1, -1], at: [6.95], w: 1.1, h: [2.0, 5.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, 9.85, 1], at: [-12.75, -11.45], w: 1.0, h: [13.4, 17.2], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, 9.85, 1], at: [-12.9, -11.3], w: 0.9, h: [7.4, 10.6], color: "#3F4650", head: round, arc: 3}
+    - {face: [v, 9.85, 1], at: [-12.1], w: 1.1, h: [2.0, 5.0], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -14.6, -1], at: [0.0], w: 2.2, h: [12.9, 15.1], color: "#3F4650", head: round, arc: 5}
+    - {face: [u, -14.6, -1], along: [-4.0, 4.0], n: 6, w: 0.85, h: [7.2, 10.8], color: "#3F4650", head: round, arc: 3}
+    - {face: [u, -14.6, -1], along: [-4.0, 4.0], n: 3, w: 2.3, h: [0.6, 5.6], color: "#C5C0B2", head: round, arc: 5}
+    - {face: [u, -14.6, -1], along: [-4.0, 4.0], n: 3, w: 1.6, h: [0.6, 4.9], color: "#6B5A48", head: round, arc: 3, offset: 0.09}
+    - {face: [u, 15.05, 1], along: [-7.0, 7.0], n: 3, w: 1.6, h: [6.0, 10.6], color: "#3F4650", head: round, arc: 3}
