@@ -1581,3 +1581,10 @@
 - **Measured:** plans from OSM; minaret 47 m (Wikipedia; one source says 45). **Read by eye** from the photos: all other heights. **Assumed:** bronze Ovid 2.6 m; Victory 17 m in all.
 - **Decided:** each scene has its own `elevation_m`: the terrain sources (GEDTM30, GLO30) differ by up to 3 m at the mosque. The photos have unknown authors: used for measuring only, not in git.
 - **Checked:** pictures in both scenes; the Victory monument stands on the axis of its plaza in the aerial photo. The port build with the landmarks moves the photo fit by 0.25 m, so some roof colours differ from the build before.
+
+### 2026-12-24 — Project audit of 36 local scenes
+
+- **Report:** [Project audit, including structure, stack, code and UI recommendations](reviews/2026-12-24-project-audit.md). Local releases at `771362c`. No implementation changes.
+- **Reproduced:** the first search moved the camera but lost the building card and selection in Constanța Port, Mamaia and Piatra Craiului. Repeating the search worked and the link survived reload. “Bloc C1” returned eight identical rows in both coast scenes tested.
+- **Measured:** 434 of 5,411 named ungrouped area records were absent from their overviews. This counts exposure to the search failure. The audit also compared heights across overlapping releases and counted 10,518 EUBUCCO-only footprints in 58,087 detailed town records.
+- **Proposed:** keep the selection while its tile loads, distinguish duplicate names by address, isolate browser fixtures and test recognition with residents of four places.
