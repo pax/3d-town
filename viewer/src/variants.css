@@ -1,0 +1,54 @@
+/* Trial of the owner, 2026-12-24: three looks of the controls. `?ui=a|b|c`; without it the look of today. */
+@font-face { font-family: "Grenze Gotisch"; font-weight: 600; font-display: swap; src: url(/ui-fonts/GrenzeGotisch-600-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1EFF, U+20A0-20C0; }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 600; font-display: swap; src: url(/ui-fonts/GrenzeGotisch-600-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F; }
+
+/* ---- all three: the place name is the title of the sheet ---- */
+html[data-ui] #town-btn { background: none; box-shadow: none; padding: 0 4px; min-height: 44px; font: 600 clamp(32px, 4vw, 48px)/1 "Grenze Gotisch", serif; color: var(--ink); -webkit-text-stroke: 4px #fff; paint-order: stroke fill; filter: drop-shadow(0 1px 1.5px rgb(30 20 10 / .5)); }
+html[data-ui] #town-caret { font: 26px/1 system-ui; -webkit-text-stroke-width: 3px; align-self: center; margin: 6px 0 0 -2px; }
+html[data-ui] :is(#card, #route-card, #pincard) { top: calc(var(--gap) + 58px); }
+html[data-ui] #controls { gap: 0; }
+html[data-ui] #controls :is(#btn-overlay, #btn-share) { margin-top: 10px; }
+#sheet { display: none; position: fixed; inset: 0 0 var(--credit-h, 26px) 0; z-index: 4; pointer-events: none; }
+
+/* ---- A: the topographic sheet. Neatline with a black and white scale, paper legend boxes, contour brown ---- */
+html[data-ui=a] { --ink: #2a2822; --muted: #6b6454; --panel: #fcfaf1; --line: #2a282240; --accent: #a5562a; --gap: 20px; }
+html[data-ui=a] #sheet { display: block; border: 1px solid #2a2822; --s: 6px; --on: #2a2822 0 48px, #fcfaf1 48px 96px;
+  background: repeating-linear-gradient(90deg, var(--on)) top/100% var(--s) no-repeat, repeating-linear-gradient(90deg, var(--on)) bottom/100% var(--s) no-repeat, repeating-linear-gradient(var(--on)) left/var(--s) 100% no-repeat, repeating-linear-gradient(var(--on)) right/var(--s) 100% no-repeat; }
+html[data-ui=a] #sheet::after { content: ''; position: absolute; inset: 6px; border: 1px solid #2a2822; outline: 1px solid #fcfaf1; outline-offset: -2px; }
+html[data-ui=a] #controls button { border-radius: 0; border: 1px solid var(--ink); margin-bottom: -1px; box-shadow: 0 1px 3px rgb(30 20 10 / .25); }
+html[data-ui=a] #controls button:hover { background: #f1e7cf; }
+html[data-ui=a] #controls button[aria-pressed=true], html[data-ui=a] #controls button[aria-expanded=true] { outline: 0; background: var(--accent); color: #fff; }
+html[data-ui=a] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 0; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -5px; background: var(--panel); padding: 14px 16px; }
+html[data-ui=a] #credit-line { background: var(--panel); }
+
+/* ---- B: the old atlas. The brown and cream of the monument pages ---- */
+html[data-ui=b] { --ink: #2b1a14; --muted: #75604f; --panel: #f8efda; --line: #2b1a1433; --accent: #b3602a; --gap: 18px; }
+html[data-ui=b] #sheet { display: block; border: 5px solid #211813; box-shadow: inset 0 0 0 2px #f3e6cb, inset 0 0 0 3px #211813; }
+html[data-ui=b] #controls button { border-radius: 0; background: #211813; color: #f3e6cb; border-bottom: 1px solid #f3e6cb33; box-shadow: 0 2px 5px rgb(20 10 5 / .35); }
+html[data-ui=b] #controls :is(#btn-compass, #btn-overlay, #btn-share) { border-radius: 6px 6px 0 0; }
+html[data-ui=b] #controls :is(#btn-zoom-out, #btn-info) { border-radius: 0 0 6px 6px; border-bottom: 0; }
+html[data-ui=b] #needle path:last-child { fill: #f3e6cb; }
+html[data-ui=b] #controls button:hover { background: #3d2c22; }
+html[data-ui=b] #controls button[aria-pressed=true], html[data-ui=b] #controls button[aria-expanded=true] { outline: 0; background: #f3e6cb; color: #211813; box-shadow: inset 4px 0 #e08a4a; }
+html[data-ui=b] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 4px; border-top: 4px solid #211813; background: var(--panel); }
+html[data-ui=b] #credit-line { background: #211813; color: #f3e6cb; }
+html[data-ui=b] #credit-line :is(a, button) { color: #ffc48f; }
+
+/* ---- C: the trail blazes. White enamel plates; each group has the colour of a Romanian trail mark ---- */
+html[data-ui=c] { --ink: #1f3327; --muted: #5a6b60; --panel: #fff; --line: #1f332733; --accent: #c8322b; --gap: 12px; --mark: #1d5fae; }
+html[data-ui=c] #controls { gap: 3px; }
+html[data-ui=c] #controls button { --m: #1d5fae; border-radius: 3px; background: linear-gradient(90deg, var(--m) 5px, #fff 5px); padding-left: 9px; box-shadow: 0 0 0 1px #1f332755, 0 1px 4px rgb(0 0 0 / .3); }
+html[data-ui=c] #controls :is(#btn-overlay, #btn-look, #btn-display) { --m: #f0b818; }
+html[data-ui=c] #controls :is(#btn-layers, #btn-trails, #btn-search) { --m: #c8322b; }
+html[data-ui=c] #controls :is(#btn-share, #btn-info) { --m: #2f7d46; }
+html[data-ui=c] #controls button:hover { background: linear-gradient(90deg, var(--m) 9px, #fff 9px); }
+html[data-ui=c] #controls button[aria-pressed=true], html[data-ui=c] #controls button[aria-expanded=true] { outline: 0; background: linear-gradient(#fff 5px, var(--m) 5px 9px, #fff 9px calc(100% - 9px), var(--m) calc(100% - 9px) calc(100% - 5px), #fff calc(100% - 5px)); }
+html[data-ui=c] :is(#card, #route-card, #pincard, #display, #layers, #legend, #search, #trail-list) { border-radius: 3px; border-left: 6px solid #2f7d46; }
+html[data-ui=c] #town-btn { color: #1f3d2b; }
+
+@media (max-width: 600px) { html[data-ui=a] { --gap: 13px; } html[data-ui=b] { --gap: 13px; } html[data-ui] :is(#card, #route-card) { top: auto; } html[data-ui=a] #sheet { --s: 4px; --on: #2a2822 0 28px, #fcfaf1 28px 56px; } html[data-ui=a] #sheet::after { inset: 4px; } }
+
+#ui-pick { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--credit-h, 26px) + 16px); translate: -50% 0; display: flex; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgb(0 0 0 / .35); }
+#ui-pick a { padding: 10px 14px; font: 600 14px/1.2 system-ui; color: #222; text-decoration: none; white-space: nowrap; }
+#ui-pick a[aria-current] { background: #222; color: #fff; }
+.landing :is(#ui-pick, #sheet) { display: none !important; }

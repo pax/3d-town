@@ -7,6 +7,8 @@
   <title>Hartă 3D</title>
   <link rel="stylesheet" href="/src/style.css" />
   <script>if (!/[#&]t=[A-Za-z0-9_-]+(&|$)/.test(location.hash)) document.documentElement.classList.add('landing');</script>
+  <link rel="stylesheet" href="/src/variants.css" />
+  <script>{ const u = new URLSearchParams(location.search).get('ui'); if (/^[abc]$/.test(u ?? '')) document.documentElement.dataset.ui = u; }</script>
 </head>
 <body>
   <main id="landing">
@@ -182,5 +184,18 @@
   <div id="toast" role="status" hidden></div>
 
   <script type="module" src="/src/boot.ts"></script>
+  <div id="sheet" aria-hidden="true"></div>
+  <nav id="ui-pick" aria-label="Variante"></nav>
+  <script>{
+    const n = document.getElementById('ui-pick');
+    for (const [k, name] of [['', 'Acum'], ['a', 'A · Foaie topografică'], ['b', 'B · Atlas vechi'], ['c', 'C · Marcaj turistic']]) {
+      const a = document.createElement('a'); a.textContent = innerWidth < 700 && k ? k.toUpperCase() : name; a.href = '#';
+      if ((document.documentElement.dataset.ui ?? '') === k) a.setAttribute('aria-current', 'true');
+      a.onclick = (e) => { e.preventDefault(); for (const x of n.children) x.removeAttribute('aria-current'); a.setAttribute('aria-current', 'true');
+        if (k) document.documentElement.dataset.ui = k; else delete document.documentElement.dataset.ui;
+        history.replaceState(null, '', (k ? '?ui=' + k : location.pathname) + location.hash); };
+      n.append(a);
+    }
+  }</script>
 </body>
 </html>
