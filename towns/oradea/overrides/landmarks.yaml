@@ -12,7 +12,7 @@ primaria:
   frame_part: relation/6481078
   suppress: [relation/6481078, way/1207602388]
   expect: {area_m2: 3432.9, angle_deg: 70.75, centroid: [-96.37, 133.37]}
-  floor_m: 3.5
+  floor_m: 2.1   # brief 140: the ground is flat now (was 3.5)
   height_m: 50.0
   eave_m: 17.0
   openings_color: "#3C4450"
