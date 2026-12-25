@@ -5,7 +5,7 @@ import { addressLine, formatAddr, poiKind, type InfoMap } from './info';
 import type { LayerDef, LayerFeature } from './layers';
 
 export type Kind = 'name' | 'addr' | 'poi' | 'layer';
-export type Target = { fid: number; group: string | null; row?: string } | { pin: { layer: LayerDef; feature: LayerFeature } };
+export type Target = { fid: number; group: string | null; row?: string } | { pin: { layer: LayerDef; feature: LayerFeature } } | { view: number };
 export interface Entry { text: string; sub: string; kind: Kind; norm: string; words: string[]; target: Target }
 
 export const MAX_RESULTS = 8;
@@ -68,7 +68,7 @@ function tellApart(entries: Entry[], buildings: Map<number, Building>): void {
     }
   }
 }
-const key = (t: Target): string => ('pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
+const key = (t: Target): string => ('view' in t ? `v${t.view}` : 'pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
 
 /** Names, addresses and POI names. `info` null: names only. */
 export function buildIndex(buildings: Map<number, Building>, groups: Map<string, Group>, info: InfoMap | null): Entry[] {
@@ -110,7 +110,18 @@ export function layerEntries(defs: LayerDef[], on: string[], buildings: Map<numb
   return out;
 }
 
+/** What the empty field offers: the landmark models, the tallest first, then the viewpoints of the town that are no landmark. */
+export function suggestions(buildings: Map<number, Building>, groups: Map<string, Group>, views: { name: string }[]): Entry[] {
+  const seen = new Set<string>();
+  const marks = [...buildings].filter(([, b]) => b.kind === 'landmark' && b.name).sort((a, b) => b[1].height_m - a[1].height_m)
+    .filter(([, b]) => !seen.has(fold(b.name!)) && seen.add(fold(b.name!)))
+    .map(([fid, b]) => makeEntry(b.name!, 'Reper', 'name', targetOf(fid, buildings, groups)!));
+  return [...marks, ...views.flatMap((v, i) => (seen.has(fold(v.name)) ? [] : [makeEntry(v.name, 'Vedere', 'layer', { view: i })]))];
+}
+
 interface Opts {
+  views: { name: string }[];
+  openView: (i: number) => void;
   buildings: Map<number, Building>;
   groups: Map<string, Group>;
   info: { load: () => Promise<void>; map: () => InfoMap | null };
@@ -126,6 +137,8 @@ export function createSearch(o: Opts) {
   let withInfo = false;
   let layerKey = '';
   let layerPart: Entry[] = [];
+  const offers = suggestions(o.buildings, o.groups, o.views);
+  const viewPart = offers.filter((e) => 'view' in e.target);
   const stats = { entries: base.length, buildMs: 0, lastSearchMs: 0 };
 
   /** Build the index again from what has loaded. Cheap to skip: it runs only when info or the layer switches changed. */
@@ -188,8 +201,8 @@ export function createSearch(o: Opts) {
     rebuild(); // a layer switch can change while the field is open; rebuild() returns at once when nothing changed
     list.replaceChildren();
     const q = input.value.trim();
-    shown = q ? search([...base, ...layerPart], q) : [];
-    if (q) {
+    shown = q ? search([...base, ...layerPart, ...viewPart], q) : offers;
+    if (q || shown.length) {
       if (!shown.length) {
         const li = document.createElement('li');
         li.className = 'none';
@@ -210,10 +223,10 @@ export function createSearch(o: Opts) {
         list.append(li);
       });
     }
-    list.hidden = !q;
-    input.setAttribute('aria-expanded', String(!!q));
+    list.hidden = !q && !shown.length;
+    input.setAttribute('aria-expanded', String(!list.hidden));
     const again = was ? shown.findIndex((e) => e.kind === was.kind && key(e.target) === key(was.target)) : -1;
-    setActive(shown.length ? Math.max(again, 0) : -1);
+    setActive(q && shown.length ? Math.max(again, 0) : again); // Enter in the empty field opens nothing
   }
   function setActive(i: number): void {
     active = i;
@@ -227,7 +240,8 @@ export function createSearch(o: Opts) {
     const e = shown[i];
     if (!e) return;
     close();
-    if ('pin' in e.target) o.openPin(e.target.pin);
+    if ('view' in e.target) o.openView(e.target.view);
+    else if ('pin' in e.target) o.openPin(e.target.pin);
     else o.openBuilding(e.target.fid, e.target.group, e.target.row);
   }
 
@@ -241,7 +255,7 @@ export function createSearch(o: Opts) {
       rebuild();
       if (!box.hidden) render(true);
     });
-    rebuild();
+    render();
   }
   function close(): void {
     box.hidden = true;
@@ -262,10 +276,10 @@ export function createSearch(o: Opts) {
       close();
     } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault();
-      if (shown.length) setActive((active + (ev.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+      if (shown.length) setActive(active < 0 ? (ev.key === 'ArrowDown' ? 0 : shown.length - 1) : (active + (ev.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
     } else if (ev.key === 'Enter') {
       ev.preventDefault();
-      choose(Math.max(active, 0));
+      if (input.value.trim() || active >= 0) choose(Math.max(active, 0));
     }
   });
   window.addEventListener('keydown', (ev) => {
