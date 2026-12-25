@@ -685,3 +685,18 @@ def test_a_landmark_edit_moves_neither_the_shift_nor_other_roofs():
     assert s1.get("shift_field") and (s1["shift_m"], s1["fit"], s1["shift_field"]) == (s2["shift_m"], s2["fit"], s2["shift_field"])
     common = roofs1.keys() & roofs2.keys()
     assert len(common) > 90 and all(roofs1[k] == roofs2[k] for k in common)
+
+
+def test_ground_photo_refuses_a_pixel_that_is_no_multiple_of_the_source(monkeypatch):
+    """Brief 148: 0.625 m from a 0.5 m source was rounded to 0.5 m, so Buzău showed 1600 m of photo over 2000 m."""
+    from types import SimpleNamespace
+
+    import numpy as np
+    import pytest
+    from pipeline import aerial
+    fake = SimpleNamespace(rgb=np.zeros((200, 200, 3), np.uint8), px=0.5, xmin=0.0, ymax=100.0, files=[], date="d")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    for bad in (0.625, 0.25, 0.75):
+        with pytest.raises(ValueError, match="no multiple of the source pixel"):
+            aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=bad, grade_mode="none")
+    assert aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=1.0, grade_mode="none")["size"] == 60

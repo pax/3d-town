@@ -856,6 +856,8 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         raise RuntimeError(f"ground photo of {nx} x {ny} px: WebP allows 16,383 px a side; raise ground_px_m")
     hx, hy = sx / 2, sy / 2
     c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
+    if abs(px_m - k * ortho.px) > 1e-9:      # brief 148: a rounded factor showed a part of the scene stretched over all of it
+        raise ValueError(f"aerial.ground_px_m {px_m} is no multiple of the source pixel of the orthophoto ({ortho.px} m); use for example {ortho.px:g}, {2 * ortho.px:g} or {4 * ortho.px:g}")
     if field is None and (c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]):
         raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
     if gain is not None and (grade_mode != "neutral" or len(gain) != 3):

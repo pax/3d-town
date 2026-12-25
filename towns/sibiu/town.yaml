@@ -12,7 +12,7 @@ layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-a
 walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 45, zoom: 2.8, cx: -90, cz: -80}   # the Evangelical cathedral and Piața Mare
-terrain: {source: gedtm30, flatten: true}   # gedtm30 (default) or glo30; flatten: no false hill under a large building (terrain.md section 13)
+terrain: {source: gedtm30, flatten: true, flatten_also: [way/1590622908]}   # gedtm30 (default) or glo30; flatten: no false hill under a large building (terrain.md section 13); flatten_also: Primăria: an isolated dome of 6.1 m on the outlines (brief 148, terrain.md 13.1)
 # eubucco_transfer off: 94.9 % of the untagged outlines match one to one. eubucco_fill on: 11.1 % of the EUBUCCO area has no OSM building, a borderline value (measured, report 112).
 eubucco_fill: true
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings

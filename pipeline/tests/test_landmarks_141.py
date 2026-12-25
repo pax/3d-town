@@ -16,6 +16,7 @@ HERE = Path(__file__).parent
 CFG = HERE.parents[1] / "towns/buzau/overrides/landmarks.yaml"
 OUTLINES = json.loads((HERE / "landmark_outlines_141.json").read_text())
 KEYS = ["palatul_comunal", "adormirea_episcopie"]
+OTHERS = ["fantana_dacia"]      # brief 148: the low basin on an OSM area; no model of a building, so the checks below are not for it
 
 def outline(osm):
     """The outline in scene metres: the stored ring is in the local frame, so turn and move it back."""
@@ -33,7 +34,7 @@ def built(request):
 
 def test_the_file_has_these_models_and_no_other():
     cfg = lm.load_landmarks(CFG)
-    assert sorted(k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v) == sorted(KEYS)
+    assert sorted(k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v) == sorted(KEYS + OTHERS)
 
 
 def test_height_and_triangle_budget(built):
