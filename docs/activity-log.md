@@ -1661,7 +1661,8 @@
 - **Measured:** the clay look with `l=` in the link showed the normal colours in the port scene (stills). Not investigated; the harbour has no clay pass.
 - **Wrong turn:** with the speed ramp the arrival at the casino took 0.4 s and fell in the cross-fade. The harbour has a ramp of 0.35 and a last key that holds on the casino.
 - **Portrait teaser, 2026-12-25 (the owner accepted the fifth desktop version):** the same storyboard with `FORMAT=portrait`, 1080 × 1920, 23.4 s, render 8 minutes. File: `work/movie/3dro-teaser4-portrait.mp4`. Seen on the time sheet: the scene border shows in the top corner of the first harbour frames and of Bucegi.
-- **Not done:** sound, captions. The monument models missing in `main` came from the `ortho-start` worktree.
+- **Music, 2026-12-25 (owner's file; for friends, not a public release):** Guts, "Endless Night", from second 49.9 of the track: a silence stands there, and the track gets loud 2.35 s later, when Brașov comes. Fade out over the last 1.5 s. A credit line "Music: Guts — Endless Night" shows for the last 1.3 s. Done with ffmpeg on the joined films, not in the script; the build has no `drawtext`, so the line is a picture from PIL. Files: `work/movie/3dro-teaser4-desktop-music.mp4`, `3dro-teaser4-portrait-music.mp4`.
+- **Not done:** captions. The films with this music are not for a public release: the track has no licence for it. The monument models missing in `main` came from the `ortho-start` worktree.
 
 ### 2026-12-25 — Landmarks in twelve towns, search, the wider Bucegi (briefs 122, 131 to 134, 137, 138; local `main`, not uploaded)
 
