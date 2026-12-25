@@ -36,9 +36,9 @@ def built(request):
 
 
 @pytest.mark.parametrize("town", sorted(set(KEYS.values())))
-def test_the_file_has_these_models_and_no_other(town):
+def test_the_file_has_these_models(town):
     cfg = lm.load_landmarks(TOWNS / town / "overrides/landmarks.yaml")
-    assert sorted(k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v) == sorted(k for k, t in KEYS.items() if t == town)
+    assert {k for k, t in KEYS.items() if t == town} <= {k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v}      # brief 150 adds two in Arad
 
 
 def test_height_and_triangle_budget(built):
