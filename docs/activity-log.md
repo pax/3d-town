@@ -1734,3 +1734,4 @@
 - **Owner, 2026-12-25:** off by default, because names sometimes lie on top of objects ("it's a good start, we'll work on it later"). The link holds the token `streets` only when they are on. The search for a street works in both states.
 - **Measured:** the names cost at most 0.3 ms for each frame; Brașov median 0.6 to 0.9 ms with names, 0.6 ms without (M1 Pro).
 - **Not checked:** a real phone, Safari, Firefox.
+- **Upload:** on the owner's yes, 2026-12-25, 16:02 (session 3d-worker-2312): `streets.json` and the manifest of 42 scenes, and the viewer from `35bb1bc`. Not `brasov-mtb` (private tracks in the local release) and not `sona` (no named street). Backup on the host: `3d-town-backup-20261225-1602`.
