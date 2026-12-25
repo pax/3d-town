@@ -162,6 +162,17 @@ def read_osm(path, centre_lon, centre_lat, crs="EPSG:3844"):
             "relation_member_ways": relation_member_ways, "origin": (e0, n0), "route_relations": route_relations}
 
 
+def is_road(tg):
+    """A highway way that the scene draws on the ground or on a deck: no area, no tunnel, not below the ground."""
+    return tg.get("highway") in ROAD_WIDTH and tg.get("area") != "yes" and tg.get("tunnel") not in ("yes", "building_passage", "culvert") \
+        and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0
+
+
+def is_named_street(tg):
+    """A road with a name that is a street for the card and for the map (briefs 92 and 143): not a path or steps."""
+    return bool(tg.get("name")) and is_road(tg) and tg["highway"] not in NO_STREET
+
+
 def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`. With `wall_polygons`, a thin closed
@@ -222,8 +233,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
             ln = line(refs)
             if ln is not None:
                 out["lines"][f"way/{wid}"] = ln
-        if hw in ROAD_WIDTH and not (tg.get("area") == "yes") and tg.get("tunnel") not in ("yes", "building_passage", "culvert") \
-                and (tg.get("layer") or "0").lstrip("-").isdigit() and int(tg.get("layer") or 0) >= 0:
+        if is_road(tg):
             ln = line(refs)
             if ln is None:
                 continue
@@ -235,7 +245,7 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
                 # the ground surface under a deck is cut out in build.py, after the merge: the surfaces elsewhere stay as they were
             else:
                 out["under"].append(("road", ln, width, int(tg.get("layer") or 0)))
-            if tg.get("name") and hw not in NO_STREET:      # brief 92: a named street for the card ("lângă ..."), not a path or steps
+            if is_named_street(tg):      # brief 92: a named street for the card ("lângă ..."), not a path or steps
                 out["named_roads"].append((tg["name"], ln))
             area = ln.buffer(width / 2, cap_style="flat", join_style="round")
             if hw in TRAIL_KINDS and not _is_bridge(tg):

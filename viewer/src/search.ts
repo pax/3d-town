@@ -4,12 +4,14 @@ import type { Building, Group } from './types';
 import { addressLine, formatAddr, poiKind, type InfoMap } from './info';
 import type { LayerDef, LayerFeature } from './layers';
 
-export type Kind = 'name' | 'addr' | 'poi' | 'layer';
-export type Target = { fid: number; group: string | null; row?: string } | { pin: { layer: LayerDef; feature: LayerFeature } } | { view: number };
+export type Kind = 'name' | 'street' | 'addr' | 'poi' | 'layer';
+export type Target = { fid: number; group: string | null; row?: string } | { pin: { layer: LayerDef; feature: LayerFeature } } | { view: number } | { street: number };
 export interface Entry { text: string; sub: string; kind: Kind; norm: string; words: string[]; target: Target }
 
 export const MAX_RESULTS = 8;
-const KIND_RANK: Record<Kind, number> = { name: 1, addr: 2, poi: 3, layer: 4 };
+const KIND_RANK: Record<Kind, number> = { name: 1, street: 1.5, addr: 2, poi: 3, layer: 4 };
+/** The type word of a street name: "republicii" is the whole name of "Strada Republicii". */
+const STREET_TYPES = new Set(['strada', 'str', 'piata', 'piateta', 'bulevardul', 'bdul', 'aleea', 'calea', 'soseaua', 'splaiul', 'drumul', 'intrarea', 'jalan']);
 
 /** Lower case, no diacritics: "Piața", "Piaţa" and "piata" all give "piata". */
 export const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -35,7 +37,8 @@ export function search(entries: Entry[], query: string, limit = MAX_RESULTS): En
   const hits: { e: Entry; rank: number }[] = [];
   for (const e of entries) {
     if (!matches(q, e.words)) continue;
-    hits.push({ e, rank: e.norm === qn ? 0 : KIND_RANK[e.kind] });
+    const bare = e.kind === 'street' && STREET_TYPES.has(e.words[0]!) && e.words.slice(1).join(' ') === qn;
+    hits.push({ e, rank: e.norm === qn ? 0 : bare ? 0.5 : KIND_RANK[e.kind] });
   }
   // the typed words in their order come first: "Piața Dacia 2, 120040 Buzău" before "Piața Dacia Bl.2, Buzău"
   const starts = (e: Entry): number => Number(`${e.norm} `.startsWith(/\d$/.test(qn) ? `${qn} ` : qn));
@@ -70,7 +73,7 @@ function tellApart(entries: Entry[], buildings: Map<number, Building>): void {
     }
   }
 }
-const key = (t: Target): string => ('view' in t ? `v${t.view}` : 'pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
+const key = (t: Target): string => ('street' in t ? `s${t.street}` : 'view' in t ? `v${t.view}` : 'pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
 
 /** Names, addresses and POI names. `info` null: names only. */
 export function buildIndex(buildings: Map<number, Building>, groups: Map<string, Group>, info: InfoMap | null): Entry[] {
@@ -112,6 +115,17 @@ export function layerEntries(defs: LayerDef[], on: string[], buildings: Map<numb
   return out;
 }
 
+/** The streets (contract v2.63). Streets with the same name (two villages of an area) get their place on the map. */
+export function streetEntries(streets: { name: string; lines: number[][] }[]): Entry[] {
+  const count = new Map<string, number>();
+  for (const s of streets) count.set(s.name, (count.get(s.name) ?? 0) + 1);
+  return streets.map((s, i) => {
+    const line = s.lines.reduce((a, l) => (l.length > a.length ? l : a));
+    const mid = 2 * Math.floor(line.length / 4);
+    return makeEntry(s.name, count.get(s.name)! > 1 ? `Stradă · ${whereOnMap([line[mid]!, line[mid + 1]!])}` : 'Stradă', 'street', { street: i });
+  });
+}
+
 /** What the empty field offers: the landmark models, the tallest first, then the viewpoints of the town that are no landmark. */
 export function suggestions(buildings: Map<number, Building>, groups: Map<string, Group>, views: { name: string }[]): Entry[] {
   const seen = new Set<string>();
@@ -130,6 +144,7 @@ interface Opts {
   layers: { load: () => Promise<void>; layers: LayerDef[]; on: () => string[] };
   openBuilding: (fid: number, group: string | null, row?: string) => void;
   openPin: (hit: { layer: LayerDef; feature: LayerFeature }) => void;
+  streets: { load: () => Promise<void>; list: () => { name: string; lines: number[][] }[]; open: (i: number) => void };
 }
 
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 15 5.5 5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
@@ -139,6 +154,7 @@ export function createSearch(o: Opts) {
   let withInfo = false;
   let layerKey = '';
   let layerPart: Entry[] = [];
+  let streetPart: Entry[] = [];
   const offers = suggestions(o.buildings, o.groups, o.views);
   const viewPart = offers.filter((e) => 'view' in e.target);
   const stats = { entries: base.length, buildMs: 0, lastSearchMs: 0 };
@@ -148,6 +164,8 @@ export function createSearch(o: Opts) {
     const info = o.info.map();
     const on = o.layers.on();
     const k = `${o.layers.layers.length}:${on.join(',')}`;
+    if (!streetPart.length && o.streets.list().length) streetPart = streetEntries(o.streets.list());
+    stats.entries = base.length + layerPart.length + streetPart.length;
     if (!(info && !withInfo) && k === layerKey) return;
     const t = performance.now();
     if (info && !withInfo) {
@@ -159,7 +177,7 @@ export function createSearch(o: Opts) {
       layerPart = layerEntries(o.layers.layers, on, o.buildings, o.groups);
     }
     stats.buildMs = performance.now() - t;
-    stats.entries = base.length + layerPart.length;
+    stats.entries = base.length + layerPart.length + streetPart.length;
   }
 
   // ---- DOM ----
@@ -203,7 +221,7 @@ export function createSearch(o: Opts) {
     rebuild(); // a layer switch can change while the field is open; rebuild() returns at once when nothing changed
     list.replaceChildren();
     const q = input.value.trim();
-    shown = q ? search([...base, ...layerPart, ...viewPart], q) : offers;
+    shown = q ? search([...base, ...streetPart, ...layerPart, ...viewPart], q) : offers;
     if (q || shown.length) {
       if (!shown.length) {
         const li = document.createElement('li');
@@ -242,7 +260,8 @@ export function createSearch(o: Opts) {
     const e = shown[i];
     if (!e) return;
     close();
-    if ('view' in e.target) o.openView(e.target.view);
+    if ('street' in e.target) o.streets.open(e.target.street);
+    else if ('view' in e.target) o.openView(e.target.view);
     else if ('pin' in e.target) o.openPin(e.target.pin);
     else o.openBuilding(e.target.fid, e.target.group, e.target.row);
   }
@@ -253,7 +272,7 @@ export function createSearch(o: Opts) {
     input.focus();
     input.select();
     // The first open loads info and layers (they are not part of the first view). Names work at once.
-    void Promise.all([o.info.load(), o.layers.load()]).then(() => {
+    void Promise.all([o.info.load(), o.layers.load(), o.streets.load()]).then(() => {
       rebuild();
       if (!box.hidden) render(true);
     });
@@ -303,7 +322,7 @@ export function createSearch(o: Opts) {
   return {
     open, close, stats,
     /** For tests: the entries now and one search. */
-    entries: (): Entry[] => [...base, ...layerPart],
-    query: (q: string): Entry[] => search([...base, ...layerPart], q),
+    entries: (): Entry[] => [...base, ...streetPart, ...layerPart],
+    query: (q: string): Entry[] => search([...base, ...streetPart, ...layerPart], q),
   };
 }

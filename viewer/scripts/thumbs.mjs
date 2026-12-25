@@ -20,7 +20,7 @@ try {
     const tc = JSON.parse(readFileSync(join(dir, id, 'manifest.json'), 'utf8')).thumb_camera;
     const cam = tc ? `&b=${tc.bearing}&p=${tc.tilt}&z=${tc.zoom}&c=${tc.cx ?? 0},${tc.cz ?? 0}` : '';
     const { context, page, errors } = await openView(browser, url, `#t=${id}${cam}`, { viewport: { width: W * 2, height: H * 2 } });
-    await page.addStyleTag({ content: '#title,#controls,#credit-line,#legend,#card,#toast{display:none !important}' });
+    await page.addStyleTag({ content: '#title,#controls,#credit-line,#legend,#card,#toast,#street-names{display:none !important}' });
     await settle(page);
     const png = await page.screenshot({ type: 'png' });
     // Scale to W x H and encode as WebP in the page (Playwright saves only PNG and JPEG). Lower the quality until the file fits.

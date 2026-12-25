@@ -2212,6 +2212,74 @@ try {
       }
     }
   }
+
+  // 143. Street names (brief 143, contract v2.63): the search finds a street and moves there; a name shows; the switch hides the names, the link
+  // and the next page keep it. The street of the check: one line of about 300 m, with a name that no other street has.
+  if (manifest.files?.streets) {
+    const all = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, manifest.files.streets.path), 'utf8')).streets;
+    const length = (l) => l.reduce((a, _, i) => (i >= 2 && i % 2 === 0 ? a + Math.hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1]) : a), 0);
+    const count = new Map();
+    for (const s of all) count.set(s.name, (count.get(s.name) ?? 0) + 1);
+    const pick = all.filter((s) => s.lines.length === 1 && count.get(s.name) === 1 && s.name.length < 30)
+      .sort((a, b) => Math.abs(length(a.lines[0]) - 300) - Math.abs(length(b.lines[0]) - 300))[0] ?? all[0];
+    const xs = pick.lines.flatMap((l) => l.filter((_, i) => i % 2 === 0));
+    const zs = pick.lines.flatMap((l) => l.filter((_, i) => i % 2 === 1));
+    const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+    const shown = (page) => page.evaluate(() => window.__town.streets.shown());
+    const panel = async (page) => {
+      if (!(await page.isVisible('#layers'))) await page.click('#btn-layers');
+    };
+    const { context, page, errors } = await openView(browser, url, `#t=${town}`);
+    await page.keyboard.press('Shift');
+    await settle(page);
+    await page.click('#btn-search');
+    await page.fill('#search-input', pick.name);
+    await page.waitForFunction(() => [...document.querySelectorAll('#search-list li small')].some((e) => e.textContent.startsWith('Stradă')), null, { timeout: 30000 });
+    const first = await page.textContent('#search-list li');
+    check('streets: the search finds a street', first.startsWith(pick.name) && first.includes('Stradă'), first);
+    await page.locator('#search-list li', { hasText: 'Stradă' }).first().click();
+    check('streets: the line of the street is marked', await page.evaluate(() => window.__town.streets.marked()));
+    await settle(page);
+    const st = await state(page);
+    check('streets: the view moves to the middle of the street', Math.hypot(st.cx - mid[0], st.cz - mid[1]) < 40, `${st.cx.toFixed(0)},${st.cz.toFixed(0)} want ${mid.map(Math.round)}`);
+    await page.waitForFunction(() => window.__town.streets.shown().length > 0, null, { timeout: 30000 }).catch(() => {});
+    const names = await shown(page);
+    check('streets: names show, none upside down', names.length > 0 && names.every((n) => Math.abs(n.angle) <= 95), `${names.length}: ${names.slice(0, 6).map((n) => n.name).join('; ')}`);
+    check('streets: a name shows once in 400 px', names.every((a, i) => names.every((b, j) => i === j || a.name !== b.name || Math.hypot(a.x - b.x, a.y - b.y) >= 399)));
+    await page.mouse.click(2, 400);
+    check('streets: a click removes the mark', !(await page.evaluate(() => window.__town.streets.marked())));
+    await page.keyboard.press('Escape');
+    // a small pan keeps the names at their places on the ground
+    await settle(page);
+    const before = await shown(page);
+    await page.keyboard.press('ArrowRight');
+    await settle(page);
+    const after = await shown(page);
+    const kept = before.filter((b) => after.some((a) => a.name === b.name));
+    check('streets: a small pan keeps most names', before.length === 0 || kept.length >= before.length * 0.5, `${kept.length} of ${before.length}`);
+    await panel(page);
+    await page.click('#layers [data-key="streets"] input');
+    await settle(page);
+    check('streets: the switch hides the names', (await shown(page)).length === 0 && (await page.locator('#street-names > *').count()) === 0);
+    await page.waitForFunction(() => location.hash.includes('streets:0'), null, { timeout: 5000 }).catch(() => {});
+    check('streets: the link holds the off state', page.url().includes('streets:0'), page.url());
+    await page.reload();
+    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    await settle(page);
+    check('streets: a reload keeps them off', (await state(page)).streetsOff === true && (await shown(page)).length === 0);
+    const next = await context.newPage();
+    await next.goto(`${url}#t=${town}`);
+    await next.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    check('streets: the next page keeps the switch', (await state(next)).streetsOff === true);
+    await next.close();
+    await panel(page);
+    await page.click('#layers [data-key="streets"] input');
+    await page.waitForFunction(() => window.__town.streets.shown().length > 0, null, { timeout: 30000 }).catch(() => {});
+    await settle(page);
+    check('streets: the switch brings them back', (await shown(page)).length > 0 && !page.url().includes('streets:0'), page.url());
+    check('streets: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
 } finally {
   await browser.close();
   await server.close();

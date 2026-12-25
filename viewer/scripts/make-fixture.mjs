@@ -337,6 +337,17 @@ const infoJson = Buffer.from(JSON.stringify({
 }));
 writeFileSync(join(outDir, 'info.json'), infoJson);
 
+// Brief 143 (contract v2.63): invented street names.
+const streetsJson = Buffer.from(JSON.stringify({
+  schema: 1,
+  streets: [
+    { name: 'Bulevardul Sintetic', class: 1, lines: [[-140, 60, 140, 60]] },
+    { name: 'Piața Republicii', class: 2, lines: [[-70, -140, -70, 140]] },
+    { name: 'Strada Exemplu', class: 3, lines: [[-140, -20, 140, -20]] },
+  ],
+}));
+writeFileSync(join(outDir, 'streets.json'), streetsJson);
+
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 const byMethod = {};
 for (const v of Object.values(meta)) byMethod[v.height_method] = (byMethod[v.height_method] ?? 0) + 1;
@@ -353,6 +364,7 @@ const manifest = {
     scene: { path: 'scene.glb', sha256: sha(glb), bytes: glb.length },
     buildings: { path: 'buildings.json', sha256: sha(buildingsJson), bytes: buildingsJson.length },
     info: { path: 'info.json', sha256: sha(infoJson), bytes: infoJson.length, gzip_bytes: gzipSync(infoJson).length },
+    streets: { path: 'streets.json', sha256: sha(streetsJson), bytes: streetsJson.length, gzip_bytes: gzipSync(streetsJson).length },
   },
   licence: 'ODbL 1.0',
   licence_url: 'https://opendatacommons.org/licenses/odbl/1-0/',

@@ -22,7 +22,7 @@ const AERIAL_OFF: AerialOff[] = ['roof', 'trees', 'green'];
 
 /** A link reference: an OSM reference such as `way/123456`, or `eub/<EUBUCCO id>` for a footprint without an OSM building (contract v2.22). */
 /** Switches of the far view that the link `l=` carries as tokens, next to the information layers (they are on when named). */
-export const FAR_TOKENS = ['contours', 'ortho', 'orthosat', 'orthobw', 'orthoroof', 'relief'] as const;      // `orthobw` is read only (old links: saturation 0)
+export const FAR_TOKENS = ['contours', 'ortho', 'orthosat', 'orthobw', 'orthoroof', 'relief', 'streets'] as const;      // `orthobw` is read only (old links: saturation 0)
 /** The default saturation (percent) of the ground photo (brief 106). 100 = the colour photo; the link writes `orthosat:NN` only when the value differs. */
 export const ORTHO_SAT_DEFAULT = 100;
 /** The default strength (percent) of a far-view effect. A token without a value means this. Ranges: `FX_MAX`. */
@@ -78,6 +78,7 @@ export function encodeHash(s: ViewState, keepEmpty = false): string {
     ...(s.ortho && fx.orthoSat !== undefined && fxPct(fx.orthoSat, 100) !== ORTHO_SAT_DEFAULT ? [`orthosat:${fxPct(fx.orthoSat, 100)}`] : []),
     ...(s.ortho && fx.orthoRoof === false ? ['orthoroof:0'] : []),   // brief 103: on by default; only the off state is written
     ...(fx.relief !== undefined && fxPct(fx.relief, FX_MAX.relief) !== FX_DEFAULT ? [`relief:${fxPct(fx.relief, FX_MAX.relief)}`] : []),   // on by default: only a change is written (0 = off)
+    ...(s.streetsOff ? ['streets:0'] : []),   // v2.63: on by default; only the off state is written
   ];
   const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
   if (ls.length || keepEmpty) parts.push(`l=${ls.join(',')}`);
@@ -157,6 +158,7 @@ export function decodeHash(hash: string): Partial<ViewState> {
   else if (l.includes('orthobw')) fx.orthoSat = 0;      // an old link: the grey switch
   if (l.includes('orthoroof') && value.get('orthoroof') === 0) fx.orthoRoof = false;
   if (l.includes('relief')) fx.relief = pick('relief');
+  if (value.get('streets') === 0) out.streetsOff = true;
   if (Object.keys(fx).length) out.fx = fx;
   const info = l.filter((v) => !layerKeys.includes(v as LineKind) && !(FAR_TOKENS as readonly string[]).includes(v));
   if (info.length) out.layers = info;
