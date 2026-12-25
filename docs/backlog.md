@@ -476,6 +476,13 @@ Spec `docs/specs/trails.md`; reports `docs/briefs/reports/T01` to `T04`. First a
 
 - [x] Journal page in Romanian at `jurnal/` (`experiments/jurnal/site/index.html`), with a link in the credit line of the landing. Add a dated entry by hand when something visible lands, then `scripts/deploy.sh --pages jurnal`.
 
+## Films of the project (owner, 2026-12-25; an intention, not scheduled)
+
+- [ ] Film storyboard as a file. Today the storyboard is the list `STORY` in `viewer/scripts/movie.mjs` (keys: second, bearing, tilt, zoom, centre or a building to aim at; looks with their start second). Move it to one YAML file for each film (`films/<name>.yaml`) that the script reads.
+- [ ] Film keys from the viewer: a hotkey copies the current camera and look as one key line of the storyboard file. The town address holds the camera already (`b`, `p`, `z`, `c`).
+- [ ] Film preview in the browser: the viewer plays a storyboard in real time at lower quality, to judge the motion before a render of about 10 minutes. Only if films become frequent.
+- [ ] Find out if a building number (`aim` in a film key) survives a rebuild with fresh OSM data. If not, the film key holds the OSM id.
+
 ## Needs a person
 
 

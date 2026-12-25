@@ -37,42 +37,50 @@ const debug = (...a) => process.env.DEBUG && console.log(...a);
 //   the same flight with another look or another number of panes. `mix`: seconds of fade between two passes.
 const STORY = [
   { kind: 'landing', id: 'landing', pins: ['suceava', 'fagaras'] },
-  { kind: 'town', id: 'brasov', mix: 1.0, passes: [['clay', 0], ['mesh', 1.7], ['normal', 4.5]], keys: [
+  { kind: 'town', id: 'brasov', fade: 0.5, mix: 1.0, passes: [['clay', 0], ['mesh', 1.7], ['normal', 4.5]], keys: [
     { t: 0, b: 0, p: 30, z: 1.6, c: [-40, 40] },
     { t: 2.5, b: 55, p: 26, z: 3.6, aim: 5630 },                  // Biserica Neagră
     { t: 5, b: 140, p: 30, z: 3.2, aim: 5624, at: [0.5, 0.5] },   // Casa Sfatului
     { t: 7.5, b: 205, p: 36, z: 1.5, c: [0, 0] },
   ] },
-  { kind: 'monument', id: 'cetatuia-brasov', mix: 0.6, flight: [[0, 0], [2.5, 2], [5, 3], [7.5, 4]], passes: [
+  { kind: 'monument', id: 'cetatuia-brasov', mix: 0.6, flight: [[0, 0], [2, 2], [4, 3], [6, 4]], passes: [
     ['one', 'cetatuia-brasov/model&m=clay', 0],
-    ['two', 'cetatuia-brasov/model&m=clay&cmp=model.mesh', 2.3],
-    ['three', 'cetatuia-brasov/model&m=clay&cmp=model.mesh,model', 4.6],
+    ['two', 'cetatuia-brasov/model&m=clay&cmp=model.mesh', 1.8],
+    ['three', 'cetatuia-brasov/model&m=clay&cmp=model.mesh,model', 3.6],
   ] },
-  { kind: 'town', id: 'sighisoara', mix: 0.9, passes: [['normal', 0], ['mesh', 1.2]], keys: [
+  { kind: 'town', id: 'sighisoara', mix: 0.8, passes: [['mesh', 0], ['clay', 1.3]], keys: [
     { t: 0, b: 150, p: 34, z: 1.6, c: [30, 40] },
     { t: 1.5, b: 205, p: 23, z: 4.2, aim: 2486, at: [0.5, 0.3] },   // Turnul cu Ceas
     { t: 3, b: 255, p: 28, z: 2.6, c: [0, 70] },
   ] },
-  // short close shots
-  { kind: 'town', id: 'ct-cazino', town: 'constanta', passes: [['normal', 0]], keys: [
-    { t: 0, b: 100, p: 24, z: 3.4, c: [415, 380] },
-    { t: 2, b: 135, p: 23, z: 4.8, c: [415, 382] },
+  // short shots: one landmark for each town
+  { kind: 'town', id: 'cluj', mix: 0.7, passes: [['clay', 0], ['normal', 0.9]], keys: [
+    { t: 0, b: 200, p: 26, z: 2.6, aim: 1780 },                   // Biserica Sfântul Mihail
+    { t: 2.6, b: 262, p: 23, z: 4.2, aim: 1780 },
   ] },
-  { kind: 'town', id: 'ct-ovidiu', town: 'constanta', fade: 0.4, passes: [['mesh', 0]], keys: [
-    { t: 0, b: 195, p: 22, z: 6.5, aim: 791, at: [0.5, 0.6] },    // Statuia lui Ovidiu, the museum behind it
-    { t: 1.8, b: 225, p: 22, z: 8, aim: 791, at: [0.5, 0.6] },
+  { kind: 'town', id: 'timisoara', mix: 0.7, passes: [['normal', 0], ['mesh', 0.9]], keys: [
+    { t: 0, b: 40, p: 27, z: 2.4, c: [-10, -100] },               // Piața Unirii, then Domul Sfântul Gheorghe
+    { t: 2.6, b: 105, p: 24, z: 4, aim: 1034 },
   ] },
-  { kind: 'town', id: 'ct-moschee', town: 'constanta', fade: 0.4, passes: [['normal', 0]], keys: [
-    { t: 0, b: 230, p: 24, z: 5, aim: 162 },                      // Moscheea Carol I
-    { t: 1.8, b: 260, p: 26, z: 6.5, aim: 162 },
+  { kind: 'town', id: 'iasi', mix: 0.7, passes: [['normal', 0], ['clay', 1.0]], keys: [
+    { t: 0, b: 140, p: 25, z: 2.4, aim: 3163 },                   // Palatul Culturii
+    { t: 2.6, b: 205, p: 23, z: 3.6, aim: 3163 },
   ] },
-  { kind: 'town', id: 'port', town: 'constanta-port', passes: [['mesh', 0]], keys: [
-    { t: 0, b: 60, p: 22, z: 3, c: [-860, 2300] },                // the ship-to-shore cranes of the container terminal
-    { t: 3, b: 110, p: 25, z: 5, c: [-880, 2300] },
+  { kind: 'town', id: 'ct-cazino', town: 'constanta', mix: 0.7, passes: [['mesh', 0], ['clay', 0.8]], keys: [
+    { t: 0, b: 95, p: 24, z: 3.4, c: [415, 380] },
+    { t: 2.2, b: 140, p: 23, z: 4.8, c: [415, 382] },
   ] },
-  { kind: 'town', id: 'bucegi', passes: [['mesh', 0]], keys: [
-    { t: 0, b: 290, p: 22, z: 0.22, c: [800, -1500] },
-    { t: 2.5, b: 325, p: 27, z: 0.38, c: [400, -1300] },
+  { kind: 'town', id: 'ct-ovidiu', town: 'constanta', fade: 0.4, passes: [['normal', 0]], keys: [
+    { t: 0, b: 190, p: 22, z: 6.5, aim: 791, at: [0.5, 0.6] },    // Statuia lui Ovidiu, the museum behind it
+    { t: 1.8, b: 228, p: 22, z: 8, aim: 791, at: [0.5, 0.6] },
+  ] },
+  { kind: 'town', id: 'port', town: 'constanta-port', mix: 0.8, passes: [['mesh', 0], ['normal', 1.2]], keys: [
+    { t: 0, b: 55, p: 22, z: 3, c: [-860, 2300] },                // the ship-to-shore cranes of the container terminal
+    { t: 3, b: 115, p: 25, z: 5, c: [-880, 2300] },
+  ] },
+  { kind: 'town', id: 'bucegi', mix: 0.7, passes: [['normal', 0], ['mesh', 0.9]], keys: [
+    { t: 0, b: 285, p: 22, z: 0.22, c: [800, -1500] },
+    { t: 2.5, b: 330, p: 27, z: 0.38, c: [400, -1300] },
   ] },
   { kind: 'monument', id: 'cetatea-fagaras', mix: 0.8, flight: [[0, 0], [1.75, 4], [3.5, 3]], passes: [
     ['mesh', 'cetatea-fagaras&m=mesh', 0],
@@ -93,6 +101,9 @@ function spline(K) {
     return a.v.map((x, c) => (2 * s ** 3 - 3 * s ** 2 + 1) * x + (s ** 3 - 2 * s ** 2 + s) * h * slope(i, c) + (-2 * s ** 3 + 3 * s ** 2) * b.v[c] + (s ** 3 - s ** 2) * h * slope(i + 1, c));
   };
 }
+// The flight is fast at both ends of a segment and slow in the middle: the change of scene reads as one sweep.
+const WHIP = 0.65;      // speed at the ends: 1 + WHIP times the mean; in the middle: 1 - WHIP times
+const whip = (seg, end) => (t) => t + ((seg.whip ?? WHIP) * end * Math.sin((2 * Math.PI * t) / end)) / (2 * Math.PI);
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 const hashOf = (id, v, zf = 0.8) => `t=${id}&b=${(((v.b % 360) + 360) % 360).toFixed(3)}&p=${Math.min(80, Math.max(20, v.p)).toFixed(3)}&z=${(v.z * (P ? zf : 1)).toFixed(4)}&c=${v.cx.toFixed(2)},${v.cz.toFixed(2)}`;
 /** The frame numbers of pass `i`: from its start to the end of the fade into the next pass, or to the end of the segment. */
@@ -128,7 +139,7 @@ const CURSOR = `(() => { const c = document.createElement('div'); c.id = 'mv-cur
     const m = a.querySelector('.mini'), col = a.querySelector('.col'); a.style.zIndex = k > 0 ? 3 : '';
     if (m) { m.style.scale = 1 + 0.22 * k; m.style.translate = '0 ' + (-4 * k) + 'px'; } if (col) col.style.opacity = k; }; })()`;
 
-// ---- the start page: the pointer visits two places on the country map, then the page scrolls, faster and faster
+// ---- the start page: the pointer visits two places on the country map, then the page scrolls to its last card, faster and faster
 async function landing(page, url, seg) {
   await page.goto('about:blank');
   await page.goto(url);
@@ -163,7 +174,7 @@ async function landing(page, url, seg) {
   await page.evaluate((p) => window.mvCursor(...p), at);
   await enc.add(await shot(page), Math.round(0.3 * FPS));
   for (const [i, p] of pins.entries()) {
-    const n = Math.round(0.55 * FPS), before = pins[i - 1];
+    const n = Math.round(0.45 * FPS), before = pins[i - 1];
     for (let f = 1; f <= n; f++) {      // on the way: the place before lets go, this one answers near the end
       const k = ease(f / n);
       await page.evaluate(([x, y, key, on, old, off]) => { window.mvCursor(x, y); window.mvHover(key, on); if (old) window.mvHover(old, off); },
@@ -171,12 +182,12 @@ async function landing(page, url, seg) {
       await enc.add(await shot(page));
     }
     at = p.at;
-    await enc.add(await shot(page), Math.round(0.45 * FPS));
+    await enc.add(await shot(page), Math.round(0.35 * FPS));
   }
-  const n = Math.round(2.6 * FPS), lastPin = pins.at(-1);
+  const n = Math.round(3.4 * FPS), lastPin = pins.at(-1);
   for (let f = 1; f <= n; f++) {
     const k = f / n;
-    await page.evaluate(([y, key, off]) => { scrollTo(0, y); if (key) window.mvHover(key, off); if (off === 0) document.getElementById('mv-cursor').style.display = 'none'; }, [max * 0.8 * k ** 2.2, lastPin?.key ?? null, Math.max(0, 1 - k * 6)]);
+    await page.evaluate(([y, key, off]) => { scrollTo(0, y); if (key) window.mvHover(key, off); if (off === 0) document.getElementById('mv-cursor').style.display = 'none'; }, [max * (0.45 * k + 0.55 * k ** 3), lastPin?.key ?? null, Math.max(0, 1 - k * 6)]);
     await raf2(page);
     await enc.add(await shot(page));
   }
@@ -188,7 +199,7 @@ async function town(page, url, seg) {
   const id = seg.town ?? seg.id;
   const file = JSON.parse(readFileSync(join(ROOT, 'public/towns', id, 'buildings.json'), 'utf8')).buildings;
   for (const k of seg.keys) if (k.aim !== undefined) k.c ??= [...file[k.aim].centroid];
-  const end = seg.keys.at(-1).t;
+  const end = seg.keys.at(-1).t, warp = whip(seg, end);
   for (const [i, [look]] of seg.passes.entries()) {
     await page.goto(url);      // the look comes from the settings of the visitor (prefs.ts)
     await page.evaluate((look) => localStorage.setItem('ro3d-view', JSON.stringify({ look })), look);
@@ -229,14 +240,14 @@ async function town(page, url, seg) {
     const set = (t) => { const v = at(t); return go(`#${hashOf(id, { b: v[0], p: v[1], z: Math.exp(v[2]), cx: v[3], cz: v[4] }, seg.zf)}`); };
     if (STILLS) { for (const [j, k] of seg.keys.entries()) { await set(k.t); await still(page, `${seg.id}-${look}-${j}`); } continue; }
     const enc = encoder(`${seg.id}-${look}`), [f0, f1] = windowOf(seg, i, end);
-    for (let f = f0; f <= f1; f++) { await set(f / FPS); await enc.add(await shot(page)); }
+    for (let f = f0; f <= f1; f++) { await set(warp(f / FPS)); await enc.add(await shot(page)); }
     await enc.end();
   }
 }
 
 // ---- a monument page: the camera flies through the preset views of the page, as its own buttons do
 async function monument(page, url, seg) {
-  const end = seg.flight.at(-1)[0];
+  const end = seg.flight.at(-1)[0], warp = whip(seg, end);
   for (const [i, [name, hash]] of seg.passes.entries()) {
     await page.goto('about:blank');
     await page.goto(`${url}scene/#${hash}`);
@@ -268,7 +279,7 @@ async function monument(page, url, seg) {
     }, at(t));
     if (STILLS) { for (const [j, t] of (i ? [seg.passes[i].at(-1), end] : seg.flight.map((f) => f[0])).entries()) { await set(t); await page.waitForTimeout(250); await still(page, `${seg.id}-${name}-${j}`); } continue; }
     const enc = encoder(`${seg.id}-${name}`), [f0, f1] = windowOf(seg, i, end);
-    for (let f = f0; f <= f1; f++) { await set(f / FPS); await enc.add(await shot(page)); }
+    for (let f = f0; f <= f1; f++) { await set(warp(f / FPS)); await enc.add(await shot(page)); }
     await enc.end();
   }
 }
