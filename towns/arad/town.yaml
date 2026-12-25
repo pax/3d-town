@@ -22,6 +22,21 @@ terrain: {source: gedtm30, flatten: true}   # no false hill under a large buildi
 eubucco_transfer: true   # one-to-one match of untagged outlines under 90 % (measured, report 145)
 eubucco_fill: true       # 30 % of the EUBUCCO area in the window has no OSM building (measured, report 145)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Machine outlines that are no building (reviewed against the pinned orthophoto; report 145).
+eubucco_fill_skip:
+  ids:
+    "513fa87f045948c6-0": "clay courts and sheds drawn as one huge slab"
+    "32b3f3c056d443f6-0": "a swimming pool"
+    "773dbff3a4884e74-0": "a sports ground, no roof seen"
+    "01c75d8cf71a4d39-0": "a building site, no roof"
+    "4b8093951edf4512-0": "a strip of parked cars"
+    "e868c1ea272c42aa-0": "an empty ring in a park"
+    "e2fe43e1e5e144ea-0": "trees"
+    "44b76b403d2d4e33-0": "parked cars"
+    "556941c874ef4e50-0": "a road"
+    "dfdcd6b972b64387-0": "a road"
+    "48b23889e7ad40ca-0": "a road"
+
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}   # default 1.0 m for a 2500 m scene; ground_px_m must be a multiple of the 0.5 m source pixel
 

@@ -20,5 +20,19 @@ views:
 terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 eubucco_fill: true       # 12.2 % of the EUBUCCO area in the window has no OSM building (measured, report 145)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Machine outlines that are no building (reviewed against the pinned orthophoto; report 145).
+eubucco_fill_skip:
+  ids:
+    "8cefecf596ea49c1-0": "a car park and a road"
+    "64889c3d8f2c446e-0": "a park path"
+    "0ee7dd507518440a-0": "a path"
+    "e9cb128ec73e438d-0": "parked cars"
+    "55fcb0bcbee74ddf-0": "a pedestrian crossing"
+    "2423079dcb7e4f1b-0": "a road"
+    "b2a7ece072b443e5-0": "a road"
+    "aa15cc5261d74e32-0": "a path"
+    "6f40c185d42d41c5-0": "a pedestrian crossing"
+    "ac3101ebcb17464f-0": "a road"
+
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
