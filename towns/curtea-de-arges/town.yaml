@@ -10,13 +10,13 @@ eubucco_region: RO31
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
 # The home view looks over Curtea Domnească; the monastery is a saved view in the north.
-home_camera: {bearing: 30, tilt: 42, zoom: 2.4, target: [20, 760]}
-thumb_camera: {bearing: 55, tilt: 26, zoom: 8.0, cx: 4, cz: -824}   # the monastery church
+home_camera: {bearing: 30, tilt: 38, zoom: 3.2, target: [15, 800]}
+thumb_camera: {bearing: 55, tilt: 26, zoom: 8.0, cx: 12, cz: -830}   # the monastery church
 views:
-  - {id: manastire, name: "Mănăstirea Curtea de Argeș", bearing: 75, tilt: 24, zoom: 7.0, cx: 4, cz: -822}
+  - {id: manastire, name: "Mănăstirea Curtea de Argeș", bearing: 75, tilt: 24, zoom: 7.0, cx: 14, cz: -825}
   - {id: domneasca, name: "Curtea Domnească", bearing: 20, tilt: 28, zoom: 6.5, cx: 10, cz: 812}
   - {id: primarie, name: "Primăria", bearing: 30, tilt: 38, zoom: 3.5, cx: -110, cz: 450}
-  - {id: stadion, name: "Stadionul și Argeșul", bearing: 30, tilt: 45, zoom: 1.6, cx: -350, cz: 250}
+  - {id: centru, name: "Centru", bearing: 30, tilt: 40, zoom: 2.6, cx: 60, cz: -150}
 terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 eubucco_fill: true       # 14.2 % of the EUBUCCO area in the window has no OSM building (measured, report 149)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
@@ -31,6 +31,10 @@ eubucco_fill_skip:
     "16d8de259212490e-0": "trees and shadow"
     "2ce35015c79f4ce8-0": "trees"
     "93ded9ce92ef4cca-0": "a sand yard"
+
+# The Palatul Episcopal of the monastery has a pitched roof (orthophoto, report 149), not the flat roof of a tall block.
+roofs:
+  keep_pitched: [way/238199259]
 
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
