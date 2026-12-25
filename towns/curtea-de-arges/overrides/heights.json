@@ -1,0 +1,15 @@
+{
+ "way/238199259": {
+  "height_m": 14.5,
+  "eave_m": 10.5,
+  "roof_shape": "hip",
+  "roof_colour": "#8f9096",
+  "note": "Palatul Episcopal (LMI AG-II-m-A-13628.03, built 1886, arch. André Lecomte du Noüy, plaque photo). Storeys from a Commons photo of 2018 ('Palat Episcopal AG-II-m-A-13628.03.jpg', CC BY-SA 4.0): stone basement, two floors in the end pavilions, one floor and an attic in the wings. Eave and ridge are estimates for the whole outline (+-2.5 m). Hipped grey sheet roof: MApN orthophoto."
+ },
+ "way/167051377": {
+  "height_m": 10.5,
+  "eave_m": 7.0,
+  "roof_shape": "hip",
+  "note": "Seminarul Teologic: no photo and no published measure found. Two floors: an estimate from the short shadow and the visible south walls on the MApN orthophoto, against the Palatul Episcopal (+-2.5 m). Hipped red tile roof: MApN orthophoto."
+ }
+}
