@@ -1698,3 +1698,9 @@
 - **Decided:** the ring may be uneven up to 2.0 m, not 1.5 m as the brief said: 1.5 m rejects the theatre of Craiova and the palace of Iași. The cost is a higher risk for a small real mound. The rule still keeps some rises that are probably false (Sibiu, Oradea): to lose real relief is worse. Buzău uses a photo pixel of 0.625 m, because the scene was 12.21 MB at 0.5 m.
 - **Measured:** the largest rises went from 10.9 to 1.6 m (Iași), 7.4 to 2.2 m (Cluj), 7.1 to 0.2 m (Ploiești). Real relief stays: Râșnov, Sighișoara, Suceava, Hunedoara castle. pytest 1,178 passed. e2e: Buzău 226, Hunedoara 229, Făgăraș Combinat 206, 0 failed after two corrections of the checks.
 - **Assumed:** "real" and "false" come from pictures of the terrain, not from a survey.
+
+### 2026-12-25 — Upload: 22 scenes, the viewer, the place list (session 3d-worker-2312)
+
+- **Done:** on the owner's yes, 11:31 to 12:08: 22 scenes (1.28 GB), the viewer from `52a196e`, then `towns/index.json` with 43 places. New: `yogyakarta`, `buzau`, `bucegi-sud`, `bucegi-nord`, `brasov-mare`. Out of the menu, files kept: `brasov-trasee`, `bucegi`. `main` pushed (118 commits). Backups on the host: `3d-town-backup-20261225-1131`, `-1132`, `-1208`.
+- **Hard:** `--index` works only with `--towns`. With `--viewer-only` the script accepts it and sends no list, without a word. A comparison of the live list with the local one found it.
+- **Checked:** second dry runs with nothing left to send; each place of the live list has its release; the site asks for the password.
