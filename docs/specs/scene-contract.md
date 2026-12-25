@@ -773,4 +773,4 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
   - Entries are sorted by name, then by the first point. A scene without a named street has no file.
 - **Manifest:** `files.streets` = `{path: "streets.json", sha256, bytes, gzip_bytes}`.
 - **Command:** `python -m pipeline streets <town.yaml> --out <release>` writes the file and the manifest entry into an existing release. It stops when the pinned OSM extract is not the one of the manifest. No other file changes. A build writes the same bytes.
-- **Viewer.** It loads the file after the first view. It shows the names on the map (layer switch "Nume de străzi", on by default) and offers each street in the search. A link holds only the off state: the token `streets:0` in `l=`. A release without the file behaves as before.
+- **Viewer.** It loads the file after the first view. It shows the names on the map (layer switch "Nume de străzi", off by default: owner, 2026-12-25) and offers each street in the search. A link holds only the on state: the token `streets` in `l=`. A release without the file behaves as before.
