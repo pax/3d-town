@@ -2,44 +2,62 @@
 
 2026-12-25, branch `brief-146`. Not pushed, not uploaded. No contract change, no new release, no download.
 
-## Summary
+## Summary (second round; it replaces the rule of the first round)
 
-- In a settled view no name lies on a drawn object: 0 of 181 names have more than 5 % of the letter box covered. The baseline was 595 of 681 (87 %).
-- **The price is high: 73 % fewer names.** Some views now show one name or none. Trees cause about half of the loss.
-- While the camera turns, tilts or zooms, the names fade out and come back when the view rests. They stay during a pure pan.
-- The choice takes 3 to 6 ms (median for a place, 7.1 ms at most). Frame times do not change.
-- The names stay off by default. The switch, the link token and the search are as before.
-- Not done: names and search for the streets of a joined neighbour scene (item 4). It needs a second load, offsets and ground for each scene, so it is not small.
+- The first rule (the whole letter box, at most 2 % covered) was too strict: 181 of 681 names stayed. Bare streets lost their names because the edges of the box touched the eaves.
+- The rule now judges the band of the letters. **679 names show in the 72 views (681 before).** No view is without a name.
+- By the new measure no name is over the limits, and no name has a roof under the middle of a word.
+- By the old measure (more than 5 % of the whole box covered) 519 of 679 names count as covered. That measure also counts grazes and tree crowns.
+- The names still fade while the camera turns, tilts or zooms. They stay off by default.
+- The choice takes 3.5 to 7.7 ms (median for a place). One Iași view took 10.6 ms, over the limit of 10 ms.
+- Not done: names and search for the streets of a joined neighbour scene (item 4).
 
-## How it works
+## The rule
 
-- `viewer/src/street-mask.ts` renders the drawn objects once more, at half resolution, one flat value for each kind. The terrain is in it, so a hill hides what is behind it.
-- Objects: buildings (also overview volumes), landmarks, trees, town walls, bridges, piers and breakwaters. Flat layers (roads, green, water, forest ground, rails) are free ground.
-- `coverShare` (`street-choose.ts`) samples the whole box: edges, corners and middle. A name may have at most 2 % of its box on an object.
-- A street is tried at up to 25 places at the size of its class, then at 10 px, then it is left out.
-- The mask replaces the rays of brief 143. `tri-index.ts` keeps only the height look-up.
-- The mask is made only when the names are on and a name fits the screen.
+- The mask (`viewer/src/street-mask.ts`) is the same as in the first round: the drawn objects at half resolution, the terrain in it.
+- Band: 58 % of the line height (the x-height to the capitals), over the real width of the text.
+- Buildings, landmarks, town walls, bridges and piers: at most 10 % of the band. A piece is at most 0.7 x the font size long (about one letter). No roof under the middle third of a word.
+- A bridge that carries the street is its ground. The viewer says so when the deck lies under the street and does not reach 18 m to its sides. The name then stands at the height of the deck.
+- Tree crowns: at most 35 % of the band.
+- The choice keeps a margin (7 %, 32 %, 0.6 x the font size), because it reads half resolution.
+- Place: each size in turn (the size of the class, then 12 px, then 11 px; no 10 px). At one size, the place with the lowest cover wins; a building counts six times a tree.
 
-## Baseline and after
+## Numbers
 
-`viewer/scripts/street-cover.mjs`: 12 views for each place (bearings 0, 90, 180, 270; tilts 25, 45, 60; two zooms), 1280 x 800, ground photo off, Metal. It renders the mask at full resolution and counts the pixels of each letter box.
+`viewer/scripts/street-cover.mjs`, 72 views (6 places; bearings 0, 90, 180, 270; tilts 25, 45, 60; two zooms), 1280 x 800, ground photo off, Metal.
 
-| Place | Before: names over 5 % covered | After | Before: on a building | on a tree | landmark | wall | bridge | Choice before, median / max ms | Choice after |
-|---|---|---|---|---|---|---|---|---|---|
-| Brașov | 121 of 131 (92 %) | 0 of 22 | 93 | 60 | 2 | 0 | 0 | 2.5 / 2.8 | 5.2 / 6.5 |
-| Sighișoara | 144 of 153 (94 %) | 0 of 29 | 88 | 118 | 1 | 2 | 3 | 2.2 / 2.7 | 4.6 / 5.1 |
-| Cluj | 113 of 132 (86 %) | 0 of 44 | 90 | 52 | 5 | 0 | 2 | 2.9 / 3.3 | 5.6 / 6.7 |
-| Constanța | 100 of 127 (79 %) | 0 of 42 | 64 | 55 | 3 | 0 | 0 | 2.0 / 2.4 | 4.4 / 5.5 |
-| Iași | 104 of 112 (93 %) | 0 of 27 | 75 | 90 | 0 | 0 | 0 | 2.0 / 4.2 | 4.2 / 7.1 |
-| Yogyakarta | 13 of 26 (50 %) | 0 of 17 | 6 | 7 | 0 | 0 | 0 | 1.3 / 3.0 | 2.9 / 3.9 |
+| Place | Names before | First round | Now | Now over 5 % of the whole box | Choice now, median / max ms |
+|---|---|---|---|---|---|
+| Brașov | 131 | 22 | 113 | 98 | 7.3 / 8.5 |
+| Sighișoara | 153 | 29 | 169 | 140 | 6.3 / 7.9 |
+| Cluj | 132 | 44 | 131 | 96 | 7.7 / 9.4 |
+| Constanța | 127 | 42 | 121 | 80 | 6.3 / 8.8 |
+| Iași | 112 | 27 | 121 | 99 | 6.6 / 10.6 |
+| Yogyakarta | 26 | 17 | 24 | 6 | 3.5 / 5.1 |
+| All | 681 | 181 | 679 | 519 | |
 
-- A name can be on more than one kind, so the kind counts add up to more than the covered names.
-- After the fix, 28 of 181 names have more than 1 % covered (all under 5 %). The full-resolution measure sees single pixels that the half-resolution mask misses.
-- Names by tilt, 25 / 45 / 60 degrees: before 135 / 247 / 299, after 30 / 63 / 88. A flat view loses most.
+- By tilt 25 / 45 / 60: before 135 / 247 / 299, first round 30 / 63 / 88, now 134 / 238 / 307.
+- Sizes now: 14 px 111, 13 px 166, 12 px 291, 11 px 111.
+- Cover now: the mean building share of a band is 0.9 %, the largest 8.3 %; the largest tree share is 33 %.
+- First choice of a page: 36 to 65 ms (before this brief 38 to 89 ms). Measured at a load average of 12.
 
-### If trees did not count
+### The main streets (views with the name, before and now)
 
-One extra run, not committed: the choice ignores trees, the measure counts them. 398 names (instead of 181); 222 of them lie on a tree; none on a building. This is the main option for the owner. Numbers: `work/brief-146/notrees.json`.
+| Street | Before | Now |
+|---|---|---|
+| Republicii (Brașov) | 6 | 5 |
+| Mureșenilor (Brașov) | 8 | 7 |
+| Memorandumului (Cluj) | 8 | 6 |
+| Regele Ferdinand (Cluj) | 5 | 3 |
+| Cuza Vodă (Iași) | 6 | 7 |
+| Ștefan cel Mare (Iași) | 6 | 5 |
+
+"Before" includes names that lay on roofs. I looked at the missing views with the rule before its last change: in most, each place that the view allows had a roof under the middle of a word or a piece longer than a letter. Coordinator: these streets are class 2 or 3 in the data, except the two of Cluj (class 1).
+
+## What I looked at
+
+22 pairs (before and now) and 8 single views. No name lies on a roof across a word. Some names touch tree crowns or an eave, as the rule allows. The 11 px names are small.
+The sheet of 12 views (before, first round, now): `work/brief-146/pics/sheet-12-views.png`.
 
 ## While the camera moves: (a) fade, not (b) flat text
 
@@ -53,7 +71,7 @@ The brief says to prefer (b) if it looks as sharp. Sharpness alone does not deci
 
 A zoom also fades the names (the brief names rotation and tilt). The letters keep their size in a zoom, so they would grow over the objects.
 
-## Frame times
+## Frame times (measured in the first round; `frame()` did not change)
 
 Headless Chromium on Metal (Apple M1 Pro), no vsync, 240 frames for each move, two rounds, all variants in turn in the same minutes. Other agents used the Mac.
 
@@ -65,41 +83,43 @@ Headless Chromium on Metal (Apple M1 Pro), no vsync, 240 frames for each move, t
 | Yogyakarta pan | 0.6 to 0.8 / 1.0 to 1.8 | 0.8 / 1.2 to 1.3 | 0.8 / 1.2 to 1.3 | 0.9 / 1.2 |
 
 - The code of the names takes 0.2 ms at most in a frame.
-- The first choice of a page (height index and shaders): 34 to 57 ms, before 38 to 89 ms.
 
 ## Tests
 
-- Vitest: 281 passed (5 new). `tsc --noEmit`: clean.
-- pytest: 1197 passed, 31 skipped, 28 min (no pipeline change).
-- e2e: fixture 174 passed; sighisoara 230 passed; constanta-port 300 passed; brasov 334 passed on the last run.
-- The first two full runs of brasov failed one check, "the names of the looks show beside the button". The check reads a label that hides after 2.5 s. A full run of the code before this brief passed it, and 3 short repeats passed on both. The third full run passed. Report 143 saw the same check fail once on Iași. I read it as load, not as this change.
-- 3 new e2e checks: no shown name covered over 5 %; the names are away while the camera turns; they come back.
+- Vitest: 284 passed. `tsc --noEmit`: clean.
+- pytest: 1197 passed, 31 skipped (run in the first round; no pipeline change since).
+- e2e: fixture 174, cluj 229, sighisoara 230 and brasov 334 passed.
+- brasov passed on the third run. The first two runs of this round failed one check, "the names of the looks show beside the button": the label hides after 2.5 s, and the runs had a load average of 12. The names are off in that check. Report 143 saw the same failure on Iași.
+- e2e checks of this brief: no shown name is over the limits of the band; the names are away while the camera turns; they come back.
 
 ## Faults and gaps
 
-- Few names, as above. In the measured views Iași at tilt 45 can show none, and Brașov old town one.
 - A name fades out in 80 ms. In that time it moves with the camera and can cross an object.
 - A new tile under a shown name (during a long pan) is seen at the next choice, about 0.2 s after the view rests.
 - With the ground photo at 70 % or more the scene trees are hidden, so a name can lie on the trees in the photo.
 - A street behind a hill with no object there can still have its name on the hill, as before.
 - Names still do not keep free of photo markers, layer pins and route lines.
+- One Iași view takes 10.6 ms for the choice.
+- A crossing bridge wider than 36 m would count as carrying the street.
 
 ## Assumed
 
 - "Covered" means a drawn object is nearest to the camera at that pixel. A shadow is not a cover.
-- The measure uses the same kind list as the choice. A layer that is missing from the list is missed by both. I checked the node names of the six places and looked at some of the pictures.
+- The measure uses the same kind list and the same band as the choice. A layer that is missing from the list is missed by both.
+- The bridge rule follows from the geometry. I did not check a picture of a street on a bridge.
 
 ## Not checked
 
 - A real phone or a weak GPU: the mask reads pixels back from the GPU, which can cost much more there.
-- A joined scene in pictures (the mask follows its clip planes; only the e2e runs saw it).
-- Winter and the Lut look with the new small letters.
-- Not every one of the 144 before and after pictures.
+- A joined scene in pictures.
+- Winter and the Lut look with the small letters.
+- Frame times again after the second round.
+- Not every one of the 72 pictures.
 
 ## Time of the phases (local, approximate)
 
-20:09 reading; 20:12 baseline; 20:15 fix and measure; 20:18 comparison of (a) and (b); 20:20 to 21:35 e2e and pytest.
+First round 20:09 to 21:35. Second round 21:36 to 22:20: rule and measure 21:36 to 21:45; e2e 21:45 to 22:16.
 
 ## Pictures
 
-`/Volumes/geana/NAS-devbox/3d-cities/work/brief-146/pics/`: `before/` and `after/` (72 each), `ab-*.png`. Numbers: `work/brief-146/baseline.json`, `after.json`, `notrees.json`.
+`/Volumes/geana/NAS-devbox/3d-cities/work/brief-146/pics/`: `before/`, `round1/`, `round2/` (72 each), `sheet-12-views.png`, `ab-*.png`. Numbers: `work/brief-146/baseline.json`, `round1.json`, `round2.json`, `notrees.json` (first round).
