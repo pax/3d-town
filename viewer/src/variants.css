@@ -188,3 +188,11 @@ html[data-ui] #title { flex-wrap: wrap; row-gap: 0; pointer-events: none; } html
 html[data-ui] .join-pill, html[data-ui] .join-pill:hover { background: none; box-shadow: none; border-radius: 0; color: #fff; font: var(--tw) calc(20px * var(--tz))/1.05 var(--tf); letter-spacing: var(--tl); -webkit-text-stroke: 1px rgb(0 0 0 / .4); paint-order: stroke fill; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .65)) drop-shadow(0 0 8px rgb(0 0 0 / .45)); }
 html[data-ui] .join-pill svg { width: 30px; height: 30px; color: #ffdf8a; } html[data-ui] .join-pill i { width: 14px; height: 14px; border-width: 2.5px; }
 html[data-ui] .join-pill:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } html[data-ui] .join-pill:focus-visible { outline: 3px solid #fff; }
+/* The place filter on the country map */
+html[data-ui] .atlas .card[hidden] { display: none; }
+html[data-ui] .country .find { position: absolute; z-index: 4; left: 16px; top: 14px; width: min(220px, 46%); box-sizing: border-box; padding: 6px 2px; border: 0; border-bottom: 2px solid #7d715b; border-radius: 0; background: none; color: #3a3226; font: 500 17px/1.3 var(--tf); outline: 0; -webkit-appearance: none; appearance: none; }
+html[data-ui] .country .find::placeholder { color: #6b604b; opacity: 1; }
+html[data-ui] .country .find:focus { border-bottom-color: #1f6335; background: rgb(250 246 234 / .85); }
+.country .pin.dim { opacity: .14; }
+.country.none .find { border-bottom-color: #c8322b; }
+html[data-ui] body:has(#landing:not([hidden])) { min-height: 100svh; } /* few cards left by the filter */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TabletopCamera, type SceneExtent } from '../src/camera';
 import { decodeHash } from '../src/hash';
-import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, glideTarget, joinsOf, keptZoom, offsetOf, onEdge, outsideBy, screenDirection, seamInset, shrink, switchHash, switchTo, warmFiles } from '../src/joined';
+import { HYSTERESIS_M, boxOf, boxesTouch, clipOutside, glideTarget, holds, joinsOf, keptZoom, offsetOf, onEdge, outsideBy, screenDirection, seamInset, shrink, switchHash, switchTo, warmFiles } from '../src/joined';
 import type { Manifest, ViewState } from '../src/types';
 
 const port = { east: 793999.88, north: 298500.43, elevation: 0 };
@@ -136,6 +136,16 @@ describe('files that load early', () => {
   });
   it('takes no tile while the target is outside the scene', () => {
     expect(warmFiles(m, 10, -300)).toEqual(['buildings.json', 'routes.json']);
+  });
+});
+
+describe('a nested scene (brief 136)', () => {
+  const small = boxOf(2500);
+  const wide = boxOf(13000, -282, 4114);
+  it('holds the small box, and not the other way', () => { expect([holds(wide, small), holds(small, wide), holds(small, boxOf(2500, 2500, 0))]).toEqual([true, false, false]); });
+  it('loads its overview files early too, because it was not drawn here', () => {
+    const m = { files: { buildings: { path: 'b.json' }, overview: { path: 'overview.glb' } }, tiles: { list: [] } } as unknown as Manifest;
+    expect(warmFiles(m, 0, 0, true)).toEqual(['b.json', 'overview.glb']);
   });
 });
 

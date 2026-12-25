@@ -184,3 +184,272 @@ biserica_precista:
     - {face: [seg, -12.2, -2.55, -12.2, -3.15, -8.4, -0.2], at: [mid], w: 0.5, h: [8.9, 9.8], head: round, color: "#8A735C"}
     - {face: [seg, -12.2, -3.61, -12.2, -4.21, -8.4, -0.2], at: [mid], w: 0.5, h: [8.9, 9.8], head: round, color: "#8A735C"}
     - {face: [seg, -12.2, -4.67, -12.2, -5.27, -8.4, -0.2], at: [mid], w: 0.5, h: [8.9, 9.8], head: round, color: "#8A735C"}
+
+# ---- brief 138 (docs/specs/landmarks-ten-places.md section 34)
+# The Prefecture (former County Council palace, 1905). Frame: u to bearing 175, v to bearing 85. The front is at -v (west, Strada Domnească). Spec section 34.
+prefectura_galati:
+  model: composed
+  name: Prefectura Galați
+  outline: way/30641877
+  frame_part: way/30641877
+  suppress: [way/30641877]
+  expect: {area_m2: 1479.9, angle_deg: -85.24, centroid: [191.71, 555.97]}
+  floor_m: 1.5
+  height_m: 22
+  eave_m: 14
+  openings_color: "#3E3A36"
+  pieces:
+    - {id: front, type: box, u: [-13.4, 13.1], v: [-17.4, -3], h: [0, 14], color: "#E4DCC8"}
+    - {id: centre, type: box, u: [-7.6, 7.3], v: [-18.2, -17.4], h: [0, 14.4], color: "#E4DCC8"}
+    - {id: pav.n, type: box, u: [-21.3, -13.4], v: [-17.9, -3], h: [0, 15], color: "#E4DCC8"}
+    - {id: pav.n.cor, type: box, u: [-21.65, -13.05], v: [-18.25, -2.65], h: [14.4, 15], color: "#F0EBDD"}
+    - {id: pav.n.merlon0, type: box, u: [-21.05, -20.45], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.n.merlon1, type: box, u: [-19.35, -18.75], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.n.merlon2, type: box, u: [-17.65, -17.05], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.n.merlon3, type: box, u: [-15.95, -15.35], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.n.merlon4, type: box, u: [-14.25, -13.65], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.n.roof, type: mansard, u: [-20.9, -13.8], v: [-17.4, -9.4], inset: [1.9, 1.9], h: [15, 20], color: "#77808A"}
+    - {id: pav.n.lant, type: box, u: [-18.35, -16.35], v: [-14.4, -12.4], h: [20, 21], color: "#C9C0AC"}
+    - {id: pav.n.cap, type: spire, u: [-18.6, -16.1], v: [-14.65, -12.15], h: [21, 22], color: "#77808A"}
+    - {id: pav.n.back, type: gable, u: [-21.2, -13.5], v: [-9.4, -3], h: [15, 17.4], axis: v, color: "#77808A"}
+    - {id: pav.s, type: box, u: [13.1, 21], v: [-17.9, -3], h: [0, 15], color: "#E4DCC8"}
+    - {id: pav.s.cor, type: box, u: [12.75, 21.35], v: [-18.25, -2.65], h: [14.4, 15], color: "#F0EBDD"}
+    - {id: pav.s.merlon0, type: box, u: [13.35, 13.95], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.s.merlon1, type: box, u: [15.05, 15.65], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.s.merlon2, type: box, u: [16.75, 17.35], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.s.merlon3, type: box, u: [18.45, 19.05], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.s.merlon4, type: box, u: [20.15, 20.75], v: [-18.2, -17.7], h: [15, 15.9], color: "#F0EBDD"}
+    - {id: pav.s.roof, type: mansard, u: [13.5, 20.6], v: [-17.4, -9.4], inset: [1.9, 1.9], h: [15, 20], color: "#77808A"}
+    - {id: pav.s.lant, type: box, u: [16.05, 18.05], v: [-14.4, -12.4], h: [20, 21], color: "#C9C0AC"}
+    - {id: pav.s.cap, type: spire, u: [15.8, 18.3], v: [-14.65, -12.15], h: [21, 22], color: "#77808A"}
+    - {id: pav.s.back, type: gable, u: [13.2, 20.9], v: [-9.4, -3], h: [15, 17.4], axis: v, color: "#77808A"}
+    - {id: front.cor, type: box, u: [-13.65, 13.35], v: [-17.65, -2.75], h: [13.5, 14], color: "#F0EBDD"}
+    - {id: front.merlon0, type: box, u: [-13.25, -12.55], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon1, type: box, u: [-11.3, -10.6], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon2, type: box, u: [-9.34, -8.64], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon3, type: box, u: [-7.39, -6.69], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon4, type: box, u: [-5.43, -4.73], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon9, type: box, u: [4.33, 5.03], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon10, type: box, u: [6.29, 6.99], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon11, type: box, u: [8.24, 8.94], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon12, type: box, u: [10.2, 10.9], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.merlon13, type: box, u: [12.15, 12.85], v: [-17.75, -17.25], h: [14, 15], color: "#F0EBDD"}
+    - {id: front.roof, type: mansard, u: [-13.3, 13], v: [-16.6, -4], inset: [3.2, 3.2], h: [14, 18.8], color: "#77808A"}
+    - {id: front.crest, type: box, u: [-10, 9.7], v: [-10.5, -10.1], h: [18.8, 19.2], color: "#5A616B"}
+    - {id: gable.base, type: box, u: [-4.2, 3.9], v: [-18.3, -17.2], h: [14.4, 16.8], color: "#F0EBDD"}
+    - {id: gable.top, type: slab_u, poly: [[-3.4, 16.8], [3.1, 16.8], [1.4, 18.6], [-0.15, 19.4], [-1.7, 18.6]], v: [-18.3, -17.4], color: "#F0EBDD"}
+    - {id: gable.pin, type: box, u: [-0.32, 0.02], v: [-18.03, -17.68], h: [19.3, 20.6], color: "#C9C0AC"}
+    - {id: gable.pinl, type: box, u: [-4.22, -3.77], v: [-17.98, -17.52], h: [16.8, 18], color: "#C9C0AC"}
+    - {id: gable.pinr, type: box, u: [3.48, 3.93], v: [-17.98, -17.52], h: [16.8, 18], color: "#C9C0AC"}
+    - {id: balcony1, type: box, u: [-6.7, -3.3], v: [-18.8, -18.2], h: [8, 8.5], color: "#C9C0AC"}
+    - {id: rail1, type: box, u: [-6.7, -3.3], v: [-18.8, -18.6], h: [8.5, 9.2], color: "#F0EBDD"}
+    - {id: balcony5, type: box, u: [-1.85, 1.55], v: [-18.8, -18.2], h: [8, 8.5], color: "#C9C0AC"}
+    - {id: rail5, type: box, u: [-1.85, 1.55], v: [-18.8, -18.6], h: [8.5, 9.2], color: "#F0EBDD"}
+    - {id: balcony10, type: box, u: [3, 6.4], v: [-18.8, -18.2], h: [8, 8.5], color: "#C9C0AC"}
+    - {id: rail10, type: box, u: [3, 6.4], v: [-18.8, -18.6], h: [8.5, 9.2], color: "#F0EBDD"}
+    - {id: steps, type: box, u: [-7.4, 7.1], v: [-19.4, -18.2], h: [0, 0.8], color: "#C9C0AC"}
+    - {id: wing.n, type: box, u: [-21.3, -7.6], v: [-3, 19.3], h: [0, 12.5], color: "#DDD5C2"}
+    - {id: wing.n.cor, type: box, u: [-21.55, -7.35], v: [-3.25, 19.55], h: [12, 12.5], color: "#F0EBDD"}
+    - {id: wing.n.roof, type: hip, u: [-21.3, -7.6], v: [-3, 19.3], h: [12.5, 16], color: "#77808A"}
+    - {id: wing.s, type: box, u: [5.9, 21], v: [-3, 20.2], h: [0, 12.5], color: "#DDD5C2"}
+    - {id: wing.s.cor, type: box, u: [5.65, 21.25], v: [-3.25, 20.45], h: [12, 12.5], color: "#F0EBDD"}
+    - {id: wing.s.roof, type: hip, u: [5.9, 21], v: [-3, 20.2], h: [12.5, 16], color: "#77808A"}
+    - {id: link, type: box, u: [-7.6, 5.9], v: [-3, 11.6], h: [0, 12], color: "#DDD5C2"}
+    - {id: link.roof, type: hip, u: [-7.6, 5.9], v: [-3, 11.6], h: [12, 15], color: "#77808A"}
+  openings:
+    - {face: [v, -17.9, -1], at: [-19.05], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.9, -1], at: [-19.05], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.9, -1], at: [-19.05], w: 1.5, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -17.9, -1], at: [-15.65], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.9, -1], at: [-15.65], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.9, -1], at: [-15.65], w: 1.5, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -17.9, -1], at: [15.35], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.9, -1], at: [15.35], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.9, -1], at: [15.35], w: 1.5, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -17.9, -1], at: [18.75], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.9, -1], at: [18.75], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.9, -1], at: [18.75], w: 1.5, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -18.2, -1], at: [-5], w: 3.6, h: [1.4, 6.3], color: "#C9C0AC", head: round, arc: 5}
+    - {face: [v, -18.23, -1], at: [-5], w: 2.8, h: [1.4, 5.9], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -18.2, -1], at: [-5], w: 2.7, h: [8.5, 13.2], color: "#C9C0AC", head: lancet, arc: 5}
+    - {face: [v, -18.23, -1], at: [-5], w: 1.8, h: [8.5, 12.5], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -18.2, -1], at: [-0.15], w: 3.6, h: [1.4, 6.3], color: "#C9C0AC", head: round, arc: 5}
+    - {face: [v, -18.23, -1], at: [-0.15], w: 2.8, h: [1.4, 5.9], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -18.2, -1], at: [-0.15], w: 2.7, h: [8.5, 13.2], color: "#C9C0AC", head: lancet, arc: 5}
+    - {face: [v, -18.23, -1], at: [-0.15], w: 1.8, h: [8.5, 12.5], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -18.2, -1], at: [4.7], w: 3.6, h: [1.4, 6.3], color: "#C9C0AC", head: round, arc: 5}
+    - {face: [v, -18.23, -1], at: [4.7], w: 2.8, h: [1.4, 5.9], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -18.2, -1], at: [4.7], w: 2.7, h: [8.5, 13.2], color: "#C9C0AC", head: lancet, arc: 5}
+    - {face: [v, -18.23, -1], at: [4.7], w: 1.8, h: [8.5, 12.5], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -17.4, -1], at: [-11.7, -9.1], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.4, -1], at: [-11.7, -9.1], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.4, -1], at: [-11.7, -9.1], w: 1.4, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [v, -17.4, -1], at: [8.8, 11.4], w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [v, -17.4, -1], at: [8.8, 11.4], w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [v, -17.4, -1], at: [8.8, 11.4], w: 1.4, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [u, -21.3, -1], along: [-1.6, 18.3], n: 6, w: 1.2, h: [1.9, 3.8], color: "#7A4E2E"}
+    - {face: [v, 19.3, 1], along: [-20.3, -8.6], n: 3, w: 1.2, h: [1.9, 3.8], color: "#7A4E2E"}
+    - {face: [u, -21.3, -1], along: [-1.6, 18.3], n: 6, w: 1.2, h: [5.2, 7.4], color: "#7A4E2E"}
+    - {face: [v, 19.3, 1], along: [-20.3, -8.6], n: 3, w: 1.2, h: [5.2, 7.4], color: "#7A4E2E"}
+    - {face: [u, -21.3, -1], along: [-1.6, 18.3], n: 6, w: 1.2, h: [8.8, 11.2], color: "#7A4E2E"}
+    - {face: [v, 19.3, 1], along: [-20.3, -8.6], n: 3, w: 1.2, h: [8.8, 11.2], color: "#7A4E2E"}
+    - {face: [u, 21, 1], along: [-1.6, 19.2], n: 6, w: 1.2, h: [1.9, 3.8], color: "#7A4E2E"}
+    - {face: [v, 20.2, 1], along: [6.9, 20], n: 3, w: 1.2, h: [1.9, 3.8], color: "#7A4E2E"}
+    - {face: [u, 21, 1], along: [-1.6, 19.2], n: 6, w: 1.2, h: [5.2, 7.4], color: "#7A4E2E"}
+    - {face: [v, 20.2, 1], along: [6.9, 20], n: 3, w: 1.2, h: [5.2, 7.4], color: "#7A4E2E"}
+    - {face: [u, 21, 1], along: [-1.6, 19.2], n: 6, w: 1.2, h: [8.8, 11.2], color: "#7A4E2E"}
+    - {face: [v, 20.2, 1], along: [6.9, 20], n: 3, w: 1.2, h: [8.8, 11.2], color: "#7A4E2E"}
+    - {face: [u, -21.3, -1], along: [-16.8, -4], n: 4, w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [u, -21.3, -1], along: [-16.8, -4], n: 4, w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [u, -21.3, -1], along: [-16.8, -4], n: 4, w: 1.4, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+    - {face: [u, 21, 1], along: [-16.8, -4], n: 4, w: 1.3, h: [1.9, 4.2], color: "#7A4E2E"}
+    - {face: [u, 21, 1], along: [-16.8, -4], n: 4, w: 1.3, h: [5.4, 7.4], color: "#7A4E2E", head: round, arc: 5}
+    - {face: [u, 21, 1], along: [-16.8, -4], n: 4, w: 1.4, h: [9, 12.4], color: "#7A4E2E", head: lancet, arc: 5}
+  clocks:
+    - {face: [v, -18.3, -1], along: -0.15, h: 16.6, r: 0.85, color: "#E9E5D8", rim: "#4A4E55"}
+
+# Roman Catholic church (1844). Frame: u to bearing 69 (the apse and the two towers), v to bearing 339. The front is at -u. Spec section 34.
+biserica_catolica_galati:
+  model: composed
+  name: Biserica romano-catolică din Galați
+  outline: way/850576827
+  frame_part: way/850576827
+  suppress: [way/850576827, way/850576828, way/850576829]
+  expect: {area_m2: 558, angle_deg: 20.52, centroid: [93.91, 973.68]}
+  floor_m: 1.3
+  height_m: 22.4
+  eave_m: 10
+  openings_color: "#4A525C"
+  pieces:
+    - {id: nave, type: box, u: [-15, 11.8], v: [-8.7, 8.8], h: [0, 9.6], color: "#D9D2C2"}
+    - {id: nave.cor, type: box, u: [-15.35, 12.15], v: [-9.05, 9.15], h: [8.9, 9.8], color: "#EDE9DC"}
+    - {id: nave.roof, type: gable, u: [-14.6, 11.4], v: [-8.9, 9], h: [9.8, 13.2], axis: u, color: "#AEB4B8"}
+    - {id: chapel.s, type: prism, ring: [[-0.6, -8.6], [-0.4, -11], [1.6, -13], [4.8, -13], [6.2, -10.8], [6.1, -8.6]], h: [0, 7], color: "#D9D2C2"}
+    - {id: chapel.s.roof, type: turned, c: [2.9, -9.9], n: 10, rings: [[3.3, 7], [2.2, 8], [0, 8.6]], color: "#AEB4B8"}
+    - {id: chapel.n, type: prism, ring: [[6.3, 8.7], [5.8, 11.2], [4.3, 13], [2.2, 13], [0.5, 11.7], [0, 8.7]], h: [0, 7], color: "#D9D2C2"}
+    - {id: chapel.n.roof, type: turned, c: [2.9, 9.9], n: 10, rings: [[3.3, 7], [2.2, 8], [0, 8.6]], color: "#AEB4B8"}
+    - {id: apse, type: prism, ring: [[11.8, -5.3], [15, -4.4], [16.9, -2.1], [17.2, 0.6], [16.6, 2.8], [14.8, 4.5], [11.8, 5.3]], h: [0, 10.2], color: "#D9D2C2"}
+    - {id: apse.cor, type: prism, ring: [[11.8, -5.6], [15.2, -4.7], [17.2, -2.2], [17.5, 0.6], [16.8, 3], [15, 4.8], [11.8, 5.6]], h: [10.2, 10.8], color: "#EDE9DC"}
+    - {id: apse.roof, type: turned, c: [13.4, 0], n: 12, rings: [[3, 10.8], [0, 12]], color: "#AEB4B8"}
+    - {id: tower.s, type: box, u: [8.1, 11.9], v: [-8.8, -5.1], h: [0, 16.2], color: "#D9D2C2"}
+    - {id: tower.s.mid, type: box, u: [7.85, 12.15], v: [-9.05, -4.85], h: [12.2, 12.7], color: "#EDE9DC"}
+    - {id: tower.s.cor, type: box, u: [7.75, 12.25], v: [-9.15, -4.75], h: [16.2, 16.7], color: "#EDE9DC"}
+    - {id: tower.s.ped.u, type: gable, u: [7.75, 12.25], v: [-8.9, -5], h: [16.7, 17.8], axis: u, color: "#EDE9DC"}
+    - {id: tower.s.ped.v, type: gable, u: [8, 12], v: [-9.15, -4.75], h: [16.7, 17.75], axis: v, color: "#EDE9DC"}
+    - {id: tower.s.spire, type: spire, u: [8.7, 11.3], v: [-8.2, -5.7], h: [16.9, 20.9], color: "#8A4E46"}
+    - {id: tower.s.cross, type: box, u: [9.89, 10.11], v: [-7.06, -6.84], h: [20.7, 22.4], color: "#3E3A36"}
+    - {id: tower.s.cross.arm, type: box, u: [9.9, 10.1], v: [-7.55, -6.35], h: [21.5, 21.75], color: "#3E3A36"}
+    - {id: tower.n, type: box, u: [8.1, 11.9], v: [5.2, 8.9], h: [0, 16.2], color: "#D9D2C2"}
+    - {id: tower.n.mid, type: box, u: [7.85, 12.15], v: [4.95, 9.15], h: [12.2, 12.7], color: "#EDE9DC"}
+    - {id: tower.n.cor, type: box, u: [7.75, 12.25], v: [4.85, 9.25], h: [16.2, 16.7], color: "#EDE9DC"}
+    - {id: tower.n.ped.u, type: gable, u: [7.75, 12.25], v: [5.1, 9], h: [16.7, 17.8], axis: u, color: "#EDE9DC"}
+    - {id: tower.n.ped.v, type: gable, u: [8, 12], v: [4.85, 9.25], h: [16.7, 17.75], axis: v, color: "#EDE9DC"}
+    - {id: tower.n.spire, type: spire, u: [8.7, 11.3], v: [5.8, 8.3], h: [16.9, 20.9], color: "#8A4E46"}
+    - {id: tower.n.cross, type: box, u: [9.89, 10.11], v: [6.94, 7.16], h: [20.7, 22.4], color: "#3E3A36"}
+    - {id: tower.n.cross.arm, type: box, u: [9.9, 10.1], v: [6.45, 7.65], h: [21.5, 21.75], color: "#3E3A36"}
+    - {id: attic, type: box, u: [-15.2, -13.4], v: [-5, 5], h: [9.6, 13], color: "#D9D2C2"}
+    - {id: attic.cor, type: box, u: [-15.5, -13.1], v: [-5.3, 5.3], h: [13, 13.5], color: "#EDE9DC"}
+    - {id: pediment, type: gable, u: [-15.45, -13.2], v: [-5.3, 5.3], h: [13.5, 15.2], axis: u, color: "#EDE9DC"}
+    - {id: front.cross, type: box, u: [-14.51, -14.29], v: [-0.11, 0.11], h: [15.1, 16.8], color: "#3E3A36"}
+    - {id: front.cross.arm, type: box, u: [-14.5, -14.3], v: [-0.6, 0.6], h: [15.9, 16.15], color: "#3E3A36"}
+  openings:
+    - {face: [v, -8.8, -1], at: [10], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, 11.9, 1], at: [-6.95], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, 8.1, -1], at: [-6.95], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [v, 8.9, 1], at: [10], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, 11.9, 1], at: [7.05], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, 8.1, -1], at: [7.05], w: 1.1, h: [13, 15.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, -15.2, -1], at: [0], w: 4.2, h: [10, 12.4], color: "#4A525C", head: round, arc: 7}
+    - {face: [u, -15, -1], at: [0], w: 3, h: [0.3, 6], color: "#EDE9DC", head: round, arc: 5}
+    - {face: [u, -15.03, -1], at: [0], w: 2.2, h: [0.3, 4.6], color: "#8A5A34", head: round, arc: 5}
+    - {face: [u, -15, -1], at: [-5.9, 5.9], w: 2.8, h: [2, 6.2], color: "#EDE9DC", head: round, arc: 5}
+    - {face: [u, -15.03, -1], at: [-5.9, 5.9], w: 2.2, h: [4, 5.9], color: "#4A525C", head: round, arc: 5}
+    - {face: [u, -15, -1], at: [-3], w: 0.6, h: [0.3, 8.6], color: "#EDE9DC"}
+    - {face: [u, -15, -1], at: [3], w: 0.6, h: [0.3, 8.6], color: "#EDE9DC"}
+    - {face: [u, -15, -1], at: [-8.2], w: 0.6, h: [0.3, 8.6], color: "#EDE9DC"}
+    - {face: [u, -15, -1], at: [8.3], w: 0.6, h: [0.3, 8.6], color: "#EDE9DC"}
+    - {face: [v, -8.7, -1], at: [-10.5, -4.6], w: 2.4, h: [3, 7.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [v, -8.7, -1], at: [-7.55], w: 4, h: [1.6, 1.75], color: "#BDB6A6"}
+    - {face: [v, -8.7, -1], at: [-7.55], w: 4, h: [3.2, 3.35], color: "#BDB6A6"}
+    - {face: [v, -8.7, -1], at: [-7.55], w: 4, h: [4.8, 4.95], color: "#BDB6A6"}
+    - {face: [v, 8.8, 1], at: [-10.5, -4.6], w: 2.4, h: [3, 7.4], color: "#4A525C", head: round, arc: 5}
+    - {face: [v, 8.8, 1], at: [-7.55], w: 4, h: [1.6, 1.75], color: "#BDB6A6"}
+    - {face: [v, 8.8, 1], at: [-7.55], w: 4, h: [3.2, 3.35], color: "#BDB6A6"}
+    - {face: [v, 8.8, 1], at: [-7.55], w: 4, h: [4.8, 4.95], color: "#BDB6A6"}
+
+# St Nicholas (1845). Frame: u to bearing 79 (the apse), v to bearing 349. The front with the bell tower is at -u. Spec section 34.
+biserica_sf_nicolae_galati:
+  model: composed
+  name: Biserica Sfântul Nicolae din Galați
+  outline: way/850595998
+  frame_part: way/850595998
+  suppress: [way/850595998]
+  expect: {area_m2: 372.2, angle_deg: 11.02, centroid: [274.19, -173.54]}
+  floor_m: centroid
+  height_m: 23.6
+  eave_m: 9
+  openings_color: "#3F454F"
+  pieces:
+    - {id: nave, type: box, u: [-11.4, 9.2], v: [-7.2, 7.2], h: [0, 9], color: "#ECEAE2"}
+    - {id: nave.cor, type: box, u: [-11.75, 9.55], v: [-7.55, 7.55], h: [8.5, 9], color: "#D8BC66"}
+    - {id: nave.roof, type: gable, u: [-11.2, 9], v: [-7.6, 7.6], h: [9, 11.8], axis: u, color: "#585C62"}
+    - {id: arm.s, type: box, u: [-3.6, 4.4], v: [-8.2, -7], h: [0, 9.6], color: "#ECEAE2"}
+    - {id: arm.s.cor, type: box, u: [-3.8, 4.6], v: [-8.4, -6.8], h: [9.1, 9.6], color: "#D8BC66"}
+    - {id: arm.s.gable, type: gable, u: [-3.8, 4.6], v: [-8.4, 0], h: [9.6, 12.4], axis: v, color: "#585C62"}
+    - {id: arm.n, type: box, u: [-3.6, 4.4], v: [7, 8.3], h: [0, 9.6], color: "#ECEAE2"}
+    - {id: arm.n.cor, type: box, u: [-3.8, 4.6], v: [6.8, 8.5], h: [9.1, 9.6], color: "#D8BC66"}
+    - {id: arm.n.gable, type: gable, u: [-3.8, 4.6], v: [0, 8.5], h: [9.6, 12.4], axis: v, color: "#585C62"}
+    - {id: apse, type: prism, ring: [[9.2, -4.9], [12.4, -3.9], [13.6, -1.4], [13.7, 1.3], [12.1, 3.6], [9.2, 4.3]], h: [0, 8], color: "#ECEAE2"}
+    - {id: apse.roof, type: turned, c: [10, -0.2], n: 10, rings: [[3.6, 8], [0, 10.4]], color: "#585C62"}
+    - {id: tower, type: box, u: [-11.6, -6], v: [-2.9, 2.9], h: [0, 14.6], color: "#ECEAE2"}
+    - {id: tower.cor1, type: box, u: [-11.85, -5.75], v: [-3.15, 3.15], h: [12.2, 12.7], color: "#D8BC66"}
+    - {id: tower.cor2, type: box, u: [-11.9, -5.7], v: [-3.2, 3.2], h: [14.6, 15.2], color: "#D8BC66"}
+    - {id: belfry, type: prism, ring: [[-6.31, 1.03], [-7.77, 2.49], [-9.83, 2.49], [-11.29, 1.03], [-11.29, -1.03], [-9.83, -2.49], [-7.77, -2.49], [-6.31, -1.03]], h: [15.2, 18.6], color: "#ECEAE2"}
+    - {id: belfry.cor, type: turned, c: [-8.8, 0], n: 8, rings: [[3, 18.6], [3, 19]], color: "#D8BC66"}
+    - {id: tower.dome, type: turned, c: [-8.8, 0], n: 8, rings: [[2.75, 19], [2.5, 20.2], [1.6, 21.2], [0.35, 21.8]], color: "#585C62"}
+    - {id: tower.cross, type: box, u: [-8.91, -8.69], v: [-0.11, 0.11], h: [21.7, 23.6], color: "#B89B4C"}
+    - {id: tower.cross.arm, type: box, u: [-8.9, -8.7], v: [-0.6, 0.6], h: [22.7, 22.95], color: "#B89B4C"}
+    - {id: portal.ped, type: slab_v, poly: [[-4.2, 8.6], [4.2, 8.6], [0, 11.4]], u: [-11.75, -11.45], color: "#D8BC66"}
+    - {id: front, type: box, u: [-11.5, -11], v: [-4.2, 4.2], h: [0, 8.6], color: "#ECEAE2"}
+    - {id: drum, type: prism, ring: [[3.36, 1.22], [1.62, 2.96], [-0.82, 2.96], [-2.56, 1.22], [-2.56, -1.22], [-0.82, -2.96], [1.62, -2.96], [3.36, -1.22]], h: [10.4, 15.6], color: "#9A6B52"}
+    - {id: drum.cor, type: turned, c: [0.4, 0], n: 8, rings: [[3.5, 15.6], [3.5, 16.1]], color: "#D8BC66"}
+    - {id: dome, type: turned, c: [0.4, 0], n: 8, rings: [[3.2, 16.1], [2.95, 17.3], [2, 18.4], [0.8, 19]], color: "#585C62"}
+    - {id: lantern, type: turned, c: [0.4, 0], n: 8, rings: [[0.75, 19], [0.75, 20.2], [0.95, 20.3], [0, 21]], color: "#585C62"}
+    - {id: dome.cross, type: box, u: [0.29, 0.51], v: [-0.11, 0.11], h: [20.9, 22.4], color: "#B89B4C"}
+    - {id: dome.cross.arm, type: box, u: [0.3, 0.5], v: [-0.6, 0.6], h: [21.5, 21.75], color: "#B89B4C"}
+  openings:
+    - {face: [v, -8.2, -1], at: [-1.6, 2.4], w: 1.1, h: [2, 4.8], color: "#D8BC66", head: round, arc: 5}
+    - {face: [v, -8.2, -1], at: [-1.1, 0.4, 1.9], w: 0.8, h: [6, 8.2], color: "#3F454F", head: round, arc: 5}
+    - {face: [v, -8.2, -1], at: [-3.3, 4.1], w: 0.45, h: [0.3, 8.5], color: "#D8BC66"}
+    - {face: [v, -7.2, -1], at: [-7.8, 6.8], w: 1.5, h: [2, 5.6], color: "#D8BC66", head: round, arc: 5}
+    - {face: [v, -7.2, -1], at: [-7.8, 6.8], w: 0.9, h: [2.2, 5.3], color: "#3F454F", head: round, arc: 5}
+    - {face: [v, 8.3, 1], at: [-1.6, 2.4], w: 1.1, h: [2, 4.8], color: "#D8BC66", head: round, arc: 5}
+    - {face: [v, 8.3, 1], at: [-1.1, 0.4, 1.9], w: 0.8, h: [6, 8.2], color: "#3F454F", head: round, arc: 5}
+    - {face: [v, 8.3, 1], at: [-3.3, 4.1], w: 0.45, h: [0.3, 8.5], color: "#D8BC66"}
+    - {face: [v, 7.2, 1], at: [-7.8, 6.8], w: 1.5, h: [2, 5.6], color: "#D8BC66", head: round, arc: 5}
+    - {face: [v, 7.2, 1], at: [-7.8, 6.8], w: 0.9, h: [2.2, 5.3], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -6.31, 1.03, -7.77, 2.49, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -7.77, 2.49, -9.83, 2.49, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -9.83, 2.49, -11.29, 1.03, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -11.29, 1.03, -11.29, -1.03, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -11.29, -1.03, -9.83, -2.49, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -9.83, -2.49, -7.77, -2.49, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -7.77, -2.49, -6.31, -1.03, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -6.31, -1.03, -6.31, 1.03, -8.8, 0], at: [mid], w: 0.9, h: [15.9, 18], color: "#3F454F", head: round, arc: 5}
+    - {face: [u, -11.6, -1], at: [0], w: 2.4, h: [0.2, 4.8], color: "#D8BC66", head: round, arc: 5}
+    - {face: [u, -11.63, -1], at: [0], w: 1.6, h: [0.2, 4], color: "#3B2D24", head: round, arc: 5}
+    - {face: [u, -11.6, -1], at: [-3.5, -1.7], w: 0.5, h: [0.2, 7.8], color: "#D8BC66"}
+    - {face: [u, -11.6, -1], at: [-2.6], w: 1.2, h: [1.2, 6.2], color: "#9A6B52"}
+    - {face: [u, -11.6, -1], at: [1.7, 3.5], w: 0.5, h: [0.2, 7.8], color: "#D8BC66"}
+    - {face: [u, -11.6, -1], at: [2.6], w: 1.2, h: [1.2, 6.2], color: "#9A6B52"}
+    - {face: [u, -11.6, -1], at: [0], w: 0.9, h: [9.4, 11.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [u, -11.6, -1], at: [-1.2, 0, 1.2], w: 0.6, h: [12.8, 14.2], color: "#3F454F", head: round, arc: 5}
+    - {face: [u, -11.4, -1], at: [-5.7, 5.7], w: 1.1, h: [0.2, 3.2], color: "#3B2D24"}
+    - {face: [seg, 3.36, 1.22, 1.62, 2.96, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, 1.62, 2.96, -0.82, 2.96, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -0.82, 2.96, -2.56, 1.22, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -2.56, 1.22, -2.56, -1.22, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -2.56, -1.22, -0.82, -2.96, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, -0.82, -2.96, 1.62, -2.96, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, 1.62, -2.96, 3.36, -1.22, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}
+    - {face: [seg, 3.36, -1.22, 3.36, 1.22, 0.4, 0], at: [mid], w: 0.8, h: [12.4, 14.6], color: "#3F454F", head: round, arc: 5}

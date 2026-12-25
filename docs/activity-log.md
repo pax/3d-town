@@ -1655,3 +1655,13 @@
 - **Third version (owner: no Hunedoara; the three looks through the whole film; monuments with the page's own camera moves; map hover at the start; Cetățuia in clay with two, then three panes; the port cranes; short close shots):** 32.5 s. The script was rewritten round one list, `STORY`. A segment has `passes`: the same flight rendered with another look or another number of panes, each only for its time window, and ffmpeg fades one into the next. A monument flight goes through the preset views of the page (`app.view(i, false)` gives each pose in the current pane layout). Short shots use a 0.4 s fade. Render: about 10 minutes. File: `work/movie/3dro-teaser2-desktop.mp4`.
 - **Wrong turn:** the first Cetățuia flight used preset 1, a distant view: 2 s of clay trees. Presets 0, 2, 3, 4 keep the fortress in view.
 - **Not done:** sound, captions, a portrait film review by the owner. The monument models missing in `main` came from the `ortho-start` worktree.
+
+### 2026-12-25 — Landmarks in twelve towns, search, the wider Bucegi (briefs 122, 131 to 134, 137, 138; local `main`, not uploaded)
+
+- **Done, landmarks:** `composed` models from Commons photos and OSM outlines. Alba Iulia, Sinaia and the station of Constanța (132); Oradea, Timișoara, Baia Mare, Ploiești (133); seven in Cluj and four in Iași (137); seven in Sibiu and one in Târgu Mureș (138). A building with photos of one side only is left out: a guessed facade is worse than a plain block.
+- **Done, search:** a building whose tile is not loaded stays selected; equal names show their street or place; the empty field offers the landmarks (the tallest first) and the viewpoints of the town.
+- **Done, scenes:** the coast announces the next scene and loads it early (122). `bucegi-sud` and `bucegi-nord` reach Valea Prahovei, Moeciu, Bran and Râșnov (134).
+- **Measured:** first view of Cluj 2.85 of 3 MB, Sibiu 2.79, Iași 2.66. Bucegi: default heights 54.8 % to 10.6 % with RO12 and the area transfer; first view 6.19 MB each, against 4.83 MB. One 23 x 31 km scene would need 2.4 times the `buildings.json` (estimate).
+- **Checked:** e2e with 0 failures for each new town release; Sighișoara 209 and the joined part of the port 43 after the search change.
+- **Hard:** the check "search over mamaia changes at once" failed twice on a busy Mac (load 30 to 50). The page was right: `page.click` waits for still frames, and the automatic change after 2.5 s came first. My first correction (90 m past the edge) was wrong, because there the button belongs to the open scene.
+- **Decided:** two Bucegi scenes with a 2 km overlap instead of one. Cost: the neighbour's overview adds memory (1.43 times in the south), and 263 buildings west of Bran are in neither half.

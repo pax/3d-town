@@ -1,0 +1,28 @@
+# Bucegi, southern half of the wider scene (brief 134): Sinaia, Bușteni, Azuga, the plateau and Moeciu de Sus. It joins `bucegi-nord` (towns/index.json).
+# `bucegi` stays as it is (the live scene). One scene for both halves has about 2.6 times the buildings of `bucegi` (limit 1.3; report 134).
+# Box: EPSG:3844 x 524,000 to 547,000, y 424,000 to 445,000. The edges cut: south, about 3 % of the buildings of Sinaia commune; west, the Moeciu
+# villages west of 524,000 (Peștera, Măgura, Cheia and others lie partly outside). North: `bucegi-nord` overlaps by 2 km (y 443,000 to 445,000).
+# Against `bucegi`, only the strip x < 527,000, y 445,000 to 445,733 (west of Bran) is in neither half.
+id: bucegi-sud
+name: Bucegi — Valea Prahovei
+kind: area
+centre: {lon: 25.45205, lat: 45.40936}   # EPSG:3844 (535500, 434500)
+size_m: [23000, 21000]
+tile_m: 1000
+buffer_m: 0
+forest: true
+eubucco_region: [RO31, RO12]   # Prahova county (RO31) and Brașov county (RO12): Moeciu lies in RO12
+eubucco_transfer: true         # area-weighted height for outlines without a one-to-one match
+seed: 1
+home_camera: {bearing: 300, tilt: 40, zoom: 0.12, target: [-150, -3230]}   # the same ground point and direction as the home view of `bucegi`
+views:
+  - {id: sinaia, name: "Sinaia și Castelul Peleș", bearing: 290, tilt: 40, zoom: 1.2, cx: 7200, cz: 5500}
+  - {id: busteni, name: "Bușteni", bearing: 270, tilt: 40, zoom: 0.8, cx: 6400, cz: -700}
+  - {id: platou, name: "Platoul și Vârful Omu", bearing: 0, tilt: 45, zoom: 0.4, cx: 300, cz: -3600}
+  - {id: moeciu, name: "Moeciu de Sus", bearing: 300, tilt: 40, zoom: 0.8, cx: -9500, cz: -3700}
+layers: [osm-water, uat-ancpi, protected-areas, huts]
+terrain: {source: gedtm30, cell_m: 20}
+
+# The landmark models of `sinaia` (Peleș, Pelișor, the Casino, the monastery): its files, not copies. `detail` is the square of `sinaia`.
+overrides: ../sinaia/overrides
+detail: {centre: {lon: 25.54461, lat: 45.35491}, size_m: 1500}

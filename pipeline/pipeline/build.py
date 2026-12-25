@@ -322,9 +322,11 @@ def _build_town(town_yaml, out_dir, cfg):
 
     # 2. fetch
     pbf, osm_src = fetch.ensure(osm_url, fetch.LICENCES["osm"])
-    eub = eub_src = None
-    if height_source == "eubucco":
-        eub, eub_src = fetch.ensure(fetch.EUBUCCO_URL.format(r=cfg["eubucco_region"]), fetch.LICENCES["eubucco"])
+    eubs, eub_src = [], None
+    if height_source == "eubucco":      # one region code, or a list for a scene on a region border (brief 134)
+        regions = cfg["eubucco_region"] if isinstance(cfg["eubucco_region"], list) else [cfg["eubucco_region"]]
+        eubs = [fetch.ensure(fetch.EUBUCCO_URL.format(r=r), fetch.LICENCES["eubucco"]) for r in regions]
+        eub_src = [src for _, src in eubs] if isinstance(cfg["eubucco_region"], list) else eubs[0][1]
     fwd, e0, n0 = to_local_transformer(lon0, lat0, crs)
     back = Transformer.from_crs(crs, 4326, always_xy=True)
     # GLO-30: every tile that touches the terrain window (gap 4; one tile for all Romanian towns)
@@ -357,7 +359,7 @@ def _build_town(town_yaml, out_dir, cfg):
     corners35 = [to3035.transform(e0 + ax * (hcx + 100), n0 + ay * (hcy + 100)) for ax in (-1, 1) for ay in (-1, 1)]
     box35 = (min(c[0] for c in corners35), min(c[1] for c in corners35), max(c[0] for c in corners35), max(c[1] for c in corners35))
     if height_source == "eubucco":
-        rows = load_eubucco(eub, box35)
+        rows = [row for path, _ in eubs for row in load_eubucco(path, box35)]
         polys35 = [p3035(o["poly"]) for o in outlines]
         matches = match_eubucco(polys35, rows)
         log.info("EUBUCCO matches: %d of %d outlines; F11 check: %s", len(matches), len(outlines), match_eubucco.stats)
@@ -723,9 +725,11 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
          "changes": "Decupat la oraș; amprente tăiate și simplificate (0,1 m); clădiri extrudate"},
     ]
     if eub_src is not None:
+        pins = eub_src if isinstance(eub_src, list) else [eub_src]
+        regions = cfg["eubucco_region"] if isinstance(eub_src, list) else [cfg["eubucco_region"]]
         credit.append(
-            {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
-             "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
+            {"name": "EUBUCCO", "release": "v0.2 " + "; ".join(f"{r}, sha256 {x['sha256'][:12]}" for r, x in zip(regions, pins)),
+             "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": pins[0]["url"],
              "changes": eubucco_changes(buildings, "eubucco_fill_roofs" in cfg)})
     ob = cfg.get("_open_buildings")
     if ob:
@@ -805,6 +809,8 @@ def wall_setup(cfg, feats, buildings, terrain_box):
     overrides = wc.get("ways") or {}
     for item in feats["walls"]:
         ov = overrides.get(item[0], {})
+        if ov.get("drop"):      # brief 136: a mapped wall that this scene does not draw
+            continue
         key = (float(ov.get("height_m", wc["height_m"])), float(ov.get("thickness_m", wc["thickness_m"])))
         parts = walls_mod.wall_lines([item], terrain_box, blockers)
         lines += parts

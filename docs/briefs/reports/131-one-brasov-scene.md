@@ -47,3 +47,10 @@
 
 ## Pictures (in `/Volumes/geana/NAS-devbox/3d-cities/work/brief-131/shots/`)
 `brasov-home-desktop.png`, `mare-home-desktop.png`, `mare-home-nophoto.png`, `landmarks-a.jpg`, `landmarks-b.jpg`, `summit.jpg` (Tâmpa; the `brasov` camera misses the summit there).
+
+## Activity entry (the log has an open entry of another session)
+### 2026-12-24 — Brief 131: `brasov-mare`, one Brașov scene (branch `brief-131`, not uploaded)
+- **Done:** the area of `brasov-trasee` with the centre of `brasov`. New `town.yaml` keys `overrides`, `detail`, `terrain.window`. `brasov` and `brasov-trasee` build to the same bytes, except `manifest.json`.
+- **Measured (10 Mbit/s):** first view 8.30 MB and 7.9 s, against 3.03 MB and 3.7 s (`brasov`), and 6.72 MB and 6.9 s (`brasov-trasee`). A 10 m terrain cell doubles the tiles (117 MB gzip against 49).
+- **Hard:** GEOS gives another minimum rectangle far from the origin: 54.23 against 56.06 degrees for one landmark. The frame angle is now taken about the centre of the town.
+- **Decided:** 20 m terrain. No replacement of the Brașov card: it breaks the 1.3 limit. To meet it needs overview and `buildings.json` by region (a contract change).

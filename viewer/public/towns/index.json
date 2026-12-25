@@ -1,7 +1,7 @@
 [
-  {"id": "brasov", "name": "Brașov", "related": ["brasov-trasee", "poiana-brasov", "brasov-mtb"]},
+  {"id": "brasov", "name": "Brașov", "related": ["brasov-mare", "poiana-brasov", "brasov-mtb"], "joins": ["brasov-mare"]},
   {"id": "brasov-mtb", "name": "Brașov MTB", "kind": "area", "tag": "trasee MTB"},
-  {"id": "brasov-trasee", "name": "Brașov — trasee montane", "kind": "area"},
+  {"id": "brasov-mare", "name": "Brașov", "kind": "area"},
   {"id": "poiana-brasov", "name": "Poiana Brașov", "kind": "area"},
   {"id": "sibiu", "name": "Sibiu"},
   {"id": "oradea", "name": "Oradea"},
@@ -37,6 +37,8 @@
   {"id": "viscri", "name": "Viscri"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
+  {"id": "bucegi-sud", "name": "Bucegi — Valea Prahovei", "kind": "area", "tag": "munți", "draft": true, "joins": ["bucegi-nord"]},
+  {"id": "bucegi-nord", "name": "Bucegi — Râșnov și Bran", "kind": "area", "tag": "munți", "draft": true},
   {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
   {"id": "suceava", "name": "Suceava"},
   { "id": "yogyakarta", "name": "Yogyakarta" }
