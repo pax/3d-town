@@ -760,3 +760,67 @@ Frame: area 4,621.6 m², `a` −29.93°, centroid (285.52, −29.57). `u` to bea
 | Halele Centrale, Ploiești (1).JPG | Razvan Socol | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre parc.jpg | Georgiad | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre primarie.jpg | Georgiad | CC BY-SA 3.0 ro |
+
+## 34. Brief 138: Sibiu and Târgu Mureș (2026-12-25)
+
+All models use `composed`; no new Python. Heights are pixel ratios on one or two photos against an OSM length or height, ±15 % for a main height and ±25 % for a small part. Nothing was measured on site. Floor: a fixed number at the front-side ground (GEDTM30).
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Floor m | Triangles |
+|---|---|---|---:|---:|---:|
+| `catedrala_ortodoxa_sibiu` | `way/40251919` | 139°, 986.7 | 45.0 | 0.5 | 2,493 |
+| `biserica_catolica_sibiu` | `way/40253668` | 55°, 1,131.4 | 36.4 | 0.8 | 667 |
+| `turn_catolic_sibiu` | `way/1426472700` | 145°, 47.8 | 49.1 | 0.3 | 536 |
+| `palatul_brukenthal` | `relation/6565010` (frame: part `way/1590966145`) | 47°, 1,818.8 | 26.1 | 2.0 | 812 |
+| `turnul_pielarilor` | `way/46705734` | 106°, 116.1 | 19.7 | 0.2 | 226 |
+| `turnul_archebuzierilor` | `way/1590718175` (a part) | 55°, 39.7 | 21.95 | 0.6 | 262 |
+| `turnul_dulgherilor` | `way/1590715779` (a part) | 141°, 32.7 | 26.5 | 0.4 | 262 |
+| `bastionul_portii` | `way/87791975` | 108°, 126.3 | 19.0 | 0.5 | 282 |
+
+| Model | Measured (OSM, photos) | Assumed |
+|---|---|---|
+| Orthodox cathedral | Plan and drum radii from the OSM parts. Cross 45 m (OSM). Brick stripes, two towers with belfry and onion dome, round gable with the great window, portal arches, domes: 4 photos (front, towers, apse). | Stripe count and spacing. Window count. The long sides between towers and side arms. |
+| Catholic church | Plan from OSM. Eave 18 m, ridge 28 m from two photos (OSM says 27 m walls: not used). Pilasters and two window rows: photo of the square side. | The north-west side repeats the square side. Window count. |
+| Its tower | Square 7 m, 49.1 m (OSM). Black onion dome, lantern, second onion, clock: photo from the square. | The faces that no photo shows repeat the others. |
+| Brukenthal | Plan and courtyard from OSM. White front with 9 window axes, stone portal, mansard with dormers, courtyard wings: 3 photos. | Heights of the roofs. Side and rear fronts. Chimney places. |
+| Pielarilor | Octagon on the OSM outline, 19.7 m (OSM). Corbel band with slits, low tile roof: 3 photos of the street side. | The faces to the garden repeat the street faces. Brick patches are not true to place. |
+| Archebuzierilor, Dulgherilor | Plan and total height from the OSM parts. Octagon, machicolation band, red roof with a flare: 2 photos each. | Slit places. The wall walk beside Dulgherilor is not modelled. |
+| Gate bastion | Square 11.6 × 10.8 m (OSM). Corbel band, hip roof, gallery and stair on the court face: 2 photos. The passage runs along `u` (OSM footway). | 19 m with the ridge (OSM says 18). The outer face. |
+
+`turnul_archebuzierilor` also suppresses `relation/2865515`: the outline of the three-tower group made one stray record at that tower. `turnul_dulgherilor` has no such record.
+
+### 34.1 Not modelled
+
+| Building | Reason |
+|---|---|
+| Sibiu, Turnul Olarilor (`way/1590717645`) | Only distant views. The OSM parts stay. |
+| Târgu Mureș, Palatul Prefecturii (`relation/1128670`) | 3 photos, all from the square side. The release already draws 79 OSM parts with the 67 m spire. |
+| Târgu Mureș, Biserica din Cetate (`way/87791960`) | 2 photos, both of the same long side. The release already draws the OSM parts with tower and pinnacles. |
+| Târgu Mureș, Catedrala Înălțarea Domnului (`way/31530870`) | 1 photo. The release draws the OSM parts. |
+| Târgu Mureș, Sinagoga Mare (`way/31530630`) | 2 photos, both of the front. A photo of a long side or of the back would be enough. |
+| Galați bishopric, Brăila water tower and Biserica Sfinții Arhangheli | No photo was fetched: the 80 requests were used. |
+
+### 34.2 Photos (Wikimedia Commons, for measurement only, not committed)
+
+80 requests (the limit), 13.6 MB of 40 MB. Generic client name.
+
+| File | Author | Licence |
+|---|---|---|
+| 2019 Catedrala Mitropolitană „Sf. Treime” 05.jpg | Leontin l | CC BY-SA 4.0 |
+| 2020 Catedrala Mitropolitană SB (1).jpg | Leontin l | CC BY-SA 4.0 |
+| Vedere din spate catedrala.jpg | Daria Virbanescu | CC BY-SA 4.0 |
+| Orthodox Cathedral in Sibiu 03.jpg | Superchilum | CC BY 4.0 |
+| Piata Mare din Sibiu la amurg.JPG | Mihai Stancu | CC BY-SA 3.0 ro |
+| ROM Sibiu, Piața Mare 0024.jpg | -wuppertaler | CC BY 4.0 |
+| Muzeul Brukenthal Sibiu.jpg | Mara23 | CC BY-SA 3.0 |
+| Palatul Brukenthal, azi Muzeul Brukenthal, panorama.jpg | Sanziana Gheorghe | CC BY-SA 3.0 ro |
+| Piata Sfatului - Sibiu - panoramio.jpg | Photopro Pro | CC BY-SA 3.0 |
+| Hermannstadt, Ledererturm, 5.jpeg | Renardo la vulpo | CC BY-SA 3.0 |
+| Sibiu Turnul Pielarilor.jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sibiu Turnul Pielarilor (3).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sibiu - Turnul Archebuzierilor (2023) 02.jpg | Chainwit. | CC BY 4.0 |
+| Sibiu Turnul Archebuzierilor 5.jpg | Martin Greslou | CC0 |
+| Incinta III Turnuri de apărare, Turnul Dulgherilor, Turnul Olarilor, Turnul Archebuzierilor, Turn de Poartă, curtine, municipiul Sibiu.jpg | Prymasal | CC BY-SA 4.0 |
+| ROM Sibiu, Turnul Dulgherilor 0002.jpg | -wuppertaler | CC BY 4.0 |
+| Sibiu - Turnul Dulgherilor.jpg | Neighbor's goat | CC BY-SA 4.0 |
+| RO MS fort gateway bastion.jpg | Andrei Stroe | CC BY-SA 3.0 ro |
+| Tg.Mures Cetatea (4).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
