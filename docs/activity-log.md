@@ -1704,3 +1704,11 @@
 - **Done:** on the owner's yes, 11:31 to 12:08: 22 scenes (1.28 GB), the viewer from `52a196e`, then `towns/index.json` with 43 places. New: `yogyakarta`, `buzau`, `bucegi-sud`, `bucegi-nord`, `brasov-mare`. Out of the menu, files kept: `brasov-trasee`, `bucegi`. `main` pushed (118 commits). Backups on the host: `3d-town-backup-20261225-1131`, `-1132`, `-1208`.
 - **Hard:** `--index` works only with `--towns`. With `--viewer-only` the script accepts it and sends no list, without a word. A comparison of the live list with the local one found it.
 - **Checked:** second dry runs with nothing left to send; each place of the live list has its release; the site asks for the password.
+
+### 2026-12-25 — The trees of Yogyakarta (brief 142)
+
+- **Done:** 52,502 round crowns from the canopy heights of Meta and WRI (tile `310013122.tif`, 206 MB, downloaded on the owner's yes), beside the 796 OSM trees. The credit names Maxar, as the citation of the dataset asks.
+- **Hard:** the data shows canopy on only 7.7 % of the area, and it lies 4 m south of OSM.
+- **Decided:** single crowns, not wooded areas: the viewer draws wooded areas as firs. The canopy moves 4 m north. At most 40 crowns in a hectare.
+- **Measured:** tiles +1.1 % (gzip), first view 4.18 MB (was 4.13), pytest 1,191 passed. Frame time with software rendering: about a third slower (median 420 and 326 ms before, 583 and 433 ms after).
+- **Assumed:** no crown was compared with real imagery. The source imagery is from 2016 or before.

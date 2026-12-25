@@ -46,6 +46,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 if [ -z "$PAGES" ] && [ "$VIEWER" = 0 ] && [ "$TOWNS" = 0 ]; then echo "--viewer-only and --towns-only exclude each other." >&2; exit 2; fi
+if [ "$INDEX_FORCE" = 1 ] && { [ "$TOWNS" = 0 ] || [ -n "$PAGES" ]; }; then echo "--index needs --towns a,b: with --viewer-only or --pages no place list would go out." >&2; exit 2; fi
 
 # ---- target ----------------------------------------------------------------
 # The settings file stops a script that does not set this: such a script is older than the live version check (docs/deploy.md).

@@ -83,14 +83,15 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25) Engine: an outline tagged under 1 m is no building (the fountain of Peleș stood as a drum of 11.5 m). Heights of 1 and 2 stay: about 1,700 buildings in Romania have them, probably floors. Sinaia rebuilt in `work/cards-2512/release`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [x] (3d-worker-2312, 2026-12-25, branch `brief-131`, not uploaded) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`. Report `docs/briefs/reports/136-brasov-continues.md`.
-- [ ] `scripts/deploy.sh`: stop with a message when `--index` comes without `--towns` (2026-12-25: it sent no list and said nothing).
+- [x] (2026-12-25) `scripts/deploy.sh`: stop with a message when `--index` comes without `--towns` (2026-12-25: it sent no list and said nothing).
 - [x] (2026-12-25) Upload `brasov-mare` with the viewer and `index.json` (the viewer first or in the same upload).
 - [x] (2026-12-25) Past the edge of `brasov` the visitor sees empty ground for 3 to 4 s at 10 Mbit/s. Show the message "Se încarcă scena…" during that wait.
 - [x] (2026-12-25) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138): 24 models. They wait for the upload.
 - [x] (2026-12-25) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu, as two joined scenes (`bucegi-sud`, `bucegi-nord`). The small scene `bucegi` stays for links with the friends layer.
 - [ ] Bucegi: pack the friends layer again for the two new scenes (`scripts` of the friends layer, the owner's password file). Then drop the small scene.
 - [x] (2026-12-25) Briefs 135 and 139: Yogyakarta, 3.5 × 7.5 km, 92,760 buildings, seven landmark models, names of sights and quarters (contract v2.60).
-- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-142`) Yogyakarta: trees from the Meta/WRI canopy heights (downloaded on the owner's yes).
+- [x] (2026-12-25, brief 142, contract v2.62) Yogyakarta: 52,502 tree crowns from the Meta/WRI canopy heights (downloaded on the owner's yes).
+- [ ] Yogyakarta: measure the frame time with the crowns on a real GPU (about a third slower with software rendering); vary the shape and the colour of the crowns in dense stands.
 - [ ] Yogyakarta, next: footways; the triangles of the terrain show as lines; models of Bangsal Kencana, Siti Hinggil and Gedung Agung (photos of one side only).
 - [ ] Landmarks that need photos of a second side: Sinagoga Mare and the platform side of the station (Iași), Turnul Olarilor (Sibiu), Sf. Arhangheli (Brăila), Palatul Poștei (Galați).
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.

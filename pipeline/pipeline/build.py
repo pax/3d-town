@@ -794,7 +794,7 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
     if canopy_src:
         credit.append({"name": "Copaci estimați din satelit (Meta, WRI)", "release": f"High Resolution Canopy Height, tile {cfg['trees']['tile']}, window sha256 {canopy_src['sha256'][:12]}",
                        "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-                       "credit": "High Resolution Canopy Height Maps, Meta and World Resources Institute, CC BY 4.0",
+                       "credit": "Meta and World Resources Institute (WRI), 2024, High Resolution Canopy Height Maps (CHM), CC BY 4.0. Source imagery for CHM © 2016 Maxar",
                        "url": "https://registry.opendata.aws/dataforgood-fb-forests/", "download": canopy_src["url"],
                        "changes": "Arborii sunt estimați din imagini satelitare: coroane calculate din înălțimea coronamentului (3 m sau mai mult), fără clădiri, drumuri și apă; nu sunt arbori numărați"})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
