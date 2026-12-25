@@ -43,7 +43,7 @@ The four small towers are under the 600 triangles of the brief. There is nothing
 | e2e | Sibiu 222 PASS, Târgu Mureș 220 PASS, 0 FAIL |
 | First view (method of e2e step 13), live to new | Sibiu 2.63 to 2.79 MB; Târgu Mureș 2.44 to 2.44 MB; limit 3 MB |
 | Buildings that are not models | Sibiu: 50 part records and one stray relation record left, 2,855 common records keep height and roof colour. Târgu Mureș: 4,185 records before and after, only the bastion changed. |
-| Wikimedia Commons | 80 of 80 requests, 13.6 MB of 40 MB. Five searches returned "too busy"; category lists worked. |
+| Wikimedia Commons | 80 of 80 requests, 13.6 MB of 40 MB. Six searches returned "too busy"; category lists worked. |
 
 ## Assumed
 
