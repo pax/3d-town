@@ -496,6 +496,7 @@ async function start(): Promise<void> {
     return r.width && r.height ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, angle: 0 }] : [];
   });
   const streets = createStreets({
+    renderer,
     scene,
     host: streetHost,
     manifest: town.manifest,
@@ -506,7 +507,6 @@ async function start(): Promise<void> {
     yRange: [town.bounds.min.y, town.bounds.max.y],
     ground: () => town.ground,
     terrain: () => terrainMeshes(town),
-    occluders: () => town.pickMeshes,
     obstacles: () => [...(uiBoxes ??= readUi()), ...(trails?.labelBoxes ?? [])],
     requestRender: () => requestRender(),
     log,
@@ -1215,6 +1215,7 @@ async function start(): Promise<void> {
   sourceBox.addEventListener('change', () => setOverlayState(sourceBox.checked ? 'colour' : 'none'));
   function applyAerial(k: AerialOff, on: boolean): void {
     setAerial(town, k, on);
+    streets.soon(); // the hidden trees cover no street
     boxes.get(k)!.checked = on;
     state.off = (['roof', 'trees', 'green'] as AerialOff[]).filter((x) => town.aerial.has[x] && !town.aerial.on[x]);
     requestRender();
@@ -1341,6 +1342,7 @@ async function start(): Promise<void> {
     step();
   }
   function applyFx(): void {
+    streets.soon(); // the ground photo hides the trees
     if (trails) {
       LOOK.contours.value = contoursBox.checked ? fxLevel.contours / 100 : 0;
       LOOK.hill.value = reliefBox.checked ? (HILL_STRENGTH * fxLevel.relief) / 100 : 0;
@@ -2149,7 +2151,7 @@ async function start(): Promise<void> {
     firstFrame,
     state: currentState,
     select,
-    streets: { shown: streets.shown, stats: streets.stats, marked: streets.marked, count: () => streets.list().length, choose: streets.choose, frame: streets.frame },
+    streets: { shown: streets.shown, stats: streets.stats, marked: streets.marked, count: () => streets.list().length, choose: streets.choose, frame: streets.frame, cover: streets.cover },
     /** Time `n` picks (raycast and id lookup, no selection) at a screen point. Returns milliseconds for each. */
     timePicks(x: number, y: number, n: number): number[] {
       const out: number[] = [];

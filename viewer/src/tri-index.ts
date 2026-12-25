@@ -1,5 +1,5 @@
-// Brief 143: the triangles of a mesh in ground cells, for many rays on one mesh. `Raycaster` tests every triangle for every ray;
-// the street names need some hundred rays on meshes of 100,000 triangles.
+// Brief 143: the triangles of a mesh in ground cells, for many height look-ups on one mesh. `Raycaster` tests every triangle for every
+// ray; the street names need some thousand heights on meshes of 100,000 triangles.
 import { Box3, type Mesh, Vector3 } from 'three';
 
 const CELL = 12; // metres
@@ -71,42 +71,5 @@ export class TriIndex {
       if (y > best) best = y;
     }
     return best;
-  }
-
-  /** True when the ray from `o` along `d` meets a triangle before `far` metres. `d` has length 1. */
-  blocks(o: Vector3, d: Vector3, far: number): boolean {
-    if (!this.nx) return false;
-    const x1 = o.x + d.x * far, z1 = o.z + d.z * far;
-    if (Math.max(o.x, x1) < this.box.min.x || Math.min(o.x, x1) > this.box.max.x || Math.max(o.z, z1) < this.box.min.z || Math.min(o.z, z1) > this.box.max.z) return false;
-    const steps = Math.ceil((far * Math.hypot(d.x, d.z)) / (CELL / 2)) + 1;
-    let last = -1;
-    for (let s = 0; s <= steps; s++) {
-      const x = o.x + ((x1 - o.x) * s) / steps, z = o.z + ((z1 - o.z) * s) / steps;
-      if (x < this.box.min.x || x > this.box.max.x || z < this.box.min.z || z > this.box.max.z) continue;
-      const c = this.cz(z) * this.nx + this.cx(x);
-      if (c === last) continue;
-      last = c;
-      for (let k = this.start[c]!; k < this.start[c + 1]!; k++) if (this.hit(this.items[k]! * 9, o, d, far)) return true;
-    }
-    return false;
-  }
-
-  /** Möller–Trumbore, both sides. */
-  private hit(i: number, o: Vector3, d: Vector3, far: number): boolean {
-    const p = this.pos;
-    const ax = p[i]!, ay = p[i + 1]!, az = p[i + 2]!;
-    const e1x = p[i + 3]! - ax, e1y = p[i + 4]! - ay, e1z = p[i + 5]! - az;
-    const e2x = p[i + 6]! - ax, e2y = p[i + 7]! - ay, e2z = p[i + 8]! - az;
-    const px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x;
-    const det = e1x * px + e1y * py + e1z * pz;
-    if (Math.abs(det) < 1e-8) return false;
-    const tx = o.x - ax, ty = o.y - ay, tz = o.z - az;
-    const u = (tx * px + ty * py + tz * pz) / det;
-    if (u < 0 || u > 1) return false;
-    const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
-    const v = (d.x * qx + d.y * qy + d.z * qz) / det;
-    if (v < 0 || u + v > 1) return false;
-    const t = (e2x * qx + e2y * qy + e2z * qz) / det;
-    return t > 0 && t < far;
   }
 }
