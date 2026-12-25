@@ -84,7 +84,7 @@ Activity log:
 
 Not modelled: Galați Episcopal Cathedral (outside the window), Palatul Poștei (front only), Brăila Sfinții Arhangheli (front only), Sinagoga Mare (all photos show the front).
 
-Releases: `work/brief-138/release/{galati,braila}`.
+Releases: `work/brief-138/release/{galati,braila}`. The build writes no `thumb.webp`; it is a copy of the live one.
 
 | Check | Result |
 |---|---|
