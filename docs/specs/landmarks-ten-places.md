@@ -436,3 +436,327 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | RO CV Sf Gheorghe reformed church.jpg | Nicu Farcaș at Romanian Wikipedia | Public domain |
 | Sfantu Gheorghe Cetatea (2).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
 | Sf. Gheorghe - Cetatea și biserica reformată.jpg | NeaAlecu | CC BY-SA 4.0 |
+
+Sections 22 to 31 (brief 132) had the numbers 20 to 29 on their branch: the comments in `towns/sinaia`, `towns/alba-iulia` and `towns/constanta-port` still use those.
+
+## 22. Brief 132: Castelul Peleș (`castelul_peles`, way/1454368027), Sinaia
+
+Brief 132, 2026-12-24. All models of this brief use `composed`; no new Python. Each entry has `outline` = the building outline of the OSM group, so that all its parts go away with it.
+
+Frame: area 2,467.2 m², `u` bearing 96° (east), `v` bearing 6° (north), centroid (−142.93, 568.81). 2,488 triangles.
+OSM maps the palace with two building outlines: `way/1454368027` (north, 21 parts) and `way/1454368026` (the south range with the clock tower, 23 parts). `suppress` holds both and each part of the south one. A first version took the north outline only: the south range then stood a second time, in front of the model.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan of the wings, the hall block, the south range, the terrace arm | u −52 … 58, v −38 … 36 | measured, OSM parts |
+| Wing eaves and ridges | 14 … 17 and 17.5 … 24.5 m | OSM parts, not checked; ridges measured from photos, ±15 % |
+| Clock tower: 11 × 11 m at u −10.1, v −31.6; clock 30 m, eave 33 m, spire 54 m, finial 56 m | | plan from OSM parts; heights from photos, ±15 %. OSM gives 39 m for the top of the roof |
+| White stair turret with a green dome, 38.5 m, at u −4.9, v −24.4 | | place from OSM; height from a photo |
+| Octagonal half-timbered tower, 40 m, at u 23.6, v −30.4 | | place from OSM; height from photos, ±15 % (OSM: dome to 24 m) |
+| Glass roof of the Hall of Honour | | from the orthophoto |
+| Half-timbering, arched windows, dormers, chimneys, colours | | from the photos; size and count assumed |
+| Floor | terrain at the centroid (4.4 m above the lowest outline point; relief 14 m) | measured, GEDTM30 |
+
+Not modelled: the carved balconies, the paintings, the statues, the terraces of the garden.
+
+## 23. Castelul Pelișor (`castelul_pelisor`, way/242580048)
+
+Frame: area 1,010.8 m², `u` bearing 125°, `v` bearing 35°. 1,386 triangles. One OSM part, no height tag.
+
+| Number | Value | Label |
+|---|---|---|
+| The front with the porch is at `-v` (south-west) | | assumed from the approach path (`way/242628805`); no photo states it |
+| Tower 8.6 m square, loggia at 17 … 19.4 m, tiled roof to 27.2 m, finial 30 m | | measured, photo, ±20 % |
+| Ridges of the roofs | 14 … 20 m | measured, photos, ±20 % |
+| Porte-cochère of dark wood, in front of the outline | | from the photos; size assumed |
+| Metal roofs, orange tiles with green bands, half-timbering | | from the photos |
+| Floor | terrain at the centroid (4.0 m above the lowest outline point) | measured, GEDTM30 |
+
+## 24. Cazinoul Sinaia (way/243027350): not modelled
+
+This brief found two photos, both of the front (south) side. No photo shows another side. The orthophoto shows the roofs only. The release keeps the generated block. A photo of the back or of one end would be enough.
+
+## 25. Biserica nouă, Sinaia Monastery (`biserica_sinaia`, way/136985962)
+
+Frame: area 601.7 m², `u` bearing 90° (altar), `v` north. 1,510 triangles. Plan and heights from the 33 OSM parts.
+
+| Number | Value | Label |
+|---|---|---|
+| Walls to 9 m, roof to 12.2 m, porch and stairs at the west end | | OSM parts, not checked |
+| Main tower: cross at 23 m; two west towers: 19.8 m | | OSM parts (domes to 20 and 17 m) plus the photos, ±15 % |
+| Stripes of brick and stone, tall windows, green-grey roofs, dark domes, gilded crosses | | from the photos; count assumed |
+| Floor | terrain at the centroid (1.3 m) | measured, GEDTM30 |
+
+## 26. Catedrala Sfântul Mihail, Alba Iulia (`sf_mihail_alba`, way/1450031018)
+
+Frame: area 2,161 m², `u` bearing 101° (altar), `v` bearing 11°. 942 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan of nave, aisles, transept, apse, porches and chapels | | OSM outline and orthophoto |
+| South-west tower: cross at 57 m, cornice 50 m, four clocks at 36 m; the north-west tower stops at the roof | | from the photos; heights ±10 % |
+| Nave ridge 23 m, aisle walls 8.2 m | | measured from photos, ±15 % |
+| Window count, buttresses, colours | | from the photos; count assumed |
+
+## 27. Catedrala Reîntregirii, Alba Iulia (`catedrala_reintregirii`, way/24040912)
+
+Frame: area 680.2 m², `u` bearing 106° (altar), `v` bearing 16°. 1,257 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan, the two front towers, the main drum | | OSM parts and orthophoto |
+| Cross of the main dome at 37 m, front towers 31.4 m | | OSM parts and photos, ±10 % |
+| Open west porch with three arches, round barrel gables, tile and grey roofs | | from the photos |
+
+## 28. Clopotnița Catedralei Reîntregirii (`clopotnita_reintregirii`, way/24040825)
+
+Frame: area 202.8 m², `u` bearing 15°, `v` bearing 285°. 686 triangles. A gate passage, two side pavilions, two shafts, the belfry and the cupola; cross at 46 m.
+The evidence from the sides is weak: the OSM parts give the plan and the stages, and one close photo gives the belfry. The other three faces repeat it (assumed).
+
+## 29. The galleries around the cathedral (`arhiepiscopia_galerii`, way/24040864)
+
+Frame: area 3,192 m², `u` bearing 104°, `v` bearing 14°. 1,604 triangles.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: four gallery wings, two west pavilions, the eastern buildings | | OSM outline and orthophoto |
+| Walls 7.2 to 10 m, ridges 10.6 to 15 m | | measured from photos, ±20 % |
+| Arcades on the long faces | | photos of the court side of two wings; the other faces repeat them (assumed) |
+
+## 30. Batthyaneum (`batthyaneum`, relation/2873197)
+
+Frame: area 2,539.1 m², `u` bearing 103°, `v` bearing 13°. 609 triangles. The release had one flat block of 28 m (an estimate).
+
+| Number | Value | Label |
+|---|---|---|
+| Former church at the west end with a pediment front, cross at 26 m | | photos; the end with the church is assumed |
+| Three wings around a court: eaves 10 to 10.5 m, ridges 13.5 to 14.5 m | | plan from the outline; heights from photos, ±20 % |
+| Chimney, dormers, window count | | chimney from a photo, its place assumed |
+
+The citadel gate is not modelled: the photos of Poarta a IV-a show one outer face and the passage only.
+
+## 31. Gara Constanța (`gara_constanta`, way/46765868)
+
+Frame: area 4,290.1 m², `u` bearing 156° (to the south-south-east), `v` bearing 66° (to the square). The platforms are at `-v`. 1,318 triangles.
+The station is in OSM: an outline (`building=train_station`, name "Constanța") with ten parts. The release named the parts "Constanța" and dropped the outline, so no building had the name "Gara Constanța". The parts stood as plain blocks.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: end tower, long wing, hall, round-fronted block, curved east wing | u −80 … 79, v −18 … 21 | OSM outline, parts and orthophoto |
+| End tower: 14.2 m to the red roof edge at 15 m, side parts 10.6 m | | photo of the platform face plus OSM levels, ±15 % |
+| Hall: flat front at 10.4 m, glass vault to 19 m with raised tips and a clock | | one photo from the square, ±25 % |
+| Curved wing: 8 m and 12 m; round-fronted block: 8 to 12 m | | OSM levels and the same photo; roof shape of the upper storey assumed |
+| Platform roof along the long wing (posts) | | from the photo of the platform face |
+| Roofs on the island platforms: 118 × 9 m (platform 2 and 3) and 45 × 9 m (platform 4 and 5), 4.4 m high | u −57 … 61 and −20 … 26 | plan from two EUBUCCO footprints on the platforms; one photo shows a canopy with a red edge; height and posts assumed |
+| Floor | terrain at the centroid | measured, GEDTM30 |
+
+The release showed the two EUBUCCO footprints as closed blocks, 10 and 12 m high. `towns/constanta-port/town.yaml` drops them (`eubucco_fill_skip`); it is assumed from their place and shape that they are roofs.
+The platform roofs are part of the landmark, so a pick on a roof selects the station.
+
+## Photos of brief 132 (Wikimedia Commons; Cazinoul: ro.wikipedia). Evidence only, not in git
+
+| Building | Photo (author, licence) |
+|---|---|
+| Peleș | 20140628 Peleş Castle 01.jpg (Mark Ahsmann, CC BY-SA 4.0) |
+| Peleș | Ansamblul Castelului Peleș, oraș Sinaia.jpg (Prymasal, CC BY-SA 4.0) |
+| Peleș | Castello di Peleș.jpg (Anto.cast, CC BY 4.0) |
+| Peleș | An out view of Peleș Castle Romania Castle.jpg (Zaid.irshaid, CC BY-SA 4.0) |
+| Peleș | Castelul Peles vedere laterala.jpg (J.Alex.George, CC BY-SA 3.0 ro) |
+| Pelișor | Castelul Pelișor, oraș Sinaia.jpg (Prymasal, CC BY-SA 4.0) |
+| Pelișor | Pelișor Castle 001.jpg (Vislupus, CC BY-SA 4.0) |
+| Pelișor | Castelul Pelisor-vedere din curte.JPG (Bodor Istvan, CC BY-SA 3.0 ro) |
+| Pelișor | Pelișor, Sinaia 104.jpg (Superchilum, CC BY-SA 4.0) |
+| Pelișor | Castelul Pelisor - panoramio (2).jpg (Mister No, CC BY 3.0) |
+| Pelișor | Castelul Pelisor - panoramio (4).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (1).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Manastirea Sinaia, jud. Prahova.jpg (Doru10stefan, CC BY-SA 3.0 ro) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (24).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (29).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Mânăstirea Sinaia (14).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Manastirea Sinaia - panoramio (1).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Manastirea Sinaia - panoramio (2).jpg (Mister No, CC BY 3.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (12).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (36).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (17).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (27).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (37).jpg (fusion-of-horizons, CC BY 2.0) |
+| Biserica nouă | Flickr - fusion-of-horizons - Sinaia Monastery (42).jpg (fusion-of-horizons, CC BY 2.0) |
+| Cazinoul | Casino Sinaia - Petre Antonescu.JPG (Dan Mihai Pitea, CC-BY-SA-3.0) |
+| Cazinoul | Cazino parc.jpg (Rotaru Florin, CC-BY-SA-3.0-RO) |
+| Sf. Mihail | Alba Iulia Catedrala romano catolica (1).jpg (Andrei kokelburg, CC BY-SA 3.0 ro) |
+| Sf. Mihail | Alba-Iulia, Catedrala Catolica.jpg (Ciprian Lazar, CC BY-SA 4.0) |
+| Sf. Mihail | Alba Iulia 2011 - Orthodox and Roman Catholic Cathedrals.jpg (Codrinb, CC BY-SA 3.0 ro) |
+| Reîntregirii, bell tower, galleries | Alba Iulia (Gyulafehérvár, Karlsburg) - Orthodox Cathedral.jpg (Pudelek, CC BY-SA 4.0) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxa - Manastirea.jpg (Cristian Bortes, CC BY 2.0) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxă (11).jpg (Albuțiu Gabriel Gábor, CC BY-SA 3.0 ro) |
+| Reîntregirii, bell tower, galleries | Alba Iulia - Catedrala Ortodoxă - clopot si turlă.jpg (Cristian Bortes from Cluj-Napoca, Romania, CC BY 2.0) |
+| Batthyaneum | Biblioteca Batthyaneum Alba Iulia.JPG (Tiberiu Neag, CC BY-SA 3.0 ro) |
+| Batthyaneum | Batthyaneaum.jpg (Oguszt, CC BY-SA 3.0) |
+| Poarta a IV-a | Alba Iulia Poarta a IV-a a Cetatii.jpg (Andrei kokelburg, CC BY-SA 3.0 ro) |
+| Poarta a IV-a | Alba Carolina Fortress 2011 - Fourth Gate.jpg (Codrinb, CC BY-SA 3.0 ro) |
+| Poarta a IV-a | Alba Iulia - Interior Poarta IV CETATE Februarie 2014.JPG (Daniel JURCA, CC BY-SA 4.0) |
+| Gara Constanța | Gara Constanţa.jpg (Dogaru Florin, CC0) |
+| Gara Constanța | Constanta railway station.jpg (TrainSimFan, CC BY-SA 4.0) |
+| Gara Constanța | Constanta station.jpg (Nils Öberg, CC BY-SA 3.0) |
+
+## 21. Brief 133: Oradea, Timișoara, Baia Mare, Ploiești (2026-12-24)
+
+Method: as section 1, with the labels of section 1. All models are `composed` parameter sets. No number was measured on site. Heights from photos have about ±15 % error for a main height and ±25 % for a small part.
+The terrain model (GEDTM30) has false rises under large buildings (up to 11 m of relief). So several models have a fixed `floor_m`
+at about the terrain height on the front side, measured on 24 points of the outline: Primăria 3.5, Vulturul Negru 2.5, Oradea theatre 2.0,
+Biserica cu Lună 0.8, Halele 3.0, Palatul Culturii 6.0, Timișoara theatre 7.0. The cathedral and Turnul Ștefan use `centroid`.
+
+### 21.1 Oradea, Primăria (`relation/6481078` and `way/1207602388`)
+
+Frame: area 3,432.9 m², `a` +70.75°, centroid (−96.37, 133.37). `u` to bearing 19°; the main front faces `−v` (ESE).
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: five wings around an open court, one diagonal wing to the tower | | measured, OSM and orthophoto |
+| Wing cornice 17 m, ridge 23 m | | measured, photo of the front, ±15 % |
+| Central pavilion: walls 19.5 m, mansard to 28 m, curved attic gable, two side turrets | | from the photos; heights ±15 % |
+| Tower: square 6.7 m, clock stage at 30 to 35 m, octagon to 44 m, cupola, 50 m total | | plan and 50 m from OSM; stages measured in proportion from photos |
+| Pale yellow walls, red tile roofs, grey tower cupola | | from the photos and the orthophoto |
+| Window count and spacing, rear and court facades | | assumed |
+
+### 21.2 Oradea, Palatul Vulturul Negru (`relation/19826329`)
+
+Frame: area 5,881.3 m², `a` −17.83°, centroid (92.26, −10.60). `u` to bearing 108°; the front on Piața Unirii faces `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: two front blocks with a recess between them, wings, glass passage roof with a dome, south-east house | | measured, OSM and orthophoto |
+| Eave 18.5 m, roofs to 25.5 m | | measured, photos of the front, ±15 % |
+| Round tower on the south front block, green helmet, 37.8 m | | height from EUBUCCO; it agrees with the photos within ±15 % |
+| Curved gables with a green edge, round corner bays, balconies | | from the photos; size assumed |
+| Cream walls, red roofs, grey glass roof | | from the photos and the orthophoto |
+| Street and court facades, window count | | assumed |
+
+### 21.3 Oradea, Teatrul de Stat (`relation/7211172`)
+
+Frame: area 1,513.8 m², `a` +54.81°, centroid (174.34, 281.33). `u` to bearing 35°; the portico faces `−u`.
+The building is in the context ring, outside the 500 m square. The orthophoto does not cover it.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: the OSM rectangle; the two inner rings of the relation are not courts and are filled | | measured, OSM; the second part is assumed |
+| Cornice 14 m, pediment 20.4 m, six columns | | measured, front photos, ±15 % |
+| Roofs: hipped over the auditorium with a low dome to 27 m, a higher stage house | | assumed from one oblique photo |
+| Cream walls, white columns, grey metal roofs | | from the photos |
+| Side and rear windows | | assumed |
+
+### 21.4 Oradea, Biserica cu Lună (`way/651522972`)
+
+Frame: area 663.1 m², `a` −21.82°, centroid (2.15, −120.91). `u` to bearing 112° (the altar); the tower is at `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: nave with a rounded apse | | measured, OSM |
+| Walls 13 m, ridge 21.5 m, front gable 22.5 m | | measured in proportion from photos, ±15 % |
+| Tower: masonry to 33 m, dark baroque helm, cross at 48 m | | measured in proportion from a ground photo and a view from above, ±20 % |
+| Gilded sphere of the moon clock on the front | | from the photos; size assumed |
+| Cream walls, dark grey roof | | from the photos and the orthophoto |
+| Window count on the sides | | assumed |
+
+### 21.5 Timișoara, Catedrala Mitropolitană (`way/194450516` with its 29 parts)
+
+Frame: area 1,330.2 m², `a` +67.65°, centroid (−423.02, −689.24). `u` to bearing 22° (the entrance); the apse is at `−u`.
+The release before this brief showed the OSM parts as plain volumes. The model replaces the whole group.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan, and the place of each tower and turret | | measured, OSM parts |
+| Body walls 18 m, apse tower 31 m, front towers 33 to 41 m, turrets 38 m | | OSM part heights as a base, adjusted to the photos, ±15 % |
+| Main tower: drum 35 to 49 m, tiled cone to 73 m, lantern 80 m, cross 83.5 m | | OSM gives 50, 75 and 80 m; the cross is assumed from the photos |
+| Brick with light bands, green and ochre glazed tiles, lozenge pattern, arched porch | | from the photos and the orthophoto; band count and pattern size assumed |
+| Window count, side facades | | assumed |
+
+### 21.6 Timișoara, Teatrul Național and Opera (`way/194401985` with its parts)
+
+Frame: area 3,884.1 m², `a` +72.20°, centroid (−261.67, −283.32). `u` to bearing 18°; the front on Piața Victoriei faces `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan and the order of the blocks behind the front | | measured, OSM parts |
+| Front block 30 m, attic 32.6 m; niche 11.2 m wide, crown 23.6 m; loggia with four columns and three arches | | measured in proportion from two photos of the front, ±15 % |
+| Wings: walls 20 m, roofs to 23.6 m; hall 27 m, stage house 34 m | | OSM part heights, not checked |
+| Light stone front, white wings, light metal roofs | | from the photos and the orthophoto |
+| Side and rear windows | | assumed; the two photos show the front only |
+
+The rear and the long sides have no photo in this brief. The orthophoto and the OSM parts give their mass and roofs.
+The floor is fixed at 7.0 m above the lowest outline point: the terrain model has a false hill under the building (8.9 m of relief).
+
+### 21.7 Baia Mare, Turnul Sfântului Ștefan (`way/443628297`)
+
+Frame: area 94.2 m², `a` +19.84°, centroid (289.53, 458.81). `u` to bearing 70°.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: square, about 9.8 m at the foot | | measured, OSM; the taper to 8.1 m is measured on photos |
+| Height 40 m (model: rod to 41.5 m) | | published (`towns/baia-mare/overrides/heights.json`) |
+| Clock at 26 m, arcaded belt 28.8 to 31 m, slate spire with four corner turrets | | measured in proportion from photos, ±15 % |
+| Rubble stone, light corner stones, three string courses, rose window on one side | | from the photos; size and count assumed |
+
+Not modelled: Catedrala Sfânta Treime (`way/443642540`). The brief found no free photo of it within the request limit.
+
+### 21.8 Ploiești, Halele Centrale (`way/40666664` and `way/952600267`)
+
+Frame: area 7,794.6 m², `a` +57.28°, centroid (265.67, 147.10). `u` to bearing 33°; the front with the arch is at `−u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: body, corner block with the clock tower, long hall behind the dome | | measured, OSM and orthophoto |
+| Octagonal dome: radius 20.8 m, centre `u` −12.3, `v` 0.9; four small pyramid roofs | | measured, orthophoto |
+| Walls 9 m, corner block 18 m, dome top 30 m, tower 36 m | | from two photos (one from a drone) and the OSM 5 levels, ±20 % |
+| Ribbed light grey dome, brick walls with cream bands, chequer brick on the tower | | from the photos |
+| Window count and the long sides | | assumed |
+
+### 21.9 Ploiești, Palatul Culturii (`relation/12044068`)
+
+Frame: area 4,621.6 m², `a` −29.93°, centroid (285.52, −29.57). `u` to bearing 120°; the colonnade is at `+u`.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: two long wings, a west wing, a central wing, two courts | | measured, OSM and orthophoto |
+| Wing eave 15 m, pavilion eave 16.5 m and roof 23.5 m, central ridge 25 m, top 27 m | | measured in proportion from one photo of the front, ±20 %; top from EUBUCCO |
+| Ten columns on a podium with steps, skylights on the central roof | | from the photo and the orthophoto; count of columns assumed |
+| Stone walls, light metal roofs | | from the photos and the orthophoto |
+| Sides and rear | | assumed: the two photos show the front only |
+
+### 21.10 Photos of brief 133 (Wikimedia Commons, for measurement only, not committed)
+
+80 requests (the limit), 14.9 MB. Generic client name.
+
+| File | Author | Licence |
+|---|---|---|
+| Primaria Oradea - tricolor.jpg | Mihairomeob | CC BY-SA 4.0 |
+| Primăria Oradea 2.jpg | Edelheid Amschel | CC BY-SA 4.0 |
+| Oradea - primaria peste Crisul Repede.jpg | Stanciu Radu Eduard from bucharest, romania | CC BY-SA 2.0 |
+| Nagyvárad - Oradea City Hall.jpg | MarculescuEugenIancuD60Alaska from Anchorage, Alaska, USA | CC BY-SA 2.0 |
+| Black Eagle palace, Oradea.jpg | Planck | CC BY-SA 4.0 |
+| Black Eagle Palace, Oradea, Romania, 2020.jpg | Paralelogram | CC BY-SA 4.0 |
+| RO BH Oradea Black Eagle palace.jpg | Andrei Stroe | CC BY-SA 3.0 ro |
+| Biserica cu lună, Centru Oradea.jpg | MariBo99 | CC BY-SA 4.0 |
+| Biserica cu Lună Oradea (2023) - img 01.jpg | Chainwit. | CC BY 4.0 |
+| Biserica cu luna Oradea 2021 04.jpg | Leontin l | CC BY-SA 4.0 |
+| Teatrul de Stat Oradea (2023) - img 02.jpg | Chainwit. | CC BY 4.0 |
+| Teatrul de Stat.jpg | Mihairomeob | CC BY-SA 4.0 |
+| Theater Oradea.jpg | Wikizoli | CC BY-SA 3.0 ro |
+| 20180912 084710Teatrul de Stat Oradea.jpg | Amalia Simona | CC BY-SA 4.0 |
+| Catedrala Mitropolitana primavara.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Catedrala Mitropolitană Rusalii, 2025.jpg | Irimia florin | CC BY-SA 4.0 |
+| Catedrala Mitropolitana din Timisoara, Romania.jpg | Silviunastase | CC BY-SA 4.0 |
+| Catedrala-2010-IMG 9002.jpg | Ana Maria Catalina | CC BY-SA 3.0 |
+| Catedrala mitropolitană „Sf. Trei Ierarhi”.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Catedrala mitropolitană „Sf. Trei Ierarhi” 20180817 210636 HDR.jpg | Korinna | CC BY-SA 3.0 ro |
+| 2023 - Victory Square, Timișoara - img 01.jpg | Chainwit. | CC BY 4.0 |
+| 2023 - Victory Square, Timișoara - img 05.jpg | Chainwit. | CC BY 4.0 |
+| Opera din Timișoara (Teatrul Național „Mihai Eminescu”).JPG | Dan Mihai Pitea | CC BY-SA 3.0 ro |
+| Teatrul National Timisoara.jpg | Gratziela Ciortuz | CC BY-SA 4.0 |
+| Turnul Ștefan din Baia Mare 01.jpg | Nenea hartia | CC BY-SA 4.0 |
+| Turnul Ștefan.jpg | POPOVICI Dan Cristian | CC BY-SA 3.0 ro |
+| Turnul Ștefan din Baia Mare 05.jpg | Nenea hartia | CC BY-SA 4.0 |
+| Halele Centrale Ploiesti.JPG | Stefan.marinica | CC BY-SA 3.0 ro |
+| Halele Centrale, Ploiești (1).JPG | Razvan Socol | CC BY-SA 3.0 ro |
+| Palatul Culturii Ploiesti, vedere dinspre parc.jpg | Georgiad | CC BY-SA 3.0 ro |
+| Palatul Culturii Ploiesti, vedere dinspre primarie.jpg | Georgiad | CC BY-SA 3.0 ro |

@@ -75,10 +75,14 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Sharper ground photo on zoom (owner question, 2026-12-24): only the coast scenes load tile photos (0.5 m). Brașov, Herculane and Făgăraș Combinat have one photo of 1 m, Poiana Brașov of 2 m: give them tile photos of 0.5 m. The other towns have the 0.5 m of the source already. There, a small photo first and the full one on zoom saves 1 to 4 MB on a phone.
 - [x] A login label of its own for the site: "3DRO" (owner), live since 2026-12-24. A refusal at `/tabele-cfr/admin/` no longer ends the login here.
 - [~] (3d-worker-2312, 2026-12-24, brief-131) Report 131 accepted, brief 136 goes on: `docs/briefs/reports/131-one-brasov-scene.md`. One Brașov scene in fact, not only in the menu (owner, 2026-12-24): build `brasov-trasee` with the 14 landmark models, the town walls, the photo and the monuments of `brasov`. It holds 5,701 of the 5,704 buildings, but no landmark model. Then the small scene can go, as for Constanța. Needs a brief: the first view and the memory of the 1.5 km scene are the budget.
-- [~] (3d-worker-2312, 2026-12-24, brief-132) Landmarks for Sinaia, Alba Iulia and the station of Constanța. Order of the owner: details before more land.
-- [~] (3d-worker-2312, agent, branch `brief-133`) Brief 133: landmarks for Oradea, Timișoara, Baia Mare, Ploiești.
+- [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-132/release`, not uploaded) Brief 132: landmarks for Sinaia (Peleș, Pelișor, the monastery church), Alba Iulia (five) and the station of Constanța.
+- [ ] Landmarks left out of 132 and 133: Cazinoul Sinaia, one gate of the citadel in Alba Iulia, the cathedral of Baia Mare. They need photos of a second side (owner photos are enough).
+- [ ] Terrain: GEDTM30 has false rises under large buildings (Ploiești, Palatul Culturii 11 m; Timișoara and Craiova theatres 9 m). Flatten it under the outline.
+- [ ] Engine: a `building=yes` with `height=0.4` gets the default 11.5 m (two objects in the garden of Peleș); a round object about 10 m high south of Peleș is probably the fountain.
+- [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [~] (3d-worker-2312, agent, branch `brief-131`) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`.
-- [ ] Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu (owner, 2026-12-24).
+- [~] (3d-worker-2312, agents, 2026-12-25, branches `brief-137`, `brief-138`) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138).
+- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-134`) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu (owner, 2026-12-24).
 - [ ] Brief 135: Yogyakarta, from south of Prawirotaman to north of UGM (owner, 2026-12-24). Inputs are here, heights measured (99 % of the outlines, median error 1.5 m against floor counts). Open: 75,567 buildings in 3 x 7 km, three times the largest scene.
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
