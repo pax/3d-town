@@ -88,12 +88,12 @@ try {
 
   // 1. Link round trip: set a view by real input, select a building, turn on the overlay, reload.
   {
-    // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, where the chosen building is.
+    // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, or at the chosen building when it lies more than 250 m away.
     // A large area scene (the three massifs, brief T09) shows no tile at its home view, and the chosen building lies off screen: the check starts at the building.
     const target = manifest.home_camera.target ?? [0, 0];
     const at = buildingsFile[fid].centroid;
     const wide = isArea && (Math.max(...[].concat(manifest.size_m)) > 12000 || Math.hypot(at[0] - target[0], at[1] - target[1]) > 1000);
-    const offHome = wide ? `&b=${manifest.home_camera.bearing}&p=50&z=1.4&c=${buildingsFile[fid].centroid.map((v) => v.toFixed(1)).join(',')}` : !isArea && manifest.home_camera.target ? '&b=30&p=50&z=1&c=0,0' : '';
+    const offHome = wide ? `&b=${manifest.home_camera.bearing}&p=50&z=1.4&c=${buildingsFile[fid].centroid.map((v) => v.toFixed(1)).join(',')}` : !isArea && manifest.home_camera.target ? `&b=30&p=50&z=1&c=${Math.hypot(...at) > 250 ? at.map((v) => v.toFixed(1)).join(',') : '0,0'}` : '';
     const { context, page, errors } = await openView(browser, url, `#t=${town}${offHome}`);
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, -500); // zoom in
@@ -813,7 +813,7 @@ try {
       await page.uncheck('#display [data-key="roof"] input');
       await settle(page);
       const c1 = await colours(page);
-      check('aerial: roof switch off gives the palette colour', has(c1, ab.roof_palette) && !has(c1, ab.roof_colour), `${c1.join(',')} want ${ab.roof_palette} not ${ab.roof_colour}`);
+      check('aerial: roof switch off gives the palette colour', has(c1, ab.roof_palette) && (!has(c1, ab.roof_colour) || has([ab.roof_palette], ab.roof_colour) /* two greys that read the same */), `${c1.join(',')} want ${ab.roof_palette} not ${ab.roof_colour}`);
       check('aerial: the link carries x=roof', (await page.evaluate(() => location.hash)).includes('x=roof'));
       await page.check('#display [data-key="roof"] input');
       await settle(page);
