@@ -32,9 +32,5 @@ eubucco_fill_skip:
     "2ce35015c79f4ce8-0": "trees"
     "93ded9ce92ef4cca-0": "a sand yard"
 
-# The Palatul Episcopal of the monastery has a pitched roof (orthophoto, report 149), not the flat roof of a tall block.
-roofs:
-  keep_pitched: [way/238199259]
-
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
