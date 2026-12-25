@@ -43,6 +43,16 @@ export function parseOverviewGrid(buf: ArrayBuffer): OverviewGrid {
   return { n, ny, cell, half, halfY: ny === n ? half : (ny * cell) / 2, skirtBottom, h };
 }
 
+/** The height difference of the grid (metres): highest node minus lowest. */
+export function gridRelief(g: OverviewGrid): number {
+  let lo = Infinity, hi = -Infinity;
+  for (const y of g.h) {
+    if (y < lo) lo = y;
+    if (y > hi) hi = y;
+  }
+  return hi - lo;
+}
+
 /** Vertex normals of the whole grid surface (the triangles `a b d` and `b c d` of each cell, summed by area), so that neighbouring pieces light a shared border alike. */
 export function gridNormals(g: OverviewGrid): Float32Array {
   const { n, ny, cell, h } = g;
