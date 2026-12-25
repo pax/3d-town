@@ -711,6 +711,21 @@
       45.597001
     ]
   },
+  "gedtm30_piatra-neamt_window.tif": {
+    "bytes": 18398,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "5bf1264dafcd7d933360d6d9decdb6b8cc0a127b146974a09c19000a8e45c5e9",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      26.35264,
+      46.924976,
+      26.383366,
+      46.946022
+    ]
+  },
   "gedtm30_ploiesti_window.tif": {
     "bytes": 7690,
     "date": "2026-12-14",
@@ -6659,6 +6674,78 @@
       3100
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=792416.50,321050.00,793850.00,322600.00&bboxSR=3844&imageSR=3844&size=2867,3100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-piatra-neamt-p0_0.png": {
+    "bbox_epsg3844": [
+      603218.5,
+      604899.5,
+      604268.5,
+      605949.5
+    ],
+    "bytes": 6702568,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "668fd9bd9c9032de7f626317b47e5b9d1e75cd79db8b479e8f3a6fedcf746789",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=603218.50,604899.50,604268.50,605949.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-piatra-neamt-p0_1.png": {
+    "bbox_epsg3844": [
+      604268.5,
+      604899.5,
+      605318.5,
+      605949.5
+    ],
+    "bytes": 6355013,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8b39ea55704b9379a8518b5c34e43a24081d3f39df2e9a3c9187ed6a11e1d95e",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=604268.50,604899.50,605318.50,605949.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-piatra-neamt-p1_0.png": {
+    "bbox_epsg3844": [
+      603218.5,
+      603849.5,
+      604268.5,
+      604899.5
+    ],
+    "bytes": 7977680,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "ec44167ee0a3b1a52b51b3ea92752e0e5aff5caa18a911a9a2981d03f6fa0fe3",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=603218.50,603849.50,604268.50,604899.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-piatra-neamt-p1_1.png": {
+    "bbox_epsg3844": [
+      604268.5,
+      603849.5,
+      605318.5,
+      604899.5
+    ],
+    "bytes": 7061160,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "a6c5c3291ef1f470ecc51cd5fdd8b3f146df50429786b4aef77e0c064cf82e27",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=604268.50,603849.50,605318.50,604899.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-ploiesti-p0_0.png": {
     "bbox_epsg3844": [

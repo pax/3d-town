@@ -15,7 +15,7 @@ from test_landmarks_sighisoara import steep
 HERE = Path(__file__).parent
 TOWNS = HERE.parents[1] / "towns"
 OUTLINES = json.loads((HERE / "landmark_outlines_145.json").read_text())
-KEYS = {"palatul_administrativ": "arad", "palatul_cultural": "arad"}
+KEYS = {"palatul_administrativ": "arad", "palatul_cultural": "arad", "turnul_stefan": "piatra-neamt", "biserica_sf_ioan": "piatra-neamt"}
 
 def config(key):
     return lm.load_landmarks(TOWNS / KEYS[key] / "overrides/landmarks.yaml")
