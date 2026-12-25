@@ -724,3 +724,8 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **`town.yaml`:** `aerial.ground_gain: [r, g, b]`, optional, only with `ground_grade: neutral`. It is a fixed white balance in place of the measured one. `files.ortho.grade.gain` holds it. Joined scenes use one gain.
 - **Viewer:** it draws `files.ortho` of a joined scene with the strength and the saturation of the open scene, only while the photo of the open scene is shown. It loads no tile photo of a joined scene.
 - **Touch devices:** the viewer does not load the photo of a joined scene (graphics memory; not measured on a real phone).
+
+## v2.57: two EUBUCCO regions (proposed 2026-12-25, brief 134; the overseer gives the final number)
+
+- **`town.yaml`:** `eubucco_region` may be a list of NUTS 2 codes, for a scene on a region border. The build reads the rows of each file in the order of the list and matches on the joined set.
+- **Credit:** `sources` has one EUBUCCO entry. Its `release` names each region with its checksum (`v0.2 RO31, sha256 …; RO12, sha256 …`); its `url` is the file of the first region. With one code the entry is as before.
