@@ -1,0 +1,33 @@
+id: arad
+name: Arad
+# Between Bulevardul Revoluției and the fortress across the Mureș: the window holds the Palatul Administrativ, the theatre,
+# both cathedrals and the whole fortress (report 145).
+centre: {lon: 21.3242, lat: 46.1755}
+size_m: 2500         # 5 x 5 tiles of 500 m: a 2000 m window cannot hold the fortress (report 145)
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true         # natural=wood and landuse=forest cover 10.8 % of the window (measured, report 145)
+eubucco_region: RO42
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+home_camera: {bearing: 30, tilt: 45, zoom: 1.0}
+thumb_camera: {bearing: 125, tilt: 24, zoom: 6.5, cx: -340, cz: 12}   # the Palatul Administrativ from Bulevardul Revoluției
+views:
+  - {id: primarie, name: "Palatul Administrativ", bearing: 118, tilt: 24, zoom: 6.5, cx: -364, cz: -4}
+  - {id: cultural, name: "Palatul Cultural", bearing: 140, tilt: 30, zoom: 6.0, cx: -282, cz: 136}
+  - {id: teatru, name: "Teatrul Clasic Ioan Slavici", bearing: 0, tilt: 35, zoom: 4.0, cx: -648, cz: 489}
+  - {id: catedrala, name: "Catedrala Sfânta Treime", bearing: 30, tilt: 35, zoom: 4.0, cx: 40, cz: -891}
+  - {id: cetate, name: "Cetatea Aradului", bearing: 0, tilt: 55, zoom: 1.6, cx: 650, cz: 500}
+terrain: {source: gedtm30, flatten: true}   # no false hill under a large building (terrain.md section 13)
+eubucco_transfer: true   # one-to-one match of untagged outlines under 90 % (measured, report 145)
+eubucco_fill: true       # 30 % of the EUBUCCO area in the window has no OSM building (measured, report 145)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}   # default 1.0 m for a 2500 m scene; ground_px_m must be a multiple of the 0.5 m source pixel
+
+# The fortress across the Mureș: a Vauban star, mapped as `barrier=city_wall` ways. No source for the height was found:
+# 5.0 m and 2.5 m are assumed. The real works are earth ramparts with brick faces in ditches; the scene draws plain walls.
+walls:
+  height_m: 5.0
+  thickness_m: 2.5
+  colour: "#B07A5C"

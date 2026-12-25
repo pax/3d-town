@@ -1048,3 +1048,48 @@ The brief names "the cathedral of the bishopric". Two churches stand there. The 
 | `Primaria Buzau- perspectiva.jpg` | CC BY-SA 3.0 ro |
 | `Bishopric complex Buzau Cathedral.jpg`, `Buzau Ansamblu episcopie.jpg`, `Ansamblu Episcopie Buzau- interior.jpg` | CC BY-SA 4.0 |
 | `Catedrala episcopală Buzău.jpg` | CC BY-SA 3.0 ro |
+
+## 37. Brief 145: Arad and Piatra-Neamț (2026-12-25)
+
+Method: as section 1. All models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site, and no published height was used. All floors are `centroid`.
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `palatul_administrativ` | `way/34129922` | 28°, 3,155.6 | 52.5 | 1,829 |
+| `palatul_cultural` | `way/34216847` | 96°, 3,599.3 | 37.6 | 2,543 |
+
+### 37.1 Palatul Administrativ, Arad (town hall)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: a U with a front range, two side wings, four corner pavilions, a rear central block | | OSM outline and the pinned orthophoto |
+| Scale of the front: 70.5 m (OSM) = 1,145 px | 16.2 px/m | photo |
+| Ground-floor cornice 6.5 m, wing cornice 14.8 m, red roofs to 18.2 m | | photo |
+| Corner pavilions: walls 16.2 m, grey mansard to 20.2 m, finial 23 m | | photo |
+| Central block: eave 21 m, pediment apex 25 m; front projection with three arches on two levels | | photo |
+| Tower: square, about 6.6 m wide, balcony at 33 m, clock at 39 m, top stage to 45 m, roof to 48 m, finial 52.5 m | | photo, with about 5 % added for the set-back from the facade; ±10 % |
+| Number and size of the windows of the front | | counted on the photos |
+| Rear facades and court facades | | assumed: as the sides |
+| Ornament, statues, flags | | not modelled |
+
+### 37.2 Palatul Cultural, Arad
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: portico to north-west, tall central block, hall behind it, ranges round two courts | | OSM outline and the pinned orthophoto; the court walls are read from the photo from above, ±3 m |
+| Portico: six columns, about 18 m wide, columns to 12.8 m, entablature 15.5 m, pediment apex 20.3 m | | photo (front), scale from the OSM front line |
+| Central block: walls 25.6 m, four corner piers 28.9 m, pyramid roof to 32.6 m, lantern to 37.6 m | | photo, ±10 % |
+| Side wings 12.9 m, two turrets 20.8 m | | photo, ±15 % |
+| Hall and library ranges: eaves 11 to 14 m | | assumed from the photos of the front |
+| Windows of the library ranges | | assumed rhythm |
+| Relief, statues, inscription | | not modelled |
+
+### 37.3 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Arad, Romania - Administrative Palace (2023).jpg`, `Palatul Administrativ din Arad (2023).jpg` | CC BY-SA 4.0 |
+| `Arad - Palatul Cenad & Palatul Administrativ (2023) - img 02.jpg` | CC BY 4.0 |
+| `Arad Rathaus 3689.jpg` | CC BY-SA 3.0 de |
+| `Arad town hall square.JPG` | CC BY-SA 2.5 |
+| `Arad 2023 - Palatul Cultural din Arad - 01.jpg`, `- 04.jpg`, `Palace of Culture in Arad (1).jpg` | CC BY 4.0 |
