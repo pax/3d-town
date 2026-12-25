@@ -16,7 +16,8 @@ views:
   - {id: primarie, name: "Palatul Administrativ", bearing: 118, tilt: 24, zoom: 6.5, cx: -364, cz: -4}
   - {id: cultural, name: "Palatul Cultural", bearing: 140, tilt: 30, zoom: 6.0, cx: -282, cz: 136}
   - {id: teatru, name: "Teatrul Clasic Ioan Slavici", bearing: 0, tilt: 35, zoom: 4.0, cx: -648, cz: 489}
-  - {id: catedrala, name: "Catedrala Sfânta Treime", bearing: 30, tilt: 35, zoom: 4.0, cx: 40, cz: -891}
+  - {id: catedrala, name: "Catedrala Sfânta Treime", bearing: 355, tilt: 26, zoom: 5.0, cx: 81, cz: -895}
+  - {id: rosie, name: "Biserica Roșie", bearing: 70, tilt: 24, zoom: 5.5, cx: -297, cz: -226}
   - {id: cetate, name: "Cetatea Aradului", bearing: 0, tilt: 55, zoom: 1.6, cx: 650, cz: 500}
 terrain: {source: gedtm30, flatten: true}   # no false hill under a large building (terrain.md section 13)
 eubucco_transfer: true   # one-to-one match of untagged outlines under 90 % (measured, report 145)

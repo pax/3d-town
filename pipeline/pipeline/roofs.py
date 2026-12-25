@@ -875,7 +875,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         return _result(b, poly, "flat", None, 0, "tank", flat=_flat_meshes(poly, h, True), floor=floor)
     if ov.get("roof_shape") == "flat":
         return _result(b, poly, "flat", None, 0, "override", flat=_flat_meshes(poly, h, True), floor=floor)
-    if kind == "flat":
+    pitched = ov.get("roof_shape") in ("cone", "pyramid", "hip", "gable")      # brief 150: a reviewed pitched shape wins over every flat rule
+    if kind == "flat" and not pitched:
         return _result(b, poly, "flat", None, 0, "flat rule", flat=_flat_meshes(poly, h, True), floor=floor)
     if tags.get("building") in WORSHIP and poly.area > 1500.0:
         LAST_NOTES.append({"rule": "worship_large", "fid": b.fid, "osm": b.osm, "h": h, "area": round(poly.area), "building": tags["building"], "name": tags.get("name")})
@@ -888,7 +889,7 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
     # no flat block where the town says so (old core, listed id), and none from a default height: a default is no evidence
     # of a tall building (Oradea: 46 of 65 "tall blocks" had the type median as their height)
     exempt = getattr(b, "keep_pitched", False) or getattr(b, "height_method", None) == "default"
-    tall = kind == "row" and not exempt and tall_block(tags, h, hint)
+    tall = kind == "row" and not exempt and not pitched and tall_block(tags, h, hint)
     if tall and tile:
         hinted, tall = hinted or "tall_block", False      # a tile red or brown roof is no tall block: row 5a does not apply
     if tall:
@@ -911,7 +912,7 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
         large = poly.area > ROUND_CONE_MAX_M2
         # a large round heritage building (a bastion, a rotunda) keeps a roof: a low cone, rise at most RISE_CAP_M
         keep_roof = large and (HERITAGE_KEYS & set(tags) or (tags.get("name") or "").startswith("Bastionul "))
-        if large and not keep_roof:
+        if large and not keep_roof and not pitched:
             LAST_NOTES.append({**note, "result": "flat"})
             return _result(b, poly, "flat", None, 0, "large round outline", flat=_flat_meshes(poly, h, True), floor=floor)
         fitted = _cone_fit(poly, h, min(theta, 30.0) if large else theta, hint, RISE_CAP_M if large else cap)
@@ -957,6 +958,8 @@ def _one(b, poly, edges, solve, cfg, stats, floor=None):
             res = fit(_gable_pieces(poly, _long_axis(poly)), "gabled", 0, "override gable")
         if res is not None:
             pass
+        elif kind == "flat":        # the reviewed shape does not fit: the flat rule holds (brief 150)
+            return _result(b, poly, "flat", None, 0, "; ".join(why + ["flat rule"]), flat=_flat_meshes(poly, h, True), floor=floor)
         elif kind == "row":
             edges = deep_plot_edges(poly, edges)
             if edges:

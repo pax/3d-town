@@ -649,3 +649,15 @@ def test_override_pyramid_falls_back_to_the_rule_table_when_the_outline_has_no_a
     assert roofs._cone_pieces(poly) is None
     res = build([with_ov(house(1, poly, 34.0, {"man_made": "tower"}, eave_hint=22.0), roof_shape="pyramid", roof_pitch_max_deg=70.0)])[0]
     assert res.shape == "tower" and rise(res) == pytest.approx(12.0, abs=0.01) and check_result(res, 34.0) is None      # the cap of 70 degrees still lifts the tower cap
+
+
+@pytest.mark.parametrize("name,poly,h,tags,plain_reason", [
+    ("large outline", box(0, 0, 60, 30), 20.0, {}, "flat rule"),
+    ("five levels", box(0, 0, 30, 12), 18.0, {"building:levels": "5"}, "flat rule"),
+    ("tall block", box(0, 0, 30, 12), 22.0, {"building": "apartments"}, "tall block without roof or level tag")])
+def test_override_pitched_shape_wins_over_the_flat_rules(name, poly, h, tags, plain_reason):
+    plain = build([house(1, poly, h, dict(tags))])[0]
+    assert plain.shape == "flat" and plain.reason == plain_reason
+    for asked, shape in (("hip", "hipped"), ("gable", "gabled")):
+        res = build([with_ov(house(1, poly, h, dict(tags)), roof_shape=asked)])[0]
+        assert res.shape == shape and check_result(res, h) is None, (asked, res.shape, res.reason)
