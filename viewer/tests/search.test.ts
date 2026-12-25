@@ -109,3 +109,9 @@ describe('index', () => {
     expect(buildings.get(1)!.name).toBe('Biserica Neagră');
   });
 });
+
+it('puts the typed house number before a block with the same number', () => {
+  const T = { fid: 1, group: null };
+  const e = [makeEntry('Piața Dacia Bl.2, Buzău', 'Adresă', 'addr', T), makeEntry('Piața Dacia 2, 120040 Buzău', 'Adresă', 'addr', T)];
+  expect(search(e, 'piata dacia 2').map((x) => x.text)[0]).toBe('Piața Dacia 2, 120040 Buzău');
+});

@@ -110,7 +110,10 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Baia Mare, next: models of Turnul Ștefan, the new cathedral, Bastionul Măcelarilor and Casa Iancu de Hunedoara; blank squares; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
-- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-141`) Buzău (owner, 2026-12-24): a bare scene (90 %, 1,871 OSM buildings). Waits for a free slot.
+- [x] (2026-12-25, brief 141) Buzău: 2 km, 5,933 buildings, the Palatul Comunal and the old church of the bishopric.
+- [ ] Buzău, next: the monastery wings read 15 to 19 m high and hide the old church (needs a source); a model of the new cathedral (photos of a second side); Piața Dacia is a blank square; 43 % palette roofs.
+- [ ] Fill: a flat irregular EUBUCCO outline over many houses draws as one high slab (Buzău). Consider an engine rule.
+- [ ] e2e: start the round-trip check at the chosen building when `home_camera.target` is far from the centre (Buzău needs `FID=4994`).
 - [ ] Monument pages from the downloaded scans (owner's yes for the download, 2026-12-24; `sources/sketchfab-scans/`, all CC BY 4.0): Castelul Cantacuzino in Bușteni (also into the scene `bucegi`), Cetatea Rupea, the fortified church of Prejmer.
 - [ ] Proposed places after them: Târgoviște, Curtea de Argeș, Piatra-Neamț, Sighetu Marmației, Bistrița, București (2 km first).
 - [ ] Siebenbürgen villages with fortified churches (owner, 2026-12-24: "we should eventually cover" them; see also Colinele Transilvaniei). Today: Viscri as a bare scene without its church, Biertan and Râșnov as monuments. First step: a list of the villages with OSM buildings, height share, open scans (Prejmer, Rupea, Slimnic are known) and free photos; then a small village scene of about 1 km with its church as a mesh. Candidates: Biertan, Viscri, Prejmer, Saschiz, Valea Viilor, Câlnic, Dârjiu (UNESCO), Hărman, Moșna, Cincșor, Dealu Frumos.

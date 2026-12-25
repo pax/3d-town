@@ -12,13 +12,14 @@ export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['m:biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
   ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
   ['sinaia', 'b'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
-  ['ploiesti', ''], ['baia-mare', 't'], ['yogyakarta', 'b'], ['m:scanari', ''],
+  ['ploiesti', ''], ['baia-mare', 't'], ['buzau', 'w'], ['yogyakarta', 'b'], ['m:scanari', ''],
 ];
 
 /** The camera of the picture on the card: the scene opens with the same view (owner, 2026-12-24). Keep it equal to the picture in `public/atlas/`. */
 const CAMERA: Record<string, string> = {
   'alba-iulia': 'b=110&p=24&z=6.4&c=-8,-172',
   'baia-mare': 'b=20&p=22&z=5.4&c=290,-466',
+  'buzau': 'b=340&p=23&z=5&c=252,-445',
   'barlad': 'b=290&p=23&z=3.6&c=207,-414',
   'braila': 'b=20&p=24&z=5.5&c=-165,335',
   'brasov': 'b=20&p=24&z=3.2&c=-60,60',
