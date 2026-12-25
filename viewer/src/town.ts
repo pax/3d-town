@@ -28,12 +28,13 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { Material } from 'three';
+import type { InstancedMesh, Material } from 'three';
 import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
+import { varyCrowns } from './crowns';
 import { addViewerForest } from './forest-scatter';
-import { gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
+import { gridRelief, gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
 import { lineMaterial, meshLines } from './mesh-lines';
 import { sceneSides, type AerialOff, type Building, type BuildingsFile, type Group as BuildingGroup, type Manifest, type Look, type Overlay } from './types';
@@ -272,6 +273,9 @@ const TILE_PAD = 0.1;
 const NO_TILE: PhotoUniforms = { map: LOOK.orthoMap, box: { value: new Vector4(1e9, 1e9, 1, 1) }, pad: { value: 0 } };
 /** The scene is an area. A town with `files.ortho` gets the patched ground materials too (brief 102), but only the photo mix: no canopy grain, no skirt tone, no tree shrink. */
 let areaScene = false;
+/** An area scene with less height difference than this (metres, the overview grid) is flat: its ground grid is as quiet as that of a town (brief 147: Yogyakarta 76, the coast scenes 34 to 64; the mountain scenes 1,000 and more). */
+const FLAT_RELIEF_M = 90;
+let reliefScene = false;
 const WINTER_KINDS = ['terrain', 'green', 'forest', 'forest_trees', 'trees', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];
 /** The kinds that lie on the ground: hill shading and contour lines go on them. */
 const RELIEF_KINDS = ['terrain', 'green', 'forest', 'pistes', 'ovs', 'roads', 'water', 'rails', 'breakwaters'];      // `breakwaters` (v2.49): the photo of the rocks lies on the body
@@ -607,6 +611,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
         if (!town.aerial.on.green) tm.map = null;
       }
       if (name === 'aerial_trees') {
+        varyCrowns(mesh as unknown as InstancedMesh);
         town.aerialTrees.add(mesh);
         mesh.visible = town.aerial.on.trees;
       }
@@ -646,6 +651,7 @@ export function refreshPick(town: Town): void {
 export async function loadTown(base: string, version: string): Promise<Town> {
   const manifest = await fetchJson<Manifest>(`${base}/manifest.json?v=${version}`, true);
   areaScene = manifest.kind === 'area';
+  reliefScene = areaScene;
   winterReady = areaScene || !!manifest.files.ortho; // an area scene gets the winter shader; a town only when it has the ground photo (brief 102)
   orthoRoofReady = ORTHO_ROOF_TRIAL && areaScene && !!manifest.files.ortho;
   if (manifest.schema !== 1 && manifest.schema !== 2) throw new Error('Această ediție a hărții nu este acceptată de viewer.');
@@ -666,6 +672,7 @@ export async function loadTown(base: string, version: string): Promise<Town> {
   const root = gltf.scene;
   if (gridBytes && manifest.tiles) {
     const grid = parseOverviewGrid(gridBytes);
+    reliefScene = areaScene && gridRelief(grid) >= FLAT_RELIEF_M;
     const normals = gridNormals(grid);
     for (const t of manifest.tiles.list) root.add(overviewPiece(grid, normals, t.id, t.bounds, coverTex));
   }
@@ -1365,12 +1372,14 @@ ${ShaderChunk.lights_lambert_fragment}`;
 const linesMaterial = lineMaterial(0x2b211a, 0.5);
 /** The grid of the ground is regular and everywhere: lighter, and only near. */
 const groundLines = lineMaterial(0x2b211a, 0.3, [14, 34]);
-/** An area scene is about its relief: the grid shows from afar. */
+/** The overview of a flat area has cells twice as large as a tile (20 m and 10 m): its grid comes in at twice the pixels, so that it is as quiet as the tiles (brief 147). */
+const flatOverviewLines = lineMaterial(0x2b211a, 0.3, [28, 68]);
+/** A mountain scene is about its relief: the grid shows from afar. */
 const reliefLines = lineMaterial(0x2b211a, 0.4, [3, 9]);
 
 /** Give the meshes under `root` the look of the town. The lines are made at the first use, a few meshes for each step, so that the page stays responsive; `done` runs after each step. */
 function dress(town: Town, root: Object3D, done: () => void): void {
-  const todo: { mesh: Mesh; kind: string }[] = [];
+  const todo: { mesh: Mesh; kind: string; name: string }[] = [];
   root.traverse((o) => {
     const mesh = o as Mesh;
     if (o.name === LINES) o.visible = town.look !== 'normal';
@@ -1388,15 +1397,15 @@ function dress(town: Town, root: Object3D, done: () => void): void {
         m.needsUpdate = true;
       }
     }
-    if (town.look !== 'normal' && LINE_KINDS.includes(kind) && !mesh.children.some((c) => c.name === LINES)) todo.push({ mesh, kind });
+    if (town.look !== 'normal' && LINE_KINDS.includes(kind) && !mesh.children.some((c) => c.name === LINES)) todo.push({ mesh, kind, name });
   });
   const step = (): void => {
     const t = performance.now();
     while (todo.length && performance.now() - t < 12) {
       if (town.look === 'normal') return;
-      const { mesh, kind } = todo.shift()!;
+      const { mesh, kind, name } = todo.shift()!;
       if (!mesh.parent || mesh.children.some((c) => c.name === LINES)) continue;
-      const lines = meshLines(mesh, kind !== 'terrain' ? linesMaterial : areaScene ? reliefLines : groundLines, { crease: kind !== 'terrain', noWalls: kind === 'terrain' });
+      const lines = meshLines(mesh, kind !== 'terrain' ? linesMaterial : reliefScene ? reliefLines : areaScene && name.startsWith('ovt_') ? flatOverviewLines : groundLines, { crease: kind !== 'terrain', noWalls: kind === 'terrain' });
       lines.matrixAutoUpdate = false;
       mesh.add(lines);
       lines.updateMatrixWorld(true);

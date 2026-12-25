@@ -1004,6 +1004,12 @@ Photos (Wikimedia Commons, for measurement only, not committed; 16 MB, generic c
 | Stasiun Tugu 2024.jpg | RaFaDa20631 | CC BY-SA 4.0 |
 | Stasiun Tugu 2017.jpg | Alqhaderi Aliffianiko | CC BY-SA 4.0 |
 
+### 35.1 Brief 147: three more models of Yogyakarta (2026-12-25)
+
+`bangsal_kencana`, `bangsal_siti_hinggil` and the front of Gedung Agung are `composed` models. Wikimedia Commons has photos of one side only.
+From the photos: the roof forms (a low skirt with a steep top; the green gable of Siti Hinggil; the columned front of Gedung Agung).
+Assumed: every height, the post grids, the rear sides, and the choice of the OSM outline of Bangsal Kencana, which has no name in OSM.
+
 ## 36. Brief 141: Buzău (2026-12-25)
 
 Method: as section 1. Both models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.

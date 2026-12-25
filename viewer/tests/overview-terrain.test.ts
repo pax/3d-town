@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gridNormals, overviewPiece, parseOverviewGrid } from '../src/overview-terrain';
+import { gridRelief, gridNormals, overviewPiece, parseOverviewGrid } from '../src/overview-terrain';
 
 /** A grid of n x n cells of 40 m on the square -half .. +half; the height of node (j, i) is `fn(j, i)` metres. */
 function makeFile(n: number, fn: (j: number, i: number) => number, offset = -5, scale = 0.1, bottom = -20): ArrayBuffer {
@@ -88,5 +88,11 @@ describe('overview terrain grid (scene contract v2.36)', () => {
       expect(uv.getY(k)).toBeCloseTo((pos.getZ(k) + 40) / 80, 6);
     }
     expect([pos.getX(0), pos.getY(0), pos.getZ(0)]).toEqual([0, 3, 40]); // the south-west node: column 3, row 0 (the south edge)
+  });
+});
+
+describe('gridRelief (brief 147)', () => {
+  it('is the highest node minus the lowest', () => {
+    expect(gridRelief({ n: 1, ny: 1, cell: 20, half: 10, halfY: 10, skirtBottom: -5, h: new Float32Array([3, -2, 40, 1]) })).toBe(42);
   });
 });

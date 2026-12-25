@@ -18,6 +18,7 @@ terrain: {source: glo30}
 trees: {source: canopy_height, tile: "310013122", shift_m: [0, 4]}
 overview_min_area_m2: 130              # measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 cover_mpp: 8
+overview_paths: true                  # brief 147: the far view keeps the footways (2 m), which the opening of the squares dropped
 sources_lock: sources.lock.yogyakarta.json
 # The names that a visitor looks for (contract v2.60). Positions: the OSM features, except Kraton (the middle of the palace courts, set by eye on the scene).
 labels:

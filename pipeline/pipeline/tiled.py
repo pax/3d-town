@@ -32,6 +32,9 @@ OVERVIEW_ROAD_MIN_WIDTH_M = 6.6   # a road stays in the overview where a circle 
 OVERVIEW_PLAZA_OPEN_M = 3.0       # pedestrian areas narrower than twice this drop out: paths and trails
 OVERVIEW_PLAZA_MIN_M2 = 600.0     # a pedestrian area stays in the overview from this size
 OVERVIEW_SURFACE_SIMPLIFY_M = 1.0
+OVERVIEW_PATH_WIDEN_M = 0.5       # `overview_paths` (brief 147): a footway strip grows by this on each side (2 m to 3 m), so that it shows from far
+OVERVIEW_PATH_MIN_M2 = 40.0       # smaller narrow pieces stay out (the corners that the opening cuts off a square, stubs under 20 m)
+OVERVIEW_PATH_SIMPLIFY_M = 1.5
 OVERVIEW_RAIL_WIDEN_M = 1.5       # a track strip grows by this on each side in the overview (3 m to 6 m)
 OVERVIEW_TREE_EVERY = 4           # the overview draws one forest tree out of this many (brief 29), static cones, bigger than the tile trees
 OVERVIEW_TREE_SCALE = 1.5
@@ -190,7 +193,7 @@ def extrude(ring, z_bottom, z_top, wall_rgb, roof_rgb):
     return verts, np.array(faces), cols
 
 
-def overview_surfaces(surfaces, main_roads=None, water_min_m=None):
+def overview_surfaces(surfaces, main_roads=None, water_min_m=None, paths=False):
     """The surfaces that the overview draws: main roads (opened by half the minimum width, so that narrow streets
     drop out), large pedestrian areas and all water. `surfaces`: (layer, colour key, geometry, dy) as in
     `build_tiles`. Return [(colour key, geometry)]."""
@@ -212,6 +215,12 @@ def overview_surfaces(surfaces, main_roads=None, water_min_m=None):
         big = [g for g in shapely.get_parts(opened) if g.area >= OVERVIEW_PLAZA_MIN_M2]
         if big:
             out.append(("plaza", shapely.unary_union(big).simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
+        if paths:      # the footways, which the opening dropped
+            narrow = by_key["plaza"].difference(shapely.unary_union(big).buffer(0.5)) if big else by_key["plaza"]
+            strips = [g for g in shapely.get_parts(narrow) if g.geom_type == "Polygon" and g.area >= OVERVIEW_PATH_MIN_M2]
+            if strips:
+                wide = shapely.unary_union(strips).buffer(OVERVIEW_PATH_WIDEN_M, join_style="mitre")
+                out.append(("plaza", wide.simplify(OVERVIEW_PATH_SIMPLIFY_M)))
     if "rail" in by_key:      # railways stay at far zoom, drawn wider than the 3 m of a track
         out.append(("rail", by_key["rail"].buffer(OVERVIEW_RAIL_WIDEN_M, cap_style="flat").simplify(OVERVIEW_SURFACE_SIMPLIFY_M)))
     if "water" in by_key:
@@ -324,7 +333,7 @@ def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPL
     return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": nx if nx == ny else [nx, ny], "wooded_share": float(wood.mean())}
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2, cranes=(), objects=(), canopy=None):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2, cranes=(), objects=(), canopy=None, paths=False):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -351,7 +360,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
 
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
-    flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
+    flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None, paths)
     cover_tex = cover_texture(terrain, cover, flat, seed, mpp=cover_mpp_m, canopy=canopy) if area else None
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
