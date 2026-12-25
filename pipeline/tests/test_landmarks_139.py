@@ -18,7 +18,7 @@ OUTLINES = {**json.loads((HERE / "landmark_outlines_139.json").read_text()), **j
 KEYS = ["tugu_pal_putih", "bangsal_pagelaran", "taman_sari", "benteng_vredeburg", "balairung_ugm", "masjid_gedhe", "stasiun_yogyakarta",
         "bangsal_kencana", "bangsal_siti_hinggil", "gedung_agung"]        # the last three: brief 147
 EXTRA = {"taman_sari": ["way/610107730"], "benteng_vredeburg": ["way/1266553553"], "masjid_gedhe": ["way/1086011409"]}
-SMALL = {"tugu_pal_putih": 400, "bangsal_kencana": 300, "bangsal_siti_hinggil": 300, "gedung_agung": 300}        # a small monument or an open pavilion needs fewer than 600 triangles
+SMALL = {"tugu_pal_putih": 400, "bangsal_kencana": 300, "bangsal_siti_hinggil": 200, "gedung_agung": 300}        # a small monument or an open pavilion needs fewer than 600 triangles
 
 
 def outline(osm):
