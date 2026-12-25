@@ -1657,6 +1657,9 @@
 - **Fourth version, 2026-12-25 (owner: scroll to the last card; the three looks in each town; faster before a change of scene; Cluj, Timișoara, Iași):** 35.9 s. Each segment has a speed ramp (`WHIP` 0.65): the flight runs at 1.65 times its mean speed at both ends and at 0.35 times in the middle. Each town changes look once. Cetățuia is 6 s, the mosque shot is out. Render: 11 minutes. File: `work/movie/3dro-teaser3-desktop.mp4`.
 - **Wrong turn:** the Timișoara cathedral is at the edge of the scene: the still showed the scene border. The shot went to Piața Unirii and Domul Sfântul Gheorghe.
 - **Measured:** on a small time sheet Rețea and normal look nearly the same; only clay reads as a change. Clay is therefore in six segments.
+- **Fifth version, 2026-12-25 (owner: everything twice as fast; the harbour before the casino, from a wide view, with and without the aerial photo, to the cranes and to the casino):** 23.4 s. `SPEED` (2) divides each time of the story; the keys keep their seconds. A town pass can carry the layers of the link (`l=`): the harbour is one flight of 14 story seconds in the port scene, photo, plain, photo, plain. The separate casino shot is out. Render: 8 minutes. File: `work/movie/3dro-teaser4-desktop.mp4`.
+- **Measured:** the clay look with `l=` in the link showed the normal colours in the port scene (stills). Not investigated; the harbour has no clay pass.
+- **Wrong turn:** with the speed ramp the arrival at the casino took 0.4 s and fell in the cross-fade. The harbour has a ramp of 0.35 and a last key that holds on the casino.
 - **Not done:** sound, captions, a portrait film review by the owner. The monument models missing in `main` came from the `ortho-start` worktree.
 
 ### 2026-12-25 — Landmarks in twelve towns, search, the wider Bucegi (briefs 122, 131 to 134, 137, 138; local `main`, not uploaded)

@@ -26,15 +26,17 @@ const ROOT = process.env.ROOT ?? viewerDir;      // the viewer/ folder of the ch
 const URL0 = process.env.URL;                    // a dev server of that checkout that runs already; without it the script starts one on ROOT
 const MODELS = process.env.MODELS ?? join(viewerDir, '../.claude/worktrees/ortho-start/experiments');
 const ONLY = process.env.ONLY?.split(',');
+const SPEED = Number(process.env.SPEED ?? 2);      // the film runs this many times faster than the seconds of the story
 const FADE = 0.8;       // seconds of cross-fade into a segment; `fade` of a segment replaces it (a short shot: 0.4)
 const debug = (...a) => process.env.DEBUG && console.log(...a);
 
 // ---- the story, in film order. `id` names the files; `town` is the scene (default: the id).
 // A town key: t (seconds), b bearing, p tilt, z zoom, c [x, z]. The bearing may pass 360: the turn goes on.
 //   `aim`: a building id to hold at the screen point `at` (fractions, default [0.5, 0.45]) in place of `c`; the script finds `c`.
-//   `zf`: zoom factor for the portrait film. `passes`: [look, start second]; the same flight is rendered in each look and one fades into the next.
+//   `zf`: zoom factor for the portrait film. `passes`: [look, start second] or [name, look, layers of the link `l=`, start second]; the same flight is rendered in each look and one fades into the next.
 // A monument: `flight` goes through the preset views of the page ([second, preset index]); `passes` are [name, address, start second]:
 //   the same flight with another look or another number of panes. `mix`: seconds of fade between two passes.
+const ORTHO = 'ortho:66,orthosat:66,relief:0';      // the aerial photo on the ground, as the owner's link of the harbour
 const STORY = [
   { kind: 'landing', id: 'landing', pins: ['suceava', 'fagaras'] },
   { kind: 'town', id: 'brasov', fade: 0.5, mix: 1.0, passes: [['clay', 0], ['mesh', 1.7], ['normal', 4.5]], keys: [
@@ -66,17 +68,20 @@ const STORY = [
     { t: 0, b: 140, p: 25, z: 2.4, aim: 3163 },                   // Palatul Culturii
     { t: 2.6, b: 205, p: 23, z: 3.6, aim: 3163 },
   ] },
-  { kind: 'town', id: 'ct-cazino', town: 'constanta', mix: 0.7, passes: [['mesh', 0], ['clay', 0.8]], keys: [
-    { t: 0, b: 95, p: 24, z: 3.4, c: [415, 380] },
-    { t: 2.2, b: 140, p: 23, z: 4.8, c: [415, 382] },
+  // the harbour: the wide view with and without the aerial photo, the cranes, then the peninsula and the casino
+  { kind: 'town', id: 'port', town: 'constanta-port', whip: 0.35, mix: 0.8, passes: [
+    ['photo', 'normal', ORTHO, 0], ['plain', 'normal', '', 1.6], ['photo2', 'normal', ORTHO, 3.4], ['plain2', 'normal', '', 8.6],
+  ], keys: [
+    { t: 0, b: 315.7, p: 22.9, z: 0.514, c: [-1190, -4031] },
+    { t: 3.5, b: 335, p: 23, z: 0.8, c: [-1500, -3900] },
+    { t: 6.5, b: 380, p: 24, z: 3.2, c: [-1900, -3350] },            // the cranes of the north quays
+    { t: 9, b: 430, p: 26, z: 1.7, c: [-1350, -4350] },
+    { t: 11.5, b: 495, p: 23, z: 6, aim: 2, at: [0.5, 0.52] },
+    { t: 14, b: 525, p: 24, z: 7.5, aim: 2, at: [0.5, 0.52] },                      // Cazinoul
   ] },
-  { kind: 'town', id: 'ct-ovidiu', town: 'constanta', fade: 0.4, passes: [['normal', 0]], keys: [
+  { kind: 'town', id: 'ct-ovidiu', town: 'constanta', fade: 0.4, passes: [['mesh', 0]], keys: [
     { t: 0, b: 190, p: 22, z: 6.5, aim: 791, at: [0.5, 0.6] },    // Statuia lui Ovidiu, the museum behind it
     { t: 1.8, b: 228, p: 22, z: 8, aim: 791, at: [0.5, 0.6] },
-  ] },
-  { kind: 'town', id: 'port', town: 'constanta-port', mix: 0.8, passes: [['mesh', 0], ['normal', 1.2]], keys: [
-    { t: 0, b: 55, p: 22, z: 3, c: [-860, 2300] },                // the ship-to-shore cranes of the container terminal
-    { t: 3, b: 115, p: 25, z: 5, c: [-880, 2300] },
   ] },
   { kind: 'town', id: 'bucegi', mix: 0.7, passes: [['normal', 0], ['mesh', 0.9]], keys: [
     { t: 0, b: 285, p: 22, z: 0.22, c: [800, -1500] },
@@ -105,11 +110,11 @@ function spline(K) {
 const WHIP = 0.65;      // speed at the ends: 1 + WHIP times the mean; in the middle: 1 - WHIP times
 const whip = (seg, end) => (t) => t + ((seg.whip ?? WHIP) * end * Math.sin((2 * Math.PI * t) / end)) / (2 * Math.PI);
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
-const hashOf = (id, v, zf = 0.8) => `t=${id}&b=${(((v.b % 360) + 360) % 360).toFixed(3)}&p=${Math.min(80, Math.max(20, v.p)).toFixed(3)}&z=${(v.z * (P ? zf : 1)).toFixed(4)}&c=${v.cx.toFixed(2)},${v.cz.toFixed(2)}`;
+const hashOf = (id, v, zf = 0.8, l) => `${l === undefined ? '' : `l=${l}&`}t=${id}&b=${(((v.b % 360) + 360) % 360).toFixed(3)}&p=${Math.min(80, Math.max(20, v.p)).toFixed(3)}&z=${(v.z * (P ? zf : 1)).toFixed(4)}&c=${v.cx.toFixed(2)},${v.cz.toFixed(2)}`;
 /** The frame numbers of pass `i`: from its start to the end of the fade into the next pass, or to the end of the segment. */
 function windowOf(seg, i, end) {
   const from = seg.passes[i].at(-1), to = i + 1 < seg.passes.length ? seg.passes[i + 1].at(-1) + (seg.mix ?? 1) : end;
-  return [Math.round(from * FPS), Math.round(to * FPS)];
+  return [Math.round((from / SPEED) * FPS), Math.round((to / SPEED) * FPS)];
 }
 
 // ---- ffmpeg: frames in through a pipe, one mp4 out
@@ -167,14 +172,14 @@ async function landing(page, url, seg) {
   await page.evaluate(CURSOR);
   await page.waitForTimeout(600);
   await raf2(page);
-  if (seg.kind === 'end') { if (STILLS) return; const enc = encoder(seg.id); await enc.add(await shot(page), Math.round(1.8 * FPS)); return enc.end(); }
+  if (seg.kind === 'end') { if (STILLS) return; const enc = encoder(seg.id); await enc.add(await shot(page), Math.round(1.4 * FPS)); return enc.end(); }
   if (STILLS) { for (const p of pins) { await page.evaluate(([p]) => { window.mvCursor(...p.at); window.mvHover(p.key, 1); }, [p]); await still(page, `landing-${p.key}`); await page.evaluate((k) => window.mvHover(k, 0), p.key); } return; }
   const enc = encoder(seg.id);
   let at = [W * 0.3, H * 0.62];
   await page.evaluate((p) => window.mvCursor(...p), at);
-  await enc.add(await shot(page), Math.round(0.3 * FPS));
+  await enc.add(await shot(page), Math.round((0.3 / SPEED) * FPS));
   for (const [i, p] of pins.entries()) {
-    const n = Math.round(0.45 * FPS), before = pins[i - 1];
+    const n = Math.round((0.45 / SPEED) * FPS), before = pins[i - 1];
     for (let f = 1; f <= n; f++) {      // on the way: the place before lets go, this one answers near the end
       const k = ease(f / n);
       await page.evaluate(([x, y, key, on, old, off]) => { window.mvCursor(x, y); window.mvHover(key, on); if (old) window.mvHover(old, off); },
@@ -182,9 +187,9 @@ async function landing(page, url, seg) {
       await enc.add(await shot(page));
     }
     at = p.at;
-    await enc.add(await shot(page), Math.round(0.35 * FPS));
+    await enc.add(await shot(page), Math.round((0.35 / SPEED) * FPS));
   }
-  const n = Math.round(3.4 * FPS), lastPin = pins.at(-1);
+  const n = Math.round((3.4 / SPEED) * FPS), lastPin = pins.at(-1);
   for (let f = 1; f <= n; f++) {
     const k = f / n;
     await page.evaluate(([y, key, off]) => { scrollTo(0, y); if (key) window.mvHover(key, off); if (off === 0) document.getElementById('mv-cursor').style.display = 'none'; }, [max * (0.45 * k + 0.55 * k ** 3), lastPin?.key ?? null, Math.max(0, 1 - k * 6)]);
@@ -200,11 +205,12 @@ async function town(page, url, seg) {
   const file = JSON.parse(readFileSync(join(ROOT, 'public/towns', id, 'buildings.json'), 'utf8')).buildings;
   for (const k of seg.keys) if (k.aim !== undefined) k.c ??= [...file[k.aim].centroid];
   const end = seg.keys.at(-1).t, warp = whip(seg, end);
-  for (const [i, [look]] of seg.passes.entries()) {
+  for (const [i, pass] of seg.passes.entries()) {
+    const name = pass[0], look = pass.length > 2 ? pass[1] : pass[0], l = pass.length > 2 ? pass[2] : undefined;
     await page.goto(url);      // the look comes from the settings of the visitor (prefs.ts)
     await page.evaluate((look) => localStorage.setItem('ro3d-view', JSON.stringify({ look })), look);
     await page.goto('about:blank');
-    await page.goto(`${url}#${hashOf(id, { ...seg.keys[0], cx: seg.keys[0].c[0], cz: seg.keys[0].c[1] }, seg.zf)}`);
+    await page.goto(`${url}#${hashOf(id, { ...seg.keys[0], cx: seg.keys[0].c[0], cz: seg.keys[0].c[1] }, seg.zf, l)}`);
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 180000 });
     await page.evaluate(() => window.__town.tilesIdle());
     const go = async (h) => {
@@ -219,7 +225,7 @@ async function town(page, url, seg) {
     // a key with `aim`: move the view centre until the building stands at its screen point
     for (const k of seg.keys) {
       if (k.aim === undefined || k.done) continue;
-      const view = () => `#${hashOf(id, { ...k, cx: k.c[0], cz: k.c[1] }, seg.zf)}`, b = (k.b * Math.PI) / 180, [fx, fy] = k.at ?? [0.5, 0.45];
+      const view = () => `#${hashOf(id, { ...k, cx: k.c[0], cz: k.c[1] }, seg.zf, l)}`, b = (k.b * Math.PI) / 180, [fx, fy] = k.at ?? [0.5, 0.45];
       const where = async () => { await go(view()); return page.evaluate((f) => window.__town.screenOf(f), k.aim); };
       const a = await where();
       k.c[0] += 20 * Math.cos(b); k.c[1] += 20 * Math.sin(b);          // 20 m to the right gives the scale
@@ -237,10 +243,10 @@ async function town(page, url, seg) {
       debug(seg.id, 'aim', k.aim, k.c.map((v) => v.toFixed(1)).join(','));
     }
     const at = spline(seg.keys.map((k) => ({ t: k.t, v: [k.b, k.p, Math.log(k.z), k.c[0], k.c[1]] })));
-    const set = (t) => { const v = at(t); return go(`#${hashOf(id, { b: v[0], p: v[1], z: Math.exp(v[2]), cx: v[3], cz: v[4] }, seg.zf)}`); };
-    if (STILLS) { for (const [j, k] of seg.keys.entries()) { await set(k.t); await still(page, `${seg.id}-${look}-${j}`); } continue; }
-    const enc = encoder(`${seg.id}-${look}`), [f0, f1] = windowOf(seg, i, end);
-    for (let f = f0; f <= f1; f++) { await set(warp(f / FPS)); await enc.add(await shot(page)); }
+    const set = (t) => { const v = at(t); return go(`#${hashOf(id, { b: v[0], p: v[1], z: Math.exp(v[2]), cx: v[3], cz: v[4] }, seg.zf, l)}`); };
+    if (STILLS) { for (const [j, k] of seg.keys.entries()) { await set(k.t); await still(page, `${seg.id}-${name}-${j}`); } continue; }
+    const enc = encoder(`${seg.id}-${name}`), [f0, f1] = windowOf(seg, i, end);
+    for (let f = f0; f <= f1; f++) { await set(warp((f * SPEED) / FPS)); await enc.add(await shot(page)); }
     await enc.end();
   }
 }
@@ -279,7 +285,7 @@ async function monument(page, url, seg) {
     }, at(t));
     if (STILLS) { for (const [j, t] of (i ? [seg.passes[i].at(-1), end] : seg.flight.map((f) => f[0])).entries()) { await set(t); await page.waitForTimeout(250); await still(page, `${seg.id}-${name}-${j}`); } continue; }
     const enc = encoder(`${seg.id}-${name}`), [f0, f1] = windowOf(seg, i, end);
-    for (let f = f0; f <= f1; f++) { await set(warp(f / FPS)); await enc.add(await shot(page)); }
+    for (let f = f0; f <= f1; f++) { await set(warp((f * SPEED) / FPS)); await enc.add(await shot(page)); }
     await enc.end();
   }
 }
@@ -289,7 +295,7 @@ function blend(seg) {
   const ins = seg.passes.map(([name]) => join(OUT, `${seg.id}-${name}.mp4`)), out = join(OUT, `${seg.id}.mp4`);
   if (!ins.every(existsSync)) return;
   let graph = '', last = '0:v';
-  for (let i = 1; i < ins.length; i++) { graph += `[${last}][${i}:v]xfade=transition=fade:duration=${seg.mix ?? 1}:offset=${seg.passes[i].at(-1)}[m${i}];`; last = `m${i}`; }
+  for (let i = 1; i < ins.length; i++) { graph += `[${last}][${i}:v]xfade=transition=fade:duration=${(seg.mix ?? 1) / SPEED}:offset=${seg.passes[i].at(-1) / SPEED}[m${i}];`; last = `m${i}`; }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...ins.flatMap((f) => ['-i', f]), '-filter_complex', `${graph}[${last}]format=yuv420p[out]`, '-map', '[out]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', out], { stdio: 'inherit' });
 }
 
@@ -299,7 +305,7 @@ function joinFilm(segs) {
   const dur = files.map((f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()));
   let graph = '', last = '0:v', at = 0;
   for (let i = 1; i < files.length; i++) {
-    const fade = segs[i].fade ?? FADE;
+    const fade = (segs[i].fade ?? FADE) / SPEED;
     at += dur[i - 1] - fade;
     graph += `[${last}][${i}:v]xfade=transition=fade:duration=${fade}:offset=${at.toFixed(3)}[x${i}];`;
     last = `x${i}`;
