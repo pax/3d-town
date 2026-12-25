@@ -1,0 +1,18 @@
+id: biertan
+name: Biertan
+# 100 m north of the fortified church (OSM way/248435811, 24.52142 E 46.13519 N): the window holds the church hill and the village (report 144).
+centre: {lon: 24.52142, lat: 46.13610}
+size_m: 1500         # 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 42, zoom: 1.0}
+thumb_camera: {bearing: 30, tilt: 25, zoom: 6.0, cx: 0, cz: 100}
+terrain: {source: gedtm30}
+# eubucco_transfer off: 97.2 % of the untagged buildings match one to one.
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

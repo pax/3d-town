@@ -2407,6 +2407,24 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=705948.00,527673.50,706998.00,528723.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
+  "mapn-rgbs42s70-biertan-p0_0.png": {
+    "bbox_epsg3844": [
+      462348.5,
+      514466.5,
+      463948.5,
+      516066.5
+    ],
+    "bytes": 15481560,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "32a40fe3dd06f6453947761817307ee1ebf84004545f4e5a83a0316c077eaad8",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=462348.50,514466.50,463948.50,516066.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-braila-p0_0.png": {
     "bbox_epsg3844": [
       732396.0,
