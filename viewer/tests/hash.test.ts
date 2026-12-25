@@ -4,6 +4,12 @@ import type { ViewState } from '../src/types';
 
 const base: ViewState = { town: 'brasov', bearing: 30, tilt: 50, zoom: 1, cx: 12.5, cz: -40.2, selected: 17, overlay: 'method' };
 
+describe('the old trail scene of Brașov (brief 136)', () => {
+  it('keeps the ground point of a link with a camera', () => { expect(decodeHash('#t=brasov-trasee&b=300&z=0.3&c=0,-1500')).toEqual({ town: 'brasov-mare', bearing: 300, zoom: 0.3, cx: 0, cz: -1500, overlay: 'none' }); });
+  it('gives a bare link the old home view', () => { expect(decodeHash('#t=brasov-trasee')).toEqual({ town: 'brasov-mare', bearing: 180, tilt: 35, zoom: 0.14, cx: 0, cz: 0, overlay: 'none' }); });
+  it('adds no camera to a link with a selection', () => { expect(decodeHash('#t=brasov-trasee&s=way/1').cx).toBeUndefined(); });
+});
+
 describe('hash round trip', () => {
   it('restores every field', () => {
     const h = encodeHash(base);

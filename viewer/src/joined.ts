@@ -1,4 +1,5 @@
 // Brief 117: neighbour scenes that load as one place. All scenes share EPSG:3844, so a neighbour needs an offset only.
+// Brief 136: a scene that holds the whole box of the open scene (nested) is only a place to go to: it is not loaded or drawn here.
 // The pure functions are on top; `createJoined` draws the neighbours and changes the open scene (a reload behind a still picture).
 import { Vector3, type Mesh, type Object3D, type Raycaster, type Scene, type WebGLRenderer } from 'three';
 import type { Box, SceneExtent, TabletopCamera } from './camera';
@@ -22,6 +23,12 @@ const GLIDE_INSIDE_M = 400;
 const REST_MS = 2500;
 /** A change that is due, and waits for a file or for the visitor, is looked at again after this time. */
 const RETRY_MS = 200;
+/** Nested scene (brief 136): the camera target can go this far (metres) past the edge of the open scene. */
+const NEST_REACH_M = 400;
+/** Nested scene: the rest before the change. Shorter, because the ground past the edge is empty. */
+const NEST_REST_MS = 600;
+/** Nested scene: this factor below the lowest zoom of the open scene is how far the visitor can zoom out. */
+const NEST_ZOOM = 0.6;
 const STILL_KEY = 'joined-still';
 /** A still older than this is not the still of this load. */
 const STILL_MAX_AGE_MS = 30_000;
@@ -50,6 +57,11 @@ export function boxOf(size: number | readonly number[], dx = 0, dz = 0): Box {
 /** The box without a margin of `m` metres on each side. */
 export function shrink([x0, z0, x1, z1]: Box, m: number): Box {
   return [x0 + m, z0 + m, x1 - m, z1 - m];
+}
+
+/** True when the box `a` holds the whole box `b`. */
+export function holds(a: Box, b: Box): boolean {
+  return a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
 }
 
 /**
@@ -110,9 +122,10 @@ export function onEdge(area: { left: number; top: number; right: number; bottom:
  * The files that the page of a neighbour reads before its first picture and that the join has not read yet, for a target at (x, z) in the frame
  * of the neighbour. The tile under the target goes along only when the target is inside the scene: before that, another tile can become the first one.
  */
-export function warmFiles(m: Manifest, x: number, z: number): string[] {
+export function warmFiles(m: Manifest, x: number, z: number, overview = false): string[] {
   const tile = m.tiles?.list.find(({ bounds: [x0, z0, x1, z1] }) => x >= x0 && x < x1 && z >= z0 && z < z1);
-  return [m.files.buildings, m.files.routes, m.files.places, tile].flatMap((f) => (f ? [f.path] : []));
+  const far = overview ? [m.files.overview, m.files.overview_terrain, m.files.overview_cover] : [];
+  return [m.files.buildings, m.files.routes, m.files.places, ...far, tile].flatMap((f) => (f ? [f.path] : []));
 }
 
 /** The zoom that keeps the ground width on screen, or null when the other scene cannot show that width. */
@@ -200,6 +213,8 @@ interface Other {
   manifest: Manifest;
   box: Box;
   offset: [number, number, number];
+  /** The scene holds the whole open scene (brief 136). */
+  outer: boolean;
   state: 'idle' | 'loading' | 'ready' | 'failed';
   scene: Neighbour | null;
   photo: 'none' | 'loading' | 'ready' | 'failed';
@@ -221,6 +236,8 @@ export function createJoined(dep: JoinedDeps) {
   let leaving = false;
   let pointers = 0;
   let look: Look = dep.state().look ?? 'normal';
+  /** The lowest zoom of the open scene by itself. A nested scene lets the camera go below it, and that asks for the change. */
+  let floor = 0;
   window.addEventListener('pointerdown', () => pointers++, true);
   for (const ev of ['pointerup', 'pointercancel'] as const) window.addEventListener(ev, () => (pointers = Math.max(0, pointers - 1)), true);
   window.addEventListener('pageshow', (e) => e.persisted && (leaving = false));
@@ -238,14 +255,29 @@ export function createJoined(dep: JoinedDeps) {
         const frame = frameOf(manifest);
         if (!frame || manifest.schema !== 2 || !manifest.tiles || !manifest.files.overview) continue;
         const offset = offsetOf({ ...me, east: me.east, north: me.north }, { ...manifest.origin!, east: frame.east, north: frame.north });
-        others.push({ id, frame, manifest, offset, box: boxOf(manifest.size_m, offset[0], offset[2]), state: 'idle', scene: null, photo: 'none', warm: new Set(), job: null, warming: 0, pill: null });
+        const box = boxOf(manifest.size_m, offset[0], offset[2]);
+        if (holds(own, box)) continue; // a scene inside this one: the open scene shows all of it
+        const outer = holds(box, own);
+        others.push({ id, frame, manifest, offset, box, outer, state: outer ? 'ready' : 'idle', scene: null, photo: 'none', warm: new Set(), job: null, warming: 0, pill: null });
+        if (outer) reachPast(frame);
       } catch (e) {
         dep.log('join manifest', id, e);
       }
     }
   }
 
+  /** A nested scene: the camera may pass the edge and the lowest zoom of the open scene. */
+  function reachPast(to: SceneFrame): void {
+    const e = dep.extent;
+    (e.extra ??= []).push(shrink(own, -NEST_REACH_M));
+    e.radius = Math.max(e.radius, Math.hypot(Math.max(-own[0], own[2]) + NEST_REACH_M, Math.max(-own[1], own[3]) + NEST_REACH_M) + 60);
+    floor = e.zoomMin ?? 0;
+    if (floor && here) e.zoomMin = Math.max(floor * NEST_ZOOM, (to.zoomMin * here.frame) / to.frame);
+    dep.cam.resize(dep.cam.width, dep.cam.height);
+  }
+
   function load(o: Other): Promise<void> {
+    if (o.outer) return Promise.resolve();
     return (o.job ??= loadNow(o));
   }
 
@@ -314,9 +346,11 @@ export function createJoined(dep: JoinedDeps) {
   /** Read the files of the next page into the browser cache, with the same addresses. A failure or a browser without a cache costs nothing: the page reads them again. */
   function warm(o: Other): void {
     const v = dep.cam.view;
-    if (o.state !== 'ready' || outsideBy(o.box, v.cx, v.cz) > WARM_M) return;
+    // a nested scene holds every point: its files load early only near the edge or the lowest zoom
+    const near = o.outer ? outsideBy(shrink(own, WARM_M), v.cx, v.cz) > 0 || v.zoom < floor * 1.3 : outsideBy(o.box, v.cx, v.cz) <= WARM_M;
+    if (o.state !== 'ready' || !near) return;
     if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    for (const path of warmFiles(o.manifest, v.cx - o.offset[0], v.cz - o.offset[2])) {
+    for (const path of warmFiles(o.manifest, v.cx - o.offset[0], v.cz - o.offset[2], o.outer)) {
       if (o.warm.has(path)) continue;
       o.warm.add(path);
       o.warming++;
@@ -347,7 +381,7 @@ export function createJoined(dep: JoinedDeps) {
     const away = outsideBy(own, v.cx, v.cz) > 0;
     let area: ReturnType<JoinedDeps['freeArea']> | null = null;
     for (const o of others) {
-      const show = o.state !== 'failed' && boxesTouch(view, o.box, PILL_M) && !(away && outsideBy(o.box, v.cx, v.cz) === 0);
+      const show = !o.outer && o.state !== 'failed' && boxesTouch(view, o.box, PILL_M) && !(away && outsideBy(o.box, v.cx, v.cz) === 0);
       if (!show) {
         if (o.pill) o.pill.hidden = true;
         continue;
@@ -394,13 +428,15 @@ export function createJoined(dep: JoinedDeps) {
     others.forEach(warm);
     pills();
     clearTimeout(timer);
-    timer = window.setTimeout(change, REST_MS);
+    timer = window.setTimeout(change, due()?.outer ? NEST_REST_MS : REST_MS);
   }
 
   /** The neighbour that must become the open scene for this view, when both can show the same ground width. */
   function due(): Other | null {
     const v = dep.cam.view;
-    const to = switchTo(own, others.filter((o) => o.state === 'ready'), v.cx, v.cz);
+    const ready = others.filter((o) => o.state === 'ready').sort((a, b) => Number(a.outer) - Number(b.outer));
+    // past the edge, or (nested scene) a zoom out past the box
+    const to = switchTo(own, ready, v.cx, v.cz) ?? (v.zoom < floor * 0.97 ? ready.find((o) => o.outer) : undefined);
     return to && here && keptZoom(here, to.frame, v.zoom) !== null ? to : null;
   }
 
@@ -408,7 +444,7 @@ export function createJoined(dep: JoinedDeps) {
   function change(): void {
     const to = due();
     if (leaving || !to) return;
-    const tiles = to.scene!.tiles;
+    const tiles = to.scene?.tiles;
     if (pointers > 0 || dep.cam.moving || dep.blocked() || to.warming > 0 || (tiles && !tiles.idle)) {
       timer = window.setTimeout(change, RETRY_MS);
       return;

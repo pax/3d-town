@@ -1,13 +1,30 @@
 // End-to-end checks with Playwright. Env: TOWN=<id> (default fixture), FID=<fid to click>.
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, openView, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
+import { FIRST_VIEW_BUDGET, chooseBuilding, launch, trackTransfer, wireSum, settle, startServer, viewerDir, waitQuiet } from './lib.mjs';
+import { openView as openRaw } from './lib.mjs';
 
 const town = process.env.TOWN ?? 'fixture';
 const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const manifest = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8'));
 const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract v2.31)
+// brief 136: the wider scenes that hold this one (a nested join). The general checks run without them: the camera would pass the edge
+// and the lowest zoom, and the page would change. Section 117 opens with them.
+const boxOfTown = (id) => {
+  const m = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'manifest.json'), 'utf8'));
+  const [w, d] = [].concat(m.size_m, m.size_m);
+  const [dx, dz] = [(m.origin?.east ?? 0) - (manifest.origin?.east ?? 0), (manifest.origin?.north ?? 0) - (m.origin?.north ?? 0)];
+  return [dx - w / 2, dz - d / 2, dx + w / 2, dz + d / 2];
+};
+const holds = (a, b) => a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3];
+const townList = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', 'index.json'), 'utf8'));
+const linked = townList.filter((t) => t.id !== town && !t.draft && ((townList.find((x) => x.id === town)?.joins ?? []).includes(t.id) || (t.joins ?? []).includes(town))).map((t) => t.id);
+const outer = linked.filter((id) => holds(boxOfTown(id), boxOfTown(town)));
+const openView = (browser, url, hash, options, before = () => {}) => openRaw(browser, url, hash, options, (page) => {
+  for (const id of outer) void page.route(`**/towns/${id}/manifest.json*`, (r) => r.fulfill({ json: {} }));
+  before(page);
+});
 /** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
@@ -1562,7 +1579,7 @@ try {
       await context.close();
     }
     {
-      const { context, page, errors } = await openView(browser, url, `?place=photos#t=${town}&l=photos`);
+      const { context, page, errors } = await openView(browser, url, `?place=photos#t=${town}&p=70&l=photos`); // from high: no building in front of the one to click
       await page.waitForFunction(() => window.__town && window.__town.place, null, { timeout: 60000 });
       await settle(page);
       check('place: the panel shows and the catalogue layer is off (invented cones must not confuse)', await page.evaluate(() => !!document.getElementById('place-panel') && !window.__town.photos.on() && [...document.querySelectorAll('.pm')].every((e) => e.hidden)));
@@ -1761,7 +1778,8 @@ try {
         const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
         check('related: the cards of the neighbours have the mark', expected.filter((id) => cards.includes(id) && id !== hereCard).every((id) => marks.includes(id)), marks.join());
         const links = await page.$$eval('#scene-links a', (as) => as.map((x) => x.dataset.scene));
-        check('title links: the related scenes are there', expected.every((id) => links.includes(id)), links.join());
+        // the wide scene of a place does not link to the small one (brief 136: the same place)
+        check('title links: the related scenes are there', expected.every((id) => links.includes(id) || (town === 'brasov-mare' && id === 'brasov')), links.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
         const start = await state(page);
         const here = diskManifest(town);
@@ -1854,16 +1872,41 @@ try {
   {
     const realIndex = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', 'index.json'), 'utf8'));
     const named = new Set(realIndex.find((t) => t.id === town)?.joins ?? []);
-    const joined = realIndex.filter((t) => t.id !== town && !t.draft && (named.has(t.id) || (t.joins ?? []).includes(town))).map((t) => t.id);
     const others = (page) => page.evaluate(() => window.__town.join.info().others);
-    if (!joined.length) {
+    const read = (id) => JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'manifest.json'), 'utf8'));
+    // brief 136: a nested scene (one box holds the other) has its own checks; the checks below are for scenes side by side
+    const inner = linked.filter((id) => holds(boxOfTown(town), boxOfTown(id)));
+    const joined = linked.filter((id) => !outer.includes(id) && !inner.includes(id));
+    for (const id of outer) {
+      const there = read(id);
+      const [, d] = [].concat(manifest.size_m, manifest.size_m);
+      for (const [label, hash, move] of [
+        ['past the edge', `#t=${town}&b=0&p=50&z=1&c=0,0`, ['c', `0,${d / 2 + 300}`]],
+        ['zoom out', `#t=${town}&b=0&p=50&z=0.2&c=0,0`, ['z', '0.02']],
+      ]) {
+        const { context, page, errors } = await openRaw(browser, url, hash);
+        await page.waitForFunction((i) => window.__town.join.info().others.some((o) => o.id === i && o.state === 'ready'), id, { timeout: 120000 });
+        const [o] = await others(page);
+        check(`nested: ${id} is known and not drawn (${label})`, o.triangles === 0 && (await page.locator('.join-pill:visible').count()) === 0, JSON.stringify(o));
+        await page.evaluate(([k, v]) => { const h = new URLSearchParams(location.hash.slice(1)); h.set(k, v); location.hash = h.toString().replaceAll('%2C', ',').replaceAll('%2F', '/'); }, move);
+        await page.waitForTimeout(100);
+        const before = await state(page);
+        await page.waitForFunction((t) => window.__town?.state().town === t && window.__town.arrivalMs !== null, id, { timeout: 180000 });
+        await settle(page);
+        const after = await state(page);
+        const err = Math.hypot(there.origin.east + after.cx - manifest.origin.east - before.cx, there.origin.north - after.cz - manifest.origin.north + before.cz);
+        check(`nested: ${label}: ${town} -> ${id} at the same point, bearing and tilt`, err <= 5 && Math.abs(after.bearing - before.bearing) < 0.1 && Math.abs(after.tilt - before.tilt) < 0.1, `${err.toFixed(1)} m ${JSON.stringify(after)}`);
+        check(`nested: ${label}: no console errors`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+    }
+    if (!joined.length && !outer.length) {
       const { context, page, errors } = await openView(browser, url, `#t=${town}`);
       await page.waitForTimeout(3500); // the first view ends: a joined scene would be read now
       await settle(page);
       check('joined: a scene without joins reads no neighbour', (await others(page)).length === 0 && errors.length === 0, errors.join(' | '));
       await context.close();
     }
-    const read = (id) => JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'manifest.json'), 'utf8'));
     for (const id of joined) {
       const there = read(id);
       const dx = there.origin.east - manifest.origin.east;

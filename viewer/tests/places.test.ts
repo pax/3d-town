@@ -18,6 +18,13 @@ describe('places', () => {
   it('measures Brașov to Sibiu', () => { expect(km([25.589, 45.642], [24.1518, 45.7967])).toBeCloseTo(113, -1); });
 });
 
+describe('the wide scene of Brașov (brief 136)', () => {
+  const list = [...all, 'brasov-mare'];
+  const spot = (x: string): [number, number] | undefined => at(x === 'brasov-mare' ? 'brasov-mtb' : x);
+  it('is a part of the place', () => { expect(headOf('brasov-mare', (x) => list.includes(x))).toBe('brasov'); });
+  it('keeps its own link and leaves out the place', () => { expect(linksOf('brasov-mare', list, spot).same).toEqual(['m:tampa', 'brasov-mare', 'brasov-mtb']); });
+});
+
 describe('country map', () => {
   it('matches Stereo 70 within 2 km (pyproj, EPSG:3844)', () => {
     for (const [lon, lat, x, y] of [[25.3672, 45.5149, 528.8, 446.2], [24.5214, 46.135, 463.1, 515.1]] as const) { const p = toKm(lon, lat); expect(Math.hypot(p[0] - x, -p[1] - y)).toBeLessThan(2); }

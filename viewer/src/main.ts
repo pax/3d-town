@@ -36,7 +36,7 @@ import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
 import { buildPlaces, sceneHash, sceneLinks } from './atlas';
-import { placeName } from './places';
+import { WIDE, shortName as shortPlaceName, placeName } from './places';
 import './style.css';
 
 /** Brief 117: how long (ms, from the change) the still waits for the complete picture. After it, the map without the photo and the outer tiles is enough. */
@@ -108,7 +108,7 @@ function renderRelated(): void {
   for (const t of rel) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = t.name;
+    b.textContent = t.id === WIDE ? shortPlaceName(t.id, t.name) : t.name;
     b.dataset.related = t.id;
     b.addEventListener('click', () => void jumpTo(root, t.id));
     li.append(b);
@@ -246,8 +246,9 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
       a.dataset.scene = l.key;
       if (!l.key.startsWith('m:')) a.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        if (l.key === currentId()) return; // the link of the wide scene to itself: the hash moves the view
         e.preventDefault();
-        go(l.key, related.has(l.key));
+        go(l.key, related.has(l.key) && l.key !== WIDE);
       });
       nav.append(a);
     }

@@ -729,3 +729,16 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 
 - **`town.yaml`:** `eubucco_region` may be a list of NUTS 2 codes, for a scene on a region border. The build reads the rows of each file in the order of the list and matches on the joined set.
 - **Credit:** `sources` has one EUBUCCO entry. Its `release` names each region with its checksum (`v0.2 RO31, sha256 …; RO12, sha256 …`); its `url` is the file of the first region. With one code the entry is as before.
+
+## v2.58: a wide scene that holds a town (briefs 131 and 136, 2026-12-25)
+
+- **`town.yaml`:** `overrides: <folder>`, optional, relative to the folder of the town. The build reads the hand-written files (landmarks, photos) from that folder. The default is `overrides`.
+- **`town.yaml`:** `detail: {centre: {lon, lat}, size_m}`, optional. It is the square of the town inside a wider scene. The old-core roof rule, the roof colours, the greenery from the orthophoto and the ground photo use that square and no other ground. With `detail`, `files.ortho.box` is that square, not the scene.
+- **`town.yaml`:** `terrain.window: <name>`, optional. The build reads the terrain window of that name, for a scene that has the ground of another scene.
+- **`town.yaml`:** a way in `walls.ways` may carry `drop: true`. The scene does not draw that mapped wall.
+- **Nested scenes (`towns/index.json`, `joins`):** the two scenes can be nested: one box holds the whole other box. The viewer does not draw one inside the other.
+  - In the inner scene, the camera can go 400 m past the edge and can zoom out below its own limit.
+  - The outer scene becomes the open scene when the view centre rests more than 150 m outside the inner scene, or when the visitor zooms out below the inner limit.
+  - The outer scene opens at the same ground point, ground width, bearing, tilt and look.
+  - In the outer scene, the viewer ignores the inner scene.
+- A viewer of an earlier version draws the outer scene beside the inner one. Upload the viewer with or before the new `index.json`.
