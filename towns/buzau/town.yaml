@@ -17,7 +17,7 @@ views:
   - {id: palat, name: "Palatul Comunal", bearing: 340, tilt: 22, zoom: 7.5, cx: 256, cz: -420}
   - {id: episcopie, name: "Episcopia Buzăului", bearing: 80, tilt: 30, zoom: 6.0, cx: 180, cz: -880}
   - {id: gara, name: "Gara", bearing: 30, tilt: 40, zoom: 3.5, cx: 690, cz: 760}
-terrain: {source: gedtm30, flatten: true}   # brief 148: a false rise of 3.2 m under the Palatul Comunal (terrain.md section 13)
+terrain: {source: gedtm30, flatten: true, flatten_also: [relation/2311501]}   # brief 148: the Palatul Comunal stands on a false rise (relief 3.2 m under the outline; median 2.1 m, under the 2.5 m gate)
 eubucco_transfer: true   # one-to-one match of untagged outlines 88.4 %, under 90 % (measured, report 141)
 eubucco_fill: true       # 12.0 % of the EUBUCCO area in the window has no OSM building (measured, report 141)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
