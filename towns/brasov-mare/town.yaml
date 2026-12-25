@@ -1,0 +1,39 @@
+# Brașov, one scene (brief 131): the area of `brasov-trasee` with everything `brasov` shows in the centre. `brasov` and `brasov-trasee` stay as they are.
+id: brasov-mare
+name: Brașov
+kind: area
+centre: {lon: 25.5850, lat: 45.6050}   # as `brasov-trasee`
+size_m: 13000
+tile_m: 1000
+buffer_m: 0
+forest: true
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools, huts]
+eubucco_region: RO12
+seed: 1
+# The home view of the Brașov card (viewer/src/atlas.ts: b=20&p=24&z=3.2&c=-60,60 on 500 m tiles). The target is the same place in this frame;
+# the zoom is doubled because zoom 1 frames one tile and the tiles here are 1000 m.
+home_camera: {bearing: 20, tilt: 24, zoom: 6.4, target: [222, -4054]}
+terrain: {source: gedtm30, cell_m: 20, window: brasov-trasee}   # `window`: the pinned GEDTM30 window of `brasov-trasee` (the same square)
+photos: {source: pixeldust, approval: {by: owner, date: "2026-12-21", scope: public use, note: "metadata of the Pixeldust catalogue, proof of concept"}, demo_positions: true}
+
+# The files of `brasov`, not copies: landmarks.yaml, meshes.yaml and its .npz files, photo-places.yaml.
+overrides: ../brasov/overrides
+# The square of `brasov` (its centre and size): the aerial stages, the old core of `roofs` and the demo photo positions use it.
+detail: {centre: {lon: 25.5890, lat: 45.6420}, size_m: 2500}
+
+# As in towns/brasov/town.yaml (the comments there give the evidence).
+walls:
+  height_m: 9.0
+  thickness_m: 3.5
+  colour: "#968C7C"
+  ways:
+    way/29603043: {height_m: 7.0, thickness_m: 2.0}
+    way/480832288: {height_m: 7.0, thickness_m: 2.0}
+    way/480832290: {height_m: 7.0, thickness_m: 2.0}
+    way/480832291: {height_m: 7.0, thickness_m: 2.0}
+    way/29600249: {thickness_m: 2.5}
+    way/29600254: {thickness_m: 2.5}
+roofs:
+  old_core_radius_m: 400
+  keep_pitched: []
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral, ground_px_m: 1, source: brasov}

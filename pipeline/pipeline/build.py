@@ -1,5 +1,6 @@
 """Build one town: fetch, features, heights, terrain, scene, release."""
 from collections import Counter
+import copy
 import hashlib
 import logging
 from pathlib import Path
@@ -208,6 +209,48 @@ def _fill_skip(items, skip, water):
     return keep
 
 
+def overrides_dir(cfg, town_dir):
+    """town.yaml `overrides` (brief 131): the overrides folder, relative to the town folder. A scene that holds another town reads its files."""
+    return Path(town_dir) / cfg.get("overrides", "overrides")
+
+
+def detail_box(cfg, fwd, e0, n0):
+    """town.yaml `detail: {centre: {lon, lat}, size_m}` (brief 131): a square inside a wider scene that holds a town. The aerial stages (roof colour,
+    trees, yard green, ground photo), the old core of `roofs` and the demo photo positions use this square. Return None without the key, else
+    {dx, dy: the centre in local metres; half; size_m}."""
+    d = cfg.get("detail")
+    if not d:
+        return None
+    e, n = fwd.transform(d["centre"]["lon"], d["centre"]["lat"])
+    return {"dx": e - e0, "dy": n - n0, "half": d["size_m"] / 2, "size_m": d["size_m"]}
+
+
+def in_detail(buildings, det):
+    """The buildings whose representative point lies in the detail square; all of them without one. The rule of `_make_items`."""
+    if not det:
+        return buildings
+    out = []
+    for b in buildings:
+        c = b.poly.representative_point()
+        if abs(c.x - det["dx"]) <= det["half"] and abs(c.y - det["dy"]) <= det["half"]:
+            out.append(b)
+    return out
+
+
+def _shifted(g, dx, dy):
+    return None if g is None else shapely.affinity.translate(g, dx, dy)
+
+
+def _shifted_buildings(buildings, dx, dy):
+    """Shallow copies with a moved outline: the originals stay."""
+    out = []
+    for b in buildings:
+        c = copy.copy(b)
+        c.poly = _shifted(b.poly, dx, dy)
+        out.append(c)
+    return out
+
+
 AERIAL_EXPORT_HOOK = None       # set by `pipeline aerial-export` (aerial_export.hook); None in a normal build
 
 
@@ -322,7 +365,8 @@ def _build_town(town_yaml, out_dir, cfg):
     transfers = transfer_heights(polys35, rows) if cfg.get("eubucco_transfer") else None
     if transfers is not None:
         log.info("EUBUCCO area transfer: %d outlines can take a height", sum(i not in matches for i in transfers))
-    overrides = load_overrides(town_dir / "overrides")
+    ov_dir = overrides_dir(cfg, town_dir)
+    overrides = load_overrides(ov_dir)
     assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers)
     by_idx = {id(o): o for o in outlines}
     # parts: own tags first, else inherit from the parent outline
@@ -358,12 +402,12 @@ def _build_town(town_yaml, out_dir, cfg):
     if terrain_src == "gedtm30":
         cs = [back.transform(e0 + ax * (htx + 150), n0 + ay * (hty + 150)) for ax in (-1, 1) for ay in (-1, 1)]      # the scene, the buffer, 20 m and a margin for the resampling
         gedtm_path, gedtm_src = fetch.ensure_gedtm30(
-            tid, (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)))
+            (cfg.get("terrain") or {}).get("window", tid), (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)))
     elif gedtm_path is None and terrain_src != "glo30":
         raise ValueError(f"terrain.source must be gedtm30 or glo30, not {terrain_src!r}")
     if terrain_src == "glo30":
         # the T1 check still needs a GEDTM30 window to compare with: use it when it is pinned
-        pinned = fetch.SOURCES / f"gedtm30_{tid}_window.tif"
+        pinned = fetch.SOURCES / f"gedtm30_{(cfg.get('terrain') or {}).get('window', tid)}_window.tif"
         gedtm_path = pinned if pinned.exists() else None
     # an area scene: T1 compares the two sources outside the wooded polygons (trails.md section 3); they are known from the features
     open_ground = None
@@ -371,7 +415,7 @@ def _build_town(town_yaml, out_dir, cfg):
         parts = [g for g in feats["forest"] if g is not None and not g.is_empty]
         open_ground = shapely.make_valid(unary_union(parts)) if parts else shapely.Polygon()
     elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, cell_m, crs, open_ground=open_ground)
-    cfg["_meshes"] = meshes = load_meshes(town_dir / "overrides" / "meshes.yaml", e0, n0, box(-htx, -hty, htx, hty))      # docs/specs/mesh-landmarks.md
+    cfg["_meshes"] = meshes = load_meshes(ov_dir / "meshes.yaml", e0, n0, box(-htx, -hty, htx, hty))      # docs/specs/mesh-landmarks.md
     elev = patch_relief(meshes, elev, htx, hty, cell_m)
     probe = Terrain(half_ter, cell_m, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
@@ -382,8 +426,8 @@ def _build_town(town_yaml, out_dir, cfg):
         final = _fill_skip(final, cfg["eubucco_fill_skip"], [*feats["water"], sea["geom"] if sea else None])
 
     # brief 116: the reviewed skyline objects and open basins; a basin and a replaced outline are no buildings
-    cfg["_objects"] = industry.load_industry(town_dir / "overrides" / "industry.yaml", halves(half_det))
-    basins = industry.load_basins(town_dir / "overrides" / "basins.yaml")
+    cfg["_objects"] = industry.load_industry(ov_dir / "industry.yaml", halves(half_det))
+    basins = industry.load_basins(ov_dir / "basins.yaml")
     if (cfg["_objects"] or basins) and not tiling:
         raise ValueError("industry.yaml and basins.yaml need a tiled scene (tile_m in town.yaml)")
     unknown = set(cfg.get("industry") or {}) - {"tanks"}
@@ -411,18 +455,20 @@ def _build_town(town_yaml, out_dir, cfg):
     # building keeps a pitched roof (roofs.md section 10): an old core has no flat blocks of 18 m.
     roof_cfg = cfg.get("roofs") or {}
     core_r, keep = roof_cfg.get("old_core_radius_m"), set(roof_cfg.get("keep_pitched") or [])
+    cfg["_detail"] = det = detail_box(cfg, fwd, e0, n0)
+    ox, oy = (det["dx"], det["dy"]) if det else (0.0, 0.0)
     for b in buildings:
         c = b.poly.representative_point()
-        b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x, c.y)) <= core_r)
+        b.keep_pitched = b.osm in keep or (core_r is not None and float(np.hypot(c.x - ox, c.y - oy)) <= core_r)
 
     # The aerial stages fit and rank on the buildings as they are before the landmark, sign and mesh replacements, so that a model
     # edit does not move the shift or recolour other roofs (project audit 2026-12-24, item 5). The results go to the finished buildings.
     stable = list(buildings)
 
-    buildings = apply_landmarks(town_dir / "overrides" / "landmarks.yaml", buildings,
-                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"])
+    buildings = apply_landmarks(ov_dir / "landmarks.yaml", buildings,
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"], origin=(ox, oy))
 
-    buildings = add_sign(town_dir / "overrides" / "landmarks.yaml", buildings, feats["points"], terrain)
+    buildings = add_sign(ov_dir / "landmarks.yaml", buildings, feats["points"], terrain)
     buildings = add_meshes(meshes, buildings, elevation0)
 
     if (cfg.get("industry") or {}).get("tanks"):      # brief 116: round tanks get their own roof and colours
@@ -433,7 +479,7 @@ def _build_town(town_yaml, out_dir, cfg):
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(buildings, e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"), stable=stable)
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(in_detail(buildings, det), e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"), stable=in_detail(stable, det))
     if "eubucco_fill_roofs" in cfg:      # brief 113: an irregular fill outline loses the flat tag only under a trusted tile colour
         for b in buildings:
             if b.osm is None and b.source and b.aerial and b.aerial.method == "trusted" and b.aerial.family in ("red", "brown"):
@@ -564,7 +610,7 @@ def _build_town(town_yaml, out_dir, cfg):
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra, stable),
                              {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
-    if (cfg.get("sea") or {}).get("breakwater") or (town_dir / "overrides" / "cranes.yaml").exists():
+    if (cfg.get("sea") or {}).get("breakwater") or (overrides_dir(cfg, town_dir) / "cranes.yaml").exists():
         raise ValueError("cranes.yaml and sea.breakwater need a tiled scene (tile_m in town.yaml)")
     layers, bases = build_scene(buildings, terrain, surfaces, feats["trees"], seed, sea, decks, aerial_extra)
     if cfg.get("_layers_fn"):
@@ -605,11 +651,25 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
         raise ValueError("aerial.ground_tint needs aerial.yard_green")
     from . import aerial_green
     ground = {} if sw.get("ground_tint") else None
-    trees, yard, stats = aerial_green.apply(
-        cfg, tid, e0, n0, half, buildings,
-        {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
-         "mapped": green, "forest": wood,
-         "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}, feats["trees"], ground)
+    geoms = {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
+             "mapped": green, "forest": wood,
+             "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}
+    det, osm_trees, stage_cfg = cfg.get("_detail"), feats["trees"], cfg
+    if det:      # brief 131: the stage works on a square about (0, 0): move the scene so that the detail centre lies there, and move the result back
+        if ground is not None:
+            raise ValueError("aerial.ground_tint does not work with `detail`")
+        dx, dy, half = det["dx"], det["dy"], det["half"]
+        geoms = {k: _shifted(g, -dx, -dy) for k, g in geoms.items()}
+        osm_trees = [(x - dx, y - dy) for x, y in osm_trees]
+        buildings = _shifted_buildings(in_detail(buildings, det), -dx, -dy)
+        field = cfg["_aerial"].get("shift_field")
+        if field:
+            stage_cfg = {**cfg, "_aerial": {**cfg["_aerial"], "shift_field": {**field, "origin_m": [field["origin_m"][0] - dx, field["origin_m"][1] - dy]}}}
+        e0, n0 = e0 + dx, n0 + dy
+    trees, yard, stats = aerial_green.apply(stage_cfg, tid, e0, n0, half, buildings, geoms, osm_trees, ground)
+    if det:
+        trees = [(round(x + det["dx"], 2), round(y + det["dy"], 2), r) for x, y, r in trees]
+        yard = _shifted(yard, det["dx"], det["dy"])
     cfg["_aerial"]["trees_green"] = stats
     out = {"trees": trees, "yard": yard, "stats": stats}
     if ground is not None:      # brief 49: the ground classes of the tint, and their area in the manifest (`stats.aerial.ground_tint`)
@@ -700,7 +760,7 @@ def harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box):
     """Brief 110, scene contract v2.49: the cranes of `overrides/cranes.yaml` (kept in `cfg["_cranes"]`) and, with `sea:
     {breakwater: body}`, sloped bodies in place of the flat prisms of the breakwaters (`sea["body"]`)."""
     half = (terrain_box.bounds[2], terrain_box.bounds[3])
-    cfg["_cranes"] = cranes_mod.load_cranes(town_dir / "overrides" / "cranes.yaml", half)
+    cfg["_cranes"] = cranes_mod.load_cranes(overrides_dir(cfg, town_dir) / "cranes.yaml", half)
     if cfg["_cranes"]:
         log.info("cranes: %s", dict(sorted(Counter(r["kind"] for r in cfg["_cranes"]).items())))
     shape = (cfg.get("sea") or {}).get("breakwater")
@@ -762,6 +822,12 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
         import io
         import json
         from PIL import Image
+        size_m, det = cfg["size_m"], cfg.get("_detail")
+        if det:      # brief 131: the photo covers the detail square only; outside `files.ortho.box` the viewer shows the drawn ground
+            if sea or sw.get("ground_tiles_px_m") is not None:
+                raise ValueError("`detail` does not work with a sea or aerial.ground_tiles_px_m")
+            stable = _shifted_buildings(in_detail(stable, det), -det["dx"], -det["dy"])
+            e0, n0, size_m, overview = e0 + det["dx"], n0 + det["dy"], det["size_m"], None
         shift = (0.0, 0.0)
         groups = []
         mode = sw.get("ground_shift", True)
@@ -780,13 +846,13 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
             if mode == "field":      # brief 109: a slow shift field replaces the one shift, which stays in `shift_m`
                 outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in stable
                             for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
-                field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, cfg["size_m"])
+                field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, size_m)
         open_water = None
         if sea:      # contract v2.53: a hole of the photo takes the sea colour beside it
             solid = [p for _, p in sea["piers"]] + list(sea["body"][0] if sea.get("body") else [])
             open_water = sea["geom"].difference(shapely.unary_union(solid)) if solid else sea["geom"]
         reference = np.asarray(Image.open(io.BytesIO(overview["cover"]["png"])).convert("RGBA")) if overview and overview.get("cover") else None
-        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, cfg["size_m"], px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field, sea=open_water, gain=sw.get("ground_gain"))
+        ortho = aerial_mod.ground_photo(aerial_mod.source_id(cfg), e0, n0, size_m, px_m=float(sw.get("ground_px_m", aerial_mod.GROUND_PX_M if cfg.get("kind") == "area" else _town_ground_px(cfg["size_m"]))), shift=shift, reference=reference, grade_mode=sw.get("ground_grade", "palette"), field=field, sea=open_water, gain=sw.get("ground_gain"))
         cut = ortho.pop("cut", None)
         tile_px_m = sw.get("ground_tiles_px_m")
         if tile_px_m is not None:      # brief 105: a photo for each tile next to the whole-scene photo
@@ -796,6 +862,10 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
             ortho["tiles"] = {"px_m": float(tile_px_m), "webp": webp}
             log.info("ortho tiles: %d of %d at %g m, %d bytes", len(webp), tiling.nx * tiling.ny, float(tile_px_m), sum(map(len, webp.values())))
         ortho["fits"] = [{k: g[k] for k in ("centre", "outlines", "dx", "dy", "points", "trusted")} for g in groups]
+        if det:
+            x0, y0, x1, y1 = ortho["box"]
+            ortho["box"] = [round(x0 + det["dx"], 2), round(y0 + det["dy"], 2), round(x1 + det["dx"], 2), round(y1 + det["dy"], 2)]
+            ortho["fits"] = [{**g, "centre": [round(g["centre"][0] + det["dx"]), round(g["centre"][1] + det["dy"])]} for g in ortho["fits"]]
         if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
         else:

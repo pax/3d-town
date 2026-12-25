@@ -239,9 +239,9 @@ def load_terrain_of(town_yaml, manifest):
 
     dem, _ = fetch.ensure_dem_tiles(window(150))
     if src == "gedtm30":
-        gedtm_path, _ = fetch.ensure_gedtm30(cfg["id"], window(150))
+        gedtm_path, _ = fetch.ensure_gedtm30((cfg.get("terrain") or {}).get("window", cfg["id"]), window(150))
     else:
-        pinned = fetch.SOURCES / f"gedtm30_{cfg['id']}_window.tif"
+        pinned = fetch.SOURCES / f"gedtm30_{(cfg.get('terrain') or {}).get('window', cfg['id'])}_window.tif"
         gedtm_path = pinned if pinned.exists() else None
     elev = load_terrain(src, gedtm_path, dem, e0, n0, half, cell_m, crs, check_t1=False)
     elevation0 = float(Terrain(half, cell_m, elev, 0.0).height(0.0, 0.0))

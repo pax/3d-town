@@ -437,6 +437,8 @@ Frame: area 2,827.4 m², `a` −67.90°, centroid (−63.56, −378.89). `u` to 
 | Sfantu Gheorghe Cetatea (2).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
 | Sf. Gheorghe - Cetatea și biserica reformată.jpg | NeaAlecu | CC BY-SA 4.0 |
 
+Sections 22 to 31 (brief 132) had the numbers 20 to 29 on their branch: the comments in `towns/sinaia`, `towns/alba-iulia` and `towns/constanta-port` still use those.
+
 ## 22. Brief 132: Castelul Peleș (`castelul_peles`, way/1454368027), Sinaia
 
 Brief 132, 2026-12-24. All models of this brief use `composed`; no new Python. Each entry has `outline` = the building outline of the OSM group, so that all its parts go away with it.

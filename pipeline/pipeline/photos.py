@@ -233,22 +233,23 @@ class Demo:
     building polygons (same frame); `named`: [(fid, x, north)] of the named buildings of the old town. All inputs are sorted here,
     so that the result depends only on the release and the key."""
 
-    def __init__(self, streets, outlines, named, half, radius_m=700.0):
+    def __init__(self, streets, outlines, named, half, radius_m=700.0, centre=(0.0, 0.0), points_half=None):
         import shapely
         from shapely.geometry import Point
         from shapely.ops import unary_union
         from shapely.prepared import prep
         self.half = half
+        (cx, cy), ph = centre, points_half or half      # brief 131: `detail` puts the invented positions in the town of a wider scene
         self.built = prep(unary_union([o.buffer(1.5) for o in outlines])) if outlines else None
         pts = []
         for line in streets:
             n = max(int(line.length // DEMO_STEP_M), 1)
             for i in range(n + 1):
                 q = line.interpolate(min(i * DEMO_STEP_M, line.length))
-                if abs(q.x) <= half - 5 and abs(q.y) <= half - 5 and not (self.built and self.built.contains(Point(q.x, q.y))):
+                if abs(q.x - cx) <= ph - 5 and abs(q.y - cy) <= ph - 5 and not (self.built and self.built.contains(Point(q.x, q.y))):
                     pts.append((round(q.x, 1), round(q.y, 1)))
         self.points = sorted(set(pts))
-        self.named = sorted((n for n in named if math.hypot(n[1], n[2]) <= radius_m), key=lambda n: n[0])
+        self.named = sorted((n for n in named if math.hypot(n[1] - cx, n[2] - cy) <= radius_m), key=lambda n: n[0])
 
     def camera_for(self, key, sub, toward=None):
         """A street point 25 to 80 m from the subject `(x, north)`, or None. `toward`: a bearing; points within 35 degrees of the line to the subject
@@ -551,11 +552,11 @@ def log_report(rep):
 
 # ---- files -----------------------------------------------------------------------------------------------------------
 
-def read_local(town_dir):
+def read_local(town_dir, overrides="overrides"):
     """(photo-places dict, photo-cameras dict) of `towns/<id>/overrides/`; a file that is absent gives {}."""
     import csv
     import yaml
-    ov = Path(town_dir) / "overrides"
+    ov = Path(town_dir) / overrides
     pp = ov / "photo-places.yaml"
     places = (yaml.safe_load(pp.read_text(encoding="utf-8")) or {}) if pp.exists() else {}
     cams = {}
@@ -597,7 +598,9 @@ def demo_from_release(cfg, manifest, bj, half):
             streets.append(LineString([raw["xy"][r] for r in refs]))
     outlines = [g for _id, tg, g, _src in raw["polys"] if tg.get("building") and not g.is_empty]
     named = [(int(fid), r["centroid"][0], -r["centroid"][1]) for fid, r in bj["buildings"].items() if r.get("name") and r.get("kind") != "context"]
-    return Demo(streets, outlines, named, half)
+    from .build import detail_box
+    det = detail_box(cfg, fwd, e0, n0)
+    return Demo(streets, outlines, named, half, **({"centre": (det["dx"], det["dy"]), "points_half": det["half"]} if det else {}))
 
 
 def photos_text(doc):
@@ -647,7 +650,7 @@ def run(town_yaml, out=None, repo=None):
 
     scene = Scene(bj, terrain, to_local, half)
     inv, places, release, _stamp = pinned_catalogue()
-    lp, lc = read_local(town_yaml.resolve().parent)
+    lp, lc = read_local(town_yaml.resolve().parent, cfg.get("overrides", "overrides"))
     demo = demo_from_release(cfg, manifest, bj, half) if cfg["photos"].get("demo_positions") else None
     doc, rep = build_photos(cfg, inv, places, lp, lc, scene, demo)
     log_report(rep)
