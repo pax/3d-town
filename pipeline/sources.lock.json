@@ -63,6 +63,14 @@
     "sha256": "24b51fbeb6bfa747e7c8438a58d60e6af891218fdc1e15829c93c85a2251b026",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E025_00_DEM/Copernicus_DSM_COG_10_N45_00_E025_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N45_00_E026_00_DEM.tif": {
+    "bytes": 43584684,
+    "date": "2026-12-25",
+    "last_modified": "Mon, 09 May 2022 14:24:59 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "1c98dc7d7ac47e9bf2eac85467e7ef8b3ac43d973759ef40982a5ec45c71e6aa",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N45_00_E026_00_DEM/Copernicus_DSM_COG_10_N45_00_E026_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N45_00_E027_00_DEM.tif": {
     "bytes": 45518380,
     "date": "2026-12-23",
@@ -393,6 +401,21 @@
       45.337612,
       25.564197,
       45.512256
+    ]
+  },
+  "gedtm30_buzau_window.tif": {
+    "bytes": 11650,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "831593cb0148a93e449afd03f51bc4520b7253022f69514c3c5a2a6090e70e85",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      26.802251,
+      45.139419,
+      26.832155,
+      45.160579
     ]
   },
   "gedtm30_calbor_window.tif": {
@@ -3175,6 +3198,78 @@
       4000
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=551264.50,455873.00,553264.50,457873.00&bboxSR=3844&imageSR=3844&size=4000,4000&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-buzau-p0_0.png": {
+    "bbox_epsg3844": [
+      641942.0,
+      407199.5,
+      642992.0,
+      408249.5
+    ],
+    "bytes": 8589359,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "b6090e36d4ab592ac907b25860b8776a93ab5a6b5d867dcc330d2666b43261d8",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=641942.00,407199.50,642992.00,408249.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-buzau-p0_1.png": {
+    "bbox_epsg3844": [
+      642992.0,
+      407199.5,
+      644042.0,
+      408249.5
+    ],
+    "bytes": 8556941,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "8cc07d8dc5f71f1af770f10759caf5a3c3acd8886987e7cd6ca2e9e6fb7421dc",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=642992.00,407199.50,644042.00,408249.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-buzau-p1_0.png": {
+    "bbox_epsg3844": [
+      641942.0,
+      406149.5,
+      642992.0,
+      407199.5
+    ],
+    "bytes": 8208539,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "068db0bb5c2a43e5b789b037fc13ea9c53444af9da899491c4d4ce51d1e4daf2",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=641942.00,406149.50,642992.00,407199.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-buzau-p1_1.png": {
+    "bbox_epsg3844": [
+      642992.0,
+      406149.5,
+      644042.0,
+      407199.5
+    ],
+    "bytes": 8542901,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "2d23df0759956c4796a219a9f2272a354bb55b4b7a8f562604dc1f5a27101b1e",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=642992.00,406149.50,644042.00,407199.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-calbor-p0_0.png": {
     "bbox_epsg3844": [

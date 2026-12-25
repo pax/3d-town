@@ -1,0 +1,26 @@
+id: buzau
+name: Buzău
+# South-west of Piața Dacia: the window holds the Palatul Comunal, the bishopric, the station, the theatre and the museum (report 141).
+centre: {lon: 26.81720, lat: 45.15000}
+size_m: 2000         # 5 x 5 tiles of 400 m: the engine needs an odd number of tiles (report 126)
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: false        # natural=wood and landuse=forest cover 0.01 % of the window (measured, report 141)
+eubucco_region: RO22
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks north-north-east over Piața Dacia: the front of the Palatul Comunal and its tower (e2e needs bearing 30 with a target).
+home_camera: {bearing: 30, tilt: 40, zoom: 2.0, target: [200, -480]}
+thumb_camera: {bearing: 12, tilt: 25, zoom: 9.0, cx: 250, cz: -405}   # the Palatul Comunal from Piața Dacia
+views:
+  - {id: dacia, name: "Piața Dacia", bearing: 30, tilt: 35, zoom: 4.0, cx: 245, cz: -380}
+  - {id: palat, name: "Palatul Comunal", bearing: 0, tilt: 25, zoom: 9.0, cx: 255, cz: -410}
+  - {id: episcopie, name: "Episcopia Buzăului", bearing: 20, tilt: 35, zoom: 4.0, cx: 190, cz: -820}
+  - {id: gara, name: "Gara", bearing: 30, tilt: 40, zoom: 3.5, cx: 690, cz: 760}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 88.4 %, under 90 % (measured, report 141)
+eubucco_fill: true       # 12.0 % of the EUBUCCO area in the window has no OSM building (measured, report 141)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral, ground_px_m: 0.625}   # ground_px_m: 3200 px in place of 4000, so that the whole scene stays under 12 MB (report 141)
