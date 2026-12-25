@@ -70,7 +70,10 @@ export function chooseBuilding(town) {
   }
   const buildings = entries.filter(([, b]) => b.kind === 'building' && !b.parent);   // a piece of a group has its own checks (brief 28)
   const pool = buildings.some(([, b]) => b.osm) ? buildings.filter(([, b]) => b.osm) : buildings;   // the OSM link checks need an OSM reference
-  pool.sort((a, b) => Math.hypot(...a[1].centroid) - Math.hypot(...b[1].centroid));
+  // nearest to the point that the scene opens on (brief 136: in a wide scene the origin can be far off the screen)
+  const [tx, tz] = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8')).home_camera?.target ?? [0, 0];
+  const d = ([, b]) => Math.hypot(b.centroid[0] - tx, b.centroid[1] - tz);
+  pool.sort((a, b) => d(a) - d(b));
   // a stable click: no other building (of any kind) within ISOLATION_M of the centroid, and no taller one within SHADOW_M that could
   // stand in front of it (Sibiu failed on a 19 m building in the line of sight of a lower one 25 m away)
   const clear = ([k, b]) => !entries.some(([k2, b2]) => k2 !== k && (Math.hypot(b2.centroid[0] - b.centroid[0], b2.centroid[1] - b.centroid[1]) < ISOLATION_M

@@ -17,9 +17,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); o
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
 #join-still { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; transition: opacity .2s; }
 html.joining #loading { display: none; }
+html.joining #labels { visibility: hidden; } /* brief 136: no names of the new scene over the picture of the old one */
 /* A change of the open scene: the still covers the map, so say that the scene loads. A fast change ends before the message shows. */
 #join-wait { display: none; position: fixed; white-space: nowrap; left: 50%; top: max(var(--gap), env(safe-area-inset-top)); translate: -50% 0; z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 4px rgba(0,0,0,.15); font-size: 15px; pointer-events: none; }
-@media (max-width: 700px) { #join-wait { left: var(--gap); top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); translate: none; } } /* under the place name */
+@media (max-width: 700px) { #join-wait { left: var(--gap); top: calc(max(var(--gap), env(safe-area-inset-top)) + 84px); translate: none; } } /* under the place name and its links */
 html.joining #join-wait, html.photo-wait #join-wait { display: block; animation: join-wait .2s .6s both; }
 html.joining #join-wait span + span, html:not(.joining) #join-wait span:first-child { display: none; }
 #join-wait::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: join-spin .8s linear infinite; }
