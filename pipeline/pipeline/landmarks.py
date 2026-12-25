@@ -1445,11 +1445,12 @@ def build_line_model(key, cfg, line, terrain):
     return model
 
 
-def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None, origin=(0.0, 0.0)):
+def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None, origin=(0.0, 0.0), areas=()):
     """Replace the generated volumes of the landmarks by their models.
 
     `items`: list of (osm id, polygon) for outlines and parts, local metres. `lines`: {osm id: LineString} for landmarks
     with `anchor: line` (they replace nothing). `walls`: {osm id: LineString} of the `barrier=wall` ways (brief 75). Return the new building list.
+    `areas`: (osm id, polygon) of every OSM area. An entry with `area_outline: true` stands on an area that is no building (brief 139).
     A town without a landmarks file builds as before.
     """
     cfg = load_landmarks(path)
@@ -1460,6 +1461,11 @@ def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None, ori
         if osm not in polys or p.area > polys[osm].area:
             polys[osm] = p
     out, models = list(buildings), []
+    wanted = {P[k] for P in cfg.values() if isinstance(P, dict) and P.get("area_outline") for k in ("outline", "frame_part")} - set(polys)
+    if wanted:
+        for osm, p in areas:
+            if osm in wanted:
+                polys[osm] = max(getattr(p, "geoms", [p]), key=lambda q: q.area)
     keys = [k for k in cfg if isinstance(cfg[k], dict) and "outline" in cfg[k]]
     for key in keys:
         P = cfg[key]

@@ -760,3 +760,53 @@ Frame: area 4,621.6 m², `a` −29.93°, centroid (285.52, −29.57). `u` to bea
 | Halele Centrale, Ploiești (1).JPG | Razvan Socol | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre parc.jpg | Georgiad | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre primarie.jpg | Georgiad | CC BY-SA 3.0 ro |
+
+## 35. Brief 139: Yogyakarta (2026-12-25)
+
+Method: as section 1. All models are `composed` parameter sets. A joglo is a `mansard` skirt with a steeper `hip` on it. A tajug is a stack of `mansard` skirts with a `spire`. So `composed` needs no new piece type.
+There is no orthophoto of Yogyakarta. Plans come from OSM only. Heights are pixel ratios of the photos against an assumed or OSM width: about ±20 %.
+All floors are `centroid`. Frames are in EPSG:32749 about the town centre.
+
+One engine change: an entry with `area_outline: true` stands on an OSM area that is no building (the Tugu island, the Taman Sari complex, the Vredeburg rampart). `apply_landmarks` then takes the outline from all OSM areas.
+
+| Entry | OSM outline | Plan | Heights | Assumed |
+|---|---|---|---|---|
+| `tugu_pal_putih` | way/557935922 | island of 14 m; the pieces are turned to the streets | 15 m total (published), stages in proportion from three photos | turn angle of the square, the railing |
+| `bangsal_pagelaran` | way/337341514 | the U-shaped outline, front to the north | eave 6.2, roof 11.6, gable 12 m, from two photos | the two rear wings, the post grid |
+| `taman_sari` | way/549662633 (suppresses way/610107730, the tower range) | pools from OSM; walls, tower range and two gate pavilions | walls 5.4, tower 14.6 m, from three views towards the tower | wall positions (±2 m), the north and south walls seen from outside, the pool basins |
+| `benteng_vredeburg` | way/1266553557 (suppresses way/1266553553) | rampart and four bastions on the OSM ring; gate house west | rampart 5.5, gate house 12 m, from five photos | bastion tops flat; the other sides of the rampart look like the front |
+| `balairung_ugm` | relation/2617237 | the OSM ring of four wings and the hall | eave 13, ridge 18, hall 19.5 m, from one front and two courtyard photos | the loggia is on the northern protrusion; the south front; window and column counts |
+| `masjid_gedhe` | way/611384911 (suppresses the serambi way/1086011409) | tajug of three tiers, serambi, gate porch with the clock | finial 21 m, serambi ridge 9.2 m, from three photos | rear and side walls |
+| `stasiun_yogyakarta` | way/292847500 | art deco front at the east end of the 66 m body, barrel roof | front gable 15 m (OSM `height` 15), from three front photos | the side walls and the roof lantern |
+
+Not modelled, because Wikimedia Commons gave no photos from two sides within the 80 requests (78 used): Bangsal Kencana (one exterior view), Bangsal Siti Hinggil (front only), Gedung Agung (front only), the Gapura Agung gate of Taman Sari (no photo).
+The platform hall way/683479758 of the station stays a generated building.
+
+Photos (Wikimedia Commons, for measurement only, not committed; 16 MB, generic client name):
+
+| File | Author | Licence |
+|---|---|---|
+| Jogja - Tugu Monument (2025) - img 01.jpg | Chainwit. | CC BY 4.0 |
+| Jogja - Tugu Monument (2025) - img 03.jpg | Chainwit. | CC BY 4.0 |
+| Tugu Jogja.jpg | Zen Artwork | CC BY-SA 4.0 |
+| Bangsal Pagelaran of the Kraton of Yogyakarta.jpg | xiquinhosilva | CC BY 2.0 |
+| Kraton Yogyakarta Pagelaran.jpg | Gunawan Kartapranata | CC BY-SA 3.0 |
+| Kraton of Yogyakarta 02.jpg | Christophe95 | CC BY-SA 4.0 |
+| Kraton of Yogyakarta 2017-08-01 (1).jpg | Panina Manina | CC BY-SA 4.0 |
+| Central area (Umbul Pasiraman) of Taman Sari Jogja (2025) - img 01.jpg | Chainwit. | CC BY 4.0 |
+| Central area (Umbul Pasiraman) of Taman Sari Jogja (2025) - img 02.jpg | Chainwit. | CC BY 4.0 |
+| Central area (Umbul Pasiraman) of Taman Sari Jogja (2025) - img 05.jpg | Chainwit. | CC BY 4.0 |
+| Bagian Dalam Benteng Vredeburg.jpg | Fhikri Latifi | CC0 |
+| Sudut Sisi Luar Benteng Vredeburg.jpg | Fhikri Latifi | CC0 |
+| Gerbang Vredeburg.jpg | Fhikri Latifi | CC0 |
+| Museum Benteng Vredeburg.jpg | PenaTulip | CC0 |
+| Fort Vredeburg, Yogyakarta, Indonesia.JPG | Pras | CC BY-SA 3.0 |
+| Gedung Pusat Universitas Gadjah Mada (2).jpg | Risanprasetyo/Febri Ady Prasetyo | CC BY-SA 4.0 |
+| Gadjah Mada University Central Building.jpg | Perpustakaan Digital Budaya Indonesia File conversion Fandy Aprianto Rohman and Erlyndita Setyawardani | Public domain |
+| Gedung Pusat (Rektorat) UGM.jpg | Lusia Komala Widiastuti | CC0 |
+| Jogja - Mesjid Gedhe Kauman Karaton Ngayogyakarta Hadiningrat (2025) - img 13.jpg | Chainwit. | CC BY 4.0 |
+| Jogja - Mesjid Gedhe Kauman Karaton Ngayogyakarta Hadiningrat (2025) - img 33.jpg | Chainwit. | CC BY 4.0 |
+| Jogja - Mesjid Gedhe Kauman Karaton Ngayogyakarta Hadiningrat (2025) - img 25.jpg | Chainwit. | CC BY 4.0 |
+| Stasiun Tugu 2020.jpg | Alqhaderi Aliffianiko | CC BY-SA 4.0 |
+| Stasiun Tugu 2024.jpg | RaFaDa20631 | CC BY-SA 4.0 |
+| Stasiun Tugu 2017.jpg | Alqhaderi Aliffianiko | CC BY-SA 4.0 |

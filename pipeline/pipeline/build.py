@@ -474,7 +474,8 @@ def _build_town(town_yaml, out_dir, cfg):
     stable = list(buildings)
 
     buildings = apply_landmarks(ov_dir / "landmarks.yaml", buildings,
-                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"], origin=(ox, oy))
+                                [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"], origin=(ox, oy),
+                                areas=((o, g) for o, _, g, _ in raw["polys"]))
 
     buildings = add_sign(ov_dir / "landmarks.yaml", buildings, feats["points"], terrain)
     buildings = add_meshes(meshes, buildings, elevation0)
