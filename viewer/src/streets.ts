@@ -1,8 +1,9 @@
 // Brief 143, contract v2.63: the street names on the map (HTML text in a layer of its own) and the line of a searched street.
-import { Group, type Mesh, type OrthographicCamera, type Scene, Vector3 } from 'three';
+import { Group, type Mesh, type OrthographicCamera, type Scene, Vector3, type WebGLRenderer } from 'three';
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
+import { KINDS, renderMask } from './street-mask';
 import { TriIndex } from './tri-index';
 import { GAP_PX, MAX_MPP, REPEAT_PX, arcs, locate, maxNames, overlaps, readable, straightRun, tries, type Box, type Street, type StreetsFile } from './street-choose';
 import type { Manifest } from './types';
@@ -19,6 +20,7 @@ interface Line { p: Float32Array; cum: Float64Array; y: Float32Array | null; box
 interface Placed { street: number; line: number; s: number; at: Vector3; a: Vector3; b: Vector3; w: number; h: number; angle: number; el: HTMLElement }
 
 export interface StreetOpts {
+  renderer: WebGLRenderer;
   scene: Scene;
   host: HTMLElement;
   manifest: Manifest;
@@ -400,8 +402,32 @@ export function createStreets(o: StreetOpts) {
     return { box, y: heightIn(o.ground(), (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, o.yRange[0]) };
   }
 
+  /** For measurements: the share of each shown name's box that lies over a drawn object, by kind (brief 146). */
+  function cover(): { name: string; class: number; share: number; kinds: Record<string, number> }[] {
+    const [vw, vh] = o.size();
+    const mask = renderMask(o.renderer, o.scene, o.camera(), vw, vh, 1);
+    const to = projector();
+    return placed.filter((p) => p.el.style.visibility !== 'hidden').map((p) => {
+      const [x, y] = to(p.at.x, p.at.y, p.at.z);
+      const a = (p.angle * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
+      const hits = new Array<number>(KINDS.length).fill(0);
+      let n = 0;
+      for (let v = -p.h / 2 + 0.5; v < p.h / 2; v++) {
+        for (let u = -p.w / 2 + 0.5; u < p.w / 2; u++) {
+          const px = Math.floor(x + u * cos - v * sin), py = Math.floor(y + u * sin + v * cos);
+          if (px < 0 || py < 0 || px >= mask.w || py >= mask.h) continue;
+          n++;
+          hits[mask.data[py * mask.w + px]!]!++;
+        }
+      }
+      const kinds = Object.fromEntries(KINDS.slice(1).map((k, i) => [k, n ? hits[i + 1]! / n : 0]));
+      return { name: streets[p.street]!.name, class: streets[p.street]!.class, share: n ? (n - hits[0]!) / n : 0, kinds };
+    });
+  }
+
   return {
     has: !!file,
+    cover,
     load,
     frame,
     soon,

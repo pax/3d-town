@@ -496,6 +496,7 @@ async function start(): Promise<void> {
     return r.width && r.height ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, angle: 0 }] : [];
   });
   const streets = createStreets({
+    renderer,
     scene,
     host: streetHost,
     manifest: town.manifest,
@@ -2149,7 +2150,7 @@ async function start(): Promise<void> {
     firstFrame,
     state: currentState,
     select,
-    streets: { shown: streets.shown, stats: streets.stats, marked: streets.marked, count: () => streets.list().length, choose: streets.choose, frame: streets.frame },
+    streets: { shown: streets.shown, stats: streets.stats, marked: streets.marked, count: () => streets.list().length, choose: streets.choose, frame: streets.frame, cover: streets.cover },
     /** Time `n` picks (raycast and id lookup, no selection) at a screen point. Returns milliseconds for each. */
     timePicks(x: number, y: number, n: number): number[] {
       const out: number[] = [];
