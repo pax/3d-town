@@ -3,23 +3,27 @@ import { Group, type Mesh, type OrthographicCamera, type Scene, Vector3, type We
 import { Line2 } from 'three/examples/jsm/lines/Line2.js';
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { KINDS, renderMask, type Mask } from './street-mask';
+import { kindOfNode, renderMask, type Mask } from './street-mask';
 import { TriIndex } from './tri-index';
-import { GAP_PX, MAX_COVER, MAX_MPP, REPEAT_PX, arcs, coverShare, locate, maxNames, overlaps, readable, straightRun, tries, type Box, type Street, type StreetsFile } from './street-choose';
+import { BAND, CHOICE, GAP_PX, MAX_MPP, REPEAT_PX, arcs, bandCover, coverScore, fits, locate, pointAt, maxNames, overlaps, readable, straightRun, tries, type Box, type Street, type StreetsFile } from './street-choose';
 import type { Manifest } from './types';
 
 const STEP_M = 20; // a longer segment gets points between its ends, so that a street follows the ground
 const LIFT_M = 0.5; // the anchor of a name, above the ground
 const HIGHLIGHT_MS = 6000;
-/** A name that does not fit at its size is tried smaller. */
-const SMALL_PX = 10;
+/** A name that does not fit at its size is tried smaller. Not below: 10 px is too small to read. */
+const SMALLER_PX = [12, 11];
+/** A place this far over the limits on the screen line is not looked at again. */
+const ROUGH = { hard: 0.3, tree: 0.6, run: 0, column: 0, mid: 0 };
+/** A bridge carries the street when its deck does not reach this far to the sides of it. */
+const DECK_SIDE_M = 18;
 /** Mask pixels for one screen pixel. */
 const MASK_SCALE = 0.5;
 const FONT_PX: Record<Street['class'], number> = { 1: 14, 2: 13, 3: 12 };
 
 interface Line { p: Float32Array; cum: Float64Array; y: Float32Array | null; box: [number, number, number, number] }
 /** A name on the map: the street, its line, the place (metres along the line), and the three world points that position it. */
-interface Placed { street: number; line: number; s: number; at: Vector3; a: Vector3; b: Vector3; w: number; h: number; px: number; angle: number; el: HTMLElement }
+interface Placed { street: number; line: number; s: number; at: Vector3; a: Vector3; b: Vector3; w: number; h: number; px: number; angle: number; deck: boolean; score: number; el: HTMLElement }
 
 export interface StreetOpts {
   renderer: WebGLRenderer;
@@ -107,13 +111,33 @@ export function createStreets(o: StreetOpts) {
     for (let i = 0; i < y.length; i++) y[i] = last = heightIn(ground, line.p[2 * i]!, line.p[2 * i + 1]!, last);
     return (line.y = y);
   }
-  /** The world point at `s` metres along a line, on the given terrain. */
-  function worldAt(line: Line, s: number, terrain: Mesh[]): Vector3 {
+  /** The bridge decks that are drawn now. */
+  function decksNow(): Mesh[] {
+    const out: Mesh[] = [];
+    o.scene.traverseVisible((m) => {
+      const name = m.name || m.parent?.name || '';
+      if ((m as Mesh).isMesh && kindOfNode(name) === 5 && name !== 'piers' && name !== 'breakwaters') out.push(m as Mesh);
+    });
+    return out;
+  }
+  /** The height of the deck that carries the line at (x, z), or -Infinity: a bridge that only crosses the street reaches far to its sides. */
+  function deckAt(line: Line, s: number, x: number, z: number, decks: Mesh[]): number {
+    const y = heightIn(decks, x, z, -Infinity);
+    if (y === -Infinity) return y;
+    const [i] = locate(line.cum, s);
+    const dx = line.p[2 * i + 2]! - line.p[2 * i]!, dz = line.p[2 * i + 3]! - line.p[2 * i + 1]!;
+    const k = DECK_SIDE_M / (Math.hypot(dx, dz) || 1);
+    const beside = [1, -1].some((side) => heightIn(decks, x - side * dz * k, z + side * dx * k, -Infinity) !== -Infinity);
+    return beside ? -Infinity : y;
+  }
+  /** The world point at `s` metres along a line, on the given terrain or on the bridge that carries it. */
+  function worldAt(line: Line, s: number, terrain: Mesh[], decks: Mesh[]): Vector3 {
     const [i, t] = locate(line.cum, s);
     const x = line.p[2 * i]! + (line.p[2 * i + 2]! - line.p[2 * i]!) * t;
     const z = line.p[2 * i + 1]! + (line.p[2 * i + 3]! - line.p[2 * i + 1]!) * t;
     const y = heights(line);
-    return new Vector3(x, heightIn(terrain, x, z, y[i]! + (y[i + 1]! - y[i]!) * t) + LIFT_M, z);
+    const ground = heightIn(terrain, x, z, y[i]! + (y[i + 1]! - y[i]!) * t);
+    return new Vector3(x, Math.max(ground, deckAt(line, s, x, z, decks)) + LIFT_M, z);
   }
 
   // ---- projection (orthographic: a linear map from the world to the screen) ----
@@ -156,8 +180,20 @@ export function createStreets(o: StreetOpts) {
     return w;
   }
 
+  /** The start and the end of each word of a name, in pixels from the start of the text. */
+  function wordSpans(name: string, px: number): [number, number][] {
+    const all = textWidth(name, px) - 4;
+    let at = 0;
+    return name.split(' ').map((word) => {
+      const w = textWidth(word, px) - 4;
+      const span: [number, number] = [at, Math.min(all, at + w)];
+      at += w + px * 0.27;
+      return span;
+    });
+  }
+
   /** A candidate at `s` metres along a line, or null when it does not fit there. */
-  function candidate(street: number, li: number, s: number, size: number, screen: Float64Array, cum: Float64Array, taken: Box[], terrain: Mesh[], mask: () => Mask, to: ReturnType<typeof projector>): Omit<Placed, 'el'> | null {
+  function candidate(street: number, li: number, s: number, size: number, screen: Float64Array, cum: Float64Array, taken: Box[], terrain: Mesh[], decks: Mesh[], mask: () => Mask, to: ReturnType<typeof projector>): Omit<Placed, 'el'> | null {
     const line = lines[street]![li]!;
     const w = textWidth(streets[street]!.name, size);
     const h = size + 4;
@@ -168,23 +204,41 @@ export function createStreets(o: StreetOpts) {
     if (!run) return no('short');
     const [vw, vh] = o.size();
     if (run.some(([x, y]) => x < 2 || y < 2 || x > vw - 2 || y > vh - 2)) return no('off');
+    // first on the screen line, with room to spare: the exact heights are read only for a place that can pass
+    const spans = wordSpans(streets[street]!.name, size);
+    const [mx, my] = pointAt(screen, cum, px);
+    const flat: Box = { x: (mx + (run[0][0] + run[1][0]) / 2) / 2, y: (my + (run[0][1] + run[1][1]) / 2) / 2, w: w - 4, h: BAND * size, angle: readable(run[1][0] - run[0][0], run[1][1] - run[0][1]) };
+    if (taken.some((q) => overlaps({ ...flat, h }, q, GAP_PX / 2))) return no('taken');
+    const rough = bandCover(mask(), flat, [], true, CHOICE, ROUGH);
+    if (rough.hard > ROUGH.hard || rough.tree > ROUGH.tree) return no('hidden');
     // the ends of the text, back in metres along the line
     const metres = (q: number): number => {
       const [j, u] = locate(cum, q);
       return line.cum[j]! + (line.cum[j + 1]! - line.cum[j]!) * u;
     };
     const s0 = metres(px - w / 2), s1 = metres(px + w / 2);
-    const at = worldAt(line, s, terrain);
-    const a = worldAt(line, s0, terrain);
-    const b = worldAt(line, s1, terrain);
+    const at = worldAt(line, s, terrain, decks);
+    const a = worldAt(line, s0, terrain, decks);
+    const b = worldAt(line, s1, terrain, decks);
     const [ax, ay] = to(a.x, a.y, a.z);
     const [bx, by] = to(b.x, b.y, b.z);
     const [x, y] = to(at.x, at.y, at.z);
     const angle = readable(bx - ax, by - ay);
     const box: Box = { x, y, w, h, angle };
     if (taken.some((q) => overlaps(box, q, GAP_PX))) return no('taken');
-    if (coverShare(mask(), box) > MAX_COVER) return no('hidden');
-    return { street, line: li, s, at, a, b, w, h, px: size, angle };
+    const band: Box = { x, y, w: w - 4, h: BAND * size, angle };
+    let cover = bandCover(mask(), band, spans, false, CHOICE, CHOICE);
+    let deck = false;
+    // a bridge that carries the street is its ground (read only when a bridge is in the way)
+    if (!fits(cover, size, CHOICE) && decks.length) {
+      deck = [s0, s, s1].some((q) => {
+        const p = worldAt(line, q, terrain, []);
+        return deckAt(line, q, p.x, p.z, decks) !== -Infinity;
+      });
+      if (deck) cover = bandCover(mask(), band, spans, true, CHOICE, CHOICE);
+    }
+    if (!fits(cover, size, CHOICE)) return no('hidden');
+    return { street, line: li, s, at, a, b, w, h, px: size, angle, deck, score: coverScore(cover) };
   }
 
   /** Choose the names for the view. The names of the last choice stay where they still fit. */
@@ -197,6 +251,7 @@ export function createStreets(o: StreetOpts) {
     const [vw, vh] = o.size();
     const max = maxNames(vw, vh);
     const terrain = o.terrain();
+    const decks = decksNow();
     let drawn: Mask | null = null; // rendered when the first name needs it
     const mask = (): Mask => (drawn ??= renderMask(o.renderer, o.scene, o.camera(), vw, vh, MASK_SCALE));
     const taken = o.obstacles();
@@ -233,30 +288,41 @@ export function createStreets(o: StreetOpts) {
       return list;
     };
 
-    const add = (c: Omit<Placed, 'el'> | null, el?: HTMLElement): boolean => {
-      if (!c || next.length >= max) return false;
+    /** True when the same name is near the place already. */
+    const repeats = (c: Omit<Placed, 'el'>): boolean => {
       const name = streets[c.street]!.name;
       const [x, y] = to(c.at.x, c.at.y, c.at.z);
-      if (names.some((n) => n.name === name && Math.hypot(n.x - x, n.y - y) < REPEAT_PX)) return false;
-      names.push({ name, x, y });
+      return names.some((n) => n.name === name && Math.hypot(n.x - x, n.y - y) < REPEAT_PX);
+    };
+    const add = (c: Omit<Placed, 'el'> | null, el?: HTMLElement): boolean => {
+      if (!c || next.length >= max || repeats(c)) return false;
+      const [x, y] = to(c.at.x, c.at.y, c.at.z);
+      names.push({ name: streets[c.street]!.name, x, y });
       taken.push({ x, y, w: c.w, h: c.h, angle: c.angle });
       const label = el ?? makeLabel(c.street);
       label.style.fontSize = c.px === FONT_PX[streets[c.street]!.class] ? '' : `${c.px}px`;
       next.push({ ...c, el: label });
       return true;
     };
+    /** The sizes of a class: its own, then the smaller ones. */
+    const sizes = (cls: Street['class']): number[] => [FONT_PX[cls], ...SMALLER_PX.filter((px) => px < FONT_PX[cls])];
     const fit = (street: number): void => {
-      // each place on the street at the size of its class, then each place with small letters
-      for (const size of [FONT_PX[streets[street]!.class], SMALL_PX]) {
+      if (next.length >= max) return;
+      // the largest size that fits somewhere on the street, at the place with the least cover
+      for (const size of sizes(streets[street]!.class)) {
+        let best: Omit<Placed, 'el'> | null = null;
         for (const v of seen(street)) {
           const line = lines[street]![v.li]!;
           for (const px of tries(v.from, v.till, textWidth(streets[street]!.name, size))) {
-            if (next.length >= max) return;
             const [j, u] = locate(v.cum, px);
             const s = line.cum[j]! + (line.cum[j + 1]! - line.cum[j]!) * u;
-            if (add(candidate(street, v.li, s, size, v.screen, v.cum, taken, terrain, mask, to))) return;
+            const c = candidate(street, v.li, s, size, v.screen, v.cum, taken, terrain, decks, mask, to);
+            if (c && (!best || c.score < best.score) && !repeats(c)) best = c;
+            if (best?.score === 0) break;
           }
+          if (best?.score === 0) break;
         }
+        if (add(best)) return;
       }
     };
 
@@ -268,8 +334,9 @@ export function createStreets(o: StreetOpts) {
         const v = seen(p.street).find((q) => q.li === p.line);
         if (v) {
           // the full size again when it fits
-          const full = FONT_PX[cls];
-          if (!add(candidate(p.street, p.line, p.s, full, v.screen, v.cum, taken, terrain, mask, to), p.el) && p.px !== full) add(candidate(p.street, p.line, p.s, SMALL_PX, v.screen, v.cum, taken, terrain, mask, to), p.el);
+          for (const size of sizes(cls).filter((px) => px >= p.px).concat(sizes(cls).filter((px) => px < p.px))) {
+            if (add(candidate(p.street, p.line, p.s, size, v.screen, v.cum, taken, terrain, decks, mask, to), p.el)) break;
+          }
         }
       }
       const rest = streets
@@ -402,26 +469,17 @@ export function createStreets(o: StreetOpts) {
     return { box, y: heightIn(o.ground(), (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, o.yRange[0]) };
   }
 
-  /** For measurements: the share of each shown name's box that lies over a drawn object, by kind (brief 146). */
-  function cover(): { name: string; class: number; share: number; kinds: Record<string, number> }[] {
+  /** For measurements: what lies over each shown name, over its whole box and over the band of its letters (brief 146). */
+  function cover(): { name: string; class: number; px: number; box: number; hard: number; tree: number; run: number; mid: boolean; fits: boolean }[] {
     const [vw, vh] = o.size();
     const mask = renderMask(o.renderer, o.scene, o.camera(), vw, vh, 1);
     const to = projector();
     return placed.filter((p) => p.el.style.visibility !== 'hidden').map((p) => {
       const [x, y] = to(p.at.x, p.at.y, p.at.z);
-      const a = (p.angle * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
-      const hits = new Array<number>(KINDS.length).fill(0);
-      let n = 0;
-      for (let v = -p.h / 2 + 0.5; v < p.h / 2; v++) {
-        for (let u = -p.w / 2 + 0.5; u < p.w / 2; u++) {
-          const px = Math.floor(x + u * cos - v * sin), py = Math.floor(y + u * sin + v * cos);
-          if (px < 0 || py < 0 || px >= mask.w || py >= mask.h) continue;
-          n++;
-          hits[mask.data[py * mask.w + px]!]!++;
-        }
-      }
-      const kinds = Object.fromEntries(KINDS.slice(1).map((k, i) => [k, n ? hits[i + 1]! / n : 0]));
-      return { name: streets[p.street]!.name, class: streets[p.street]!.class, share: n ? (n - hits[0]!) / n : 0, kinds };
+      const name = streets[p.street]!.name;
+      const whole = bandCover(mask, { x, y, w: p.w, h: p.h, angle: p.angle }, [], false);
+      const band = bandCover(mask, { x, y, w: p.w - 4, h: BAND * p.px, angle: p.angle }, wordSpans(name, p.px), p.deck);
+      return { name, class: streets[p.street]!.class, px: p.px, box: whole.hard + whole.tree, ...band, fits: fits(band, p.px) };
     });
   }
 

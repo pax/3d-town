@@ -2,8 +2,6 @@
 // target, one flat colour for each kind; the street names keep off them.
 import { Color, DoubleSide, type Material, type Mesh, MeshBasicMaterial, type OrthographicCamera, type Plane, type Scene, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
-/** The kinds in the mask; 0 is free ground. */
-export const KINDS = ['ground', 'building', 'landmark', 'tree', 'town wall', 'bridge or pier'] as const;
 
 /** The kind of a drawn layer (node name), 0 for the terrain, -1 for a flat layer or an unknown node. */
 export function kindOfNode(name: string): number {

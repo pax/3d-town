@@ -2250,8 +2250,9 @@ try {
     await settle(page);
     const names = await shown(page);
     check('streets: names show, none upside down', names.length > 0 && names.every((n) => Math.abs(n.angle) <= 95), `${names.length}: ${names.slice(0, 6).map((n) => n.name).join('; ')}`);
-    const covered = await page.evaluate(() => window.__town.streets.cover().filter((n) => n.share > 0.05).map((n) => n.name));
-    check('streets: no name lies on a building, a tree, a wall or a bridge', covered.length === 0, covered.join('; '));
+    // measured at full resolution: the band of the letters is inside the limits
+    const covered = await page.evaluate(() => window.__town.streets.cover().filter((n) => !n.fits).map((n) => n.name));
+    check('streets: no name lies on a roof or a wood', covered.length === 0, covered.join('; '));
     check('streets: a name shows once in 400 px', names.every((a, i) => names.every((b, j) => i === j || a.name !== b.name || Math.hypot(a.x - b.x, a.y - b.y) >= 399)));
     await page.mouse.click(2, 400);
     check('streets: a click removes the mark', !(await page.evaluate(() => window.__town.streets.marked())));

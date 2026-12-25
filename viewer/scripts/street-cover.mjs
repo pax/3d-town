@@ -1,5 +1,5 @@
 // Brief 146: street names over drawn objects. For each place 12 views (four bearings, three tilts, two zooms) with the names on:
-// the share of names with more than 5 % of the letter box over an object, by kind; also the time of the choice.
+// the names, those with more than 5 % of the letter box over an object, those whose band of letters passes the limits, and the time of the choice.
 // Env: TOWNS (comma list), OUT (json file), PICS (folder for a picture of each view), PORT, GL=metal.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -40,15 +40,15 @@ for (const town of towns) {
       i++;
     }
   }
-  const bad = rows.filter((r) => r.share > 0.05);
-  const kinds = {};
-  for (const r of rows) for (const [k, v] of Object.entries(r.kinds)) if (v > 0.05) kinds[k] = (kinds[k] ?? 0) + 1;
-  out[town] = { names: rows.length, covered: bad.length, kinds, over1: rows.filter((r) => r.share > 0.01).length, chooseMs: { median: median(times), max: Math.max(...times) }, errors, rows };
-  console.log(town, 'names', rows.length, 'covered>5%', bad.length, `${((100 * bad.length) / Math.max(1, rows.length)).toFixed(1)}%`, 'byKind', JSON.stringify(kinds), 'choose ms', median(times).toFixed(1), Math.max(...times).toFixed(1), errors.length ? errors : '');
+  const count = (f) => rows.filter(f).length;
+  // the first rule: more than 5 % of the whole box; the second: the band of the letters over the limits, a building under the middle of a word
+  const r = { names: rows.length, box5: count((x) => x.box > 0.05), band: count((x) => !x.fits), roofMid: count((x) => x.mid), small: count((x) => x.px < 12), chooseMs: { median: median(times), max: Math.max(...times) } };
+  out[town] = { ...r, errors, rows };
+  console.log(town, JSON.stringify(r), errors.length ? errors : '');
   await context.close();
 }
-const all = Object.values(out).reduce((a, t) => [a[0] + t.covered, a[1] + t.names], [0, 0]);
-console.log('ALL', all[0], 'of', all[1], `${((100 * all[0]) / Math.max(1, all[1])).toFixed(2)}%`);
+const sum = (k) => Object.values(out).reduce((a, t) => a + t[k], 0);
+console.log('ALL', JSON.stringify(Object.fromEntries(['names', 'box5', 'band', 'roofMid', 'small'].map((k) => [k, sum(k)]))));
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(out, null, 1));
 await browser.close();
 await server.close();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_COVER, MAX_NAMES, arcs, coverShare, maxNames, overlaps, pointAt, readable, straightRun, tries, type Box } from '../src/street-choose';
+import { MAX_HARD, MAX_NAMES, MAX_TREE, arcs, bandCover, coverScore, fits, maxNames, overlaps, pointAt, readable, straightRun, tries, type Box } from '../src/street-choose';
 import { search, streetEntries, makeEntry } from '../src/search';
 import { kindOfNode } from '../src/street-mask';
 
@@ -75,26 +75,54 @@ describe('streets in the search', () => {
 });
 
 describe('a name keeps off the drawn objects (brief 146)', () => {
-  /** A screen of 200 x 100 at half resolution with one object in the rectangle [x0, x1) x [y0, y1) of the screen. */
-  const mask = (x0: number, y0: number, x1: number, y1: number) => {
+  /** A screen of 200 x 100 at half resolution with one object of a kind in the rectangle [x0, x1) x [y0, y1) of the screen. */
+  const mask = (x0: number, y0: number, x1: number, y1: number, kind = 1) => {
     const data = new Uint8Array(100 * 50);
-    for (let y = y0 / 2; y < y1 / 2; y++) for (let x = x0 / 2; x < x1 / 2; x++) data[y * 100 + x] = 1;
+    for (let y = y0 / 2; y < y1 / 2; y++) for (let x = x0 / 2; x < x1 / 2; x++) data[y * 100 + x] = kind;
     return { data, w: 100, h: 50, scale: 0.5 };
   };
-  it('is free when no object lies under its box', () => {
-    expect(coverShare(mask(0, 0, 200, 40), box(100, 50))).toBe(0);
+  /** The band of a text of 100 px at the middle of the screen: 10 px high, from y = 45 to 55. */
+  const band = box(100, 50, 0, 100, 10);
+  it('is free when no object lies under the band, also when the eaves reach the line height', () => {
+    const c = bandCover(mask(0, 0, 200, 44), band);
+    expect(c).toEqual({ hard: 0, tree: 0, run: 0, mid: false });
+    expect(fits(c, 13)).toBe(true);
   });
-  it('sees an object at an edge or a corner of the box, not only on the centre line', () => {
-    expect(coverShare(mask(0, 0, 200, 46), box(100, 50))).toBeGreaterThan(MAX_COVER); // the top quarter
-    expect(coverShare(mask(140, 54, 200, 100), box(100, 50))).toBeGreaterThan(MAX_COVER); // the lower right corner
+  it('takes a short piece of a building, not a long one', () => {
+    expect(fits(bandCover(mask(50, 40, 58, 60), band), 13)).toBe(true); // 8 px: less than a letter
+    const long = bandCover(mask(50, 40, 70, 60), band);
+    expect(long.run).toBeCloseTo(20);
+    expect(fits(long, 13)).toBe(false);
   });
-  it('follows the angle of the box', () => {
-    expect(coverShare(mask(130, 46, 160, 54), box(100, 50))).toBeGreaterThan(MAX_COVER);
-    expect(coverShare(mask(130, 46, 160, 54), box(100, 50, 90))).toBe(0);
+  it('lets a graze at one edge be a share, not a piece', () => {
+    const c = bandCover(mask(0, 0, 200, 48), band);
+    expect(c.run).toBe(0);
+    expect(c.hard).toBeGreaterThan(MAX_HARD);
+    expect(fits(c, 13)).toBe(false);
   });
-  it('counts only the part of the box on the screen', () => {
-    expect(coverShare(mask(0, 0, 60, 100), box(0, 50))).toBe(1);
-    expect(coverShare(mask(0, 0, 0, 0), box(-500, 50))).toBe(0);
+  it('takes no building under the middle of a word', () => {
+    const at = mask(96, 40, 104, 60);
+    expect(bandCover(at, band, [[0, 100]]).mid).toBe(true);
+    expect(bandCover(at, band, [[0, 30], [70, 100]]).mid).toBe(false);
+    expect(bandCover(mask(96, 40, 104, 48), band, [[0, 100]]).mid).toBe(false); // a graze at the top edge
+  });
+  it('takes some tree crowns, not a wood, and ranks a building above a tree', () => {
+    const some = bandCover(mask(50, 40, 80, 60, 3), band);
+    expect(some.tree).toBeCloseTo(0.3);
+    expect(some.tree).toBeLessThan(MAX_TREE);
+    expect(fits(some, 13)).toBe(true);
+    expect(fits(bandCover(mask(0, 0, 200, 100, 3), band), 13)).toBe(false);
+    expect(coverScore(bandCover(mask(50, 40, 58, 60), band))).toBeGreaterThan(coverScore(some));
+  });
+  it('takes the bridge that carries the street as ground', () => {
+    const bridge = mask(0, 0, 200, 100, 5);
+    expect(fits(bandCover(bridge, band), 13)).toBe(false);
+    expect(fits(bandCover(bridge, band, [], true), 13)).toBe(true);
+  });
+  it('follows the angle, and counts only the part on the screen', () => {
+    expect(bandCover(mask(130, 44, 160, 56), band).hard).toBeGreaterThan(MAX_HARD);
+    expect(bandCover(mask(130, 44, 160, 56), box(100, 50, 90, 100, 10)).hard).toBe(0);
+    expect(bandCover(mask(0, 0, 60, 100), box(0, 50, 0, 100, 10)).hard).toBe(1);
   });
   it('knows the drawn layers, and lets the flat ones be', () => {
     expect(['walls', 'roofs', 'ov_0_0', 'ovl_0_0', 'aerial_trees', 'forest_trees', 'walls_city', 'bridges', 'ovb_1_1'].map(kindOfNode)).toEqual([1, 1, 1, 2, 3, 3, 4, 5, 5]);
