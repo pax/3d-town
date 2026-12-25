@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_NAMES, arcs, maxNames, overlaps, pointAt, readable, straightRun, tries, type Box } from '../src/street-choose';
+import { MAX_COVER, MAX_NAMES, arcs, coverShare, maxNames, overlaps, pointAt, readable, straightRun, tries, type Box } from '../src/street-choose';
 import { search, streetEntries, makeEntry } from '../src/search';
+import { kindOfNode } from '../src/street-mask';
 
 const box = (x: number, y: number, angle = 0, w = 100, h = 16): Box => ({ x, y, w, h, angle });
 
@@ -70,5 +71,34 @@ describe('streets in the search', () => {
     expect(subs).toHaveLength(2);
     expect(subs.every((s) => s.startsWith('Stradă · ') && s.includes('km'))).toBe(true);
     expect(new Set(subs).size).toBe(2);
+  });
+});
+
+describe('a name keeps off the drawn objects (brief 146)', () => {
+  /** A screen of 200 x 100 at half resolution with one object in the rectangle [x0, x1) x [y0, y1) of the screen. */
+  const mask = (x0: number, y0: number, x1: number, y1: number) => {
+    const data = new Uint8Array(100 * 50);
+    for (let y = y0 / 2; y < y1 / 2; y++) for (let x = x0 / 2; x < x1 / 2; x++) data[y * 100 + x] = 1;
+    return { data, w: 100, h: 50, scale: 0.5 };
+  };
+  it('is free when no object lies under its box', () => {
+    expect(coverShare(mask(0, 0, 200, 40), box(100, 50))).toBe(0);
+  });
+  it('sees an object at an edge or a corner of the box, not only on the centre line', () => {
+    expect(coverShare(mask(0, 0, 200, 46), box(100, 50))).toBeGreaterThan(MAX_COVER); // the top quarter
+    expect(coverShare(mask(140, 54, 200, 100), box(100, 50))).toBeGreaterThan(MAX_COVER); // the lower right corner
+  });
+  it('follows the angle of the box', () => {
+    expect(coverShare(mask(130, 46, 160, 54), box(100, 50))).toBeGreaterThan(MAX_COVER);
+    expect(coverShare(mask(130, 46, 160, 54), box(100, 50, 90))).toBe(0);
+  });
+  it('counts only the part of the box on the screen', () => {
+    expect(coverShare(mask(0, 0, 60, 100), box(0, 50))).toBe(1);
+    expect(coverShare(mask(0, 0, 0, 0), box(-500, 50))).toBe(0);
+  });
+  it('knows the drawn layers, and lets the flat ones be', () => {
+    expect(['walls', 'roofs', 'ov_0_0', 'ovl_0_0', 'aerial_trees', 'forest_trees', 'walls_city', 'bridges', 'ovb_1_1'].map(kindOfNode)).toEqual([1, 1, 1, 2, 3, 3, 4, 5, 5]);
+    expect(kindOfNode('terrain')).toBe(0);
+    for (const n of ['roads', 'green', 'water', 'ovs_0_0', 'forest', 'rails', '']) expect(kindOfNode(n)).toBe(-1);
   });
 });

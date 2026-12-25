@@ -2250,6 +2250,8 @@ try {
     await settle(page);
     const names = await shown(page);
     check('streets: names show, none upside down', names.length > 0 && names.every((n) => Math.abs(n.angle) <= 95), `${names.length}: ${names.slice(0, 6).map((n) => n.name).join('; ')}`);
+    const covered = await page.evaluate(() => window.__town.streets.cover().filter((n) => n.share > 0.05).map((n) => n.name));
+    check('streets: no name lies on a building, a tree, a wall or a bridge', covered.length === 0, covered.join('; '));
     check('streets: a name shows once in 400 px', names.every((a, i) => names.every((b, j) => i === j || a.name !== b.name || Math.hypot(a.x - b.x, a.y - b.y) >= 399)));
     await page.mouse.click(2, 400);
     check('streets: a click removes the mark', !(await page.evaluate(() => window.__town.streets.marked())));
@@ -2262,6 +2264,14 @@ try {
     const after = await shown(page);
     const kept = before.filter((b) => after.some((a) => a.name === b.name));
     check('streets: a small pan keeps most names', before.length === 0 || kept.length >= before.length * 0.5, `${kept.length} of ${before.length}`);
+    // a turn takes the names away until the view rests (brief 146)
+    const turned = await page.evaluate(() => new Promise((r) => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
+      requestAnimationFrame(() => requestAnimationFrame(() => r({ away: document.getElementById('street-names').classList.contains('turned'), shown: window.__town.streets.shown().length })));
+    }));
+    check('streets: the names are away while the camera turns', turned.away && turned.shown === 0, JSON.stringify(turned));
+    await settle(page);
+    check('streets: the names are back when the view rests', !(await page.evaluate(() => document.getElementById('street-names').classList.contains('turned'))) && (await shown(page)).length > 0);
     await page.waitForFunction(() => location.hash.includes('streets'), null, { timeout: 5000 }).catch(() => {});
     check('streets: the link holds the on state', page.url().includes('streets'), page.url());
     await page.reload();
