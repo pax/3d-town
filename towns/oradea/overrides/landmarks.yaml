@@ -117,7 +117,7 @@ vulturul_negru:
   frame_part: relation/19826329
   suppress: [relation/19826329]
   expect: {area_m2: 5881.3, angle_deg: -17.83, centroid: [92.26, -10.6]}
-  floor_m: 2.5
+  floor_m: centroid   # brief 148: the ground is flat now (was 2.5)
   height_m: 37.8
   eave_m: 18.5
   openings_color: "#3C4450"
@@ -271,7 +271,7 @@ biserica_luna:
   frame_part: way/651522972
   suppress: [way/651522972]
   expect: {area_m2: 663.1, angle_deg: -21.82, centroid: [2.15, -120.91]}
-  floor_m: 0.8
+  floor_m: centroid   # brief 148: the ground is flat now (was 0.8)
   height_m: 48.0
   eave_m: 13.5
   openings_color: "#3C4450"

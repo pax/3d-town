@@ -8,7 +8,7 @@ seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 50, zoom: 1.8}   # brief 72: less grey buffer
-terrain: {source: gedtm30, flatten: true}   # gedtm30 (default) or glo30; flatten: no false hill under a large building (terrain.md section 13)
+terrain: {source: gedtm30, flatten: true, flatten_also: [relation/19826329, relation/21059343]}   # gedtm30 (default) or glo30; flatten: no false hill under a large building (terrain.md section 13); flatten_also: Vulturul Negru (6.6 m) and Biserica cu Lună (4.8 m): Piața Unirii is level (brief 148)
 # EUBUCCO there uses machine outlines that split or merge buildings differently from OSM (docs/data-sources.md, section 2)
 eubucco_transfer: true   # area-weighted EUBUCCO height for outlines without a one-to-one match (brief 14)
 eubucco_fill: true       # EUBUCCO footprints that overlap no OSM building enter the scene (brief 14)
