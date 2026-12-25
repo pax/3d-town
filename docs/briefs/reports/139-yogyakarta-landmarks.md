@@ -72,7 +72,7 @@ Proposal (contract change first):
 | Other pytest files | 576 passed, 1 skipped |
 | `test_landmarks_139.py` and `test_tiled.py` after the last engine change | 70 passed |
 | Two builds of a 1.5 km test scene around the Kraton | same bytes, except `manifest.built` |
-| Full city, against `brief-135/release-90` (92,760 buildings in each) | 7 landmark models. 3 parts removed (they are inside a model). No other building changes its height. 4 untagged buildings next to a model change roof shape or eave height, because their old neighbour is gone |
+| Full city, against `brief-135/release-90` (92,760 buildings in each) | 7 landmark models. 3 parts removed (they are inside a model). The 4 other buildings of the models are the changed records. No other building changes in any field |
 | e2e `TOWN=yogyakarta`, after the merge of `brief-135` (92b5b9d) | ALL PASSED. First view 4.13 MB, limit 4.5 MB for a dense city |
 
 Note: `release-90` is the old build with `overview_min_area_m2` 90 (overview 4.4 MB gzip). The committed `town.yaml` has 130, and this release has an overview of 2.9 MB.
