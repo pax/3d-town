@@ -224,6 +224,8 @@ def load_terrain_of(town_yaml, manifest):
     from .terrain import Terrain, load_terrain
 
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
+    if (cfg.get("terrain") or {}).get("flatten"):      # the flattened ground needs the outlines of the build (terrain.md section 13)
+        raise NotImplementedError("tracks, mtb, photos and friends cannot read the ground of a town with terrain.flatten: true yet")
     crs = cfg.get("crs", "EPSG:3844")
     sx, sy = halves(cfg["size_m"])
     hx, hy = sx / 2, sy / 2

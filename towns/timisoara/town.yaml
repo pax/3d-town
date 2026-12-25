@@ -9,7 +9,7 @@ eubucco_region: RO42
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
-terrain: {source: gedtm30}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 
 # Aerial stage (brief 36): roof colour sampled from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 # margin_m 150: the window reaches 150 m beyond the scene, so that a later centre move of 100 m still lies inside it.

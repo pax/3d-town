@@ -13,7 +13,7 @@ thumb_camera: {bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 262}   # brief 72
 views:   # brief 72, contract v2.24
   - {id: castelul, name: "Castelul Corvinilor", bearing: 30, tilt: 50, zoom: 3.0, cx: -606, cz: 262}   # castle w1327914056: 606 m west, 262 m south of the centre
   - {id: centrul, name: "Centrul", bearing: 30, tilt: 50, zoom: 2.6, cx: 560, cz: -290}   # Piața Regele Ferdinand and the cathedral; the square is 598 m east, 245 m north of the centre
-terrain: {source: gedtm30}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

@@ -30,6 +30,7 @@ from . import open_buildings
 from . import roadlook as roadlook_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
+from . import flatten as flatten_mod
 from .meshes import add_meshes, load_meshes, patch_relief
 from .heights import (FILL_SIMPLIFY_M, MAX_H, MIN_H, assign_heights, eubucco_only, load_eubucco, load_overrides,
                       match_eubucco, transfer_heights)
@@ -255,6 +256,23 @@ def _shifted_buildings(buildings, dx, dy):
 AERIAL_EXPORT_HOOK = None       # set by `pipeline aerial-export` (aerial_export.hook); None in a normal build
 
 
+def _flatten(cfg, elev, half, cell, polys, feats, meshes, terrain_box):
+    """Terrain.md section 13. The ground of a mesh relief and of a rampart is left as it is, and so are the water nodes."""
+    wet = [g for g in feats["water"] if g is not None and not g.is_empty]
+    keep = []
+    for m in meshes:
+        d = m["data"]
+        if "relief_z" in d:
+            x0, y0, step = d["relief_x0y0step"]
+            ny, nx = d["relief_z"].shape
+            dx, dy = m["shift"]
+            keep.append(box(x0 + dx, y0 + dy, x0 + dx + step * (nx - 1), y0 + dy + step * (ny - 1)))
+    if (cfg.get("walls") or {}).get("profile") == "rampart" and feats["walls"]:
+        keep += walls_mod.wall_lines(feats["walls"], terrain_box, shapely.Polygon())
+    return flatten_mod.flatten(elev, half, cell, polys, water=shapely.make_valid(unary_union(wet)) if wet else None,
+                               keep=unary_union(keep) if keep else None, box=terrain_box)
+
+
 def build_town(town_yaml, out_dir=None):
     """Build one town. town.yaml `sources_lock: <file name>` (optional) names the lock copy of this town's pins, in the folder of
     `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
@@ -428,6 +446,8 @@ def _build_town(town_yaml, out_dir, cfg):
         open_ground = shapely.make_valid(unary_union(parts)) if parts else shapely.Polygon()
     elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, cell_m, crs, open_ground=open_ground)
     cfg["_meshes"] = meshes = load_meshes(ov_dir / "meshes.yaml", e0, n0, box(-htx, -hty, htx, hty))      # docs/specs/mesh-landmarks.md
+    if (cfg.get("terrain") or {}).get("flatten"):      # brief 140, contract v2.61: no false hill under a large building
+        elev = _flatten(cfg, elev, half_ter, cell_m, [it["poly"] for it in final], feats, meshes, box(-htx, -hty, htx, hty))
     elev = patch_relief(meshes, elev, htx, hty, cell_m)
     probe = Terrain(half_ter, cell_m, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))
@@ -750,6 +770,8 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
                        "changes": f"Reeșantionat pe o grilă de 10 m (spline cubic, {crs})",
                        "credit": "GEDTM30 v1.2 — Ho, Hengl, Parente et al., OpenGeoHub (Open-Earth-Monitor), CC BY 4.0, doi:10.5281/zenodo.14900180",
                        "url": gedtm_src["url"]})
+        if (cfg.get("terrain") or {}).get("flatten"):
+            credit[-1]["changes"] += "; denivelări false sub clădiri mari netezite"
     credit.append(copernicus)
     if cfg.get("_aerial"):
         from .aerial import credit_entry
