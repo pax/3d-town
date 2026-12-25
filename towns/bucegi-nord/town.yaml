@@ -12,7 +12,7 @@ forest: true
 eubucco_region: RO12
 eubucco_transfer: true
 seed: 1
-home_camera: {bearing: 180, tilt: 36, zoom: 0.2, target: [-1500, -1800]}   # looks south from above Râșnov to the massif; Bran lies to the right
+home_camera: {bearing: 180, tilt: 36, zoom: 0.2, target: [-1500, -900]}   # looks south from above Râșnov to the massif; Bran lies to the right
 views:
   - {id: rasnov, name: "Râșnov și cetatea", bearing: 30, tilt: 45, zoom: 1.4, cx: 100, cz: -5150}
   - {id: bran, name: "Castelul Bran", bearing: 150, tilt: 40, zoom: 2.5, cx: -7700, cz: 3300}
