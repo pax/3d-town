@@ -1735,3 +1735,12 @@
 - **Measured:** the names cost at most 0.3 ms for each frame; Brașov median 0.6 to 0.9 ms with names, 0.6 ms without (M1 Pro).
 - **Not checked:** a real phone, Safari, Firefox.
 - **Upload:** on the owner's yes, 2026-12-25, 16:02 (session 3d-worker-2312): `streets.json` and the manifest of 42 scenes, and the viewer from `35bb1bc`. Not `brasov-mtb` (private tracks in the local release) and not `sona` (no named street). Backup on the host: `3d-town-backup-20261225-1602`.
+
+### 2026-12-25 — Five new scenes, and street names off the roofs (briefs 144, 145, 146; not uploaded)
+
+- **Done:** Biertan, Prejmer, Saschiz with their fortified churches; Arad (2.5 km, with the fortress) and Piatra-Neamț (Curtea Domnească). Each has a card, a pin and a miniature. The monument page of Biertan is now a link under the title of the village. `docs/scene-time.md`: real times and a rule of thumb for new scenes.
+- **Street names:** a half-resolution mask of the drawn objects. At most 10 % of the band of the letters on buildings, 35 % on tree crowns, no roof under the middle of a word. 679 names in 72 views (681 before). The choice takes 3 to 11 ms. The names fade while the camera turns, tilts or zooms.
+- **Hard:** the first rule tested the whole letter box and left 181 names: Strada Republicii lost its name because the box touched the eaves. The overseer saw it in the pictures and asked for a second round.
+- **Wrong turn:** an agent ran `thumbs.mjs biertan`. The script ignored the argument and rewrote the card pictures of 44 places in the local releases. The live site was not touched. The overseer restored the 44 files from the live site. `thumbs.mjs` now refuses arguments.
+- **Found:** the ground photo of Buzău is wrong on the live site: `ground_px_m: 0.625` is rounded to 0.5 m, so the photo of 1,600 m lies stretched over 2,000 m. No other town has such a value. The fix is in brief 148.
+- **Checked:** 44 live places at laptop and phone size in Chromium without an error; the start page and five views in the engines of Safari and Firefox without an error.

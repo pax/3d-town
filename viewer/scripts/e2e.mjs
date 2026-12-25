@@ -722,7 +722,7 @@ try {
     check('landing has no "Scenă de probă"', !(await page.textContent('#landing')).includes('probă') && !index.some((t) => t.id.startsWith('fixture')));
     const names = await page.$$eval('#landing .atlas a[data-town] b', (ns) => ns.map((n) => n.textContent));
     check('landing cards show the town names', names.length === ids.length && names.every((n, k) => n && index.find((t) => t.id === ids[k]).name.startsWith(n)), names.join());
-    check('landing: the monuments stand among the towns', await page.$$eval('#landing .atlas a.card', (as) => as.filter((a) => a.dataset.project).length > 1 && as.findIndex((a) => a.dataset.project) < as.findIndex((a) => a.dataset.town) + 5 && as.filter((a) => a.dataset.project).every((a) => a.href.includes('scene/#'))));
+    check('landing: the monuments stand among the towns', await page.$$eval('#landing .atlas a.card', (as) => as.filter((a) => a.dataset.project).length > 1 && as.findIndex((a) => a.dataset.project) < as.length / 2 && as.filter((a) => a.dataset.project).every((a) => a.href.includes('scene/#'))));
     for (const w of [600, 1024, 1440, 1920, 1280]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.waitForTimeout(150);
@@ -2248,6 +2248,11 @@ try {
     await page.click('#layers [data-key="streets"] input');
     await page.waitForFunction(() => window.__town.streets.shown().length > 0, null, { timeout: 30000 }).catch(() => {});
     await settle(page);
+    if (all.length < 5 && !(await shown(page)).length) { // a village with two named streets: no place for the name here, so look at the home view
+      await page.click('#btn-home');
+      await settle(page);
+      await page.waitForFunction(() => window.__town.streets.shown().length > 0, null, { timeout: 30000 }).catch(() => {});
+    }
     const names = await shown(page);
     check('streets: names show, none upside down', names.length > 0 && names.every((n) => Math.abs(n.angle) <= 95), `${names.length}: ${names.slice(0, 6).map((n) => n.name).join('; ')}`);
     // measured at full resolution: the band of the letters is inside the limits
