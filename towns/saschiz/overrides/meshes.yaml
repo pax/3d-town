@@ -1,0 +1,11 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/saschiz/town.py
+biserica-saschiz:
+  name: Biserica fortificată din Saschiz și Turnul cu Ceas
+  mesh: biserica-saschiz.npz
+  osm: way/551425324
+  replaces: [way/551425325]
+  east: 497044.35             # EPSG:3844 of the centroid of the church outline
+  north: 521600.92
+  elevation_m: 417.23       # height above sea level of z = 0: the median of the town terrain round the site
+  height_m: 50             # the finial of the clock tower (estimated from photos)
+  eave_m: 26
