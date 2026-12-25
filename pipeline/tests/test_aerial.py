@@ -685,3 +685,26 @@ def test_a_landmark_edit_moves_neither_the_shift_nor_other_roofs():
     assert s1.get("shift_field") and (s1["shift_m"], s1["fit"], s1["shift_field"]) == (s2["shift_m"], s2["fit"], s2["shift_field"])
     common = roofs1.keys() & roofs2.keys()
     assert len(common) > 90 and all(roofs1[k] == roofs2[k] for k in common)
+
+
+def test_ground_photo_pixel_off_the_source_grid(tmp_path, monkeypatch):
+    """Brief 148: 0.625 m from a 0.5 m source gives the whole scene square, not the first 0.8 of it (Buzău, brief 141)."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+    rgb = np.zeros((200, 200, 3), np.uint8)
+    rgb[:, :100] = (200, 0, 0)
+    rgb[:, 100:] = (0, 200, 0)
+
+    class Fake:
+        px, xmin, ymax, files, date = 0.5, 0.0, 100.0, [], "d"
+
+        def __init__(self, town_id):
+            self.rgb = rgb
+
+    monkeypatch.setattr(aerial, "Ortho", Fake)
+    r = aerial.ground_photo("t", 50.0, 50.0, 100.0, px_m=0.625, quality=100, grade_mode="none")
+    out = np.asarray(Image.open(io.BytesIO(r["webp"])).convert("RGB")).astype(int)
+    assert out.shape[:2] == (160, 160) and r["size"] == 160
+    assert out[80, 60, 0] > 150 and out[80, 100, 1] > 150      # the colour border stays in the middle of the scene
