@@ -194,7 +194,7 @@ prefectura_galati:
   frame_part: way/30641877
   suppress: [way/30641877]
   expect: {area_m2: 1479.9, angle_deg: -85.24, centroid: [191.71, 555.97]}
-  floor_m: 1.5
+  floor_m: centroid   # brief 140: the ground is flat now (was 1.5)
   height_m: 22
   eave_m: 14
   openings_color: "#3E3A36"

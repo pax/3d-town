@@ -748,3 +748,8 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 
 - v2.59 (2026-12-25, brief 135): `heights: {source: open_buildings, tile: "<cell>_<year>_06_30/<file>.tif"}` in `town.yaml` and the height method `open_buildings`, after `eubucco_area` in the order. The tile has the `crs` of the town; the build pins a 1 m window of it. Measured in Yogyakarta: 99 % of the outlines get a value; against 3,594 floor counts the median error is 1.5 m.
 - v2.60 (2026-12-25, brief 139): `labels: [{kind, name, lon, lat}]` in `town.yaml` of an area scene, `kind` = `sight` or `quarter`. They come first in `places.json`, with `osm` = `label/<nn>`; the file then has no `parking`. The viewer shows both kinds at every zoom, a sight before a quarter.
+
+## v2.61: no false hill under a large building (brief 140, 2026-12-25)
+
+- **`town.yaml`:** `terrain.flatten: true`, optional, default off. The build lowers the false rises of the elevation model under large buildings (terrain.md section 13). Without the key the bytes do not change.
+- **Release:** no new field. The `changes` text of the GEDTM30 source names the change. `origin.elevation` can change. `tracks`, `mtb`, `photos` and `friends` stop with an error for such a town.

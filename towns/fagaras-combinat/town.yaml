@@ -10,7 +10,7 @@ seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 50, zoom: 0.5, cx: 100, cz: -350}   # the platform and the housing estates in one view
-terrain: {source: gedtm30}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 eubucco_transfer: true   # measured, brief 99 (see the report)
 eubucco_fill: true       # measured, brief 99: most of the EUBUCCO area has no OSM building
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).

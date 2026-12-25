@@ -9,6 +9,8 @@ const { fid } = chooseBuilding(town);
 const buildingsFile = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'buildings.json'), 'utf8')).buildings;
 const manifest = JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', town, 'manifest.json'), 'utf8'));
 const isArea = manifest.kind === 'area'; // an area scene has its own home view and zoom floor (scene contract v2.31)
+// The temporary scenes carry the process id: two runs in one folder do not delete each other's files (audit item 3).
+const [NEAR, FAR, MISSING] = ['near', 'far', 'missing'].map((k) => `rel-${k}-${process.pid}`);
 // brief 136: the wider scenes that hold this one (a nested join). The general checks run without them: the camera would pass the edge
 // and the lowest zoom, and the page would change. Section 117 opens with them.
 const boxOfTown = (id) => {
@@ -88,12 +90,12 @@ try {
 
   // 1. Link round trip: set a view by real input, select a building, turn on the overlay, reload.
   {
-    // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, where the chosen building is.
+    // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, or at the chosen building when it lies more than 250 m away.
     // A large area scene (the three massifs, brief T09) shows no tile at its home view, and the chosen building lies off screen: the check starts at the building.
     const target = manifest.home_camera.target ?? [0, 0];
     const at = buildingsFile[fid].centroid;
     const wide = isArea && (Math.max(...[].concat(manifest.size_m)) > 12000 || Math.hypot(at[0] - target[0], at[1] - target[1]) > 1000);
-    const offHome = wide ? `&b=${manifest.home_camera.bearing}&p=50&z=1.4&c=${buildingsFile[fid].centroid.map((v) => v.toFixed(1)).join(',')}` : !isArea && manifest.home_camera.target ? '&b=30&p=50&z=1&c=0,0' : '';
+    const offHome = wide ? `&b=${manifest.home_camera.bearing}&p=50&z=1.4&c=${buildingsFile[fid].centroid.map((v) => v.toFixed(1)).join(',')}` : !isArea && manifest.home_camera.target ? `&b=30&p=50&z=1&c=${Math.hypot(...at) > 250 ? at.map((v) => v.toFixed(1)).join(',') : '0,0'}` : '';
     const { context, page, errors } = await openView(browser, url, `#t=${town}${offHome}`);
     await page.mouse.move(640, 400);
     await page.mouse.wheel(0, -500); // zoom in
@@ -813,7 +815,7 @@ try {
       await page.uncheck('#display [data-key="roof"] input');
       await settle(page);
       const c1 = await colours(page);
-      check('aerial: roof switch off gives the palette colour', has(c1, ab.roof_palette) && !has(c1, ab.roof_colour), `${c1.join(',')} want ${ab.roof_palette} not ${ab.roof_colour}`);
+      check('aerial: roof switch off gives the palette colour', has(c1, ab.roof_palette) && (!has(c1, ab.roof_colour) || has([ab.roof_palette], ab.roof_colour) /* two greys that read the same */), `${c1.join(',')} want ${ab.roof_palette} not ${ab.roof_colour}`);
       check('aerial: the link carries x=roof', (await page.evaluate(() => location.hash)).includes('x=roof'));
       await page.check('#display [data-key="roof"] input');
       await settle(page);
@@ -1698,7 +1700,7 @@ try {
       check('town photo: a town without the file has no ortho in its link', !(await hash(page)).includes('ortho'));
       await context.close();
     }
-    const copy = 'fixture-ortho';
+    const copy = `fixture-ortho-${process.pid}`;
     const dir = join(viewerDir, 'public', 'towns', copy);
     try {
       cpSync(join(viewerDir, 'public', 'towns', 'fixture'), dir, { recursive: true });
@@ -1828,13 +1830,13 @@ try {
         writeFileSync(join(tdir(id), 'manifest.json'), JSON.stringify(m));
         return m;
       };
-      const ids = ['rel-near', 'rel-far'];
+      const ids = [NEAR, FAR];
       try {
-        const near_ = copy('rel-near', 120, -80);
-        copy('rel-far', 5000, 0);
+        const near_ = copy(NEAR, 120, -80);
+        copy(FAR, 5000, 0);
         const served = [
-          { id: 'fixture', name: 'Fixture', related: ['rel-near', 'rel-far', 'rel-missing', 'rel-draft'] },
-          { id: 'rel-near', name: 'Aproape' }, { id: 'rel-far', name: 'Departe' }, { id: 'rel-missing', name: 'Lipsă' }, { id: 'rel-draft', name: 'Ciornă', draft: true },
+          { id: 'fixture', name: 'Fixture', related: [NEAR, FAR, MISSING, 'rel-draft'] },
+          { id: NEAR, name: 'Aproape' }, { id: FAR, name: 'Departe' }, { id: MISSING, name: 'Lipsă' }, { id: 'rel-draft', name: 'Ciornă', draft: true },
         ];
         const route = (p) => p.route('**/towns/index.json*', (r) => r.fulfill({ json: served }));
         const hashOf = async (page) => { await page.waitForFunction(() => /c=/.test(location.hash), null, { timeout: 10000 }); return page.evaluate(() => location.hash); };
@@ -1842,18 +1844,18 @@ try {
         let { context, page, errors } = await open();
         await page.click('#town-btn');
         const got = await page.$$eval('#town-related button[data-related]', (bs) => bs.map((b) => b.dataset.related));
-        check('related: the section lists the scenes of the index, a draft left out', got.join() === 'rel-near,rel-far,rel-missing', got.join());
+        check('related: the section lists the scenes of the index, a draft left out', got.join() === `${NEAR},${FAR},${MISSING}`, got.join());
         const start = await state(page);
         const fx = JSON.parse(readFileSync(join(tdir('fixture'), 'manifest.json'), 'utf8'));
-        const s = await jump(page, 'rel-near');
+        const s = await jump(page, NEAR);
         const [e0, n0] = en(fx, start);
         const [e1, n1] = en(near_, s);
         const err = Math.hypot(e1 - e0, n1 - n0);
-        check('related: a jump inside the box keeps the EPSG:3844 point within 5 m', s.town === 'rel-near' && err <= 5, `error ${err.toFixed(3)} m`);
+        check('related: a jump inside the box keeps the EPSG:3844 point within 5 m', s.town === NEAR && err <= 5, `error ${err.toFixed(3)} m`);
         console.log(`INFO related jump error ${err.toFixed(4)} m`);
         check('related: bearing kept, home tilt of the other scene, same ground width (same size: same zoom)', near(s.bearing, 77, 0.1) && near(s.tilt, 60, 0.1) && near(s.zoom, 1.5, 0.002), JSON.stringify(s));
         const link = await hashOf(page);
-        check('related: the link is a normal link (t, b, p, z, c)', /t=rel-near/.test(link) && /b=77/.test(link) && /p=60/.test(link) && /z=1.5/.test(link) && /c=-80,-110/.test(link), link);
+        check('related: the link is a normal link (t, b, p, z, c)', link.includes(`t=${NEAR}&`) && /b=77/.test(link) && /p=60/.test(link) && /z=1.5/.test(link) && /c=-80,-110/.test(link), link);
         await page.reload();
         await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
         await settle(page);
@@ -1865,15 +1867,15 @@ try {
         check('related: no console errors after a jump', errors.length === 0, errors.join(' | '));
         await context.close();
         ({ context, page, errors } = await open());
-        const far = await jump(page, 'rel-far');
-        check('related: a point outside the other box opens its home view', far.town === 'rel-far' && near(far.bearing, 200, 0.1) && near(far.tilt, 60, 0.1) && near(far.zoom, fx.home_camera.zoom, 0.01) && far.cx === 0 && far.cz === 0, JSON.stringify(far));
+        const far = await jump(page, FAR);
+        check('related: a point outside the other box opens its home view', far.town === FAR && near(far.bearing, 200, 0.1) && near(far.tilt, 60, 0.1) && near(far.zoom, fx.home_camera.zoom, 0.01) && far.cx === 0 && far.cz === 0, JSON.stringify(far));
         await context.close();
         ({ context, page, errors } = await open());
         await page.click('#town-btn');
-        await Promise.all([page.waitForNavigation(), page.click('#town-menu .atlas a[data-town="rel-missing"]')]);
+        await Promise.all([page.waitForNavigation(), page.click('#town-menu .atlas a[data-town="' + MISSING + '"]')]);
         await page.waitForSelector('#message:not([hidden])', { timeout: 60000 }); // the scene is not built: the error screen, at the home link
         const missing = await page.evaluate(() => location.hash);
-        check('related: a missing manifest opens the link of the scene alone', missing === '#t=rel-missing', missing);
+        check('related: a missing manifest opens the link of the scene alone', missing === `#t=${MISSING}`, missing);
         await context.close();
       } finally {
         for (const id of ids) rmSync(tdir(id), { recursive: true, force: true });

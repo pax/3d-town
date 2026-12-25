@@ -20,6 +20,7 @@
   {"id": "craiova", "name": "Craiova"},
   {"id": "sinaia", "name": "Sinaia", "related": ["bucegi-sud"]},
   {"id": "baia-mare", "name": "Baia Mare"},
+  {"id": "buzau", "name": "Buzău"},
   {"id": "herculane", "name": "Băile Herculane"},
   {"id": "braila", "name": "Brăila"},
   {"id": "galati", "name": "Galați"},

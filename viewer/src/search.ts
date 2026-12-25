@@ -27,7 +27,7 @@ export function makeEntry(text: string, sub: string, kind: Kind, target: Target)
   return { text, sub, kind, norm: w.join(' '), words: w, target };
 }
 
-/** The best results for `query`, at most `limit`. Exact match first, then name, address, POI, layer feature; a shorter text first. */
+/** The best results for `query`, at most `limit`. Exact match first, then name, address, POI, layer feature; the typed words at the start, then a shorter text first. */
 export function search(entries: Entry[], query: string, limit = MAX_RESULTS): Entry[] {
   const q = words(query);
   if (!q.length) return [];
@@ -37,7 +37,9 @@ export function search(entries: Entry[], query: string, limit = MAX_RESULTS): En
     if (!matches(q, e.words)) continue;
     hits.push({ e, rank: e.norm === qn ? 0 : KIND_RANK[e.kind] });
   }
-  hits.sort((a, b) => a.rank - b.rank || KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind] || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text, 'ro') || a.e.sub.localeCompare(b.e.sub, 'ro', { numeric: true }));
+  // the typed words in their order come first: "Piața Dacia 2, 120040 Buzău" before "Piața Dacia Bl.2, Buzău"
+  const starts = (e: Entry): number => Number(`${e.norm} `.startsWith(/\d$/.test(qn) ? `${qn} ` : qn));
+  hits.sort((a, b) => a.rank - b.rank || KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind] || starts(b.e) - starts(a.e) || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text, 'ro') || a.e.sub.localeCompare(b.e.sub, 'ro', { numeric: true }));
   // Every exact match stays reachable (12 buildings called "Bloc C1"): the list scrolls.
   return hits.slice(0, Math.max(limit, hits.filter((h) => h.rank === 0).length)).map((h) => h.e);
 }
