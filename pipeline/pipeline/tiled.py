@@ -136,9 +136,9 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
     bases = {}
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, by_id[b.tile], seed)
-    for x, n in trees:
+    for x, n, *crown in trees:       # crown: (radius, height) of the canopy round an OSM tree (v2.62)
         gy = float(terrain.height(x, n))
-        v, f = tree_mesh(x, n, gy)
+        v, f = tree_mesh(x, n, gy, crown[1], crown[0]) if crown else tree_mesh(x, n, gy)
         by_id[tiling.id(*tiling.index(x, n))]["trees"].add(v, f, PALETTE["tree"])
     instances = {ij: {} for ij in grid}
     if len(forest_points):
@@ -256,6 +256,7 @@ OVERVIEW_AREA_WATER_MIN_M = 6.0       # an area overview keeps water at least th
 
 
 COVER_MPP = 4.0           # an area overview carries its land cover as a texture: metres of ground for one pixel (brief T07, scene contract v2.35)
+CANOPY_TINT_GAIN = 3.0      # the canopy of a city is thin in most pixels: the tint is this many times the share
 COVER_SUPERSAMPLE = 2     # the masks are drawn at this factor and averaged, so that an edge is antialiased
 
 
@@ -287,7 +288,7 @@ def cover_mpp(hx, hy, mpp=COVER_MPP):
     return mpp
 
 
-def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPLE):
+def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPLE, canopy=None):
     """The land cover of an area overview as an RGBA image over the whole scene square (brief T07). RGB: the colour that a loaded tile shows from above
     (the bare ground colour of `scene.ground_colour`, covered by the palette colour of green, forest, water and the flat surfaces `flat`, in the order of
     the tile). Alpha: the wooded share, 255 = forest ground, 0 = anything else, antialiased. Return {"png": bytes, "box": (x0, y0, x1, y1), "mpp": mpp,
@@ -313,13 +314,17 @@ def cover_texture(terrain, cover, flat, seed, mpp=COVER_MPP, ss=COVER_SUPERSAMPL
         y = hy - (bare[:, 0] + 0.5) * mpp
         g = ground_colour(terrain, x, y, seed).astype(np.float32)
         acc[bare[:, 0], bare[:, 1]] += g * (1 - acc_a[bare[:, 0], bare[:, 1]])[:, None]
+    if canopy is not None:       # v2.62: the far view shows the share of canopy of each pixel as a tint; the alpha stays the wooded share
+        share = np.asarray(Image.fromarray(canopy.astype(np.float32), "F").resize((nx, ny), Image.BOX))
+        k = np.clip(share * CANOPY_TINT_GAIN, 0.0, 1.0)[..., None]
+        acc = acc * (1 - k) + np.asarray(PALETTE["tree"], np.float32) * k
     rgba = np.dstack([np.clip(np.round(acc), 0, 255), np.round(wood * 255)]).astype(np.uint8)
     buf = io.BytesIO()
     Image.fromarray(rgba, "RGBA").save(buf, "PNG", optimize=True)
     return {"png": buf.getvalue(), "box": box, "mpp": mpp, "size": nx if nx == ny else [nx, ny], "wooded_share": float(wood.mean())}
 
 
-def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2, cranes=(), objects=()):
+def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(), main_roads=None, walls=None, sea=None, decks=(), forest_points=None, area=False, cover_mpp_m=COVER_MPP, min_area_m2=OVERVIEW_MIN_AREA_M2, cranes=(), objects=(), canopy=None):
     """The overview, one piece for each tile: a node `ovt_<tile>` with the coarse terrain coloured by land cover
     (`cover`: {"forest": geom, "green": geom, "water": geom}), a node `ovs_<tile>` with main roads and water draped
     on it (`surfaces` as in `build_tiles`), a node `ovl_<tile>` with the landmark models at full detail, and a node
@@ -347,7 +352,7 @@ def build_overview(buildings, terrain, tiling: Tiling, cover, seed, surfaces=(),
     layers, normals = {}, {}
     trees = overview_trees(forest_points, coarse, seed, tiling)
     flat = overview_surfaces(surfaces, main_roads, OVERVIEW_AREA_WATER_MIN_M if area else None)
-    cover_tex = cover_texture(terrain, cover, flat, seed, mpp=cover_mpp_m) if area else None
+    cover_tex = cover_texture(terrain, cover, flat, seed, mpp=cover_mpp_m, canopy=canopy) if area else None
     for i, j in tiling.all():
         x0, y0, x1, y1 = tiling.local_box(i, j)
         tid = tiling.id(i, j)

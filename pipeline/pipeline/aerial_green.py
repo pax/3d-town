@@ -351,10 +351,11 @@ def _snap(a):
 
 
 def crown_instances(trees, terrain):
-    """`trees`: [(x, y, crown radius)] in local metres. Return (translations, scales) of the unit crown (`tree_prototype`), float32 (N, 3)."""
-    p = np.array(trees, float).reshape(-1, 3)
+    """`trees`: [(x, y, crown radius)] in local metres, or [(x, y, radius, height)] (canopy crowns, v2.62). Return (translations, scales) of the unit crown (`tree_prototype`), float32 (N, 3)."""
+    p = np.array(trees, float)
+    p = p.reshape(-1, p.shape[1] if p.ndim == 2 else 3)
     gy = terrain.height(p[:, 0], p[:, 1]) if len(p) else np.zeros(0)
-    h = np.round(np.clip(2.7 * p[:, 2], 4.0, 16.0), 1)
+    h = p[:, 3] if p.shape[1] == 4 else np.round(np.clip(2.7 * p[:, 2], 4.0, 16.0), 1)
     return (np.column_stack([_snap(p[:, 0]), _snap(gy), -_snap(p[:, 1])]).astype(np.float32),
             np.column_stack([p[:, 2], h, p[:, 2]]).astype(np.float32))
 

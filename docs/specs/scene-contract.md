@@ -753,3 +753,12 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 
 - **`town.yaml`:** `terrain.flatten: true`, optional, default off. The build lowers the false rises of the elevation model under large buildings (terrain.md section 13). Without the key the bytes do not change.
 - **Release:** no new field. The `changes` text of the GEDTM30 source names the change. `origin.elevation` can change. `tracks`, `mtb`, `photos` and `friends` stop with an error for such a town.
+
+## v2.62: tree crowns from a canopy height map (brief 142, 2026-12-25)
+
+- **`town.yaml`:** `trees: {source: canopy_height, tile: "<quadkey>", shift_m: [east, north]}`, optional. It needs a tiled scene without `aerial.trees`. The tile is a Meta and WRI High Resolution Canopy Height GeoTIFF in `sources/canopy/<quadkey>.tif`. The build pins a window of it; the entry names the tile, its size and its checksum. `shift_m` (default `[0, 0]`) moves the canopy onto the map. Without the key the bytes do not change.
+- **Crowns:** layer `aerial_trees` (v2.15), in the gzip budget of each tile (at most 10 % growth). The height of a crown follows the canopy height (4 to 16 m), not 2.7 radii. A crown has canopy of 3 m or more, its centre is on no building, road, square or water, and at most 40 trees lie in a square of 100 m.
+- **OSM trees:** a tree of the `trees` layer with canopy at its point takes the radius and the height of the canopy.
+- **Wooded ground:** the layer `forest` stays. `manifest.forest` is absent: the viewer scatters no cones.
+- **Overview:** `overview-cover.webp` takes a tint of the tree colour from the canopy share of each pixel. Its alpha does not change.
+- **Manifest:** a source entry with licence CC BY 4.0; its name says that the trees are estimated from satellite pictures. `stats.canopy`: `method`, `canopy_share`, `crowns_found`, `crowns_capped`, `trees_kept`, `osm_trees`, `osm_trees_in_canopy`, `shift_m`.

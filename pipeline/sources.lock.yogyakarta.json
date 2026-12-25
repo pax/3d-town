@@ -7,6 +7,25 @@
     "sha256": "a05b868a38f3af770ad72dbcaf6310ad2bb904ec0e7dc723449caeb5b7eb521c",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E110_00_DEM/Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif"
   },
+  "canopy_yogyakarta_cb2b8f48.tif": {
+    "bytes": 1371634,
+    "crs": "EPSG:32749",
+    "date": "2026-12-25",
+    "licence": "CC BY 4.0 (Meta and WRI, High Resolution Canopy Height)",
+    "sha256": "8fb5344abc6e48ffdedf23bcae46f2a4570059459518d4ce0d160f1233f0c323",
+    "tile": {
+      "bytes": 205870656,
+      "name": "310013122.tif",
+      "sha256": "d8c8902bbef8cd6783c9594053b4e5ed2711cb24ec33e571d9ac1aef02ab82a3"
+    },
+    "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/310013122.tif",
+    "window_bounds": [
+      428618,
+      9134813,
+      432238,
+      9142433
+    ]
+  },
   "java-latest.osm.pbf": {
     "bytes": 901045081,
     "date": "2026-12-24",
