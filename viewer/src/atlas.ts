@@ -11,7 +11,7 @@ import { words } from './search';
 export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
   ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
-  ['sinaia', 'b'], ['prejmer', 'b'], ['piatra-neamt', 't'], ['arad', 'b'], ['saschiz', 't'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
+  ['sinaia', 'b'], ['prejmer', 'b'], ['piatra-neamt', 't'], ['arad', 'b'], ['saschiz', 't'], ['curtea-de-arges', 'b'], ['bistrita', 't'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
   ['ploiesti', ''], ['baia-mare', 't'], ['buzau', 'w'], ['yogyakarta', 'b'], ['m:scanari', ''],
 ];
 
@@ -23,6 +23,7 @@ const CAMERA: Record<string, string> = {
   'buzau': 'b=340&p=23&z=5&c=252,-445',
   'barlad': 'b=290&p=23&z=3.6&c=207,-414',
   'biertan': 'b=20&p=26&z=5&c=0,95',
+  'bistrita': 'b=50&p=24&z=4.4&c=-92,-20',
   'braila': 'b=20&p=24&z=5.5&c=-165,335',
   'brasov': 'b=20&p=24&z=3.2&c=-60,60',
   'brasov-mare': 'b=300&p=24&z=0.3&c=0,-1500',
@@ -34,6 +35,7 @@ const CAMERA: Record<string, string> = {
   'constanta': 'b=110&p=22&z=4.2&c=415,370',
   'constanta-port': 'b=270&p=24&z=3.4&c=-1080,-5000',
   'craiova': 'b=110&p=23&z=5&c=28,-139',
+  'curtea-de-arges': 'b=55&p=26&z=6.4&c=5,-825',
   'fagaras': 'b=20&p=26&z=3.2&c=230,-5',
   'fagaras-combinat': 'b=20&p=23&z=2.5&c=0,0',
   'fagaras-mountains': 'b=160&p=22&z=0.25&c=-5500,-1500',
