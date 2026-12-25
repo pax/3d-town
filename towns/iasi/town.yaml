@@ -12,7 +12,7 @@ seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 0, tilt: 40, zoom: 2.0, cx: 330, cz: 690}   # brief 114: the Palace of Culture
-terrain: {source: gedtm30}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
 eubucco_transfer: false  # one-to-one match of untagged outlines 90.4 %, above the 90 % limit, but close to it (measured, report 112)
 eubucco_fill: true       # 14.5 % of the EUBUCCO area in the window has no OSM building (measured, report 112)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50): rectangle outlines and pitched roofs for the fill buildings

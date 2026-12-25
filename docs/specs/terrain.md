@@ -173,3 +173,22 @@ The rule of §10 caps the plinth at 2 m. On the hillsides of the wide Brașov sc
 **Trails (brief 29).** A `path`, `footway`, `steps` or `track` way that is not a bridge becomes a trail when at least 50% of its length lies inside ground polygons. In a wood (`natural=wood`, `landuse=forest`, only with `forest: true`): any surface. In a green area (park, grass, meadow, scrub): only an unpaved `surface` value, or no `surface` tag on a path, steps or track. A footway without a `surface` tag in a park stays a plain footway. A trail is 1.2 m wide (a track 2.0 m), draped at +0.09 m in `roads`, under roads and plazas; tones: forest (126,110,84), green (166,152,120). Forest trees keep 1 m clear of it. Known fault: paved stairs in a wood become an earth line.
 
 **Rail lines (brief 29).** Ballast tone (104,96,88). Each `rail`, `light_rail` or `narrow_gauge` way gets two lines 0.3 m wide, 1.5 m apart, tone (176,172,166), at +0.17 m. Trams and bridges are unchanged. No sleepers, no switches. Widths and tones are assumptions.
+
+## 13. Amendment (brief 140, 2026-12-25): no false hill under a large building
+
+GEDTM30 keeps a part of the height of a large building as ground. The square, the streets and the building then stand on a hill that does not exist (Iași, Palatul Culturii: 10.9 m). `town.yaml`: `terrain.flatten: true` (contract v2.61) turns the rule on. Without the key the bytes do not change. The code is `pipeline/pipeline/flatten.py`; it runs on the absolute grid before the mesh reliefs and before `Terrain`.
+
+1. **Groups.** The building outlines that touch make one group. The rule judges a group of at least 1,500 m².
+2. **Plane.** A plane is fitted to the ground 20 to 60 m outside the group, without other large groups and without water.
+3. **False rise.** The median ground inside the group lies more than 2.5 m above the plane, the root mean square distance of the ring from the plane is at most 2.0 m, and the plane slopes at most 6 %.
+4. **Fill.** The nodes within 30 m of each such group get the harmonic surface between the nodes round them (Laplace, no flux through the grid edge). A node never goes up.
+5. **Left as it is.** Water nodes stay. A group whose 30 m margin touches the relief of a mesh (`meshes.yaml`) or a rampart (`walls.profile: rampart`) stays whole.
+
+**Why these limits (measured on 31 town releases, brief 140 report).**
+
+- The false domes have rings with an RMS of 0.6 to 1.9 m and planes of 0 to 5.3 %. The RMS comes from smaller rises round the ring.
+- The brief proposed 1.5 m. That limit rejects the theatre of Craiova (1.81 m) and Palatul Culturii of Iași (1.94 m), which are isolated domes.
+- Real relief has an uneven ring or a steep plane: Râșnov citadel 9.3 m and 6.1 %, Hunedoara Sala Cavalerilor 3.7 m and 11.9 %, Sighișoara citadel 2.2 m and 21.5 %, Suceava fortress 3.6 m and 15.1 %.
+- The limits reject some rises that may be false (Sibiu Primăria 6.1 m, Oradea Vulturul Negru 6.6 m). The rule prefers to keep real ground.
+
+**Limits.** A group under 1,500 m² keeps its rise. A rise on a slope over 6 % stays. A building on a true small mound with level ground round it would lose the mound. `tracks`, `mtb`, `photos` and `friends` do not read flattened ground yet: they stop with an error.

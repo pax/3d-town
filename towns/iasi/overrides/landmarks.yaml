@@ -467,7 +467,7 @@ teatrul_iasi:
   frame_part: way/210661473
   suppress: [way/210661473]
   expect: {area_m2: 3842.5, angle_deg: 44.79, centroid: [231.74, -34.46]}
-  floor_m: 0.8
+  floor_m: 0   # brief 140: the ground is flat now (was 0.8)
   height_m: 23
   eave_m: 11
   openings_color: "#3C4450"
