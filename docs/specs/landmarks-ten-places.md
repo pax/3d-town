@@ -760,3 +760,152 @@ Frame: area 4,621.6 m², `a` −29.93°, centroid (285.52, −29.57). `u` to bea
 | Halele Centrale, Ploiești (1).JPG | Razvan Socol | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre parc.jpg | Georgiad | CC BY-SA 3.0 ro |
 | Palatul Culturii Ploiesti, vedere dinspre primarie.jpg | Georgiad | CC BY-SA 3.0 ro |
+
+## 33. Brief 137: Cluj-Napoca and Iași (2026-12-25)
+
+Eleven `composed` models; no new Python. Evidence: OSM crops of the pinned extract, the pinned MApN orthophoto (positions in the plan only), and Wikimedia Commons photos (section 33.14). Photo heights are pixel ratios against a length of the outline or against a storey; there is no camera model. Error about ±20 %. No height is surveyed. Window and bay counts, and each colour, are taken from the photos by eye. A side that no photo shows repeats the style of a side that a photo shows.
+
+Floor (`floor_m`, above the lowest outline sample): the terrain at the front side, not at the centroid. GEDTM30 has false rises under large buildings (centroid 6.0 m for the university, 6.6 m for the Iași theatre). The ground can cover part of the lower storey on other sides.
+
+`height_m` is the highest point of the model above the floor. `suppress` holds the outline (the cathedral also its four tower parts).
+
+| Section | Model (`key`, OSM) | Frame `a`, front | Height, floor (m) | Triangles | What the photos show | Assumed |
+|---|---|---|---|---|---|---|
+| 33.1 | Teatrul Național și Opera, Cluj (`teatrul_cluj`, way/202370085) | -68.29°, +u | 29, 1.1 | 1,028 | front, one long side, the two towers | rear, stage tower, roof plan (orthophoto) |
+| 33.2 | Palatul Bánffy (`palatul_banffy`, relation/15427149) | 22.15°, -u | 19.5, 0.7 | 720 | front from a tower, courtyard, one corner | outer side and rear walls |
+| 33.3 | Palatul de Justiție (`palatul_justitiei_cluj`, relation/3660933) | 16.92°, -u | 28.5, 1.0 | 1,512 | west front, north-west corner, north side | south and east sides, inner courts |
+| 33.4 | Universitatea Babeș-Bolyai (`universitatea_ubb`, relation/2721807) | 18.24°, -v | 26.5, 1.1 | 1,116 | main front, one corner, a long facade | the other sides, roofs (orthophoto) |
+| 33.5 | Palatul Statusului, north, Iuliu Maniu 1 (`status_maniu_nord`, relation/15427152) | 22.15°, corner -u -v | 27, 1.0 | 1,060 | corner, dome, two street sides | rear |
+| 33.6 | Palatul Statusului, south (`status_maniu_sud`, way/202367434) | 22.13°, corner -u +v | 27, 1.7 | 1,214 | corner, dome, two street sides | rear |
+| 33.7 | Biserica Franciscană (`biserica_franciscana`, way/247586362) | 17.96°, -u | 42, 0.7 | 633 | west front, tower, one long side | altar end, the other long side |
+| 33.8 | Catedrala Mitropolitană (`catedrala_mitropolitana_iasi`, way/203149116) | 31.57°, both ends | 53, 1.0 | 2,302 | both ends, one long side, four towers | the other long side |
+| 33.9 | Trei Ierarhi (`trei_ierarhi`, way/42251470) | 26.72°, altar +u | 30, 1.3 | 1,526 | three sides, two towers | exact tower positions |
+| 33.10 | Teatrul Național, Iași (`teatrul_iasi`, way/210661473) | 44.79°, -u | 23, 0.8 | 1,150 | front, one front corner, a view from above the square | rear, sides behind the front block, stage tower |
+| 33.11 | Palatul Braunstein (`palatul_braunstein`, way/210851179) | -20.15°, corner -u | 30.5, 1.0 | 1,980 | domed corner, two street sides | east end |
+
+33.5 and 33.6: the brief names relation/15427153 for the mirrored pair. That relation is Iuliu Maniu 3, the neighbour of the north twin. The two buildings with the mirrored domes are relation/15427152 and way/202367434 (seen on the photos and on the outlines).
+
+The cathedral height 53 m agrees with OSM `height=52.9` on its four tower parts (not checked).
+
+### 33.12 Not modelled
+
+- Gara Iași (way/42729820): each of the four photos that the brief found shows the street front only. No photo shows the platform side.
+- Universitatea „Al. I. Cuza”, Corp A (relation/396994): it is outside the 2,000 m scene.
+- Palatul Statusului, Iuliu Maniu 3 (relation/15427153): not one of the mirrored pair.
+
+### 33.13 Not in the models
+
+Statues and reliefs (the theatre towers have simple grey figures), lettering, mosaic pictures, balustrade detail, the carved stone of Trei Ierarhi.
+
+### 33.14 Photos of brief 137 (Wikimedia Commons; evidence only, not in git)
+
+80 requests and 16.2 MB of the budget of 80 requests and 40 MB.
+
+| File | Author | Licence |
+|---|---|---|
+| Palatul Banffy, azi Muzeul de Artă 20180321 121552 01.jpg | Leontin l | CC BY-SA 4.0 |
+| Palatul Banffy, azi Muzeul de Artă 20180321 121552 03.jpg | Leontin l | CC BY-SA 4.0 |
+| Palatul BanffyCJ (2).JPG | Țetcu Mircea Rareș | CC BY-SA 3.0 ro |
+| Palatul Bánffy Cluj-Napoca.jpg | Wikizoli | CC BY-SA 4.0 |
+| RO IS Iasi , Braunstein Palace.jpg | Argenna | CC BY 3.0 |
+| Union Square and Braunstein Palace in Iaşi 1.JPG | Argenna | CC BY-SA 3.0 |
+| Palatul Braunstein3.jpg | Cezar Suceveanu | CC BY 3.0 |
+| 2019 Manastirea Franciscana 01.jpg | Leontin l | CC BY-SA 4.0 |
+| Cluj-Napoca Franciscan Church (2).jpg | MOs810 | CC BY-SA 4.0 |
+| Franciscan church, Cluj.jpg | Yerpo | CC BY-SA 4.0 |
+| ManastireaFranciscanilor (2).JPG | Țetcu Mircea Rareș | CC BY-SA 3.0 ro |
+| Gara Iași.jpg | Original uploader was Razvanus at ro.wikipedia | Public domain |
+| Gara Iasi6.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Gara Iasi.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Gara Iasi2.jpg | Cezar Suceveanu | CC BY 3.0 |
+| Biserica Trei Ierarhi din Iasi.JPG | Jackcelmare | CC BY-SA 3.0 |
+| Biserica Trei Ierarhi.jpg | Bogdan29roman | CC BY-SA 3.0 ro |
+| Iglesia Trei Ierarhi (acabada).jpg | Bogdan29roman | CC BY-SA 3.0 ro |
+| Cluj - Tribunal (22064922989).jpg | Ștefan Jurcă from Munich, Germany | CC BY 2.0 |
+| Tribunalul și Curtea de Apel, municipiul Cluj-Napoca, judeţul Cluj 02.JPG | Munteanu Anca | CC BY-SA 4.0 |
+| Tribunalul și Curtea de Apel.jpg | Norbert Csaba | CC BY-SA 3.0 ro |
+| Catedrala Mitropolitana Iasi 01.JPG | Losy | CC BY-SA 3.0 ro |
+| Catedrala „Sf. Gheorghe” și „Întâmpinarea Domnului” (1).jpg | Manole Alexandru | CC BY-SA 4.0 |
+| Mitropolia Iasi 1.jpg | M cristinaa | CC BY-SA 3.0 ro |
+| Catedral metropolitana de Iași.jpg | Josep Renalias Lohen11 | CC BY 4.0 |
+| Iasi teatrul national 5.jpg | Sinziana | CC BY-SA 3.0 ro |
+| National Theatre V Alecsandri - front (24571753857).jpg | Andrei Postolache | CC BY 2.0 |
+| National Theatre in Iaşi.jpg | Argenna | CC BY-SA 3.0 |
+| Skycam vedere panoramică spre Teatrul Național "V. Alecsandri", aprilie 2014 - panoramio.jpg | cantemir.iasi | CC BY 3.0 |
+| Centru, Iași, Romania - panoramio - marius.petriu (2).jpg | marius.petriu | CC BY 3.0 |
+| Teatrul National Iasi - vedere din fata.jpg | Ionut Ignat | CC BY-SA 4.0 |
+| Iasi teatrul national 3.jpg | Sinziana | CC BY-SA 3.0 ro |
+| Piata Unirii Cluj-Napoca - Cladirile gemene de pe Str. Iuliu Maniu (2006).jpg | Roamata at Romanian Wikipedia | Public domain |
+| Cluj - Twin Buildings (21928855434).jpg | Ștefan Jurcă from Munich, Germany | CC BY 2.0 |
+| Looking down Strada Iuliu Maniu from Piața Unirii, Cluj-Napoca, 2017.jpg | DimiTalen | CC0 |
+| Opera nationala romana cluj - teatrul national lucian blaga - 2019iunie.jpg | ZARAKA Z | CC BY-SA 4.0 |
+| Cluj - National Theater (22211863032).jpg | Ștefan Jurcă from Munich, Germany | CC BY 2.0 |
+| Cluj Napoca Teatrul National (3).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Avram Iancu Square, Cluj - Palace of Justice & National Theatre.jpg | Cluj Napoca | CC BY 2.0 |
+| Cluj - Babeș-Bolyai University (22655159246).jpg | Ștefan Jurcă from Munich, Germany | CC BY 2.0 |
+| Kolozsvár, Babeș-Bolyai Tudományegyetem.jpg | Christo | CC BY-SA 4.0 |
+| BBTE főépület.jpg | Maróthy Ádám | CC BY 4.0 |
+
+## 34. Brief 138: Sibiu and Târgu Mureș (2026-12-25)
+
+All models use `composed`; no new Python. Heights are pixel ratios on one or two photos against an OSM length or height, ±15 % for a main height and ±25 % for a small part. Nothing was measured on site. Floor: a fixed number at the front-side ground (GEDTM30).
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Floor m | Triangles |
+|---|---|---|---:|---:|---:|
+| `catedrala_ortodoxa_sibiu` | `way/40251919` | 139°, 986.7 | 45.0 | 0.5 | 2,493 |
+| `biserica_catolica_sibiu` | `way/40253668` | 55°, 1,131.4 | 36.4 | 0.8 | 667 |
+| `turn_catolic_sibiu` | `way/1426472700` | 145°, 47.8 | 49.1 | 0.3 | 536 |
+| `palatul_brukenthal` | `relation/6565010` (frame: part `way/1590966145`) | 47°, 1,818.8 | 26.1 | 2.0 | 812 |
+| `turnul_pielarilor` | `way/46705734` | 106°, 116.1 | 19.7 | 0.2 | 226 |
+| `turnul_archebuzierilor` | `way/1590718175` (a part) | 55°, 39.7 | 21.95 | 0.6 | 262 |
+| `turnul_dulgherilor` | `way/1590715779` (a part) | 141°, 32.7 | 26.5 | 0.4 | 262 |
+| `bastionul_portii` | `way/87791975` | 108°, 126.3 | 19.0 | 0.5 | 282 |
+
+| Model | Measured (OSM, photos) | Assumed |
+|---|---|---|
+| Orthodox cathedral | Plan and drum radii from the OSM parts. Cross 45 m (OSM). Brick stripes, two towers with belfry and onion dome, round gable with the great window, portal arches, domes: 4 photos (front, towers, apse). | Stripe count and spacing. Window count. The long sides between towers and side arms. |
+| Catholic church | Plan from OSM. Eave 18 m, ridge 28 m from two photos (OSM says 27 m walls: not used). Pilasters and two window rows: photo of the square side. | The north-west side repeats the square side. Window count. |
+| Its tower | Square 7 m, 49.1 m (OSM). Black onion dome, lantern, second onion, clock: photo from the square. | The faces that no photo shows repeat the others. |
+| Brukenthal | Plan and courtyard from OSM. White front with 9 window axes, stone portal, mansard with dormers, courtyard wings: 3 photos. | Heights of the roofs. Side and rear fronts. Chimney places. |
+| Pielarilor | Octagon on the OSM outline, 19.7 m (OSM). Corbel band with slits, low tile roof: 3 photos of the street side. | The faces to the garden repeat the street faces. Brick patches are not true to place. |
+| Archebuzierilor, Dulgherilor | Plan and total height from the OSM parts. Octagon, machicolation band, red roof with a flare: 2 photos each. | Slit places. The wall walk beside Dulgherilor is not modelled. |
+| Gate bastion | Square 11.6 × 10.8 m (OSM). Corbel band, hip roof, gallery and stair on the court face: 2 photos. The passage runs along `u` (OSM footway). | 19 m with the ridge (OSM says 18). The outer face. |
+
+`turnul_archebuzierilor` also suppresses `relation/2865515`: the outline of the three-tower group made one stray record at that tower. `turnul_dulgherilor` has no such record.
+
+### 34.1 Not modelled
+
+| Building | Reason |
+|---|---|
+| Sibiu, Turnul Olarilor (`way/1590717645`) | Only distant views. The OSM parts stay. |
+| Târgu Mureș, Palatul Prefecturii (`relation/1128670`) | 3 photos, all from the square side. The release already draws 79 OSM parts with the 67 m spire. |
+| Târgu Mureș, Biserica din Cetate (`way/87791960`) | 2 photos, both of the same long side. The release already draws the OSM parts with tower and pinnacles. |
+| Târgu Mureș, Catedrala Înălțarea Domnului (`way/31530870`) | 1 photo. The release draws the OSM parts. |
+| Târgu Mureș, Sinagoga Mare (`way/31530630`) | 2 photos, both of the front. A photo of a long side or of the back would be enough. |
+| Galați bishopric, Brăila water tower and Biserica Sfinții Arhangheli | No photo was fetched: the 80 requests were used. |
+
+### 34.2 Photos (Wikimedia Commons, for measurement only, not committed)
+
+80 requests (the limit), 13.6 MB of 40 MB. Generic client name.
+
+| File | Author | Licence |
+|---|---|---|
+| 2019 Catedrala Mitropolitană „Sf. Treime” 05.jpg | Leontin l | CC BY-SA 4.0 |
+| 2020 Catedrala Mitropolitană SB (1).jpg | Leontin l | CC BY-SA 4.0 |
+| Vedere din spate catedrala.jpg | Daria Virbanescu | CC BY-SA 4.0 |
+| Orthodox Cathedral in Sibiu 03.jpg | Superchilum | CC BY 4.0 |
+| Piata Mare din Sibiu la amurg.JPG | Mihai Stancu | CC BY-SA 3.0 ro |
+| ROM Sibiu, Piața Mare 0024.jpg | -wuppertaler | CC BY 4.0 |
+| Muzeul Brukenthal Sibiu.jpg | Mara23 | CC BY-SA 3.0 |
+| Palatul Brukenthal, azi Muzeul Brukenthal, panorama.jpg | Sanziana Gheorghe | CC BY-SA 3.0 ro |
+| Piata Sfatului - Sibiu - panoramio.jpg | Photopro Pro | CC BY-SA 3.0 |
+| Hermannstadt, Ledererturm, 5.jpeg | Renardo la vulpo | CC BY-SA 3.0 |
+| Sibiu Turnul Pielarilor.jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sibiu Turnul Pielarilor (3).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+| Sibiu - Turnul Archebuzierilor (2023) 02.jpg | Chainwit. | CC BY 4.0 |
+| Sibiu Turnul Archebuzierilor 5.jpg | Martin Greslou | CC0 |
+| Incinta III Turnuri de apărare, Turnul Dulgherilor, Turnul Olarilor, Turnul Archebuzierilor, Turn de Poartă, curtine, municipiul Sibiu.jpg | Prymasal | CC BY-SA 4.0 |
+| ROM Sibiu, Turnul Dulgherilor 0002.jpg | -wuppertaler | CC BY 4.0 |
+| Sibiu - Turnul Dulgherilor.jpg | Neighbor's goat | CC BY-SA 4.0 |
+| RO MS fort gateway bastion.jpg | Andrei Stroe | CC BY-SA 3.0 ro |
+| Tg.Mures Cetatea (4).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |

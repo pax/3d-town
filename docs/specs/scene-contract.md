@@ -725,6 +725,11 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **Viewer:** it draws `files.ortho` of a joined scene with the strength and the saturation of the open scene, only while the photo of the open scene is shown. It loads no tile photo of a joined scene.
 - **Touch devices:** the viewer does not load the photo of a joined scene (graphics memory; not measured on a real phone).
 
+## v2.57: two EUBUCCO regions (2026-12-25, brief 134)
+
+- **`town.yaml`:** `eubucco_region` may be a list of NUTS 2 codes, for a scene on a region border. The build reads the rows of each file in the order of the list and matches on the joined set.
+- **Credit:** `sources` has one EUBUCCO entry. Its `release` names each region with its checksum (`v0.2 RO31, sha256 …; RO12, sha256 …`); its `url` is the file of the first region. With one code the entry is as before.
+
 ## v2.58: a wide scene that holds a town (briefs 131 and 136, 2026-12-25)
 
 - **`town.yaml`:** `overrides: <folder>`, optional, relative to the folder of the town. The build reads the hand-written files (landmarks, photos) from that folder. The default is `overrides`.

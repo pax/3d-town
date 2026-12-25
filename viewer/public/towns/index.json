@@ -37,6 +37,8 @@
   {"id": "viscri", "name": "Viscri"},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți"},
+  {"id": "bucegi-sud", "name": "Bucegi — Valea Prahovei", "kind": "area", "tag": "munți", "draft": true, "joins": ["bucegi-nord"]},
+  {"id": "bucegi-nord", "name": "Bucegi — Râșnov și Bran", "kind": "area", "tag": "munți", "draft": true},
   {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
   {"id": "suceava", "name": "Suceava"}
 ]

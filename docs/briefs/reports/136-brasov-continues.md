@@ -53,7 +53,15 @@ To draw it again at its real height, use `{height_m: 4.0, thickness_m: 1.2}` in 
 
 ## Checks
 
-CHECKS
+| Check | Result |
+|---|---|
+| `pytest` | 1042 pass, 31 skipped (30 min, loaded Mac) |
+| `pnpm test`, `tsc` | 260 pass before the last merge of `main` |
+| e2e `brasov-mare` | 335 pass, 0 fail |
+| e2e `brasov` | 312 pass, 0 fail |
+| e2e `constanta-port` (coast) | 280 pass, 0 fail |
+
+The general e2e checks of `brasov` now run without the wider scene, because they go past the edge and below the lowest zoom. New checks cover both ways to the wider scene.
 
 ## Pictures
 

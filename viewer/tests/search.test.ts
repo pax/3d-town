@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { whereOnMap, buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
+import { suggestions, whereOnMap, buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
 import type { Building, Group } from '../src/types';
 import type { LayerDef } from '../src/layers';
 import type { InfoMap } from '../src/info';
@@ -85,6 +85,12 @@ describe('index', () => {
   it('puts a building with the exact name before a shop with the same name', () => {
     const e = [makeEntry('Rompetrol', 'Aleea', 'poi', { fid: 7, group: null }), makeEntry('Rompetrol', 'Nume', 'name', { fid: 8, group: null })];
     expect(search(e, 'rompetrol').map((h) => h.kind)).toEqual(['name', 'poi']);
+  });
+  it('offers the landmarks, then the viewpoints that are no landmark, in the empty field', () => {
+    const marks = new Map<number, Building>([[1, b({ name: 'Turnul Mic', kind: 'landmark', height_m: 12 })], [2, b({ name: 'Castelul', kind: 'landmark', height_m: 40 })], [3, b({ name: 'Casa' })]]);
+    const e = suggestions(marks, new Map(), [{ name: 'castelul' }, { name: 'Gara' }]);
+    expect(e.map((x) => `${x.text} ${x.sub}`)).toEqual(['Castelul Reper', 'Turnul Mic Reper', 'Gara Vedere']);
+    expect(e[2]!.target).toEqual({ view: 1 });
   });
   it('indexes only the layers that are on; a feature without a building opens its pin', () => {
     const def = { id: 'l', title: 'Muzee', features: [

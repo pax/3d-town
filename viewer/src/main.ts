@@ -1840,6 +1840,12 @@ async function start(): Promise<void> {
     groups,
     info: infoCard,
     layers: layersCtl,
+    views: m.views ?? [],
+    openView: (i) => {
+      select(null);
+      const v = m.views![i]!;
+      cam.animateTo({ bearing: v.bearing, tilt: v.tilt, zoom: v.zoom, cx: v.cx, cz: v.cz }, 700);
+    },
     openBuilding: (fid, group, row) => {
       layersCtl.revealRow(row ?? null);      // brief 91: a `within` feature opens its row on the card
       const at = town.buildings.get(fid)?.centroid;

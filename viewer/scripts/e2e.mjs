@@ -2083,7 +2083,8 @@ try {
           const { context, page, errors } = await open();
           await onLeave(page);
           await panTo(page, edge + side * 250);
-          await page.click('#btn-search');
+          // at once: page.click waits for still frames, and on a busy machine the automatic change (2.5 s) came first
+          await page.evaluate(() => document.getElementById('btn-search').click());
           await arrived(page, id);
           const l = await left(page);
           // the change carries the button to press only when the button asked for it (an automatic change has none)
