@@ -881,8 +881,10 @@ All models use `composed`; no new Python. Heights are pixel ratios on one or two
 | Târgu Mureș, Palatul Prefecturii (`relation/1128670`) | 3 photos, all from the square side. The release already draws 79 OSM parts with the 67 m spire. |
 | Târgu Mureș, Biserica din Cetate (`way/87791960`) | 2 photos, both of the same long side. The release already draws the OSM parts with tower and pinnacles. |
 | Târgu Mureș, Catedrala Înălțarea Domnului (`way/31530870`) | 1 photo. The release draws the OSM parts. |
-| Târgu Mureș, Sinagoga Mare (`way/31530630`) | 2 photos, both of the front. A photo of a long side or of the back would be enough. |
-| Galați bishopric, Brăila water tower and Biserica Sfinții Arhangheli | No photo was fetched: the 80 requests were used. |
+| Târgu Mureș, Sinagoga Mare (`way/31530630`) | All photos show the front, also one far view from the natural sciences museum. A photo of a long side or of the back would be enough. |
+| Galați, Episcopal Cathedral (`way/850587438`) | Outside the town window (`towns/galati/town.yaml`). |
+| Galați, Palatul Poștei (`way/1149448658`) | 2 photos, both of the street front. |
+| Brăila, Biserica Sfinții Arhangheli (`way/494572983`) | 2 outdoor photos, both of the same front. A photo of a long side or of the apse would be enough. |
 
 ### 34.2 Photos (Wikimedia Commons, for measurement only, not committed)
 
@@ -909,3 +911,45 @@ All models use `composed`; no new Python. Heights are pixel ratios on one or two
 | Sibiu - Turnul Dulgherilor.jpg | Neighbor's goat | CC BY-SA 4.0 |
 | RO MS fort gateway bastion.jpg | Andrei Stroe | CC BY-SA 3.0 ro |
 | Tg.Mures Cetatea (4).jpg | Andrei kokelburg | CC BY-SA 3.0 ro |
+
+### 34.3 Second part: Galați and Brăila (2026-12-25)
+
+Same method. Brief 124 already modelled Palatul Navigației, Biserica Precista, the Greek church and Teatrul Maria Filotti (section 20).
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Floor m | Triangles |
+|---|---|---|---:|---:|---:|
+| `prefectura_galati` | `way/30641877` | 175°, 1,479.9 | 22.0 | 1.5 | 1,116 |
+| `biserica_catolica_galati` | `way/850576827` | 69°, 558.0 | 22.4 | 1.3 | 577 |
+| `biserica_sf_nicolae_galati` | `way/850595998` | 79°, 372.2 | 23.6 | centroid | 812 |
+| `biserica_sf_nicolae_braila` | `way/586667471` | 85°, 636.3 | 33.6 | 0.8 | 1,165 |
+| `castelul_de_apa` | `relation/14909763` | 110°, 372.8 | 30.6 | centroid | 1,378 |
+
+| Model | Measured (OSM, photos) | Assumed |
+|---|---|---|
+| Prefecture | U plan from OSM. White front with three portals, three balconies and pointed windows, clock gable, merlons, two end pavilions with tall grey roofs: front photo and corner photo. | The rear wings (plain, hip roofs). The south side repeats the north side. Roof heights. |
+| Catholic church | Plan from OSM, both towers from their OSM parts. Front with three arches and pediment, rusticated storey, apse, red spires: 4 photos (front, side, towers). | The two rounded bays of the OSM outline are low rounds with domes: no photo shows them well. Window count on the sides. |
+| St Nicholas, Galați | Plan from OSM. White walls with yellow frames, three-stage tower with dome, brick drum with dome over the crossing, side gables: 3 photos (front and both corners). | The apse (no photo). The south side repeats the north side. |
+| St Nicholas, Brăila | Plan from OSM. Stone front with three pointed portals, clock tower, silver drum and dome: 4 photos (3 front, 1 corner). | The south side repeats the north side. The apse and its roof. |
+| Water tower | Plan from the OSM outline. Ribs with consoles, 12-sided tank with paired windows, dome, two stair turrets with glazed cabins: 2 photos, two angles. | All heights (no published value used). Rib count. The bridges to the turrets. |
+
+The Catholic church suppresses also its two tower parts (`way/850576828`, `way/850576829`). It has 577 triangles, under the 600 of the brief.
+
+#### Photos of the second part (Wikimedia Commons, for measurement only, not committed)
+
+65 of 80 requests, 13.2 MB of 40 MB.
+
+| File | Author | Licence |
+|---|---|---|
+| Administrative Palace of Galati.jpg | Andymxm | CC BY-SA 4.0 |
+| Palatul Administrativ, azi Prefectura Județului Galați.jpg | Baditastefan | CC BY-SA 3.0 ro |
+| Galaţi (4263980012).jpg | Sludge G | CC BY-SA 2.0 |
+| Prefectura22.jpg | Andymxm | CC BY-SA 4.0 |
+| Catholicgl.jpg | Andymxm | CC BY-SA 4.0 |
+| GL-II-m-B-03029 Biserica romano catolica.JPG | Mixolidic | CC BY-SA 3.0 ro |
+| Iglesia católica, Galati, Rumanía, 2016-05-29, DD 01.jpg | Diego Delso | CC BY-SA 4.0 |
+| Iglesia católica, Galati, Rumanía, 2016-05-29, DD 02.jpg | Diego Delso | CC BY-SA 4.0 |
+| Biserica Sfântul Nicolae din Galați 1, 2, 3, Romania.JPG | Daniela Horovitz | CC BY-SA 3.0 ro |
+| Biserica "Sf. Nicolae" (1860-1865) - Braila (1), (2), (3).jpg | Krysthy | CC BY-SA 3.0 ro |
+| Saint Nicholas Church , Braila, Romania.jpg | Gabriel | CC BY 2.0 |
+| Castelul de apa Braila.jpg | Silviunastase | CC BY-SA 4.0 |
+| The old Water Tower in the Public Garden.JPG | Mr.Felix | Public domain |

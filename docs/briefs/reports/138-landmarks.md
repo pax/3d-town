@@ -69,3 +69,43 @@ Activity log:
 - **Done:** 8 `composed` models, 2 releases, not uploaded. 1,073 tests pass.
 - **Hard:** The brief ids were building parts. The three wall towers have no names and share one outline relation.
 - **Decided:** Buildings with photos of one side stay as they are, because a guessed facade is worse than the plain or OSM-part building.
+
+## Second part: Galați and Brăila (2026-12-25)
+
+`main` is merged into the branch first. Brief 124 already modelled Palatul Navigației, Precista, the Greek church and Teatrul Maria Filotti. This part adds five models. It replaces the last line of "Not modelled" and the second proposed backlog line above. Spec section 34.3.
+
+| Building | Triangles | Evidence | Verdict | Faults |
+|---|---:|---|---|---|
+| Galați, Prefectura | 1,116 | outline, 2 photos used for shape (front, corner), 2 more | Very good. U plan, pavilions, merlons, clock gable and portals read. | Ornament not modelled. Rear wings are plain and assumed. |
+| Galați, Biserica Romano-Catolică | 577 | outline, tower parts, 4 photos | Good. The two red spires and the apse are recognisable. | The two rounded bays of the outline stand out more than in reality, possibly. No photo shows them well. |
+| Galați, Biserica Sfântul Nicolae | 812 | outline, 3 photos | Very good. White and yellow, tower and brick drum. | The apse is assumed. |
+| Brăila, Biserica Sfântul Nicolae | 1,165 | outline, 4 photos | Very good. Clock tower and silver dome. | Stone carving not modelled. South side and apse assumed. |
+| Brăila, Castelul de Apă | 1,378 | outline, 2 photos | Very good. The largest gain: before, it was a low red-roofed block. | The height (30.6 m) is assumed from photo ratios. |
+
+Not modelled: Galați Episcopal Cathedral (outside the window), Palatul Poștei (front only), Brăila Sfinții Arhangheli (front only), Sinagoga Mare (all photos show the front).
+
+Releases: `work/brief-138/release/{galati,braila}`. The build writes no `thumb.webp`; it is a copy of the live one.
+
+| Check | Result |
+|---|---|
+| `pytest`, landmark files | 520 passed, 30 skipped |
+| `pytest`, all other files | 574 passed, 1 skipped |
+| Two builds of Galați and of Brăila | same bytes, only `built` in the manifest differs |
+| e2e, one town after the other | Galați 211 PASS, Brăila 210 PASS, 0 FAIL |
+| First view, live to new | Galați 2.66 to 2.74 MB; Brăila 2.78 to 2.85 MB; limit 3 MB |
+| Records that are not models | Galați: 3,965 to 3,963 (the two church tower parts are gone), only the 3 models changed. Brăila: 3,320 records, only the 2 models changed. Photo layer and colours stay. |
+| Wikimedia Commons | 65 of 80 requests, 13.2 MB of 40 MB |
+
+Pictures in `/Volumes/geana/NAS-devbox/3d-cities/work/brief-138/pics/`: `s-pref.jpg`, `s-rc.jpg`, `s-nic.jpg`, `s-nicb.jpg`, `s-wt.jpg` (photos above, model below), `before.jpg`, `after1.jpg`, `after2.jpg` (viewer, final releases).
+
+Proposed backlog line, in place of the second one above:
+
+- `[ ]` Brăila Sfinții Arhangheli, Galați Palatul Poștei, Târgu Mureș Sinagoga Mare: need a photo of a second side.
+
+Proposed activity entry:
+
+### 2026-12-25 — Landmarks of Galați and Brăila (brief 138, second part)
+- **Done:** 5 `composed` models, 2 releases, not uploaded.
+- **Hard:** The Commons search is often busy; category lists work.
+- **Decided:** Buildings with photos of the front only stay as they are.
+
