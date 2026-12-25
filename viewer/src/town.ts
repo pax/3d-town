@@ -28,10 +28,11 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { Material } from 'three';
+import type { InstancedMesh, Material } from 'three';
 import { FX_WIN, ensureWallAttribute, fxWindows, patchWallMaterial } from './fx';
 import { featureIdAtFace, groupFacesByFeature } from './features';
 import { methodInfo } from './labels';
+import { varyCrowns } from './crowns';
 import { addViewerForest } from './forest-scatter';
 import { gridNormals, loadCoverTexture, loadImageTexture, overviewPiece, parseOverviewGrid } from './overview-terrain';
 import { MAX_RESIDENT, type TileBox, type TilePlan } from './lod';
@@ -607,6 +608,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
         if (!town.aerial.on.green) tm.map = null;
       }
       if (name === 'aerial_trees') {
+        varyCrowns(mesh as unknown as InstancedMesh);
         town.aerialTrees.add(mesh);
         mesh.visible = town.aerial.on.trees;
       }
