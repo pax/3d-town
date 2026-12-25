@@ -762,3 +762,15 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **Wooded ground:** the layer `forest` stays. `manifest.forest` is absent: the viewer scatters no cones.
 - **Overview:** `overview-cover.webp` takes a tint of the tree colour from the canopy share of each pixel. Its alpha does not change.
 - **Manifest:** a source entry with licence CC BY 4.0; its name says that the trees are estimated from satellite pictures. `stats.canopy`: `method`, `canopy_share`, `crowns_found`, `crowns_capped`, `trees_kept`, `osm_trees`, `osm_trees_in_canopy`, `shift_m`.
+
+## v2.63: street names (brief 143, 2026-12-25)
+
+- **`streets.json`**, optional, in both schemas: `{"schema": 1, "streets": [{"name", "class", "lines": [[x, z, x, z, …], …]}]}`.
+  - Coordinates are scene metres (x east, z south), whole metres, simplified with a tolerance of 1 m. No heights: the viewer takes the ground.
+  - `name` is the OSM `name`, not translated. The ways are the named ways that are a street for the card (`near_street`): no tunnel, no area, not below the ground, no footway, path, steps, cycleway or track.
+  - `class`: 1 = motorway to secondary, with their links; 2 = tertiary and pedestrian; 3 = the rest. One entry has one class: the class with the most length.
+  - The pieces of one name are joined where two of them touch, and clipped to the scene (half the side plus the buffer). Parts of one name that are more than 300 m apart are separate entries.
+  - Entries are sorted by name, then by the first point. A scene without a named street has no file.
+- **Manifest:** `files.streets` = `{path: "streets.json", sha256, bytes, gzip_bytes}`.
+- **Command:** `python -m pipeline streets <town.yaml> --out <release>` writes the file and the manifest entry into an existing release. It stops when the pinned OSM extract is not the one of the manifest. No other file changes. A build writes the same bytes.
+- **Viewer.** It loads the file after the first view. It shows the names on the map (layer switch "Nume de străzi", on by default) and offers each street in the search. A link holds only the off state: the token `streets:0` in `l=`. A release without the file behaves as before.

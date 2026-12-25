@@ -199,6 +199,12 @@
       "sha256": "a7d5c3ab34e6115aa98c812f48083b7077ee7061f33f915557c1afa4534d258a",
       "bytes": 5901,
       "gzip_bytes": 1364
+    },
+    "streets": {
+      "path": "streets.json",
+      "sha256": "04a6e209f13592345288a07daed36f86faf1366b0c461fea4e93206517802d7d",
+      "bytes": 223,
+      "gzip_bytes": 166
     }
   },
   "sources": [

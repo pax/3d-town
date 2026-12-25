@@ -8,6 +8,7 @@ from shapely.affinity import rotate, translate
 
 from . import forest
 from .export import write_release, write_tiled_release
+from .streets import write_streets
 from .scene import Building, build_scene
 from .terrain import Terrain
 from .tiled import build_overview, build_tiles
@@ -101,7 +102,27 @@ def build_tiled_fixture(out_dir, seed=1):
                {"name": "EUBUCCO", "release": "synthetic", "licence": "ODbL 1.0", "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
                 "credit": "EUBUCCO v0.2 (invented values)", "url": "https://eubucco.com"}]
     manifest = write_tiled_release(out_dir, TOWN_TILED, tiling, origin, overview, tiles, buildings, sources, built="2026-01-01T00:00:00Z")
-    return write_fixture_photos(out_dir)
+    write_fixture_photos(out_dir)
+    return write_fixture_streets(out_dir)
+
+
+# Brief 143, contract v2.63: invented streets of the tiled fixture. The first one lies on the road of the fixture.
+FIXTURE_STREETS = {"schema": 1, "streets": [
+    {"name": "Bulevardul Sintetic", "class": 1, "lines": [[-175, 100, 175, 100]]},
+    {"name": "Piața Republicii", "class": 2, "lines": [[-60, -160, -60, 160]]},
+    {"name": "Strada Exemplu", "class": 3, "lines": [[-178, 5, 178, 5]]},
+]}
+
+
+def write_fixture_streets(out_dir):
+    """Add `streets.json` to an existing fixture release; changes only the manifest and streets.json."""
+    import json
+    from pathlib import Path
+    out = Path(out_dir)
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    manifest["files"]["streets"] = write_streets(out, FIXTURE_STREETS)
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return manifest
 
 
 def _tiled_buildings():

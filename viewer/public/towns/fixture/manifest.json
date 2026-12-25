@@ -34,6 +34,12 @@
    "sha256": "2778eab91f2d46d480bffa104b06cc3f4d772c39ad83da18261778ff22417e66",
    "bytes": 488,
    "gzip_bytes": 315
+  },
+  "streets": {
+   "path": "streets.json",
+   "sha256": "86295352ed6ff8682f9f1cde6baf395f45316d1a1aa798842d0dc8083c60b99a",
+   "bytes": 225,
+   "gzip_bytes": 164
   }
  },
  "licence": "ODbL 1.0",

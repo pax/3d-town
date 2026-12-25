@@ -7,11 +7,11 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "friends", "mtb", "layers-pin", "photos-pin", "photos"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "friends", "mtb", "layers-pin", "photos-pin", "photos", "streets"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
     p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
-    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos`: the existing release to update; for `friends`: a private folder")
+    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos` and `streets`: the existing release to update; for `friends`: a private folder")
     p.add_argument("--gpx", type=Path, help="tracks: folder with the GPX files (.gpx, .gpx.gz)")
     p.add_argument("--segments", type=Path, nargs="+", help="friends: segments.geojson files of trackheat --friends")
     p.add_argument("--trails", type=Path, help="mtb: trails.geojson of scripts/mtb_trails.py")
@@ -73,6 +73,9 @@ def main():
     elif a.command == "photos":
         from .photos import run as run_photos
         run_photos(a.town, a.out, REPO)
+    elif a.command == "streets":
+        from .streets import run as run_streets
+        run_streets(a.town, a.out, REPO)
     elif a.command == "preview":
         from .preview import render_area, render_release
         if (a.town / "routes.json").exists():      # an area release: the overview with the route lines
