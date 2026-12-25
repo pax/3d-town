@@ -5,6 +5,7 @@ import { readProjects } from './projects';
 import { relatedOf, type IndexEntry } from './related';
 import { MONUMENT_AT, headOf, linksOf, partsOf, placeName, shortName } from './places';
 import { buildCountry, colourOnHover, type Pin } from './country';
+import { words } from './search';
 
 /** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
 export const PLAN: [string, ''|'w'|'t'|'b'][] = [
@@ -69,19 +70,53 @@ const projectHref = (townsRoot: string, id: string): string => `${townsRoot.repl
 
 /** The cards, with the country map as the largest one. `host` is empty (the start page and the picker use the same page). */
 export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void): void {
-  const map = document.createElement('div'), cards = document.createElement('div');
+  const map = document.createElement('div'), cards = document.createElement('div'), find = document.createElement('input');
   map.className = 'country';
   cards.className = 'atlas';
   host.replaceChildren(cards);
-  buildAtlas(cards, townsRoot, towns, current, open, map);
+  const refill = buildAtlas(cards, townsRoot, towns, current, open, map);
   const has = (id: string): boolean => towns.some((t) => t.id === id);
   const here = current && (headOf(current, has) ?? current);
   const rank = new Map(PLAN.map(([id], k) => [id, k]));
   const pins: Pin[] = [...towns.filter((t) => !headOf(t.id, has)).map((t) => ({ key: t.id, name: shortName(t.id, t.name), href: `#${sceneHash(t.id)}`, ...(open ? { open: () => open(t.id, false) } : {}) })),
     ...readProjects(PROJECTS).filter((p) => MONUMENT_AT[`m:${p.id}`]).map((p) => ({ key: `m:${p.id}`, name: shortName(`m:${p.id}`, p.name), href: projectHref(townsRoot, p.id) }))]
     .flatMap((p) => { const at = placeAt(p.key); return at ? [{ ...p, icon: ICON(p.key), lon: at[0], lat: at[1], rank: rank.get(p.key) ?? 999, note: '', current: p.key === here }] : []; });
-  buildCountry(map, pins);
+  find.type = 'search';
+  find.className = 'find';
+  find.placeholder = 'Caută un loc';
+  find.setAttribute('aria-label', 'Caută un loc');
+  // The filter hides the cards and dims the pins that do not match. The map stays; Enter opens the first card.
+  const shown = (): HTMLElement[] => [...cards.querySelectorAll<HTMLElement>('.card:not([hidden])')];
+  const apply = (): void => {
+    const q = words(find.value);
+    for (const c of cards.querySelectorAll<HTMLElement>('.card')) c.hidden = !matches(q, `${c.dataset.names} ${c.querySelector('.text')?.textContent ?? ''}`);
+    mark();
+    refill();
+  };
+  const mark = (): void => {
+    const keys = new Set(shown().map((c) => c.dataset.town ?? `m:${c.dataset.project}`));
+    for (const p of map.querySelectorAll<HTMLElement>('.pin')) p.classList.toggle('dim', !(p.dataset.pins ?? p.dataset.pin ?? '').split(' ').some((k) => keys.has(k)));
+    map.classList.toggle('none', !keys.size);
+  };
+  find.addEventListener('input', apply);
+  find.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // the keys of the map behind the picker
+    if (e.key === 'Enter') shown()[0]?.click();
+    if (e.key !== 'Escape') return;
+    if (!find.value) { find.blur(); return; }
+    find.value = '';
+    apply();
+  });
+  buildCountry(map, pins, () => {
+    const typing = document.activeElement === find;
+    map.append(find);
+    if (typing) find.focus({ preventScroll: true });
+    mark();
+  });
 }
+
+/** True when each word of the query starts a word of the text (without diacritics). */
+export const matches = (query: readonly string[], text: string): boolean => { const w = words(text); return query.every((q) => w.some((t) => t.startsWith(q))); };
 
 /** The small links under the title of a map: the other scenes of this place, then its neighbours. */
 export function sceneLinks(townsRoot: string, towns: IndexEntry[], current: string): { key: string; name: string; href: string; near: boolean }[] {
@@ -134,9 +169,9 @@ export function layout(sizes: readonly (readonly [number, number])[], n: number)
 }
 
 /** Fill `box`. `current`: the open scene (picker), which gets a mark; its neighbours get one too. The cards stand at once; the pictures load near the screen. */
-export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): void {
+export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntry[], current: string | null, open?: (id: string, near: boolean) => void, map?: HTMLElement): () => void {
   const fill = (): void => {
-    const cards = [...box.children] as HTMLElement[];
+    const cards = ([...box.children] as HTMLElement[]).filter((c) => !c.hidden);
     const n = Number(box.style.getPropertyValue('--n')) || 1;
     const sizes = cards.map((c): [number, number] => (c === map ? [n < 4 ? n : n === 4 ? 3 : 4, n === 1 ? 1 : n < 5 ? 2 : 3] : [n > 1 && c.matches('.w, .b') ? 2 : 1, n > 1 && c.matches('.t, .b') ? 2 : 1]));
     layout(sizes, n).forEach((p, k) => { cards[k]!.style.gridArea = `${p.r + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`; });
@@ -173,6 +208,7 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
     const a = document.createElement('a');
     a.href = it.href;
     a.className = `card ${size.get(it.key) ?? ''}`;
+    a.dataset.names = names.get(it.key)!; // the full name for the filter: the card says "Constanța", the scene "Constanța — Portul"
     if (it.town) a.dataset.town = it.town; else a.dataset.project = it.key.slice(2);
     const img = document.createElement('img');
     img.alt = '';
@@ -212,4 +248,5 @@ export function buildAtlas(box: HTMLElement, townsRoot: string, towns: IndexEntr
     return a;
   }));
   measure();
+  return fill;
 }

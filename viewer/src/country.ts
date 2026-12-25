@@ -69,7 +69,8 @@ function mesh(put: (x: number, y: number) => [number, number, number], W: number
   return d;
 }
 
-export function buildCountry(box: HTMLElement, pins: Pin[]): void {
+/** `drawn` runs after each drawing: a new size of the box replaces its whole content. */
+export function buildCountry(box: HTMLElement, pins: Pin[], drawn: () => void = () => {}): void {
   const base = `${import.meta.env.BASE_URL}atlas/icons/`;
   const link = (p: Pin, text: string): HTMLAnchorElement => {
     const a = document.createElement('a');
@@ -145,6 +146,7 @@ export function buildCountry(box: HTMLElement, pins: Pin[]): void {
       box.append(el);
     }
     box.append(list);
+    drawn();
   };
   const shut = (): void => {
     const l = box.querySelector<HTMLElement>('.pin-list');
