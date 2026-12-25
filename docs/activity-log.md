@@ -1724,3 +1724,11 @@
 
 - **Done:** on the owner's yes: the scene `yogyakarta` and the viewer from `2786f88` (new card). Second dry runs: nothing left to send. `main` pushed up to `aefda70`.
 - **Hard:** the push held one commit more than the owner was told (`aefda70`, the film script of the film session, committed to `main` in the meantime). It holds no private data. Read the list of commits again directly before a push.
+
+### 2026-12-25 — Street names (brief 143, contract v2.63)
+
+- **Done:** `streets.json` for 43 releases (445 kB gzip in all; the largest 50 kB), added by the command `streets` without a rebuild. Names along the streets, the switch "Nume de străzi", streets as search results with a marked line. Pytest 1,197 passed, Vitest 276, browser checks on 7 places.
+- **Hard:** buildings hide narrow streets. The viewer tests points along the text with a small triangle index of its own, because `Raycaster` tests each triangle for each ray.
+- **Decided:** HTML text, so that the font and the outline match the title. Main streets show up to 7 m for one pixel, the next class to 3 m, small streets to 1.3 m. The outline is stronger than in the brief (0.72 in place of 0.55), because white was weak on the pale pedestrian streets.
+- **Measured:** the names cost at most 0.3 ms for each frame; Brașov median 0.6 to 0.9 ms with names, 0.6 ms without (M1 Pro).
+- **Not checked:** a real phone, Safari, Firefox.
