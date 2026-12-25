@@ -67,4 +67,5 @@ def test_an_area_outline_is_found_among_the_areas(tmp_path):
     other = ("way/1", box(0, 0, 1, 1))
     built = lm.apply_landmarks(CFG, [], [other], steep(), areas=[(P["outline"], area)])
     assert [b.osm for b in built] == [P["outline"]]
+    assert built[0].open_ground        # the outline does not count as a neighbour for the party walls
     assert lm.apply_landmarks(CFG, [], [other], steep()) == []

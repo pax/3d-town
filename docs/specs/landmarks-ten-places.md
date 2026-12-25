@@ -767,7 +767,7 @@ Method: as section 1. All models are `composed` parameter sets. A joglo is a `ma
 There is no orthophoto of Yogyakarta. Plans come from OSM only. Heights are pixel ratios of the photos against an assumed or OSM width: about ±20 %.
 All floors are `centroid`. Frames are in EPSG:32749 about the town centre.
 
-One engine change: an entry with `area_outline: true` stands on an OSM area that is no building (the Tugu island, the Taman Sari complex, the Vredeburg rampart). `apply_landmarks` then takes the outline from all OSM areas.
+One engine change: an entry with `area_outline: true` stands on an OSM area that is no building (the Tugu island, the Taman Sari complex, the Vredeburg rampart). `apply_landmarks` then takes the outline from all OSM areas. Such an outline is no neighbour in the party-wall test: the roofs inside the rampart stay as they are.
 
 | Entry | OSM outline | Plan | Heights | Assumed |
 |---|---|---|---|---|

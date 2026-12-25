@@ -1510,6 +1510,7 @@ def apply_landmarks(path, buildings, items, terrain, lines=None, walls=None, ori
             height_m=P["height_m"] if hull is not None else round(model.max_h, 2), eave_m=P["eave_m"], roof_shape="landmark",
             height_method="landmark_model", height_source={"dataset": "docs/specs/landmarks.md", "id": key},
             floor_m=round(model.floor, 2) if model.floor else None, model=model))
+        out[-1].open_ground = bool(P.get("area_outline"))     # brief 139: a rampart or a walled court is no neighbour of the roofs inside it
     out.sort(key=lambda b: b.fid)
     return out
 
