@@ -307,6 +307,8 @@ def _build_town(town_yaml, out_dir, cfg):
     height_source = (cfg.get("heights") or {}).get("source", "eubucco")
     if height_source not in ("eubucco", "none", "open_buildings"):
         raise ValueError(f"heights.source must be eubucco, open_buildings or none, not {height_source!r}")
+    if cfg.get("labels") and cfg.get("kind") != "area":
+        raise ValueError("labels: only an area scene has place labels")
     if height_source == "eubucco" and not cfg.get("eubucco_region"):
         raise ValueError("heights.source eubucco needs `eubucco_region` (the NUTS 2 code); set heights: {source: none} outside the EUBUCCO area")
     if height_source != "eubucco" and (cfg.get("eubucco_fill") or cfg.get("eubucco_transfer")):
@@ -611,6 +613,9 @@ def _build_town(town_yaml, out_dir, cfg):
     if trails is not None:      # lines on the terrain, routes, places, lift supports
         cfg["_trails"] = trail_data = trails_mod.build(trails, terrain, elevation0)
         trail_data["trees_removed"] = band_stats["trees_removed"]
+        if cfg.get("labels"):      # contract v2.60
+            trail_data["places"]["places"] = trails_mod.with_labels(
+                trail_data["places"]["places"], cfg["labels"], lambda lon, lat: np.subtract(fwd.transform(lon, lat), (e0, n0)), trails["half"], terrain)
         log_trails(trail_data, band_stats, trails)
     if tiling:
         # an area: the bands also colour the coarse terrain of the overview, so that the edge of a slope has no dusty halo

@@ -16,3 +16,19 @@ terrain: {source: glo30}
 overview_min_area_m2: 130              # measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 cover_mpp: 8
 sources_lock: sources.lock.yogyakarta.json
+# The names that a visitor looks for (contract v2.60). Positions: the OSM features, except Kraton (the middle of the palace courts, set by eye on the scene).
+labels:
+  - {kind: sight, name: Kraton, lon: 110.3640, lat: -7.8075}
+  - {kind: sight, name: Tugu, lon: 110.36707, lat: -7.78291}
+  - {kind: sight, name: Malioboro, lon: 110.36584, lat: -7.79274}
+  - {kind: sight, name: Taman Sari, lon: 110.35906, lat: -7.80999}
+  - {kind: sight, name: Benteng Vredeburg, lon: 110.36622, lat: -7.80032}
+  - {kind: sight, name: Alun-Alun Utara, lon: 110.36436, lat: -7.80404}
+  - {kind: sight, name: Alun-Alun Kidul, lon: 110.36315, lat: -7.81189}
+  - {kind: sight, name: Masjid Gedhe Kauman, lon: 110.36235, lat: -7.80386}
+  - {kind: sight, name: Gedung Agung, lon: 110.36378, lat: -7.80026}
+  - {kind: sight, name: Universitas Gadjah Mada, lon: 110.37809, lat: -7.77072}
+  - {kind: sight, name: Pura Pakualaman, lon: 110.37604, lat: -7.7995}
+  - {kind: quarter, name: Prawirotaman, lon: 110.37049, lat: -7.81914}
+  - {kind: quarter, name: Kotabaru, lon: 110.37423, lat: -7.78589}
+  - {kind: quarter, name: Sosrowijayan, lon: 110.3639, lat: -7.7909}
