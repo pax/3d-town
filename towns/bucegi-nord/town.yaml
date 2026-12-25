@@ -1,0 +1,21 @@
+# Bucegi, northern half of the wider scene (brief 134): Râșnov, Bran, Moieciu de Jos and Predeal. It joins `bucegi-sud` (towns/index.json).
+# Box: EPSG:3844 x 527,000 to 546,000, y 443,000 to 456,000. The edges cut: north, Cristian and the part of Râșnov commune north of 456,000; west,
+# Zărnești (outside, not asked) and the western villages of Bran; east, the part of Predeal commune east of 546,000 (forest and a few houses).
+id: bucegi-nord
+name: Bucegi — Râșnov și Bran
+kind: area
+centre: {lon: 25.46594, lat: 45.5443}   # EPSG:3844 (536500, 449500)
+size_m: [19000, 13000]
+tile_m: 1000
+buffer_m: 0
+forest: true
+eubucco_region: RO12
+eubucco_transfer: true
+seed: 1
+home_camera: {bearing: 180, tilt: 36, zoom: 0.2, target: [-1500, -1800]}   # looks south from above Râșnov to the massif; Bran lies to the right
+views:
+  - {id: rasnov, name: "Râșnov și cetatea", bearing: 30, tilt: 45, zoom: 1.4, cx: 100, cz: -5150}
+  - {id: bran, name: "Castelul Bran", bearing: 150, tilt: 40, zoom: 2.5, cx: -7700, cz: 3300}
+  - {id: predeal, name: "Predeal", bearing: 180, tilt: 40, zoom: 0.8, cx: 8600, cz: 4500}
+layers: [osm-water, uat-ancpi, protected-areas, huts]
+terrain: {source: gedtm30, cell_m: 20}
