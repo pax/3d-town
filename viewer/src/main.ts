@@ -544,7 +544,7 @@ async function start(): Promise<void> {
     route: null,
     layers: initial.layers,
     photo: initial.photo ?? null,
-    streetsOff: !!m.files.streets && !!initial.streetsOff,
+    streetsOn: !!m.files.streets && !!initial.streetsOn,
   };
   if (initial.layers?.length) layersCtl.setOn(initial.layers);
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
@@ -1191,7 +1191,7 @@ async function start(): Promise<void> {
     ...(town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green ? { off: state.off } : {}),
     ...(trails ? { winter: !!state.winter, contours: !!state.contours } : {}),
     ...(m.files.ortho ? { ortho: !!state.ortho } : {}),
-    ...(streets.has ? { streetsOff: !!state.streetsOff } : {}),
+    ...(streets.has ? { streetsOn: !!state.streetsOn } : {}),
     fx: { ...(m.files.ortho ? { ortho: state.fx?.ortho, orthoSat: state.fx?.orthoSat } : {}), ...(trails ? { contours: state.fx?.contours, relief: state.fx?.relief } : {}) },
   }));
   for (const id of ['btn-look', 'look-names', 'btn-overlay']) $(id).addEventListener('click', keep);
@@ -1538,21 +1538,21 @@ async function start(): Promise<void> {
   }
   const streetBox = $('street-layer').querySelector('input')!;
   const applyStreets = (show: boolean): void => {
-    state.streetsOff = !show;
+    state.streetsOn = show;
     streetBox.checked = show;
     streets.setOn(show);
     if (show) void streets.load();
   };
   if (streets.has) {
     $('street-layer').hidden = false;
-    streetBox.checked = !state.streetsOff;
-    streets.setOn(!state.streetsOff);
+    streetBox.checked = !!state.streetsOn;
+    streets.setOn(!!state.streetsOn);
     streetBox.addEventListener('change', () => {
       applyStreets(streetBox.checked);
       scheduleHash();
     });
     // the file is no part of the first view
-    void firstViewDone.then(() => (state.streetsOff ? undefined : streets.load()));
+    void firstViewDone.then(() => (state.streetsOn ? streets.load() : undefined));
   }
   if (trails || layersCtl.has || photosCtl.has || streets.has) {
     layersBtn.hidden = false;
@@ -2019,7 +2019,7 @@ async function start(): Promise<void> {
     endFirstView();
     layersCtl.setOn(h.layers ?? []);
     photosCtl.setOn(!!h.layers?.includes('photos'), false);
-    if (streets.has) applyStreets(!h.streetsOff);
+    if (streets.has) applyStreets(!!h.streetsOn);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     applyLook(h.look ?? 'normal');

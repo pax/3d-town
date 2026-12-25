@@ -1731,5 +1731,6 @@
 - **Done:** `streets.json` for 43 releases (445 kB gzip in all; the largest 50 kB), added by the command `streets` without a rebuild. Names along the streets, the switch "Nume de străzi", streets as search results with a marked line. Pytest 1,197 passed, Vitest 276, browser checks on 7 places.
 - **Hard:** buildings hide narrow streets. The viewer tests points along the text with a small triangle index of its own, because `Raycaster` tests each triangle for each ray.
 - **Decided:** HTML text, so that the font and the outline match the title. Main streets show up to 7 m for one pixel, the next class to 3 m, small streets to 1.3 m. The outline is stronger than in the brief (0.72 in place of 0.55), because white was weak on the pale pedestrian streets.
+- **Owner, 2026-12-25:** off by default, because names sometimes lie on top of objects ("it's a good start, we'll work on it later"). The link holds the token `streets` only when they are on. The search for a street works in both states.
 - **Measured:** the names cost at most 0.3 ms for each frame; Brașov median 0.6 to 0.9 ms with names, 0.6 ms without (M1 Pro).
 - **Not checked:** a real phone, Safari, Firefox.

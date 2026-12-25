@@ -9,7 +9,7 @@ export const PHOTO_START = { ortho: 66, orthoSat: 66 } as const;
 /** The look at opening: "Rețea" (owner, 2026-12-24). */
 const LOOK_START = 'mesh';
 
-export type Prefs = Pick<Partial<ViewState>, 'ortho' | 'look' | 'overlay' | 'off' | 'winter' | 'contours' | 'fx' | 'streetsOff'>;
+export type Prefs = Pick<Partial<ViewState>, 'ortho' | 'look' | 'overlay' | 'off' | 'winter' | 'contours' | 'fx' | 'streetsOn'>;
 
 export function readPrefs(): Prefs {
   try {
@@ -32,7 +32,7 @@ export function keepPrefs(p: Prefs): void {
 export function openingState(hash: string, defaults: readonly string[] | undefined, hasPhoto: boolean, prefs: Prefs): Partial<ViewState> {
   const h = decodeLink(hash, defaults);
   if (new URLSearchParams(hash.replace(/^#/, '')).has('l')) return h;
-  const out: Partial<ViewState> = { ...h, look: h.look ?? prefs.look ?? LOOK_START, off: h.off ?? prefs.off, winter: h.winter ?? prefs.winter, contours: prefs.contours ?? h.contours, streetsOff: prefs.streetsOff, fx: { ...h.fx, ...prefs.fx } };
+  const out: Partial<ViewState> = { ...h, look: h.look ?? prefs.look ?? LOOK_START, off: h.off ?? prefs.off, winter: h.winter ?? prefs.winter, contours: prefs.contours ?? h.contours, streetsOn: prefs.streetsOn, fx: { ...h.fx, ...prefs.fx } };
   if (!h.overlay || h.overlay === 'none') out.overlay = prefs.overlay ?? 'none';
   if (hasPhoto) {
     out.ortho = prefs.ortho ?? true;

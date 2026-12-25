@@ -78,7 +78,7 @@ export function encodeHash(s: ViewState, keepEmpty = false): string {
     ...(s.ortho && fx.orthoSat !== undefined && fxPct(fx.orthoSat, 100) !== ORTHO_SAT_DEFAULT ? [`orthosat:${fxPct(fx.orthoSat, 100)}`] : []),
     ...(s.ortho && fx.orthoRoof === false ? ['orthoroof:0'] : []),   // brief 103: on by default; only the off state is written
     ...(fx.relief !== undefined && fxPct(fx.relief, FX_MAX.relief) !== FX_DEFAULT ? [`relief:${fxPct(fx.relief, FX_MAX.relief)}`] : []),   // on by default: only a change is written (0 = off)
-    ...(s.streetsOff ? ['streets:0'] : []),   // v2.63: on by default; only the off state is written
+    ...(s.streetsOn ? ['streets'] : []),   // v2.63: off by default; only the on state is written
   ];
   const ls = [...(s.layersOff ?? []), ...(s.layers ?? []), ...far]; // route kinds that are off (area scene), information layers and far-view switches that are on: disjoint ids, one key
   if (ls.length || keepEmpty) parts.push(`l=${ls.join(',')}`);
@@ -158,7 +158,7 @@ export function decodeHash(hash: string): Partial<ViewState> {
   else if (l.includes('orthobw')) fx.orthoSat = 0;      // an old link: the grey switch
   if (l.includes('orthoroof') && value.get('orthoroof') === 0) fx.orthoRoof = false;
   if (l.includes('relief')) fx.relief = pick('relief');
-  if (value.get('streets') === 0) out.streetsOff = true;
+  if (value.has('streets') && value.get('streets') !== 0) out.streetsOn = true;
   if (Object.keys(fx).length) out.fx = fx;
   const info = l.filter((v) => !layerKeys.includes(v as LineKind) && !(FAR_TOKENS as readonly string[]).includes(v));
   if (info.length) out.layers = info;

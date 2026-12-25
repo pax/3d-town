@@ -189,8 +189,8 @@ export interface ViewState {
   fx?: { contours?: number; ortho?: number; relief?: number; orthoSat?: number; orthoRoof?: boolean };
   /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
   tracks?: boolean;
-  /** The names of the streets are off (contract v2.63): the token `streets:0` in `l=`. Absent: on. */
-  streetsOff?: boolean;
+  /** The names of the streets are on (contract v2.63): the token `streets` in `l=`. Absent: off. */
+  streetsOn?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
   route?: string | null;
   /** Information layers that are on (contract v2.23): the link key `l=`. */
