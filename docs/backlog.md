@@ -78,7 +78,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-132/release`, not uploaded) Brief 132: landmarks for Sinaia (Peleș, Pelișor, the monastery church), Alba Iulia (five) and the station of Constanța.
 - [ ] Landmarks left out of 132 and 133: Cazinoul Sinaia, one gate of the citadel in Alba Iulia, the cathedral of Baia Mare. They need photos of a second side (owner photos are enough).
 - [ ] Terrain: GEDTM30 has false rises under large buildings (Ploiești, Palatul Culturii 11 m; Timișoara and Craiova theatres 9 m). Flatten it under the outline.
-- [ ] Engine: a `building=yes` with `height=0.4` gets the default 11.5 m (two objects in the garden of Peleș); a round object about 10 m high south of Peleș is probably the fountain.
+- [x] (2026-12-25) Engine: an outline tagged under 1 m is no building (the fountain of Peleș stood as a drum of 11.5 m). Heights of 1 and 2 stay: about 1,700 buildings in Romania have them, probably floors. Sinaia rebuilt in `work/cards-2512/release`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [~] (3d-worker-2312, agent, branch `brief-131`) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`.
 - [~] (3d-worker-2312, agents, 2026-12-25, branches `brief-137`, `brief-138`) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138).
@@ -88,7 +88,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
 - [ ] Constanța: `constanta-port` ("Constanța") has all 710 buildings and 8 landmarks of `constanta`. When the owner likes the one scene, redirect the old links and drop the small one.
 - [x] Another name in links: `#csíkszereda`, `#t=csíkszereda` and `<site>/csíkszereda` open Miercurea Ciuc (owner, for a friend; `ALIAS` in `viewer/src/hash.ts`).
-- [ ] Country map: better miniatures for Baia Mare (a plain tower), Sinaia (Peleș from OSM parts), Oradea, Ploiești and Alba Iulia, when these places get landmark models.
+- [x] (2026-12-25, cards and miniatures of six towns) Country map: better miniatures for Baia Mare (a plain tower), Sinaia (Peleș from OSM parts), Oradea, Ploiești and Alba Iulia, when these places get landmark models.
 - [ ] The looks "rețea" and "lut" exist in all scenes behind one icon button that cycles, and the owner did not find them there (2026-12-24). Show the names as on the monument pages (Normal, Rețea, Lut), after brief 122 frees the viewer files.
 - [ ] Owner decision, 2026-12-24: Google Earth screenshots that the owner takes by hand may be used for measuring ("to the best of their use"), with the provenance and credit rules of `CLAUDE.md`. Automated fetching from Google: never from the owner's Mac; acceptable in principle on another machine. Before a first run: agree the machine, the product, the amount and the cost with the owner.
 - [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
