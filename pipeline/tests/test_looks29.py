@@ -157,3 +157,11 @@ def test_overview_trees_take_every_nth_forest_point_and_stay_in_their_tile():
         x0, y0, x1, y1 = til.local_box(i, j)
         assert (v[:, 0] > x0 - 6).all() and (v[:, 0] < x1 + 6).all()         # a cone may reach over the edge by its radius
     assert tiled.overview_trees(None, coarse, 1, til) == {} and tiled.overview_trees(np.zeros((0, 2)), coarse, 1, til) == {}
+
+
+def test_outline_with_a_height_under_1_m_is_no_building():
+    """The fountain of Peles (height=0.4) stood as a drum of 11.5 m. Heights of 1 and 2 stay: they often mean floors."""
+    def poly(i, **tags):
+        return (f"way/{i}", {"building": "yes", **tags}, box(10 * i, 0, 10 * i + 8, 8), None)
+    f = split_features(raw_with({}, [poly(1, height="0.4"), poly(2, height="1"), poly(3), poly(4, height="0.5", **{"building:levels": "2"})]), HALF)
+    assert [b[0] for b in f["buildings"]] == ["way/2", "way/3", "way/4"]

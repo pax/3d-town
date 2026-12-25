@@ -183,6 +183,8 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
             # a wall drawn as a thin closed polygon with building=yes (Sighisoara way/264049593, 63 m long on a 28 m slope):
             # a building floor cannot follow the slope (burial 23 m), so it is a wall along its outline (brief 20)
             out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords))))
+        elif b and 0 < (parse_number(tg.get("height")) or 0) < 1 and not tg.get("building:levels"):
+            log.info("%s: height=%s, a curb or a basin, not a building", oid, tg["height"])      # 1 and 2 stay: they often mean floors
         elif b and b not in ("no", "roof", "disused"):
             out["buildings"].append((oid, tg, geom))
         elif (tg.get("man_made") in SMALL_TOWER_VALUES or tg.get("tower:type")) and geom.geom_type in ("Polygon", "MultiPolygon") \
