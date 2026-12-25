@@ -198,7 +198,7 @@ catedrala_mitropolitana_iasi:
   frame_part: way/203149116
   suppress: [way/203149116, way/211027132, way/211027133, way/211027134, way/211027135]
   expect: {area_m2: 1863.9, angle_deg: 31.57, centroid: [-3.46, -254.26]}
-  floor_m: centroid
+  floor_m: 1
   height_m: 53
   eave_m: 21
   openings_color: "#3C4450"
@@ -374,7 +374,7 @@ trei_ierarhi:
   frame_part: way/42251470
   suppress: [way/42251470]
   expect: {area_m2: 316.5, angle_deg: 26.72, centroid: [184.56, -450.65]}
-  floor_m: centroid
+  floor_m: 1.3
   height_m: 30
   eave_m: 11.5
   openings_color: "#3C4450"
@@ -467,7 +467,7 @@ teatrul_iasi:
   frame_part: way/210661473
   suppress: [way/210661473]
   expect: {area_m2: 3842.5, angle_deg: 44.79, centroid: [231.74, -34.46]}
-  floor_m: centroid
+  floor_m: 0.8
   height_m: 23
   eave_m: 11
   openings_color: "#3C4450"
@@ -561,7 +561,7 @@ palatul_braunstein:
   frame_part: way/210851179
   suppress: [way/210851179]
   expect: {area_m2: 724.1, angle_deg: -20.15, centroid: [-125.38, 173.02]}
-  floor_m: centroid
+  floor_m: 1
   height_m: 30.5
   eave_m: 18
   openings_color: "#3C4450"

@@ -99,7 +99,7 @@ teatrul_cluj:
   frame_part: way/202370085
   suppress: [way/202370085]
   expect: {area_m2: 2760.2, angle_deg: -68.29, centroid: [587.36, 28.93]}
-  floor_m: centroid
+  floor_m: 1.1
   height_m: 29
   eave_m: 16
   openings_color: "#3C4450"
@@ -184,7 +184,7 @@ palatul_banffy:
   frame_part: relation/15427149
   suppress: [relation/15427149]
   expect: {area_m2: 2384.2, angle_deg: 22.15, centroid: [67.68, 90.73]}
-  floor_m: centroid
+  floor_m: 0.7
   height_m: 19.5
   eave_m: 12
   openings_color: "#3C4450"
@@ -261,7 +261,7 @@ palatul_justitiei_cluj:
   frame_part: relation/3660933
   suppress: [relation/3660933]
   expect: {area_m2: 3934.4, angle_deg: 16.92, centroid: [662.69, 87.46]}
-  floor_m: centroid
+  floor_m: 1
   height_m: 28.5
   eave_m: 18
   openings_color: "#3C4450"
@@ -378,7 +378,7 @@ universitatea_ubb:
   frame_part: relation/2721807
   suppress: [relation/2721807]
   expect: {area_m2: 4242.8, angle_deg: 18.24, centroid: [113.23, -227.6]}
-  floor_m: centroid
+  floor_m: 1.1
   height_m: 26.5
   eave_m: 17
   openings_color: "#3C4450"
@@ -486,7 +486,7 @@ status_maniu_nord:
   frame_part: relation/15427152
   suppress: [relation/15427152]
   expect: {area_m2: 577.9, angle_deg: 22.15, centroid: [64.96, 53.76]}
-  floor_m: centroid
+  floor_m: 1
   height_m: 27
   eave_m: 15.5
   openings_color: "#3C4450"
@@ -535,7 +535,7 @@ status_maniu_sud:
   frame_part: way/202367434
   suppress: [way/202367434]
   expect: {area_m2: 917, angle_deg: 22.13, centroid: [78.91, 22]}
-  floor_m: centroid
+  floor_m: 1.7
   height_m: 27
   eave_m: 15.5
   openings_color: "#3C4450"
@@ -605,7 +605,7 @@ biserica_franciscana:
   frame_part: way/247586362
   suppress: [way/247586362]
   expect: {area_m2: 774.9, angle_deg: 17.96, centroid: [-132.6, 242.9]}
-  floor_m: centroid
+  floor_m: 0.7
   height_m: 42
   eave_m: 14
   openings_color: "#3C4450"
