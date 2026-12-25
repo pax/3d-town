@@ -11,6 +11,16 @@ layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-a
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 terrain: {source: gedtm30}
 eubucco_fill: true       # more than 10 % of the EUBUCCO area in the scene has no OSM building (measured, brief 64)
+eubucco_fill_skip:   # brief 148: machine outlines that are no building, seen on the pinned orthophoto
+  ids:
+    "7e3cb79ce93f455c-0": "paving of a square with a monument (26 m)"
+    "cd6e4a6df3ee4aab-0": "paving and a foot bridge (30 m)"
+    "84bb2f40bd4e4109-0": "a car park on the rampart (26 m)"
+    "9a803ce939f74dd3-0": "grass on the rampart (19 m)"
+    "be3265d066fc4cdf-0": "grass on the rampart (17 m)"
+    "acd964fcd5ea4f50-0": "grass on the rampart (18 m)"
+    "70d0b479889849ca-0": "a stripe of a car park (14 m)"
+    "3880dd30e41744be-0": "grass on a bastion (12 m)"
 # Aerial stage (brief 50): roof colour, trees and yard green from the MApN orthophoto (pinned by `python -m pipeline aerial-fetch`).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
 
