@@ -1003,3 +1003,48 @@ Photos (Wikimedia Commons, for measurement only, not committed; 16 MB, generic c
 | Stasiun Tugu 2020.jpg | Alqhaderi Aliffianiko | CC BY-SA 4.0 |
 | Stasiun Tugu 2024.jpg | RaFaDa20631 | CC BY-SA 4.0 |
 | Stasiun Tugu 2017.jpg | Alqhaderi Aliffianiko | CC BY-SA 4.0 |
+
+## 36. Brief 141: Buzău (2026-12-25)
+
+Method: as section 1. Both models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `palatul_comunal` | `relation/2311501` | 63°, 2,168.3 | 41.0 | 2,238 |
+| `adormirea_episcopie` | `way/181341820` | 79°, 469.0 | 27.0 | 1,449 |
+
+### 36.1 Palatul Comunal
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: four ranges round a court, central pavilion on the front, north-west pavilion, round tower on the south-west corner | | measured, OSM; the walls of the court are from the inner ring |
+| Scale of the front: central pavilion 17.8 m = 372 px of the front photo | 20.9 px/m | measured |
+| Wing cornice 15 m, wing roofs to 17.6 m | | measured, front photo |
+| Central pavilion: eave 18.8 m, pyramid roof to 30.7 m, dormer gable to 24.4 m, two spirelets to 26.2 m | | measured, front photo |
+| Tower: octagon, balcony at 26 m, clock at 29 m, roof at 30.5 m, lantern at 36 m, top 41 m | | measured, front photo; the radius is from the photo and is smaller than the OSM circle |
+| Arcade and loggia: 3 bays on each front wing, 8 bays on the west side | | counted roughly on two photos |
+| Colours of 2026: white walls, pale yellow ground floor, grey roofs, dark red cornice | | from the photo of 2026 |
+| Rear (north) facade and all facades of the court | | assumed: as the east side |
+| Cresting, ornament, inscription, statues | | not modelled |
+
+### 36.2 Biserica Adormirea Maicii Domnului (Episcopie)
+
+The brief names "the cathedral of the bishopric". Two churches stand there. The new cathedral (`way/364133495`, with OSM parts) has photos from one side only, so it keeps its generated form. This model is the old church of the bishopric.
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: nave with side apses and an east apse | | measured, OSM |
+| Brick walls 10.4 m in two registers of blind arches, wide eave, low hipped roof to 13.6 m | | in proportion from two photos; the scale is assumed from the 14 m width |
+| Two towers over the west end (top of dome 24.6 m, cross 27 m), one larger tower over the nave | | positions and heights assumed from two photos, ±20 % |
+| Number of blind arches, window positions, north side | | assumed |
+
+### 36.3 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Communal Palace Buzău front view.jpg`, `Communal Palace Buzău side view.jpg` | CC BY-SA 4.0 |
+| `RO BZ Communal Palace tower corner.jpg`, `RO BZ Palat Comunal frontal straight cloudy.jpg` | CC BY 3.0 |
+| `RO BZ Communal Palace 2026 3.jpg`, `RO BZ Communal Palace from Balcescu street 2015 07.jpg` | CC BY-SA 4.0 |
+| `Primaria Buzau- perspectiva.jpg` | CC BY-SA 3.0 ro |
+| `Bishopric complex Buzau Cathedral.jpg`, `Buzau Ansamblu episcopie.jpg`, `Ansamblu Episcopie Buzau- interior.jpg` | CC BY-SA 4.0 |
+| `Catedrala episcopală Buzău.jpg` | CC BY-SA 3.0 ro |
