@@ -81,7 +81,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Engine: a `building=yes` with `height=0.4` gets the default 11.5 m (two objects in the garden of Peleș); a round object about 10 m high south of Peleș is probably the fountain.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [~] (3d-worker-2312, agent, branch `brief-131`) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`.
-- [ ] Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu (owner, 2026-12-24).
+- [~] (3d-worker-2312, agents, 2026-12-25, branches `brief-137`, `brief-138`) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138).
+- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-134`) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu (owner, 2026-12-24).
 - [ ] Brief 135: Yogyakarta, from south of Prawirotaman to north of UGM (owner, 2026-12-24). Inputs are here, heights measured (99 % of the outlines, median error 1.5 m against floor counts). Open: 75,567 buildings in 3 x 7 km, three times the largest scene.
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
