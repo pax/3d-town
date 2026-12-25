@@ -206,6 +206,7 @@ try {
     await page.click('#btn-look');
     await settle(page);
     const c = await look();
+    check('the names of the looks show beside the button', await page.isVisible('#look-names [data-look=normal][aria-pressed=true]') || (await page.hover('#btn-look'), await page.isVisible('#look-names [data-look=normal][aria-pressed=true]')));
     check('and back to normal', c.look === 'normal' && !/&m=/.test(c.hash) && errors.length === 0, JSON.stringify(c) + errors.join(' '));
     await context.close();
   }
@@ -1902,6 +1903,7 @@ try {
         await page.evaluate(([k, v]) => { const h = new URLSearchParams(location.hash.slice(1)); h.set(k, v); location.hash = h.toString().replaceAll('%2C', ',').replaceAll('%2F', '/'); }, move);
         await page.waitForTimeout(100);
         const before = await state(page);
+        check(`nested: ${label}: the wait message shows`, await page.waitForFunction((t) => window.__town?.state().town === t && document.documentElement.classList.contains('joining'), town, { timeout: 5000, polling: 20 }).then(() => true, () => false));
         await page.waitForFunction((t) => window.__town?.state().town === t && window.__town.arrivalMs !== null, id, { timeout: 180000 });
         await settle(page);
         const after = await state(page);

@@ -196,3 +196,11 @@ html[data-ui] .country .find:focus { border-bottom-color: #1f6335; background: r
 .country .pin.dim { opacity: .14; }
 .country.none .find { border-bottom-color: #c8322b; }
 html[data-ui] body:has(#landing:not([hidden])) { min-height: 100svh; } /* few cards left by the filter */
+
+/* ---- the names of the looks, beside their button ---- */
+#look-names { position: fixed; z-index: 6; display: flex; padding: 0 2px 0 8px; translate: 0 -50%; }
+#look-names[hidden] { display: none; }
+#look-names button { min-height: 40px; padding: 0 7px; border: 0; background: none; color: #fff; font: 600 16px/1 var(--tf); text-shadow: 0 0 1px #000, 0 1px 3px #000a, 0 0 6px #0007; cursor: pointer; }
+#look-names button[aria-pressed=true] { color: #ffdf8a; font-weight: 800; }
+#look-names button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+#look-names button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }

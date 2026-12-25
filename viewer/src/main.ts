@@ -1101,12 +1101,14 @@ async function start(): Promise<void> {
 
   // ---- looks (contract v2.51): one button, three states ----
   const LOOKS: [Look, string][] = [['normal', 'normal'], ['mesh', 'rețea'], ['clay', 'lut']];
+  const lookNames = $('look-names');
   function applyLook(k: Look): void {
     state.look = k;
     const name = LOOKS.find((l) => l[0] === k)![1];
     const btn = $('btn-look');
     btn.setAttribute('aria-label', `Aspect: ${name}`);
     btn.setAttribute('aria-pressed', String(k !== 'normal'));
+    for (const b of lookNames.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.look === k));
     setLook(town, k, requestRender);
     joined?.setLook(k);
     requestRender();
@@ -1115,7 +1117,29 @@ async function start(): Promise<void> {
   $('btn-look').addEventListener('click', () => {
     const next = LOOKS[(LOOKS.findIndex((l) => l[0] === state.look) + 1) % LOOKS.length]!;
     applyLook(next[0]);
-    toast(`Aspect: ${next[1]}`);
+    nameLooks(2500);
+  });
+  // The three names beside the button: on hover, on focus and for a moment after a click (a phone has no hover).
+  let lookTimer = 0;
+  function nameLooks(ms = 0): void {
+    clearTimeout(lookTimer);
+    const r = $('btn-look').getBoundingClientRect();
+    lookNames.style.top = `${r.top + r.height / 2}px`;
+    lookNames.style.right = `${window.innerWidth - r.left}px`;
+    lookNames.hidden = false;
+    if (ms) lookTimer = window.setTimeout(() => (lookNames.hidden = true), ms);
+  }
+  for (const el of [$('btn-look'), lookNames]) {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') nameLooks(); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') nameLooks(400); });
+    el.addEventListener('focusin', () => nameLooks());
+    el.addEventListener('focusout', () => nameLooks(400));
+  }
+  lookNames.addEventListener('click', (e) => {
+    const k = (e.target as HTMLElement).dataset.look as Look | undefined;
+    if (!k) return;
+    applyLook(k);
+    nameLooks(2500);
   });
 
   // The settings go along to the next town (prefs.ts). Only an act of the visitor writes them, not a link that opens.
@@ -1126,7 +1150,7 @@ async function start(): Promise<void> {
     ...(m.files.ortho ? { ortho: !!state.ortho } : {}),
     fx: { ...(m.files.ortho ? { ortho: state.fx?.ortho, orthoSat: state.fx?.orthoSat } : {}), ...(trails ? { contours: state.fx?.contours, relief: state.fx?.relief } : {}) },
   }));
-  for (const id of ['btn-look', 'btn-overlay']) $(id).addEventListener('click', keep);
+  for (const id of ['btn-look', 'look-names', 'btn-overlay']) $(id).addEventListener('click', keep);
   for (const id of ['display', 'layers']) for (const e of ['change', 'input']) $(id).addEventListener(e, keep);
 
   // ---- display menu: details from the aerial photo (contract v2.20) ----

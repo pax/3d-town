@@ -1665,3 +1665,28 @@
 - **Checked:** e2e with 0 failures for each new town release; Sighișoara 209 and the joined part of the port 43 after the search change.
 - **Hard:** the check "search over mamaia changes at once" failed twice on a busy Mac (load 30 to 50). The page was right: `page.click` waits for still frames, and the automatic change after 2.5 s came first. My first correction (90 m past the edge) was wrong, because there the button belongs to the open scene.
 - **Decided:** two Bucegi scenes with a 2 km overlap instead of one. Cost: the neighbour's overview adds memory (1.43 times in the south), and 263 buildings west of Bran are in neither half.
+
+### 2026-12-25 — One Brașov, the wide Bucegi, Yogyakarta, a place filter
+
+- **Done:**
+  - Brief 136: `brasov` grows into `brasov-mare`; the viewer changes to the wide scene when the visitor zooms out or leaves the town.
+  - Brief 134: Bucegi reaches Valea Prahovei, Râșnov and Bran as two joined scenes. `t=bucegi` opens `bucegi-sud` at the same ground point.
+  - Briefs 135 and 139: Yogyakarta, the first place outside Europe. Heights from Google Open Buildings 2.5D (CC BY 4.0), seven landmark models, names of sights and quarters from a list in `town.yaml` (contract v2.60).
+  - Brief 138, second part: three landmarks in Galați, two in Brăila. New cards for Cluj, Iași, Sibiu, Constanța, Viscri, Brăila, Bucegi and Yogyakarta.
+  - The country map has a filter field. The cards and pins that do not match go away or go dim.
+- **Hard:**
+  - The e2e check "click on a building of the neighbour" waited 120 s on Bucegi. It aimed at the height stored for the building, not at the drawn ground of the neighbour, and near the northern edge there is only forest. The check now asks the viewer for the ground, and prints SKIP when no building is on the screen.
+  - Wrong turn: a shortened test copy was cut by fixed line numbers. The file had moved, so the copy did not parse. `joined.sh` now cuts at the section markers.
+- **Decided:**
+  - Links to `bucegi` that carry the friends key keep the small scene, because the encrypted tracks are packed for its origin. The cost: one more scene on the host.
+  - Yogyakarta has a card but no pin: the map shows Romania.
+  - A scene with its own label list shows no car parks. The positions are from OSM; only "Kraton" is set by eye.
+- **Measured:** joined checks: `bucegi-sud` 34, `bucegi-nord` 33, `constanta-port` 43 passed, 0 failed. Yogyakarta: 183 passed, 0 failed, build 316 s, first view 4.13 MB before the labels. Brașov wide scene: first view 5.89 MB (was 8.30).
+- **Assumed:** real phones, Safari and Firefox are not tested.
+
+### 2026-12-25 — Names of the looks, the wait message, the full check
+
+- **Done:** Normal, Rețea and Lut stand as names beside the button of the looks, on hover and for 2.5 s after a tap. Past the edge of `brasov`, "Se încarcă scena…" shows 0.2 s after the move ends, not only during the change.
+- **Decided:** the names stay hidden at rest, because the owner asked for controls without boxes (2026-12-24). The cost: a visitor finds them only at the button.
+- **Hard:** the facts on the cards are read when the server or the build starts. A build in the main checkout, whose links still point to the live releases, would leave the cards of new places without their facts. Build for the upload where all new releases are linked.
+- **Measured (version f6e98c7, all new releases):** e2e, 0 failed: Brașov 316, `brasov-mare` 337, Constanța 282, Sibiu 224, Iași 212, `fixture-tiled` 209, `fixture` 156 (157 with the names). Python: 1,169 passed, 31 skipped. Vitest: 265 passed.

@@ -429,6 +429,12 @@ export function createJoined(dep: JoinedDeps) {
     pills();
     clearTimeout(timer);
     timer = window.setTimeout(change, due()?.outer ? NEST_REST_MS : REST_MS);
+    sayWait();
+  }
+
+  /** Past the edge of a nested scene there is only empty ground: say that the wide scene is on its way, unless an open card holds the change. */
+  function sayWait(): void {
+    if (others.some((o) => o.outer)) document.documentElement.classList.toggle('joining', !!due()?.outer && !dep.blocked());
   }
 
   /** The neighbour that must become the open scene for this view, when both can show the same ground width. */
@@ -447,6 +453,7 @@ export function createJoined(dep: JoinedDeps) {
     const tiles = to.scene?.tiles;
     if (pointers > 0 || dep.cam.moving || dep.blocked() || to.warming > 0 || (tiles && !tiles.idle)) {
       timer = window.setTimeout(change, RETRY_MS);
+      sayWait();
       return;
     }
     changeTo(to);
