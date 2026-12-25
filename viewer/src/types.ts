@@ -54,6 +54,8 @@ export interface Manifest {
     overview?: { path: string; bytes?: number; gzip_bytes?: number };
     buildings: { path: string; bytes?: number };
     info?: { path: string; bytes?: number; gzip_bytes?: number };
+    /** Scene contract v2.63: the named streets. Loaded after the first view. */
+    streets?: { path: string; bytes?: number; gzip_bytes?: number };
     layers?: { path: string; bytes?: number; gzip_bytes?: number };
     /** Scene contract v2.36 (area scene): the overview terrain as a height grid, and the land cover texture as a PNG. The GLB has no `ovt_` nodes then. */
     overview_terrain?: { path: string; bytes?: number; gzip_bytes?: number; n?: number; ny?: number; cell_m?: number };
@@ -187,6 +189,8 @@ export interface ViewState {
   fx?: { contours?: number; ortho?: number; relief?: number; orthoSat?: number; orthoRoof?: boolean };
   /** The layer "Urmele mele" is on (area scene with tracks, `k=1`). */
   tracks?: boolean;
+  /** The names of the streets are off (contract v2.63): the token `streets:0` in `l=`. Absent: on. */
+  streetsOff?: boolean;
   /** Key of the selected route (`relation/123` or `way/123`); written to the link as `s=` instead of a building. */
   route?: string | null;
   /** Information layers that are on (contract v2.23): the link key `l=`. */

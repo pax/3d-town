@@ -23,6 +23,7 @@ import { createInfoCard } from './info';
 import { createLayers } from './layers';
 import { createPhotos } from './photos';
 import { createSearch } from './search';
+import { createStreets } from './streets';
 import { createTrailList } from './trail-list';
 import { FIRST_VIEW_BYTES, FIRST_VIEW_IDLE_MS, LOAD_MPP, firstViewBudget, planScenes, planTiles } from './lod';
 import { fxWindows } from './fx';
@@ -485,6 +486,43 @@ async function start(): Promise<void> {
       if (state.selected !== null) photosCtl.showOnCard($('card'), selectionFids() ?? []);
     },
   });
+  // ---- street names (brief 143, contract v2.63) ----
+  const streetHost = $('street-names');
+  /** Screen boxes of the title, the controls and the open windows. Read again when one of them changes, not in each frame. */
+  let uiBoxes: { x: number; y: number; w: number; h: number; angle: number }[] | null = null;
+  const UI = '#town-btn, #scene-links, #controls, #look-names, #card, #route-card, #pincard, #photocard, #layers, #display, #search, #trail-list, #legend, #credit-line, #toast, #photo-demo, .join-pill';
+  const readUi = (): NonNullable<typeof uiBoxes> => [...document.querySelectorAll(UI)].flatMap((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width && r.height ? [{ x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, angle: 0 }] : [];
+  });
+  const streets = createStreets({
+    scene,
+    host: streetHost,
+    manifest: town.manifest,
+    base: `${root}${townId}`,
+    camera: () => cam.camera,
+    size: () => [cam.width, cam.height],
+    mpp: () => cam.metresPerPixel(),
+    yRange: [town.bounds.min.y, town.bounds.max.y],
+    ground: () => town.ground,
+    terrain: () => terrainMeshes(town),
+    occluders: () => town.pickMeshes,
+    obstacles: () => [...(uiBoxes ??= readUi()), ...(trails?.labelBoxes ?? [])],
+    requestRender: () => requestRender(),
+    log,
+  });
+  if (streets.has) {
+    const changed = new MutationObserver(() => {
+      uiBoxes = null;
+      streets.soon();
+    });
+    for (const el of document.querySelectorAll(UI)) changed.observe(el, { attributes: true, attributeFilter: ['hidden', 'class'], childList: true });
+    window.addEventListener('resize', () => {
+      uiBoxes = null;
+      streets.soon();
+    });
+    window.addEventListener('pointerdown', () => streets.unmark(), true);
+  }
   const state: ViewState = {
     town: townId,
     bearing: initial.bearing ?? m.home_camera.bearing,
@@ -506,6 +544,7 @@ async function start(): Promise<void> {
     route: null,
     layers: initial.layers,
     photo: initial.photo ?? null,
+    streetsOff: !!m.files.streets && !!initial.streetsOff,
   };
   if (initial.layers?.length) layersCtl.setOn(initial.layers);
   for (const k of state.off ?? []) setAerial(town, k, false); // before the first tile joins the scene
@@ -546,6 +585,7 @@ async function start(): Promise<void> {
       joined?.frame();
       renderer.render(scene, cam.camera);
       trails?.updateLabels(cam.camera, cam.width, cam.height, cam.metresPerPixel());
+      streets.frame();
       frames++;
       $('needle').style.transform = `rotate(${-cam.view.bearing}deg)`;
     });
@@ -585,6 +625,7 @@ async function start(): Promise<void> {
     requestRender();
     scheduleHash();
     scheduleSettle();
+    streets.soon();
     joined?.moved();
     if (performance.now() - planAt.t > AHEAD_MS && joined?.sceneTiles().length) planNow();
     layersCtl.viewMoved();
@@ -684,6 +725,7 @@ async function start(): Promise<void> {
   function onTilesChanged(): void {
     renderer.shadowMap.needsUpdate = true;
     if (trails) trails.refreshOcclusion(cam.camera, terrainMeshes(town));
+    streets.soon();
     if (state.selected !== null) {
       const waited = highlight === null;
       if (setHighlight(selectionFids()) && waited) {
@@ -1110,6 +1152,7 @@ async function start(): Promise<void> {
     btn.setAttribute('aria-pressed', String(k !== 'normal'));
     for (const b of lookNames.children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.look === k));
     setLook(town, k, requestRender);
+    streetHost.dataset.look = k;
     joined?.setLook(k);
     requestRender();
     scheduleHash();
@@ -1148,6 +1191,7 @@ async function start(): Promise<void> {
     ...(town.aerial.has.roof || town.aerial.has.trees || town.aerial.has.green ? { off: state.off } : {}),
     ...(trails ? { winter: !!state.winter, contours: !!state.contours } : {}),
     ...(m.files.ortho ? { ortho: !!state.ortho } : {}),
+    ...(streets.has ? { streetsOff: !!state.streetsOff } : {}),
     fx: { ...(m.files.ortho ? { ortho: state.fx?.ortho, orthoSat: state.fx?.orthoSat } : {}), ...(trails ? { contours: state.fx?.contours, relief: state.fx?.relief } : {}) },
   }));
   for (const id of ['btn-look', 'look-names', 'btn-overlay']) $(id).addEventListener('click', keep);
@@ -1369,6 +1413,7 @@ async function start(): Promise<void> {
     requestRender();
   }
   function applyWinter(on: boolean): void {
+    streetHost.toggleAttribute('data-winter', on);
     if (!trails) return;
     trails.setWinter(on);
     setWinterLook(on, snowBase);
@@ -1491,7 +1536,25 @@ async function start(): Promise<void> {
     const photoBox = $('photo-layer').querySelector<HTMLInputElement>('input')!;
     photoBox.addEventListener('change', () => photosCtl.setOn(photoBox.checked));
   }
-  if (trails || layersCtl.has || photosCtl.has) {
+  const streetBox = $('street-layer').querySelector('input')!;
+  const applyStreets = (show: boolean): void => {
+    state.streetsOff = !show;
+    streetBox.checked = show;
+    streets.setOn(show);
+    if (show) void streets.load();
+  };
+  if (streets.has) {
+    $('street-layer').hidden = false;
+    streetBox.checked = !state.streetsOff;
+    streets.setOn(!state.streetsOff);
+    streetBox.addEventListener('change', () => {
+      applyStreets(streetBox.checked);
+      scheduleHash();
+    });
+    // the file is no part of the first view
+    void firstViewDone.then(() => (state.streetsOff ? undefined : streets.load()));
+  }
+  if (trails || layersCtl.has || photosCtl.has || streets.has) {
     layersBtn.hidden = false;
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
@@ -1859,7 +1922,22 @@ async function start(): Promise<void> {
     select(sel?.fid ?? null, true, sel?.group ?? null);
   }
 
+  /** A searched street: the view goes to its middle and shows most of it; its line lies on the ground for a few seconds. */
+  function openStreet(i: number): void {
+    select(null);
+    selectRoute(null);
+    const { box: [x0, z0, x1, z1] } = streets.extent(i);
+    const b = (cam.view.bearing * Math.PI) / 180;
+    const across = Math.abs((x1 - x0) * Math.cos(b)) + Math.abs((z1 - z0) * Math.sin(b));
+    const along = (Math.abs((x1 - x0) * Math.sin(b)) + Math.abs((z1 - z0) * Math.cos(b))) * Math.sin((cam.view.tilt * Math.PI) / 180);
+    const free = freeArea();
+    const mpp = Math.max(across / (0.8 * (free.right - free.left)), along / (0.7 * (free.bottom - free.top)), 300 / (free.bottom - free.top));
+    cam.animateTo({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, zoom: (cam.view.zoom * cam.metresPerPixel()) / mpp }, 700);
+    streets.highlight(i);
+  }
+
   const searchCtl = createSearch({ // brief 82
+    streets: { load: () => streets.load(), list: () => streets.list(), open: openStreet },
     buildings: town.buildings,
     groups,
     info: infoCard,
@@ -1941,6 +2019,7 @@ async function start(): Promise<void> {
     endFirstView();
     layersCtl.setOn(h.layers ?? []);
     photosCtl.setOn(!!h.layers?.includes('photos'), false);
+    if (streets.has) applyStreets(!h.streetsOff);
     cam.set({ bearing: h.bearing ?? cam.view.bearing, tilt: h.tilt ?? cam.view.tilt, zoom: h.zoom ?? cam.view.zoom, cx: h.cx ?? cam.view.cx, cz: h.cz ?? cam.view.cz });
     setOverlayState(h.overlay ?? 'none');
     applyLook(h.look ?? 'normal');
@@ -2054,7 +2133,7 @@ async function start(): Promise<void> {
     })();
   }
 
-  const quiet = (): boolean => !pending && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle) && joined!.idle;
+  const quiet = (): boolean => !pending && !streets.pending() && hashTimer === 0 && settleTimer === 0 && !cam.moving && (!town.tiles || town.tiles.idle) && joined!.idle;
   const info = (): { calls: number; triangles: number; loadMs: number; frames: number } => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
@@ -2070,6 +2149,7 @@ async function start(): Promise<void> {
     firstFrame,
     state: currentState,
     select,
+    streets: { shown: streets.shown, stats: streets.stats, marked: streets.marked, count: () => streets.list().length, choose: streets.choose, frame: streets.frame },
     /** Time `n` picks (raycast and id lookup, no selection) at a screen point. Returns milliseconds for each. */
     timePicks(x: number, y: number, n: number): number[] {
       const out: number[] = [];

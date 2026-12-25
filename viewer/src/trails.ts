@@ -195,6 +195,8 @@ export class Trails {
   private projected: { camKey: string; xy: Float32Array[] } | null = null;
   private readonly labelEls = new Map<string, HTMLElement>();
   private readonly labelSize = new Map<string, [number, number]>();
+  /** The boxes of the labels on the screen now: the street names keep free of them. */
+  labelBoxes: { x: number; y: number; w: number; h: number; angle: number }[] = [];
   private occluded = new Map<string, boolean>();
   private readonly raycaster = new Raycaster();
   /** Depth bias of the last frame, in metres. */
@@ -573,7 +575,9 @@ export class Trails {
       pos.set(p.osm, [x, y]);
       cands.push({ id: p.osm, kind: p.kind, x, y: y - size[1] / 2 - 2, w: size[0], h: size[1], ele: p.ele_m });
     }
+    this.labelBoxes = [];
     for (const c of chooseLabels(cands)) {
+      this.labelBoxes.push({ x: c.x, y: c.y, w: c.w, h: c.h, angle: 0 });
       const el = this.labelEls.get(c.id)!;
       const [x, y] = pos.get(c.id)!;
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;

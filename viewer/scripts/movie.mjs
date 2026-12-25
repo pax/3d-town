@@ -162,7 +162,7 @@ async function landing(page, url, seg) {
   }
   await page.mouse.move(20, 24);      // the sea of the country map: nothing under the real pointer
   await page.mouse.move(24, 30);
-  await page.addStyleTag({ content: '.atlas img, .country .mini, .country .col { transition: none !important } .pin-list { display: none !important }' });
+  await page.addStyleTag({ content: '.atlas img, .country .mini, .country .col { transition: none !important } .pin-list, #street-names { display: none !important }' });
   await page.evaluate(() => { document.activeElement?.blur?.(); scrollTo(0, 0); });
   await page.evaluate(CURSOR);
   await page.waitForTimeout(600);

@@ -18,6 +18,7 @@
 
   <canvas id="view" aria-label="Harta 3D a orașului" tabindex="0"></canvas>
 
+  <div id="street-names" aria-hidden="true"></div>
   <div id="labels" aria-hidden="true"></div>
 
   <header id="title">
@@ -92,6 +93,10 @@
   </section>
 
   <section id="layers" hidden aria-label="Straturi">
+    <div id="street-layer" hidden>
+      <h3>Straturi</h3>
+      <label data-key="streets"><input type="checkbox" checked /> Nume de străzi</label>
+    </div>
     <div id="trail-menu" hidden>
       <h3>Straturi</h3>
       <label data-layer="hiking"><input type="checkbox" checked /> Trasee turistice</label>
