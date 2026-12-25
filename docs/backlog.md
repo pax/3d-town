@@ -77,7 +77,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-24, brief-131) Built as `brasov-mare` (report 131 and 136): `docs/briefs/reports/131-one-brasov-scene.md`. One Brașov scene in fact, not only in the menu (owner, 2026-12-24): `docs/briefs/reports/131-one-brasov-scene.md`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-132/release`, not uploaded) Brief 132: landmarks for Sinaia (Peleș, Pelișor, the monastery church), Alba Iulia (five) and the station of Constanța.
 - [ ] Landmarks left out of 132 and 133: Cazinoul Sinaia, one gate of the citadel in Alba Iulia, the cathedral of Baia Mare. They need photos of a second side (owner photos are enough).
-- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-140`) Terrain: GEDTM30 has false rises under large buildings (Ploiești, Palatul Culturii 11 m; Timișoara and Craiova theatres 9 m). Flatten it under the outline.
+- [x] (2026-12-25, brief 140, `terrain.flatten`, contract v2.61) No false hill under a large building: twelve towns, 108 groups.
+- [ ] Flatten, rejected rises that may be false: Sibiu Primăria 6.1 m, Oradea Vulturul Negru 6.6 m and Biserica cu Lună 4.8 m, Craiova relation/11013629 5.7 m. Needs an override for one group, or a better ring test.
+- [ ] Flatten: `tracks`, `mtb`, `photos` and `friends` must read the flattened ground before a town with them (Brașov) is switched on. Buzău (3.2 m under the palace) is not switched on yet.
 - [x] (2026-12-25) Engine: an outline tagged under 1 m is no building (the fountain of Peleș stood as a drum of 11.5 m). Heights of 1 and 2 stay: about 1,700 buildings in Romania have them, probably floors. Sinaia rebuilt in `work/cards-2512/release`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [x] (3d-worker-2312, 2026-12-25, branch `brief-131`, not uploaded) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`. Report `docs/briefs/reports/136-brasov-continues.md`.

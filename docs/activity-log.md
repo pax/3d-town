@@ -1690,3 +1690,11 @@
 - **Decided:** the names stay hidden at rest, because the owner asked for controls without boxes (2026-12-24). The cost: a visitor finds them only at the button.
 - **Hard:** the facts on the cards are read when the server or the build starts. A build in the main checkout, whose links still point to the live releases, would leave the cards of new places without their facts. Build for the upload where all new releases are linked.
 - **Measured (version f6e98c7, all new releases):** e2e, 0 failed: Brașov 316, `brasov-mare` 337, Constanța 282, Sibiu 224, Iași 212, `fixture-tiled` 209, `fixture` 156 (157 with the names). Python: 1,169 passed, 31 skipped. Vitest: 265 passed.
+
+### 2026-12-25 — Buzău, and no false hill under large buildings (briefs 140, 141)
+
+- **Done:** Buzău (2 km, 5,933 buildings, the Palatul Comunal and the old church of the bishopric), with its card and its miniature on the country map. `terrain.flatten` in twelve towns: 108 groups, 12 model floors corrected. The search puts a typed house number before a block with the same number.
+- **Hard:** a false dome looks like real relief to a simple test, because smaller false rises stand in the ring round it.
+- **Decided:** the ring may be uneven up to 2.0 m, not 1.5 m as the brief said: 1.5 m rejects the theatre of Craiova and the palace of Iași. The cost is a higher risk for a small real mound. The rule still keeps some rises that are probably false (Sibiu, Oradea): to lose real relief is worse. Buzău uses a photo pixel of 0.625 m, because the scene was 12.21 MB at 0.5 m.
+- **Measured:** the largest rises went from 10.9 to 1.6 m (Iași), 7.4 to 2.2 m (Cluj), 7.1 to 0.2 m (Ploiești). Real relief stays: Râșnov, Sighișoara, Suceava, Hunedoara castle. pytest 1,178 passed. e2e: Buzău 226, Hunedoara 229, Făgăraș Combinat 206, 0 failed after two corrections of the checks.
+- **Assumed:** "real" and "false" come from pictures of the terrain, not from a survey.
