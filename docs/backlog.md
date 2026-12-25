@@ -77,7 +77,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-24, brief-131) Built as `brasov-mare` (report 131 and 136): `docs/briefs/reports/131-one-brasov-scene.md`. One Brașov scene in fact, not only in the menu (owner, 2026-12-24): `docs/briefs/reports/131-one-brasov-scene.md`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-132/release`, not uploaded) Brief 132: landmarks for Sinaia (Peleș, Pelișor, the monastery church), Alba Iulia (five) and the station of Constanța.
 - [ ] Landmarks left out of 132 and 133: Cazinoul Sinaia, one gate of the citadel in Alba Iulia, the cathedral of Baia Mare. They need photos of a second side (owner photos are enough).
-- [ ] Terrain: GEDTM30 has false rises under large buildings (Ploiești, Palatul Culturii 11 m; Timișoara and Craiova theatres 9 m). Flatten it under the outline.
+- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-140`) Terrain: GEDTM30 has false rises under large buildings (Ploiești, Palatul Culturii 11 m; Timișoara and Craiova theatres 9 m). Flatten it under the outline.
 - [x] (2026-12-25) Engine: an outline tagged under 1 m is no building (the fountain of Peleș stood as a drum of 11.5 m). Heights of 1 and 2 stay: about 1,700 buildings in Romania have them, probably floors. Sinaia rebuilt in `work/cards-2512/release`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [x] (3d-worker-2312, 2026-12-25, branch `brief-131`, not uploaded) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`. Report `docs/briefs/reports/136-brasov-continues.md`.
@@ -98,7 +98,6 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Owner decision, 2026-12-24: Google Earth screenshots that the owner takes by hand may be used for measuring ("to the best of their use"), with the provenance and credit rules of `CLAUDE.md`. Automated fetching from Google: never from the owner's Mac; acceptable in principle on another machine. Before a first run: agree the machine, the product, the amount and the cost with the owner.
 - [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
-- [ ] Terrain under large buildings (Craiova theatre: a 9 m bump in GEDTM30): flatten it under the outline.
 - [ ] Herculane, Pavilionul 4: needs a photo of a second side.
 - [x] (2026-12-24, brief 125, merged to local main, draft, not uploaded) Bârlad with six landmark models.
 - [ ] Bârlad, next: Piața Victoriei is a blank square; Biserica Domnească needs photos of two sides; no credit line for the Google Earth measurements (a town cannot add one yet).
@@ -111,7 +110,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Baia Mare, next: models of Turnul Ștefan, the new cathedral, Bastionul Măcelarilor and Casa Iancu de Hunedoara; blank squares; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
-- [ ] Buzău (owner, 2026-12-24): a bare scene (90 %, 1,871 OSM buildings). Waits for a free slot.
+- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-141`) Buzău (owner, 2026-12-24): a bare scene (90 %, 1,871 OSM buildings). Waits for a free slot.
 - [ ] Monument pages from the downloaded scans (owner's yes for the download, 2026-12-24; `sources/sketchfab-scans/`, all CC BY 4.0): Castelul Cantacuzino in Bușteni (also into the scene `bucegi`), Cetatea Rupea, the fortified church of Prejmer.
 - [ ] Proposed places after them: Târgoviște, Curtea de Argeș, Piatra-Neamț, Sighetu Marmației, Bistrița, București (2 km first).
 - [ ] Siebenbürgen villages with fortified churches (owner, 2026-12-24: "we should eventually cover" them; see also Colinele Transilvaniei). Today: Viscri as a bare scene without its church, Biertan and Râșnov as monuments. First step: a list of the villages with OSM buildings, height share, open scans (Prejmer, Rupea, Slimnic are known) and free photos; then a small village scene of about 1 km with its church as a mesh. Candidates: Biertan, Viscri, Prejmer, Saschiz, Valea Viilor, Câlnic, Dârjiu (UNESCO), Hărman, Moșna, Cincșor, Dealu Frumos.
