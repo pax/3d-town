@@ -37,6 +37,7 @@
   {"id": "sona", "name": "Șona"},
   {"id": "viscri", "name": "Viscri"},
   {"id": "biertan", "name": "Biertan", "draft": true},
+  {"id": "prejmer", "name": "Prejmer", "draft": true},
   {"id": "piatra-craiului", "name": "Piatra Craiului", "kind": "area", "tag": "munți"},
   {"id": "bucegi", "name": "Bucegi", "kind": "area", "tag": "munți", "draft": true},
   {"id": "bucegi-sud", "name": "Bucegi — Valea Prahovei", "kind": "area", "tag": "munți", "joins": ["bucegi-nord"]},

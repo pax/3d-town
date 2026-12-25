@@ -1,0 +1,25 @@
+id: prejmer
+name: Prejmer
+# South-west of the church, at the centre of the village buildings (report 144); the church (OSM way/266834556) stays inside the window.
+centre: {lon: 25.77243, lat: 45.72235}
+size_m: 1500         # 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: false
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 42, zoom: 1.8, target: [106, 41]}
+thumb_camera: {bearing: 0, tilt: 34, zoom: 7.5, cx: 106, cz: 48}   # the ring from the south
+views:
+  - {id: cetate, name: "Cetatea", bearing: 0, tilt: 32, zoom: 6.5, cx: 106, cz: 45}
+  - {id: curte, name: "Curtea cu cămări", bearing: 20, tilt: 55, zoom: 12.0, cx: 106, cz: 41}
+  - {id: vest, name: "Latura de vest", bearing: 90, tilt: 30, zoom: 6.5, cx: 106, cz: 45}
+  - {id: sat, name: "Satul", bearing: 30, tilt: 48, zoom: 1.1, cx: 0, cz: 0}
+terrain: {source: gedtm30}
+# eubucco_transfer off: 99.1 % of the untagged buildings match one to one.
+eubucco_fill: true       # 23.2 % of the EUBUCCO area has no OSM building (measured, report 144)
+eubucco_fill_roofs: pitched
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
