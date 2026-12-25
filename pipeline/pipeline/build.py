@@ -20,6 +20,7 @@ from . import walls as walls_mod
 from . import forest as forest_mod
 from . import trails as trails_mod
 from . import info as info_mod
+from . import streets as streets_mod
 from . import layers as layers_mod
 from .export import write_release, write_tiled_release
 from . import bridges as bridges_mod
@@ -273,6 +274,15 @@ def _flatten(cfg, elev, half, cell, polys, feats, meshes, terrain_box):
                                keep=unary_union(keep) if keep else None, box=terrain_box)
 
 
+def osm_bbox(back, e0, n0, half_ctx):
+    """The lon/lat box of the OSM crop of a scene (half sides with the buffer) and its short tag."""
+    hcx, hcy = halves(half_ctx)
+    corners = [back.transform(e0 + ax * (hcx + 60), n0 + ay * (hcy + 60)) for ax in (-1, 1) for ay in (-1, 1)]
+    bbox = (min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners))
+    # the crop name holds the bbox: a wider scene of the same town must not reuse a smaller crop
+    return bbox, hashlib.sha1(",".join(f"{v:.5f}" for v in bbox).encode()).hexdigest()[:6]
+
+
 def build_town(town_yaml, out_dir=None):
     """Build one town. town.yaml `sources_lock: <file name>` (optional) names the lock copy of this town's pins, in the folder of
     `sources.lock.json`: a town outside Romania keeps its pins apart from the Romanian ones (brief 42). Default: `sources.lock.json`."""
@@ -361,10 +371,7 @@ def _build_town(town_yaml, out_dir, cfg):
     dem, dem_src = fetch.ensure_dem_tiles(
         (min(c[0] for c in cst), min(c[1] for c in cst), max(c[0] for c in cst), max(c[1] for c in cst)))
     hcx, hcy = halves(half_ctx)
-    corners = [back.transform(e0 + ax * (hcx + 60), n0 + ay * (hcy + 60)) for ax in (-1, 1) for ay in (-1, 1)]
-    bbox = (min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners))
-    # the crop name holds the bbox: a wider scene of the same town must not reuse a smaller crop
-    box_tag = hashlib.sha1(",".join(f"{v:.5f}" for v in bbox).encode()).hexdigest()[:6]
+    bbox, box_tag = osm_bbox(back, e0, n0, half_ctx)
     crop = fetch.crop_osm(pbf, bbox, fetch.WORK / tid / f"crop-{osm_src['sha256'][:8]}-{box_tag}.osm")
 
     # 3. features
@@ -640,6 +647,7 @@ def _build_town(town_yaml, out_dir, cfg):
                 forest_points = forest_mod.scatter(free, forest_mod.SPACING_M, seed)
     outline_tags = {o["osm"]: o["tags"] for o in outlines + part_items if o["osm"]}
     cfg["_info"] = info_mod.build_info(buildings, feats["points"], outline_tags, feats["named_roads"])      # brief 80
+    cfg["_streets"] = streets_mod.build_streets(raw, half_ctx)      # brief 143
     if cfg.get("layers"):       # brief 81: runs after the scene, because the roof stage sets the final `height_m`
         cfg["_layers_fn"] = lambda: layers_mod.build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0)
     walls = wall_setup(cfg, feats, buildings, terrain_box)

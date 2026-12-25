@@ -14,6 +14,7 @@ import trimesh
 
 from .info import write_info
 from .layers import write_layers
+from .streets import write_streets
 
 
 
@@ -352,6 +353,8 @@ def write_release(out_dir, town, origin, layers, buildings, sources, built=None,
         manifest["files"]["info"] = write_info(out, town["_info"])
     if town.get("_layers"):
         manifest["files"]["layers"] = write_layers(out, town["_layers"]["layers"])
+    if (town.get("_streets") or {}).get("streets"):
+        manifest["files"]["streets"] = write_streets(out, town["_streets"])
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
 
@@ -434,5 +437,7 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         manifest["files"]["info"] = write_info(out, town["_info"])
     if town.get("_layers"):
         manifest["files"]["layers"] = write_layers(out, town["_layers"]["layers"])
+    if (town.get("_streets") or {}).get("streets"):
+        manifest["files"]["streets"] = write_streets(out, town["_streets"])
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
