@@ -1902,6 +1902,7 @@ try {
         await page.evaluate(([k, v]) => { const h = new URLSearchParams(location.hash.slice(1)); h.set(k, v); location.hash = h.toString().replaceAll('%2C', ',').replaceAll('%2F', '/'); }, move);
         await page.waitForTimeout(100);
         const before = await state(page);
+        check(`nested: ${label}: the wait message shows`, await page.waitForFunction((t) => window.__town?.state().town === t && document.documentElement.classList.contains('joining'), town, { timeout: 5000, polling: 20 }).then(() => true, () => false));
         await page.waitForFunction((t) => window.__town?.state().town === t && window.__town.arrivalMs !== null, id, { timeout: 180000 });
         await settle(page);
         const after = await state(page);

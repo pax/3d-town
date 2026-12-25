@@ -82,8 +82,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [x] (3d-worker-2312, 2026-12-25, branch `brief-131`, not uploaded) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`. Report `docs/briefs/reports/136-brasov-continues.md`.
 - [ ] Waits for owner: upload `brasov-mare` with the viewer and `index.json` (the viewer first or in the same upload).
-- [ ] Past the edge of `brasov` the visitor sees empty ground for 3 to 4 s at 10 Mbit/s. Show the message "Se încarcă scena…" during that wait.
-- [x] (2026-12-25) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138): 26 models. They wait for the upload.
+- [x] (2026-12-25) Past the edge of `brasov` the visitor sees empty ground for 3 to 4 s at 10 Mbit/s. Show the message "Se încarcă scena…" during that wait.
+- [x] (2026-12-25) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138): 24 models. They wait for the upload.
 - [x] (2026-12-25) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu, as two joined scenes (`bucegi-sud`, `bucegi-nord`). The small scene `bucegi` stays for links with the friends layer.
 - [ ] Bucegi: pack the friends layer again for the two new scenes (`scripts` of the friends layer, the owner's password file). Then drop the small scene.
 - [x] (2026-12-25) Briefs 135 and 139: Yogyakarta, 3.5 × 7.5 km, 92,760 buildings, seven landmark models, names of sights and quarters (contract v2.60).
