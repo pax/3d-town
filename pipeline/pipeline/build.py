@@ -26,6 +26,7 @@ from . import bridges as bridges_mod
 from . import sea as sea_mod
 from . import cranes as cranes_mod
 from . import industry
+from . import open_buildings
 from . import roadlook as roadlook_mod
 from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
@@ -304,11 +305,11 @@ def _build_town(town_yaml, out_dir, cfg):
     crs = cfg.get("crs", "EPSG:3844")                                   # the metric grid of the scene (any projected CRS in metres)
     osm_url = (cfg.get("osm") or {}).get("url", fetch.OSM_URL)
     height_source = (cfg.get("heights") or {}).get("source", "eubucco")
-    if height_source not in ("eubucco", "none"):
-        raise ValueError(f"heights.source must be eubucco or none, not {height_source!r}")
+    if height_source not in ("eubucco", "none", "open_buildings"):
+        raise ValueError(f"heights.source must be eubucco, open_buildings or none, not {height_source!r}")
     if height_source == "eubucco" and not cfg.get("eubucco_region"):
         raise ValueError("heights.source eubucco needs `eubucco_region` (the NUTS 2 code); set heights: {source: none} outside the EUBUCCO area")
-    if height_source == "none" and (cfg.get("eubucco_fill") or cfg.get("eubucco_transfer")):
+    if height_source != "eubucco" and (cfg.get("eubucco_fill") or cfg.get("eubucco_transfer")):
         raise ValueError("eubucco_fill and eubucco_transfer need heights.source eubucco")
     if "eubucco_fill_roofs" in cfg and (cfg["eubucco_fill_roofs"] != "pitched" or not cfg.get("eubucco_fill")):
         raise ValueError(f"eubucco_fill_roofs must be pitched and needs eubucco_fill: true, not {cfg['eubucco_fill_roofs']!r}")
@@ -367,7 +368,14 @@ def _build_town(town_yaml, out_dir, cfg):
         log.info("EUBUCCO area transfer: %d outlines can take a height", sum(i not in matches for i in transfers))
     ov_dir = overrides_dir(cfg, town_dir)
     overrides = load_overrides(ov_dir)
-    assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers)
+    raster = None
+    if height_source == "open_buildings":      # contract v2.59
+        wx, wy = (int(np.ceil(v)) + 60 for v in halves(half_ctx))
+        x, y = round(e0), round(n0)
+        ob_path, cfg["_open_buildings"] = open_buildings.ensure_window(tid, cfg["heights"]["tile"], (x - wx, y - wy, x + wx, y + wy), crs)
+        raster = open_buildings.heights(ob_path, [o["poly"] for o in outlines], e0, n0)
+        log.info("Open Buildings: %d of %d outlines have a height", len(raster), len(outlines))
+    assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers, raster=raster)
     by_idx = {id(o): o for o in outlines}
     # parts: own tags first, else inherit from the parent outline
     part_items = []
@@ -713,6 +721,12 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
             {"name": "EUBUCCO", "release": f"v0.2 {cfg['eubucco_region']}, sha256 {eub_src['sha256'][:12]}",
              "licence": "ODbL 1.0", "licence_url": odbl, "credit": "EUBUCCO v0.2 (Milojevic-Dupont et al.)", "url": eub_src["url"],
              "changes": eubucco_changes(buildings, "eubucco_fill_roofs" in cfg)})
+    ob = cfg.get("_open_buildings")
+    if ob:
+        credit.append({"name": "Google Open Buildings 2.5D", "release": f"Temporal v1, {ob['url'].rsplit('/', 2)[1]}, window sha256 {ob['sha256'][:12]}",
+                       "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": "Google Open Buildings 2.5D Temporal, CC BY 4.0",
+                       "url": "https://sites.research.google/gr/open-buildings/temporal/", "download": ob["url"],
+                       "changes": "Decupat la oraș; înălțimea fiecărei clădiri este percentila 75 a pixelilor din conturul OpenStreetMap"})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",

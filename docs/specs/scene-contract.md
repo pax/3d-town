@@ -156,6 +156,7 @@ Add a row to the `height_method` table, after `eubucco_estimate`:
 | Value | Meaning | Label in the viewer |
 |---|---|---|
 | `eubucco_area` | Mean of the heights of the EUBUCCO v0.2 polygons that overlap the outline, weighted by the overlap area. EUBUCCO covers at least 50 % of the outline. A polygon more than 2 times larger than the outline gives nothing. | Estimată pe suprafață |
+| `open_buildings` | v2.59: Google Open Buildings 2.5D Temporal, for a town without EUBUCCO: the 75th percentile of the 1 m pixels inside the OSM outline. `height_source`: `{"dataset": "Open Buildings 2.5D", "rule": "..."}`. | Estimated from satellite images |
 
 `height_source` for `eubucco_area`: `{"dataset": "EUBUCCO v0.2", "ids": ["..."], "covered": 0.91, "spread_m": [9.6, 12.1], "rule": "..."}`. `covered` is the share of the outline (0-1). `spread_m` is the lowest and highest height of the contributing polygons. It is not an error bound.
 
@@ -724,3 +725,4 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **`town.yaml`:** `aerial.ground_gain: [r, g, b]`, optional, only with `ground_grade: neutral`. It is a fixed white balance in place of the measured one. `files.ortho.grade.gain` holds it. Joined scenes use one gain.
 - **Viewer:** it draws `files.ortho` of a joined scene with the strength and the saturation of the open scene, only while the photo of the open scene is shown. It loads no tile photo of a joined scene.
 - **Touch devices:** the viewer does not load the photo of a joined scene (graphics memory; not measured on a real phone).
+- v2.59 (2026-12-25, brief 135): `heights: {source: open_buildings, tile: "<cell>_<year>_06_30/<file>.tif"}` in `town.yaml` and the height method `open_buildings`, after `eubucco_area` in the order. The tile has the `crs` of the town; the build pins a 1 m window of it. Measured in Yogyakarta: 99 % of the outlines get a value; against 3,594 floor counts the median error is 1.5 m.

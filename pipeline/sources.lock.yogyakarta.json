@@ -1,0 +1,32 @@
+{
+  "Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif": {
+    "bytes": 46029148,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "a05b868a38f3af770ad72dbcaf6310ad2bb904ec0e7dc723449caeb5b7eb521c",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E110_00_DEM/Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif"
+  },
+  "java-latest.osm.pbf": {
+    "bytes": 901045081,
+    "date": "2026-12-24",
+    "last_modified": null,
+    "licence": "ODbL 1.0, © OpenStreetMap contributors",
+    "sha256": "ef5eb459d7c00355f9deefac986a3b589cf152c307aca470c2b043a783a2f79e",
+    "url": "https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf"
+  },
+  "openbuildings_yogyakarta_28386d31.tif": {
+    "bytes": 1568687,
+    "crs": "EPSG:32749",
+    "date": "2026-12-25",
+    "licence": "CC BY 4.0 (Google Open Buildings 2.5D Temporal v1)",
+    "sha256": "aa683da345f5daad39bfec7be3790144c4af17338a3c9d5174196a76823b8deb",
+    "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/2e7a4_2023_06_30/tile_bAO5xbjXosg.tif",
+    "window_bounds": [
+      428959,
+      9136065,
+      430579,
+      9137685
+    ]
+  }
+}

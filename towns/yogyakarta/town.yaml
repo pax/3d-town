@@ -1,0 +1,15 @@
+id: yogyakarta
+name: Yogyakarta
+# Brief 135, first test: 1.5 km from the south gate of the Kraton to the Alun-Alun Utara, with Taman Sari in the west.
+centre: {lon: 110.3630, lat: -7.8080}
+size_m: 1500
+tile_m: 500
+buffer_m: 0
+forest: false
+seed: 1
+home_camera: {bearing: 0, tilt: 50, zoom: 1.0}
+crs: "EPSG:32749"                      # UTM zone 49 S
+osm: {url: "https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf"}
+heights: {source: open_buildings, tile: "2e7a4_2023_06_30/tile_bAO5xbjXosg.tif"}
+terrain: {source: glo30}
+sources_lock: sources.lock.yogyakarta.json

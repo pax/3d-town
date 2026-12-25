@@ -38,7 +38,7 @@ describe('card rows', () => {
 
   it('labels the area transfer and shows its provenance', () => {
     expect(methodInfo('eubucco_area').label).toBe('Estimată pe suprafață');
-    expect(METHODS.map((m) => m.key).slice(-2)).toEqual(['eubucco_area', 'default']);
+    expect(METHODS.map((m) => m.key).slice(-3)).toEqual(['eubucco_area', 'open_buildings', 'default']);
     expect(new Set(METHODS.map((m) => m.colour)).size).toBe(METHODS.length);
     expect(isEstimate(b({ height_method: 'eubucco_area' }))).toBe(true);
     const rows = sourceRows(b({ height_method: 'eubucco_area', height_source: { dataset: 'EUBUCCO v0.2', ids: ['a', 'b'], covered: 0.834, spread_m: [9.2, 13.6] } as never }));

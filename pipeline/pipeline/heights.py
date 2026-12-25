@@ -17,6 +17,7 @@ import shapely
 from shapely import STRtree
 from shapely.ops import transform
 
+from . import open_buildings
 from .features import parse_levels, parse_number
 from .roofs import is_flat
 
@@ -29,7 +30,7 @@ DEFAULT_M = 8.0
 TOWER_DEFAULT_M = 15.0     # a small tower outline (lighthouse, tower, chimney) without a height tag (brief 24, rule 5; assumed)
 MIN_TYPE_SAMPLE = 5
 MIN_H, MAX_H = 3.0, 150.0
-METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "eubucco_area", "default"]
+METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "eubucco_area", "open_buildings", "default"]
 # area-weighted transfer (brief 14)
 TRANSFER_MIN_COVER = 0.5     # EUBUCCO polygons must cover at least this share of the outline
 TRANSFER_MIN_PIECE_M2 = 1.0  # an overlap smaller than this is a sliver and gives no height
@@ -188,8 +189,8 @@ def load_overrides(folder):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def assign_heights(items, matches, overrides, finish=True, half_det=None, transfers=None):
-    """Apply the chain. `transfers`: result of transfer_heights (None: the rule is off). `half_det`: half the side of the detailed square; an item whose representative
+def assign_heights(items, matches, overrides, finish=True, half_det=None, transfers=None, raster=None):
+    """Apply the chain. `raster`: {index: height} of open_buildings.heights, for a town without EUBUCCO. `transfers`: result of transfer_heights (None: the rule is off). `half_det`: half the side of the detailed square; an item whose representative
     point lies outside it is a context volume and is always flat, so it gets no roof allowance. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
     height_m, eave_hint, levels, height_method, height_source. Items without a known height are
     returned in `pending`; with finish=True they receive the type median or the default."""
@@ -234,6 +235,8 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
                                      "spread_m": [round(v, 1) for v in t["spread_m"]],
                                      "rule": f"mean of the overlapping heights, weighted by the overlap area; "
                                              f"EUBUCCO covers at least {TRANSFER_MIN_COVER:.0%} of the outline"})
+        elif raster and k in raster:
+            it.update(height_m=raster[k], height_method="open_buildings", height_source={"dataset": "Open Buildings 2.5D", "rule": open_buildings.RULE})
         else:
             pending.append(it)
             continue
