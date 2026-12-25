@@ -56,7 +56,7 @@ To draw it again at its real height, use `{height_m: 4.0, thickness_m: 1.2}` in 
 | Check | Result |
 |---|---|
 | `pytest` | 1042 pass, 31 skipped (30 min, loaded Mac) |
-| `pnpm test`, `tsc` | 260 pass before the last merge of `main` |
+| `pnpm test`, `tsc` (after the last merge of `main`) | 261 pass |
 | e2e `brasov-mare` | 335 pass, 0 fail |
 | e2e `brasov` | 312 pass, 0 fail |
 | e2e `constanta-port` (coast) | 280 pass, 0 fail |
