@@ -131,7 +131,7 @@ def build_tiles(buildings, terrain, surfaces, trees, forest_points, seed, tiling
                 by_id[b.tile]["landmarks"].add(*lit, fid=b.fid)
     streets = shapely.unary_union([g for layer, _, g, _ in surfaces if layer == "roads" and g is not None])
     generated = [b for b in buildings if b.model is None]
-    landmark_outlines = [b.poly for b in buildings if b.model is not None]
+    landmark_outlines = [b.poly for b in buildings if b.model is not None and not getattr(b, "open_ground", False)]
     results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
     bases = {}
     for b, roof in zip(generated, results):

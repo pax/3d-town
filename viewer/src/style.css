@@ -170,6 +170,9 @@ html.joining #join-wait span + span, html:not(.joining) #join-wait span:first-ch
 .place small { margin-left: 4px; font-weight: 500; color: #4a5860; font-size: 11px; }
 .place::after { content: ''; position: absolute; left: 50%; bottom: 1px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #1f2a30; box-shadow: 0 0 0 1.5px #fff; }
 .place-peak::after { border-radius: 0; transform: rotate(45deg); }
+.place-sight { font-size: 14px; font-weight: 700; }
+.place-quarter { font-size: 13px; font-style: italic; color: #3d4a52; }
+.place-quarter::after { display: none; }
 .place-hut { color: #6e3b14; }
 .place-hut::after { background: #8b4a1a; }
 html.winter body, html.winter { --bg: #e8eef3; }

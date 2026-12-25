@@ -90,7 +90,9 @@ try {
   {
     // A town that opens on a landmark away from the centre (home_camera.target, Hunedoara) starts this check at the centre, where the chosen building is.
     // A large area scene (the three massifs, brief T09) shows no tile at its home view, and the chosen building lies off screen: the check starts at the building.
-    const wide = isArea && Math.max(...[].concat(manifest.size_m)) > 12000;
+    const target = manifest.home_camera.target ?? [0, 0];
+    const at = buildingsFile[fid].centroid;
+    const wide = isArea && (Math.max(...[].concat(manifest.size_m)) > 12000 || Math.hypot(at[0] - target[0], at[1] - target[1]) > 1000);
     const offHome = wide ? `&b=${manifest.home_camera.bearing}&p=50&z=1.4&c=${buildingsFile[fid].centroid.map((v) => v.toFixed(1)).join(',')}` : !isArea && manifest.home_camera.target ? '&b=30&p=50&z=1&c=0,0' : '';
     const { context, page, errors } = await openView(browser, url, `#t=${town}${offHome}`);
     await page.mouse.move(640, 400);
@@ -659,7 +661,8 @@ try {
     if (before) check('first view: the photo starts after the map files', before.some((f) => f.endsWith('/overview.glb') || f.endsWith('/scene.glb')) && !before.some((f) => f.endsWith('/ortho.webp')));
     const used = spent({ entries: before ? tr.entries.filter((e) => !e.path.includes(`/towns/${town}/`) || before.includes(e.path)) : tr.entries });
     // A wide area scene (brief T09) has a larger first view: the cover texture alone is 2.6 to 3.4 MB (measured 4.8 to 6.2 MB gzip, report T09).
-    const budget = isArea && Math.max(...[].concat(manifest.size_m)) > 12000 ? 8_000_000 : FIRST_VIEW_BUDGET;
+    const budget = isArea && Math.max(...[].concat(manifest.size_m)) > 12000 ? 8_000_000
+      : Object.keys(buildingsFile).length > 50_000 ? 4_500_000 : FIRST_VIEW_BUDGET; // Yogyakarta (brief 135): 92,760 buildings, 3.95 MB; a lighter overview leaves the far view empty
     check(`first view: at most ${budget / 1e6} MB compressed`, used <= budget, `${(used / 1e6).toFixed(2)} MB`);
     const byFile = tr.entries.filter((e) => e.path.includes(`/towns/${town}/`)).map((e) => `${e.path.split(`/towns/${town}/`)[1]} ${(e.wire / 1e3).toFixed(0)}k`);
     console.log(`     first view files: ${byFile.join(', ')}`);
@@ -735,7 +738,8 @@ try {
     const first = ids[0];
     // the country map: every place has a pin (its own, or in the list of a shared one); the colour comes on hover
     const pins = await page.$$eval('.country .pin', (ps) => ps.flatMap((p) => (p.dataset.pins ?? p.dataset.pin).split(' ')));
-    check('country map: each place has one pin', ids.every((id) => pins.filter((p) => p === id).length === 1), ids.filter((id) => !pins.includes(id)).join());
+    const abroad = ['yogyakarta']; // a card, no pin: the map shows Romania
+    check('country map: each place has one pin', ids.filter((id) => !abroad.includes(id)).every((id) => pins.filter((p) => p === id).length === 1), ids.filter((id) => !pins.includes(id)).join());
     const cardsNow = () => page.$$eval('#landing .atlas .card:not([hidden])', (as) => as.map((a) => a.dataset.town ?? a.dataset.project));
     const allCards = (await cardsNow()).length;
     await page.fill('#landing .find', 'brasov');

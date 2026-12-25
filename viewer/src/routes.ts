@@ -92,7 +92,7 @@ export interface RoutesFile {
   routes: Record<string, Route>;
 }
 
-export type PlaceKind = 'peak' | 'saddle' | 'hut' | 'shelter' | 'spring' | 'viewpoint' | 'cave' | 'station' | 'parking';
+export type PlaceKind = 'peak' | 'saddle' | 'hut' | 'shelter' | 'spring' | 'viewpoint' | 'cave' | 'station' | 'parking' | 'sight' | 'quarter';
 
 export interface Place {
   kind: PlaceKind;
@@ -229,11 +229,11 @@ export interface LabelCandidate {
   ele?: number;
 }
 
-const PLACE_RANK: Record<PlaceKind, number> = { peak: 0, hut: 1, shelter: 2, saddle: 2, cave: 2, spring: 3, viewpoint: 3, station: 3, parking: 4 };
+const PLACE_RANK: Record<PlaceKind, number> = { peak: 0, sight: 0, hut: 1, quarter: 1, shelter: 2, saddle: 2, cave: 2, spring: 3, viewpoint: 3, station: 3, parking: 4 };
 export const placeRank = (k: PlaceKind): number => PLACE_RANK[k] ?? 4;
-/** Peaks and huts show at every zoom. The other kinds show when the screen scale is at most this many metres for one pixel. */
+/** Peaks, huts, sights and quarters show at every zoom. The other kinds show when the screen scale is at most this many metres for one pixel. */
 export const NEAR_MPP = 3;
-export const alwaysShown = (k: PlaceKind): boolean => k === 'peak' || k === 'hut';
+export const alwaysShown = (k: PlaceKind): boolean => k === 'peak' || k === 'hut' || k === 'sight' || k === 'quarter';
 export const MAX_LABELS = 24;
 export const LABEL_MARGIN_PX = 3;     // free space around the text of a label
 export const LABEL_GAP_PX = 2;        // the anchor lies this far under the box (trails.ts)

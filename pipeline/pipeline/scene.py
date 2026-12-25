@@ -294,7 +294,7 @@ def build_scene(buildings, terrain: Terrain, surfaces, trees, seed, sea=None, de
             if lit is not None:
                 layers["landmarks"].add(*lit, fid=b.fid)
     generated = [b for b in buildings if b.model is None]
-    landmark_outlines = [b.poly for b in buildings if b.model is not None]
+    landmark_outlines = [b.poly for b in buildings if b.model is not None and not getattr(b, "open_ground", False)]
     results = roofs.build(generated, terrain, {"streets": streets, "extra_outlines": landmark_outlines})
     for b, roof in zip(generated, results):
         bases[b.fid] = add_building(b, roof, terrain, layers, seed)

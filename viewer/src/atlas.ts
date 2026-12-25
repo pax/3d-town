@@ -12,7 +12,7 @@ export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['m:biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
   ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
   ['sinaia', 'b'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
-  ['ploiesti', ''], ['baia-mare', 't'], ['m:scanari', ''],
+  ['ploiesti', ''], ['baia-mare', 't'], ['yogyakarta', 'b'], ['m:scanari', ''],
 ];
 
 /** The camera of the picture on the card: the scene opens with the same view (owner, 2026-12-24). Keep it equal to the picture in `public/atlas/`. */
@@ -58,6 +58,7 @@ const CAMERA: Record<string, string> = {
   'targu-mures': 'b=20&p=23&z=4.6&c=-214,155',
   'timisoara': 'b=110&p=22&z=4&c=-398,692',
   'viscri': 'b=110&p=24&z=6&c=-405,52',
+  'yogyakarta': 'b=180&p=24&z=4.6&c=-540,1550',
 };
 
 /** The hash of a scene, with the view of its card. */
@@ -67,6 +68,8 @@ export const sceneHash = (id: string): string => (CAMERA[id] ? `t=${id}&${CAMERA
 const ICON = (key: string): string => (['bucegi-sud', 'piatra-craiului', 'fagaras-mountains'].includes(key) ? 'munte' : key.replace(':', '-'));
 /** Longitude and latitude of a place. */
 const placeAt = (key: string): [number, number] | undefined => FACTS[key]?.at ?? MONUMENT_AT[key];
+/** The country map shows Romania only: a place abroad (Yogyakarta) has a card and no pin. */
+const inRomania = ([lon, lat]: [number, number]): boolean => lon > 20 && lon < 30.2 && lat > 43.4 && lat < 48.5;
 const projectHref = (townsRoot: string, id: string): string => `${townsRoot.replace(/towns\/$/, 'scene/')}#${id}${id === 'scanari' ? '' : '&m=mesh'}`;
 
 /** The cards, with the country map as the largest one. `host` is empty (the start page and the picker use the same page). */
@@ -81,7 +84,7 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   const rank = new Map(PLAN.map(([id], k) => [id, k]));
   const pins: Pin[] = [...towns.filter((t) => !headOf(t.id, has)).map((t) => ({ key: t.id, name: shortName(t.id, t.name), href: `#${sceneHash(t.id)}`, ...(open ? { open: () => open(t.id, false) } : {}) })),
     ...readProjects(PROJECTS).filter((p) => MONUMENT_AT[`m:${p.id}`]).map((p) => ({ key: `m:${p.id}`, name: shortName(`m:${p.id}`, p.name), href: projectHref(townsRoot, p.id) }))]
-    .flatMap((p) => { const at = placeAt(p.key); return at ? [{ ...p, icon: ICON(p.key), lon: at[0], lat: at[1], rank: rank.get(p.key) ?? 999, note: '', current: p.key === here }] : []; });
+    .flatMap((p) => { const at = placeAt(p.key); return at && inRomania(at) ? [{ ...p, icon: ICON(p.key), lon: at[0], lat: at[1], rank: rank.get(p.key) ?? 999, note: '', current: p.key === here }] : []; });
   find.type = 'search';
   find.className = 'find';
   find.placeholder = 'Caută un loc';

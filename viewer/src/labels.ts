@@ -14,6 +14,7 @@ export const METHODS: MethodInfo[] = [
   { key: 'osm_levels', label: 'Din numărul de etaje', colour: '#26a6b8' },
   { key: 'eubucco_estimate', label: 'Estimată', colour: '#e8962b' },
   { key: 'eubucco_area', label: 'Estimată pe suprafață', colour: '#9aa52f' },
+  { key: 'open_buildings', label: 'Estimată din satelit', colour: '#b9772c' },
   { key: 'default', label: 'Implicită', colour: '#c9473d' },
 ];
 
@@ -66,6 +67,7 @@ export interface CardRow {
 export const DATASETS: Record<string, string> = {
   'EUBUCCO v0.2': 'EUBUCCO v0.2 (estimare statistică)',
   OpenStreetMap: 'OpenStreetMap',
+  'Open Buildings 2.5D': 'Google Open Buildings 2.5D (estimare din imagini de satelit)',
   'local type median': 'Mediana clădirilor de același tip din zonă',
   'docs/specs/landmarks.md': 'Model ilustrativ de reper',
   'docs/specs/landmarks-sighisoara.md': 'Model ilustrativ de reper',
@@ -191,4 +193,4 @@ export function releaseNotice(m: { licence?: string; sources: { name: string; li
 }
 
 /** True when the height is an estimate that the visitor must see labelled as such. */
-export const isEstimate = (b: Building): boolean => b.height_method === 'osm_levels' || b.height_method === 'eubucco_estimate' || b.height_method === 'eubucco_area' || b.height_method === 'default' || b.height_method === 'landmark_model';
+export const isEstimate = (b: Building): boolean => b.height_method === 'osm_levels' || b.height_method === 'eubucco_estimate' || b.height_method === 'eubucco_area' || b.height_method === 'open_buildings' || b.height_method === 'default' || b.height_method === 'landmark_model';

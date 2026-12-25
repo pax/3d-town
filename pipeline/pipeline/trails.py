@@ -45,6 +45,7 @@ MIN_CLEARANCE_M = 3.0            # brief T05: a span with a lower clearance gets
 MIN_SPAN_M = 60.0                # ... unless the span is shorter than this
 NETWORK_RANK = {"lwn": 0, "rwn": 1, "nwn": 2, "iwn": 3}      # display order of routes on one line: a local route before E8
 PLACE_KINDS = ("peak", "saddle", "hut", "shelter", "spring", "viewpoint", "cave", "station", "parking")
+LABEL_KINDS = ("sight", "quarter")      # from `labels` in town.yaml only
 PLACE_DUPLICATE_M = 60.0         # two places of one kind with the same name within this distance are one (a station way and its node)
 SHAPES = {"bar": "stripe", "stripe": "stripe", "cross": "cross", "triangle": "triangle", "dot": "dot", "circle": "circle"}
 
@@ -428,6 +429,21 @@ def _place_kind(tg):
     if tg.get("amenity") == "parking":
         return "parking"
     return None
+
+
+def with_labels(places, labels, to_local, half, terrain):
+    """The list of `labels` of town.yaml (contract v2.60) before the places of OSM. A city that names its sights shows no car parks."""
+    hx, hy = halves(half)
+    out = []
+    for k, lb in enumerate(labels, 1):
+        if lb["kind"] not in LABEL_KINDS:
+            raise ValueError(f"labels: kind {lb['kind']!r} is not one of {', '.join(LABEL_KINDS)}")
+        x, y = to_local(lb["lon"], lb["lat"])
+        if abs(x) > hx or abs(y) > hy:
+            raise ValueError(f"labels: {lb['name']} lies outside the scene")
+        out.append({"kind": lb["kind"], "name": lb["name"], "osm": f"label/{k:02d}",
+                    "xyz": [round(float(x), 1) + 0.0, round(float(terrain.height(x, y)), 1) + 0.0, round(-float(y), 1) + 0.0]})
+    return out + [p for p in places if p["kind"] != "parking"]
 
 
 def places_of(raw, half, terrain):

@@ -1,3 +1,4 @@
+import heightsPy from '../../pipeline/pipeline/heights.py?raw';
 import { describe, expect, it } from 'vitest';
 import { METHODS, ROOFS, creditItems, groupCard, partsLabel, isEstimate, methodInfo, datasetLabel, releaseNotice, roofLabel, shortName, sourceRows } from '../src/labels';
 import type { Building } from '../src/types';
@@ -36,9 +37,19 @@ describe('card rows', () => {
     expect(rows.some((x) => x.label === 'Interval')).toBe(false);
   });
 
+  it('knows each height method of the pipeline (pipeline/pipeline/heights.py), with an own label', () => {
+    const py = /^METHODS = \[([^\]]+)\]/m.exec(heightsPy)![1]!;
+    const keys = [...py.matchAll(/"(\w+)"/g)].map((m) => m[1]!);
+    expect(keys.length).toBeGreaterThan(6);
+    expect(METHODS.map((m) => m.key).sort()).toEqual([...new Set([...keys, 'landmark_model'])].sort());
+    expect(new Set(METHODS.map((m) => m.label)).size).toBe(METHODS.length);
+    for (const k of keys) expect(isEstimate(b({ height_method: k as never }))).toBe(!['override', 'osm_height'].includes(k));
+    expect(methodInfo('a_future_method').label).toBe('Necunoscută');
+  });
+
   it('labels the area transfer and shows its provenance', () => {
     expect(methodInfo('eubucco_area').label).toBe('Estimată pe suprafață');
-    expect(METHODS.map((m) => m.key).slice(-2)).toEqual(['eubucco_area', 'default']);
+    expect(METHODS.map((m) => m.key).slice(-3)).toEqual(['eubucco_area', 'open_buildings', 'default']);
     expect(new Set(METHODS.map((m) => m.colour)).size).toBe(METHODS.length);
     expect(isEstimate(b({ height_method: 'eubucco_area' }))).toBe(true);
     const rows = sourceRows(b({ height_method: 'eubucco_area', height_source: { dataset: 'EUBUCCO v0.2', ids: ['a', 'b'], covered: 0.834, spread_m: [9.2, 13.6] } as never }));

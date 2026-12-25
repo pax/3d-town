@@ -156,6 +156,7 @@ Add a row to the `height_method` table, after `eubucco_estimate`:
 | Value | Meaning | Label in the viewer |
 |---|---|---|
 | `eubucco_area` | Mean of the heights of the EUBUCCO v0.2 polygons that overlap the outline, weighted by the overlap area. EUBUCCO covers at least 50 % of the outline. A polygon more than 2 times larger than the outline gives nothing. | Estimată pe suprafață |
+| `open_buildings` | v2.59: Google Open Buildings 2.5D Temporal, for a town without EUBUCCO: the 75th percentile of the 1 m pixels inside the OSM outline. `height_source`: `{"dataset": "Open Buildings 2.5D", "rule": "..."}`. | Estimated from satellite images |
 
 `height_source` for `eubucco_area`: `{"dataset": "EUBUCCO v0.2", "ids": ["..."], "covered": 0.91, "spread_m": [9.6, 12.1], "rule": "..."}`. `covered` is the share of the outline (0-1). `spread_m` is the lowest and highest height of the contributing polygons. It is not an error bound.
 
@@ -742,3 +743,8 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
   - The outer scene opens at the same ground point, ground width, bearing, tilt and look.
   - In the outer scene, the viewer ignores the inner scene.
 - A viewer of an earlier version draws the outer scene beside the inner one. Upload the viewer with or before the new `index.json`.
+
+## v2.59 and v2.60: Yogyakarta (briefs 135 and 139, 2026-12-25)
+
+- v2.59 (2026-12-25, brief 135): `heights: {source: open_buildings, tile: "<cell>_<year>_06_30/<file>.tif"}` in `town.yaml` and the height method `open_buildings`, after `eubucco_area` in the order. The tile has the `crs` of the town; the build pins a 1 m window of it. Measured in Yogyakarta: 99 % of the outlines get a value; against 3,594 floor counts the median error is 1.5 m.
+- v2.60 (2026-12-25, brief 139): `labels: [{kind, name, lon, lat}]` in `town.yaml` of an area scene, `kind` = `sight` or `quarter`. They come first in `places.json`, with `osm` = `label/<nn>`; the file then has no `parking`. The viewer shows both kinds at every zoom, a sight before a quarter.

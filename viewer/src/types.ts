@@ -1,5 +1,5 @@
 // Types of the scene contract (docs/specs/scene-contract.md): schema 1 (one scene.glb) and schema 2 (tiles).
-export type HeightMethod = 'override' | 'landmark_model' | 'osm_height' | 'osm_levels' | 'eubucco_estimate' | 'default';
+export type HeightMethod = 'override' | 'landmark_model' | 'osm_height' | 'osm_levels' | 'eubucco_estimate' | 'eubucco_area' | 'open_buildings' | 'default';
 
 export interface HomeCamera {
   bearing: number;
