@@ -58,7 +58,7 @@ const CAMERA: Record<string, string> = {
   'targu-mures': 'b=20&p=23&z=4.6&c=-214,155',
   'timisoara': 'b=110&p=22&z=4&c=-398,692',
   'viscri': 'b=110&p=24&z=6&c=-405,52',
-  'yogyakarta': 'b=0&p=30&z=1.9&c=-560,1480',
+  'yogyakarta': 'b=180&p=24&z=4.6&c=-540,1550',
 };
 
 /** The hash of a scene, with the view of its card. */
