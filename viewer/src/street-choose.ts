@@ -18,6 +18,30 @@ export const maxNames = (w: number, h: number): number => Math.max(8, Math.min(M
 /** A box on the screen: centre, size, angle in degrees. */
 export interface Box { x: number; y: number; w: number; h: number; angle: number }
 
+/** At most this share of a name's box may lie over a drawn object (brief 146). */
+export const MAX_COVER = 0.02;
+
+/** The share of a box that lies over a drawn object, from a mask of the screen (`scale` mask pixels for one screen pixel, 0 is free ground):
+ *  samples over the whole box, its edges and corners too, at most one mask pixel apart. Samples outside the screen do not count. */
+export function coverShare(mask: { data: ArrayLike<number>; w: number; h: number; scale: number }, box: Box): number {
+  const a = (box.angle * Math.PI) / 180;
+  const cos = Math.cos(a), sin = Math.sin(a);
+  const nu = Math.ceil(box.w * mask.scale), nv = Math.ceil(box.h * mask.scale);
+  let n = 0, hit = 0;
+  for (let j = 0; j <= nv; j++) {
+    const v = (j / nv - 0.5) * box.h;
+    for (let i = 0; i <= nu; i++) {
+      const u = (i / nu - 0.5) * box.w;
+      const x = Math.floor((box.x + u * cos - v * sin) * mask.scale);
+      const y = Math.floor((box.y + u * sin + v * cos) * mask.scale);
+      if (x < 0 || y < 0 || x >= mask.w || y >= mask.h) continue;
+      n++;
+      if (mask.data[y * mask.w + x]) hit++;
+    }
+  }
+  return n ? hit / n : 0;
+}
+
 /** The angle of the text for a street direction on the screen: never upside down. `prev`: the angle of the last frame; a street that is near
  *  the vertical keeps its reading direction until it is 5° past it. */
 export function readable(dx: number, dy: number, prev?: number): number {
@@ -91,10 +115,10 @@ export function straightRun(p: ArrayLike<number>, cum: ArrayLike<number>, s: num
 }
 
 /** Places to try along a visible stretch [s0, s1] of a line, the middle first. */
-export function tries(s0: number, s1: number, w: number, max = 9): number[] {
+export function tries(s0: number, s1: number, w: number, max = 25): number[] {
   if (s1 - s0 < w) return [];
   const mid = (s0 + s1) / 2;
-  const step = Math.max(50, w * 0.6);
+  const step = Math.max(24, w * 0.25);
   const half = (s1 - s0 - w) / 2;
   const out = [mid];
   for (let k = 1; out.length < max && k * step <= half + step; k++) {
