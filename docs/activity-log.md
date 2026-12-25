@@ -1715,3 +1715,8 @@
 - **Decided:** single crowns, not wooded areas: the viewer draws wooded areas as firs. The canopy moves 4 m north. At most 40 crowns in a hectare.
 - **Measured:** tiles +1.1 % (gzip), first view 4.18 MB (was 4.13), pytest 1,191 passed. Frame time with software rendering: about a third slower (median 420 and 326 ms before, 583 and 433 ms after).
 - **Assumed:** no crown was compared with real imagery. The source imagery is from 2016 or before.
+
+### 2026-12-25 — Upload: Yogyakarta with trees (session 3d-worker-2312)
+
+- **Done:** on the owner's yes: the scene `yogyakarta` and the viewer from `2786f88` (new card). Second dry runs: nothing left to send. `main` pushed up to `aefda70`.
+- **Hard:** the push held one commit more than the owner was told (`aefda70`, the film script of the film session, committed to `main` in the meantime). It holds no private data. Read the list of commits again directly before a push.
