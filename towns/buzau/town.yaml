@@ -21,6 +21,29 @@ terrain: {source: gedtm30}
 eubucco_transfer: true   # one-to-one match of untagged outlines 88.4 %, under 90 % (measured, report 141)
 eubucco_fill: true       # 12.0 % of the EUBUCCO area in the window has no OSM building (measured, report 141)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+# Machine outlines that are no building, or a blob over many houses (reviewed against the pinned orthophoto; report 141).
+eubucco_fill_skip:
+  ids:
+    "099135111bb24ddf-1": "one outline over many low houses, drawn as a tall flat slab"
+    "1a505496c8984bf6-0": "one outline over many low houses, drawn as a tall flat slab"
+    "1ca7df6b87f5499e-1": "one outline over many low houses, drawn as a tall flat slab"
+    "ba66e587b2984713-0": "one outline over many low houses, drawn as a tall flat slab"
+    "f39d7c3f89e1496e-0": "one outline over many low houses, drawn as a tall flat slab"
+    "8631ad6dba124e76-0": "one outline over many low houses, drawn as a tall flat slab"
+    "75e06483d24145a6-0": "one outline over many low houses, drawn as a tall flat slab"
+    "77198a4405624d28-0": "one outline over many low houses, drawn as a tall flat slab"
+    "c595c75a368347c7-0": "one outline over many low houses, drawn as a tall flat slab"
+    "1ca7df6b87f5499e-0": "one outline over many low houses, drawn as a tall flat slab"
+    "3de6c6e5cc4e4cf7-0": "one outline over many low houses, drawn as a tall flat slab"
+    "ea33c3f68e7d4889-0": "one outline over many low houses, drawn as a tall flat slab"
+    "9ff010ba246149aa-0": "Piața Dacia paving, no building"
+    "b88c963315ed4027-0": "graves in a cemetery"
+    "daca3deae3e24328-0": "a paved yard with parking lines"
+    "205584df0a4f4b36-0": "trees and a garden"
+    "a9be3329ef444fd8-0": "a street corner with trees"
+    "d3cd48ac52834800-0": "a road"
+    "647de9d149964090-0": "a shadow, no roof seen"
+    "c41ae56ce64c4c68-0": "a road"
 
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral, ground_px_m: 0.625}   # ground_px_m: 3200 px in place of 4000, so that the whole scene stays under 12 MB (report 141)
