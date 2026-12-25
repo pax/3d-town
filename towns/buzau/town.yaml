@@ -10,12 +10,12 @@ eubucco_region: RO22
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
 # The home view looks north-north-east over Piața Dacia: the front of the Palatul Comunal and its tower (e2e needs bearing 30 with a target).
-home_camera: {bearing: 30, tilt: 40, zoom: 2.0, target: [200, -480]}
-thumb_camera: {bearing: 12, tilt: 25, zoom: 9.0, cx: 250, cz: -405}   # the Palatul Comunal from Piața Dacia
+home_camera: {bearing: 30, tilt: 38, zoom: 3.0, target: [215, -440]}
+thumb_camera: {bearing: 340, tilt: 24, zoom: 8.0, cx: 252, cz: -418}   # the Palatul Comunal from Piața Dacia
 views:
   - {id: dacia, name: "Piața Dacia", bearing: 30, tilt: 35, zoom: 4.0, cx: 245, cz: -380}
-  - {id: palat, name: "Palatul Comunal", bearing: 0, tilt: 25, zoom: 9.0, cx: 255, cz: -410}
-  - {id: episcopie, name: "Episcopia Buzăului", bearing: 20, tilt: 35, zoom: 4.0, cx: 190, cz: -820}
+  - {id: palat, name: "Palatul Comunal", bearing: 340, tilt: 22, zoom: 7.5, cx: 256, cz: -420}
+  - {id: episcopie, name: "Episcopia Buzăului", bearing: 80, tilt: 30, zoom: 6.0, cx: 180, cz: -880}
   - {id: gara, name: "Gara", bearing: 30, tilt: 40, zoom: 3.5, cx: 690, cz: 760}
 terrain: {source: gedtm30}
 eubucco_transfer: true   # one-to-one match of untagged outlines 88.4 %, under 90 % (measured, report 141)
