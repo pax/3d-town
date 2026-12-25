@@ -15,6 +15,7 @@ thumb_camera: {bearing: 50, tilt: 20, zoom: 4.3, cx: -92, cz: -32}   # the churc
 views:
   - {id: biserica, name: "Biserica Evanghelică", bearing: 50, tilt: 25, zoom: 4.3, cx: -92, cz: -30}
   - {id: piata, name: "Piața Centrală", bearing: 30, tilt: 35, zoom: 4.0, cx: -130, cz: 45}
+  - {id: sugalete, name: "Șirul Sugălete", bearing: 290, tilt: 28, zoom: 9.0, cx: -115, cz: -90}
   - {id: dogari, name: "Turnul Dogarilor", bearing: 315, tilt: 28, zoom: 11.0, cx: -12, cz: 336}
   - {id: petru-rares, name: "Piața Petru Rareș", bearing: 30, tilt: 40, zoom: 3.5, cx: 170, cz: -500}
 terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)

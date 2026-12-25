@@ -55,3 +55,20 @@ def test_each_model_replaces_its_own_outline(built):
     """Nothing stands twice: the outline is in `suppress`."""
     key, P, model = built
     assert P["suppress"] == [P["outline"]]
+
+
+ARCADES = [f"sirul_sugalete_{i}" for i in range(1, 6)]
+BISTRITA = HERE.parents[1] / "towns/bistrita/overrides/landmarks.yaml"
+
+
+@pytest.mark.parametrize("key", ARCADES)
+def test_an_arcade_replaces_nothing_and_is_a_light_ground_floor(key):
+    cfg = lm.load_landmarks(BISTRITA)
+    P = cfg[key]
+    assert P["suppress"] == [] and P["area_outline"] is True      # the house keeps its walls and roof
+    p = outline(P["outline"])
+    model = lm.build_model(key, cfg, p, p, steep())
+    assert model.max_h == pytest.approx(4.55, abs=0.01) and model.triangles < 300
+    for name, m, _ in model.local.items:
+        if not name.startswith("OP."):
+            assert_closed_outward(m, f"{key}:{name}")

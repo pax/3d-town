@@ -1178,7 +1178,7 @@ The parts `way/1206468186`, `way/1206468187` and `way/1206468188` and the outlin
 | Four niches, loopholes, three small windows; gate on the north-east face | | from the photos; the back of the gate face is assumed |
 | Town wall beside it (`way/1232018442`, 19 m): 7 m high, 1.4 m thick | | assumed; the wooden gallery is not modelled |
 
-The Șirul Sugălete arcades are not modelled: the houses keep their generated form.
+The Șirul Sugălete arcades came with brief 150 (section 39.3).
 
 ### 38.9 Photos used (Wikimedia Commons, not committed)
 
@@ -1192,3 +1192,64 @@ The Șirul Sugălete arcades are not modelled: the houses keep their generated f
 | `BN-II-m-A-01450 - Bistrita.jpg` (scaffold only, not used) | CC BY 2.0 |
 | `Beszterce evangélikus temploma 2007-ben.jpg`, `Beszterce 1940, Evangélikus templom. Fortepan 76942.jpg` | CC BY-SA 3.0 |
 | `RO BN Bistrita Coopers Tower.jpg`, `Turnul Dogarilor 1.jpg`, `Turnul Dogarilor 2.jpg` | CC BY-SA 4.0 |
+
+## 39. Brief 150: faults of the new towns (2026-12-25 and 26)
+
+Method: as section 1. `composed` parameter sets. No published height was used. Nothing was measured on site.
+
+| Model | Outline | Frame: `u` bearing, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `biserica_rosie` | `way/34209913` | 116°, 461.4 | 53.6 | 1,698 |
+| `catedrala_treimii` | `way/44299189` | 42°, 1,738.5 | 51.2 | 4,167 |
+| `sirul_sugalete_1` to `_5` | `way/518244255`, `way/976005137` to `…140` | 139° to 142°, — | 4.55 | 126 to 186 each |
+
+### 39.1 Biserica Roșie, Arad (Lutheran)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: tower at the west front, nave, two transept arms with half-octagon ends, a polygonal apse, two stair turrets | | OSM outline and photos |
+| Tower 7.1 m square, belfry to 35 m, clock gables to 41.6 m, spire to 52 m, cross 53.6 m | | one photo from the street with an estimated camera tilt, ±10 to 15 % |
+| Nave eave 14 m, ridge 22 m, transept roof apex 21.6 m, turrets 28.4 m, apse eave 12 m | | the same photo, ±15 % |
+| South turret and south side | | assumed: as the north side |
+| Brick tracery, ornament | | not modelled |
+
+### 39.2 Catedrala Sfânta Treime, Arad
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: porch front with two domed towers, nave, two transept apses, a rear apse, a central dome | | OSM outline, the pinned orthophoto and photos |
+| Front 27 m wide (OSM) = 793 px | 29 px/m | photo |
+| Front towers: dome base 28 m, dome to 33 m, cross about 36 m | | photo, ±10 % |
+| Central drum and dome to 46 m, cross 51.2 m, diameter 18 m | | side photo and orthophoto, ±15 % |
+| Transept and rear apses: walls 16 m, half domes to 22 to 23 m | | photo, ±20 % |
+| Both transept apses; the south one passes the OSM outline by about 2 m | | assumed: the church is symmetric |
+| Small dome behind the front, window counts, mosaics (flat colour) | | assumed or simplified |
+
+### 39.3 Șirul Sugălete, Bistrița (light arcade)
+
+Each entry has `suppress: []` and `area_outline: true`. It adds a ground floor in front of the house and replaces nothing. The house keeps its walls and roof.
+
+| Number | Value | Label |
+|---|---|---|
+| Which outlines: the five of the front line between the Piața Centrală houses 13 and 24 (LMI `BN-II-a-A-01459`) | | LMI addresses and approximate points; the OSM outlines carry no house numbers. The south-west end is uncertain by one house |
+| Plate 4.3 m high, 0.3 m before the wall; cornice to 4.55 m; piers 0.8 m wide | | photo (two front views), ±20 % |
+| One round arch for each 4.4 m of front, painted as a dark opening with a stone surround | | photo; the real arches differ in width and some are pointed |
+| The passage behind the arches | | not modelled: the arches are painted |
+
+### 39.4 Curtea de Argeș: two reviewed heights (no model)
+
+`towns/curtea-de-arges/overrides/heights.json`: Palatul Episcopal 10.5 m eave, 14.5 m ridge; Seminarul Teologic 7 m and 10.5 m; both with a hipped roof. Each note names its evidence. Both values are estimates (±2.5 m).
+
+### 39.5 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Arad 2023 - Rote Kirche (Biserica Roșie din Arad) - 01.jpg`, `- 03.jpg` | CC BY 4.0 |
+| `Biserica Evanghelica Luterana -Arad.JPG` | CC BY-SA 3.0 ro |
+| `Red church 1, western Romania.jpg`, `Red church 2 , western Romania.jpg` | CC BY-SA 4.0 |
+| `Holy Trinity Cathedral - Arad.jpg`, `… - 3.jpg`, `Orthodox Cathedral in Arad (29559604473).jpg` | CC BY-SA 2.0 |
+| `Arad 2023 - Catedrala Sfânta Treime din Arad 01.jpg`, `04.jpg` | CC BY 4.0 |
+| `Arad Orthodoxe Kathedrale 4017.jpg` | CC BY-SA 3.0 de |
+| `RO Bistrita Ansamblul urban „Șirul Sugălete” (1), (3), (6), (7), (10).jpg` | CC BY-SA 4.0 |
+| `Ansamblul urban Sugălete Bistrița.JPG` | CC BY-SA 3.0 ro |
+| `Palat Episcopal AG-II-m-A-13628.03.jpg` and three more of its set, `Palat Episcopal.jpg`, `Curte spre palat.jpg`, five park views of the monastery | CC BY-SA 4.0 |

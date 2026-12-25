@@ -323,3 +323,124 @@ turnul_dogarilor:
     - {id: o43, face: [u, 2.95, 1.0], w: 2.1, h: [0.1, 3.0], head: round, color: "#33302C", at: [0.0], offset: 0.07}
     - {id: o44, face: [u, 2.95, 1.0], w: 0.55, h: [7.6, 9.0], head: round, color: "#33302C", at: [-1.1], offset: 0.05}
     - {id: o45, face: [u, 2.95, 1.0], w: 0.55, h: [7.6, 9.0], head: round, color: "#33302C", at: [1.1], offset: 0.05}
+
+sirul_sugalete_1:
+  model: composed
+  name: Șirul Sugălete
+  outline: way/518244255
+  frame_part: way/518244255
+  suppress: []
+  area_outline: true          # it replaces nothing and is no neighbour of the house roofs
+  expect: {area_m2: 755.0, angle_deg: -52.1, centroid: [-150.94, 75.13]}
+  floor_m: centroid
+  height_m: 4.55
+  eave_m: 4.3
+  openings_color: "#463F38"
+  pieces:
+    - {id: p1, type: prism, ring: [[19.09, 9.72], [19.43, 9.73], [20.16, -12.61], [19.81, -12.62]], h: [0.0, 4.3], color: "#E6DEC9"}
+    - {id: p2, type: prism, ring: [[19.09, 9.72], [19.58, 9.73], [20.31, -12.61], [19.81, -12.62]], h: [4.3, 4.55], color: "#B5A789"}
+    - {id: p3, type: prism, ring: [[20.14, -11.81], [20.44, -11.8], [20.46, -12.6], [20.16, -12.61]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p4, type: prism, ring: [[20.0, -7.75], [20.3, -7.74], [20.33, -8.53], [20.03, -8.54]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p5, type: prism, ring: [[19.86, -3.28], [20.16, -3.27], [20.18, -4.07], [19.88, -4.08]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p6, type: prism, ring: [[19.71, 1.19], [20.01, 1.2], [20.04, 0.4], [19.74, 0.39]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p7, type: prism, ring: [[19.57, 5.66], [19.87, 5.67], [19.89, 4.87], [19.59, 4.86]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p8, type: prism, ring: [[19.43, 9.73], [19.73, 9.74], [19.76, 8.94], [19.46, 8.93]], h: [0.0, 1.9], color: "#B5A789"}
+  openings:
+    - {id: o0, face: [seg, 20.16, -12.61, 19.43, 9.73, 16.86, -12.72], w: 4.02, h: [0.0, 3.94], head: round, color: "#B5A789", along: [0.0, 22.35], n: 5, offset: 0.01, arc: 9}
+    - {id: o1, face: [seg, 20.16, -12.61, 19.43, 9.73, 16.86, -12.72], w: 3.57, h: [0.0, 3.69], head: round, color: "#463F38", along: [0.0, 22.35], n: 5, offset: 0.03, arc: 9}
+
+sirul_sugalete_2:
+  model: composed
+  name: Șirul Sugălete
+  outline: way/976005137
+  frame_part: way/976005137
+  suppress: []
+  area_outline: true          # it replaces nothing and is no neighbour of the house roofs
+  expect: {area_m2: 700.4, angle_deg: -52.1, centroid: [-135.14, 86.73]}
+  floor_m: centroid
+  height_m: 4.55
+  eave_m: 4.3
+  openings_color: "#463F38"
+  pieces:
+    - {id: p1, type: prism, ring: [[15.7, 11.07], [16.05, 11.12], [18.88, -9.83], [18.53, -9.88]], h: [0.0, 4.3], color: "#E6DEC9"}
+    - {id: p2, type: prism, ring: [[15.7, 11.07], [16.2, 11.14], [19.03, -9.81], [18.53, -9.88]], h: [4.3, 4.55], color: "#B5A789"}
+    - {id: p3, type: prism, ring: [[18.77, -9.04], [19.07, -9.0], [19.18, -9.79], [18.88, -9.83]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p4, type: prism, ring: [[18.26, -5.25], [18.56, -5.21], [18.66, -6.0], [18.37, -6.04]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p5, type: prism, ring: [[17.69, -1.06], [17.99, -1.02], [18.1, -1.81], [17.8, -1.85]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p6, type: prism, ring: [[17.13, 3.13], [17.43, 3.17], [17.53, 2.38], [17.24, 2.34]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p7, type: prism, ring: [[16.56, 7.32], [16.86, 7.37], [16.97, 6.57], [16.67, 6.53]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p8, type: prism, ring: [[16.05, 11.12], [16.35, 11.16], [16.46, 10.37], [16.16, 10.33]], h: [0.0, 1.9], color: "#B5A789"}
+  openings:
+    - {id: o0, face: [seg, 18.88, -9.83, 16.05, 11.12, 15.61, -10.27], w: 3.78, h: [0.0, 3.81], head: round, color: "#B5A789", along: [0.0, 21.14], n: 5, offset: 0.01, arc: 9}
+    - {id: o1, face: [seg, 18.88, -9.83, 16.05, 11.12, 15.61, -10.27], w: 3.33, h: [0.0, 3.56], head: round, color: "#463F38", along: [0.0, 21.14], n: 5, offset: 0.03, arc: 9}
+
+sirul_sugalete_3:
+  model: composed
+  name: Șirul Sugălete
+  outline: way/976005138
+  frame_part: way/976005138
+  suppress: []
+  area_outline: true          # it replaces nothing and is no neighbour of the house roofs
+  expect: {area_m2: 589.1, angle_deg: -48.97, centroid: [-120.83, 99.77]}
+  floor_m: centroid
+  height_m: 4.55
+  eave_m: 4.3
+  openings_color: "#463F38"
+  pieces:
+    - {id: p1, type: prism, ring: [[15.07, 9.12], [15.42, 9.15], [17.08, -9.13], [16.73, -9.16]], h: [0.0, 4.3], color: "#E6DEC9"}
+    - {id: p2, type: prism, ring: [[15.07, 9.12], [15.57, 9.16], [17.23, -9.12], [16.73, -9.16]], h: [4.3, 4.55], color: "#B5A789"}
+    - {id: p3, type: prism, ring: [[17.01, -8.33], [17.31, -8.31], [17.38, -9.1], [17.08, -9.13]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p4, type: prism, ring: [[16.63, -4.16], [16.93, -4.13], [17.0, -4.93], [16.7, -4.96]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p5, type: prism, ring: [[16.21, 0.41], [16.51, 0.43], [16.59, -0.36], [16.29, -0.39]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p6, type: prism, ring: [[15.8, 4.98], [16.1, 5.0], [16.17, 4.21], [15.87, 4.18]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p7, type: prism, ring: [[15.42, 9.15], [15.72, 9.17], [15.79, 8.38], [15.49, 8.35]], h: [0.0, 1.9], color: "#B5A789"}
+  openings:
+    - {id: o0, face: [seg, 17.08, -9.13, 15.42, 9.15, 13.79, -9.43], w: 4.14, h: [0.0, 3.99], head: round, color: "#B5A789", along: [0.0, 18.35], n: 4, offset: 0.01, arc: 9}
+    - {id: o1, face: [seg, 17.08, -9.13, 15.42, 9.15, 13.79, -9.43], w: 3.69, h: [0.0, 3.74], head: round, color: "#463F38", along: [0.0, 18.35], n: 4, offset: 0.03, arc: 9}
+
+sirul_sugalete_4:
+  model: composed
+  name: Șirul Sugălete
+  outline: way/976005139
+  frame_part: way/976005139
+  suppress: []
+  area_outline: true          # it replaces nothing and is no neighbour of the house roofs
+  expect: {area_m2: 754.2, angle_deg: -49.24, centroid: [-112.94, 119.16]}
+  floor_m: centroid
+  height_m: 4.55
+  eave_m: 4.3
+  openings_color: "#463F38"
+  pieces:
+    - {id: p1, type: prism, ring: [[23.84, 7.43], [24.19, 7.44], [24.91, -9.43], [24.56, -9.45]], h: [0.0, 4.3], color: "#E6DEC9"}
+    - {id: p2, type: prism, ring: [[23.84, 7.43], [24.34, 7.45], [25.06, -9.42], [24.56, -9.45]], h: [4.3, 4.55], color: "#B5A789"}
+    - {id: p3, type: prism, ring: [[24.88, -8.63], [25.18, -8.62], [25.21, -9.42], [24.91, -9.43]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p4, type: prism, ring: [[24.72, -4.81], [25.02, -4.8], [25.05, -5.6], [24.75, -5.61]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p5, type: prism, ring: [[24.54, -0.6], [24.84, -0.58], [24.87, -1.38], [24.57, -1.39]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p6, type: prism, ring: [[24.36, 3.62], [24.66, 3.64], [24.69, 2.84], [24.39, 2.82]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p7, type: prism, ring: [[24.19, 7.44], [24.49, 7.45], [24.53, 6.65], [24.23, 6.64]], h: [0.0, 1.9], color: "#B5A789"}
+  openings:
+    - {id: o0, face: [seg, 24.91, -9.43, 24.19, 7.44, 21.62, -9.57], w: 3.77, h: [0.0, 3.81], head: round, color: "#B5A789", along: [0.0, 16.89], n: 4, offset: 0.01, arc: 9}
+    - {id: o1, face: [seg, 24.91, -9.43, 24.19, 7.44, 21.62, -9.57], w: 3.32, h: [0.0, 3.56], head: round, color: "#463F38", along: [0.0, 16.89], n: 4, offset: 0.03, arc: 9}
+
+sirul_sugalete_5:
+  model: composed
+  name: Șirul Sugălete
+  outline: way/976005140
+  frame_part: way/976005140
+  suppress: []
+  area_outline: true          # it replaces nothing and is no neighbour of the house roofs
+  expect: {area_m2: 699.9, angle_deg: -51.75, centroid: [-106.38, 134.28]}
+  floor_m: centroid
+  height_m: 4.55
+  eave_m: 4.3
+  openings_color: "#463F38"
+  pieces:
+    - {id: p1, type: prism, ring: [[30.99, 5.3], [31.34, 5.31], [31.66, -6.03], [31.31, -6.04]], h: [0.0, 4.3], color: "#E6DEC9"}
+    - {id: p2, type: prism, ring: [[30.99, 5.3], [31.49, 5.31], [31.81, -6.03], [31.31, -6.04]], h: [4.3, 4.55], color: "#B5A789"}
+    - {id: p3, type: prism, ring: [[31.64, -5.24], [31.94, -5.23], [31.96, -6.03], [31.66, -6.03]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p4, type: prism, ring: [[31.54, -1.85], [31.84, -1.85], [31.87, -2.65], [31.57, -2.65]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p5, type: prism, ring: [[31.44, 1.93], [31.74, 1.93], [31.76, 1.13], [31.46, 1.13]], h: [0.0, 1.9], color: "#B5A789"}
+    - {id: p6, type: prism, ring: [[31.34, 5.31], [31.64, 5.31], [31.67, 4.51], [31.37, 4.51]], h: [0.0, 1.9], color: "#B5A789"}
+  openings:
+    - {id: o0, face: [seg, 31.66, -6.03, 31.34, 5.31, 28.36, -6.13], w: 3.33, h: [0.0, 3.59], head: round, color: "#B5A789", along: [0.0, 11.34], n: 3, offset: 0.01, arc: 9}
+    - {id: o1, face: [seg, 31.66, -6.03, 31.34, 5.31, 28.36, -6.13], w: 2.88, h: [0.0, 3.34], head: round, color: "#463F38", along: [0.0, 11.34], n: 3, offset: 0.03, arc: 9}
