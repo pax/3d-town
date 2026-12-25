@@ -983,7 +983,8 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
                                         None if cfg.get("kind") == "area" else forest_points, canopy=cover.get("canopy"), area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()),
-                                        **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
+                                        **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2)),
+                                            "paths": bool(cfg.get("overview_paths"))}
                                            if cfg.get("kind") == "area" else {}))
     ortho = _ground_photo(cfg, stable, e0, n0, overview, tiling, sea)
     credit = _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildings)
