@@ -719,6 +719,13 @@ try {
     // the country map: every place has a pin (its own, or in the list of a shared one); the colour comes on hover
     const pins = await page.$$eval('.country .pin', (ps) => ps.flatMap((p) => (p.dataset.pins ?? p.dataset.pin).split(' ')));
     check('country map: each place has one pin', ids.every((id) => pins.filter((p) => p === id).length === 1), ids.filter((id) => !pins.includes(id)).join());
+    const cardsNow = () => page.$$eval('#landing .atlas .card:not([hidden])', (as) => as.map((a) => a.dataset.town ?? a.dataset.project));
+    const allCards = (await cardsNow()).length;
+    await page.fill('#landing .find', 'brasov');
+    check('place filter: a name without diacritics leaves its card, and other pins go dim', (await cardsNow()).includes('brasov') && (await cardsNow()).length < allCards && (await page.locator('.country .pin.dim').count()) > 0, (await cardsNow()).join());
+    await page.focus('#landing .find');
+    await page.keyboard.press('Escape');
+    check('place filter: Escape brings all cards back', (await cardsNow()).length === allCards && (await page.locator('.country .pin.dim').count()) === 0);
     check('country map: the pins stand inside the map', await page.evaluate(() => { const c = document.querySelector('.country').getBoundingClientRect(); return [...document.querySelectorAll('.pin')].every((p) => { const r = p.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1; }); }));
     check('landing: no colour picture before a hover', !tl.entries.some((e) => /-c\.avif/.test(e.path)), tl.entries.filter((e) => /-c\.avif/.test(e.path)).map((e) => e.path).join());
     await page.evaluate(() => scrollTo(0, 0));
