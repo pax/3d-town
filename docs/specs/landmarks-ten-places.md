@@ -1057,6 +1057,8 @@ Method: as section 1. All models are `composed` parameter sets. Heights are pixe
 |---|---|---|---:|---:|
 | `palatul_administrativ` | `way/34129922` | 28°, 3,155.6 | 52.5 | 1,829 |
 | `palatul_cultural` | `way/34216847` | 96°, 3,599.3 | 37.6 | 2,543 |
+| `turnul_stefan` | `way/364305105` | 71°, 49.7 | 28.6 | 737 |
+| `biserica_sf_ioan` | `way/363587789` | 93°, 280.6 | 22.6 | 946 |
 
 ### 37.1 Palatul Administrativ, Arad (town hall)
 
@@ -1084,7 +1086,27 @@ Method: as section 1. All models are `composed` parameter sets. Heights are pixe
 | Windows of the library ranges | | assumed rhythm |
 | Relief, statues, inscription | | not modelled |
 
-### 37.3 Photos used (Wikimedia Commons, not committed)
+### 37.3 Turnul lui Ștefan, Piatra-Neamț
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: octagon about 8 m across | | OSM outline (a circle of 49.7 m²); the eight sides are from the photos |
+| Scale: 8 m = 325 px | 40 px/m | photo |
+| Ledge 9 m, balcony 18 m, clock stage to 21.5 m, cone to 27 m, cross 28.6 m | | photo, with about 10 % added for the view from below; ±15 % |
+| Stair on the south face to a door at 4.8 m | | photo; the face is inferred from the place of the church in one photo |
+| Windows, clocks | | photo; their faces are assumed |
+
+### 37.4 Biserica Domnească Sfântul Ioan, Piatra-Neamț
+
+| Number | Value | Label |
+|---|---|---|
+| Plan 25.4 by 11.7 m with a round east end | | OSM outline |
+| Walls 12.4 m, steep hipped roof to 20.8 m, two crosses to 22.6 m | | photo (one side view, scale from the OSM length), ±15 % |
+| Two rows of white blind niches, two brick bands, two chimneys, buttresses | | photo; their count follows the wall length, not the real count |
+| Windows: two on each long side, one small one, the west door | | photo of one side; the other side is assumed |
+| Glazed ceramic discs, stone tracery | | not modelled |
+
+### 37.5 Photos used (Wikimedia Commons, not committed)
 
 | File | Licence |
 |---|---|
@@ -1093,3 +1115,7 @@ Method: as section 1. All models are `composed` parameter sets. Heights are pixe
 | `Arad Rathaus 3689.jpg` | CC BY-SA 3.0 de |
 | `Arad town hall square.JPG` | CC BY-SA 2.5 |
 | `Arad 2023 - Palatul Cultural din Arad - 01.jpg`, `- 04.jpg`, `Palace of Culture in Arad (1).jpg` | CC BY 4.0 |
+| `Turn clopotniţă , Piatra Neamţ 1499.jpg`, `Turn clopotniță (4).JPG` | CC BY-SA 3.0 ro |
+| `Curtea Domneasca - Turnul lui Stefan.JPG`, `Piatra Neamt- Biserica lui Stefan cel Mare.jpg` | CC BY-SA 4.0 |
+| `Biserica Domneasca 1.JPG`, `Biserica Domneasca 3.JPG`, `Biserica Domneasca 7.JPG` | CC BY-SA 3.0 ro |
+| `BisericaDinPiatraNeamtmartie2010.JPG` | CC BY-SA 3.0 |
