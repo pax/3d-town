@@ -291,6 +291,21 @@
       46.237786
     ]
   },
+  "gedtm30_biertan_window.tif": {
+    "bytes": 11519,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "9bcf337e1a6e9a82a2ea6902d2ba3903921bbe30372a04bb9efb916bc41be4d5",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.509699,
+      46.127952,
+      24.533138,
+      46.144247
+    ]
+  },
   "gedtm30_braila_window.tif": {
     "bytes": 13624,
     "date": "2026-12-23",
@@ -771,6 +786,21 @@
       45.613067
     ]
   },
+  "gedtm30_prejmer_window.tif": {
+    "bytes": 7579,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "e705bff04a6564c2a44a3cce62acd7f4ecec8100e0dbf1d4f3f6140b501efcde",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      25.760757,
+      45.714172,
+      25.784106,
+      45.730527
+    ]
+  },
   "gedtm30_radauti_window.tif": {
     "bytes": 8246,
     "date": "2026-12-23",
@@ -814,6 +844,21 @@
       45.565912,
       24.732535,
       45.614042
+    ]
+  },
+  "gedtm30_saschiz_window.tif": {
+    "bytes": 11048,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "776df008c61ad6c3164cee9b45609f4d7793e15a20b545fa513e0a88fbd45e28",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.94955,
+      46.186447,
+      24.972886,
+      46.202652
     ]
   },
   "gedtm30_sfantu-gheorghe_window.tif": {
@@ -2516,6 +2561,24 @@
       2100
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=705948.00,527673.50,706998.00,528723.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-biertan-p0_0.png": {
+    "bbox_epsg3844": [
+      462348.5,
+      514466.5,
+      463948.5,
+      516066.5
+    ],
+    "bytes": 15481560,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "32a40fe3dd06f6453947761817307ee1ebf84004545f4e5a83a0316c077eaad8",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=462348.50,514466.50,463948.50,516066.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-braila-p0_0.png": {
     "bbox_epsg3844": [
@@ -7053,6 +7116,24 @@
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=545435.00,449963.00,547210.00,451738.00&bboxSR=3844&imageSR=3844&size=3550,3550&format=png24&f=image"
   },
+  "mapn-rgbs42s70-prejmer-p0_0.png": {
+    "bbox_epsg3844": [
+      559438.5,
+      468669.5,
+      561038.5,
+      470269.5
+    ],
+    "bytes": 14387972,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "583451476ef6fef0c3fa28ee89e43ebd7e4c5ca24aa4b20a9cf7588848a60f9a",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=559438.50,468669.50,561038.50,470269.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
   "mapn-rgbs42s70-radauti-p0_0.png": {
     "bbox_epsg3844": [
       567913.0,
@@ -7088,6 +7169,24 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=535683.00,453811.50,537283.00,455411.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-saschiz-p0_0.png": {
+    "bbox_epsg3844": [
+      496327.5,
+      520851.5,
+      497927.5,
+      522451.5
+    ],
+    "bytes": 16002314,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "574b9960fce139c84a5b91437c25b018fee44299d5ef980a1c775a9ec816a495",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=496327.50,520851.50,497927.50,522451.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-sfantu-gheorghe-p0_0.png": {
     "bbox_epsg3844": [

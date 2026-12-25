@@ -41,3 +41,17 @@ cetatea-rasnov:                 # the key: `height_source.id` of the record
 5. The whole mesh goes to one tile and to the overview. `write_mesh(..., overview=parts)` gives the overview its own lighter parts; a simplified scan needs them, because all its triangles are small. Keep it under about 45,000 triangles. The overview leaves out the triangles that are under 1 m² and have no edge of 5 m, because the first view of a town must stay under 3 MB.
 6. The model is flat coloured. The surface patterns of the monument page do not come along.
 7. The same input gives the same bytes, in the `.npz` and in the release.
+
+## The fortified churches of brief 144
+
+Test: `pipeline/tests/test_villages.py`. Labels: **published**, **plan**, **scan**, **photo**, **assumed**. No measure below is published.
+
+| Town | Script | Plan | Heights | Ground |
+|---|---|---|---|---|
+| `biertan` | `experiments/biertan/town.py` (the model of `build2.py`, no village) | plan: OSM outlines | photo and assumed, as `build2.py` states for each number | own `surface` and `relief`; `elevation_m` = median of (town terrain − model ground) on the edge of the site |
+| `prejmer` | `experiments/prejmer/town.py`, outlines in `plan.py` | scan (Institutul Național al Patrimoniului, CC BY 4.0, credit in the release) | scan; colours, galleries and tower stages: photo | flat `relief` at the median terrain under the site |
+| `saschiz` | `experiments/saschiz/town.py` | plan: OSM outlines | photo, ±15 % or worse; tower finial 50 m | none; walls start under the lowest terrain of the site |
+
+- **Surface of Biertan.** The looks with lines draw each edge of a mesh. The fine grid of `build2.py` read as hatching. `town.py` makes a triangle net that follows the ground within 0.25 m (about 7,000 triangles).
+- **Prejmer on the map.** The fit of the scan outline to the orthophoto gives yaw −12.6°, scale 0.995. The scale is not applied. The position includes the photo shift of the build (−2.14 m east, +0.31 m north).
+- **Omitted.** Saschiz: the peasant fortress on the hill (no walls in OSM in the window). Prejmer: the trees of the courtyard.

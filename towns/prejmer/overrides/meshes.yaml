@@ -1,0 +1,18 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/prejmer/town.py
+cetatea-prejmer:
+  name: Biserica fortificată din Prejmer
+  mesh: cetatea-prejmer.npz
+  osm: way/266834556
+  east: 560344.9             # EPSG:3844 of the crossing tower (fit of the scan outline to the orthophoto)
+  north: 469428.57
+  elevation_m: 520.73       # height above sea level of the ground of the citadel (median of the town terrain under the site)
+  height_m: 43             # the cross of the crossing tower
+  eave_m: 28
+  credits:
+    - name: Scanare 3D a bisericii fortificate din Prejmer (Sketchfab)
+      release: "d5ac918d893c4e308ef05654bbca26dc"
+      licence: CC BY 4.0
+      licence_url: https://creativecommons.org/licenses/by/4.0/
+      credit: "„Biserica fortificata de la Prejmer” — Institutul Național al Patrimoniului, CC BY 4.0"
+      url: https://sketchfab.com/3d-models/d5ac918d893c4e308ef05654bbca26dc
+      changes: Planul și înălțimile măsurate pe scanare; modelul este redesenat

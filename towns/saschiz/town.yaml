@@ -1,0 +1,24 @@
+id: saschiz
+name: Saschiz
+# The centre of the village buildings, 60 m west and 50 m south of the query point; the church (OSM way/551425324) is inside (report 144).
+centre: {lon: 24.96122, lat: 46.19455}
+size_m: 1500         # 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO12
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
+home_camera: {bearing: 30, tilt: 36, zoom: 2.2, target: [-75, 35]}
+thumb_camera: {bearing: 0, tilt: 15, zoom: 6.0, cx: -72, cz: 20}   # the church and the clock tower from the south
+views:
+  - {id: cetate, name: "Biserica fortificată", bearing: 0, tilt: 22, zoom: 6.5, cx: -75, cz: 40}
+  - {id: turn, name: "Turnul cu Ceas", bearing: 270, tilt: 18, zoom: 6.0, cx: -66, cz: 20}
+  - {id: sat, name: "Satul", bearing: 30, tilt: 48, zoom: 1.1, cx: 0, cz: 0}
+terrain: {source: gedtm30}
+eubucco_transfer: true   # one-to-one match of untagged outlines 82.6 %, under 90 % (measured, report 144)
+eubucco_fill: true       # 16.3 % of the EUBUCCO area has no OSM building (measured, report 144)
+eubucco_fill_roofs: pitched
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}
