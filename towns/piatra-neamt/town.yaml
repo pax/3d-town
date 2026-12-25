@@ -10,9 +10,9 @@ eubucco_region: RO21
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
 home_camera: {bearing: 30, tilt: 45, zoom: 1.0}
-thumb_camera: {bearing: 340, tilt: 24, zoom: 8.0, cx: 52, cz: 270}   # the tower and the church of Curtea Domnească
+thumb_camera: {bearing: 340, tilt: 24, zoom: 8.0, cx: 45, cz: 252}   # the tower and the church of Curtea Domnească
 views:
-  - {id: curtea, name: "Curtea Domnească", bearing: 340, tilt: 25, zoom: 6.5, cx: 52, cz: 276}
+  - {id: curtea, name: "Curtea Domnească", bearing: 340, tilt: 25, zoom: 6.5, cx: 48, cz: 262}
   - {id: turn, name: "Turnul lui Ștefan", bearing: 30, tilt: 18, zoom: 9.0, cx: 38, cz: 262}
   - {id: primarie, name: "Primăria", bearing: 30, tilt: 35, zoom: 4.0, cx: 115, cz: 195}
   - {id: telegondola, name: "Telegondola", bearing: 300, tilt: 35, zoom: 4.5, cx: -495, cz: 890}
