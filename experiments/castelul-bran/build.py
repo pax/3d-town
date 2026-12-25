@@ -796,8 +796,29 @@ def surroundings():
     print("houses", n, "trees", len(out))
 
 
+def for_town(path):
+    """The model for a town or area scene: the castle and its rock, the outline of the site, and a relief that stays under it (docs/specs/mesh-landmarks.md).
+    No surroundings. The relief is for terrain cells of 20 m: the lowest ground of the model within 14 m, less 0.4 m, up to 20 m from the site."""
+    sys.path.insert(0, HERE + "/../../pipeline")
+    from pipeline.meshes import write_mesh
+    rk = unary_union([Polygon(t[:, :2]) for t in S["rock"].astype(float) if Polygon(t[:, :2]).area > .05])
+    site = unary_union([BLOCKFEET.buffer(2), rk.buffer(1)]).buffer(2).buffer(-2)
+    site = max(getattr(site, "geoms", [site]), key=lambda g: g.area)
+    site = Polygon(site.exterior).simplify(.5)
+    s = 2.5
+    x0, y0, x1, y1 = site.buffer(30).bounds
+    X, Y = np.meshgrid(np.arange(x0, x1, s), np.arange(y0, y1, s))
+    n = int(np.ceil(14 / s))
+    disc = np.hypot(*np.mgrid[-n:n + 1, -n:n + 1]) <= 14 / s
+    low = minimum_filter(terrain(X.ravel(), Y.ravel()).reshape(X.shape), footprint=disc, mode="nearest") - .4
+    write_mesh(path, {k: v for k, v in kit.parts.items() if k != "village"}, np.array(site.exterior.coords)[:-1], (x0, y0, s, np.where(shapely.distance(site, shapely.points(X, Y)) < 20, low, np.nan)))
+
+
 if __name__ == "__main__":
     build()
+    if "--town" in sys.argv:      # brief 134: python build.py --town <out.npz>
+        for_town(sys.argv[sys.argv.index("--town") + 1])
+        sys.exit(print(sum(len(t) for k, p in kit.parts.items() if k != "village" for t, _ in p), "triangles for the town"))
     surroundings()
     kit.ground = SUPPORT
     kit.export(HERE + "/site/castelul-bran.glb")
