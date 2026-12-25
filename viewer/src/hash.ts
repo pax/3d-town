@@ -89,7 +89,9 @@ export function encodeHash(s: ViewState, keepEmpty = false): string {
 }
 
 /** Other names of a town in a link, without accents and in small letters (owner, 2026-12-24: `#t=csíkszereda`, or `#csíkszereda` alone). */
-const ALIAS: Record<string, string> = { csikszereda: 'miercurea-ciuc' };
+const ALIAS: Record<string, string> = { csikszereda: 'miercurea-ciuc', 'brasov-trasee': 'brasov-mare' };
+/** Brief 136: a bare link to the old trail scene keeps its home view. Both scenes have one origin and one tile size. */
+const OLD_HOME: Record<string, Partial<ViewState>> = { 'brasov-trasee': { bearing: 180, tilt: 35, zoom: 0.14, cx: 0, cz: 0 } };
 const alias = (t: string): string | undefined => ALIAS[t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()];
 
 /** Decode a hash. Missing or invalid fields stay out of the result. */
@@ -101,6 +103,7 @@ export function decodeHash(hash: string): Partial<ViewState> {
   const other = t && alias(t);
   if (other) out.town = other;
   else if (t && /^[A-Za-z0-9_-]+$/.test(t)) out.town = t;
+  if (t && OLD_HOME[t] && [...params.keys()].every((k) => k === 't' || k === 'k')) Object.assign(out, OLD_HOME[t]);
   const b = num(params.get('b'));
   if (b !== null) out.bearing = wrapDeg(b);
   const p = num(params.get('p'));

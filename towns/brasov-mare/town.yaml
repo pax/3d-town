@@ -5,6 +5,9 @@ kind: area
 centre: {lon: 25.5850, lat: 45.6050}   # as `brasov-trasee`
 size_m: 13000
 tile_m: 1000
+# The first view (brief 136): a coarser forest picture and only larger buildings in the overview.
+cover_mpp: 8
+overview_min_area_m2: 150
 buffer_m: 0
 forest: true
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools, huts]
@@ -31,6 +34,7 @@ walls:
     way/480832288: {height_m: 7.0, thickness_m: 2.0}
     way/480832290: {height_m: 7.0, thickness_m: 2.0}
     way/480832291: {height_m: 7.0, thickness_m: 2.0}
+    way/432145433: {drop: true}    # the wall of the fortified church of Ghimbav: a church wall, not a town wall
     way/29600249: {thickness_m: 2.5}
     way/29600254: {thickness_m: 2.5}
 roofs:

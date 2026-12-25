@@ -785,6 +785,8 @@ def wall_setup(cfg, feats, buildings, terrain_box):
     overrides = wc.get("ways") or {}
     for item in feats["walls"]:
         ov = overrides.get(item[0], {})
+        if ov.get("drop"):      # brief 136: a mapped wall that this scene does not draw
+            continue
         key = (float(ov.get("height_m", wc["height_m"])), float(ov.get("thickness_m", wc["thickness_m"])))
         parts = walls_mod.wall_lines([item], terrain_box, blockers)
         lines += parts

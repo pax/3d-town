@@ -724,3 +724,16 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **`town.yaml`:** `aerial.ground_gain: [r, g, b]`, optional, only with `ground_grade: neutral`. It is a fixed white balance in place of the measured one. `files.ortho.grade.gain` holds it. Joined scenes use one gain.
 - **Viewer:** it draws `files.ortho` of a joined scene with the strength and the saturation of the open scene, only while the photo of the open scene is shown. It loads no tile photo of a joined scene.
 - **Touch devices:** the viewer does not load the photo of a joined scene (graphics memory; not measured on a real phone).
+
+## v2.58: a wide scene that holds a town (briefs 131 and 136, 2026-12-25)
+
+- **`town.yaml`:** `overrides: <folder>`, optional, relative to the folder of the town. The build reads the hand-written files (landmarks, photos) from that folder. The default is `overrides`.
+- **`town.yaml`:** `detail: {centre: {lon, lat}, size_m}`, optional. It is the square of the town inside a wider scene. The old-core roof rule, the roof colours, the greenery from the orthophoto and the ground photo use that square and no other ground. With `detail`, `files.ortho.box` is that square, not the scene.
+- **`town.yaml`:** `terrain.window: <name>`, optional. The build reads the terrain window of that name, for a scene that has the ground of another scene.
+- **`town.yaml`:** a way in `walls.ways` may carry `drop: true`. The scene does not draw that mapped wall.
+- **Nested scenes (`towns/index.json`, `joins`):** the two scenes can be nested: one box holds the whole other box. The viewer does not draw one inside the other.
+  - In the inner scene, the camera can go 400 m past the edge and can zoom out below its own limit.
+  - The outer scene becomes the open scene when the view centre rests more than 150 m outside the inner scene, or when the visitor zooms out below the inner limit.
+  - The outer scene opens at the same ground point, ground width, bearing, tilt and look.
+  - In the outer scene, the viewer ignores the inner scene.
+- A viewer of an earlier version draws the outer scene beside the inner one. Upload the viewer with or before the new `index.json`.
