@@ -17,7 +17,7 @@ views:
   - {id: palat, name: "Palatul Comunal", bearing: 340, tilt: 22, zoom: 7.5, cx: 256, cz: -420}
   - {id: episcopie, name: "Episcopia Buzăului", bearing: 80, tilt: 30, zoom: 6.0, cx: 180, cz: -880}
   - {id: gara, name: "Gara", bearing: 30, tilt: 40, zoom: 3.5, cx: 690, cz: 760}
-terrain: {source: gedtm30}
+terrain: {source: gedtm30, flatten: true}   # brief 148: a false rise of 3.2 m under the Palatul Comunal (terrain.md section 13)
 eubucco_transfer: true   # one-to-one match of untagged outlines 88.4 %, under 90 % (measured, report 141)
 eubucco_fill: true       # 12.0 % of the EUBUCCO area in the window has no OSM building (measured, report 141)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
@@ -46,4 +46,4 @@ eubucco_fill_skip:
     "c41ae56ce64c4c68-0": "a road"
 
 # Aerial stage (brief 50).
-aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral, ground_px_m: 0.625}   # ground_px_m: 3200 px in place of 4000, so that the whole scene stays under 12 MB (report 141)
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral, ground_px_m: 1.0}   # ground_px_m: a multiple of the 0.5 m source pixel (brief 148); the default 0.5 m gave a scene over 12 MB (report 141)

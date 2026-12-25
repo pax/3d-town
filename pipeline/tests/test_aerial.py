@@ -687,24 +687,16 @@ def test_a_landmark_edit_moves_neither_the_shift_nor_other_roofs():
     assert len(common) > 90 and all(roofs1[k] == roofs2[k] for k in common)
 
 
-def test_ground_photo_pixel_off_the_source_grid(tmp_path, monkeypatch):
-    """Brief 148: 0.625 m from a 0.5 m source gives the whole scene square, not the first 0.8 of it (Buzău, brief 141)."""
-    import io
+def test_ground_photo_refuses_a_pixel_that_is_no_multiple_of_the_source(monkeypatch):
+    """Brief 148: 0.625 m from a 0.5 m source was rounded to 0.5 m, so Buzău showed 1600 m of photo over 2000 m."""
+    from types import SimpleNamespace
 
     import numpy as np
-    from PIL import Image
-    rgb = np.zeros((200, 200, 3), np.uint8)
-    rgb[:, :100] = (200, 0, 0)
-    rgb[:, 100:] = (0, 200, 0)
-
-    class Fake:
-        px, xmin, ymax, files, date = 0.5, 0.0, 100.0, [], "d"
-
-        def __init__(self, town_id):
-            self.rgb = rgb
-
-    monkeypatch.setattr(aerial, "Ortho", Fake)
-    r = aerial.ground_photo("t", 50.0, 50.0, 100.0, px_m=0.625, quality=100, grade_mode="none")
-    out = np.asarray(Image.open(io.BytesIO(r["webp"])).convert("RGB")).astype(int)
-    assert out.shape[:2] == (160, 160) and r["size"] == 160
-    assert out[80, 60, 0] > 150 and out[80, 100, 1] > 150      # the colour border stays in the middle of the scene
+    import pytest
+    from pipeline import aerial
+    fake = SimpleNamespace(rgb=np.zeros((200, 200, 3), np.uint8), px=0.5, xmin=0.0, ymax=100.0, files=[], date="d")
+    monkeypatch.setattr(aerial, "Ortho", lambda town_id: fake)
+    for bad in (0.625, 0.25, 0.75):
+        with pytest.raises(ValueError, match="no multiple of the source pixel"):
+            aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=bad, grade_mode="none")
+    assert aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=1.0, grade_mode="none")["size"] == 60

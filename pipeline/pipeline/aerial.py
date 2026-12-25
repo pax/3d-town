@@ -856,17 +856,10 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
         raise RuntimeError(f"ground photo of {nx} x {ny} px: WebP allows 16,383 px a side; raise ground_px_m")
     hx, hy = sx / 2, sy / 2
     c0, r0 = int(round((e0 - hx + shift[0] - ortho.xmin) / ortho.px)), int(round((ortho.ymax - (n0 + hy + shift[1])) / ortho.px))
-    src_rgb, at = ortho.rgb, (c0, r0)
-    off_grid = abs(px_m - k * ortho.px) > 1e-9      # brief 148: the pixel is not a whole multiple of the source pixel (0.625 m from 0.5 m)
-    if off_grid and field is not None:
-        raise ValueError(f"aerial.ground_px_m {px_m}: a shift field needs a whole multiple of {ortho.px} m")
-    if field is None:
-        w, h = int(round(nx * px_m / ortho.px)), int(round(ny * px_m / ortho.px))
-        if c0 < 0 or r0 < 0 or c0 + w > ortho.rgb.shape[1] or r0 + h > ortho.rgb.shape[0]:
-            raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
-        if off_grid:      # resample the crop to the output pixel, then each output pixel is one source pixel
-            src_rgb = np.asarray(Image.fromarray(ortho.rgb[r0:r0 + h, c0:c0 + w]).resize((nx, ny), Image.BOX))
-            at, k = (0, 0), 1
+    if abs(px_m - k * ortho.px) > 1e-9:      # brief 148: a rounded factor showed a part of the scene stretched over all of it
+        raise ValueError(f"aerial.ground_px_m {px_m} is no multiple of the source pixel of the orthophoto ({ortho.px} m); use for example {ortho.px:g}, {2 * ortho.px:g} or {4 * ortho.px:g}")
+    if field is None and (c0 < 0 or r0 < 0 or c0 + nx * k > ortho.rgb.shape[1] or r0 + ny * k > ortho.rgb.shape[0]):
+        raise RuntimeError(f"the pinned orthophoto of {town_id} does not cover the scene")
     if gain is not None and (grade_mode != "neutral" or len(gain) != 3):
         raise ValueError(f"aerial.ground_gain needs three numbers and ground_grade neutral, not {gain!r} with {grade_mode!r}")
     undo = None
@@ -877,7 +870,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     for i in range(0, ny, 128):          # bands: the float copy of the whole crop would need 2 GB
         j = min(ny, i + 128)
         if field is None:
-            src = src_rgb[at[1] + i * k:at[1] + j * k, at[0]:at[0] + nx * k]
+            src = ortho.rgb[r0 + i * k:r0 + j * k, c0:c0 + nx * k]
             band = near = src.astype(np.float32)
         else:
             band, near = _warp(lambda c, r, w, h: ortho.rgb[r:r + h, c:c + w], ortho.rgb.shape[1::-1], field, -hx, hy - i * px_m, nx * k, (j - i) * k,
