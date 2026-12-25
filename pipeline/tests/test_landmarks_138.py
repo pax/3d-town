@@ -16,7 +16,10 @@ HERE = Path(__file__).parent
 OUTLINES = json.loads((HERE / "landmark_outlines_138.json").read_text())
 KEYS = [("sibiu", k) for k in ("catedrala_ortodoxa_sibiu", "biserica_catolica_sibiu", "turn_catolic_sibiu", "palatul_brukenthal",
                                "turnul_pielarilor", "turnul_archebuzierilor", "turnul_dulgherilor")] + [("targu-mures", "bastionul_portii")]
-EXTRA = {"turnul_archebuzierilor": ["relation/2865515"]}      # the one record of the tower group that stands at this tower
+KEYS += [("galati", k) for k in ("prefectura_galati", "biserica_catolica_galati", "biserica_sf_nicolae_galati")]
+KEYS += [("braila", k) for k in ("biserica_sf_nicolae_braila", "castelul_de_apa")]
+# the one record of the tower group that stands at this tower; the two tower parts of the Roman Catholic church
+EXTRA = {"turnul_archebuzierilor": ["relation/2865515"], "biserica_catolica_galati": ["way/850576828", "way/850576829"]}
 
 
 def outline(osm):
