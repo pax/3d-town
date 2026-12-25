@@ -691,9 +691,9 @@ palatul_brukenthal:
   model: composed
   name: Palatul Brukenthal
   outline: relation/6565010
-  frame_part: relation/6565010
+  frame_part: way/1590966145
   suppress: [relation/6565010]
-  expect: {area_m2: 1818.8, angle_deg: 43.45, centroid: [-106.95, -32.53]}
+  expect: {area_m2: 1818.8, angle_deg: 42.92, centroid: [-106.95, -32.53]}
   floor_m: 2
   height_m: 26.1
   eave_m: 16

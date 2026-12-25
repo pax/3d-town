@@ -770,7 +770,7 @@ All models use `composed`; no new Python. Heights are pixel ratios on one or two
 | `catedrala_ortodoxa_sibiu` | `way/40251919` | 139°, 986.7 | 45.0 | 0.5 | 2,493 |
 | `biserica_catolica_sibiu` | `way/40253668` | 55°, 1,131.4 | 36.4 | 0.8 | 667 |
 | `turn_catolic_sibiu` | `way/1426472700` | 145°, 47.8 | 49.1 | 0.3 | 536 |
-| `palatul_brukenthal` | `relation/6565010` | 47°, 1,818.8 | 26.1 | 2.0 | 812 |
+| `palatul_brukenthal` | `relation/6565010` (frame: part `way/1590966145`) | 47°, 1,818.8 | 26.1 | 2.0 | 812 |
 | `turnul_pielarilor` | `way/46705734` | 106°, 116.1 | 19.7 | 0.2 | 226 |
 | `turnul_archebuzierilor` | `way/1590718175` (a part) | 55°, 39.7 | 21.95 | 0.6 | 262 |
 | `turnul_dulgherilor` | `way/1590715779` (a part) | 141°, 32.7 | 26.5 | 0.4 | 262 |
