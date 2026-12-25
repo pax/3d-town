@@ -1744,3 +1744,11 @@
 - **Wrong turn:** an agent ran `thumbs.mjs biertan`. The script ignored the argument and rewrote the card pictures of 44 places in the local releases. The live site was not touched. The overseer restored the 44 files from the live site. `thumbs.mjs` now refuses arguments.
 - **Found:** the ground photo of Buzău is wrong on the live site: `ground_px_m: 0.625` is rounded to 0.5 m, so the photo of 1,600 m lies stretched over 2,000 m. No other town has such a value. The fix is in brief 148.
 - **Checked:** 44 live places at laptop and phone size in Chromium without an error; the start page and five views in the engines of Safari and Firefox without an error.
+
+### 2026-12-26 — Two more towns, details, and a wrong photo (briefs 147 to 150; not uploaded)
+
+- **Done:** Curtea de Argeș and Bistrița (149), with the faults of these two and of Arad (150). Yogyakarta: varied crowns, footways, three palace models (147). Buzău: photo, bishopric wings, flattened ground; nine false slabs out of Alba Iulia and Oradea (148).
+- **Hard:** the ground photo of Buzău is stretched on the live site: 0.625 m for each pixel was rounded to 0.5 m, so 1,600 m of photo cover 2,000 m. No check compares the photo with the streets. The engine now refuses such a value. The other towns use whole multiples and are correct.
+- **Hard:** the agent of brief 147 stood still for three hours and did not read a message. I noticed late, because I waited for its report. Look at the last commit of each agent every half hour.
+- **Decided:** a reviewed pitched roof wins over all flat rules (Oradea, Sibiu, Hunedoara do not change). No rule for false slabs: each variant also takes real buildings; reviewed lists only. No invented ditch in Arad.
+- **Assumed:** heights of the new models and wings come from photos (10 to 15 %, or 2.5 m); the viewer labels them as reviewed.

@@ -79,7 +79,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Landmarks left out of 132 and 133: Cazinoul Sinaia, one gate of the citadel in Alba Iulia, the cathedral of Baia Mare. They need photos of a second side (owner photos are enough).
 - [x] (2026-12-25, brief 140, `terrain.flatten`, contract v2.61) No false hill under a large building: twelve towns, 108 groups.
 - [ ] Flatten, rejected rises that may be false: Sibiu Primăria 6.1 m, Oradea Vulturul Negru 6.6 m and Biserica cu Lună 4.8 m, Craiova relation/11013629 5.7 m. Needs an override for one group, or a better ring test.
-- [ ] Flatten: `tracks`, `mtb`, `photos` and `friends` must read the flattened ground before a town with them (Brașov) is switched on. Buzău (3.2 m under the palace) is not switched on yet.
+- [ ] Flatten: `tracks`, `mtb`, `photos` and `friends` must read the flattened ground before a town with them (Brașov) is switched on.
 - [x] (2026-12-25) Engine: an outline tagged under 1 m is no building (the fountain of Peleș stood as a drum of 11.5 m). Heights of 1 and 2 stay: about 1,700 buildings in Romania have them, probably floors. Sinaia rebuilt in `work/cards-2512/release`.
 - [x] (3d-worker-2312, 2026-12-25, on `main`, releases in `work/brief-133/release`, not uploaded) Brief 133: nine landmark models in Oradea, Timișoara, Baia Mare, Ploiești.
 - [x] (3d-worker-2312, 2026-12-25, branch `brief-131`, not uploaded) Brief 136: Brașov continues into its surroundings; `brasov-mare` replaces `brasov-trasee`. Report `docs/briefs/reports/136-brasov-continues.md`.
@@ -98,12 +98,14 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Waits for owner: turn the street names on by default?
 - [ ] Street names, next: the streets of a joined neighbour scene (no names and no search today); a few names in far views of areas; the time of the choice on a real phone (Mac: 3 to 11 ms).
 - [x] (2026-12-25, briefs 144 and 145) New scenes: Biertan, Prejmer, Saschiz; Arad and Piatra-Neamț. Not uploaded.
-- [ ] Arad: ditches and ramparts for the fortress (plain walls today); models of Catedrala Sfânta Treime and the Red Church; the height of `way/222802647` beside the town hall (28.8 m); 42 % machine outlines, only a part reviewed; the scene is at 11.63 of 12 MB.
+- [x] (2026-12-26, brief 150) Arad: models of Catedrala Sfânta Treime and the Red Church; `way/222802647` 18 m (weak evidence: one photo and its shadow).
+- [ ] Arad fortress: ditches and ramparts need a finer terrain source or a measured profile (OSM has only the wall lines; the terrain shows a ring of about 5 m). The rest of the 42 % machine outlines is not reviewed.
 - [ ] Piatra-Neamț: the ruins and the gate of the court; the gondola to Cozla. Saschiz: the fortress on the hill (no walls in OSM), better measures of the church and the tower. Prejmer and Biertan: trees inside the walls. Biertan: the first view is at 2.92 of 3 MB.
 - [ ] Roof solver: the 10 s timeout gives another roof on a loaded Mac (Arad `way/34130465`): make the result independent of the load.
 - [ ] `brasov-mtb` has no street names on the live site: the local release holds private tracks and the upload script refuses it. Build a public release.
-- [ ] Yogyakarta: measure the frame time with the crowns on a real GPU (about a third slower with software rendering); vary the shape and the colour of the crowns in dense stands.
-- [ ] Yogyakarta, next: footways; the triangles of the terrain show as lines; models of Bangsal Kencana, Siti Hinggil and Gedung Agung (photos of one side only).
+- [ ] Yogyakarta: measure the frame time with the crowns on a real GPU (about a third slower with software rendering).
+- [x] (2026-12-26, brief 147) Yogyakarta: varied crowns (in every scene with instanced crowns), footways in the overview, quiet terrain lines, models of Bangsal Kencana, Siti Hinggil and Gedung Agung.
+- [ ] Yogyakarta: the first view is 4.46 of 4.5 MB: free some room before the next addition to the overview.
 - [ ] Landmarks that need photos of a second side: Sinagoga Mare and the platform side of the station (Iași), Turnul Olarilor (Sibiu), Sf. Arhangheli (Brăila), Palatul Poștei (Galați).
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
@@ -127,8 +129,14 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
 - [x] (2026-12-25, brief 141) Buzău: 2 km, 5,933 buildings, the Palatul Comunal and the old church of the bishopric.
-- [ ] Buzău, next: the monastery wings read 15 to 19 m high and hide the old church (needs a source); a model of the new cathedral (photos of a second side); Piața Dacia is a blank square; 43 % palette roofs.
-- [ ] Fill: a flat irregular EUBUCCO outline over many houses draws as one high slab (Buzău). Consider an engine rule.
+- [x] (2026-12-26, brief 148) Buzău: ground photo corrected (the live one is stretched by a quarter until the upload), bishopric wings 9 m, flattened ground.
+- [ ] Buzău, next: a model of the new cathedral (photos of a second side); Piața Dacia stays pale (OSM lacks the beds and the trees); a second photo for the storeys of the bishopric wings.
+- [-] Fill: an automatic rule for high slabs on area, height, shape or address nodes. Reason: each variant also selects real large buildings (report 148).
+- [ ] Fill: review the high flat outlines town by town (report 148 section 6): Bârlad, Baia Mare, Brăila first. Alba Iulia and Oradea are done.
+- [x] (2026-12-26, briefs 149 and 150) New scenes: Curtea de Argeș and Bistrița (with the arcades of Șirul Sugălete).
+- [ ] Reviewed estimates show as "Verificată" in the viewer (Buzău, Arad, Curtea de Argeș): add a label for a reviewed estimate (contract change).
+- [ ] Curtea de Argeș: a model of the Palatul Episcopal with its chapel tower and red brick.
+- [ ] A check that compares the ground photo with the streets: the photo fault of Buzău passed all checks.
 - [x] (2026-12-25) e2e: start the round-trip check at the chosen building when `home_camera.target` is far from the centre (Buzău needs `FID=4994`).
 - [ ] Monument pages from the downloaded scans (owner's yes for the download, 2026-12-24; `sources/sketchfab-scans/`, all CC BY 4.0): Castelul Cantacuzino in Bușteni (also into the scene `bucegi`), Cetatea Rupea, the fortified church of Prejmer.
 - [ ] Proposed places after them: Târgoviște, Curtea de Argeș, Piatra-Neamț, Sighetu Marmației, Bistrița, București (2 km first).
