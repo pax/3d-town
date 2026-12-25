@@ -89,7 +89,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu, as two joined scenes (`bucegi-sud`, `bucegi-nord`). The small scene `bucegi` stays for links with the friends layer.
 - [ ] Bucegi: pack the friends layer again for the two new scenes (`scripts` of the friends layer, the owner's password file). Then drop the small scene.
 - [x] (2026-12-25) Briefs 135 and 139: Yogyakarta, 3.5 × 7.5 km, 92,760 buildings, seven landmark models, names of sights and quarters (contract v2.60).
-- [ ] Yogyakarta, next: trees (Meta/WRI canopy, tile `310013122.tif`, 206 MB, CC BY 4.0: a download, needs the owner's yes); footways; the triangles of the terrain show as lines; models of Bangsal Kencana, Siti Hinggil and Gedung Agung (photos of one side only).
+- [~] (3d-worker-2312, agent, 2026-12-25, branch `brief-142`) Yogyakarta: trees from the Meta/WRI canopy heights (downloaded on the owner's yes).
+- [ ] Yogyakarta, next: footways; the triangles of the terrain show as lines; models of Bangsal Kencana, Siti Hinggil and Gedung Agung (photos of one side only).
 - [ ] Landmarks that need photos of a second side: Sinagoga Mare and the platform side of the station (Iași), Turnul Olarilor (Sibiu), Sf. Arhangheli (Brăila), Palatul Poștei (Galați).
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
