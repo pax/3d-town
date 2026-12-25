@@ -109,6 +109,15 @@ export interface Town {
   tinted: Set<MeshLambertMaterial>;
   /** Tile streaming (schema 2), or null for a release of one file. */
   tiles: TileLoader | null;
+  /** Brief 122: set for a joined scene. Its tiles get materials, a tile mask and photos of their own, and no pick tables. */
+  skin?: Skin;
+}
+
+/** What a joined scene does in place of the shared materials of the open scene. */
+export interface Skin {
+  material(name: string, hasColour: boolean, tint: Texture | null): Material;
+  photo(src: MeshLambertMaterial, name: string, photo: PhotoUniforms): MeshLambertMaterial | null;
+  mask(tiles: { bounds: [number, number, number, number]; loaded: boolean }[]): void;
 }
 
 /** The town has no release in this place. The dev server answers a missing file with `index.html` and HTTP 200. */
@@ -254,7 +263,7 @@ export const ORTHO_ROOF_TRIAL = new URLSearchParams(globalThis.location?.search 
 /** Brief 105 (trial): a photo for each detail tile (`files.ortho.tiles`). `?orthotiles=0` keeps the whole-scene photo only. */
 export const ORTHO_TILES_TRIAL = new URLSearchParams(globalThis.location?.search ?? '').get('orthotiles') !== '0';
 /** The photo that a material samples: the whole scene (the `LOOK` uniforms) or one tile. */
-type PhotoUniforms = { map: { value: Texture }; box: { value: Vector4 }; pad: { value: number } };
+export type PhotoUniforms = { map: { value: Texture }; box: { value: Vector4 }; pad: { value: number } };
 const scenePhoto: PhotoUniforms = { map: LOOK.orthoMap, box: LOOK.orthoBox, pad: { value: 0 } };
 /** The margin of a tile box, as a share of the tile. With antialiasing, an edge pixel is shaded a little outside its triangle, so outside the box; without a margin, the drawn
  * ground shows as a dotted line at each tile border. A tile has no ground outside its square, and the texture clamps to its edge. */
@@ -303,7 +312,7 @@ vec3 forestGrain(vec2 p, float mpp, float crowns) {
 }`;
 
 /** `grain`: 'cover' (the overview terrain: the wooded share is the alpha of the texture), 'forest' (the wooded ground of a loaded tile: it is all wooded; the trees themselves are meshes, so only the ground between them), or null. */
-function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null, photoOf: PhotoUniforms = scenePhoto, mix: { value: number } = LOOK.ortho): void {
+function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null = null, photoOf: PhotoUniforms = scenePhoto, mix: { value: number } = LOOK.ortho, mask: MaskUniforms = LOOK): void {
   if (!WINTER_KINDS.includes(kind)) return;
   if (!areaScene && (kind === 'forest_trees' || kind === 'trees')) return; // a town: the cones and trees keep their material; `setOrthoLook` hides them
   const mode = kind === 'pistes' ? 'band' : kind === 'ovs' ? 'ovs' : kind === 'trees' || kind === 'forest_trees' ? 'trees' : kind === 'roads' || kind === 'water' || kind === 'rails' ? 'flat' : 'ground';
@@ -324,8 +333,8 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uOrthoMap = photoOf.map;
     sh.uniforms.uOrthoBox = photoOf.box;
     sh.uniforms.uOrthoPad = photoOf.pad;
-    sh.uniforms.uLoaded = LOOK.loaded;
-    sh.uniforms.uLoadedBox = LOOK.loadedBox;
+    sh.uniforms.uLoaded = mask.loaded;
+    sh.uniforms.uLoadedBox = mask.loadedBox;
     // Tree cones (brief T07 parts D and E): they shrink where the loaded set ends (per cone, staggered by a hash) and when the photo comes in (40 to 70 %).
     const treeScale = mode === 'trees'
       ? `\n\tfloat tsc = 1.0 - smoothstep(0.4, 0.7, uOrtho);\n${instanced ? `#ifdef USE_INSTANCING
@@ -440,7 +449,7 @@ function photoTexture(tex: Texture): Texture {
 }
 
 /** Brief 105: a copy of a shared tile material that samples the photo of one tile, or null when the material of this layer has no photo. The program is the same (same cache key). */
-function photoMaterial(src: MeshLambertMaterial, name: string, photo: PhotoUniforms): MeshLambertMaterial | null {
+function photoMaterial(src: MeshLambertMaterial, name: string, photo: PhotoUniforms, mix: { value: number } = LOOK.ortho, mask: MaskUniforms = LOOK): MeshLambertMaterial | null {
   const kind = layerKind(name);
   const ground = winterReady && kind !== 'ovs' && RELIEF_KINDS.includes(kind);
   if (!ground && !(orthoRoofReady && kind === 'roofs')) return null;
@@ -450,7 +459,8 @@ function photoMaterial(src: MeshLambertMaterial, name: string, photo: PhotoUnifo
   src.userData = data;
   m.userData = { ...data };
   m.map = src.map;
-  if (ground) patchWinter(m, kind, kind === 'forest' ? 'forest' : null, photo);
+  m.clippingPlanes = src.clippingPlanes; // `clone` copies the planes: a joined scene moves its own
+  if (ground) patchWinter(m, kind, kind === 'forest' ? 'forest' : null, photo, mix, mask);
   else patchOrthoRoof(m, photo);
   return m;
 }
@@ -476,7 +486,8 @@ export function setOrthoLook(mix: number, bw = 0, roof = true): void {
 
 /** Fill the mask of the loaded tiles (`LOOK.loaded`): for each texel in a loaded tile, the distance to the nearest tile that is not loaded, as a share of `EDGE_FADE_M`. A scene edge is not an edge of the loaded set. */
 const MASK_N = 256;
-export function setLoadedMask(tiles: { bounds: [number, number, number, number]; loaded: boolean }[]): void {
+export type MaskUniforms = { loaded: { value: Texture }; loadedBox: { value: Vector4 } };
+export function setLoadedMask(tiles: { bounds: [number, number, number, number]; loaded: boolean }[], into: MaskUniforms = LOOK): void {
   if (!tiles.length) return;
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const t of tiles) {
@@ -509,9 +520,9 @@ export function setLoadedMask(tiles: { bounds: [number, number, number, number];
   tex.minFilter = tex.magFilter = LinearFilter;
   tex.generateMipmaps = false;
   tex.needsUpdate = true;
-  (LOOK.loaded.value as Texture).dispose();
-  LOOK.loaded.value = tex;
-  LOOK.loadedBox.value.set(x0, z0, w, h);
+  into.loaded.value.dispose();
+  into.loaded.value = tex;
+  into.loadedBox.value.set(x0, z0, w, h);
 }
 
 /** Turn the winter look on or off, for every material at once. `base`: the scene height where the snow is complete. */
@@ -588,8 +599,9 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       if (FX_WIN && name === 'walls') ensureWallAttribute(g);
       const tint = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null; // contract v2.16: the yard tint of a terrain tile
       const cover = !!tint && name.startsWith('ovt_');
-      mesh.material = cover ? coverMaterial(tint) : tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
-      if (tint && !cover && layerKind(name) === 'terrain') {
+      const skin = town.skin;
+      mesh.material = skin ? skin.material(name, !!g.getAttribute('color'), town.aerial.on.green ? tint : null) : cover ? coverMaterial(tint) : tint && layerKind(name) === 'terrain' ? tintMaterial(tint) : materialFor(name, !!g.getAttribute('color'));
+      if (!skin && tint && !cover && layerKind(name) === 'terrain') {
         const tm = mesh.material as MeshLambertMaterial;
         town.tinted.add(tm);
         if (!town.aerial.on.green) tm.map = null;
@@ -603,7 +615,7 @@ function ingest(town: Town, root: Object3D, bfile: BuildingsFile): Map<string, M
       mesh.receiveShadow = kind !== 'trees' && kind !== 'forest_trees' && kind !== 'aerial_trees';
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
-      if (isPickLayer(name)) {
+      if (!skin && isPickLayer(name)) {
         const feature = featureAttribute(g);
         const colour = g.getAttribute('color') as BufferAttribute | undefined;
         if (feature && colour) {
@@ -708,20 +720,22 @@ export interface Neighbour {
   maxY: number;
   triangles: number;
   bytes: number;
+  /** Brief 122: the detail tiles, drawn in place over the overview pieces. Null for a release without tiles. */
+  tiles: TileLoader | null;
   setLook(look: Look): void;
   /** Move the clip planes (same order as at the load). */
   setClip(clip: readonly (readonly number[])[]): void;
   /** Brief 120: load the ground photo of this release (`files.ortho`) and draw it with the strength of the open scene. Call it after `root` has its position. A release without a photo has no function. */
-  loadPhoto?: () => Promise<void>;
+  loadPhoto?: () => Promise<Texture>;
 }
 
 /**
- * Load the overview of another release: no tiles, no picking, no `buildings.json`. It takes nothing from the open scene that
- * is shared: its materials are its own, with their own ground photo (off until `loadPhoto`) and without the mask of the loaded tiles. The winter look, the
- * contour lines and the hill shading follow the open scene. `clip`: planes [nx, ny, nz, constant]; a point behind all of
- * them is not drawn (the box of the open scene wins).
+ * Load the overview of another release, with a tile loader for its detail (brief 122): no pick tables, no `buildings.json`. It takes
+ * nothing from the open scene that is shared: its materials are its own, with their own ground photo (off until `loadPhoto`) and their
+ * own tile mask. The winter look, the contour lines and the hill shading follow the open scene. `clip`: planes [nx, ny, nz, constant];
+ * a point behind all of them is not drawn (the box of the open scene wins).
  */
-export async function loadNeighbour(base: string, manifest: Manifest, clip: readonly (readonly number[])[]): Promise<Neighbour> {
+export async function loadNeighbour(base: string, manifest: Manifest, clip: readonly (readonly number[])[], aerial: AerialState): Promise<Neighbour> {
   const q = `?v=${encodeURIComponent(manifest.built)}`;
   const sceneFile = manifest.files.overview!;
   const gridFile = manifest.files.overview_terrain;
@@ -739,10 +753,56 @@ export async function loadNeighbour(base: string, manifest: Manifest, clip: read
   }
   const planes = clip.map(([x, y, z, c]) => new Plane(new Vector3(x, y, z), c));
   const photo: PhotoUniforms = { map: { value: LOOK.orthoMap.value }, box: { value: new Vector4(0, 0, 1, 1) }, pad: { value: 0 } };
+  const mask: MaskUniforms = { loaded: { value: new DataTexture(new Uint8Array([255]), 1, 1, RedFormat) }, loadedBox: { value: new Vector4(0, 0, 1, 1) } };
+  mask.loaded.value.needsUpdate = true;
   let photoIn = false;
   const mix = { get value(): number { return photoIn ? LOOK.ortho.value : 0; } };      // the switch and the strength of the open scene
   const own = new Map<string, MeshLambertMaterial | MeshBasicMaterial>();
+  let look: Look = 'normal';
+  /** "Lut" gives the neighbour the same pale tones. The edge lines of "Rețea" and "Lut" are for the open scene only. */
+  const tone = (m: MeshLambertMaterial | MeshBasicMaterial, kind: string): void => {
+    if (!(m as MeshLambertMaterial).isMeshLambertMaterial) return;
+    const t = look === 'clay' ? CLAY[kind] ?? CLAY['*']! : null;
+    const glsl = t === 'OVS' ? '(diffuseColor.b > diffuseColor.r ? vec3(0.47, 0.57, 0.6) : vec3(0.76, 0.72, 0.65))' : t;
+    if ((m.defines?.CLAY ?? null) === glsl) return;
+    const { CLAY: _, ...rest } = m.defines ?? {};
+    m.defines = glsl ? { ...rest, CLAY: glsl } : rest;
+    m.needsUpdate = true;
+  };
+  const clipped = (m: MeshLambertMaterial | MeshBasicMaterial, kind: string, grain: 'cover' | 'forest' | null): void => {
+    if (winterReady) patchWinter(m, kind, grain, photo, mix, mask);
+    // Where the two overlap at the edge, the open scene wins the depth test. Depth only: a lower neighbour would show the skirt of the open scene as a line.
+    m.polygonOffset = true;
+    m.polygonOffsetUnits += 2; // no slope factor: it would move the depth by a pixel, and the skirt would win along the edge
+    m.clippingPlanes = planes;
+    m.clipIntersection = true;
+    m.clipShadows = true;
+  };
+  const shared = (kind: string, hasColour: boolean): MeshLambertMaterial | MeshBasicMaterial => {
+    const key = `${kind}:${hasColour}`;
+    let m = own.get(key);
+    if (!m) {
+      m = plainMaterial(kind, hasColour);
+      if (kind === 'roads_top' || kind === 'road_marks') m.visible = roadDetailOn;
+      if (FX_WIN && kind === 'walls' && hasColour) patchWallMaterial(m);
+      clipped(m, kind, kind === 'forest' ? 'forest' : null);
+      tone(m, kind);
+      own.set(key, m);
+    }
+    return m;
+  };
+  const coverMaterialOf = (map: Texture): MeshLambertMaterial => {
+    let m = own.get('cover') as MeshLambertMaterial | undefined;
+    if (!m) {
+      map.anisotropy = 8;
+      m = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map });
+      clipped(m, 'terrain', 'cover');
+      own.set('cover', m);
+    }
+    return m;
+  };
   const ground: Mesh[] = [];
+  const overview = new Map<string, Mesh[]>();
   let triangles = 0;
   root.updateMatrixWorld(true);
   const bounds = new Box3();
@@ -754,55 +814,60 @@ export async function loadNeighbour(base: string, manifest: Manifest, clip: read
     const g = mesh.geometry;
     triangles += (g.index ? g.index.count : g.getAttribute('position').count) / 3;
     const map = (mesh.material as MeshLambertMaterial | undefined)?.map ?? null;
-    const cover = map && name.startsWith('ovt_') ? map : null;
-    const key = cover ? 'cover' : `${kind}:${!!g.getAttribute('color')}`;
-    let m = own.get(key);
-    if (!m) {
-      if (cover) {
-        cover.anisotropy = 8;
-        m = new MeshLambertMaterial({ vertexColors: true, side: FrontSide, map: cover });
-      } else m = plainMaterial(kind, !!g.getAttribute('color'));
-      if (winterReady) patchWinter(m, cover ? 'terrain' : kind, cover ? 'cover' : null, photo, mix);
-      // Where the two overlap at the edge, the open scene wins the depth test. Depth only: a lower neighbour would show the skirt of the open scene as a line.
-      m.polygonOffset = true;
-      m.polygonOffsetUnits += 2; // no slope factor: it would move the depth by a pixel, and the skirt would win along the edge
-      m.clippingPlanes = planes;
-      m.clipIntersection = true;
-      m.clipShadows = true;
-      own.set(key, m);
-    }
-    mesh.material = m;
+    mesh.material = map && name.startsWith('ovt_') ? coverMaterialOf(map) : shared(kind, !!g.getAttribute('color'));
     mesh.castShadow = SHADOW_CASTERS.includes(kind);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
     bounds.expandByObject(mesh);
+    overview.set(name, [...(overview.get(name) ?? []), mesh]);
     if (name === 'terrain' || name.startsWith('ovt_')) ground.push(mesh);
   });
-  /** "Lut" gives the neighbour the same pale tones. The edge lines of "Rețea" and "Lut" are for the open scene only. */
-  const setLook = (look: Look): void => {
-    for (const [key, m] of own) {
-      const kind = key === 'cover' ? 'terrain' : key.split(':')[0]!;
-      if (!(m as MeshLambertMaterial).isMeshLambertMaterial) continue;
-      const tone = look === 'clay' ? CLAY[kind] ?? CLAY['*']! : null;
-      const glsl = tone === 'OVS' ? '(diffuseColor.b > diffuseColor.r ? vec3(0.47, 0.57, 0.6) : vec3(0.76, 0.72, 0.65))' : tone;
-      if ((m.defines?.CLAY ?? null) === glsl) continue;
-      const { CLAY: _, ...rest } = m.defines ?? {};
-      m.defines = glsl ? { ...rest, CLAY: glsl } : rest;
-      m.needsUpdate = true;
-    }
+  const skin: Skin = {
+    material(name, hasColour, tint) {
+      const kind = layerKind(name);
+      if (!tint || kind !== 'terrain') return shared(kind, hasColour);
+      // the yard tint of a terrain tile: a material of its own, freed with the tile
+      const m = (shared('terrain', true) as MeshLambertMaterial).clone();
+      m.map = tint;
+      m.userData.tint = tint;
+      m.clippingPlanes = planes;
+      if (winterReady) patchWinter(m, 'terrain', null, photo, mix, mask);
+      tone(m, 'terrain');
+      return m;
+    },
+    photo: (src, name, uniforms) => photoMaterial(src, name, uniforms, mix, mask),
+    // the mask is read at world positions: move its box with the scene
+    mask(tiles) {
+      setLoadedMask(tiles.map((t) => ({ ...t, bounds: [t.bounds[0] + root.position.x, t.bounds[1] + root.position.z, t.bounds[2] + root.position.x, t.bounds[3] + root.position.z] })), mask);
+    },
   };
-  const setClip = (next: readonly (readonly number[])[]): void => planes.forEach((p, i) => (p.constant = next[i]![3]!));
+  let tiles: TileLoader | null = null;
+  if (manifest.tiles) {
+    const town = {
+      manifest, root, skin, aerial, stats: { triangles: 0, bytes: 0 }, pick: [], pickByMesh: new Map(), pickMeshes: [], tinted: new Set(), aerialTrees: new Set(), look: 'normal', overlay: 'none',
+    } as unknown as Town;
+    tiles = new TileLoader(town, base, q, overview, { buildings: {} } as unknown as BuildingsFile);
+  }
+  const setLook = (next: Look): void => {
+    look = next;
+    for (const [key, m] of own) tone(m, key === 'cover' ? 'terrain' : key.split(':')[0]!);
+  };
+  const setClip = (next: readonly (readonly number[])[]): void => {
+    planes.forEach((p, i) => (p.constant = next[i]![3]!));
+    for (const [key, m] of own) if (key.startsWith('aerial_trees:')) m.visible = mix.value < 0.7; // the photo has its trees
+  };
   const file = manifest.files.ortho;
-  const loadPhoto = file && (async (): Promise<void> => {
+  const loadPhoto = file && (async (): Promise<Texture> => {
     const [w, d] = sceneSides(manifest.size_m);
     const [x0, y0, x1, y1] = file.box ?? [-w / 2, -d / 2, w / 2, d / 2]; // local box (y north): scene z = -north
     const tex = photoTexture(await loadImageTexture(`${base}/${file.path}${q}`));
     photo.map.value = tex;
     photo.box.value.set(root.position.x + x0!, root.position.z - y1!, x1! - x0!, y1! - y0!);
     photoIn = true;
+    return tex;
   });
-  return { root, ground, maxY: bounds.max.y, triangles, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0), setLook, setClip, loadPhoto };
+  return { root: root as Group, ground, tiles, maxY: bounds.max.y, triangles, bytes: glb.byteLength + (gridBytes?.byteLength ?? 0) + (coverFile?.bytes ?? 0), setLook, setClip, loadPhoto };
 }
 
 /** Mean height of the terrain nodes within `r` metres of (x, z), or 0 when there are none. The camera looks at this height. */
@@ -1021,7 +1086,7 @@ export class TileLoader {
     if (this.town.manifest.forest?.mode === 'viewer') addViewerForest(group, this.refs.get(id)!.bounds, this.town.manifest.forest); // scene contract v2.37
     const before = this.town.stats.triangles;
     ingest(this.town, group, this.bfile);
-    dress(this.town, group, () => this.onPhoto());
+    if (!this.town.skin) dress(this.town, group, () => this.onPhoto());
     this.groups.set(id, { group, triangles: this.town.stats.triangles - before });
     this.town.root.add(group);
     // the overview pieces of this tile give way to the detail
@@ -1045,6 +1110,11 @@ export class TileLoader {
   /** A tile photo is still on its way. */
   get photosPending(): boolean {
     return [...this.photos.values()].some((p) => !p.texture);
+  }
+
+  /** The groups of the loaded tiles (a joined scene: the click test reads them). */
+  get loaded(): Object3D[] {
+    return [...this.groups.values()].map((g) => g.group);
   }
 
   /** The tiles whose photo is on the ground, and the pixels of each image. Tests and measurements read it. */
@@ -1073,7 +1143,8 @@ export class TileLoader {
 
   private showPhoto(id: string, entry: { texture: Texture | null; swapped: { mesh: Mesh; shared: MeshLambertMaterial }[] }, tex: Texture): void {
     const [x0, z0, x1, z1] = this.refs.get(id)!.bounds as [number, number, number, number];
-    const uniforms = { map: { value: tex }, box: { value: new Vector4(x0, z0, x1 - x0, z1 - z0) }, pad: { value: TILE_PAD } };
+    const at = this.town.root.position; // zero for the open scene
+    const uniforms = { map: { value: tex }, box: { value: new Vector4(x0 + at.x, z0 + at.z, x1 - x0, z1 - z0) }, pad: { value: TILE_PAD } };
     entry.texture = tex;
     const copies = new Map<MeshLambertMaterial, MeshLambertMaterial | null>();
     this.groups.get(id)!.group.traverse((o) => {
@@ -1081,13 +1152,13 @@ export class TileLoader {
       if (!mesh.isMesh) return;
       const shared = mesh.material as MeshLambertMaterial;
       let copy = copies.get(shared);
-      if (copy === undefined) copies.set(shared, (copy = photoMaterial(shared, o.name || o.parent?.name || '', uniforms)));
+      if (copy === undefined) copies.set(shared, (copy = (this.town.skin?.photo ?? photoMaterial)(shared, o.name || o.parent?.name || '', uniforms)));
       if (!copy) return;
       mesh.material = copy;
       entry.swapped.push({ mesh, shared });
       if (this.town.tinted.delete(shared)) this.town.tinted.add(copy);
     });
-    dress(this.town, this.groups.get(id)!.group, () => this.onPhoto());
+    if (!this.town.skin) dress(this.town, this.groups.get(id)!.group, () => this.onPhoto());
   }
 
   private dropPhoto(id: string): void {
@@ -1147,7 +1218,9 @@ export class TileLoader {
 
   /** Tell the shaders which tiles are loaded: the cones and the crown pattern fade at an edge that borders a tile that is not loaded. */
   private updateMask(): void {
-    setLoadedMask([...this.refs.values()].map((t) => ({ bounds: t.bounds as [number, number, number, number], loaded: this.groups.has(t.id) })));
+    const tiles = [...this.refs.values()].map((t) => ({ bounds: t.bounds as [number, number, number, number], loaded: this.groups.has(t.id) }));
+    if (this.town.skin) this.town.skin.mask(tiles);
+    else setLoadedMask(tiles);
   }
 }
 

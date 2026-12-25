@@ -27,6 +27,17 @@ html.joining #join-wait span + span, html:not(.joining) #join-wait span:first-ch
 @keyframes join-spin { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: reduce) { #join-wait::before { animation-duration: 4s; } }
 
+/* brief 122: the sign that points to a neighbour scene; `translate` places it */
+.join-pill { position: fixed; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 8px; min-height: 44px; max-width: min(260px, 60vw); padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: var(--panel); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.3); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.join-pill[hidden] { display: none; }
+.join-pill:hover { background: #fff; }
+.join-pill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.join-pill svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.join-pill span { overflow: hidden; text-overflow: ellipsis; }
+.join-pill i { display: none; width: 12px; height: 12px; flex: none; box-sizing: border-box; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: join-spin .8s linear infinite; }
+.join-pill[data-state='loading'] i { display: block; }
+@media (prefers-reduced-motion: reduce) { .join-pill i { animation-duration: 4s; } }
+
 #title { position: fixed; top: max(var(--gap), env(safe-area-inset-top)); left: max(var(--gap), env(safe-area-inset-left)); z-index: 11; }
 #town-btn { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border: 0; background: var(--panel); border-radius: 8px; font: inherit; font-weight: 650; font-size: 15px; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); cursor: default; }
 #town-btn.has-menu { cursor: pointer; }

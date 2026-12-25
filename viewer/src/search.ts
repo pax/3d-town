@@ -1,7 +1,7 @@
 // Brief 82: search by address and name. The index is built in the browser from files that the viewer loads anyway
 // (`buildings.json`, `info.json`, `layers.json`). Every text goes in with `textContent`.
 import type { Building, Group } from './types';
-import { formatAddr, poiKind, type InfoMap } from './info';
+import { addressLine, formatAddr, poiKind, type InfoMap } from './info';
 import type { LayerDef, LayerFeature } from './layers';
 
 export type Kind = 'name' | 'addr' | 'poi' | 'layer';
@@ -37,8 +37,9 @@ export function search(entries: Entry[], query: string, limit = MAX_RESULTS): En
     if (!matches(q, e.words)) continue;
     hits.push({ e, rank: e.norm === qn ? 0 : KIND_RANK[e.kind] });
   }
-  hits.sort((a, b) => a.rank - b.rank || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text, 'ro'));
-  return hits.slice(0, limit).map((h) => h.e);
+  hits.sort((a, b) => a.rank - b.rank || KIND_RANK[a.e.kind] - KIND_RANK[b.e.kind] || a.e.text.length - b.e.text.length || a.e.text.localeCompare(b.e.text, 'ro') || a.e.sub.localeCompare(b.e.sub, 'ro', { numeric: true }));
+  // Every exact match stays reachable (12 buildings called "Bloc C1"): the list scrolls.
+  return hits.slice(0, Math.max(limit, hits.filter((h) => h.rank === 0).length)).map((h) => h.e);
 }
 
 /** The target for a building: a piece of a group selects the group, as a click does. */
@@ -47,6 +48,25 @@ export function targetOf(fid: number, buildings: Map<number, Building>, groups: 
   if (!b) return null;
   const g = b.parent ? groups.get(b.parent) : undefined;
   return g && b.parent ? { fid: g.main ?? g.top, group: b.parent } : { fid, group: null };
+}
+/** Where a building lies, for names that are the same: "350 m NE de centrul hărții". x is east, z is south. */
+export function whereOnMap([x, z]: [number, number]): string {
+  const d = Math.hypot(x, z);
+  if (d < 25) return 'în centrul hărții';
+  const dir = ['N', 'NE', 'E', 'SE', 'S', 'SV', 'V', 'NV'][Math.round(Math.atan2(x, -z) / (Math.PI / 4) + 8) % 8]!;
+  return `${d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`} ${dir} de centrul hărții`;
+}
+/** Names that read the same, with the same second line, get their place on the map. */
+function tellApart(entries: Entry[], buildings: Map<number, Building>): void {
+  const same = new Map<string, Entry[]>();
+  for (const e of entries) if (e.kind === 'name') same.set(`${e.norm}|${e.sub}`, [...(same.get(`${e.norm}|${e.sub}`) ?? []), e]);
+  for (const list of same.values()) {
+    if (list.length < 2) continue;
+    for (const e of list) {
+      const at = 'fid' in e.target ? buildings.get(e.target.fid)?.centroid : undefined;
+      if (at) e.sub = e.sub === 'Nume' ? whereOnMap(at) : `${e.sub} · ${whereOnMap(at)}`;
+    }
+  }
 }
 const key = (t: Target): string => ('pin' in t ? `p${t.pin.feature.id}` : `${t.fid}|${t.group ?? ''}`);
 
@@ -61,8 +81,9 @@ export function buildIndex(buildings: Map<number, Building>, groups: Map<string,
     seen.add(k);
     out.push(makeEntry(text, sub, kind, t));
   };
-  for (const [fid, b] of buildings) add(b.name, 'Nume', 'name', targetOf(fid, buildings, groups));
-  for (const [gid, g] of groups) add(g.name ?? undefined, 'Nume', 'name', { fid: g.main ?? g.top, group: gid });
+  const place = (fid: number): string => addressLine(info?.get(fid) ?? null, null) ?? 'Nume';
+  for (const [fid, b] of buildings) add(b.name, place(fid), 'name', targetOf(fid, buildings, groups));
+  for (const [gid, g] of groups) add(g.name ?? undefined, place(g.main ?? g.top), 'name', { fid: g.main ?? g.top, group: gid });
   if (info) {
     for (const [fid, rec] of info) {
       const t = targetOf(fid, buildings, groups);
@@ -71,6 +92,7 @@ export function buildIndex(buildings: Map<number, Building>, groups: Map<string,
       for (const p of rec.pois ?? []) add(p.name, [poiKind(p.kind), p.addr].filter(Boolean).join(' · ') || 'Punct de interes', 'poi', t);
     }
   }
+  tellApart(out, buildings);
   return out;
 }
 
@@ -161,7 +183,8 @@ export function createSearch(o: Opts) {
   let shown: Entry[] = [];
   let active = -1;
 
-  function render(): void {
+  function render(keep = false): void {
+    const was = keep ? shown[active] : undefined; // optional data has arrived: the marked result stays marked
     rebuild(); // a layer switch can change while the field is open; rebuild() returns at once when nothing changed
     list.replaceChildren();
     const q = input.value.trim();
@@ -189,7 +212,8 @@ export function createSearch(o: Opts) {
     }
     list.hidden = !q;
     input.setAttribute('aria-expanded', String(!!q));
-    setActive(shown.length ? 0 : -1);
+    const again = was ? shown.findIndex((e) => e.kind === was.kind && key(e.target) === key(was.target)) : -1;
+    setActive(shown.length ? Math.max(again, 0) : -1);
   }
   function setActive(i: number): void {
     active = i;
@@ -215,7 +239,7 @@ export function createSearch(o: Opts) {
     // The first open loads info and layers (they are not part of the first view). Names work at once.
     void Promise.all([o.info.load(), o.layers.load()]).then(() => {
       rebuild();
-      if (!box.hidden) render();
+      if (!box.hidden) render(true);
     });
     rebuild();
   }

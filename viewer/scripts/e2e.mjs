@@ -11,7 +11,9 @@ const isArea = manifest.kind === 'area'; // an area scene has its own home view 
 /** An area scene is empty at the origin: views that need buildings centre on the middle of the buildings (the median of the centroids). */
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 const centres = Object.values(buildingsFile).filter((b) => b.centroid).map((b) => b.centroid);
-const buildingCentre = isArea ? `${median(centres.map((c) => c[0])).toFixed(1)},${median(centres.map((c) => c[1])).toFixed(1)}` : '0,0';
+const middle = [median(centres.map((c) => c[0])), median(centres.map((c) => c[1]))];
+const nearest = centres.reduce((a, c) => (Math.hypot(c[0] - middle[0], c[1] - middle[1]) < Math.hypot(a[0] - middle[0], a[1] - middle[1]) ? c : a), centres[0] ?? [0, 0]); // the middle itself can be water (Mamaia: the lake)
+const buildingCentre = isArea ? `${nearest[0].toFixed(1)},${nearest[1].toFixed(1)}` : '0,0';
 const { server, url } = await startServer(Number(process.env.PORT ?? 5198));
 const frames = (page) => page.evaluate(() => window.__town.info().frames);
 /** Wait for `n` animation-frame callbacks of the page (not a fixed time: a slow frame stretches the wait). */
@@ -91,7 +93,7 @@ try {
     const href = page.url();
     check('hash holds the state, the building as OSM reference', /s=(way|node|relation)\/\d+/.test(href) && /o=method/.test(href), href);
     check('selection is the clicked building', before.selected === fid, `selected=${before.selected}`);
-    check('bearing changed by keys', near(before.bearing, manifest.home_camera.bearing + 15, 0.5), `bearing=${before.bearing}`);
+    check('bearing changed by keys', near(before.bearing, (manifest.home_camera.bearing + 15) % 360, 0.5), `bearing=${before.bearing}`);
 
     await page.reload();
     await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
@@ -1387,6 +1389,44 @@ try {
     check('search: no console errors', errors.length === 0, errors.join(' | '));
     await context.close();
   }
+  // 18b. A small building is not in the overview: the first search must select it, before and after its tile loads (audit 2026-12-24, item 1).
+  if (manifest.tiles) {
+    const fold = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const { context, page, errors } = await openView(browser, url, `#t=${town}&l=`);
+    await settle(page);
+    const names = Object.entries(buildingsFile).filter(([, b]) => b.name && b.tile && !b.parent && b.kind === 'building').map(([k, b]) => [Number(k), b.name]);
+    const count = new Map();
+    for (const [, n] of names) count.set(fold(n), (count.get(fold(n)) ?? 0) + 1);
+    const absent = await page.evaluate((list) => list.filter(([id]) => window.__town.screenOf(id) === null).slice(0, 40), names.filter(([, n]) => count.get(fold(n)) === 1));
+    if (absent.length < 2) console.log('SKIP search for a building without faces: every named building is drawn at the home view');
+    else {
+      const go = async (name) => {
+        await page.keyboard.press('/');
+        await page.fill('#search-input', name);
+        await page.waitForFunction(() => document.querySelectorAll('#search-list li[role=option]').length > 0);
+        await page.keyboard.press('Enter');
+      };
+      const [[a, an], [b, bn]] = [absent[0], absent[absent.length - 1]];
+      await go(an);
+      check('search, tile not loaded: the first search opens the card at once', (await state(page)).selected === a && (await page.textContent('#card-title')) === an, an);
+      await go(bn); // the next one while the first may still load
+      await settle(page);
+      const h = await page.evaluate(() => window.__town.highlight());
+      check('search, tile not loaded: the last search wins and gets its highlight', (await state(page)).selected === b && h.faces > 0 && h.faces === h.expected, `${bn} ${JSON.stringify(h)}`);
+      const link = page.url();
+      check('search, tile not loaded: the link names the building', /[#&]s=/.test(link), link);
+      await page.reload();
+      await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden);
+      await settle(page);
+      check('search, tile not loaded: a reload restores the selection', (await state(page)).selected === b && (await page.isVisible('#card')));
+      await go(an);
+      await page.click('#card-close');
+      await settle(page);
+      check('search, tile not loaded: a card closed while the tile loads stays closed', (await state(page)).selected === null && !(await page.isVisible('#card')));
+    }
+    check('search, tile not loaded: no console errors', errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
   // 19. Historical photos (brief P02, contract v2.34): menu row, switch, link keys, markers, cards, cones, building card.
   {
     const hasPhotos = !!manifest.files.photos;
@@ -1862,8 +1902,35 @@ try {
         await settle(page);
         const o = await other(page);
         check(`joined: ${id} is not loaded away from the edge`, o?.state === 'idle', JSON.stringify(o?.state));
+        check(`joined pill: none for ${id} away from the edge`, await page.locator(`.join-pill[data-join="${id}"]:visible`).count() === 0);
         check(`joined: offset of ${id}`, near(o.offset[0], dx, 0.01) && near(o.offset[1], dy, 0.01) && near(o.offset[2], dz, 0.01), JSON.stringify(o.offset));
         check(`joined: no console errors (${id}, away)`, errors.length === 0, errors.join(' | '));
+        await context.close();
+      }
+      // the pill (brief 122): it shows near the edge, clear of the controls, and a click or a tap goes there
+      for (const [label, options] of [['desktop', {}], ['phone, reduced motion', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }]]) {
+        const { context, page, errors } = await openView(browser, url, hash(edge - side * 700), options);
+        await ready(page).catch(() => {});
+        const pill = page.locator(`.join-pill[data-join="${id}"]`);
+        await pill.waitFor({ timeout: 120000 });
+        await ready(page);
+        await settle(page);
+        const seen = await page.evaluate((i) => {
+          const p = document.querySelector(`.join-pill[data-join="${i}"]`);
+          const r = p.getBoundingClientRect();
+          const over = ['controls', 'town-btn', 'scene-links', 'credit-line'].filter((k) => { const q = document.getElementById(k)?.getBoundingClientRect(); if (!q) return false; return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+          return { label: p.getAttribute('aria-label'), state: p.dataset.state, over, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, hit: p.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), n: document.querySelectorAll(`.join-pill[data-join="${i}"]`).length };
+        }, id);
+        check(`joined pill (${label}): one button "Mergi la ${there.name}", ready`, seen.n === 1 && seen.label.startsWith('Mergi la ') && there.name.startsWith(seen.label.slice(9)) && seen.state === 'ready', JSON.stringify(seen));
+        check(`joined pill (${label}): inside the window, on top, clear of the controls, the name and the credit`, seen.inside && seen.hit && seen.over.length === 0, JSON.stringify(seen));
+        const before = await state(page);
+        if (options.hasTouch) await pill.tap();
+        else await pill.click();
+        const s = await arrived(page, id);
+        const [, nb] = en(there, s);
+        const inside = side * (manifest.origin.north - edge - nb);
+        check(`joined pill (${label}): goes to ${id}, about 400 m inside, same bearing, tilt, zoom`, s.town === id && inside > 150 && inside < 800 && near(s.bearing, before.bearing, 0.1) && near(s.tilt, before.tilt, 0.1) && near(s.zoom, before.zoom, 0.002), `${inside.toFixed(0)} m ${JSON.stringify(s)}`);
+        check(`joined pill (${label}): no console errors (${id})`, errors.length === 0, errors.join(' | '));
         await context.close();
       }
       // cross the edge and come back
@@ -1874,7 +1941,7 @@ try {
         check(`joined: ${id} appears near the edge`, true);
         const history0 = await page.evaluate(() => history.length);
         await panTo(page, edge + side * 90);
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(4500);
         check(`joined: 90 m outside, ${town} stays the open scene`, (await state(page)).town === town && (await state(page)).cz * side > d / 2, JSON.stringify(await state(page)));
 
         // an open card blocks the change
@@ -1886,7 +1953,7 @@ try {
           if ((await state(page)).selected !== null) break;
         }
         await panTo(page, edge + side * 400);
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(4500);
         check(`joined: an open card blocks the change to ${id}`, (await state(page)).town === town && (await page.isVisible('#card')), JSON.stringify(await state(page)));
         const before = await state(page);
         await page.click('#card-close');
@@ -1913,6 +1980,98 @@ try {
         check(`joined: ${id} -> ${town} works, at the same point`, back.town === town && Math.abs(e2 - e1) <= 5 && Math.abs(n2 - wanted) <= (0.6 * there.tiles.tile_m) / 12 + 1 && Math.abs(back.cz) < d / 2, `east ${(e2 - e1).toFixed(2)} m, north ${(n2 - wanted).toFixed(1)} m ${JSON.stringify(back)}`);
         check(`joined: no console errors (${id}, crossing)`, errors.length === 0, errors.join(' | '));
         await context.close();
+      }
+      // brief 122: the detail of the neighbour is drawn in place, the change comes later, and a need for the scene brings it at once
+      {
+        const near3 = hash(edge - side * 250).replace('&z=1&', '&z=1.6&');
+        const open = async () => {
+          const v = await openView(browser, url, near3);
+          await ready(v.page);
+          await settle(v.page);
+          return v;
+        };
+        /** The view as it was, and the tiles, at the moment the page left. */
+        const onLeave = (page) => page.evaluate((i) => addEventListener('pagehide', () => {
+          const o = window.__town.join.info().others.find((n) => n.id === i);
+          sessionStorage.setItem('e2e-left', JSON.stringify({ open: JSON.parse(sessionStorage.getItem('joined-still') ?? '{}').open, at: Date.now(), there: o.tiles.ready, here: Object.values(window.__town.tiles()).filter((st) => st === 'ready').length, state: window.__town.state() }));
+        }), id);
+        const left = (page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('e2e-left')));
+        {
+          const { context, page, errors } = await open();
+          await onLeave(page);
+          await panTo(page, edge + side * 250);
+          const moved = await page.evaluate(() => Date.now());
+          const s = await arrived(page, id);
+          const l = await left(page);
+          check(`joined detail: tiles of ${id} load in the open scene ${town} before the change`, l.state.town === town && l.there.length > 0, JSON.stringify(l.there));
+          check(`joined detail: one budget of 12 tiles for both scenes (${id})`, l.there.length + l.here <= 12, `${l.there.length} + ${l.here}`);
+          check(`joined detail: the change to ${id} waits for a rest of about 2.5 s`, l.at - moved >= 2200, `${l.at - moved} ms`);
+          const [e0, n0] = en(manifest, l.state);
+          const [e1, n1] = en(there, s);
+          check(`joined detail: then ${id} is the open scene, at the same point`, s.town === id && Math.hypot(e1 - e0, n1 - n0) <= 5, JSON.stringify(s));
+          check(`joined detail: no console errors (${id})`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        {
+          const { context, page, errors } = await open();
+          await panTo(page, edge + side * 90); // over the neighbour, but no automatic change: only the click can bring it
+          await settle(page);
+          // click on buildings of the neighbour beyond the edge, the nearest to the view first
+          const from = await state(page);
+          const spots = Object.values(JSON.parse(readFileSync(join(viewerDir, 'public', 'towns', id, 'buildings.json'), 'utf8')).buildings)
+            .filter((b) => b.centroid && b.kind === 'building').map((b) => [b.centroid[0] + dx, b.centroid[1] + dz])
+            .filter(([, z]) => side * (z - edge) > 15)
+            .sort((a, b) => Math.hypot(a[0] - from.cx, a[1] - from.cz) - Math.hypot(b[0] - from.cx, b[1] - from.cz)).slice(0, 40);
+          let leaving = false;
+          page.on('request', (r) => r.isNavigationRequest() && (leaving = true));
+          for (const [bx, bz] of spots) {
+            if (leaving) break;
+            const [x, y] = await page.evaluate(([a, b, c]) => window.__town.join.project(a, b, c), [bx, dy + 3, bz]).catch(() => [-1, -1]);
+            if (x < 0 || y < 60 || x > 1200 || y > 760) continue;
+            await page.mouse.click(x, y);
+            await page.waitForTimeout(300);
+          }
+          const s = await arrived(page, id);
+          check(`joined detail: a click on a building of ${id} changes the scene and selects it there`, s.selected !== null && (await page.isVisible('#card')), JSON.stringify(s));
+          check(`joined detail: no console errors (${id}, click)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        {
+          const { context, page, errors } = await open();
+          await onLeave(page);
+          await panTo(page, edge + side * 250);
+          await page.click('#btn-search');
+          await arrived(page, id);
+          const l = await left(page);
+          // the change carries the button to press only when the button asked for it (an automatic change has none)
+          check(`joined detail: search over ${id} changes at once and opens there`, l.open === 'btn-search' && (await page.isVisible('#search')), `${l.open} ${page.url()}`);
+          check(`joined detail: no console errors (${id}, search)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
+        // a drag that starts while the next page loads is passed on
+        {
+          const { context, page, errors } = await open();
+          let slow = false;
+          await page.route(`**/towns/${id}/manifest.json*`, async (r) => {
+            if (slow) await new Promise((res) => setTimeout(res, 2000));
+            await r.continue();
+          });
+          await panTo(page, edge + side * 250);
+          slow = true;
+          const from = await state(page);
+          await page.waitForEvent('framenavigated', { timeout: 60000 });
+          await page.waitForSelector('#join-still', { state: 'attached' });
+          await page.mouse.move(400, 300);
+          await page.mouse.down();
+          await page.mouse.move(400, 400, { steps: 5 });
+          await page.mouse.up();
+          const s = await arrived(page, id);
+          const [, n0] = en(manifest, from);
+          const [, n1] = en(there, s);
+          check(`joined detail: a drag during the still moves the map (${id})`, Math.abs(n1 - n0) > 50, `${(n1 - n0).toFixed(0)} m`);
+          check(`joined detail: no console errors (${id}, drag)`, errors.length === 0, errors.join(' | '));
+          await context.close();
+        }
       }
       // the ground photo of the neighbour (brief 120): it follows the switch of the visitor, in both directions of a change
       if (manifest.files.ortho && there.files.ortho) {
