@@ -1057,6 +1057,8 @@ Method: as section 1. All models are `composed` parameter sets. Plans are the OS
 |---|---|---|---:|---:|
 | `manastirea_arges` | `way/167051371` | 2.8°, 419.5 | 29.8 | 4,904 |
 | `biserica_domneasca_arges` | `way/238305251` | −5.8°, 398.3 | 27.0 | 1,972 |
+| `biserica_evanghelica_bistrita` | `way/344407710`, frame from `way/1206468186` | 12.9°, 1,709.5 | 75.0 | 2,754 |
+| `turnul_dogarilor` | `way/1232018441` | 42.5°, 35.0 | 15.5 | 232 |
 
 ### 38.1 Mănăstirea Curtea de Argeș (Adormirea Maicii Domnului)
 
@@ -1081,6 +1083,32 @@ Method: as section 1. All models are `composed` parameter sets. Plans are the OS
 | Stripes of brick and stone: one pair each 1.15 m | | from the photos; the spacing is assumed |
 | Windows, west door, buttresses | | positions read by eye from two photos |
 
+### 38.3 Biserica Evanghelică, Bistrița
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: hall nave, west bay, rounded east end, tower at the north-west corner; 12 × 12 m tower | | OSM outline and `building:part` ways |
+| Top of the tower 75 m | | OSM `height`, equal to the figure in the brief; no published source was read. The photo proportions agree within about ±10 % |
+| Nave ridge 35 m | | OSM `height` of the part, not checked |
+| East end 29.5 m (OSM part: 29 m), eave 20 m | | eave measured on photos, ±15 % |
+| Tower: frieze 27 m, balcony 37 m, clock stage to 50 m, corner turrets to 62.6 m | | measured, three photos, ±10 to 15 % |
+| Stepped west gable, seven buttress bays, lancet windows | | from two photos of 1940 and 2007; the count and the positions are assumed |
+| South side, east end | | assumed |
+| Colours: sandstone tower, white walls, red tiles, grey spire | | photos of before the fire of 2008 and OSM `roof:colour`; the state after the restoration was not seen in a photo |
+
+The parts `way/1206468186`, `way/1206468187` and `way/1206468188` and the outline are suppressed.
+
+### 38.4 Turnul Dogarilor
+
+| Number | Value | Label |
+|---|---|---|
+| Plan 5.9 × 5.9 m | | OSM |
+| Eave 11.2 m, hipped roof to 14.6 m, vanes to 15.5 m | | measured, three photos, ±15 % |
+| Four niches, loopholes, three small windows; gate on the north-east face | | from the photos; the back of the gate face is assumed |
+| Town wall beside it (`way/1232018442`, 19 m): 7 m high, 1.4 m thick | | assumed; the wooden gallery is not modelled |
+
+The Șirul Sugălete arcades are not modelled: the houses keep their generated form.
+
 ### 38.9 Photos used (Wikimedia Commons, not committed)
 
 | File | Licence |
@@ -1089,3 +1117,7 @@ Method: as section 1. All models are `composed` parameter sets. Plans are the OS
 | `Biserica Domneasca, Curtea de Arges.jpg` | CC BY-SA 3.0 ro |
 | `Biserica „Sf. Nicolae” - Domnesc (2).jpg` (interior, not used) | CC BY-SA 4.0 |
 | `Curtea de Arges.E.jpg` | CC BY 2.5 |
+| `Biserica Evanghelica - Bistrita (1).jpg`, `… (2).jpg` | CC BY 2.0 |
+| `BN-II-m-A-01450 - Bistrita.jpg` (scaffold only, not used) | CC BY 2.0 |
+| `Beszterce evangélikus temploma 2007-ben.jpg`, `Beszterce 1940, Evangélikus templom. Fortepan 76942.jpg` | CC BY-SA 3.0 |
+| `RO BN Bistrita Coopers Tower.jpg`, `Turnul Dogarilor 1.jpg`, `Turnul Dogarilor 2.jpg` | CC BY-SA 4.0 |

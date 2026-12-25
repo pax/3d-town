@@ -1,0 +1,47 @@
+id: bistrita
+name: Bistrița
+# Piața Centrală with the Evangelical church; the window holds Turnul Dogarilor and the walls (report 149).
+centre: {lon: 24.4975, lat: 47.1322}
+size_m: 1500         # 3 x 3 tiles of 500 m
+tile_m: 500
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO11
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks over Piața Centrală at the Evangelical church.
+home_camera: {bearing: 30, tilt: 38, zoom: 2.6, target: [-105, 20]}
+thumb_camera: {bearing: 50, tilt: 20, zoom: 4.3, cx: -92, cz: -32}   # the church and its tower from the south-west
+views:
+  - {id: biserica, name: "Biserica Evanghelică", bearing: 50, tilt: 25, zoom: 4.3, cx: -92, cz: -30}
+  - {id: piata, name: "Piața Centrală", bearing: 30, tilt: 35, zoom: 4.0, cx: -130, cz: 45}
+  - {id: dogari, name: "Turnul Dogarilor", bearing: 315, tilt: 28, zoom: 11.0, cx: -12, cz: 336}
+  - {id: petru-rares, name: "Piața Petru Rareș", bearing: 30, tilt: 40, zoom: 3.5, cx: 170, cz: -500}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
+eubucco_fill: true       # 20.2 % of the EUBUCCO area in the window has no OSM building (measured, report 149)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+
+# Machine outlines that are no building (reviewed against the pinned orthophoto; report 149).
+eubucco_fill_skip:
+  ids:
+    "c58bc2580ada4c82-0": "a street with parked cars"
+    "ac986a4ff20941a6-0": "paving"
+    "e1c556b2437a4aa8-0": "a garden"
+    "8a40dce6b8ff457c-0": "trees"
+    "87a22756fa284c0e-0": "a courtyard with shrubs"
+    "45397a54b7c4474f-0": "trees"
+    "85d6dcd1f30e4fb6-0": "a playground"
+    "1d3e695608694e96-0": "a path under trees"
+    "6e9e67eb335d4120-0": "trees and shadow"
+    "c4f5818251da45f4-0": "trees"
+    "5f8ec770a0a049cb-0": "the deck round the swimming pool"
+    "81ba9ba1867c46e1-0": "grass and shadow"
+
+# The town wall beside Turnul Dogarilor (OSM way/1232018442, the only barrier=city_wall here). Height and thickness: assumed from photos.
+walls:
+  height_m: 7.0
+  thickness_m: 1.4
+  colour: "#97897A"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

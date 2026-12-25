@@ -143,6 +143,14 @@
     "sha256": "90b0713cacbf39008c46f830688aa0688ee4e0a1a482f22972d61c94aade3ec9",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E023_00_DEM/Copernicus_DSM_COG_10_N47_00_E023_00_DEM.tif"
   },
+  "Copernicus_DSM_COG_10_N47_00_E024_00_DEM.tif": {
+    "bytes": 43443264,
+    "date": "2026-12-25",
+    "last_modified": "Mon, 09 May 2022 14:26:41 GMT",
+    "licence": "Copernicus DEM GLO-30, free licence with attribution (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA)",
+    "sha256": "2dc08bf5bc7e8e95bfaf65ae4c168f40ec13a9c62a66e54e077c932a8eb67a21",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N47_00_E024_00_DEM/Copernicus_DSM_COG_10_N47_00_E024_00_DEM.tif"
+  },
   "Copernicus_DSM_COG_10_N47_00_E025_00_DEM.tif": {
     "bytes": 42483575,
     "date": "2026-12-23",
@@ -266,6 +274,21 @@
       46.216412,
       27.684361,
       46.237786
+    ]
+  },
+  "gedtm30_bistrita_window.tif": {
+    "bytes": 8706,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "bfa2a11c7195f1b8719aeace506431450c96ce057cc1aa7283b08ef95f87a974",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.485559,
+      47.124051,
+      24.509438,
+      47.140347
     ]
   },
   "gedtm30_braila_window.tif": {
@@ -2421,6 +2444,24 @@
       2100
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=705948.00,527673.50,706998.00,528723.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-bistrita-p0_0.png": {
+    "bbox_epsg3844": [
+      461202.5,
+      625183.5,
+      462802.5,
+      626783.5
+    ],
+    "bytes": 15297084,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "590a0e3a0c44108381fdd4e724b9bb65fab40bd74bfe9100261abd447986cd84",
+    "size_px": [
+      3200,
+      3200
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=461202.50,625183.50,462802.50,626783.50&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
   },
   "mapn-rgbs42s70-braila-p0_0.png": {
     "bbox_epsg3844": [
