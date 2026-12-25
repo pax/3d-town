@@ -42,5 +42,6 @@
   {"id": "bucegi-nord", "name": "Bucegi — Râșnov și Bran", "kind": "area", "tag": "munți"},
   {"id": "fagaras-mountains", "name": "Munții Făgăraș", "kind": "area", "tag": "munți"},
   {"id": "suceava", "name": "Suceava"},
-  { "id": "yogyakarta", "name": "Yogyakarta" }
+  { "id": "yogyakarta", "name": "Yogyakarta" },
+  {"id": "curtea-de-arges", "name": "Curtea de Argeș", "draft": true}
 ]

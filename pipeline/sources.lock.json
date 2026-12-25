@@ -478,6 +478,21 @@
       44.326139
     ]
   },
+  "gedtm30_curtea-de-arges_window.tif": {
+    "bytes": 16083,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "142b671478adad1cbe0ac28b9c531a2a58979f12653b97294d0a9b114c2d2745",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.660912,
+      45.139008,
+      24.690282,
+      45.159791
+    ]
+  },
   "gedtm30_fagaras-combinat_window.tif": {
     "bytes": 30904,
     "date": "2026-12-22",
@@ -4944,6 +4959,78 @@
       3200
     ],
     "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=403189.50,313044.00,404789.50,314644.00&bboxSR=3844&imageSR=3844&size=3200,3200&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-curtea-de-arges-p0_0.png": {
+    "bbox_epsg3844": [
+      473564.0,
+      405566.5,
+      474614.0,
+      406616.5
+    ],
+    "bytes": 7207130,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "0f3c8d3ed527a8072cca7f3a487983b98ff3c4115b8e0007f9f02f87adfe7b4d",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=473564.00,405566.50,474614.00,406616.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-curtea-de-arges-p0_1.png": {
+    "bbox_epsg3844": [
+      474614.0,
+      405566.5,
+      475664.0,
+      406616.5
+    ],
+    "bytes": 7338492,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "801e8cc95908d4c6c0935468695ed882a97cfcdc9d08a8b91a1acea3b95d9a32",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=474614.00,405566.50,475664.00,406616.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-curtea-de-arges-p1_0.png": {
+    "bbox_epsg3844": [
+      473564.0,
+      404516.5,
+      474614.0,
+      405566.5
+    ],
+    "bytes": 7053826,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e715a28bd353138f1ca843ce4e297e580639c867fdb103a6e65671b2d0c215a8",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=473564.00,404516.50,474614.00,405566.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
+  },
+  "mapn-rgbs42s70-curtea-de-arges-p1_1.png": {
+    "bbox_epsg3844": [
+      474614.0,
+      404516.5,
+      475664.0,
+      405566.5
+    ],
+    "bytes": 7445926,
+    "date": "2026-12-25",
+    "last_modified": null,
+    "licence": "CC BY 4.0 (dataset 'Ortoimagini scara 1:5000 pentru teritoriul Romaniei', data.gov.ro); the service itself states no licence",
+    "sha256": "e46ae520eea49748e3218006a217ec8bbc0f251654eaebc686d651be805f3a21",
+    "size_px": [
+      2100,
+      2100
+    ],
+    "url": "https://inspire.geomil.ro/network/rest/services/Ortofoto/RGBS42S70/MapServer/export?bbox=474614.00,404516.50,475664.00,405566.50&bboxSR=3844&imageSR=3844&size=2100,2100&format=png24&f=image"
   },
   "mapn-rgbs42s70-fagaras-combinat-p0_0.png": {
     "bbox_epsg3844": [

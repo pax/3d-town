@@ -1,0 +1,36 @@
+id: curtea-de-arges
+name: Curtea de Argeș
+# Half way between the monastery and Curtea Domnească: the window holds both (report 149).
+centre: {lon: 24.6756, lat: 45.1494}
+size_m: 2000         # 5 x 5 tiles of 400 m
+tile_m: 400
+buffer_m: 0          # a tiled scene has no context ring
+forest: true
+eubucco_region: RO31
+seed: 1
+layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]   # no overture-places: GISint has no file for this town
+# The home view looks over Curtea Domnească; the monastery is a saved view in the north.
+home_camera: {bearing: 30, tilt: 42, zoom: 2.4, target: [20, 760]}
+thumb_camera: {bearing: 55, tilt: 26, zoom: 8.0, cx: 4, cz: -824}   # the monastery church
+views:
+  - {id: manastire, name: "Mănăstirea Curtea de Argeș", bearing: 75, tilt: 24, zoom: 7.0, cx: 4, cz: -822}
+  - {id: domneasca, name: "Curtea Domnească", bearing: 20, tilt: 28, zoom: 6.5, cx: 10, cz: 812}
+  - {id: primarie, name: "Primăria", bearing: 30, tilt: 38, zoom: 3.5, cx: -110, cz: 450}
+  - {id: stadion, name: "Stadionul și Argeșul", bearing: 30, tilt: 45, zoom: 1.6, cx: -350, cz: 250}
+terrain: {source: gedtm30, flatten: true}   # flatten: no false hill under a large building (terrain.md section 13)
+eubucco_fill: true       # 14.2 % of the EUBUCCO area in the window has no OSM building (measured, report 149)
+eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
+
+# Machine outlines that are no building (reviewed against the pinned orthophoto; report 149).
+eubucco_fill_skip:
+  ids:
+    "c95b720d48fa411e-0": "a planted strip beside a car park"
+    "551cd6f6e40f4bd4-0": "a hedge at the edge of a square"
+    "c50550de94e44007-0": "a lawn"
+    "030960d5432b4af2-0": "a road"
+    "16d8de259212490e-0": "trees and shadow"
+    "2ce35015c79f4ce8-0": "trees"
+    "93ded9ce92ef4cca-0": "a sand yard"
+
+# Aerial stage (brief 50).
+aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

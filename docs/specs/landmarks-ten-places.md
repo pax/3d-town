@@ -1048,3 +1048,44 @@ The brief names "the cathedral of the bishopric". Two churches stand there. The 
 | `Primaria Buzau- perspectiva.jpg` | CC BY-SA 3.0 ro |
 | `Bishopric complex Buzau Cathedral.jpg`, `Buzau Ansamblu episcopie.jpg`, `Ansamblu Episcopie Buzau- interior.jpg` | CC BY-SA 4.0 |
 | `Catedrala episcopală Buzău.jpg` | CC BY-SA 3.0 ro |
+
+## 38. Brief 149: Curtea de Argeș and Bistrița (2026-12-25)
+
+Method: as section 1. All models are `composed` parameter sets. Plans are the OSM outlines. No published measure was used: each height is a pixel ratio on a photo against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.
+
+| Model | Outline | Frame: angle from east, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `manastirea_arges` | `way/167051371` | 2.8°, 419.5 | 29.8 | 4,904 |
+| `biserica_domneasca_arges` | `way/238305251` | −5.8°, 398.3 | 27.0 | 1,972 |
+
+### 38.1 Mănăstirea Curtea de Argeș (Adormirea Maicii Domnului)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: wide pronaos, narrower naos with two side apses and an east apse, stair and porch at the west | | measured, OSM |
+| Four towers: two on square bases on the axis, two small twisted ones on the west corners | | photos of the west and of one side |
+| Wall cornice 13 m; scale 42.7 px/m at the front from the 15.9 m width | | measured, front photo |
+| Naos tower: base 7.4 m, drum radius 3.0 m, top of cross 29.8 m; pronaos tower: 27.6 m | | measured, two photos, ±10 % |
+| Twisted towers: drum radius 2.0 m, top 23.6 m; ribs turn 90° and rise towards the other tower | | radius and height from the front photo; the turn angle is assumed |
+| Number of ribs (7), blind arches, panels, rosettes | | assumed; the stone carving is not modelled |
+| North side and east end | | assumed: as the photographed side |
+| Colours: beige stone, lead-grey domes | | from the photos |
+
+### 38.2 Biserica Domnească Sfântul Nicolae
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: square body with a central apse | | measured, OSM |
+| Corner bays 8.8 m, cross arms 11.6 m with round gables, central apse 11.4 m | | measured, two photos, ±10 % |
+| Drum radius 3.45 m, eave 20.6 m, dome to 25.5 m, cross to 27 m | | measured, east photo, ±15 % (perspective correction assumed) |
+| Stripes of brick and stone: one pair each 1.15 m | | from the photos; the spacing is assumed |
+| Windows, west door, buttresses | | positions read by eye from two photos |
+
+### 38.9 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Biserica Episcopală Adormirea Maicii Domnului, Curtea de Arges, Frontal.jpg`, `…, Lateral.jpg` | CC BY-SA 3.0 ro |
+| `Biserica Domneasca, Curtea de Arges.jpg` | CC BY-SA 3.0 ro |
+| `Biserica „Sf. Nicolae” - Domnesc (2).jpg` (interior, not used) | CC BY-SA 4.0 |
+| `Curtea de Arges.E.jpg` | CC BY 2.5 |
