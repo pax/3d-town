@@ -9,6 +9,7 @@ const W = 480;
 const H = 300;
 const dir = join(viewerDir, 'public', 'towns');
 const index = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'));
+if (process.argv.length > 2) { console.error('thumbs.mjs takes no arguments. Use TOWNS=a,b node scripts/thumbs.mjs'); process.exit(2); }   // an ignored argument rewrote every picture (2026-12-25)
 const only = process.env.TOWNS?.split(',');
 const ids = index.map((t) => t.id).filter((id) => (!only || only.includes(id)) && existsSync(join(dir, id, 'manifest.json')));
 

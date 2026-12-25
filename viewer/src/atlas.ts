@@ -9,18 +9,20 @@ import { words } from './search';
 
 /** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
 export const PLAN: [string, ''|'w'|'t'|'b'][] = [
-  ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['m:biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
+  ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
   ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
-  ['sinaia', 'b'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
+  ['sinaia', 'b'], ['prejmer', 'b'], ['piatra-neamt', 't'], ['arad', 'b'], ['saschiz', 't'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
   ['ploiesti', ''], ['baia-mare', 't'], ['buzau', 'w'], ['yogyakarta', 'b'], ['m:scanari', ''],
 ];
 
 /** The camera of the picture on the card: the scene opens with the same view (owner, 2026-12-24). Keep it equal to the picture in `public/atlas/`. */
 const CAMERA: Record<string, string> = {
   'alba-iulia': 'b=110&p=24&z=6.4&c=-8,-172',
+  'arad': 'b=118&p=24&z=5.6&c=-355,0',
   'baia-mare': 'b=20&p=22&z=5.4&c=290,-466',
   'buzau': 'b=340&p=23&z=5&c=252,-445',
   'barlad': 'b=290&p=23&z=3.6&c=207,-414',
+  'biertan': 'b=20&p=26&z=5&c=0,95',
   'braila': 'b=20&p=24&z=5.5&c=-165,335',
   'brasov': 'b=20&p=24&z=3.2&c=-60,60',
   'brasov-mare': 'b=300&p=24&z=0.3&c=0,-1500',
@@ -46,10 +48,13 @@ const CAMERA: Record<string, string> = {
   'oradea': 'b=20&p=23&z=3.4&c=-70,-135',
   'petromidia': 'b=340&p=24&z=2.4&c=-50,650',
   'piatra-craiului': 'b=310&p=22&z=0.28&c=500,-1500',
+  'piatra-neamt': 'b=340&p=24&z=6&c=45,255',
   'ploiesti': 'b=20&p=23&z=4.8&c=262,-130',
+  'prejmer': 'b=20&p=32&z=5.4&c=106,48',
   'poiana-brasov': 'b=20&p=24&z=0.5&c=300,-200',
   'radauti': 'b=110&p=23&z=5&c=20,42',
   'rasnov': 'b=20&p=23&z=3.4&c=290,-175',
+  'saschiz': 'b=20&p=22&z=5&c=-75,30',
   'sfantu-gheorghe': 'b=20&p=24&z=4.4&c=-110,611',
   'sibiu': 'b=300&p=25&z=3.5&c=-90,-90',
   'sighisoara': 'b=200&p=22&z=3.6&c=104,6',

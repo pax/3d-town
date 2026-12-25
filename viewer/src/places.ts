@@ -7,6 +7,7 @@ const GROUPS: string[][] = [
   ['suceava', 'm:cetatea-suceava'],
   ['fagaras', 'm:cetatea-fagaras', 'fagaras-combinat', 'mandra', 'calbor', 'sona'],
   ['rasnov', 'm:cetatea-rasnov'],
+  ['biertan', 'm:biertan'],
   ['bucegi-sud', 'bucegi-nord'],
 ];
 
@@ -17,11 +18,11 @@ export const NAMES: Record<string, string> = { 'constanta-port': 'Constanța', c
 const SHORT: Record<string, string> = {
   'm:tampa': 'Tâmpa', 'm:cetatuia-brasov': 'Cetățuia', 'poiana-brasov': 'Poiana Brașov', 'brasov-mare': 'Trasee montane', 'brasov-mtb': 'MTB',
   constanta: 'Centru', 'm:cazino-constanta': 'Cazinoul', petromidia: 'Petromidia', 'm:cetatea-suceava': 'Cetatea de Scaun', 'm:cetatea-fagaras': 'Cetatea', 'fagaras-combinat': 'Combinatul', 'm:cetatea-rasnov': 'Cetatea',
-  'miercurea-ciuc': 'Miercurea Ciuc', 'm:castelul-bran': 'Castelul Bran', 'm:biertan': 'Biertan',
+  'miercurea-ciuc': 'Miercurea Ciuc', 'm:castelul-bran': 'Castelul Bran', 'm:biertan': 'Biserica',
 };
 
 /** Monuments without a town scene: longitude, latitude. The towns bring theirs from the manifest. */
-export const MONUMENT_AT: Record<string, [number, number]> = { 'm:castelul-bran': [25.3672, 45.5149], 'm:biertan': [24.5214, 46.135] };
+export const MONUMENT_AT: Record<string, [number, number]> = { 'm:castelul-bran': [25.3672, 45.5149] };
 
 export const placeName = (id: string, name: string): string => NAMES[id] ?? name;
 export const shortName = (id: string, name: string): string => SHORT[id] ?? placeName(id, name);
