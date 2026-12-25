@@ -428,6 +428,8 @@ def write_tiled_release(out_dir, town, tiling, origin, overview, tiles, building
         _write_ortho(out, manifest, ortho)
     if town.get("_aerial"):
         manifest["stats"]["aerial"] = town["_aerial"]
+    if town.get("_canopy"):
+        manifest["stats"]["canopy"] = town["_canopy"]
     if town.get("_info") is not None:
         manifest["files"]["info"] = write_info(out, town["_info"])
     if town.get("_layers"):

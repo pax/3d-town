@@ -13,6 +13,9 @@ crs: "EPSG:32749"                      # UTM zone 49 S
 osm: {url: "https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf"}
 heights: {source: open_buildings, tile: "2e7a4_2023_06_30/tile_bAO5xbjXosg.tif"}
 terrain: {source: glo30}
+# Brief 142, contract v2.62: round crowns from the canopy height of Meta and WRI. The raw canopy lies 4 m south of the OSM map
+# (measured on the OSM trees and the building outlines): `shift_m` moves it north.
+trees: {source: canopy_height, tile: "310013122", shift_m: [0, 4]}
 overview_min_area_m2: 130              # measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 cover_mpp: 8
 sources_lock: sources.lock.yogyakarta.json

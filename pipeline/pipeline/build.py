@@ -333,6 +333,12 @@ def _build_town(town_yaml, out_dir, cfg):
         raise ValueError("eubucco_fill and eubucco_transfer need heights.source eubucco")
     if "eubucco_fill_roofs" in cfg and (cfg["eubucco_fill_roofs"] != "pitched" or not cfg.get("eubucco_fill")):
         raise ValueError(f"eubucco_fill_roofs must be pitched and needs eubucco_fill: true, not {cfg['eubucco_fill_roofs']!r}")
+    canopy_cfg = cfg.get("trees")      # contract v2.62: crowns from a canopy height map
+    if canopy_cfg is not None:
+        if canopy_cfg.get("source") != "canopy_height" or not canopy_cfg.get("tile"):
+            raise ValueError(f"trees must be {{source: canopy_height, tile: ...}}, not {canopy_cfg!r}")
+        if not tiling or (cfg.get("aerial") or {}).get("trees"):
+            raise ValueError("trees.source canopy_height needs a tiled scene without aerial.trees")
     sea_level = float((cfg.get("sea") or {}).get("level_m", sea_mod.SEA_LEVEL_M))
     if crs != "EPSG:3844" and (cfg.get("aerial") or {}).get("roof_colour"):
         raise ValueError("the aerial stage reads a Romanian service in EPSG:3844: it needs crs EPSG:3844")
@@ -544,6 +550,9 @@ def _build_town(town_yaml, out_dir, cfg):
     # The sea comes from the coastline, not from a water polygon: without it the tree stage reads dark water as crowns (Constanța, 2026-12-21).
     wet = water if not sea else (sea["geom"] if water is None or water.is_empty else water.union(sea["geom"]))
     aerial_extra = aerial_green_step(cfg, (cfg.get("aerial") or {}).get("source") or tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
+    canopy_tint = None
+    if canopy_cfg is not None:
+        aerial_extra, canopy_tint = canopy_step(cfg, e0, n0, crs, half_ctx, buildings, feats, (road, plaza, main_road, wet))
     if AERIAL_EXPORT_HOOK:      # brief 95: `aerial-export` stops the build here and writes the aerial layers
         return AERIAL_EXPORT_HOOK(cfg, e0, n0, crs, osm_src, buildings, aerial_extra)
     surfaces = [("green", "green", green, 0.05), ("water", "water", water, 0.05),
@@ -620,7 +629,9 @@ def _build_town(town_yaml, out_dir, cfg):
             # trees only on bare wooded ground: not on roads, paths or buildings
             built = unary_union([b.poly for b in buildings]).buffer(2.0)
             free = shapely.make_valid(wood_all.difference(unary_union([road, plaza.buffer(0.5), water, built, *(t.buffer(1.0) for t in trails_drawn)])))
-            if kind == "area":      # trails.md section 4 and scene contract v2.37: the viewer scatters the trees; the reference rule gives the numbers (no tree is stored)
+            if canopy_cfg is not None:      # v2.62: the canopy crowns stand for the wooded ground too; no forest cones
+                pass
+            elif kind == "area":      # trails.md section 4 and scene contract v2.37: the viewer scatters the trees; the reference rule gives the numbers (no tree is stored)
                 zone = bands.buffer(trails_mod.TREE_MARGIN_M) if bands is not None else None
                 forest_points, _sizes, removed = forest_mod.scatter_lattice(free, tiling, forest_mod.SPACING_M, seed, forest_mod.MAX_TILE_TREES, zone)
                 band_stats.update(trees_before=len(forest_points) + removed, trees_removed=removed)
@@ -644,7 +655,7 @@ def _build_town(town_yaml, out_dir, cfg):
         cover_green = shapely.make_valid(green.union(bands)) if bands is not None else green
         harbour_setup(cfg, town_dir, feats, buildings, sea, terrain_box)
         return _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_points, seed, t0, out_dir, (main_road, walls, sea, decks, aerial_extra, stable),
-                             {"forest": wood, "green": cover_green, "water": water}, elevation0, lon0, lat0, e0, n0,
+                             {"forest": wood, "green": cover_green, "water": water, **({"canopy": canopy_tint} if canopy_tint is not None else {})}, elevation0, lon0, lat0, e0, n0,
                              osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src if terrain_src == "gedtm30" else None)
     if (cfg.get("sea") or {}).get("breakwater") or (overrides_dir(cfg, town_dir) / "cranes.yaml").exists():
         raise ValueError("cranes.yaml and sea.breakwater need a tiled scene (tile_m in town.yaml)")
@@ -714,6 +725,28 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     return out
 
 
+def canopy_step(cfg, e0, n0, crs, half, buildings, feats, ground):
+    """Contract v2.62: the crowns of the canopy height map. `ground`: the road, square, main road and water geometries. No centre lies on them
+    or on a building. Each OSM tree with canopy at its point takes the radius and height of the canopy (`feats["trees"]` changes). Return
+    (the `aerial` dict of the tile code: {"trees", "yard", "stats"}, the canopy mask of the far view)."""
+    from . import canopy
+    hx, hy = halves(half)
+    sw = cfg["trees"]
+    wx, wy = int(np.ceil(hx)) + 60, int(np.ceil(hy)) + 60
+    x, y = round(e0), round(n0)
+    path, cfg["_canopy_source"] = canopy.ensure_window(cfg["id"], sw["tile"], (x - wx, y - wy, x + wx, y + wy), crs)
+    shift = tuple(float(v) for v in sw.get("shift_m", (0.0, 0.0)))
+    height = canopy.grid(path, e0, n0, hx, hy, crs, shift)
+    building = canopy.raster(shapely.union_all([b.poly for b in buildings]), height.shape, hx, hy)
+    blocked = building | canopy.raster(shapely.union_all([g for g in ground if g is not None and not g.is_empty]), height.shape, hx, hy)
+    new, given, stats = canopy.crowns(height, blocked, building, hx, hy, feats["trees"])
+    feats["trees"] = [t if g is None else (*t, *g) for t, g in zip(feats["trees"], given)]
+    stats["shift_m"] = list(shift)
+    cfg["_canopy"] = stats
+    log.info("canopy trees: %s", stats)
+    return {"trees": new, "yard": None, "stats": stats}, (height >= canopy.HEIGHT_MIN_M) & ~blocked
+
+
 def eubucco_changes(buildings, fill_roofs=False):
     """The EUBUCCO `changes` text from the counts of the build (contract v2.22). A part with a count of 0 is left out.
     "The footprints are not used" appears only when the build added no EUBUCCO footprint."""
@@ -757,6 +790,13 @@ def _credits(cfg, osm_src, eub_src, dem, dem_src, terrain_src, gedtm_src, buildi
                        "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": "Google Open Buildings 2.5D Temporal, CC BY 4.0",
                        "url": "https://sites.research.google/gr/open-buildings/temporal/", "download": ob["url"],
                        "changes": "Decupat la oraș; înălțimea fiecărei clădiri este percentila 75 a pixelilor din conturul OpenStreetMap"})
+    canopy_src = cfg.get("_canopy_source")
+    if canopy_src:
+        credit.append({"name": "Copaci estimați din satelit (Meta, WRI)", "release": f"High Resolution Canopy Height, tile {cfg['trees']['tile']}, window sha256 {canopy_src['sha256'][:12]}",
+                       "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+                       "credit": "High Resolution Canopy Height Maps, Meta and World Resources Institute, CC BY 4.0",
+                       "url": "https://registry.opendata.aws/dataforgood-fb-forests/", "download": canopy_src["url"],
+                       "changes": "Arborii sunt estimați din imagini satelitare: coroane calculate din înălțimea coronamentului (3 m sau mai mult), fără clădiri, drumuri și apă; nu sunt arbori numărați"})
     copernicus = {"name": "Copernicus DEM GLO-30", "release": ", ".join(f"{d.name}, sha256 {x['sha256'][:12]}" for d, x in zip(dem, dem_src)),
                   "licence": "Copernicus DEM licence",
                   "licence_url": "https://spacedata.copernicus.eu/collections/copernicus-digital-elevation-model",
@@ -934,7 +974,7 @@ def _finish_tiled(cfg, tiling, buildings, terrain, surfaces, feats, forest_point
     if cfg.get("_layers_fn"):
         cfg["_layers"] = cfg["_layers_fn"]()
     overview, ov_stats = build_overview(buildings, terrain, tiling, cover, seed, surfaces, main_road, walls, sea, decks,
-                                        None if cfg.get("kind") == "area" else forest_points, area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()),
+                                        None if cfg.get("kind") == "area" else forest_points, canopy=cover.get("canopy"), area=cfg.get("kind") == "area", cranes=cfg.get("_cranes", ()), objects=cfg.get("_objects", ()),
                                         **({"cover_mpp_m": float(cfg.get("cover_mpp", tiled_mod.COVER_MPP)), "min_area_m2": float(cfg.get("overview_min_area_m2", tiled_mod.OVERVIEW_MIN_AREA_M2))}
                                            if cfg.get("kind") == "area" else {}))
     ortho = _ground_photo(cfg, stable, e0, n0, overview, tiling, sea)
@@ -1004,7 +1044,7 @@ def print_tiled_summary(manifest, buildings, bases, forest_points, ov_stats, sec
         print(f"  tile {k['id']}: {k['buildings']:4d} buildings, {k['tree_instances']:5d} trees, {k['bytes']:8d} bytes ({k['gzip_bytes']} gzip)")
     print(f"tiles total: {sum(k['bytes'] for k in t)} bytes ({sum(k['gzip_bytes'] for k in t)} gzip)")
     print(f"overview: {ov_stats['buildings']} building volumes")
-    if manifest.get("kind") == "area":
+    if manifest.get("kind") == "area" and manifest.get("forest"):
         print(f"forest: {len(forest_points)} trees by the reference rule, none stored (the viewer scatters them), {len(forest_points) * forest_mod.TREE_TRIS} triangles; "
               f"cap {forest_mod.MAX_TILE_TREES} for each tile, one tree for {forest_mod.SPACING_M ** 2:.0f} m2")
     else:
