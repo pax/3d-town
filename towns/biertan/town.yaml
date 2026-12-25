@@ -9,10 +9,17 @@ forest: true
 eubucco_region: RO12
 seed: 1
 layers: [lmi, osm-water, cismele-mymaps, overture-places, uat-ancpi, protected-areas, neighbourhoods, stops, rail-stations, hospitals, schools]
-home_camera: {bearing: 30, tilt: 42, zoom: 1.0}
-thumb_camera: {bearing: 30, tilt: 25, zoom: 6.0, cx: 0, cz: 100}
+home_camera: {bearing: 30, tilt: 38, zoom: 2.0, target: [0, 80]}
+thumb_camera: {bearing: 0, tilt: 24, zoom: 7.0, cx: 0, cz: 92}   # the church hill from the south
+views:
+  - {id: cetate, name: "Biserica fortificată", bearing: 0, tilt: 28, zoom: 6.0, cx: 0, cz: 101}
+  - {id: turnuri, name: "Turnurile dinspre nord", bearing: 180, tilt: 26, zoom: 6.5, cx: 0, cz: 80}
+  - {id: piata, name: "Piața din centru", bearing: 20, tilt: 38, zoom: 4.5, cx: -30, cz: 20}
+  - {id: sat, name: "Satul", bearing: 30, tilt: 48, zoom: 1.1, cx: 0, cz: 0}
 terrain: {source: gedtm30}
 # eubucco_transfer off: 97.2 % of the untagged buildings match one to one.
+eubucco_fill: true       # 7.2 % of the EUBUCCO area has no OSM building, under the 10 % rule; on by the pictures: small rear barns, no slabs (report 144)
+eubucco_fill_roofs: pitched
 
 # Aerial stage (brief 50).
 aerial: {roof_colour: true, trees: true, yard_green: true, ground_photo: true, ground_grade: neutral}

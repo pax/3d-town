@@ -1,0 +1,10 @@
+# Ready meshes of this town (docs/specs/mesh-landmarks.md). Written by: python experiments/biertan/town.py
+biserica-biertan:
+  name: Biserica fortificată din Biertan
+  mesh: biserica-biertan.npz
+  osm: way/248435811
+  east: 463147.92              # EPSG:3844 of the model origin (the church)
+  north: 515165.06
+  elevation_m: 402.47       # height above sea level of z = 0 (the churchyard): the foot of the model meets the town terrain
+  height_m: 37             # highest point of the model above the churchyard
+  eave_m: 15

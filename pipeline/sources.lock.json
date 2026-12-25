@@ -268,6 +268,21 @@
       46.237786
     ]
   },
+  "gedtm30_biertan_window.tif": {
+    "bytes": 11519,
+    "date": "2026-12-25",
+    "etag": "\"8bf9b35f45e9befaa9b91d877bf230d7-3107\"",
+    "last_modified": "Wed, 23 Sep 2026 14:42:14 GMT",
+    "licence": "CC BY 4.0 (GEDTM30 v1.2, doi:10.5281/zenodo.14900180)",
+    "sha256": "9bcf337e1a6e9a82a2ea6902d2ba3903921bbe30372a04bb9efb916bc41be4d5",
+    "url": "https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif",
+    "window_bounds_lonlat": [
+      24.509699,
+      46.127952,
+      24.533138,
+      46.144247
+    ]
+  },
   "gedtm30_braila_window.tif": {
     "bytes": 13624,
     "date": "2026-12-23",
