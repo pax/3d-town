@@ -1660,7 +1660,8 @@
 - **Fifth version, 2026-12-25 (owner: everything twice as fast; the harbour before the casino, from a wide view, with and without the aerial photo, to the cranes and to the casino):** 23.4 s. `SPEED` (2) divides each time of the story; the keys keep their seconds. A town pass can carry the layers of the link (`l=`): the harbour is one flight of 14 story seconds in the port scene, photo, plain, photo, plain. The separate casino shot is out. Render: 8 minutes. File: `work/movie/3dro-teaser4-desktop.mp4`.
 - **Measured:** the clay look with `l=` in the link showed the normal colours in the port scene (stills). Not investigated; the harbour has no clay pass.
 - **Wrong turn:** with the speed ramp the arrival at the casino took 0.4 s and fell in the cross-fade. The harbour has a ramp of 0.35 and a last key that holds on the casino.
-- **Not done:** sound, captions, a portrait film review by the owner. The monument models missing in `main` came from the `ortho-start` worktree.
+- **Portrait teaser, 2026-12-25 (the owner accepted the fifth desktop version):** the same storyboard with `FORMAT=portrait`, 1080 × 1920, 23.4 s, render 8 minutes. File: `work/movie/3dro-teaser4-portrait.mp4`. Seen on the time sheet: the scene border shows in the top corner of the first harbour frames and of Bucegi.
+- **Not done:** sound, captions. The monument models missing in `main` came from the `ortho-start` worktree.
 
 ### 2026-12-25 — Landmarks in twelve towns, search, the wider Bucegi (briefs 122, 131 to 134, 137, 138; local `main`, not uploaded)
 
