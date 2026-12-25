@@ -81,13 +81,18 @@ def harmonic(z, free):
     return out
 
 
-def flatten(elev, half, cell, polys, water=None, keep=None, box=None):
+def flatten(elev, half, cell, polys, water=None, keep=None, box=None, also=()):
     """`elev` (absolute, rows = north ascending) without the false rises under the large outlines of `polys`. `water`: these nodes
-    stay. `keep`: ground with a relief of its own (a mesh relief, a rampart); a group whose margin touches it stays whole."""
+    stay. `keep`: ground with a relief of its own (a mesh relief, a rampart); a group whose margin touches it stays whole.
+    `also` (brief 148, a reviewed override): outlines whose group is flattened even when the gate rejects it."""
     terrain = Terrain(half, cell, elev, 0.0)
     records = measure(terrain, polys, water, box)
     fills = []
-    for r in filter(is_false_rise, records):
+    points = [p.representative_point() for p in also]
+    for p in points:
+        if not any(r["geom"].intersects(p) for r in records):
+            raise ValueError(f"flatten_also: the outline at ({p.x:.0f}, {p.y:.0f}) is in no group of {GROUP_MIN_M2:.0f} m2 or more")
+    for r in (r for r in records if is_false_rise(r) or any(r["geom"].intersects(p) for p in points)):
         fill = r["geom"].buffer(MARGIN_M)
         if keep is not None and fill.intersects(keep):
             log.info("flatten: a group of %.0f m2 with a rise of %.1f m touches a relief of its own: it stays", r["area"], r["rise"])

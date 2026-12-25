@@ -257,7 +257,7 @@ def _shifted_buildings(buildings, dx, dy):
 AERIAL_EXPORT_HOOK = None       # set by `pipeline aerial-export` (aerial_export.hook); None in a normal build
 
 
-def _flatten(cfg, elev, half, cell, polys, feats, meshes, terrain_box):
+def _flatten(cfg, elev, half, cell, items, feats, meshes, terrain_box):
     """Terrain.md section 13. The ground of a mesh relief and of a rampart is left as it is, and so are the water nodes."""
     wet = [g for g in feats["water"] if g is not None and not g.is_empty]
     keep = []
@@ -270,8 +270,12 @@ def _flatten(cfg, elev, half, cell, polys, feats, meshes, terrain_box):
             keep.append(box(x0 + dx, y0 + dy, x0 + dx + step * (nx - 1), y0 + dy + step * (ny - 1)))
     if (cfg.get("walls") or {}).get("profile") == "rampart" and feats["walls"]:
         keep += walls_mod.wall_lines(feats["walls"], terrain_box, shapely.Polygon())
-    return flatten_mod.flatten(elev, half, cell, polys, water=shapely.make_valid(unary_union(wet)) if wet else None,
-                               keep=unary_union(keep) if keep else None, box=terrain_box)
+    ids = (cfg.get("terrain") or {}).get("flatten_also") or []      # brief 148, contract v2.64
+    missing = sorted(set(ids) - {it["osm"] for it in items})
+    if missing:
+        raise ValueError(f"terrain.flatten_also: not in the scene: {missing}")
+    return flatten_mod.flatten(elev, half, cell, [it["poly"] for it in items], water=shapely.make_valid(unary_union(wet)) if wet else None,
+                               keep=unary_union(keep) if keep else None, box=terrain_box, also=[it["poly"] for it in items if it["osm"] in ids])
 
 
 def osm_bbox(back, e0, n0, half_ctx):
@@ -460,7 +464,7 @@ def _build_town(town_yaml, out_dir, cfg):
     elev = load_terrain(terrain_src, gedtm_path, dem, e0, n0, half_ter, cell_m, crs, open_ground=open_ground)
     cfg["_meshes"] = meshes = load_meshes(ov_dir / "meshes.yaml", e0, n0, box(-htx, -hty, htx, hty))      # docs/specs/mesh-landmarks.md
     if (cfg.get("terrain") or {}).get("flatten"):      # brief 140, contract v2.61: no false hill under a large building
-        elev = _flatten(cfg, elev, half_ter, cell_m, [it["poly"] for it in final], feats, meshes, box(-htx, -hty, htx, hty))
+        elev = _flatten(cfg, elev, half_ter, cell_m, final, feats, meshes, box(-htx, -hty, htx, hty))
     elev = patch_relief(meshes, elev, htx, hty, cell_m)
     probe = Terrain(half_ter, cell_m, elev, 0.0)
     elevation0 = float(probe.height(0.0, 0.0))

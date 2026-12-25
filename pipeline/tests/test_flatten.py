@@ -1,5 +1,6 @@
 """Brief 140: no false hill under a large building (docs/specs/terrain.md section 13)."""
 import numpy as np
+import pytest
 from shapely.geometry import box
 
 from pipeline.flatten import flatten, harmonic
@@ -71,3 +72,12 @@ def test_harmonic_of_a_plane_is_the_plane():
     z = 3.0 + 0.1 * X + 0.2 * Y
     free = (np.abs(X) < 50) & (np.abs(Y) < 50)
     assert np.allclose(harmonic(np.where(free, 99.0, z), free), z)
+
+
+def test_a_reviewed_outline_is_flattened_when_the_gate_rejects_its_group():
+    """Brief 148, `terrain.flatten_also`: the ring is steep, the gate says no, the reviewed list says yes. The rule still only lowers."""
+    z = 100.0 + 0.12 * X + dome(8.0)
+    out = run(z, also=[HOUSE])
+    assert out[20, 20] < z[20, 20] - 4 and (out <= z).all()
+    with pytest.raises(ValueError):
+        run(z, also=[box(150, 150, 160, 160)])

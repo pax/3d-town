@@ -192,3 +192,8 @@ GEDTM30 keeps a part of the height of a large building as ground. The square, th
 - The limits reject some rises that may be false (Sibiu Primăria 6.1 m, Oradea Vulturul Negru 6.6 m). The rule prefers to keep real ground.
 
 **Limits.** A group under 1,500 m² keeps its rise. A rise on a slope over 6 % stays. A building on a true small mound with level ground round it would lose the mound. `tracks`, `mtb`, `photos` and `friends` do not read flattened ground yet: they stop with an error.
+
+### 13.1 Amendment (brief 148, 2026-12-25): a reviewed group
+
+`terrain.flatten_also: [<osm id>, ...]` (contract v2.64) names outlines. The group that holds a named outline is flattened even when the gate of point 3 rejects it. Points 4 and 5 stay: the rule only lowers, and water and reliefs stay. An id that is not in the scene, or whose group is under 1,500 m2, stops the build. Each entry has a comment in `town.yaml` with the reason. The key needs `terrain.flatten: true`.
+
