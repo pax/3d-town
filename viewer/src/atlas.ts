@@ -20,7 +20,7 @@ const CAMERA: Record<string, string> = {
   'alba-iulia': 'b=110&p=24&z=6.4&c=-8,-172',
   'baia-mare': 'b=20&p=22&z=5.4&c=290,-466',
   'barlad': 'b=290&p=23&z=3.6&c=207,-414',
-  'braila': 'b=110&p=23&z=5&c=117,140',
+  'braila': 'b=20&p=24&z=5.5&c=-165,335',
   'brasov': 'b=20&p=24&z=3.2&c=-60,60',
   'brasov-mare': 'b=300&p=24&z=0.3&c=0,-1500',
   'brasov-mtb': 'b=180&p=30&z=0.45&c=0,-1000',
