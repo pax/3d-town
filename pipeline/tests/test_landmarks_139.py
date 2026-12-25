@@ -14,10 +14,11 @@ from test_landmarks_sighisoara import steep
 
 HERE = Path(__file__).parent
 CFG = HERE.parents[1] / "towns/yogyakarta/overrides/landmarks.yaml"
-OUTLINES = json.loads((HERE / "landmark_outlines_139.json").read_text())
-KEYS = ["tugu_pal_putih", "bangsal_pagelaran", "taman_sari", "benteng_vredeburg", "balairung_ugm", "masjid_gedhe", "stasiun_yogyakarta"]
+OUTLINES = {**json.loads((HERE / "landmark_outlines_139.json").read_text()), **json.loads((HERE / "landmark_outlines_147.json").read_text())}
+KEYS = ["tugu_pal_putih", "bangsal_pagelaran", "taman_sari", "benteng_vredeburg", "balairung_ugm", "masjid_gedhe", "stasiun_yogyakarta",
+        "bangsal_kencana", "bangsal_siti_hinggil", "gedung_agung"]        # the last three: brief 147
 EXTRA = {"taman_sari": ["way/610107730"], "benteng_vredeburg": ["way/1266553553"], "masjid_gedhe": ["way/1086011409"]}
-SMALL = {"tugu_pal_putih": 400}        # a small monument needs fewer than 600 triangles
+SMALL = {"tugu_pal_putih": 400, "bangsal_kencana": 300, "bangsal_siti_hinggil": 300, "gedung_agung": 300}        # a small monument or an open pavilion needs fewer than 600 triangles
 
 
 def outline(osm):

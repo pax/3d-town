@@ -711,3 +711,143 @@ stasiun_yogyakarta:
     - {face: [v, 11.2, 1], along: [-39, 20], n: 14, w: 2.2, h: [1.2, 5], color: "#3F4A48", head: round, arc: 3}
   clocks:
     - {face: [u, 26.7, 1], along: 0, h: 13.4, r: 0.75, color: "#E8E6DF", rim: "#44484A"}
+
+# Brief 147: Bangsal Kencana, a joglo open on all sides, front to the east (u). Roof form from one outside view and one old view of the inside. The choice of the
+# OSM outline (no name in OSM), every height and the post grid are assumed.
+bangsal_kencana:
+  model: composed
+  name: Bangsal Kencana
+  outline: way/337344710
+  frame_part: way/337344710
+  suppress: [way/337344710]
+  expect: {area_m2: 761.9, angle_deg: -8.91, centroid: [-563.64, -1714.41]}
+  floor_m: centroid
+  height_m: 12.3
+  eave_m: 4.4
+  openings_color: "#3A2A22"
+  pieces:
+    - {id: floor, type: box, u: [-14.4, 12.6], v: [-13.3, 13.5], h: [0, 0.7], color: "#D8D3C6"}
+    - {id: porch.floor, type: box, u: [12.6, 18.4], v: [-4.8, 2.4], h: [0, 0.45], color: "#D8D3C6"}
+    - {id: post.0, type: box, u: [-13.60, -13.20], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.1, type: box, u: [-13.60, -13.20], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.2, type: box, u: [-9.43, -9.03], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.3, type: box, u: [-9.43, -9.03], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.4, type: box, u: [-5.27, -4.87], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.5, type: box, u: [-5.27, -4.87], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.6, type: box, u: [-1.10, -0.70], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.7, type: box, u: [-1.10, -0.70], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.8, type: box, u: [3.07, 3.47], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.9, type: box, u: [3.07, 3.47], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.10, type: box, u: [7.23, 7.63], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.11, type: box, u: [7.23, 7.63], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.12, type: box, u: [11.40, 11.80], v: [-12.50, -12.10], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.13, type: box, u: [11.40, 11.80], v: [12.30, 12.70], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.14, type: box, u: [-13.60, -13.20], v: [-8.37, -7.97], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.15, type: box, u: [11.40, 11.80], v: [-8.37, -7.97], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.16, type: box, u: [-13.60, -13.20], v: [-4.23, -3.83], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.17, type: box, u: [11.40, 11.80], v: [-4.23, -3.83], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.18, type: box, u: [-13.60, -13.20], v: [-0.10, 0.30], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.19, type: box, u: [11.40, 11.80], v: [-0.10, 0.30], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.20, type: box, u: [-13.60, -13.20], v: [4.03, 4.43], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.21, type: box, u: [11.40, 11.80], v: [4.03, 4.43], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.22, type: box, u: [-13.60, -13.20], v: [8.17, 8.57], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.23, type: box, u: [11.40, 11.80], v: [8.17, 8.57], h: [0.7, 4.4], color: "#3A2A22"}
+    - {id: post.guru0, type: box, u: [-5.20, -4.60], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru1, type: box, u: [-5.20, -4.60], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru2, type: box, u: [2.80, 3.40], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru3, type: box, u: [2.80, 3.40], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: fascia, type: box, u: [-14.5, 12.7], v: [-13.4, 13.6], h: [4.3, 4.6], color: "#B8902F"}
+    - {id: skirt, type: mansard, u: [-14.4, 12.6], v: [-13.3, 13.5], inset: [7.6, 7.6], h: [4.6, 7], color: "#86432F"}
+    - {id: neck, type: box, u: [-6.6, 4.8], v: [-5.5, 5.7], h: [6.7, 7.5], color: "#3A2A22"}
+    - {id: brunjung, type: mansard, u: [-7.4, 5.6], v: [-6.3, 6.5], inset: [4.4, 4.4, 6, 6], h: [7.5, 12], color: "#6F3727"}
+    - {id: ridge, type: box, u: [-3.1, 1.3], v: [-0.45, 0.65], h: [11.9, 12.3], color: "#B8902F"}
+    - {id: porch.roof, type: gable, u: [12.4, 18.6], v: [-5, 2.6], h: [4.4, 5.8], color: "#86432F"}
+    - {id: post.porch0, type: box, u: [17.80, 18.20], v: [-4.60, -4.20], h: [0.45, 4.4], color: "#3A2A22"}
+    - {id: post.porch1, type: box, u: [17.80, 18.20], v: [1.80, 2.20], h: [0.45, 4.4], color: "#3A2A22"}
+
+# Brief 147: Bangsal Siti Hinggil, on its raised floor, front to the north (u). Roof form from one photo of the front (a skirt, a steep top with a green gable to
+# the front). Every height, the post grid and the rear gable are assumed.
+bangsal_siti_hinggil:
+  model: composed
+  name: Bangsal Siti Hinggil
+  outline: way/337344682
+  frame_part: way/337344682
+  suppress: [way/337344682]
+  expect: {area_m2: 469.1, angle_deg: 81.95, centroid: [-530.08, -1533.47]}
+  floor_m: centroid
+  height_m: 12.8
+  eave_m: 5.6
+  openings_color: "#2F4A3C"
+  pieces:
+    - {id: floor, type: box, u: [-12, 11.9], v: [-9.8, 9.9], h: [0, 1.4], color: "#E8E5DB"}
+    - {id: post.0, type: box, u: [-11.20, -10.80], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.1, type: box, u: [-11.20, -10.80], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.2, type: box, u: [-6.82, -6.42], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.3, type: box, u: [-6.82, -6.42], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.4, type: box, u: [-2.44, -2.04], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.5, type: box, u: [-2.44, -2.04], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.6, type: box, u: [1.94, 2.34], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.7, type: box, u: [1.94, 2.34], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.8, type: box, u: [6.32, 6.72], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.9, type: box, u: [6.32, 6.72], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.10, type: box, u: [10.70, 11.10], v: [-9.00, -8.60], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.11, type: box, u: [10.70, 11.10], v: [8.70, 9.10], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.12, type: box, u: [-11.20, -10.80], v: [-4.58, -4.17], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.13, type: box, u: [10.70, 11.10], v: [-4.58, -4.17], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.14, type: box, u: [-11.20, -10.80], v: [-0.15, 0.25], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.15, type: box, u: [10.70, 11.10], v: [-0.15, 0.25], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.16, type: box, u: [-11.20, -10.80], v: [4.28, 4.68], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: post.17, type: box, u: [10.70, 11.10], v: [4.28, 4.68], h: [1.4, 5.6], color: "#2F4A3C"}
+    - {id: fascia, type: box, u: [-12.1, 12], v: [-9.9, 10], h: [5.5, 5.8], color: "#2F4A3C"}
+    - {id: skirt, type: mansard, u: [-12, 11.9], v: [-9.8, 9.9], inset: [5.5, 5.5], h: [5.8, 8.6], color: "#6E5147"}
+    - {id: neck, type: box, u: [-6.3, 6.2], v: [-4.2, 4.3], h: [8.4, 9.4], color: "#2F4A3C"}
+    - {id: top, type: gable, u: [-6.8, 6.7], v: [-4.7, 4.8], h: [9.4, 12.8], color: "#6E5147"}
+    - {id: gable.front, type: slab_v, poly: [[-4.2, 9.5], [4.3, 9.5], [0.05, 12.5]], u: [6.7, 6.8], color: "#3F7A5C"}
+    - {id: gable.sign, type: slab_v, poly: [[-0.6, 10.2], [0.7, 10.2], [0.7, 11], [0.05, 11.4], [-0.6, 11]], u: [6.8, 6.9], color: "#C9A22E"}
+
+# Brief 147: Gedung Agung, the presidential palace: the public front only, seen from the street (photos of the front only). The front is to the east (-v): a
+# porch on columns, a parapet and three pyramid roofs. The body behind it is a plain white block with hipped roofs, assumed. Heights are photo ratios (assumed).
+gedung_agung:
+  model: composed
+  name: Gedung Agung
+  outline: way/285163525
+  frame_part: way/285163525
+  suppress: [way/285163525]
+  expect: {area_m2: 2456.2, angle_deg: 85.34, centroid: [-572.32, -885.66]}
+  floor_m: centroid
+  height_m: 11.5
+  eave_m: 6.2
+  openings_color: "#5A5048"
+  pieces:
+    - {id: front.floor, type: box, u: [-17.2, 19.3], v: [-26, -22], h: [0, 0.5], color: "#D8D3C6"}
+    - {id: body, type: prism, ring: [[24, 25], [-16.9, 25], [-16.9, 23.8], [-31.9, 23.8], [-31.9, 18.5], [-21.8, 18.5], [-21.8, 10.2], [-30, 10.2], [-30, 3.4], [-21.8, 3.4], [-21.7, -14.3], [-23.8, -14.3], [-23.8, -22], [26.5, -22], [26.5, -14.6], [24, -14.6]], h: [0, 6.2], color: "#F4F2EA"}
+    - {id: cornice, type: box, u: [-23.9, 26.6], v: [-22.2, -21.7], h: [6.1, 6.5], color: "#D8D3C6"}
+    - {id: parapet, type: box, u: [-23.8, 26.5], v: [-22, -21.4], h: [6.5, 7.2], color: "#F4F2EA"}
+    - {id: emblem, type: box, u: [0.4, 1.8], v: [-22.3, -22], h: [6, 7.1], color: "#C9A22E"}
+    - {id: porch.roof, type: slab_v, poly: [[-26.6, 4.3], [-22, 5.6], [-22, 5.85], [-26.6, 4.55]], u: [-17.6, 19.7], color: "#8E7F78"}
+    - {id: column.0, type: turned, c: [-16.70, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.1, type: turned, c: [-13.47, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.2, type: turned, c: [-10.25, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.3, type: turned, c: [-7.02, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.4, type: turned, c: [-3.79, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.5, type: turned, c: [-0.56, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.6, type: turned, c: [2.66, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.7, type: turned, c: [5.89, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.8, type: turned, c: [9.12, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.9, type: turned, c: [12.35, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.10, type: turned, c: [15.57, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: column.11, type: turned, c: [18.80, -25.6], n: 8, rings: [[0.28, 0.5], [0.22, 4.4]], color: "#FBFAF5"}
+    - {id: door.0, type: box, u: [-15.30, -13.90], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.1, type: box, u: [-11.35, -9.95], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.2, type: box, u: [-7.40, -6.00], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.3, type: box, u: [-3.45, -2.05], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.4, type: box, u: [0.50, 1.90], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.5, type: box, u: [4.45, 5.85], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.6, type: box, u: [8.40, 9.80], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.7, type: box, u: [12.35, 13.75], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: door.8, type: box, u: [16.30, 17.70], v: [-22.08, -22], h: [0.5, 3.7], color: "#5A5048"}
+    - {id: pyramid.0, type: spire, u: [-16.20, -5.00], v: [-20.6, -9.4], h: [6.2, 10.9], color: "#7A584A"}
+    - {id: pyramid.1, type: spire, u: [-4.50, 6.70], v: [-20.6, -9.4], h: [6.2, 11.5], color: "#7A584A"}
+    - {id: pyramid.2, type: spire, u: [7.20, 18.40], v: [-20.6, -9.4], h: [6.2, 10.9], color: "#7A584A"}
+    - {id: rear.roof, type: hip, u: [-21.7, 24], v: [-9, 10.2], h: [6.2, 9], color: "#8A4E3C"}
+    - {id: rear.roof2, type: hip, u: [-16.9, 24], v: [10.2, 25], h: [6.2, 9], color: "#8A4E3C"}
