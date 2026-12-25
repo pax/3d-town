@@ -104,6 +104,9 @@ export function decodeHash(hash: string): Partial<ViewState> {
   if (other) out.town = other;
   else if (t && /^[A-Za-z0-9_-]+$/.test(t)) out.town = t;
   if (t && OLD_HOME[t] && [...params.keys()].every((k) => k === 't' || k === 'k')) Object.assign(out, OLD_HOME[t]);
+  // Brief 134: the southern half of the wider Bucegi replaces `bucegi`. The friends layer (`k`) is packed for the old scene only.
+  const oldBucegi = t === 'bucegi' && !params.has('k');
+  if (oldBucegi) out.town = 'bucegi-sud';
   const b = num(params.get('b'));
   if (b !== null) out.bearing = wrapDeg(b);
   const p = num(params.get('p'));
@@ -115,8 +118,8 @@ export function decodeHash(hash: string): Partial<ViewState> {
     const cx = num(c[0]);
     const cz = num(c[1]);
     if (cx !== null && cz !== null) {
-      out.cx = cx;
-      out.cz = cz;
+      out.cx = cx - (oldBucegi ? 952 : 0); // the centre of the new scene lies 952 m east and 1733 m south
+      out.cz = cz - (oldBucegi ? 1733 : 0);
     }
   }
   const sRaw = params.get('s')?.trim() ?? '';

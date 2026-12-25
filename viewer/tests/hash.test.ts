@@ -10,6 +10,11 @@ describe('the old trail scene of Brașov (brief 136)', () => {
   it('adds no camera to a link with a selection', () => { expect(decodeHash('#t=brasov-trasee&s=way/1').cx).toBeUndefined(); });
 });
 
+describe('the old Bucegi scene (brief 134)', () => {
+  it('opens the wider scene at the same ground point', () => { expect(decodeHash('#t=bucegi&b=300&z=0.25&c=800,-1500')).toEqual({ town: 'bucegi-sud', bearing: 300, zoom: 0.25, cx: -152, cz: -3233, overlay: 'none' }); });
+  it('keeps the old scene for a link with the friends layer', () => { expect(decodeHash('#t=bucegi&c=800,-1500&k=1')).toMatchObject({ town: 'bucegi', cx: 800, cz: -1500 }); });
+});
+
 describe('hash round trip', () => {
   it('restores every field', () => {
     const h = encodeHash(base);
