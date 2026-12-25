@@ -9,7 +9,7 @@ import { buildCountry, colourOnHover, type Pin } from './country';
 /** Order and size of the cards: `w` = 2 columns, `t` = 2 rows, `b` = 2 x 2. A place that is not in the list comes at the end with a small card. `m:` = monument. */
 export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['m:biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
-  ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
+  ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
   ['sinaia', 'b'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
   ['ploiesti', ''], ['baia-mare', 't'], ['m:scanari', ''],
 ];
@@ -23,7 +23,8 @@ const CAMERA: Record<string, string> = {
   'brasov': 'b=20&p=24&z=3.2&c=-60,60',
   'brasov-mare': 'b=300&p=24&z=0.3&c=0,-1500',
   'brasov-mtb': 'b=180&p=30&z=0.45&c=0,-1000',
-  'bucegi': 'b=300&p=22&z=0.25&c=800,-1500',
+  'bucegi-nord': 'b=30&p=28&z=1.6&c=100,-5150', // Râșnov and the citadel
+  'bucegi-sud': 'b=300&p=22&z=0.25&c=-152,-3233',
   'calbor': 'b=110&p=23&z=4&c=38,-44',
   'cluj': 'b=20&p=24&z=3.9&c=35,-80',
   'constanta': 'b=110&p=22&z=4.2&c=415,370',
@@ -62,7 +63,7 @@ const CAMERA: Record<string, string> = {
 export const sceneHash = (id: string): string => (CAMERA[id] ? `t=${id}&${CAMERA[id]}` : `t=${id}`);
 
 /** The miniature of a place on the country map; the mountain areas share one. */
-const ICON = (key: string): string => (['bucegi', 'piatra-craiului', 'fagaras-mountains'].includes(key) ? 'munte' : key.replace(':', '-'));
+const ICON = (key: string): string => (['bucegi-sud', 'piatra-craiului', 'fagaras-mountains'].includes(key) ? 'munte' : key.replace(':', '-'));
 /** Longitude and latitude of a place. */
 const placeAt = (key: string): [number, number] | undefined => FACTS[key]?.at ?? MONUMENT_AT[key];
 const projectHref = (townsRoot: string, id: string): string => `${townsRoot.replace(/towns\/$/, 'scene/')}#${id}${id === 'scanari' ? '' : '&m=mesh'}`;

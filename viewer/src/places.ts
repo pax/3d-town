@@ -7,10 +7,11 @@ const GROUPS: string[][] = [
   ['suceava', 'm:cetatea-suceava'],
   ['fagaras', 'm:cetatea-fagaras', 'fagaras-combinat', 'mandra', 'calbor', 'sona'],
   ['rasnov', 'm:cetatea-rasnov'],
+  ['bucegi-sud', 'bucegi-nord'],
 ];
 
 /** The harbour scene holds every building and every landmark of the small Constanța scene (checked 2026-12-24), so it is "Constanța" now. */
-export const NAMES: Record<string, string> = { 'constanta-port': 'Constanța', constanta: 'Constanța — centru' };
+export const NAMES: Record<string, string> = { 'constanta-port': 'Constanța', constanta: 'Constanța — centru', 'bucegi-sud': 'Bucegi', 'bucegi-nord': 'Râșnov și Bran' };
 
 /** Short names for the links under the title, where the place is already named. */
 const SHORT: Record<string, string> = {
