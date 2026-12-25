@@ -206,6 +206,7 @@ try {
     await page.click('#btn-look');
     await settle(page);
     const c = await look();
+    check('the names of the looks show beside the button', await page.isVisible('#look-names [data-look=normal][aria-pressed=true]') || (await page.hover('#btn-look'), await page.isVisible('#look-names [data-look=normal][aria-pressed=true]')));
     check('and back to normal', c.look === 'normal' && !/&m=/.test(c.hash) && errors.length === 0, JSON.stringify(c) + errors.join(' '));
     await context.close();
   }

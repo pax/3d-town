@@ -94,14 +94,14 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Constanța: `constanta-port` ("Constanța") has all 710 buildings and 8 landmarks of `constanta`. When the owner likes the one scene, redirect the old links and drop the small one.
 - [x] Another name in links: `#csíkszereda`, `#t=csíkszereda` and `<site>/csíkszereda` open Miercurea Ciuc (owner, for a friend; `ALIAS` in `viewer/src/hash.ts`).
 - [x] (2026-12-25, cards and miniatures of six towns) Country map: better miniatures for Baia Mare (a plain tower), Sinaia (Peleș from OSM parts), Oradea, Ploiești and Alba Iulia, when these places get landmark models.
-- [ ] The looks "rețea" and "lut" exist in all scenes behind one icon button that cycles, and the owner did not find them there (2026-12-24). Show the names as on the monument pages (Normal, Rețea, Lut), after brief 122 frees the viewer files.
+- [x] (2026-12-25: the names Normal, Rețea, Lut stand beside the button on hover and after a tap, and each is a button) The looks "rețea" and "lut" exist in all scenes behind one icon button that cycles, and the owner did not find them there (2026-12-24). Show the names as on the monument pages (Normal, Rețea, Lut), after brief 122 frees the viewer files.
 - [ ] Owner decision, 2026-12-24: Google Earth screenshots that the owner takes by hand may be used for measuring ("to the best of their use"), with the provenance and credit rules of `CLAUDE.md`. Automated fetching from Google: never from the owner's Mac; acceptable in principle on another machine. Before a first run: agree the machine, the product, the amount and the cost with the owner.
 - [x] (2026-12-24, brief 123, merged to local main, not uploaded) Eight landmark models in Onești, Herculane, Craiova and Rădăuți.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
 - [ ] Herculane, Pavilionul 4: needs a photo of a second side.
 - [x] (2026-12-24, brief 125, merged to local main, draft, not uploaded) Bârlad with six landmark models.
 - [ ] Bârlad, next: Piața Victoriei is a blank square; Biserica Domnească needs photos of two sides; no credit line for the Google Earth measurements (a town cannot add one yet).
-- [ ] The viewpoints of a town (`views`) need a new place on the map: the new start page and picker do not show them (owner, 2026-12-24).
+- [x] (2026-12-25: the empty search field offers them, after the landmarks) The viewpoints of a town (`views`) need a new place on the map: the new start page and picker do not show them (owner, 2026-12-24).
 - [ ] Suceava, next: the fortress mesh shows as a flat green collar on the orthophoto (the viewer must drape the photo on mesh ground); models of the cathedral, Sf. Ioan cel Nou, Mirăuți and Hanul Domnesc.
 - [ ] `viewer/src/variants.css` lies over `style.css` with many `!important` rules: fold both into one file after the show-off.
 - [x] (2026-12-24, brief 126, merged to local main, draft, not uploaded) Sinaia and Baia Mare, bare scenes.

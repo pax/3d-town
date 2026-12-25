@@ -1683,3 +1683,10 @@
   - A scene with its own label list shows no car parks. The positions are from OSM; only "Kraton" is set by eye.
 - **Measured:** joined checks: `bucegi-sud` 34, `bucegi-nord` 33, `constanta-port` 43 passed, 0 failed. Yogyakarta: 183 passed, 0 failed, build 316 s, first view 4.13 MB before the labels. Brașov wide scene: first view 5.89 MB (was 8.30).
 - **Assumed:** real phones, Safari and Firefox are not tested.
+
+### 2026-12-25 — Names of the looks, the wait message, the full check
+
+- **Done:** Normal, Rețea and Lut stand as names beside the button of the looks, on hover and for 2.5 s after a tap. Past the edge of `brasov`, "Se încarcă scena…" shows 0.2 s after the move ends, not only during the change.
+- **Decided:** the names stay hidden at rest, because the owner asked for controls without boxes (2026-12-24). The cost: a visitor finds them only at the button.
+- **Hard:** the facts on the cards are read when the server or the build starts. A build in the main checkout, whose links still point to the live releases, would leave the cards of new places without their facts. Build for the upload where all new releases are linked.
+- **Measured (version f6e98c7, all new releases):** e2e, 0 failed: Brașov 316, `brasov-mare` 337, Constanța 282, Sibiu 224, Iași 212, `fixture-tiled` 209, `fixture` 156 (157 with the names). Python: 1,169 passed, 31 skipped. Vitest: 265 passed.
