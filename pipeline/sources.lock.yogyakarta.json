@@ -28,5 +28,19 @@
       430579,
       9137685
     ]
+  },
+  "openbuildings_yogyakarta_c7406e99.tif": {
+    "bytes": 16006069,
+    "crs": "EPSG:32749",
+    "date": "2026-12-25",
+    "licence": "CC BY 4.0 (Google Open Buildings 2.5D Temporal v1)",
+    "sha256": "1faae06d903c68da6b3a7f6f6b12409ab11fcdc9678bdb7c44c96716ffc0f7e8",
+    "url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/2e7a4_2023_06_30/tile_bAO5xbjXosg.tif",
+    "window_bounds": [
+      428618,
+      9134813,
+      432238,
+      9142433
+    ]
   }
 }

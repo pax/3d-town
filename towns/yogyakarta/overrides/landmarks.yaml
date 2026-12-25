@@ -204,25 +204,25 @@ taman_sari:
   eave_m: 5.5
   openings_color: "#5B4A3C"
   pieces:
-    - {id: pool.s.water, type: box, u: [-18.6, -6.4], v: [-35.6, -26.4], h: [0, 0.3], color: "#4E8E86"}
-    - {id: pool.s.rim0, type: box, u: [-18.6, -6.4], v: [-36.2, -35.6], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.s.rim1, type: box, u: [-18.6, -6.4], v: [-26.4, -25.8], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.s.rim2, type: box, u: [-19.2, -18.6], v: [-35.6, -26.4], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.s.rim3, type: box, u: [-6.4, -5.8], v: [-35.6, -26.4], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.m.water, type: box, u: [-17.6, -5.4], v: [-10.2, 3.2], h: [0, 0.3], color: "#4E8E86"}
-    - {id: pool.m.rim0, type: box, u: [-17.6, -5.4], v: [-10.8, -10.2], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.m.rim1, type: box, u: [-17.6, -5.4], v: [3.2, 3.8], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.m.rim2, type: box, u: [-18.2, -17.6], v: [-10.2, 3.2], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.m.rim3, type: box, u: [-5.4, -4.8], v: [-10.2, 3.2], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.n.water, type: box, u: [-16.4, -3], v: [7.4, 24.8], h: [0, 0.3], color: "#4E8E86"}
-    - {id: pool.n.rim0, type: box, u: [-16.4, -3], v: [6.8, 7.4], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.n.rim1, type: box, u: [-16.4, -3], v: [24.8, 25.4], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.n.rim2, type: box, u: [-17, -16.4], v: [7.4, 24.8], h: [0, 0.55], color: "#B7A990"}
-    - {id: pool.n.rim3, type: box, u: [-3, -2.4], v: [7.4, 24.8], h: [0, 0.55], color: "#B7A990"}
-    - {id: basin0, type: turned, c: [-12.5, -31], n: 8, rings: [[0.4, 0.3], [0.4, 0.9], [1.1, 1.2], [0.2, 1.5]], color: "#C6A988"}
-    - {id: basin1, type: turned, c: [-11.5, -3.5], n: 8, rings: [[0.4, 0.3], [0.4, 0.9], [1.1, 1.2], [0.2, 1.5]], color: "#C6A988"}
-    - {id: basin2, type: turned, c: [-9.7, 12], n: 8, rings: [[0.4, 0.3], [0.4, 0.9], [1.1, 1.2], [0.2, 1.5]], color: "#C6A988"}
-    - {id: basin3, type: turned, c: [-9.7, 20], n: 8, rings: [[0.4, 0.3], [0.4, 0.9], [1.1, 1.2], [0.2, 1.5]], color: "#C6A988"}
+    - {id: pool.s.water, type: box, u: [-18.6, -6.4], v: [-35.6, -26.4], h: [0, 0.7], color: "#4E8E86"}
+    - {id: pool.s.rim0, type: box, u: [-18.6, -6.4], v: [-36.2, -35.6], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.s.rim1, type: box, u: [-18.6, -6.4], v: [-26.4, -25.8], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.s.rim2, type: box, u: [-19.2, -18.6], v: [-35.6, -26.4], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.s.rim3, type: box, u: [-6.4, -5.8], v: [-35.6, -26.4], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.m.water, type: box, u: [-17.6, -5.4], v: [-10.2, 3.2], h: [0, 0.7], color: "#4E8E86"}
+    - {id: pool.m.rim0, type: box, u: [-17.6, -5.4], v: [-10.8, -10.2], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.m.rim1, type: box, u: [-17.6, -5.4], v: [3.2, 3.8], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.m.rim2, type: box, u: [-18.2, -17.6], v: [-10.2, 3.2], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.m.rim3, type: box, u: [-5.4, -4.8], v: [-10.2, 3.2], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.n.water, type: box, u: [-16.4, -3], v: [7.4, 24.8], h: [0, 0.7], color: "#4E8E86"}
+    - {id: pool.n.rim0, type: box, u: [-16.4, -3], v: [6.8, 7.4], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.n.rim1, type: box, u: [-16.4, -3], v: [24.8, 25.4], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.n.rim2, type: box, u: [-17, -16.4], v: [7.4, 24.8], h: [0, 0.95], color: "#B7A990"}
+    - {id: pool.n.rim3, type: box, u: [-3, -2.4], v: [7.4, 24.8], h: [0, 0.95], color: "#B7A990"}
+    - {id: basin0, type: turned, c: [-12.5, -31], n: 8, rings: [[0.4, 0.7], [0.4, 1.3], [1.1, 1.6], [0.2, 1.9]], color: "#C6A988"}
+    - {id: basin1, type: turned, c: [-11.5, -3.5], n: 8, rings: [[0.4, 0.7], [0.4, 1.3], [1.1, 1.6], [0.2, 1.9]], color: "#C6A988"}
+    - {id: basin2, type: turned, c: [-9.7, 12], n: 8, rings: [[0.4, 0.7], [0.4, 1.3], [1.1, 1.6], [0.2, 1.9]], color: "#C6A988"}
+    - {id: basin3, type: turned, c: [-9.7, 20], n: 8, rings: [[0.4, 0.7], [0.4, 1.3], [1.1, 1.6], [0.2, 1.9]], color: "#C6A988"}
     - {id: wall.w, type: box, u: [-22.6, -21.4], v: [-38.6, 28.8], h: [0, 5.4], color: "#D8C3A4"}
     - {id: wall.w.cap, type: box, u: [-22.75, -21.25], v: [-38.75, 28.95], h: [5.4, 5.75], color: "#CFC9BC"}
     - {id: wall.e, type: box, u: [0.2, 1.4], v: [-38.6, 28.8], h: [0, 5.4], color: "#D8C3A4"}
