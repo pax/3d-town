@@ -230,6 +230,8 @@ export const GRAIN_MEAN = [0, 1, 2].map((k) => GRAIN_COVER * (GRAIN.crowns[0]![k
 /** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour.
  * `contours`: 0 or 1 (layer "Curbe de nivel"); `elev`: the height of the scene zero above the sea. */
 export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
+/** Brief 154 (debug): `?orthoplaza=0` keeps the plazas plain; `?orthoplaza=mesh` puts the photo on them in the look "Rețea" too. */
+const PLAZA_PHOTO = new URLSearchParams(globalThis.location?.search ?? '').get('orthoplaza');
 export const LOOK = {
   /** Strength of the contour lines, 0 (off) to 1 (brief T07 part E). */
   contours: { value: 0 },
@@ -242,7 +244,7 @@ export const LOOK = {
   /** Brief 102: the share of the photo on the drawn surfaces (roads, plazas, rails, water, overview surfaces). 1 = the photo is under them too (area scenes always); 0 = they stay drawn and the photo fills the gaps (the default of a town). */
   orthoFlat: { value: 1 },
   /** Brief 154: 1 = the pedestrian areas and plazas take the photo as the ground round them does, also where `orthoFlat` is 0; 0 in the look "Rețea". The shader knows them by their vertex colour (`PLAZA_COLOUR`). */
-  orthoPlaza: { value: 1 },
+  orthoPlaza: { value: PLAZA_PHOTO === '0' ? 0 : 1 },
   orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
   orthoBox: { value: new Vector4(0, 0, 1, 1) },
   /** Brief 103 (trial): the photo also on flat roofs. `orthoRoof` 1 = on; `orthoLean` = metres of shift in x and z for each metre of roof height (the photo is not a true orthophoto); zero = off. */
@@ -256,8 +258,6 @@ export const LOOK = {
 export const EDGE_FADE_M = 180;
 /** With the photo fully on, the hill shading keeps this share of its strength: the photo has its own shadows. */
 const ORTHO_HILL_SHARE = 0.5;
-/** Brief 154 (debug): `?orthoplaza=0` keeps the plazas plain; `?orthoplaza=mesh` puts the photo on them in the look "Rețea" too. */
-const PLAZA_PHOTO = new URLSearchParams(globalThis.location?.search ?? '').get('orthoplaza');
 /** The colour of the pedestrian areas and plazas (`PALETTE["plaza"]` of the pipeline). */
 const PLAZA_COLOUR = new Color('#d6cdb8');
 /** The tone of the scene edge wall (a flat dark green, before the light): the texture does not stripe it, and the layers do not touch it. */
