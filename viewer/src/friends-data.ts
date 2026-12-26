@@ -42,3 +42,43 @@ export async function unpack(bytes: Uint8Array<ArrayBuffer>, key: string, scene:
   if (data.schema !== 1 || !Array.isArray(data.segments)) throw new Error('unknown schema');
   return data.segments;
 }
+
+/**
+ * The parts of the segments outside the box [x0, z0, x1, z1] (brief 152): the lines of a joined scene stop at the box of the open
+ * scene, which draws its own lines there. A cut end lies on the edge; its height comes from the step that it cuts.
+ */
+export function outside(segments: readonly FriendSegment[], [x0, z0, x1, z1]: readonly [number, number, number, number]): FriendSegment[] {
+  const out: FriendSegment[] = [];
+  for (const { n, xyz } of segments) {
+    let cur: number[] = [];
+    const end = (): void => {
+      if (cur.length >= 6) out.push({ n, xyz: cur });
+      cur = [];
+    };
+    for (let i = 0; i + 5 < xyz.length; i += 3) {
+      const a = xyz.slice(i, i + 3);
+      const d = [xyz[i + 3]! - a[0]!, xyz[i + 4]! - a[1]!, xyz[i + 5]! - a[2]!];
+      const at = (t: number): number[] => a.map((v, k) => v + d[k]! * t);
+      // the share [t0, t1] of the step that lies inside the box (Liang-Barsky)
+      let t0 = 0;
+      let t1 = 1;
+      for (const [p, q] of [[-d[0]!, a[0]! - x0], [d[0]!, x1 - a[0]!], [-d[2]!, a[2]! - z0], [d[2]!, z1 - a[2]!]] as const) {
+        if (p === 0) {
+          if (q < 0) [t0, t1] = [1, 0];
+        } else if (p < 0) t0 = Math.max(t0, q / p);
+        else t1 = Math.min(t1, q / p);
+      }
+      const inside = t0 < t1;
+      if (!inside || t0 > 0) {
+        if (!cur.length) cur.push(...a);
+        cur.push(...at(inside ? t0 : 1));
+      }
+      if (inside) {
+        end();
+        if (t1 < 1) cur.push(...at(t1), ...at(1));
+      }
+    }
+    end();
+  }
+  return out;
+}

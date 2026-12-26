@@ -32,7 +32,7 @@ import { SOURCE_COLOUR, TownMissing, buildHighlight, isShown, colourSource, fidO
 import { Trails, TracksLayer, loadTrails, loadTracks } from './trails';
 import { LAYERS, PROFILE_BOX, TRACK_KINDS, trackKindsIn, ROUTE_KINDS, profileIndexAt, profilePoint, profileSvg, routeProfile, type Profile, type Route, TERRAIN_NOTE, ROUTE_KEY, legendMarks, pisteLegend, markSvg, markSymbol, markText, osmUrl, sourceUrl, routeRows, stepRoute, type LineKind } from './routes';
 import { sceneSides } from './types';
-import { joinsOf, createJoined, removeStill, takeArrival } from './joined';
+import { joinsOf, boxOf, createJoined, removeStill, takeArrival, type JoinedScene } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
 import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
@@ -570,6 +570,8 @@ async function start(): Promise<void> {
 
   // The friends layer (brief 108): loads after the start, only for a link with the key.
   let friends: FriendsLayer | null = null;
+  const neighbours: JoinedScene[] = [];
+  let neighbourJoined: (n: JoinedScene) => void = () => {};
 
   // ---- render on demand ----
   let pending = false;
@@ -1982,6 +1984,10 @@ async function start(): Promise<void> {
       return free;
     },
     aerial: town.aerial,
+    neighbourLoaded: (n) => {
+      neighbours.push(n);
+      neighbourJoined(n);
+    },
     tilesChanged: () => {
       renderer.shadowMap.needsUpdate = true;
       requestRender();
@@ -2301,25 +2307,40 @@ async function start(): Promise<void> {
 
   const key = trails ? readKey(location.hash) : null;
   if (key) {
-    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}friends/${encodeURIComponent(townId)}.bin`;
+    const url = (id: string): string => `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}friends/${encodeURIComponent(id)}.bin`;
     void import('./friends').then(async (mod) => {
-      const layer = await mod.loadFriends(url, key, townId);
-      if (!layer) return;
-      friends = layer;
-      scene.add(layer.group);
-      layer.menu($('trail-menu').querySelector('[data-key="winter"]')!.previousElementSibling!, requestRender);
-      // The marks and the graded trails use the same colours as the counts: they start off, unless the link says which layers it wants.
-      if (!initial.layersOff && !initial.layers) for (const k of ['hiking', 'bike', 'piste']) {
-        const box = $('trail-menu').querySelector<HTMLInputElement>(`[data-layer="${k}"] input`);
-        if (box?.checked && !box.closest('label')!.hidden) box.click();
-      }
-      (window as unknown as { __town: Record<string, unknown> }).__town.friends = { // tests
-        segments: (): number => layer.segments.length,
-        drawn: (): number => layer.group.children.reduce((n, m) => n + (m as unknown as { geometry: { instanceCount: number } }).geometry.instanceCount, 0),
-        visible: (): boolean => layer.group.visible,
+      const { outside } = await import('./friends-data');
+      const layer = new mod.FriendsLayer();
+      // The first scene with lines brings the layer and its menu rows.
+      const show = (group: Parameters<typeof scene.add>[0]): void => {
+        scene.add(group);
+        requestRender();
+        if (friends) return;
+        friends = layer;
+        layer.menu($('trail-menu').querySelector('[data-key="winter"]')!.previousElementSibling!, requestRender);
+        // The marks and the graded trails use the same colours as the counts: they start off, unless the link says which layers it wants.
+        if (!initial.layersOff && !initial.layers) for (const k of ['hiking', 'bike', 'piste']) {
+          const box = $('trail-menu').querySelector<HTMLInputElement>(`[data-layer="${k}"] input`);
+          if (box?.checked && !box.closest('label')!.hidden) box.click();
+        }
+        (window as unknown as { __town: Record<string, unknown> }).__town.friends = { // tests
+          segments: (): number => layer.parts.reduce((n, p) => n + p.segments.length, 0),
+          drawn: (): number => layer.parts.reduce((n, p) => n + p.group.children.reduce((k, m) => k + (m as unknown as { geometry: { instanceCount: number } }).geometry.instanceCount, 0), 0),
+          visible: (): boolean => layer.on,
+          scenes: (): number => layer.parts.length,
+        };
       };
-      requestRender();
-    }, () => console.debug('friends: layer not available'));
+      // A joined area scene brings its own file, when it loads. Its lines stop at the box of the open scene.
+      neighbourJoined = (n) => {
+        if (!n.manifest.files.routes) return;
+        void mod.loadSegments(url(n.id), key, n.id).then((segments) => {
+          if (segments) show(layer.add(outside(segments, boxOf(m.size_m, -n.offset[0], -n.offset[2])), n.offset, n.ground));
+        });
+      };
+      neighbours.forEach(neighbourJoined);
+      const segments = await mod.loadSegments(url(townId), key, townId);
+      if (segments) show(layer.add(segments));
+    }).catch(() => console.debug('friends: layer not available'));
   }
 }
 

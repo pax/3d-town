@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classOf, countOf, unpack } from '../src/friends-data';
+import { classOf, countOf, outside, unpack } from '../src/friends-data';
 import { decodeHash, encodeHash, readKey, withKey } from '../src/hash';
 // @ts-expect-error: a plain Node script without types
 import { pack } from '../scripts/friends-pack.mjs';
@@ -28,6 +28,21 @@ describe('friends file', () => {
     expect(countOf({ run: 3, ride: 5 }, new Set(['run', 'ride', 'ski']))).toBe(8);
     expect(countOf({ run: 3, ride: 5 }, new Set(['ski']))).toBe(0);
     expect([0, 1, 2, 3, 6, 13, 31, 500].map(classOf)).toEqual([-1, 0, 0, 1, 2, 3, 4, 4]);
+  });
+});
+
+describe('lines of a joined scene (brief 152)', () => {
+  const cut = (xyz: number[]): number[][] => outside([{ n: { run: 2 }, xyz }], [-10, -10, 10, 10]).map((s) => s.xyz);
+  it('stops at the box of the open scene, with the height of the cut step', () => {
+    expect(cut([0, 0, -30, 0, 20, 10])).toEqual([[0, 0, -30, 0, 10, -10]]); // goes in and stays
+    expect(cut([0, 5, 0, 30, 5, 0])).toEqual([[10, 5, 0, 30, 5, 0]]); // comes out
+    expect(cut([-30, 0, 0, 30, 6, 0])).toEqual([[-30, 0, 0, -10, 2, 0], [10, 4, 0, 30, 6, 0]]); // crosses in one step
+  });
+  it('keeps a line outside as it is, drops a line inside, and splits a line that leaves and returns', () => {
+    const out = [20, 1, 0, 30, 2, 0, 40, 3, 0];
+    expect(cut(out)).toEqual([out]);
+    expect(cut([0, 0, 0, 5, 0, 5])).toEqual([]);
+    expect(cut([20, 0, 0, 0, 0, 0, 0, 0, 20])).toEqual([[20, 0, 0, 10, 0, 0], [0, 0, 10, 0, 0, 20]]);
   });
 });
 

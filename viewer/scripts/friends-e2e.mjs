@@ -1,5 +1,6 @@
 // End-to-end checks of the friends layer (brief 108) on the committed fixtures, with synthetic segments and a random key.
 // The encrypted file is served by request routing: nothing is written to public/friends. Env: PORT.
+// The joined view (brief 152): a second scene is `fixture-area` again, moved 300 m to the east, so the two scenes overlap by 60 m.
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,6 +16,15 @@ const counts = [{ run: 20, ride: 20 }, { hike: 4 }, { ski: 2 }];
 const segments = lines.slice(0, 3).map(([, l], i) => ({ n: counts[i], xyz: l.xyz }));
 const bin = pack(JSON.stringify({ schema: 1, segments }), key, scene);
 
+const east = 'fixture-area-east';
+const SHIFT_M = 300;
+const eastSegments = [{ n: { other: 40 }, xyz: lines[0][1].xyz }, { n: { run: 8 }, xyz: lines[1][1].xyz }];
+const eastBin = pack(JSON.stringify({ schema: 1, segments: eastSegments }), key, east);
+const sceneDir = join(viewerDir, 'public', 'towns', scene);
+const eastManifest = JSON.parse(readFileSync(join(sceneDir, 'manifest.json'), 'utf8'));
+Object.assign(eastManifest, { id: east, name: 'Zona test est' });
+eastManifest.origin.east += SHIFT_M;
+
 const { server, url } = await startServer(Number(process.env.PORT ?? 5231));
 const browser = await launch();
 let failures = 0;
@@ -25,11 +35,12 @@ const check = (name, ok, detail = '') => {
 const index = [{ id: scene, name: 'Zona test', kind: 'area', related: ['fixture'] }, { id: 'fixture', name: 'Oraș test' }];
 
 /** A view with a record of the requests and of the console. `serve`: the handler of the friends file. */
-async function open(hash, serve = (r) => r.fulfill({ body: bin, contentType: 'application/octet-stream' })) {
+async function open(hash, serve = (r) => r.fulfill({ body: bin, contentType: 'application/octet-stream' }), list = index, routes = async () => {}) {
   const requests = [];
   const logs = [];
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
-  await context.route('**/towns/index.json', (r) => r.fulfill({ json: index }));
+  await context.route('**/towns/index.json', (r) => r.fulfill({ json: list }));
+  await routes(context);
   await context.route('**/friends/*.bin', serve);
   const page = await context.newPage();
   page.on('request', (r) => requests.push({ url: r.url().split('#')[0], headers: r.headers() }));
@@ -48,6 +59,23 @@ const loaded = async (page) => {
 const picture = async (page) => (await page.locator('#view').screenshot()).toString('base64');
 const hasH = (page) => page.url().includes(`h=${h}`);
 const errorsOf = (v) => v.logs.filter((l) => l.type === 'error').map((l) => l.text);
+
+const joinedIndex = [{ id: scene, name: 'Zona test', kind: 'area', joins: [east] }, { id: east, name: 'Zona test est', kind: 'area' }];
+
+/** The joined view. `gate`: the friends file of the neighbour waits for it. */
+async function openJoined(hash, gate = Promise.resolve()) {
+  const serve = async (r) => {
+    const isEast = r.request().url().includes(`${east}.bin`);
+    if (isEast) await gate;
+    await r.fulfill({ body: isEast ? eastBin : bin, contentType: 'application/octet-stream' });
+  };
+  return open(hash, serve, joinedIndex, async (context) => {
+    await context.route(`**/towns/${east}/**`, (r) => {
+      const path = new URL(r.request().url()).pathname.split(`/towns/${east}/`)[1];
+      return path === 'manifest.json' ? r.fulfill({ json: eastManifest }) : r.fulfill({ path: join(sceneDir, path) });
+    });
+  });
+}
 
 try {
   // 1. Without the key: no request and no trace.
@@ -112,17 +140,16 @@ try {
     };
     const inScene = (id) => `window.__town && document.getElementById('loading').hidden && location.hash.includes('t=${id}&') && document.getElementById('town-btn').classList.contains('has-menu')`;
     await page.click('#town-btn');
-    await reloaded(() => page.click('#town-menu [data-related="fixture"]'), inScene('fixture'));
+    await reloaded(() => page.click('#town-menu .atlas a[data-town="fixture"]'), inScene('fixture'));
     await settle(page);
     check('related scene: h stays', hasH(page));
     await page.click('#town-btn');
-    await reloaded(() => page.click(`#town-menu [data-town="${scene}"]`), inScene(scene));
+    await reloaded(() => page.click(`#town-menu .atlas a[data-town="${scene}"]`), inScene(scene));
     await loaded(page);
     check('town menu: h stays and the layer loads', hasH(page));
-    await page.click('#town-btn');
-    await reloaded(() => page.click('#town-all'), () => document.querySelector('#landing-list a[data-town]') !== null);
+    await reloaded(() => page.evaluate(() => { location.hash = ''; }), () => document.querySelector('.atlas a[data-town]') !== null);
     check('index of towns: h stays in the address', hasH(page));
-    await reloaded(() => page.click(`#landing-list a[data-town="${scene}"]`), () => !!window.__town?.friends);
+    await reloaded(() => page.click(`.atlas a[data-town="${scene}"]:visible`), () => !!window.__town?.friends);
     check('index card: h stays and the layer loads', hasH(page));
     check('key: no console errors', errorsOf(v).length === 0, errorsOf(v).join(' | '));
     await v.context.close();
@@ -147,6 +174,50 @@ try {
     check(`${name}: one console.debug`, debug.length === 1 && debug[0].type === 'debug', JSON.stringify(debug));
     const errors = errorsOf(v).filter((e) => !/Failed to load resource.*404/.test(e)); // the browser writes its own line for a 404
     check(`${name}: no console errors`, errors.length === 0, errors.join(' | '));
+    await v.context.close();
+  }
+
+  // 4. The joined view (brief 152).
+  {
+    const v = await openJoined(`#t=${scene}`);
+    await v.page.waitForFunction(() => window.__town.join.idle, null, { timeout: 60000 });
+    await settle(v.page);
+    check('joined, no key: no request for a friends file or module', friendsRequests(v) === 0 && !v.requests.some((r) => /\/src\/friends(\.ts|-data)/.test(r.url)));
+    await v.context.close();
+  }
+  {
+    let release;
+    const v = await openJoined(`#t=${scene}&h=${h}`, new Promise((r) => (release = r)));
+    await loaded(v.page);
+    const { page } = v;
+    const drawn = () => page.evaluate(() => window.__town.friends.drawn());
+    const types = () => page.$$eval('#friends-box [data-type]', (e) => e.map((x) => x.dataset.type).join());
+    await page.click('#btn-layers');
+    await settle(page);
+    check('joined: before the neighbour file, one scene and its types', (await page.evaluate(() => window.__town.friends.scenes())) === 1 && (await types()) === 'run,ride,hike,ski', await types());
+    await page.uncheck('#friends-box [data-type="run"] input');
+    const openOnly = await drawn();
+    release();
+    await page.waitForFunction(() => window.__town.friends.scenes() === 2 && window.__town.join.idle, null, { timeout: 60000 });
+    await settle(page);
+    check('joined: the neighbour brings its lines later, one row and one legend', (await drawn()) > openOnly && (await page.$$('[data-key="friends"]')).length === 1 && (await page.$$('#friends-legend')).length === 1, `${openOnly} -> ${await drawn()}`);
+    check('joined: a new type of the neighbour gets its switch, a switch keeps its state', (await types()) === 'run,ride,hike,ski,other' && !(await page.isChecked('#friends-box [data-type="run"] input')), await types());
+    await page.check('#friends-box [data-type="run"] input');
+    const all = await drawn();
+    const steps = (s) => s.reduce((n, x) => n + x.xyz.length / 3 - 1, 0);
+    check('joined: the lines of the neighbour stop at the box of the open scene', all > steps(segments) && all < steps(segments) + steps(eastSegments), `${steps(segments)} + ${steps(eastSegments)} -> ${all}`);
+    await page.uncheck('#friends-box [data-type="other"] input');
+    check('joined: a switch acts on both scenes', (await drawn()) < all);
+    await page.check('#friends-box [data-type="other"] input');
+    await page.uncheck('[data-key="friends"] input');
+    await settle(page);
+    const off = await picture(page);
+    await page.check('[data-key="friends"] input');
+    await settle(page);
+    check('joined: the row hides and shows the layer', (await picture(page)) !== off);
+    check('joined: one request for each scene', friendsRequests(v) === 2);
+    check('joined: no console errors', errorsOf(v).length === 0, errorsOf(v).join(' | '));
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
     await v.context.close();
   }
 } finally {
