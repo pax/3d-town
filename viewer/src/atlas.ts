@@ -95,14 +95,15 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
     .flatMap((p) => { const at = placeAt(p.key); return at && inRomania(at) ? [{ ...p, icon: ICON(p.key), lon: at[0], lat: at[1], rank: rank.get(p.key) ?? 999, note: '', current: p.key === here }] : []; });
   find.type = 'search';
   find.className = 'find';
-  find.placeholder = 'Caută un loc';
+  find.placeholder = 'Caută';
   find.setAttribute('aria-label', 'Caută un loc');
   const journal = document.createElement('a'); // what is new; the credit line at the end of the page has the same link
   journal.className = 'journal';
+  const nav = document.createElement('nav'); // one row: special projects | changelog | search
   journal.href = 'jurnal/';
-  journal.textContent = 'Jurnal';
+  journal.textContent = 'Changelog';
   const special = document.createElement('a'); // the monument pages (scene/)
-  special.className = 'journal special';
+  special.className = 'special';
   special.href = townsRoot.replace(/towns\/$/, 'scene/');
   special.textContent = 'Proiecte speciale';
   // The filter hides the cards and dims the pins that do not match. The map stays; Enter opens the first card.
@@ -129,7 +130,8 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   });
   buildCountry(map, pins, () => {
     const typing = document.activeElement === find;
-    map.append(find, journal, special);
+    nav.append(special, journal, find);
+    map.append(nav);
     if (typing) find.focus({ preventScroll: true });
     mark();
   });
