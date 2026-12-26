@@ -25,6 +25,8 @@ const SHORT: Record<string, string> = {
 export const MONUMENT_AT: Record<string, [number, number]> = { 'm:castelul-bran': [25.3672, 45.5149] };
 
 export const placeName = (id: string, name: string): string => NAMES[id] ?? name;
+/** The name of a link under "în apropiere": the short name of a detailed scene ("Cetatea") says nothing there, so it is the full one. */
+export const nearName = (id: string, name: string): string => (id === 'm:biertan' ? 'Biserica din Biertan' : id.startsWith('m:') && id !== 'm:tampa' ? name : shortName(id, name));
 export const shortName = (id: string, name: string): string => SHORT[id] ?? placeName(id, name);
 
 /** The wide scene of a place (brief 136). For the visitor it is the place itself; its link "Trasee montane" opens it at the view of its card. */
@@ -43,14 +45,14 @@ type At = readonly [number, number];
 /** Kilometres between two points (flat, good for short distances). */
 export const km = (a: At, b: At): number => Math.hypot((a[0] - b[0]) * 111.3 * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), (a[1] - b[1]) * 111.2);
 
-/** The links under the title: the rest of the same place (the place itself first), then up to `max` other places within `far` km, the nearest first. */
+/** The links under the title: the rest of the same place (the place itself first), then up to `max` other places within `far` km, the nearest first. The detailed scenes (`m:`) of a near place follow it (owner, 2026-12-27). */
 export function linksOf(id: string, all: readonly string[], at: (id: string) => At | undefined, max = 3, far = 70): { same: string[]; near: string[] } {
   const has = (x: string): boolean => all.includes(x);
   const head = headOf(id, has) ?? id;
   // the wide scene does not link to the small one (the same place), and it keeps its own link: that link moves the view
   const same = [head, ...partsOf(head, has)].filter((x) => x !== (id === WIDE ? head : id));
   const here = at(id) ?? at(head);
-  const near = here ? all.filter((x) => x !== head && !headOf(x, has) && at(x)).map((x) => [x, km(here, at(x)!)] as const).filter(([, d]) => d <= far).sort((a, b) => a[1] - b[1]).slice(0, max).map(([x]) => x) : [];
+  const near = here ? all.filter((x) => x !== head && !headOf(x, has) && at(x)).map((x) => [x, km(here, at(x)!)] as const).filter(([, d]) => d <= far).sort((a, b) => a[1] - b[1]).slice(0, max).flatMap(([x]) => [x, ...partsOf(x, has).filter((p) => p.startsWith('m:'))]) : [];
   return { same, near };
 }
 

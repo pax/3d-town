@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupPins, toKm } from '../src/country';
 import { PLAN, layout } from '../src/atlas';
-import { headOf, km, linksOf, partsOf } from '../src/places';
+import { headOf, km, linksOf, nearName, partsOf } from '../src/places';
 
 const all = ['brasov', 'brasov-mtb', 'm:tampa', 'rasnov', 'sibiu', 'constanta-port', 'constanta'];
 const has = (x: string): boolean => all.includes(x);
@@ -14,6 +14,10 @@ describe('places', () => {
   it('keeps a part as its own place when the place is not in the list', () => { expect(headOf('m:tampa', () => false)).toBeNull(); });
   it('lists only the parts that exist', () => { expect(partsOf('brasov', has)).toEqual(['m:tampa', 'brasov-mtb']); });
   it('links a part to its place and siblings first, then to the near places', () => { expect(linksOf('brasov-mtb', all, at)).toEqual({ same: ['brasov', 'm:tampa'], near: ['rasnov'] }); });
+  it('puts the detailed scenes of a near place after it', () => {
+    expect(linksOf('rasnov', all, at).near).toEqual(['brasov', 'm:tampa']);
+    expect(nearName('m:cetatea-rasnov', 'Cetatea Râșnov')).toBe('Cetatea Râșnov');
+  });
   it('leaves out places that are far', () => { expect(linksOf('constanta-port', all, at)).toEqual({ same: ['constanta'], near: [] }); });
   it('measures Brașov to Sibiu', () => { expect(km([25.589, 45.642], [24.1518, 45.7967])).toBeCloseTo(113, -1); });
 });

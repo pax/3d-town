@@ -3,7 +3,7 @@ import { FACTS, PROJECTS } from 'virtual:atlas';
 import { factsLine } from './landing';
 import { readProjects } from './projects';
 import { relatedOf, type IndexEntry } from './related';
-import { MONUMENT_AT, headOf, linksOf, partsOf, placeName, shortName } from './places';
+import { MONUMENT_AT, headOf, linksOf, nearName, partsOf, placeName, shortName } from './places';
 import { buildCountry, colourOnHover, type Pin } from './country';
 import { words } from './search';
 
@@ -144,7 +144,7 @@ export const matches = (query: readonly string[], text: string): boolean => { co
 export function sceneLinks(townsRoot: string, towns: IndexEntry[], current: string): { key: string; name: string; href: string; near: boolean }[] {
   const names = new Map([...towns.map((t) => [t.id, t.name] as const), ...readProjects(PROJECTS).map((p) => [`m:${p.id}`, p.name] as const)]);
   const { same, near } = linksOf(current, [...names.keys()], placeAt);
-  const row = (key: string, isNear: boolean) => ({ key, name: shortName(key, names.get(key)!), href: key.startsWith('m:') ? projectHref(townsRoot, key.slice(2)) : `#${sceneHash(key)}`, near: isNear });
+  const row = (key: string, isNear: boolean) => ({ key, name: (isNear ? nearName : shortName)(key, names.get(key)!), href: key.startsWith('m:') ? projectHref(townsRoot, key.slice(2)) : `#${sceneHash(key)}`, near: isNear });
   return [...same.map((k) => row(k, false)), ...near.map((k) => row(k, true))];
 }
 
