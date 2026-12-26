@@ -53,6 +53,7 @@ GROUND_AGREE = 0.5
 GROUND_HOLE_M2 = 100.0       # then the class map is closed like the yard mask (disc 1.5 m) and holes up to this area fill
 GROUND_MIN_M2 = 20.0        # a patch of a class below this area goes
 BUILDING_GROW_M = 0.5       # a crown over the eave stays a crown; the roof edge itself is not ground
+MONUMENT_CLEAR_M = 4.0      # brief 154: no crown centre on a plaza within this distance of a mapped monument or memorial
 
 
 def _parts(g):
@@ -214,9 +215,10 @@ def _simplify(g):
     return s
 
 
-def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out=None):
+def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out=None, plaza_out=None):
     """The work of one town. `masks`: dict of boolean arrays 'building', 'road' (road, square, water), 'mapped' (OSM green and forest),
-    'forest'; 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. `ground_out`: None, or a dict that gets the geometry of each class of GROUND_CLASSES (brief 49; needs `want_green`). Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
+    'forest'; optional 'plaza' (brief 154: the pixels of a square or pedestrian area where a crown may stand, part of 'road') with `plaza_out`, a list
+    that gets the crowns on them: they pass the roof test on both parts (index at least ROOF_INDEX, texture at least ROOF_TEXTURE); 'no_crown' is a geometry (pitches, tracks, pools, fountains, water: brief 46 rule 1), not a mask. `osm_trees`: [(x, y)] local. `ground_out`: None, or a dict that gets the geometry of each class of GROUND_CLASSES (brief 49; needs `want_green`). Return (new_trees [(x, y, r)], green geometry or None, stats dict)."""
     grid = rgb_grid
     veg, lum = vegetation(grid.rgb)
     index, texture = roofness(grid.rgb)
@@ -240,7 +242,8 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out
             ci, ri = int(raw[i][0]), int(raw[i][1])
             if abs(x) >= half - 0.5 or abs(y) >= half - 0.5:
                 continue
-            if masks["building"][ri, ci] or masks["road"][ri, ci] or masks["forest"][ri, ci]:
+            on_plaza = plaza_out is not None and "plaza" in masks and bool(masks["plaza"][ri, ci] and masks["road"][ri, ci])      # both: the outlines of two masks differ by a pixel
+            if masks["building"][ri, ci] or (masks["road"][ri, ci] and not on_plaza) or masks["forest"][ri, ci]:
                 continue
             if len(ot) and (np.hypot(*(ot - [x, y]).T) <= OSM_TREE_NEAR_M).any():
                 continue
@@ -251,11 +254,18 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out
             y0, x0 = max(ri - k, 0), max(ci - k, 0)
             yy, xx = np.mgrid[y0:min(ri + k + 1, veg.shape[0]), x0:min(ci + k + 1, veg.shape[1])]
             disk = np.hypot(yy - ri, xx - ci) <= k
-            if float(index[yy, xx][disk].mean()) < ROOF_INDEX and float(texture[yy, xx][disk].mean()) < ROOF_TEXTURE:
+            green_i, rough = float(index[yy, xx][disk].mean()), float(texture[yy, xx][disk].mean())
+            if on_plaza:        # a wrong crown shows on a bare square: it must pass both parts
+                if green_i >= ROOF_INDEX and rough >= ROOF_TEXTURE:
+                    plaza_out.append((round(float(x), 2), round(float(y), 2), round(float(rad[i]), 1)))
+                continue
+            if green_i < ROOF_INDEX and rough < ROOF_TEXTURE:
                 removed2 += 1
                 continue
             keep.append(i)
         out_trees = [(round(float(local[i][0]), 2), round(float(local[i][1]), 2), round(float(rad[i]), 1)) for i in keep]
+        if plaza_out is not None:
+            stats["trees_plaza"] = len(plaza_out)
         stats["trees_candidates"] = len(out_trees)
         stats["trees_removed_no_crown_zone"], stats["trees_removed_roof"] = removed1, removed2
     green = None
@@ -296,9 +306,9 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out
     return out_trees, green, stats
 
 
-def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees, ground=None):
+def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees, ground=None, plaza_out=None):
     """Run the module for one town. `geoms`: shapely geometries in local metres of 'road' (road, square, main road, water), 'mapped' (OSM
-    green) and 'forest' (OSM wood). Return (new trees, green geometry or None, stats for `manifest.stats.aerial`)."""
+    green) and 'forest' (OSM wood); optional 'plaza' (brief 154: where a crown may stand on a square). Return (new trees, green geometry or None, stats for `manifest.stats.aerial`)."""
     sw = cfg.get("aerial") or {}
     stats0 = cfg.get("_aerial")
     if not stats0:
@@ -309,7 +319,9 @@ def apply(cfg, town_id, e0, n0, half, buildings, geoms, osm_trees, ground=None):
     built = shapely.union_all([b.poly for b in buildings]).buffer(BUILDING_GROW_M) if buildings else shapely.Polygon()
     masks = {"building": grid.raster(built), "road": grid.raster(geoms["road"]), "mapped": grid.raster(geoms["mapped"]),
              "forest": grid.raster(geoms["forest"]), "no_crown": geoms.get("no_crown")}
-    trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")), ground)
+    if geoms.get("plaza") is not None:
+        masks["plaza"] = grid.raster(geoms["plaza"])
+    trees, green, stats = extract(grid, masks, osm_trees, half, bool(sw.get("trees")), bool(sw.get("yard_green")), ground, plaza_out)
     if ground:      # simplified outlines can reach 1 to 2 m over an edge: cut the classes with the mapped surfaces and the buildings
         taken = shapely.union_all([built, geoms["road"], geoms["mapped"], geoms["forest"]])
         for k in ground:
@@ -419,6 +431,7 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
     tint = {} if tint is None else tint
     inside = (lambda x, y: box[0] <= x < box[2] and box[1] <= y < box[3]) if box else (lambda x, y: True)
     trees = [t for t in aerial["trees"] if inside(t[0], t[1])]
+    squares = [t for t in aerial.get("plaza_trees", ()) if inside(t[0], t[1])]     # brief 154: added after the budget choice, so that no other crown or patch changes
     yard = aerial["yard"]
     parts, kinds = [], []
     ground = aerial.get("ground")       # brief 49: None, or {class name: geometry}
@@ -437,7 +450,7 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
 
     st["trees_candidates_in_tiles"] = st.get("trees_candidates_in_tiles", 0) + len(trees)
     st["green_m2_candidates_in_tiles"] = round(st.get("green_m2_candidates_in_tiles", 0.0) + sum(g.area for g, k in zip(parts, kinds) if k == "green"), 1)
-    if not trees and not parts:
+    if not trees and not parts and not squares:
         return
     base = _gz(glb_fn, layers, normals, instances)
     budget = BUDGET_SHARE * base
@@ -484,9 +497,12 @@ def fit_layers(layers, terrain, aerial, glb_fn, box=None, normals=None, instance
                 break
             del keep_g[-max(1, len(keep_g) // 10):]
         used = other + (real if keep_g else 0.0)
-    if keep_t:
-        k = np.array(sorted(keep_t))
-        instances["aerial_trees"] = (*proto, trans[k], scale[k])
+    if keep_t or squares:
+        k = np.array(sorted(keep_t), int)
+        sq_trans, sq_scale = crown_instances(squares, terrain)
+        instances["aerial_trees"] = (*(proto if trees else tree_prototype()), np.concatenate([trans[k], sq_trans]), np.concatenate([scale[k], sq_scale]))
+    if squares:
+        st["trees_plaza_kept"] = st.get("trees_plaza_kept", 0) + len(squares)
     if keep_g:
         tint["png"], tint["box"] = png, tbox
         st["tint_png_bytes"] = st.get("tint_png_bytes", 0) + len(png)

@@ -230,6 +230,8 @@ export const GRAIN_MEAN = [0, 1, 2].map((k) => GRAIN_COVER * (GRAIN.crowns[0]![k
 /** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour.
  * `contours`: 0 or 1 (layer "Curbe de nivel"); `elev`: the height of the scene zero above the sea. */
 export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
+/** Brief 154 (debug): `?orthoplaza=0` keeps the plazas plain; `?orthoplaza=mesh` puts the photo on them in the look "Rețea" too. */
+const PLAZA_PHOTO = new URLSearchParams(globalThis.location?.search ?? '').get('orthoplaza');
 export const LOOK = {
   /** Strength of the contour lines, 0 (off) to 1 (brief T07 part E). */
   contours: { value: 0 },
@@ -241,6 +243,8 @@ export const LOOK = {
   orthoBw: { value: 0 },
   /** Brief 102: the share of the photo on the drawn surfaces (roads, plazas, rails, water, overview surfaces). 1 = the photo is under them too (area scenes always); 0 = they stay drawn and the photo fills the gaps (the default of a town). */
   orthoFlat: { value: 1 },
+  /** Brief 154: 1 = the pedestrian areas and plazas take the photo as the ground round them does, also where `orthoFlat` is 0; 0 in the look "Rețea". The shader knows them by their vertex colour (`PLAZA_COLOUR`). */
+  orthoPlaza: { value: PLAZA_PHOTO === '0' ? 0 : 1 },
   orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
   orthoBox: { value: new Vector4(0, 0, 1, 1) },
   /** Brief 103 (trial): the photo also on flat roofs. `orthoRoof` 1 = on; `orthoLean` = metres of shift in x and z for each metre of roof height (the photo is not a true orthophoto); zero = off. */
@@ -254,6 +258,8 @@ export const LOOK = {
 export const EDGE_FADE_M = 180;
 /** With the photo fully on, the hill shading keeps this share of its strength: the photo has its own shadows. */
 const ORTHO_HILL_SHARE = 0.5;
+/** The colour of the pedestrian areas and plazas (`PALETTE["plaza"]` of the pipeline). */
+const PLAZA_COLOUR = new Color('#d6cdb8');
 /** The tone of the scene edge wall (a flat dark green, before the light): the texture does not stripe it, and the layers do not touch it. */
 const SKIRT_TONE = [0.1, 0.14, 0.09];
 let winterReady = false;
@@ -334,6 +340,8 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
     sh.uniforms.uOrtho = mix;
     sh.uniforms.uOrthoBw = LOOK.orthoBw;
     sh.uniforms.uOrthoFlat = LOOK.orthoFlat;
+    sh.uniforms.uOrthoPlaza = LOOK.orthoPlaza;
+    sh.uniforms.uPlaza = { value: PLAZA_COLOUR };
     sh.uniforms.uOrthoMap = photoOf.map;
     sh.uniforms.uOrthoBox = photoOf.box;
     sh.uniforms.uOrthoPad = photoOf.pad;
@@ -392,7 +400,8 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
         float oin = step(-uOrthoPad, min(ouv.x, ouv.y)) * step(max(ouv.x, ouv.y), 1.0 + uOrthoPad);      // outside the photo (the context ring of a town): the drawn ground
         vec3 photo = texture2D(uOrthoMap, ouv).rgb;
         photo = mix(photo, vec3(dot(photo, vec3(0.299, 0.587, 0.114))), uOrthoBw);
-        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin${mode === 'flat' || mode === 'ovs' ? ' * uOrthoFlat' : ''});
+        ${mode === 'flat' || mode === 'ovs' ? 'float share = max(uOrthoFlat, uOrthoPlaza * (1.0 - step(0.035, distance(diffuseColor.rgb, uPlaza))));' : 'float share = 1.0;'}
+        diffuseColor.rgb = mix(diffuseColor.rgb, photo, uOrtho * oin * share);
       }
       ${grain ? `{
         vec2 gdx = dFdx(vWorld.xz);
@@ -407,7 +416,7 @@ function patchWinter(m: MeshLambertMaterial | MeshBasicMaterial, kind: string, g
       ${contours}`;
     const shade = `vec3 nW = inverseTransformDirection(normal, viewMatrix);
       ${kind === 'terrain' ? `if (nW.y < 0.25) { ${areaScene ? `diffuseColor.rgb = ${v3(SKIRT_TONE)};` : ''} } else {\n${effects}\n}` : effects}`;
-    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoFlat;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform float uOrthoPad;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
+    const pre = `varying float vSnowY;\nvarying vec3 vWorld;\nuniform float uWinter;\nuniform float uSnowBase;\nuniform float uSnowRamp;\nuniform vec3 uPiste;\nuniform float uContours;\nuniform float uElev;\nuniform float uHill;\nuniform float uOrtho;\nuniform float uOrthoBw;\nuniform float uOrthoFlat;\nuniform float uOrthoPlaza;\nuniform vec3 uPlaza;\nuniform sampler2D uOrthoMap;\nuniform vec4 uOrthoBox;\nuniform float uOrthoPad;\nuniform sampler2D uLoaded;\nuniform vec4 uLoadedBox;\n${grain ? GRAIN_GLSL : ''}\n`;
     let fs = `${pre}${sh.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>\n\t${grain === 'cover' ? 'float wooded = diffuseColor.a;\n\t' : ''}${body[mode]!}`);
     if (relief) fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n\t${shade}`);
     sh.fragmentShader = fs;
@@ -1421,6 +1430,7 @@ function dress(town: Town, root: Object3D, done: () => void): void {
 /** Turn a look on. The download, the picking and the shadows do not change. */
 export function setLook(town: Town, look: Look, done: () => void): void {
   town.look = look;
+  LOOK.orthoPlaza.value = PLAZA_PHOTO === '0' || (look === 'mesh' && PLAZA_PHOTO !== 'mesh') ? 0 : 1;
   dress(town, town.root, done);
 }
 

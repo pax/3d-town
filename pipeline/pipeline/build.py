@@ -571,6 +571,11 @@ def _build_town(town_yaml, out_dir, cfg):
         plaza, road = plaza.difference(deck_area), road.difference(deck_area)
     if sea:     # a road or a path drawn over the sea (a pier mapped as a highway) lies under the sea surface: it leaves the ground layers
         plaza, road, green = (g.difference(sea["geom"]) for g in (plaza, road, green))
+    # brief 154: a tree of the photo may stand on a plaza, but not on a carriageway, a track or a monument (the carriageways before the plaza cut)
+    from .aerial_green import MONUMENT_CLEAR_M
+    carriage = [g for g in (road, merged("main_road"), merged("rails"), merged("trams"), water) if not g.is_empty]
+    carriage += [g.buffer(MONUMENT_CLEAR_M) for g in feats["monuments"]]
+    crown_plaza = plaza.difference(shapely.union_all(carriage).buffer(0.5)) if carriage else plaza
     road = road.difference(plaza)
     main_road = merged("main_road").difference(plaza)
     if not deck_area.is_empty:
@@ -579,7 +584,7 @@ def _build_town(town_yaml, out_dir, cfg):
         main_road = main_road.difference(sea["geom"])
     # The sea comes from the coastline, not from a water polygon: without it the tree stage reads dark water as crowns (Constanța, 2026-12-21).
     wet = water if not sea else (sea["geom"] if water is None or water.is_empty else water.union(sea["geom"]))
-    aerial_extra = aerial_green_step(cfg, (cfg.get("aerial") or {}).get("source") or tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"))
+    aerial_extra = aerial_green_step(cfg, (cfg.get("aerial") or {}).get("source") or tid, e0, n0, half_ctx, buildings, feats, plaza, road, main_road, wet, green, merged("forest"), crown_plaza)
     canopy_tint = None
     if canopy_cfg is not None:
         aerial_extra, canopy_tint = canopy_step(cfg, e0, n0, crs, half_ctx, buildings, feats, (road, plaza, main_road, wet))
@@ -719,7 +724,7 @@ def log_trails(data, band_stats, coll):
              100 * b["wooded_m2"] / b["area_m2"] if b["area_m2"] else 0.0, b["trees_removed"], b["trees_before"])
 
 
-def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, main_road, water, green, wood):
+def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, main_road, water, green, wood, crown_plaza):
     """Aerial module 2 (brief 43): trees and yard green from the pinned orthophoto, when `aerial: {trees, yard_green}` is on.
     Return None, or {"trees": [(x, y, crown radius)], "yard": geometry, "stats": dict}: the scene and tile code add them within the gzip budget."""
     sw = cfg.get("aerial") or {}
@@ -730,7 +735,7 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
     from . import aerial_green
     ground = {} if sw.get("ground_tint") else None
     geoms = {"road": unary_union([g for g in (road, plaza, main_road, water) if g is not None and not g.is_empty]),
-             "mapped": green, "forest": wood,
+             "mapped": green, "forest": wood, "plaza": crown_plaza,
              "no_crown": unary_union([g for g in (*feats.get("no_crown", []), water) if g is not None and not g.is_empty])}
     det, osm_trees, stage_cfg = cfg.get("_detail"), feats["trees"], cfg
     if det:      # brief 131: the stage works on a square about (0, 0): move the scene so that the detail centre lies there, and move the result back
@@ -744,12 +749,13 @@ def aerial_green_step(cfg, tid, e0, n0, half, buildings, feats, plaza, road, mai
         if field:
             stage_cfg = {**cfg, "_aerial": {**cfg["_aerial"], "shift_field": {**field, "origin_m": [field["origin_m"][0] - dx, field["origin_m"][1] - dy]}}}
         e0, n0 = e0 + dx, n0 + dy
-    trees, yard, stats = aerial_green.apply(stage_cfg, tid, e0, n0, half, buildings, geoms, osm_trees, ground)
+    plaza_trees = []
+    trees, yard, stats = aerial_green.apply(stage_cfg, tid, e0, n0, half, buildings, geoms, osm_trees, ground, plaza_trees)
     if det:
-        trees = [(round(x + det["dx"], 2), round(y + det["dy"], 2), r) for x, y, r in trees]
+        trees, plaza_trees = ([(round(x + det["dx"], 2), round(y + det["dy"], 2), r) for x, y, r in found] for found in (trees, plaza_trees))
         yard = _shifted(yard, det["dx"], det["dy"])
     cfg["_aerial"]["trees_green"] = stats
-    out = {"trees": trees, "yard": yard, "stats": stats}
+    out = {"trees": trees, "plaza_trees": plaza_trees, "yard": yard, "stats": stats}
     if ground is not None:      # brief 49: the ground classes of the tint, and their area in the manifest (`stats.aerial.ground_tint`)
         out["ground"] = ground
         out["ground_stats"] = cfg["_aerial"]["ground_tint"] = {"unclassified_m2": stats.get("ground_unclassified_m2")}
