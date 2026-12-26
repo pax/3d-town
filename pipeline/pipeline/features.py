@@ -181,13 +181,15 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     With `pistes` (an area scene), a path, footway, steps or track line that carries `piste:type` draws no earth strip: the piste band is its ground (trails.md section 6)."""
     out = {"buildings": [], "parts": [], "plaza": [], "road": [], "main_road": [], "water": [], "green": [], "forest": [], "trees": [],
            "walls": [], "named_roads": [], "points": {}, "lines": {}, "piers": [], "rails": [], "rail_lines": [], "trams": [], "rail_land": [],
-           "bridges": [], "under": [], "road_ways": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "barrier_walls": {}}
+           "bridges": [], "under": [], "road_ways": [], "towers": [], "trail_forest": [], "trail_green": [], "no_crown": [], "monuments": [], "barrier_walls": {}}
     cands = []      # path, footway, track and steps lines on the ground: sorted into trails or plain ways after the loop (brief 29)
     hx, hy = halves(half)
     for oid, tg, geom, src in raw["polys"]:
         b = tg.get("building")
         if tg.get("leisure") in NO_CROWN_LEISURE or tg.get("amenity") == "fountain":     # brief 46: no aerial crown or yard green on it
             out["no_crown"].append(geom)
+        if _monument(tg):
+            out["monuments"].append(geom)
         if tg.get("building:part") and tg["building:part"] != "no":
             out["parts"].append((oid, tg, geom))
         elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon" and wall_polygons and walls_mod.is_thin(geom):
@@ -286,11 +288,18 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     for nid, tg in raw["node_tags"].items():
         if tg.get("amenity") == "fountain" and nid in raw["xy"]:
             out["no_crown"].append(Point(*raw["xy"][nid]).buffer(FOUNTAIN_POINT_M))
+        if _monument(tg) and nid in raw["xy"]:
+            out["monuments"].append(Point(*raw["xy"][nid]))
         if tg.get("natural") == "tree":
             x, y = raw["xy"][nid]
             if abs(x) <= hx and abs(y) <= hy:
                 out["trees"].append((x, y))
     return out
+
+
+def _monument(tg):
+    """Brief 154: a monument, memorial, statue or obelisk: no crown of the photo on a plaza near it."""
+    return tg.get("historic") in ("monument", "memorial") or tg.get("tourism") == "artwork" or tg.get("man_made") == "obelisk"
 
 
 def rail_lines(ln):

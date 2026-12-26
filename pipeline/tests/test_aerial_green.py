@@ -95,6 +95,27 @@ def test_smooth_weakly_green_disc_is_a_roof_not_a_crown():
     assert trees == [] and stats["trees_removed_roof"] == 1
 
 
+def test_crown_on_a_plaza_needs_both_parts_of_the_roof_score():
+    def plaza_crowns(img, plaza):
+        masks = {k: np.zeros(img.shape[:2], bool) for k in ("building", "mapped", "forest")}
+        masks.update(road=np.ones(img.shape[:2], bool), plaza=np.full(img.shape[:2], plaza), no_crown=shapely.Polygon())
+        found = []
+        trees, _, _ = ag.extract(_Grid(img), masks, [], 25.0, True, True, plaza_out=found)
+        assert trees == []                                # a road or a square takes no ordinary crown
+        return found
+
+    rng = np.random.default_rng(3)
+    rough = np.full((100, 100, 3), (160, 165, 160), np.uint8)
+    yy, xx = np.mgrid[:100, :100]
+    disc = np.hypot(yy - 50, xx - 50) <= 8
+    rough[disc] = np.clip(np.array((60, 100, 70)) + rng.integers(-25, 26, (int(disc.sum()), 1)), 0, 255)      # leaf texture
+    assert len(plaza_crowns(rough, True)) == 1
+    assert plaza_crowns(rough, False) == []               # a carriageway
+    weak = rough.copy()
+    weak[disc] = np.clip(np.array((86, 96, 90)) + rng.integers(-25, 26, (int(disc.sum()), 1)), 0, 255)         # weakly green, with texture
+    assert plaza_crowns(weak, True) == []                 # on unmapped ground the same disc stays a crown (the roof test needs both signs)
+    assert len(_extract(weak, shapely.Polygon())[0]) == 1
+
 class _Flat:
     def height(self, x, y):
         return np.full(np.shape(x), 12.3)
