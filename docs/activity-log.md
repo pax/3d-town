@@ -1753,3 +1753,8 @@
 - **Decided:** a reviewed pitched roof wins over all flat rules (Oradea, Sibiu, Hunedoara do not change). No rule for false slabs: each variant also takes real buildings; reviewed lists only. No invented ditch in Arad.
 - **Assumed:** heights of the new models and wings come from photos (10 to 15 %, or 2.5 m); the viewer labels them as reviewed.
 - **Also:** the owner did not find the journal: its only link was in the credit line, more than four screens down. A link "Jurnal" now stands on the map of the start page; the journal has entries for 24 to 26 December. Count for its first line: 50 maps, 276,861 distinct buildings (by source ID).
+
+### 2026-12-26 — Upload: seven new places, six corrected towns, the journal, the viewer (session 3d-worker-2312)
+
+- **Done:** 02:26, on the owner's yes. Towns: biertan, prejmer, saschiz, arad, piatra-neamt, curtea-de-arges, bistrita (new); buzau, sibiu, oradea, craiova, alba-iulia, yogyakarta (replaced). The place list, `jurnal`, then the viewer `0d36e9d`. `main` pushed to `18a1bcc`. A second dry run left 0 files. The login still protects the pages and the data.
+- **Decided:** `brasov-mtb` stays as it is live: the local release holds private tracks.

@@ -97,7 +97,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25, brief 146) Street names stay off roofs and woods; they fade while the camera turns, tilts or zooms.
 - [ ] Waits for owner: turn the street names on by default?
 - [ ] Street names, next: the streets of a joined neighbour scene (no names and no search today); a few names in far views of areas; the time of the choice on a real phone (Mac: 3 to 11 ms).
-- [x] (2026-12-25, briefs 144 and 145) New scenes: Biertan, Prejmer, Saschiz; Arad and Piatra-Neamț. Not uploaded.
+- [x] (2026-12-25, briefs 144 and 145) New scenes: Biertan, Prejmer, Saschiz; Arad and Piatra-Neamț. Uploaded 2026-12-26.
 - [x] (2026-12-26, brief 150) Arad: models of Catedrala Sfânta Treime and the Red Church; `way/222802647` 18 m (weak evidence: one photo and its shadow).
 - [ ] Arad fortress: ditches and ramparts need a finer terrain source or a measured profile (OSM has only the wall lines; the terrain shows a ring of about 5 m). The rest of the 42 % machine outlines is not reviewed.
 - [ ] Piatra-Neamț: the ruins and the gate of the court; the gondola to Cozla. Saschiz: the fortress on the hill (no walls in OSM), better measures of the church and the tower. Prejmer and Biertan: trees inside the walls. Biertan: the first view is at 2.92 of 3 MB.
@@ -129,7 +129,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
 - [x] (2026-12-25, brief 141) Buzău: 2 km, 5,933 buildings, the Palatul Comunal and the old church of the bishopric.
-- [x] (2026-12-26, brief 148) Buzău: ground photo corrected (the live one is stretched by a quarter until the upload), bishopric wings 9 m, flattened ground.
+- [x] (2026-12-26, brief 148) Buzău: ground photo corrected, bishopric wings 9 m, flattened ground.
 - [ ] Buzău, next: a model of the new cathedral (photos of a second side); Piața Dacia stays pale (OSM lacks the beds and the trees); a second photo for the storeys of the bishopric wings.
 - [-] Fill: an automatic rule for high slabs on area, height, shape or address nodes. Reason: each variant also selects real large buildings (report 148).
 - [ ] Fill: review the high flat outlines town by town (report 148 section 6): Bârlad, Baia Mare, Brăila first. Alba Iulia and Oradea are done.
