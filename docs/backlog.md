@@ -93,7 +93,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25, brief 142, contract v2.62) Yogyakarta: 52,502 tree crowns from the Meta/WRI canopy heights (downloaded on the owner's yes).
 - [x] (2026-12-25) Estimate the time for a new scene: `docs/scene-time.md` (a table of real times and a rule of thumb; owner's request). Add a row after each new scene.
 - [x] (2026-12-25, brief 143, contract v2.63) Street names on the maps, a switch in the layers panel, streets in the search.
-- [~] (3d-worker-2312, 2026-12-26, brief-153) A search bar that is always visible (owner, 2026-12-25): show the owner a trial first, because the controls must stay light.
+- [ ] Waits for owner: the search bar that is always visible (brief 153): `?bara=1` under the title (recommended) or `?bara=2` at the bottom centre; choose one, or neither. Hidden for visitors until then.
 - [x] (2026-12-25, brief 146) Street names stay off roofs and woods; they fade while the camera turns, tilts or zooms.
 - [ ] Waits for owner: turn the street names on by default?
 - [ ] Street names, next: the streets of a joined neighbour scene (no names and no search today); a few names in far views of areas; the time of the choice on a real phone (Mac: 3 to 11 ms).
