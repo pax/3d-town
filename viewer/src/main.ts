@@ -821,13 +821,11 @@ async function start(): Promise<void> {
     const card = tool && !tool.hidden ? tool : !$('photocard').hidden ? $('photocard') : $('card');      // the photo card sits over the building card
     const shown = !card.hidden;
     const rect = card.getBoundingClientRect();
-    const field = document.querySelector('#search.bar input'); // brief 153
-    const bar = field && { variant: Number(document.documentElement.dataset.bara), rect: field.getBoundingClientRect() };
     return {
       left: shown && !phoneLayout.matches ? rect.right + 8 : 0,
       right: $('controls').getBoundingClientRect().left - 8,
-      top: Math.max($('town-btn').getBoundingClientRect().bottom, document.getElementById('scene-links')?.getBoundingClientRect().bottom ?? 0, bar?.variant === 1 ? bar.rect.bottom : 0) + 4,
-      bottom: shown && phoneLayout.matches ? rect.top : bar?.variant === 2 ? bar.rect.top : $('credit-line').getBoundingClientRect().top,
+      top: Math.max($('town-btn').getBoundingClientRect().bottom, document.getElementById('scene-links')?.getBoundingClientRect().bottom ?? 0) + 4,
+      bottom: shown && phoneLayout.matches ? rect.top : $('credit-line').getBoundingClientRect().top,
     };
   }
   const inFree = (p: [number, number], f: ReturnType<typeof freeArea>, pad = 0): boolean => p[0] >= f.left + pad && p[0] <= f.right - pad && p[1] >= f.top + pad && p[1] <= f.bottom - pad;
@@ -2007,9 +2005,7 @@ async function start(): Promise<void> {
       return [g.x0, g.z0, g.x1, g.z1];
     },
     // a change reloads the page: an open card, window or menu would be lost
-    blocked: () => state.selected !== null || !!state.route || !!placer || ['pincard', 'photocard', 'panel', 'town-menu', 'layers', 'display', 'trail-list'].some((id) => document.getElementById(id)?.hidden === false)
-      // the search field of the bar (brief 153) is always there: it counts only while the visitor uses it
-      || !!document.querySelector('#search:not([hidden]):not(.bar), #search.bar:focus-within'),
+    blocked: () => state.selected !== null || !!state.route || !!placer || ['pincard', 'photocard', 'panel', 'town-menu', 'layers', 'display', 'trail-list', 'search'].some((id) => document.getElementById(id)?.hidden === false),
     renderNow: () => {
       joined?.frame();
       renderer.render(scene, cam.camera);
