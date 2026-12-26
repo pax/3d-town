@@ -608,7 +608,7 @@ catedrala_inaltarea_tm:
 
 prefectura_tm:
   model: composed
-  name: Palatul Prefecturii (Prefektúra)
+  name: Palatul Prefecturii
   outline: relation/1128670
   frame_part: relation/1128670
   suppress: [relation/1128670]

@@ -13,6 +13,7 @@ thumb_camera: {bearing: 30, tilt: 45, zoom: 4.0, cx: 737, cz: -5}   # brief 128:
 views:
   - {id: cetatea, name: "Cetatea de Scaun", bearing: 30, tilt: 45, zoom: 5.0, cx: 737, cz: 0}
   - {id: piata, name: "Piața 22 Decembrie", bearing: 0, tilt: 45, zoom: 3.0, cx: -60, cz: 30}
+  - {id: palat-administrativ, name: "Palatul Administrativ", bearing: 295, tilt: 45, zoom: 6.0, cx: -137, cz: 206}
   - {id: sf-ioan, name: "Sf. Ioan cel Nou", bearing: 0, tilt: 45, zoom: 5.0, cx: 186, cz: 379}
   - {id: mirauti, name: "Mirăuți", bearing: 20, tilt: 45, zoom: 5.0, cx: 462, cz: -199}
   - {id: catedrala, name: "Catedrala", bearing: 0, tilt: 45, zoom: 4.0, cx: -846, cz: -209}
