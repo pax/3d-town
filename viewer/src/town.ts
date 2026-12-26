@@ -230,7 +230,7 @@ export const GRAIN_MEAN = [0, 1, 2].map((k) => GRAIN_COVER * (GRAIN.crowns[0]![k
 /** Uniforms shared by every patched material. `amount` is 0 (summer) or 1 (winter). The snow line is a scene height: ground below it keeps part of its colour.
  * `contours`: 0 or 1 (layer "Curbe de nivel"); `elev`: the height of the scene zero above the sea. */
 export const WINTER = { amount: { value: 0 }, base: { value: 0 }, ramp: { value: 150 }, piste: { value: new Color('#84a070') } };
-/** Brief 154 (debug): `?orthoplaza=0` keeps the plazas plain; `?orthoplaza=mesh` puts the photo on them in the look "Rețea" too. */
+/** Brief 154 (debug): `?orthoplaza=0` keeps the plazas plain. */
 const PLAZA_PHOTO = new URLSearchParams(globalThis.location?.search ?? '').get('orthoplaza');
 export const LOOK = {
   /** Strength of the contour lines, 0 (off) to 1 (brief T07 part E). */
@@ -243,7 +243,7 @@ export const LOOK = {
   orthoBw: { value: 0 },
   /** Brief 102: the share of the photo on the drawn surfaces (roads, plazas, rails, water, overview surfaces). 1 = the photo is under them too (area scenes always); 0 = they stay drawn and the photo fills the gaps (the default of a town). */
   orthoFlat: { value: 1 },
-  /** Brief 154: 1 = the pedestrian areas and plazas take the photo as the ground round them does, also where `orthoFlat` is 0; 0 in the look "Rețea". The shader knows them by their vertex colour (`PLAZA_COLOUR`). */
+  /** Brief 154: 1 = the pedestrian areas and plazas take the photo as the ground round them does, also where `orthoFlat` is 0. The shader knows them by their vertex colour (`PLAZA_COLOUR`). */
   orthoPlaza: { value: PLAZA_PHOTO === '0' ? 0 : 1 },
   orthoMap: { value: new DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1) as Texture },
   orthoBox: { value: new Vector4(0, 0, 1, 1) },
@@ -1430,7 +1430,6 @@ function dress(town: Town, root: Object3D, done: () => void): void {
 /** Turn a look on. The download, the picking and the shadows do not change. */
 export function setLook(town: Town, look: Look, done: () => void): void {
   town.look = look;
-  LOOK.orthoPlaza.value = PLAZA_PHOTO === '0' || (look === 'mesh' && PLAZA_PHOTO !== 'mesh') ? 0 : 1;
   dress(town, town.root, done);
 }
 
