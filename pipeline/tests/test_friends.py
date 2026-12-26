@@ -2,6 +2,7 @@
 Synthetic data only; no build, no network."""
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -110,6 +111,28 @@ def test_deploy_refuses_a_wrong_file(tmp_path, name, data):
     r = deploy(tmp_path, "--friends", "--go")
     assert r.returncode != 0 and "CHECK FAILED" in r.stderr
     assert not (tmp_path / "host/friends").exists()
+
+
+def test_the_three_lists_of_scenes_are_equal():
+    pack = (REPO / "viewer/scripts/friends-pack.mjs").read_text()
+    deploy_sh = (REPO / "scripts/deploy.sh").read_text()
+    js = re.findall(r"'([a-z-]+)'", re.search(r"SCENES = \[(.*?)\]", pack).group(1))
+    sh = re.findall(r"([a-z-]+)\.bin", re.search(r"^ +(brasov-mtb\.bin\|.*)\) ;;$", deploy_sh, re.M).group(1))
+    assert js == sh == list(friends.SCENES)
+    assert {"bucegi", "bucegi-sud", "bucegi-nord"} <= set(js) and "brasov" not in js
+
+
+@pytest.mark.parametrize("scene", ["bucegi-sud", "bucegi-nord"])
+def test_the_halves_of_the_wide_bucegi_run_and_deploy(tmp_path, monkeypatch, scene):
+    monkeypatch.setattr(friends, "load_terrain_of", lambda *a: (FWD, E0, N0, HALF, terrain()))
+    a = geojson(tmp_path / "a.geojson", [[(0.0, 0.0), (50.0, 0.0)]], [{"run": 2}], area=scene)
+    assert friends.run(REPO / f"towns/{scene}/town.yaml", [a], tmp_path / "plain").name == f"{scene}.json"
+    f = tmp_path / "friends"
+    f.mkdir()
+    (f / f"{scene}.bin").write_bytes(b"F3DT\x01" + bytes(40))
+    r = deploy(tmp_path, "--friends", "--go")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / f"host/friends/{scene}.bin").exists()
 
 
 def test_deploy_with_the_flag_sends_the_bin_files(tmp_path):

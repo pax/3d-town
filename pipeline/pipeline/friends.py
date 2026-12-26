@@ -16,7 +16,8 @@ from .tracks import DENSIFY_M, MIN_PIECE_M, load_terrain_of
 
 log = logging.getLogger("pipeline")
 
-SCENES = ("brasov-mtb", "poiana-brasov", "mamaia", "piatra-craiului", "bucegi", "fagaras-mountains")   # never `brasov`
+SCENES = ("brasov-mtb", "poiana-brasov", "mamaia", "piatra-craiului", "bucegi", "bucegi-sud", "bucegi-nord",
+          "fagaras-mountains")   # never `brasov`
 TYPES = ("run", "ride", "hike", "ski", "other")
 
 
