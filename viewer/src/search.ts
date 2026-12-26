@@ -345,7 +345,7 @@ export function createSearch(o: Opts) {
     new ResizeObserver(() => document.documentElement.style.setProperty('--title-bottom', `${Math.round(title.getBoundingClientRect().bottom)}px`)).observe(title);
   }
 
-  btn.addEventListener('click', () => (box.hidden ? open() : close()));
+  btn.addEventListener('click', () => (bar || box.hidden ? open() : close())); // the bar hides the button; joined.ts still clicks it (brief 153)
   input.addEventListener('input', () => {
     const t = performance.now();
     render();
@@ -368,6 +368,7 @@ export function createSearch(o: Opts) {
     if (ev.key !== '/' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const t = ev.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (bar && document.getElementById('panel')?.hidden === false) return; // the field lies under the information page
     ev.preventDefault();
     open();
   });

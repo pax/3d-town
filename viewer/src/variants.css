@@ -232,3 +232,7 @@ html[data-bara="2"] #toast { bottom: calc(var(--credit-h, 26px) + 58px); }
 /* a narrow window: the field moves away from the legend and from an open card, both on the left */
 @media (max-width: 899px) { html[data-bara="2"] body:has(#legend:not([hidden])) #search.bar { left: calc(50% + 70px); } }
 @media (max-width: 1080px) { html[data-bara="2"] body:has(#card:not([hidden]), #route-card:not([hidden]), #pincard:not([hidden]), #photocard:not([hidden])) #search.bar { left: calc(50% + 140px); width: min(320px, calc(100vw - 480px)); } }
+/* the layer menu and the trail list are on the right: line 2 stays in the free part, and goes away if there is none */
+@media (max-width: 1120px) { html[data-bara="2"] body:has(#layers:not([hidden])) #search.bar { left: calc(50% - 200px); width: min(320px, calc(100vw - 420px)); } }
+html[data-bara="2"] body:has(#trail-list:not([hidden])) #search.bar { left: calc(50% - 355px); width: min(320px, calc(100vw - 730px)); }
+@media (max-width: 960px) { html[data-bara="2"] body:has(#trail-list:not([hidden])) #search.bar { visibility: hidden; } }
