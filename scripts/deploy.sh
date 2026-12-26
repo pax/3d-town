@@ -175,14 +175,14 @@ PY
 fi
 
 if [ "$FRIENDS" = 1 ]; then
-  # Friends layer (contract v2.44): only encrypted files of the six scenes go out. Any other file in the folder stops the upload.
+  # Friends layer (contract v2.44): only encrypted files of the friends scenes go out. Any other file in the folder stops the upload.
   [ -d "$FRIENDS_DIR" ] || fail "no friends folder: $FRIENDS_DIR"
   FRIENDS_FILES=()
   while IFS= read -r f; do
     name="$(basename "$f")"
     case "$name" in
       .DS_Store) continue ;;
-      brasov-mtb.bin|poiana-brasov.bin|mamaia.bin|piatra-craiului.bin|bucegi.bin|fagaras-mountains.bin) ;;
+      brasov-mtb.bin|poiana-brasov.bin|mamaia.bin|piatra-craiului.bin|bucegi.bin|bucegi-sud.bin|bucegi-nord.bin|fagaras-mountains.bin) ;;
       *) fail "friends/$name is not an encrypted file of a friends scene." ;;
     esac
     { [ -f "$f" ] && [ ! -L "$f" ] && [ "$(head -c 4 "$f")" = "F3DT" ]; } || fail "friends/$name is not an encrypted file (no F3DT header)."

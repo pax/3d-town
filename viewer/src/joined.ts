@@ -171,6 +171,15 @@ export function removeStill(ms = 220): void {
   setTimeout(() => el.remove(), ms);
 }
 
+/** A loaded neighbour: what a layer of its own needs. */
+export interface JoinedScene {
+  id: string;
+  manifest: Manifest;
+  /** Where its zero lies in the open scene. */
+  offset: [number, number, number];
+  ground: Mesh[];
+}
+
 export interface JoinedDeps {
   root: string;
   id: string;
@@ -193,6 +202,8 @@ export interface JoinedDeps {
   freeArea: () => { left: number; top: number; right: number; bottom: number };
   /** A tile of a neighbour has joined or left the scene. */
   tilesChanged: () => void;
+  /** The overview of a neighbour has joined the scene (brief 152). */
+  neighbourLoaded?: (n: JoinedScene) => void;
   /** The tile plan is out of date: a neighbour can load tiles now. */
   replan: () => void;
   /** The aerial switches of the open scene: the tiles of a neighbour follow them. */
@@ -295,6 +306,7 @@ export function createJoined(dep: JoinedDeps) {
       o.scene = n;
       o.state = 'ready';
       widen(o);
+      dep.neighbourLoaded?.({ id: o.id, manifest: o.manifest, offset: o.offset, ground: n.ground });
       pills();
       if (n.tiles) {
         n.tiles.onLoad = n.tiles.onUnload = dep.tilesChanged;

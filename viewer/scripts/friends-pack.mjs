@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
 
-export const SCENES = ['brasov-mtb', 'poiana-brasov', 'mamaia', 'piatra-craiului', 'bucegi', 'fagaras-mountains'];
+export const SCENES = ['brasov-mtb', 'poiana-brasov', 'mamaia', 'piatra-craiului', 'bucegi', 'bucegi-sud', 'bucegi-nord', 'fagaras-mountains'];
 
 /** The encrypted file of one scene. `key`: 32 bytes. */
 export function pack(json, key, scene) {
