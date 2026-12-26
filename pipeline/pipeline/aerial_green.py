@@ -242,7 +242,7 @@ def extract(rgb_grid, masks, osm_trees, half, want_trees, want_green, ground_out
             ci, ri = int(raw[i][0]), int(raw[i][1])
             if abs(x) >= half - 0.5 or abs(y) >= half - 0.5:
                 continue
-            on_plaza = plaza_out is not None and "plaza" in masks and bool(masks["plaza"][ri, ci])
+            on_plaza = plaza_out is not None and "plaza" in masks and bool(masks["plaza"][ri, ci] and masks["road"][ri, ci])      # both: the outlines of two masks differ by a pixel
             if masks["building"][ri, ci] or (masks["road"][ri, ci] and not on_plaza) or masks["forest"][ri, ci]:
                 continue
             if len(ot) and (np.hypot(*(ot - [x, y]).T) <= OSM_TREE_NEAR_M).any():

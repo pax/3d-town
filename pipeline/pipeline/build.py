@@ -575,7 +575,7 @@ def _build_town(town_yaml, out_dir, cfg):
     from .aerial_green import MONUMENT_CLEAR_M
     carriage = [g for g in (road, merged("main_road"), merged("rails"), merged("trams"), water) if not g.is_empty]
     carriage += [g.buffer(MONUMENT_CLEAR_M) for g in feats["monuments"]]
-    crown_plaza = plaza.difference(shapely.union_all(carriage)) if carriage else plaza
+    crown_plaza = plaza.difference(shapely.union_all(carriage).buffer(0.5)) if carriage else plaza
     road = road.difference(plaza)
     main_road = merged("main_road").difference(plaza)
     if not deck_area.is_empty:
