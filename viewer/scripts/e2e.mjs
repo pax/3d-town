@@ -208,7 +208,13 @@ try {
     await page.click('#btn-look');
     await settle(page);
     const c = await look();
-    check('the names of the looks show beside the button', await page.isVisible('#look-names [data-look=normal][aria-pressed=true]') || (await page.hover('#btn-look'), await page.isVisible('#look-names [data-look=normal][aria-pressed=true]')));
+    check('the names of the looks show beside the button', await (async () => {
+      const name = page.locator('#look-names [data-look=normal][aria-pressed=true]');
+      if (await name.isVisible()) return true;
+      await page.mouse.move(400, 400); // the names go after a while: on a busy machine the pointer must come in again
+      await page.hover('#btn-look');
+      return name.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+    })());
     check('and back to normal', c.look === 'normal' && !/&m=/.test(c.hash) && errors.length === 0, JSON.stringify(c) + errors.join(' '));
     await context.close();
   }
