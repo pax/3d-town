@@ -1808,3 +1808,9 @@
 - **Hard:** the e2e check of the look names failed only on a busy Mac: the names go away after a while. It now moves the pointer in again and waits.
 - **Decided:** the removed sports court in Baia Mare stays removed, although it moves the photo fit by 0.25 m and changes about 800 records a little; the pictures show no difference.
 - **Not checked:** one reader judged the outlines; 7 m can be low for houses with an attic.
+
+### 2026-12-26 — Upload: three towns, the friends layer, detailed scenes among the near places (session 3d-worker-2312)
+
+- **Done:** 23:28, on the owner's yes. Towns barlad, baia-mare, braila; `friends/bucegi-sud.bin` and `friends/bucegi-nord.bin` (the other six files did not change); the viewer `96b7e69`. A second dry run left 0 files; the friends files are equal by checksum; the site and the files need the login.
+- **Done:** the links under the title now name the detailed scenes of the near places after each place, for example "Râșnov · Cetatea Râșnov" (owner's request). On a phone the row scrolls sideways.
+- **Decided:** full names there, because "Cetatea" says nothing outside its own town.

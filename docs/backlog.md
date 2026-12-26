@@ -88,7 +88,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25) Past the edge of `brasov` the visitor sees empty ground for 3 to 4 s at 10 Mbit/s. Show the message "Se încarcă scena…" during that wait.
 - [x] (2026-12-25) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138): 24 models. They wait for the upload.
 - [x] (2026-12-25) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu, as two joined scenes (`bucegi-sud`, `bucegi-nord`). The small scene `bucegi` stays for links with the friends layer.
-- [ ] Waits for owner: the friends layer for `bucegi-sud` and `bucegi-nord` is built and merged (brief 152), not uploaded. Before the upload the owner looks at the list of repeated start places that no zone hides (`clusters-outside.geojson` in the private folder `friends/v3` of gis-toolbench). Then `scripts/deploy.sh --friends`.
+- [x] (2026-12-26, brief 152) The friends layer for `bucegi-sud` and `bucegi-nord`: uploaded on the owner's yes; the owner looked at the list of start places and accepted it.
 - [x] (2026-12-25) Briefs 135 and 139: Yogyakarta, 3.5 × 7.5 km, 92,760 buildings, seven landmark models, names of sights and quarters (contract v2.60).
 - [x] (2026-12-25, brief 142, contract v2.62) Yogyakarta: 52,502 tree crowns from the Meta/WRI canopy heights (downloaded on the owner's yes).
 - [x] (2026-12-25) Estimate the time for a new scene: `docs/scene-time.md` (a table of real times and a rule of thumb; owner's request). Add a row after each new scene.
