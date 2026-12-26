@@ -88,12 +88,12 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-25) Past the edge of `brasov` the visitor sees empty ground for 3 to 4 s at 10 Mbit/s. Show the message "Se încarcă scena…" during that wait.
 - [x] (2026-12-25) Landmarks for Cluj and Iași (137); Sibiu, Târgu Mureș, Galați, Brăila (138): 24 models. They wait for the upload.
 - [x] (2026-12-25) Brief 134: Bucegi up to Valea Prahovei, Râșnov and Moeciu, as two joined scenes (`bucegi-sud`, `bucegi-nord`). The small scene `bucegi` stays for links with the friends layer.
-- [ ] Bucegi: pack the friends layer again for the two new scenes (`scripts` of the friends layer, the owner's password file). Then drop the small scene.
+- [~] (3d-worker-2312, 2026-12-26, brief-152) Bucegi: pack the friends layer again for the two new scenes (`scripts` of the friends layer, the owner's password file). Then drop the small scene.
 - [x] (2026-12-25) Briefs 135 and 139: Yogyakarta, 3.5 × 7.5 km, 92,760 buildings, seven landmark models, names of sights and quarters (contract v2.60).
 - [x] (2026-12-25, brief 142, contract v2.62) Yogyakarta: 52,502 tree crowns from the Meta/WRI canopy heights (downloaded on the owner's yes).
 - [x] (2026-12-25) Estimate the time for a new scene: `docs/scene-time.md` (a table of real times and a rule of thumb; owner's request). Add a row after each new scene.
 - [x] (2026-12-25, brief 143, contract v2.63) Street names on the maps, a switch in the layers panel, streets in the search.
-- [ ] A search bar that is always visible (owner, 2026-12-25): show the owner a trial first, because the controls must stay light.
+- [~] (3d-worker-2312, 2026-12-26, brief-153) A search bar that is always visible (owner, 2026-12-25): show the owner a trial first, because the controls must stay light.
 - [x] (2026-12-25, brief 146) Street names stay off roofs and woods; they fade while the camera turns, tilts or zooms.
 - [ ] Waits for owner: turn the street names on by default?
 - [ ] Street names, next: the streets of a joined neighbour scene (no names and no search today); a few names in far views of areas; the time of the choice on a real phone (Mac: 3 to 11 ms).
@@ -132,9 +132,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-26, brief 148) Buzău: ground photo corrected, bishopric wings 9 m, flattened ground.
 - [ ] Buzău, next: a model of the new cathedral (photos of a second side); Piața Dacia stays pale (OSM lacks the beds and the trees); a second photo for the storeys of the bishopric wings.
 - [-] Fill: an automatic rule for high slabs on area, height, shape or address nodes. Reason: each variant also selects real large buildings (report 148).
-- [ ] Fill: review the high flat outlines town by town (report 148 section 6): Bârlad, Baia Mare, Brăila first. Alba Iulia and Oradea are done.
+- [~] (3d-worker-2312, 2026-12-26, brief-151) Fill: review the high flat outlines town by town (report 148 section 6): Bârlad, Baia Mare, Brăila first. Alba Iulia and Oradea are done.
 - [x] (2026-12-26, briefs 149 and 150) New scenes: Curtea de Argeș and Bistrița (with the arcades of Șirul Sugălete).
-- [ ] Reviewed estimates show as "Verificată" in the viewer (Buzău, Arad, Curtea de Argeș): add a label for a reviewed estimate (contract change).
+- [x] (2026-12-26, contract v2.65) Heights that we read from photos show as "Estimată din fotografii", not as "Verificată".
 - [ ] Curtea de Argeș: a model of the Palatul Episcopal with its chapel tower and red brick.
 - [ ] A check that compares the ground photo with the streets: the photo fault of Buzău passed all checks.
 - [ ] `pnpm build` copies every release from the data disk into `viewer/dist` (several GB, more than 6 minutes): leave `towns/` out of the build of a viewer upload.

@@ -780,3 +780,7 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 - **`town.yaml`:** `terrain.flatten_also: [<osm id>, ...]`, optional, only with `terrain.flatten: true` (terrain.md section 13.1). Without the key the bytes do not change.
 - **Release:** no new field.
 
+## v2.65: what `override` tells the visitor (2026-12-26)
+
+Every `height_method: "override"` of a real town is a height that we read from photos or from the orthophoto. None is surveyed. The viewer shows it as "Estimată din fotografii", not as "Verificată". No file changes.
+A surveyed height, when we have one, needs its own `height_method`: do not put it under `override`.

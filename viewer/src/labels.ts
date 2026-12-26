@@ -8,7 +8,7 @@ export interface MethodInfo {
 
 /** Labels of `height_method` from the scene contract, in priority order. */
 export const METHODS: MethodInfo[] = [
-  { key: 'override', label: 'Verificată', colour: '#2f9e6b' },
+  { key: 'override', label: 'Estimată din fotografii', colour: '#2f9e6b' },
   { key: 'landmark_model', label: 'Model ilustrativ', colour: '#7a5cc4' },
   { key: 'osm_height', label: 'Înălțime cartografiată', colour: '#2d7fd1' },
   { key: 'osm_levels', label: 'Din numărul de etaje', colour: '#26a6b8' },
@@ -72,6 +72,7 @@ export const DATASETS: Record<string, string> = {
   'docs/specs/landmarks.md': 'Model ilustrativ de reper',
   'docs/specs/landmarks-sighisoara.md': 'Model ilustrativ de reper',
   'docs/specs/mesh-landmarks.md': 'Model măsurat din fotografii',
+  'towns overrides': 'Fotografii și ortofoto, citite de noi (estimare)',
   'towns/fixture/overrides': 'Verificare manuală',
 };
 
