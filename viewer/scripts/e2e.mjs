@@ -2298,6 +2298,48 @@ try {
     check('streets: no console errors', errors.length === 0, errors.join(' | '));
     await context.close();
   }
+  // 153. The trial search bar (brief 153): `?bara=1` and `?bara=2`, off without the switch, kept for the session, no bar at 700 px or less.
+  for (const n of [1, 2]) {
+    const { context, page, errors } = await openView(browser, url, `?bara=${n}#t=${town}`, { viewport: { width: 1280, height: 720 } });
+    const look = () => page.evaluate(() => {
+      const box = (s) => { const e = document.querySelector(s); const r = e?.getBoundingClientRect(); return r && r.height ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; };
+      return { field: box('#search.bar input'), list: box('#search-list'), button: box('#btn-search'), controls: box('#controls'), title: box('#town-btn'), links: box('#scene-links'), credit: box('#credit-line'), card: box('#card'), focus: document.activeElement?.id };
+    });
+    const apart = (a, b) => !a || !b || a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
+    const at = await look();
+    check(`bar ${n}: the field shows, the button does not`, !!at.field && !at.button && !at.list && (await page.getAttribute('#search-input', 'placeholder')) === 'Caută o stradă sau un loc', JSON.stringify(at));
+    check(`bar ${n}: the field is clear of the name, the links, the controls and the credit line`, [at.title, at.links, at.controls, at.credit].every((b) => apart(at.field, b)), JSON.stringify(at));
+    check(`bar ${n}: no street data before the first focus`, await page.evaluate(() => !performance.getEntriesByType('resource').some((e) => e.name.includes('streets.json'))));
+    await page.keyboard.press('/');
+    await page.keyboard.type('qqzzxx');
+    const open = await look();
+    check(`bar ${n}: the key / focuses the field and the list opens`, open.focus === 'search-input' && !!open.list && (await page.textContent('#search-list')) === 'Nimic găsit', JSON.stringify(open));
+    await page.fill('#search-input', 'a');
+    const full = await look();
+    check(`bar ${n}: the list is clear of the field, the name and the controls`, [full.field, full.title, full.controls].every((b) => apart(full.list, b)) && full.list[1] >= 0 && full.list[3] <= 720, JSON.stringify(full));
+    await page.keyboard.press('Escape');
+    const shut = await look();
+    check(`bar ${n}: Escape closes the list, the field stays`, !shut.list && !!shut.field && shut.focus !== 'search-input', JSON.stringify(shut));
+    await page.click('#search-input');
+    const nf = Object.values(buildingsFile).find((b) => b.name && !b.parent && b.centroid);
+    if (nf) {
+      await page.fill('#search-input', nf.name);
+      await page.keyboard.press('Enter');
+      await settle(page);
+      const card = await look();
+      check(`bar ${n}: a result opens the card, clear of the field`, !!card.card && !card.list && apart(card.field, card.card), JSON.stringify(card));
+    }
+    await page.goto(`${url}#t=${town}`);
+    await page.reload();
+    await page.waitForFunction(() => window.__town && document.getElementById('loading').hidden, null, { timeout: 120000 });
+    check(`bar ${n}: the switch stays for the session`, !!(await look()).field);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.waitForFunction(() => !document.querySelector('#search.bar'), null, { timeout: 5000 }).catch(() => {});
+    const phone = await look();
+    check(`bar ${n}: a phone has the button and no bar`, !phone.field && !!phone.button && (await page.evaluate(() => document.getElementById('search').hidden)), JSON.stringify(phone));
+    check(`bar ${n}: no console errors`, errors.length === 0, errors.join(' | '));
+    await context.close();
+  }
 } finally {
   await browser.close();
   await server.close();

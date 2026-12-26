@@ -492,8 +492,8 @@ export function createJoined(dep: JoinedDeps) {
     changeTo(to, null, button);
   };
   window.addEventListener('click', (e) => {
-    const b = (e.target as Element | null)?.closest?.('#btn-search, #btn-layers, #btn-trails');
-    if (b) needScene(e, b.id);
+    const b = (e.target as Element | null)?.closest?.('#btn-search, #btn-layers, #btn-trails, #search.bar input');
+    if (b) needScene(e, b.id === 'search-input' ? 'btn-search' : b.id); // brief 153: the field of the bar is as the button
   }, true);
   window.addEventListener('keydown', (e) => {
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element | null)?.closest?.('input')) needScene(e, 'btn-search');
