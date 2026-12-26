@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggestions, whereOnMap, buildIndex, fold, layerEntries, makeEntry, matches, search, words } from '../src/search';
+import { suggestions, whereOnMap, buildIndex, fold, layerEntries, makeEntry, matches, search, words, barVariant } from '../src/search';
 import type { Building, Group } from '../src/types';
 import type { LayerDef } from '../src/layers';
 import type { InfoMap } from '../src/info';
@@ -114,4 +114,13 @@ it('puts the typed house number before a block with the same number', () => {
   const T = { fid: 1, group: null };
   const e = [makeEntry('Piața Dacia Bl.2, Buzău', 'Adresă', 'addr', T), makeEntry('Piața Dacia 2, 120040 Buzău', 'Adresă', 'addr', T)];
   expect(search(e, 'piata dacia 2').map((x) => x.text)[0]).toBe('Piața Dacia 2, 120040 Buzău');
+});
+
+describe('the search bar switch (brief 153)', () => {
+  it('is off without the switch, and `?bara=` goes over the value of the session', () => {
+    expect(barVariant(null, null)).toBe(0);
+    expect(barVariant('1', null)).toBe(1);
+    expect(barVariant(null, '2')).toBe(2);
+    expect(barVariant('0', '2')).toBe(0);
+  });
 });

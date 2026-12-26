@@ -135,6 +135,23 @@ export function suggestions(buildings: Map<number, Building>, groups: Map<string
   return [...marks, ...views.flatMap((v, i) => (seen.has(fold(v.name)) ? [] : [makeEntry(v.name, 'Vedere', 'layer', { view: i })]))];
 }
 
+/** Brief 153, a trial: a search field that is always visible. 1 = under the title, 2 = at the bottom centre, 0 = off. `asked` is `?bara=`, `kept` the value of the session. */
+export function barVariant(asked: string | null, kept: string | null): 0 | 1 | 2 {
+  const v = asked ?? kept;
+  return v === '1' ? 1 : v === '2' ? 2 : 0;
+}
+function readBar(): 0 | 1 | 2 {
+  const asked = new URLSearchParams(location.search).get('bara');
+  let kept: string | null = null;
+  try {
+    kept = sessionStorage.getItem('bara');
+    if (asked !== null) sessionStorage.setItem('bara', asked);
+  } catch { /* no storage: the address alone decides */ }
+  return barVariant(asked, kept);
+}
+/** At this width or less, no bar shows: the button stays. */
+const PHONE = '(max-width: 700px)';
+
 interface Opts {
   views: { name: string }[];
   openView: (i: number) => void;
@@ -211,7 +228,13 @@ export function createSearch(o: Opts) {
   list.setAttribute('role', 'listbox');
   list.hidden = true;
   box.append(input, list);
+  list.addEventListener('mousedown', (ev) => ev.preventDefault()); // the scroll bar of the list keeps the focus in the field (brief 153)
   document.body.append(box);
+
+  // ---- the bar (brief 153): the same box, field and list; it is never hidden, the list shows while the field has the focus ----
+  const variant = readBar();
+  const phone = variant ? window.matchMedia(PHONE) : null;
+  let bar = false;
 
   let shown: Entry[] = [];
   let active = -1;
@@ -267,6 +290,10 @@ export function createSearch(o: Opts) {
   }
 
   function open(): void {
+    if (bar && document.activeElement !== input) {
+      input.focus(); // the focus event comes back here
+      return;
+    }
     box.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
     input.focus();
@@ -274,17 +301,51 @@ export function createSearch(o: Opts) {
     // The first open loads info and layers (they are not part of the first view). Names work at once.
     void Promise.all([o.info.load(), o.layers.load(), o.streets.load()]).then(() => {
       rebuild();
-      if (!box.hidden) render(true);
+      if (!box.hidden && (!bar || document.activeElement === input)) render(true);
     });
     render();
   }
   function close(): void {
-    box.hidden = true;
+    if (bar) {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    } else box.hidden = true;
     btn.setAttribute('aria-expanded', 'false');
     input.blur();
   }
 
-  btn.addEventListener('click', () => (box.hidden ? open() : close()));
+  /** Change between the bar and the button's box (the width of the window decides). */
+  function place(): void {
+    bar = !phone!.matches;
+    input.blur();
+    box.classList.toggle('bar', bar);
+    btn.hidden = bar;
+    if (bar) document.documentElement.dataset.bara = String(variant);
+    else delete document.documentElement.dataset.bara;
+    // line 1 is part of the title block, so that it follows the name and the links
+    (bar && variant === 1 ? document.getElementById('title')! : document.body).append(box);
+    const hint = bar ? 'Caută o stradă sau un loc' : 'Caută o adresă sau un nume';
+    input.placeholder = hint;
+    input.setAttribute('aria-label', hint);
+    if (bar) box.setAttribute('role', 'search');
+    else box.removeAttribute('role');
+    box.hidden = !bar;
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+  }
+  if (phone) {
+    place();
+    phone.addEventListener('change', place);
+    input.addEventListener('focus', () => { if (bar) open(); });
+    input.addEventListener('blur', () => { if (bar) close(); });
+    input.addEventListener('click', () => { if (bar && list.hidden) render(); });
+    // the cards sit under the title block: it is taller with the field and with the links
+    const title = document.getElementById('title')!;
+    new ResizeObserver(() => document.documentElement.style.setProperty('--title-bottom', `${Math.round(title.getBoundingClientRect().bottom)}px`)).observe(title);
+  }
+
+  btn.addEventListener('click', () => (bar || box.hidden ? open() : close())); // the bar hides the button; joined.ts still clicks it (brief 153)
   input.addEventListener('input', () => {
     const t = performance.now();
     render();
@@ -307,11 +368,12 @@ export function createSearch(o: Opts) {
     if (ev.key !== '/' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const t = ev.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (bar && document.getElementById('panel')?.hidden === false) return; // the field lies under the information page
     ev.preventDefault();
     open();
   });
   document.addEventListener('pointerdown', (ev) => {
-    if (!box.hidden && !box.contains(ev.target as Node) && !btn.contains(ev.target as Node)) close();
+    if (!box.hidden && !box.contains(ev.target as Node) && !btn.contains(ev.target as Node) && (!bar || document.activeElement === input)) close();
   });
   // The list must fit above the keyboard: use the visible height, not the layout height.
   const vv = window.visualViewport;
