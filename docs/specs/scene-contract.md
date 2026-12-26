@@ -784,3 +784,8 @@ Three optional parts. Without them the bytes stay as before. The two lists need 
 
 Every `height_method: "override"` of a real town is a height that we read from photos or from the orthophoto. None is surveyed. The viewer shows it as "Estimată din fotografii", not as "Verificată". No file changes.
 A surveyed height, when we have one, needs its own `height_method`: do not put it under `override`.
+
+## v2.66: a reviewed height for a fill outline (2026-12-26, brief 151)
+
+- **Local file:** a key of `overrides/heights.json` may be an EUBUCCO id (a key without `/`). It names an outline of `eubucco_fill`. The entry holds `height_m` and an optional `note`. An id that matches no fill outline stops the build.
+- **Release:** such a record has `osm: null`, `height_method: "override"` and `height_source` = `{dataset: "towns overrides", id, note, footprint}`. No new field.
