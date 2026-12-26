@@ -1788,3 +1788,10 @@
 - **Found:** the live menu has 50 places; the live viewer also holds the draft entry `bucegi`, from the menu file in git. Kept as it is.
 - **Checked:** the live `index.html` names `3b24e7c` and its script has the link text (read over SSH); `ro3d/` answers 401. The page behind the login was not opened.
 
+### 2026-12-26 — Upload: one row of links on the start page, "Changelog", one height label (session 3d-town-2612)
+
+- **Done:** 22:12, on the owner's yes. `scripts/deploy.sh --viewer-only` and `--pages jurnal`, commit `ae9e0cf`. No town data was sent. Host backup `3d-town-backup-20261226-2212`.
+- **What:** "Proiecte speciale | Changelog | Caută" in one row on the map of the start page and of the place picker. "Jurnal" is now "Changelog" (the address stays `jurnal/`). The height label "Verificată" is now "Estimată din fotografii" (`3a75af6`, session 3d-worker-2312).
+- **Checked:** unit tests and e2e on the fixture pass; screenshots at 320 to 1300 px; the live files over SSH name `ae9e0cf`; `ro3d/` answers 401. The pages behind the login were not opened. Not tested: a real phone.
+- **Known:** below about 350 px, and in the picker on a phone, the search field takes a second line.
+
