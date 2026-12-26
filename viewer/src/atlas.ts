@@ -101,6 +101,10 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   journal.className = 'journal';
   journal.href = 'jurnal/';
   journal.textContent = 'Jurnal';
+  const special = document.createElement('a'); // the monument pages (scene/)
+  special.className = 'journal special';
+  special.href = townsRoot.replace(/towns\/$/, 'scene/');
+  special.textContent = 'Proiecte speciale';
   // The filter hides the cards and dims the pins that do not match. The map stays; Enter opens the first card.
   const shown = (): HTMLElement[] => [...cards.querySelectorAll<HTMLElement>('.card:not([hidden])')];
   const apply = (): void => {
@@ -125,7 +129,7 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   });
   buildCountry(map, pins, () => {
     const typing = document.activeElement === find;
-    map.append(find, journal);
+    map.append(find, journal, special);
     if (typing) find.focus({ preventScroll: true });
     mark();
   });
