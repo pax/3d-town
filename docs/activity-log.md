@@ -1795,3 +1795,9 @@
 - **Checked:** unit tests and e2e on the fixture pass; screenshots at 320 to 1300 px; the live files over SSH name `ae9e0cf`; `ro3d/` answers 401. The pages behind the login were not opened. Not tested: a real phone.
 - **Known:** below about 350 px, and in the picker on a phone, the search field takes a second line.
 
+### 2026-12-26 — Upload: the row of links stands top left (session 3d-town-2612)
+
+- **Done:** 22:19, on the owner's "upload". `scripts/deploy.sh --viewer-only`, commit `0e60ff1` (branch `header-left`, merged). Host backup `3d-town-backup-20261226-2219`.
+- **Why a branch:** `main` held two changes of session 3d-worker-2312 without the owner's yes for the live site (search bar trial, friends layer of the wide Bucegi). They are not in this upload.
+- **Checked:** unit tests, `tsc` and e2e on the fixture pass on the branch; screenshot at 1300 px; the live CSS over SSH has the rule; `ro3d/` answers 401. The page behind the login was not opened.
+
