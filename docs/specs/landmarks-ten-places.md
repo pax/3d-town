@@ -1313,6 +1313,10 @@ Nothing was measured on site. All floors are `centroid`.
 
 The four `building:part` ways (`way/1184789748`, `way/1254327731`, `way/1254327732`, `way/1254327734`) and the outline are suppressed.
 
+The town has `terrain.flatten: true`, with `flatten_also` for both outlines (`terrain.md` section 13). Measured: the ground rose 1.8 m and
+1.4 m under the two buildings; after the change 0.1 m and 0.3 m. The level floor over the lowest outline point fell from 4.2 m to 2.1 m
+(Palace of Justice) and from 5.0 m to 2.6 m (town hall). The rest is the slope of the terrain model.
+
 ### 40.4 Candidates that were not modelled
 
 | Candidate | Reason |

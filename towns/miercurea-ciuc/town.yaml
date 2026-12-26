@@ -19,7 +19,7 @@ views:
   - {id: primaria, name: "Primăria / Városháza", bearing: 75, tilt: 30, zoom: 4.0, cx: 80, cz: 348}   # the west front (brief 155)
   - {id: justitie, name: "Palatul Justiției / Igazságügyi Palota", bearing: 265, tilt: 30, zoom: 4.5, cx: 70, cz: 474}   # the east front (brief 155)
   - {id: gara, name: "Gara", bearing: -60, tilt: 40, zoom: 3.5, cx: -690, cz: 47}
-terrain: {source: gedtm30, flatten: true}   # brief 155: the town hall and the Palace of Justice stood on a false hill (relief 5.8 and 5.4 m in a flat town; terrain.md section 13)
+terrain: {source: gedtm30, flatten: true, flatten_also: [relation/17087218, relation/16017083]}   # brief 155: no false hill under large buildings; flatten_also for the Palace of Justice and the town hall (spec landmarks-ten-places 40.3)
 eubucco_transfer: false  # 97.8 % of the untagged outlines match one to one (measured, report 119)
 eubucco_fill: true       # 13.0 % of the EUBUCCO area has no OSM building (measured, report 119)
 eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
