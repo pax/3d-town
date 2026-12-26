@@ -1774,3 +1774,10 @@
 - **Hard:** a later upload of `ro3d/scene/` does not update the public copy.
 - **Checked:** eleven addresses at 1200 and 390 px in headless Chromium, locally and live: no page error, no failed request. `ro3d/` answers 401. A second dry run sends nothing. Not tested: a real phone. `biertan/versions.js` stays on the host, unused.
 
+### 2026-12-26 — Public Biertan copy removed; link to the special projects on the start page
+
+- **Wrong turn:** the owner said "publish" and meant inside `ro3d`. I put a copy without a password at `lab.gov2.ro/biertan/` (the two entries above), and the owner had not meant that. My question named the public address, but it did not say clearly that a second copy outside the project was not needed.
+- **Done:** removed `lab.gov2.ro/biertan/` from the host; three addresses there answer 404. It held only the files of those two uploads.
+- **Done, not uploaded:** link "Proiecte speciale" under "Jurnal" on the map of the start page and of the place picker.
+- **Checked:** `tsc`, 288 unit tests, e2e on the fixture (all passed); screenshots at 1300 and 390 px.
+
