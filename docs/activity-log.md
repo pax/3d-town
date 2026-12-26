@@ -1752,3 +1752,4 @@
 - **Hard:** the agent of brief 147 stood still for three hours and did not read a message. I noticed late, because I waited for its report. Look at the last commit of each agent every half hour.
 - **Decided:** a reviewed pitched roof wins over all flat rules (Oradea, Sibiu, Hunedoara do not change). No rule for false slabs: each variant also takes real buildings; reviewed lists only. No invented ditch in Arad.
 - **Assumed:** heights of the new models and wings come from photos (10 to 15 %, or 2.5 m); the viewer labels them as reviewed.
+- **Also:** the owner did not find the journal: its only link was in the credit line, more than four screens down. A link "Jurnal" now stands on the map of the start page; the journal has entries for 24 to 26 December. Count for its first line: 50 maps, 276,861 distinct buildings (by source ID).

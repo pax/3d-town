@@ -97,6 +97,10 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   find.className = 'find';
   find.placeholder = 'Caută un loc';
   find.setAttribute('aria-label', 'Caută un loc');
+  const journal = document.createElement('a'); // what is new; the credit line at the end of the page has the same link
+  journal.className = 'journal';
+  journal.href = 'jurnal/';
+  journal.textContent = 'Jurnal';
   // The filter hides the cards and dims the pins that do not match. The map stays; Enter opens the first card.
   const shown = (): HTMLElement[] => [...cards.querySelectorAll<HTMLElement>('.card:not([hidden])')];
   const apply = (): void => {
@@ -121,7 +125,7 @@ export function buildPlaces(host: HTMLElement, townsRoot: string, towns: IndexEn
   });
   buildCountry(map, pins, () => {
     const typing = document.activeElement === find;
-    map.append(find);
+    map.append(find, journal);
     if (typing) find.focus({ preventScroll: true });
     mark();
   });
