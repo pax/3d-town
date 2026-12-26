@@ -1758,3 +1758,19 @@
 
 - **Done:** 02:26, on the owner's yes. Towns: biertan, prejmer, saschiz, arad, piatra-neamt, curtea-de-arges, bistrita (new); buzau, sibiu, oradea, craiova, alba-iulia, yogyakarta (replaced). The place list, `jurnal`, then the viewer `0d36e9d`. `main` pushed to `18a1bcc`. A second dry run left 0 files. The login still protects the pages and the data.
 - **Decided:** `brasov-mtb` stays as it is live: the local release holds private tracks.
+
+### 2026-12-26 — Biertan pages public at lab.gov2.ro/biertan/
+
+- **Done:** the owner reported that Radu Oltean agreed to the publication, and said yes to the upload. The five standalone pages of commit `427a1e8` are in `lab.gov2.ro/biertan/`, a new folder outside `ro3d`, without a password. The two GLB files and `trees-2.json` come from `ro3d/biertan/` on the host.
+- **Why that commit:** the pages in `ro3d/biertan/` are now redirects to `ro3d/scene/`, which needs the login.
+- **Decided:** sent with rsync, not with `scripts/deploy.sh`: the script writes only into the site folder. To remove: delete the `biertan/` folder next to `ro3d` on the host.
+- **Checked:** the five pages load in headless Chromium, locally and live, without a page error or a failed request; `ro3d/` still answers 401. A second dry run sends nothing. Not tested: a phone.
+- **Known:** the "ro3d" link in the top bar asks for the password. The public pages are the version of 2026-12-23, without the later looks and panes.
+
+### 2026-12-26 — The public Biertan folder now holds the newer monument page
+
+- **Done:** `lab.gov2.ro/biertan/` shows the page of `ro3d/scene/` with Biertan only: five versions, looks, panes, Romanian text. It replaces the pages of `427a1e8` of the entry above. The old addresses (`drawing.html`, `drawing-2.html`, `plate.html`, `index-2.html`) redirect to the same version.
+- **How:** built by a one-off script from the files live in `ro3d/` (`scene/` at `2d75974`, `biertan/`, `monument-kit/`). Changes: only the Biertan record in `scenes.js`; `monument-kit/` is `kit/`; no list page and no link into `ro3d`; no map text on the credits page; an empty address opens "Desenat". The script is not in git: `scripts/deploy.sh` cannot write this folder.
+- **Hard:** a later upload of `ro3d/scene/` does not update the public copy.
+- **Checked:** eleven addresses at 1200 and 390 px in headless Chromium, locally and live: no page error, no failed request. `ro3d/` answers 401. A second dry run sends nothing. Not tested: a real phone. `biertan/versions.js` stays on the host, unused.
+
