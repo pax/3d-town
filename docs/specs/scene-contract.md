@@ -790,3 +790,10 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 
 - **Local file:** a key of `overrides/heights.json` may be an EUBUCCO id (a key without `/`). It names an outline of `eubucco_fill`. The entry holds `height_m` and an optional `note`. An id that matches no fill outline stops the build.
 - **Release:** such a record has `osm: null`, `height_method: "override"` and `height_source` = `{dataset: "towns overrides", id, note, footprint}`. No new field.
+
+## v2.67: squares that show the photo and keep their trees (2026-12-27, brief 154)
+
+- **Viewer (amends v2.51 and the rule of brief 102).** With the ground photo on, the surface of the colour `plaza` takes the photo by the same strength and saturation as the terrain. The other drawn surfaces (roads, rails, water) keep their colour. The viewer knows the plaza by its vertex colour, in the tiles and in the overview. The looks "Rețea" and "Lut" do not change. Debug: `?orthoplaza=0` keeps the plazas plain; `?orthoplaza=mesh` puts the photo on them in "Rețea" too.
+- **Pipeline (amends v2.15).** `aerial.trees` also keeps a crown with its centre on a plaza. The crown disc must have a vegetation index of at least 0.13 and a luminance deviation of at least 9.0. The centre must be 0.5 m clear of a road, a rail, a tram track and water, and 4 m clear of a monument or memorial (`historic=monument|memorial`, `tourism=artwork`, `man_made=obelisk`). The other crown rules apply too.
+- **Budget.** These crowns are added after the choice by the gzip budget, so that no other crown or yard green patch changes. They can put a tile a little over the 10% of v2.14.
+- **Statistics.** `stats.aerial.trees_green`: `trees_plaza` (found) and `trees_plaza_kept` (in the tiles). `trees_kept` does not count them.
