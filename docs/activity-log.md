@@ -1781,3 +1781,10 @@
 - **Done, not uploaded:** link "Proiecte speciale" under "Jurnal" on the map of the start page and of the place picker.
 - **Checked:** `tsc`, 288 unit tests, e2e on the fixture (all passed); screenshots at 1300 and 390 px.
 
+### 2026-12-26 — Upload: viewer with the link to the special projects (session 3d-town-2612)
+
+- **Done:** 21:44, on the owner's yes. `scripts/deploy.sh --viewer-only`, commit `3b24e7c`. No town data and no monument page was sent. Host backup `3d-town-backup-20261226-2144`.
+- **Hard:** the viewer bakes card facts from `viewer/public/towns/` of the checkout that builds it. In the main checkout, 35 of 51 manifests differed from the set in the `ortho-start` worktree, which matches the live host. Built in a throwaway worktree with the live manifests; the bundle differed from live only by the new link.
+- **Found:** the live menu has 50 places; the live viewer also holds the draft entry `bucegi`, from the menu file in git. Kept as it is.
+- **Checked:** the live `index.html` names `3b24e7c` and its script has the link text (read over SSH); `ro3d/` answers 401. The page behind the login was not opened.
+
