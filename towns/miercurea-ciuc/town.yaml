@@ -16,6 +16,7 @@ thumb_camera: {bearing: 0, tilt: 40, zoom: 1.6, cx: -30, cz: 170}   # the castle
 views:
   - {id: castel, name: "Castelul Mikó", bearing: 30, tilt: 40, zoom: 3.5, cx: -85, cz: 379}
   - {id: piata, name: "Piața Libertății", bearing: 30, tilt: 45, zoom: 2.8, cx: 60, cz: -150}
+  - {id: justitie, name: "Palatul Justiției / Igazságügyi Palota", bearing: 265, tilt: 30, zoom: 4.5, cx: 70, cz: 474}   # the east front (brief 155)
   - {id: gara, name: "Gara", bearing: -60, tilt: 40, zoom: 3.5, cx: -690, cz: 47}
 terrain: {source: gedtm30}
 eubucco_transfer: false  # 97.8 % of the untagged outlines match one to one (measured, report 119)

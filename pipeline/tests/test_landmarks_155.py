@@ -13,7 +13,7 @@ from test_landmarks import assert_closed_outward
 from test_landmarks_sighisoara import steep
 
 HERE = Path(__file__).parent
-TOWNS = {"baia-mare": ["biserica_sfanta_treime_bm"]}
+TOWNS = {"baia-mare": ["biserica_sfanta_treime_bm"], "miercurea-ciuc": ["palatul_justitiei_mc"]}
 MODELS = [(t, k) for t, keys in TOWNS.items() for k in keys]
 OUTLINES = json.loads((HERE / "landmark_outlines_155.json").read_text())
 
