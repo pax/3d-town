@@ -24,6 +24,7 @@ eubucco_fill_roofs: pitched   # brief 113 (contract v2.50)
 # Machine outlines on open ground that are no building (reviewed against the pinned orthophoto; report 126).
 eubucco_fill_skip:
   ids:
+    "85d9a2786945441b-1": "A sports court."
     "579b8e8d86f847eb-1": "a road and parked cars"
     "170746192ba145f8-0": "white terrace tents on a square"
     "198c48a054014e8c-0": "terrace tents on a square"

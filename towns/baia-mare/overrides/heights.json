@@ -1,3 +1,182 @@
 {
-  "way/443628297": {"height_m": 40.0, "note": "Turnul Ștefan, published height: over 40 m (https://en.wikipedia.org/wiki/Stephen%27s_Tower_(Baia_Mare), read 2026-12-24). EUBUCCO gave 8.3 m."}
+ "way/443628297": {
+  "height_m": 40.0,
+  "note": "Turnul Ștefan, published height: over 40 m (https://en.wikipedia.org/wiki/Stephen%27s_Tower_(Baia_Mare), read 2026-12-24). EUBUCCO gave 8.3 m."
+ },
+ "5d9eacfbefd64129-1": {
+  "height_m": 7.0,
+  "note": "A whole block of separate house roofs round a car park. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "ab3cd97aa2704967-2": {
+  "height_m": 7.0,
+  "note": "Low sheds and house roofs among trees. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "06eafab493474599-0": {
+  "height_m": 7.0,
+  "note": "Several old-town houses with different roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "669559cd801d498e-0": {
+  "height_m": 7.0,
+  "note": "Several long house roofs round a yard. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "b7efc3d3fa8f4089-0": {
+  "height_m": 7.0,
+  "note": "Different roofs round yards: several houses. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "7de03d18259d4554-1": {
+  "height_m": 6.8,
+  "note": "Separate houses and sheds. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "b6c9ab26e9454755-0": {
+  "height_m": 7.0,
+  "note": "A narrow chain of old-town roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "045d130849034f74-0": {
+  "height_m": 7.0,
+  "note": "Dark, brown and red roofs of different buildings. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "bcfcde6a3be2462b-0": {
+  "height_m": 7.0,
+  "note": "A narrow strip over several houses. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "6ccc6368f1d046f0-0": {
+  "height_m": 7.0,
+  "note": "Dark and red roofs of separate buildings. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "cfa91a821cba4c5c-2": {
+  "height_m": 7.0,
+  "note": "Narrow old-town house wings. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "72a15fc33b5844e4-0": {
+  "height_m": 7.0,
+  "note": "Red, grey and orange house roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "1e1e74f7e19b4e47-2": {
+  "height_m": 7.0,
+  "note": "Two narrow rows of old-town houses. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "4c53b9d8d0464c5d-0": {
+  "height_m": 7.0,
+  "note": "Several house roofs of different heights. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "b7cafb04666a4fc1-0": {
+  "height_m": 7.0,
+  "note": "Two separate houses with a gap between them. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "ba7d135e96a646c1-0": {
+  "height_m": 7.0,
+  "note": "Separate houses with orange and brown roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "a27f1e1804124086-0": {
+  "height_m": 7.0,
+  "note": "Small houses along a plot. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "077dd04616a34349-0": {
+  "height_m": 6.8,
+  "note": "Small roofs behind a car park. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "9147e260c6be44a1-0": {
+  "height_m": 7.0,
+  "note": "Small houses with different roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "bea9163d55884a6f-0": {
+  "height_m": 7.0,
+  "note": "Small house roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "98c1ab1c108741ac-0": {
+  "height_m": 6.8,
+  "note": "A long row of low shops with patched roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "289c58ae84b14901-0": {
+  "height_m": 7.0,
+  "note": "Several house roofs round narrow yards. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "bbed600258d34404-0": {
+  "height_m": 7.0,
+  "note": "Two or three houses with separate roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "763ffe139ead47f6-0": {
+  "height_m": 7.0,
+  "note": "Small dark roofs round a yard. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "cfadf77b76d54faf-0": {
+  "height_m": 6.5,
+  "note": "Two separate roofs, one dark and one brown. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "6a8d495b5990455c-0": {
+  "height_m": 7.0,
+  "note": "House rows round a yard. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "d509ccb83c20415a-0": {
+  "height_m": 7.0,
+  "note": "Separate houses and a narrow passage. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "dba0359dc03743b9-0": {
+  "height_m": 6.8,
+  "note": "Two or three small houses. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "35dc72b1c98e4622-1": {
+  "height_m": 6.2,
+  "note": "A row of small houses on the street. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "a3f190948ccb45c7-1": {
+  "height_m": 6.8,
+  "note": "A row of separate house roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "38df7e27c8294375-1": {
+  "height_m": 7.0,
+  "note": "Two houses at the street with a long annex. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "c300e6c25f6a40ae-0": {
+  "height_m": 7.0,
+  "note": "A narrow chain of small roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "c66a4195a8964a68-0": {
+  "height_m": 7.0,
+  "note": "Small grey house roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "98dbc23f96cb4809-0": {
+  "height_m": 7.0,
+  "note": "Low house and shed roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "b72d7fca48b74421-0": {
+  "height_m": 7.0,
+  "note": "Several old-town roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "7d0c978d42394a23-1": {
+  "height_m": 6.5,
+  "note": "Long sheds and small roofs round a yard. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "cc377549ec014b50-0": {
+  "height_m": 7.0,
+  "note": "Two low parallel red roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "45846bdde71040a5-0": {
+  "height_m": 7.0,
+  "note": "A long low wing beside a car park. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "a8fb114d3deb4954-0": {
+  "height_m": 6.6,
+  "note": "A low house with a long annex. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "ea1e775f5c3c4d83-0": {
+  "height_m": 5.8,
+  "note": "Small roofs and a yard. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "09e03a1e1325484b-0": {
+  "height_m": 7.0,
+  "note": "A low house with a long shed. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "cb5188f8ae7a4243-0": {
+  "height_m": 7.0,
+  "note": "Small roofs among gardens. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "5248334a3ec24ca6-0": {
+  "height_m": 7.0,
+  "note": "A house with annexes in a garden. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ },
+ "21706d05ee744540-0": {
+  "height_m": 6.3,
+  "note": "A row of small house roofs. Height of the buildings round it, at most 7 m (estimate, brief 151)."
+ }
 }

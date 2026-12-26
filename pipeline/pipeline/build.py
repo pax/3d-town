@@ -212,6 +212,24 @@ def _fill_skip(items, skip, water):
     return keep
 
 
+def _fill_heights(items, overrides):
+    """Brief 151: a `heights.json` key that is an EUBUCCO id (no "/") gives the reviewed height of a fill outline, which has no OSM id. Only the
+    height changes (`height_m` and an optional `note`): outline and roof rules stay. An id that matches no fill item is an error."""
+    ov = {k: v for k, v in overrides.items() if "/" not in k}
+    bad = {k for k, v in ov.items() if "height_m" not in v or set(v) - {"height_m", "note"}}
+    missing = set(ov) - {it.get("eub_id") for it in items if it["osm"] is None}
+    if bad or missing:
+        raise ValueError(f"heights.json: fill entries with wrong keys {sorted(bad)}, ids not in the fill {sorted(missing)}")
+    for it in items:
+        if it["osm"] is None and it.get("eub_id") in ov:
+            v = ov[it["eub_id"]]
+            it.update(height_m=float(np.clip(v["height_m"], MIN_H, MAX_H)), height_method="override",
+                      height_source={"dataset": "towns overrides", "id": it["eub_id"], "note": v.get("note", ""),
+                                     "footprint": it["height_source"]["footprint"]})
+    if ov:
+        log.info("heights.json: %d fill outlines got a reviewed height", len(ov))
+
+
 def overrides_dir(cfg, town_dir):
     """town.yaml `overrides` (brief 131): the overrides folder, relative to the town folder. A scene that holds another town reads its files."""
     return Path(town_dir) / cfg.get("overrides", "overrides")
@@ -442,6 +460,7 @@ def _build_town(town_yaml, out_dir, cfg):
     if cfg.get("eubucco_fill"):
         final += _eubucco_fill(rows, polys35 + [p3035(p["poly"]) for p in part_items], e0, n0, half_ctx, crs,
                                pitched_blockers=[o["poly"] for o in outlines + part_items] if "eubucco_fill_roofs" in cfg else None)
+    _fill_heights(final, overrides)
 
     # 5. terrain (needed for the origin elevation): docs/specs/terrain.md
     terrain_src = (cfg.get("terrain") or {}).get("source", "gedtm30")
