@@ -132,7 +132,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-26, brief 148) Buzău: ground photo corrected, bishopric wings 9 m, flattened ground.
 - [ ] Buzău, next: a model of the new cathedral (photos of a second side); Piața Dacia stays pale (OSM lacks the beds and the trees); a second photo for the storeys of the bishopric wings.
 - [-] Fill: an automatic rule for high slabs on area, height, shape or address nodes. Reason: each variant also selects real large buildings (report 148).
-- [~] (3d-worker-2312, 2026-12-26, brief-151) Fill: review the high flat outlines town by town (report 148 section 6): Bârlad, Baia Mare, Brăila first. Alba Iulia and Oradea are done.
+- [x] (2026-12-26, brief 151, contract v2.66) Fill: high outlines reviewed in Bârlad, Baia Mare and Brăila: 121 lowered, 1 removed, 17 kept, 17 not sure.
+- [ ] Fill, next: a lowered outline is still one block over several houses: split it, or draw the houses from the orthophoto. The other towns have 0 to 11 candidates each (Galați 11, Constanța port 10, Iași 9).
+- [ ] An `eubucco_fill_skip` entry can move the fit of the orthophoto and change roof colours in a whole town (Baia Mare: 1.25 to 1.00 m): apply the removal after the photo fit.
 - [x] (2026-12-26, briefs 149 and 150) New scenes: Curtea de Argeș and Bistrița (with the arcades of Șirul Sugălete).
 - [x] (2026-12-26, contract v2.65) Heights that we read from photos show as "Estimată din fotografii", not as "Verificată".
 - [ ] Curtea de Argeș: a model of the Palatul Episcopal with its chapel tower and red brick.

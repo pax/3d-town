@@ -1801,3 +1801,10 @@
 - **Why a branch:** `main` held two changes of session 3d-worker-2312 without the owner's yes for the live site (search bar trial, friends layer of the wide Bucegi). They are not in this upload.
 - **Checked:** unit tests, `tsc` and e2e on the fixture pass on the branch; screenshot at 1300 px; the live CSS over SSH has the rule; `ro3d/` answers 401. The page behind the login was not opened.
 
+### 2026-12-26 — Honest height labels, false blocks, friends in the wide Bucegi, a search bar trial (briefs 151 to 153)
+
+- **Done:** heights read from photos show as "Estimată din fotografii" (live since `ae9e0cf`). 156 suspicious outlines judged by eye in Bârlad, Baia Mare and Brăila: 121 lowered to 5.8 to 7.0 m, one removed (151). The encrypted friends layer for `bucegi-sud` and `bucegi-nord`, one switch in the joined view, largest gap at the border 1.4 m flat and 0.3 m in height (152). Two search bars behind `?bara=1` and `?bara=2` (153).
+- **Hard:** another session (`3d-town-2612`) uploaded the viewer three times on the same evening. I moved `main` with 152 and 153 on it before the owner had approved them; a build from `main` would have published them. I told that session, and it built from a branch on the live commit. Do not move `main` with unapproved viewer work while another session uploads.
+- **Hard:** the e2e check of the look names failed only on a busy Mac: the names go away after a while. It now moves the pointer in again and waits.
+- **Decided:** the removed sports court in Baia Mare stays removed, although it moves the photo fit by 0.25 m and changes about 800 records a little; the pictures show no difference.
+- **Not checked:** one reader judged the outlines; 7 m can be low for houses with an attic.
