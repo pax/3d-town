@@ -137,6 +137,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Reviewed estimates show as "Verificată" in the viewer (Buzău, Arad, Curtea de Argeș): add a label for a reviewed estimate (contract change).
 - [ ] Curtea de Argeș: a model of the Palatul Episcopal with its chapel tower and red brick.
 - [ ] A check that compares the ground photo with the streets: the photo fault of Buzău passed all checks.
+- [ ] `pnpm build` copies every release from the data disk into `viewer/dist` (several GB, more than 6 minutes): leave `towns/` out of the build of a viewer upload.
+- [ ] The pipeline tests take 33 minutes in the slowest of three parts (2026-12-26, with browser checks beside them): find the slow files and split them.
 - [x] (2026-12-25) e2e: start the round-trip check at the chosen building when `home_camera.target` is far from the centre (Buzău needs `FID=4994`).
 - [ ] Monument pages from the downloaded scans (owner's yes for the download, 2026-12-24; `sources/sketchfab-scans/`, all CC BY 4.0): Castelul Cantacuzino in Bușteni (also into the scene `bucegi`), Cetatea Rupea, the fortified church of Prejmer.
 - [ ] Proposed places after them: Târgoviște, Curtea de Argeș, Piatra-Neamț, Sighetu Marmației, Bistrița, București (2 km first).
