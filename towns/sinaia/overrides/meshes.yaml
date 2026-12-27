@@ -1,0 +1,19 @@
+# Ready meshes (docs/specs/mesh-landmarks.md). `bucegi-sud` uses this folder (its `overrides`); in the scene `sinaia` the site is outside, so it is left out.
+# Castelul Cantacuzino (brief 158). Written by: python experiments/castelul-cantacuzino/build.py towns/sinaia/overrides/castelul-cantacuzino.npz
+castelul-cantacuzino:
+  name: Castelul Cantacuzino
+  mesh: castelul-cantacuzino.npz
+  osm: way/245590656
+  east: 542604.84                # EPSG:3844 of the model origin
+  north: 435057.50
+  elevation_m: 906.6             # height above sea level of z = 0 of the model (the ground of the court)
+  height_m: 29                   # highest point of the model above z = 0 (the finial of the tower)
+  eave_m: 13
+  credits:
+    - name: Scanare 3D Castelul Cantacuzino (Sketchfab)
+      release: "0479c4bc1fd24bccb85ca87d0bfe90a7"
+      licence: CC BY 4.0
+      licence_url: https://creativecommons.org/licenses/by/4.0/
+      credit: "„Cantacuzino Castle (Nevermore, Wednesday)” — Dok11, CC BY 4.0"
+      url: https://sketchfab.com/3d-models/cantacuzino-castle-nevermore-wednesday-0479c4bc1fd24bccb85ca87d0bfe90a7
+      changes: Acoperișurile, înălțimile și zidurile măsurate pe scanare; model nou în culori plate, fără obiectele temporare
