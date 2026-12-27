@@ -1845,3 +1845,8 @@
 - **Checked:** each of the 32 places opens without an error. Full e2e on ten of them and on `bucegi-sud`. Nine squares seen from close: no tree on a roadway or on a roof.
 - **Hard:** the e2e of `brasov-mare` clicked on a link of the row under the title that lay over a trail line. The part that tests clicks on lines now hides the row.
 - **Hard:** the e2e step for the street names during a turn failed on slow frames (one frame of about 500 ms holds the whole turn). The viewer is right in both cases: the names go away, or they are chosen anew for the new view. The step accepts these two only.
+
+### 2026-12-27 — Upload of `b3d5aac`
+
+- **Done:** session 3d-worker-2312, on the owner's yes, 14:58 to 15:00: 32 places from `work/squares-1227/release`, `bucegi-sud` from `work/brief-158/release`, the page `jurnal`, the viewer with the start page. `main` pushed at the same commit.
+- **Checked:** a second dry run leaves 0 files; nine files compared by checksum are equal; the site, a manifest, a model and the Changelog answer 401 without a login. Not checked: the live site with a login, a phone, Safari, Firefox.

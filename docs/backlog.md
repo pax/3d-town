@@ -127,8 +127,8 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Measured 2026-12-27: every town has at least one. None in the villages Mândra, Calbor and Șona, in the coast scenes Mamaia and Petromidia, in Făgăraș — Combinat, and in Poiana Brașov.
 - [ ] Baia Mare, next: models of the new cathedral (no free photo found), Bastionul Măcelarilor (free photos show one side only; the tower is round) and Casa Iancu de Hunedoara; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [x] (3d-worker-2312, 2026-12-27, briefs 154 to 156, uploaded; releases in `work/merge-1227/release` and `work/brief-154/release`) The ground photo on the squares of every town; trees on the squares of six rebuilt towns; seven models in Baia Mare, Miercurea Ciuc, Suceava and Târgu Mureș.
-- [x] (3d-worker-2312, 2026-12-27, not uploaded, `work/squares-1227/release`) Trees on the squares of 32 more places. Calbor and Făgăraș — Combinat have none to add.
-- [x] (3d-worker-2312, 2026-12-27, brief 158, not uploaded, `work/brief-158/release`) Castelul Cantacuzino is a model in `bucegi-sud`, with the view `cantacuzino`.
+- [x] (3d-worker-2312, 2026-12-27, live, `work/squares-1227/release`) Trees on the squares of 32 more places. Calbor and Făgăraș — Combinat have none to add.
+- [x] (3d-worker-2312, 2026-12-27, brief 158, live, `work/brief-158/release`) Castelul Cantacuzino is a model in `bucegi-sud`, with the view `cantacuzino`.
 - [ ] Cantacuzino, next: the front terrace wall shows 3 to 5 m of about 7 m (the 20 m terrain cell); the draft scene `bucegi` still has the plain blocks.
 - [ ] Squares, next: Timișoara: park paths and narrow pedestrian streets are paler under the photo.
 - [ ] Miercurea Ciuc: Biserica Mileniului and Sf. Augustin need outside photos of two sides. Târgu Mureș: Biserica Sf. Ioan Botezătorul and the Reformed church need the same.
