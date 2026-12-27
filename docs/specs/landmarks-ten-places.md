@@ -1259,3 +1259,84 @@ Each entry has `suppress: []` and `area_outline: true`. It adds a ground floor i
 | `RO Bistrita Ansamblul urban „Șirul Sugălete” (1), (3), (6), (7), (10).jpg` | CC BY-SA 4.0 |
 | `Ansamblul urban Sugălete Bistrița.JPG` | CC BY-SA 3.0 ro |
 | `Palat Episcopal AG-II-m-A-13628.03.jpg` and three more of its set, `Palat Episcopal.jpg`, `Curte spre palat.jpg`, five park views of the monastery | CC BY-SA 4.0 |
+
+## 41. Brief 156: Suceava and Târgu Mureș (2026-12-27)
+
+Method: as section 1. All models are `composed` parameter sets. Plans are the OSM outlines. No published measure was used. In Suceava each height is a pixel ratio on a photo, ±10 % for a main height and ±25 % for a small part. In Târgu Mureș the main heights are the OSM `building:part` heights, checked by eye against the photos. Nothing was measured on site. All floors are `centroid`.
+
+| Model | Outline | Frame: angle from east, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `biserica_sf_gheorghe_suceava` | `way/31591973` | −2.1°, 594.5 | 34.0 | 4,067 |
+| `palatul_administrativ_suceava` | `way/544832442` | 64.4°, 2,050.0 | 36.8 | 3,648 |
+| `catedrala_inaltarea_tm` | `way/31530870` | 15.2°, 1,192.4 | 46.0 | 4,955 |
+| `prefectura_tm` | `relation/1128670` | −31.8°, 2,343.2 | 67.0 | 3,501 |
+
+### 41.1 Biserica Sfântul Gheorghe, Mănăstirea Sf. Ioan cel Nou, Suceava
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: long nave, two side apses, round east apse, porch on the north side near the west end. The church axis is turned 5° against the frame | | measured, OSM; the sides of the porch are read from the photos |
+| Scale of the south side: buttress to buttress 10.6 m (OSM) = 395 px | 37 px/m | photo |
+| Wall 12.6 m, roof ridges 19.4 m and 18.6 m, flared hipped roofs | | photo, ±10 % |
+| Tower over the naos: two stepped bases, octagonal drum to 24 m, flared cone, cross to 34 m | | photo, ±10 % |
+| Porch: walls 5.3 m, roof to 9.6 m | | photo, ±15 % |
+| Glazed tiles: zigzag band and a row of lozenges, in yellow, blue, green and white | | photo; the pattern is simplified, its count is assumed |
+| Blind arches in two rows under the eaves; tall blind arches on the apses; stepped buttresses | | photo; the counts follow the wall length |
+| East end | | assumed: no photo shows it from the front |
+| Wall paintings | | not modelled (one row is coloured) |
+
+### 41.2 Palatul Administrativ, Suceava
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: four wings round a court; the front faces east-south-east | | OSM outline (no holes); the court and the wing width (12 m) are read from the pinned orthophoto, ±2 m |
+| Eave 16 m, roof ridge 21 m | | photo, ±10 % |
+| Tower on the front: 5.6 m square, balcony 23 m, clocks 26 m, spire to 36.8 m | | photo, two views, about 8 % added for the view from below; ±10 % |
+| Gable pavilion at the north end of the front, apex 24 m; corner turret with an oriel at the south end, 24.8 m | | photo, ±15 % |
+| Front: window bays, the large window of the pavilion, portal and balcony | | counted on the photos |
+| South and north sides | windows in bays of 3.6 to 3.8 m | photo (south and north seen obliquely); the count is assumed |
+| Back and court fronts | | assumed: as the sides |
+| Colours: white walls, cream ground floor, orange tiles (the state of 2026) | | photo |
+
+### 41.3 Catedrala Înălțarea Domnului, Târgu Mureș
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: a cross whose arms lie at 45° to the street grid; four towers between the arms; the entrance arm points south-west | | OSM outline and `building:part` ways |
+| Barrel roofs on 13.7 m arms, from 20 m to 27 m, with an arched front | | OSM part heights; photo |
+| Towers: 6.7 m square to 23 m, octagonal belfry to 27 m, dome to 32 m, cross 34.2 m | | photo; OSM gives 28.5 m for the dome |
+| Central drum to 33 m, dome to 38.5 m, lantern to 43.6 m, cross 46 m | | OSM part heights (drum, dome, lantern); cross and lantern from the photo |
+| Apses with half domes on three arms; porch with three arches on the entrance arm | | photo of two sides; the porch is assumed (no photo shows it clearly) |
+| Windows | | photo; their places on the hidden faces repeat the seen faces |
+
+### 41.4 Palatul Prefecturii (the former town hall), Târgu Mureș
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: front block to the east-south-east, back wings round a court, two side pavilions, a tower at the north-east corner, a corner pavilion at the south-east | | OSM outline and `building:part` ways |
+| Back eaves 13.5 m, front eave 17 m, ridge 22.6 m, central pavilion to 28.4 m and finial 33 m | | OSM part heights; finial from the photo |
+| Tower: 8.1 m square, gallery 37 to 40 m, two tiled pyramid roofs to 60 m, spire to 67 m | | OSM part heights; the form from two photos |
+| Glazed tiles: green below, orange above, white and yellow lozenges | | photo; simplified |
+| Front: three great windows, curved gable, porch with balcony, three gabled dormers on each wing, brick ground floor | | photos of the front |
+| Side fronts with the pavilion of 1907 (scrolled gable, two small turrets, bay) | | one photo of one side; the other side repeats it (assumed) |
+| Back front and court | | assumed |
+
+`Palatul Culturii` stays as before. OSM gives no Hungarian name (`name:hu`) for the cathedral or the Prefecture, so both names are Romanian only.
+
+### 41.5 Not chosen
+
+Biserica Mirăuți (photos exist; the church of the monastery is named first), Catedrala Sucevei, Biserica Reformată din Cetate and Biserica Sfântul Ioan Botezătorul (not examined in this brief: the request limit for Târgu Mureș was reached; brief 138 found one side only of the Reformed church).
+
+### 41.9 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Biserica „Sf. Gheorghe” Suczawa SM.jpg`, `RO SV Mănăstirea Sfântul Ioan cel Nou.JPG` | CC BY-SA 4.0 |
+| `Mănăstirea Sfântul Ioan cel Nou.jpg`, `…Nou1.jpg`, `…Nou24.jpg`, `…Nou36.jpg` | CC BY 3.0 |
+| `Palatul Administrativ din Suceava.jpg` | CC BY 3.0 |
+| `Palatul Administrativ din Suceava (1).jpg`, `… (5).jpg`, `The Administrative Palace of Suceava, Bukovina, Romania (2026).jpg` | CC0 |
+| `Palatul Administrativ din Suceava18.jpg` | CC BY-SA 4.0 |
+| `Mennybemenetel székesegyház Marosvásárhely.jpg` | CC BY 4.0 |
+| `Tg.Mures Str. Revolutiei.jpg`, `Tg.Mures Fosta Primarie (1).jpg`, `Tg.Mures Prefectura (1).JPG`, `Palatul Administrativ din Târgu Mureș 01.jpg` | CC BY-SA 3.0 ro |
+| `Catedrala ortodoxaTM1.jpg` (interior, not used) | public domain |
+| `Center of Targu Mures (1).jpg` (shows another building, not used) | CC BY-SA 4.0 |

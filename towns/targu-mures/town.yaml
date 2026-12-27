@@ -12,6 +12,9 @@ layers: [lmi, osm-water, cismele-mymaps, uat-ancpi, protected-areas, neighbourho
 walls: {height_m: 7.0, thickness_m: 2.0, colour: "#968C7C"}
 home_camera: {bearing: 30, tilt: 50, zoom: 1.0}
 thumb_camera: {bearing: 30, tilt: 45, zoom: 3.0, cx: -220, cz: 180}   # the Culture Palace (relation 5437041)
+views:
+  - {id: catedrala, name: "Catedrala Înălțarea Domnului", bearing: 40, tilt: 45, zoom: 6.0, cx: 197, cz: -146}
+  - {id: prefectura, name: "Palatul Prefecturii", bearing: 300, tilt: 40, zoom: 5.0, cx: -270, cz: 186}
 terrain: {source: gedtm30}
 # eubucco_transfer off: 98.5 % of the untagged outlines match one to one. eubucco_fill on: 13.0 % of the EUBUCCO area has no OSM building (measured, report 112).
 eubucco_fill: true
