@@ -140,6 +140,27 @@ export const MONUMENTS=[
   ['Curtea',{az:195,el:56,d:78,f:34,t:[-10,15,3],sun:200},'Curtea interioară.'],
   ['De sus',{az:180,el:88,d:215,f:30,t:[-4,12,0],sun:225},'Modelul a fost măsurat pe această vedere.']],
   credit:`Scanare: ${BRAN}; îndreptată, scalată, simplificată, cu textura micșorată; aceeași licență, ${BYSA}. Așezată cu: ${OSM}.`}]},
+{id:'castelul-cantacuzino',name:'Castelul Cantacuzino',place:'Bușteni',keep:true,versions:[
+ {id:'scanare',name:'Scanare foto',kind:'scan',title:'Castelul Cantacuzino',scan:'../castelul-cantacuzino/scan.glb',near:20,presets:[
+  ['Ansamblu',{az:285,el:26,d:240,f:30,t:[-6,-8,14],sun:260},'Castelul cu parcul din jur, scanat de Dok11. Bannerul și cortul din curte erau acolo la filmare. '+DRAG],
+  ['Fațada',{az:262,el:12,d:145,f:32,t:[-14,-18,20],sun:250},'Fațada dinspre vale, cu loggia și turnul.'],
+  ['Curtea',{az:262,el:52,d:135,f:32,t:[10,6,10],sun:250},'Curtea interioară, cu fântâna. Cortul transparent este temporar.'],
+  ['De sus',{az:270,el:88,d:300,f:30,t:[-4,-4,10],sun:220},'Planul castelului, cu terasele dinspre vale.']],
+  credit:`Scanare: „<a href="https://sketchfab.com/3d-models/cantacuzino-castle-nevermore-wednesday-0479c4bc1fd24bccb85ca87d0bfe90a7">Cantacuzino Castle (Nevermore, Wednesday)</a>” de Dok11, ${BY}; modificată: decupată și simplificată, întoarsă și scalată. Așezată cu: ${OSM}.`}]},
+{id:'cetatea-rupea',name:'Cetatea Rupea',place:'Rupea',keep:true,versions:[
+ {id:'scanare',name:'Scanare foto',kind:'scan',title:'Cetatea Rupea',scan:'../cetatea-rupea/scan.glb',near:30,presets:[
+  ['Ansamblu',{az:295,el:27,d:330,f:30,t:[0,0,18],sun:250},'Cetatea de pe deal, așa cum era în 2014, scanată de FAE_Drones. '+DRAG],
+  ['Cetatea de sus',{az:110,el:24,d:200,f:32,t:[2,-52,32],sun:140},'Incinta de sus, pe stâncă.'],
+  ['Poarta',{az:8,el:16,d:210,f:32,t:[6,66,10],sun:30},'Intrarea dinspre nord, cu turnurile și curtea de jos.'],
+  ['De sus',{az:180,el:88,d:420,f:30,t:[2,0,15],sun:220},'Incintele urcă de la poartă până pe vârful dealului.']],
+  credit:`Scanare: „<a href="https://sketchfab.com/3d-models/medieval-rupea-fortress-cetatea-rupea-2014-4ba1548845ad4e2ea92c4bcf43188ea4">Medieval Rupea fortress- Cetatea Rupea 2014</a>” de FAE_Drones, ${BY}; modificată: decupată și simplificată, îndreptată, întoarsă și scalată. Așezată cu: ${OSM}. Îndreptată după: ${COP}.`}]},
+{id:'biserica-prejmer',name:'Biserica din Prejmer',place:'Prejmer',keep:true,versions:[
+ {id:'scanare',name:'Scanare foto',kind:'scan',title:'Biserica din Prejmer',scan:'../biserica-prejmer/scan.glb',near:20,presets:[
+  ['Ansamblu',{az:200,el:34,d:210,f:30,t:[-4,-22,6],sun:200},'Biserica fortificată, scanată pentru Institutul Național al Patrimoniului. '+DRAG],
+  ['Biserica',{az:128,el:36,d:120,f:32,t:[0,0,14],sun:150},'Biserica în formă de cruce, cu turnul octogonal. În curte scanarea are goluri.'],
+  ['Zidul',{az:65,el:14,d:150,f:32,t:[0,0,8],sun:80},'Zidul de incintă văruit, cu guri de tragere și turnulețe.'],
+  ['De sus',{az:180,el:88,d:270,f:30,t:[-4,-24,5],sun:220},'Incinta rotundă și intrarea lungă dinspre sud.']],
+  credit:`Scanare: „<a href="https://sketchfab.com/3d-models/biserica-fortificata-de-la-prejmer-d5ac918d893c4e308ef05654bbca26dc">Biserica fortificata de la Prejmer</a>” de ${INP}, ${BY}; modificată: decupată și simplificată, întoarsă și scalată, fără copacii și soclul adăugate. Așezată cu: ${OSM}.`}]},
 {id:'scanari',name:'Scanări foto',place:'Brașov și Hunedoara',keep:false,versions:Object.entries(SCANS).map(scanVersion)}];
 
 /** The small list for the ro3d landing and menu (index.json, written by build.mjs). */
