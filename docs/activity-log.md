@@ -1867,3 +1867,10 @@
 - **Decided (owner):** `lab.gov2.ro/ro3d` has no password. The owner had commented the lines out of the live `.htaccess` more than once; each viewer upload put them back.
 - **Cause:** `TOWN3D_HTPASSWD` in `~/.3d-town-deploy.env` makes `deploy.sh` add the login block. The line is commented out now. A dry run no longer adds the login. The live file was already open (changed by the owner at 18:39), so nothing was uploaded.
 - **Found:** two things relied on the password: `brasov-mtb` with 258 Trailforks lines, and the backup folders beside the site, which answer without a login. The friends files are encrypted.
+
+### 2026-12-27 — Link previews for the start page, each map and each monument
+
+- **Done (not uploaded):** 62 share pages (50 maps, 12 monuments) with title, size and picture; tags on the start page, `scene/` and the Changelog; 63 pictures, 7.8 MB, largest 207 KB; a share button on the monument pages.
+- **Hard:** the scenes differ only after `#`, which no chat application sends. Each scene needed an address of its own. The alternative, real addresses for the viewer itself, changes how all files load: too much before the show-off.
+- **Decided:** the coloured card pictures, not the clay ones: they are easier to read when small. They are rendered again, because the small cards have only 560 × 350.
+- **Checked:** a short link, both share buttons, and the way back to the same view, on the built site. Not checked: a real chat application (the pages are not live).

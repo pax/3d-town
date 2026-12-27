@@ -62,3 +62,4 @@ body:not([data-page=scene]) :is(#stage,footer){display:none}body[data-page=scene
 #legend{font-size:13px;gap:0 10px}#labels b{width:19px;height:19px;margin:-10px;font-size:12px;line-height:16px}
 #tools{gap:6px}#split i{width:16px;height:22px;flex-direction:column}#split i s+s{border-left:0;border-top:2px solid}#split button{min-width:38px}}
 @media(prefers-reduced-motion:reduce){#poster.off,#last.off{transition:none}#wait::before{animation-duration:4s}}
+#share{flex:none;display:grid;place-items:center;min-width:42px;min-height:42px;padding:0;border:0;border-radius:4px;background:none;color:inherit;cursor:pointer}#share.done{background:#2f7d46;color:#fff}@media(max-width:700px){#share{min-width:38px}}

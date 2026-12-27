@@ -212,3 +212,12 @@ Result: both hosts fit the size limits. DreamHost gives control of compression a
 ## Sizes
 
 See `docs/briefs/reports/31-deploy-script.md` for the measured sizes of each town.
+
+## Link previews
+
+A chat application does not see the part of a link after `#`. The build therefore writes one small page for each scene: `t/<town>/` and `m/<monument>/` (`sharePages` in `viewer/vite.config.ts`). The page holds the title, the size and the picture, and opens the scene at once. The buttons "Copiază linkul" copy these addresses.
+
+- The pictures are in `viewer/public/og/` (JPEG, 1200 × 630, the camera of the cards). For a new place, run `viewer/scripts/og-pics.mjs`, then `og-pack.py`. A place without a picture shows `landing.jpg`.
+- The full addresses use `TOWN3D_DEPLOY_URL`.
+- A link that a visitor copies from the address bar has a `#` and shows the general preview.
+- Chat applications keep an old preview for some time.

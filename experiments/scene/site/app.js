@@ -30,6 +30,13 @@ function write(r) {
   return '#' + h;
 }
 const keep = () => history.replaceState(null, '', write(now));
+// The page m/<monument>/ gives the link its own title and picture in a chat, then opens this scene.
+$('share').onclick = async () => {
+  const url = new URL(`../m/${now.mon.id}/${write(now)}`, location.href).href;
+  let ok = true;
+  try { await navigator.clipboard.writeText(url); } catch { ok = false; }
+  if (ok) { $('share').classList.add('done'); $('say').textContent = 'Linkul a fost copiat.'; setTimeout(() => $('share').classList.remove('done'), 1600); } else prompt('Copiază linkul:', url);
+};
 function open(r, push = true) { history[push ? 'pushState' : 'replaceState'](null, '', write(r)); go(r); }
 
 // ---- the drawing side loads with the first monument

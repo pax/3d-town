@@ -1,3 +1,4 @@
+import { TOWNS } from 'virtual:atlas';
 import {
   AmbientLight,
   Color,
@@ -1702,7 +1703,10 @@ async function start(): Promise<void> {
   const shareLink = async (): Promise<void> => {
     writeHash();
     const link = new URL(location.href);
-    link.hash = encodeHash(currentState(), true); // never with the key of the friends layer
+    const hash = encodeHash(currentState(), true); // never with the key of the friends layer
+    const id = currentState().town;
+    if ((TOWNS as { id: string; draft?: boolean }[]).some((t) => t.id === id && !t.draft)) link.pathname = new URL(`t/${id}/`, link).pathname; // a small page with the title and the picture for a chat; it opens this view
+    link.hash = hash;
     const url = link.href;
     try {
       await navigator.clipboard.writeText(url);
