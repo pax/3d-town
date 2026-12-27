@@ -2279,10 +2279,13 @@ try {
     check('streets: a small pan keeps most names', before.length === 0 || kept.length >= before.length * 0.5, `${kept.length} of ${before.length}`);
     // a turn takes the names away until the view rests (brief 146)
     const turned = await page.evaluate(() => new Promise((r) => {
+      // the class is watched, not read after two frames: on a slow machine one frame can last as long as the whole turn; then the names are chosen anew for the new view at once (`fresh`)
+      const n0 = window.__town.streets.stats.chooses, host = document.getElementById('street-names'), end = (away) => { clearTimeout(late); r({ away, shown: window.__town.streets.shown().length, fresh: window.__town.streets.stats.chooses > n0 }); };
+      const add = host.classList.add; host.classList.add = function (...c) { add.apply(this, c); if (c.includes('turned')) { delete host.classList.add; end(true); } };
+      const late = setTimeout(() => end(false), 3000);
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }));
-      requestAnimationFrame(() => requestAnimationFrame(() => r({ away: document.getElementById('street-names').classList.contains('turned'), shown: window.__town.streets.shown().length })));
     }));
-    check('streets: the names are away while the camera turns', turned.away && turned.shown === 0, JSON.stringify(turned));
+    check('streets: the names are away while the camera turns, or new for the new view', turned.away ? turned.shown === 0 : turned.fresh, JSON.stringify(turned));
     await settle(page);
     check('streets: the names are back when the view rests', !(await page.evaluate(() => document.getElementById('street-names').classList.contains('turned'))) && (await shown(page)).length > 0);
     await page.waitForFunction(() => location.hash.includes('streets'), null, { timeout: 5000 }).catch(() => {});

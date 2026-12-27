@@ -1844,3 +1844,4 @@
 - **Done:** 23 cards of the start page again. Râșnov keeps its old picture: the citadel is larger there.
 - **Checked:** each of the 32 places opens without an error. Full e2e on ten of them and on `bucegi-sud`. Nine squares seen from close: no tree on a roadway or on a roof.
 - **Hard:** the e2e of `brasov-mare` clicked on a link of the row under the title that lay over a trail line. The part that tests clicks on lines now hides the row.
+- **Hard:** the e2e step for the street names during a turn failed on slow frames (one frame of about 500 ms holds the whole turn). The viewer is right in both cases: the names go away, or they are chosen anew for the new view. The step accepts these two only.
