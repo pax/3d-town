@@ -55,3 +55,14 @@ Test: `pipeline/tests/test_villages.py`. Labels: **published**, **plan**, **scan
 - **Surface of Biertan.** The looks with lines draw each edge of a mesh. The fine grid of `build2.py` read as hatching. `town.py` makes a triangle net that follows the ground within 0.25 m (about 7,000 triangles).
 - **Prejmer on the map.** The fit of the scan outline to the orthophoto gives yaw −12.6°, scale 0.995. The scale is not applied. The position includes the photo shift of the build (−2.14 m east, +0.31 m north).
 - **Omitted.** Saschiz: the peasant fortress on the hill (no walls in OSM in the window). Prejmer: the trees of the courtyard.
+
+## Castelul Cantacuzino in `bucegi-sud` (brief 158)
+
+Script: `experiments/castelul-cantacuzino/build.py <out.npz>`. Test: `pipeline/tests/test_cantacuzino.py`. About 4,800 triangles.
+
+- **Source:** the scan of Dok11 (CC BY 4.0), turned, scaled and placed as report 157 states. No published measure is used.
+- **Method:** each value is read by hand on a top view, a height map and four elevations of the scan (about ±0.5 m). The model is twelve blocks with hip roofs, two towers, openings, chimneys, the fountain and the two terraces.
+- **Left out:** the banner, the glass tent, the umbrellas and tables, the white gazebos, the cars and the trees.
+- **Assumed:** the windows behind the banner and in the walls that the scan does not show well; the depth of each wall below the ground.
+- **Ground:** `relief` comes from about 34 ground points of the scan. `elevation_m` = median of (scene terrain − scan ground) at those points.
+- **Files:** `meshes.yaml` and the `.npz` lie in `towns/sinaia/overrides/`, because `bucegi-sud` uses that folder. In the scene `sinaia` the site is outside and the pipeline leaves it out.
