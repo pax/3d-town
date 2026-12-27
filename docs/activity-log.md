@@ -1850,3 +1850,10 @@
 
 - **Done:** session 3d-worker-2312, on the owner's yes, 14:58 to 15:00: 32 places from `work/squares-1227/release`, `bucegi-sud` from `work/brief-158/release`, the page `jurnal`, the viewer with the start page. `main` pushed at the same commit.
 - **Checked:** a second dry run leaves 0 files; nine files compared by checksum are equal; the site, a manifest, a model and the Changelog answer 401 without a login. Not checked: the live site with a login, a phone, Safari, Firefox.
+
+### 2026-12-27 — The site in the engines of Safari and Firefox
+
+- **Done:** the live build (`b3d5aac`, served locally) in Playwright WebKit 27.2 and Firefox 159, at 1280 × 800 and 390 × 760: the start page, Brașov, Iași, Bucegi, Constanța, seven monument views and the Changelog. No script error, no failed request, all cards load. Turn, zoom, the panels, a building card, the drag and the looks of the monument pages work.
+- **Fixed, not uploaded:** (1) Safari drew the empty checkboxes nearly invisible, Firefox in different sizes: one checkbox for all browsers. (2) Firefox cut the current tab of the monument pages in 4 of 8 loads, because the font arrived after the scroll: centred again on `loadingdone`, 10 of 10 good in both engines.
+- **Checked after the fix:** Vitest 292; e2e in Chromium `fixture` 174, `suceava` 241, 0 failed.
+- **Not checked:** a real phone, pinch gestures in these engines, frame rate, memory of an iPhone, the live site with a login.

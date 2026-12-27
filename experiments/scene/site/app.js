@@ -145,9 +145,14 @@ function header() {
   for (const a of $('bar').children) {
     if (a.getAttribute('href') != at) { a.removeAttribute('aria-current'); continue; }
     a.setAttribute('aria-current', 'page');
-    $('bar').scrollTo({ left: a.offsetLeft - $('bar').clientWidth / 2 + a.offsetWidth / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+    centre(calm.matches ? 'auto' : 'smooth');
   }
 }
+function centre(behavior) {
+  const a = $('bar').querySelector('[aria-current]');
+  if (a) $('bar').scrollTo({ left: a.offsetLeft - $('bar').clientWidth / 2 + a.offsetWidth / 2, behavior });
+}
+document.fonts.addEventListener('loadingdone', () => centre('auto')); // the names change their width when the font arrives (seen in Firefox)
 function busy(text) {
   const c = shown?.length || !now.panes ? null : cache.get(now.mon.id + '/' + now.panes[0].v.id);
   if (text) $('say').textContent = text;

@@ -356,3 +356,10 @@ html.winter body, html.winter { --bg: #e8eef3; }
 #trail-list a { color: var(--accent); }
 @media (max-width: 600px) { #trail-list { top: calc(max(var(--gap), env(safe-area-inset-top)) + 46px); } }
 #trail-list .dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+
+/* One checkbox in each browser: Safari draws its own nearly invisible on white, and Firefox lets it shrink or grow in a row. */
+input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border: 1.5px solid #7b8781; border-radius: 4px; background: #fff center / 14px no-repeat; cursor: pointer; }
+input[type="checkbox"]:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3.2L13 4.8'/%3E%3C/svg%3E"); }
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="checkbox"]:disabled { opacity: .5; }
+@media (forced-colors: active) { input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; } }
