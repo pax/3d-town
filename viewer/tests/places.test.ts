@@ -18,6 +18,11 @@ describe('places', () => {
     expect(linksOf('rasnov', all, at).near).toEqual(['brasov', 'm:tampa']);
     expect(nearName('m:cetatea-rasnov', 'Cetatea Râșnov')).toBe('Cetatea Râșnov');
   });
+  it('adds a monument without a town within 25 km, and it pushes no town out', () => {
+    const list = [...all, 'm:castelul-bran', 'm:cetatea-rupea'];
+    const spot = (x: string): [number, number] | undefined => (x === 'm:castelul-bran' ? [25.3672, 45.5149] : x === 'm:cetatea-rupea' ? [25.2124, 46.0374] : at(x));
+    expect(linksOf('brasov', list, spot, 1).near).toEqual(['rasnov', 'm:castelul-bran']);
+  });
   it('leaves out places that are far', () => { expect(linksOf('constanta-port', all, at)).toEqual({ same: ['constanta'], near: [] }); });
   it('measures Brașov to Sibiu', () => { expect(km([25.589, 45.642], [24.1518, 45.7967])).toBeCloseTo(113, -1); });
 });

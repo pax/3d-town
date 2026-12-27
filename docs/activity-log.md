@@ -1824,3 +1824,9 @@
 - **Decided:** the photo shows on squares in "Rețea" too. Cost: parked cars and building shadows of the photo show (Cluj, Baia Mare), and the paths in Timișoara are paler. The flat beige told less.
 - **Decided:** one model in Baia Mare, because no other candidate has free photos of two sides.
 - **Wrong turn:** I offered the owner Turnul Ștefan and Castelul Mikó as new work, from old backlog lines. Both exist. I corrected the lines after a count of the models in each release.
+
+### 2026-12-27 — Three pages from photo scans; monuments do not push towns out of the links (brief 157)
+
+- **Done:** Cantacuzino (6.9 MB), Rupea (2.6 MB, state of 2014, levelled by 8.8 degrees), Prejmer (2.3 MB). The `scan.glb` files are not in git: `experiments/scans/monument.py` makes them again.
+- **Hard:** the three nearest places of a town counted monuments too. Brașov lost Bran, Viscri lost Sighișoara.
+- **Decided:** a monument without a town comes on top of the three places when it is within 25 km. Compared for every town: none loses a link. Cost: a row can have seven names; on a phone it scrolls. The church of Prejmer is a part of Prejmer, without a card of its own, as in Biertan.

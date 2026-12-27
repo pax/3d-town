@@ -12,7 +12,7 @@ export const PLAN: [string, ''|'w'|'t'|'b'][] = [
   ['brasov', 'b'], ['sighisoara', 't'], ['constanta-port', 'b'], ['biertan', 'b'], ['iasi', 'w'], ['fagaras', 'b'], ['cluj', 't'], ['sibiu', 'b'], ['m:castelul-bran', 'b'],
   ['suceava', 'b'], ['hunedoara', 'b'], ['bucegi-sud', 'w'], ['rasnov', 'w'], ['oradea', ''], ['timisoara', 't'], ['onesti', 't'], ['fagaras-mountains', 'w'], ['craiova', ''], ['radauti', ''], ['miercurea-ciuc', ''],
   ['sinaia', 'b'], ['prejmer', 'b'], ['piatra-neamt', 't'], ['arad', 'b'], ['saschiz', 't'], ['curtea-de-arges', 'b'], ['bistrita', 't'], ['barlad', 'w'], ['galati', 'w'], ['braila', ''], ['targu-mures', ''], ['alba-iulia', 'w'], ['piatra-craiului', 'w'], ['viscri', 'w'], ['sfantu-gheorghe', ''], ['herculane', ''],
-  ['ploiesti', ''], ['baia-mare', 't'], ['buzau', 'w'], ['yogyakarta', 'b'], ['m:castelul-cantacuzino', ''], ['m:cetatea-rupea', ''], ['m:biserica-prejmer', ''], ['m:scanari', ''],
+  ['ploiesti', ''], ['baia-mare', 't'], ['buzau', 'w'], ['yogyakarta', 'b'], ['m:castelul-cantacuzino', ''], ['m:cetatea-rupea', ''], ['m:scanari', ''],
 ];
 
 /** The camera of the picture on the card: the scene opens with the same view (owner, 2026-12-24). Keep it equal to the picture in `public/atlas/`. */

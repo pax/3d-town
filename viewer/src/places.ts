@@ -8,6 +8,7 @@ const GROUPS: string[][] = [
   ['fagaras', 'm:cetatea-fagaras', 'fagaras-combinat', 'mandra', 'calbor', 'sona'],
   ['rasnov', 'm:cetatea-rasnov'],
   ['biertan', 'm:biertan'],
+  ['prejmer', 'm:biserica-prejmer'],
   ['bucegi-sud', 'bucegi-nord'],
 ];
 
@@ -18,12 +19,12 @@ export const NAMES: Record<string, string> = { 'constanta-port': 'Constanța', c
 const SHORT: Record<string, string> = {
   'm:tampa': 'Tâmpa', 'm:cetatuia-brasov': 'Cetățuia', 'poiana-brasov': 'Poiana Brașov', 'brasov-mare': 'Trasee montane', 'brasov-mtb': 'MTB',
   constanta: 'Centru', 'm:cazino-constanta': 'Cazinoul', petromidia: 'Petromidia', 'm:cetatea-suceava': 'Cetatea de Scaun', 'm:cetatea-fagaras': 'Cetatea', 'fagaras-combinat': 'Combinatul', 'm:cetatea-rasnov': 'Cetatea',
-  'miercurea-ciuc': 'Miercurea Ciuc', 'm:castelul-bran': 'Castelul Bran', 'm:biertan': 'Biserica',
+  'miercurea-ciuc': 'Miercurea Ciuc', 'm:castelul-bran': 'Castelul Bran', 'm:biertan': 'Biserica', 'm:biserica-prejmer': 'Biserica',
 };
 
 /** Monuments without a town scene: longitude, latitude. The towns bring theirs from the manifest. */
 export const MONUMENT_AT: Record<string, [number, number]> = {
-  'm:castelul-bran': [25.3672, 45.5149], 'm:castelul-cantacuzino': [25.5429, 45.414], 'm:cetatea-rupea': [25.2124, 46.0374], 'm:biserica-prejmer': [25.7737, 45.722],
+  'm:castelul-bran': [25.3672, 45.5149], 'm:castelul-cantacuzino': [25.5429, 45.414], 'm:cetatea-rupea': [25.2124, 46.0374],
 };
 
 export const placeName = (id: string, name: string): string => NAMES[id] ?? name;
@@ -47,14 +48,16 @@ type At = readonly [number, number];
 /** Kilometres between two points (flat, good for short distances). */
 export const km = (a: At, b: At): number => Math.hypot((a[0] - b[0]) * 111.3 * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), (a[1] - b[1]) * 111.2);
 
-/** The links under the title: the rest of the same place (the place itself first), then up to `max` other places within `far` km, the nearest first. The detailed scenes (`m:`) of a near place follow it (owner, 2026-12-27). */
-export function linksOf(id: string, all: readonly string[], at: (id: string) => At | undefined, max = 3, far = 70): { same: string[]; near: string[] } {
+/** The links under the title: the rest of the same place (the place itself first), then up to `max` other places within `far` km, the nearest first. The detailed scenes (`m:`) of a near place follow it (owner, 2026-12-27).
+ * A monument without a town comes on top of the `max` places when it is within `solo` km: it must not push a town out (brief 157). */
+export function linksOf(id: string, all: readonly string[], at: (id: string) => At | undefined, max = 3, far = 70, solo = 25): { same: string[]; near: string[] } {
   const has = (x: string): boolean => all.includes(x);
   const head = headOf(id, has) ?? id;
   // the wide scene does not link to the small one (the same place), and it keeps its own link: that link moves the view
   const same = [head, ...partsOf(head, has)].filter((x) => x !== (id === WIDE ? head : id));
   const here = at(id) ?? at(head);
-  const near = here ? all.filter((x) => x !== head && !headOf(x, has) && at(x)).map((x) => [x, km(here, at(x)!)] as const).filter(([, d]) => d <= far).sort((a, b) => a[1] - b[1]).slice(0, max).flatMap(([x]) => [x, ...partsOf(x, has).filter((p) => p.startsWith('m:'))]) : [];
+  let left = max;
+  const near = here ? all.filter((x) => x !== head && !headOf(x, has) && at(x)).map((x) => [x, km(here, at(x)!)] as const).filter(([, d]) => d <= far).sort((a, b) => a[1] - b[1]).filter(([x, d]) => (x.startsWith('m:') ? d <= solo : left-- > 0)).flatMap(([x]) => [x, ...partsOf(x, has).filter((p) => p.startsWith('m:'))]) : [];
   return { same, near };
 }
 
