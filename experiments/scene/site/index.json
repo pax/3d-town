@@ -56,6 +56,27 @@
   "versions": 2
  },
  {
+  "id": "castelul-cantacuzino",
+  "name": "Castelul Cantacuzino",
+  "place": "Bușteni",
+  "thumb": "thumbs/castelul-cantacuzino-scanare.webp",
+  "versions": 1
+ },
+ {
+  "id": "cetatea-rupea",
+  "name": "Cetatea Rupea",
+  "place": "Rupea",
+  "thumb": "thumbs/cetatea-rupea-scanare.webp",
+  "versions": 1
+ },
+ {
+  "id": "biserica-prejmer",
+  "name": "Biserica din Prejmer",
+  "place": "Prejmer",
+  "thumb": "thumbs/biserica-prejmer-scanare.webp",
+  "versions": 1
+ },
+ {
   "id": "scanari",
   "name": "Scanări foto",
   "place": "Brașov și Hunedoara",
