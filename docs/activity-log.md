@@ -1814,3 +1814,13 @@
 - **Done:** 23:28, on the owner's yes. Towns barlad, baia-mare, braila; `friends/bucegi-sud.bin` and `friends/bucegi-nord.bin` (the other six files did not change); the viewer `96b7e69`. A second dry run left 0 files; the friends files are equal by checksum; the site and the files need the login.
 - **Done:** the links under the title now name the detailed scenes of the near places after each place, for example "Râșnov · Cetatea Râșnov" (owner's request). On a phone the row scrolls sideways.
 - **Decided:** full names there, because "Cetatea" says nothing outside its own town.
+
+### 2026-12-27 — Squares that are not blank, seven landmark models (briefs 154 to 156)
+
+- **Done:** plazas take the ground photo with the settings of the ground round them (viewer, all towns, no rebuild; contract v2.67). Detected crowns may stand on a plaza when they pass the roof score: Bârlad +55, Buzău +77, no other crown changed.
+- **Done:** models: Baia Mare Biserica Sfânta Treime; Miercurea Ciuc Palatul Justiției and Primăria; Suceava Sf. Ioan cel Nou and Palatul Administrativ; Târgu Mureș the cathedral and Palatul Prefecturii. Commons: 76 requests, about 12 MB. Heights are photo ratios (about ±10 %).
+- **Hard:** brief 154 excluded the look "Rețea", but the maps open in it: the visitor would have seen no change. Look at the opening state of the site before you write an exclusion.
+- **Hard:** `look().orthoLoaded` says that the download of the photo started, not that it shows. The card script now waits for the end of `photo-wait`; two of my pictures showed towns without the photo for this reason.
+- **Decided:** the photo shows on squares in "Rețea" too. Cost: parked cars and building shadows of the photo show (Cluj, Baia Mare), and the paths in Timișoara are paler. The flat beige told less.
+- **Decided:** one model in Baia Mare, because no other candidate has free photos of two sides.
+- **Wrong turn:** I offered the owner Turnul Ștefan and Castelul Mikó as new work, from old backlog lines. Both exist. I corrected the lines after a count of the models in each release.

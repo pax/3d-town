@@ -118,15 +118,17 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Onești: the first view is at the 3 MB limit (2.62 to 3.23 MB). Make the number of tiles that load before idle stable, or shrink the data.
 - [ ] Herculane, Pavilionul 4: needs a photo of a second side.
 - [x] (2026-12-24, brief 125, merged to local main, draft, not uploaded) Bârlad with six landmark models.
-- [ ] Bârlad, next: Piața Victoriei is a blank square; Biserica Domnească needs photos of two sides; no credit line for the Google Earth measurements (a town cannot add one yet).
+- [ ] Bârlad, next: Biserica Domnească needs photos of two sides; no credit line for the Google Earth measurements (a town cannot add one yet).
 - [x] (2026-12-25: the empty search field offers them, after the landmarks) The viewpoints of a town (`views`) need a new place on the map: the new start page and picker do not show them (owner, 2026-12-24).
-- [ ] Suceava, next: the fortress mesh shows as a flat green collar on the orthophoto (the viewer must drape the photo on mesh ground); models of the cathedral, Sf. Ioan cel Nou, Mirăuți and Hanul Domnesc.
+- [ ] Suceava, next: the fortress mesh shows as a flat green collar on the orthophoto (the viewer must drape the photo on mesh ground); models of the cathedral, Mirăuți (the photos exist) and Hanul Domnesc.
 - [ ] `viewer/src/variants.css` lies over `style.css` with many `!important` rules: fold both into one file after the show-off.
 - [x] (2026-12-24, brief 126, merged to local main, draft, not uploaded) Sinaia and Baia Mare, bare scenes.
-- [ ] Sinaia, next: models of Peleș, Pelișor, the monastery and the Casino; the souvenir stalls under Peleș draw 11.5 m high; 2000 m window when the open-ground rule of check T1 also covers wooded towns; remove the `draft` flag at the upload (this opens the jump from `bucegi`).
-- [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Without a model file today: Oradea, Cluj-Napoca, Ploiești, Alba Iulia, Sinaia, Baia Mare, Făgăraș — Combinat, Mândra, Calbor, Șona (check Timișoara and Viscri: they have an override file). First: Cluj (Sf. Mihail), Oradea (Vulturul Negru or the town hall), Alba Iulia (the Catholic cathedral), Sinaia (Peleș), Baia Mare (Turnul Ștefan), Timișoara (the Orthodox cathedral), Ploiești (Halele Centrale). For the villages: the church. Rule: photos of two sides, or Google Earth screenshots of the owner.
-- [ ] Baia Mare, next: models of the new cathedral, Bastionul Măcelarilor and Casa Iancu de Hunedoara; blank squares; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
-- [~] (3d-worker-2312, 2026-12-27, briefs 154 to 156) Squares: the ground photo and the trees also on plazas, in every town; two more models each in Baia Mare, Miercurea Ciuc, Suceava and Târgu Mureș.
+- [ ] Sinaia, next: a model of the Casino; the souvenir stalls under Peleș draw 11.5 m high; 2000 m window when the open-ground rule of check T1 also covers wooded towns; remove the `draft` flag at the upload (this opens the jump from `bucegi`).
+- [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Measured 2026-12-27: every town has at least one. None in the villages Mândra, Calbor and Șona, in the coast scenes Mamaia and Petromidia, in Făgăraș — Combinat, and in Poiana Brașov.
+- [ ] Baia Mare, next: models of the new cathedral (no free photo found), Bastionul Măcelarilor (free photos show one side only; the tower is round) and Casa Iancu de Hunedoara; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
+- [x] (3d-worker-2312, 2026-12-27, briefs 154 to 156, not uploaded; releases in `work/merge-1227/release` and `work/brief-154/release`) The ground photo on the squares of every town; trees on the squares of six rebuilt towns; seven models in Baia Mare, Miercurea Ciuc, Suceava and Târgu Mureș.
+- [ ] Squares, next: the other towns get trees on their squares at their next build; Timișoara: park paths and narrow pedestrian streets are paler under the photo.
+- [ ] Miercurea Ciuc: Biserica Mileniului and Sf. Augustin need outside photos of two sides. Târgu Mureș: Biserica Sf. Ioan Botezătorul and the Reformed church need the same.
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
 - [x] (2026-12-25, brief 141) Buzău: 2 km, 5,933 buildings, the Palatul Comunal and the old church of the bishopric.
