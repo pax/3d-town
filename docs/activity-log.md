@@ -1831,3 +1831,8 @@
 - **Hard:** the three nearest places of a town counted monuments too. Brașov lost Bran, Viscri lost Sighișoara.
 - **Decided:** a monument without a town comes on top of the three places when it is within 25 km. Compared for every town: none loses a link. Cost: a row can have seven names; on a phone it scrolls. The church of Prejmer is a part of Prejmer, without a card of its own, as in Biertan.
 - **Found by the e2e of Brașov:** the longer link row lay over the open panel "Straturi" and caught its clicks. On a phone and in a narrow window the live site has the same fault. An open panel now lies above the row; no point of a panel is covered at 1280, 900 and 390 px.
+
+### 2026-12-27 — Upload: squares, seven landmarks, three scan pages, the start page (session 3d-worker-2312)
+
+- **Done:** 12:21 to 12:24, on the owner's yes. Towns barlad, buzau, suceava, targu-mures, baia-mare, miercurea-ciuc; pages scene, castelul-cantacuzino, cetatea-rupea, biserica-prejmer, jurnal; the viewer `aca5405` with the start page. `main` pushed at `aca5405`.
+- **Checked:** a second dry run left 0 files in all three parts; three card pictures of the start page are equal by checksum; the site, a manifest, a scan and the Changelog answer 401 without a login.
