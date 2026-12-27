@@ -1836,3 +1836,11 @@
 
 - **Done:** 12:21 to 12:24, on the owner's yes. Towns barlad, buzau, suceava, targu-mures, baia-mare, miercurea-ciuc; pages scene, castelul-cantacuzino, cetatea-rupea, biserica-prejmer, jurnal; the viewer `aca5405` with the start page. `main` pushed at `aca5405`.
 - **Checked:** a second dry run left 0 files in all three parts; three card pictures of the start page are equal by checksum; the site, a manifest, a scan and the Changelog answer 401 without a login.
+
+### 2026-12-27 — Trees on the squares of 32 more places; Castelul Cantacuzino in Bucegi (brief 158)
+
+- **Done:** 34 places rebuilt, 44 to 399 s each, two at a time, about 32 minutes. Compared with the live release by layer: only `aerial_trees` grows (Iași +158, Piatra-Neamț +154, Onești +147, Timișoara +140, Arad +130, Cluj +119, Brașov +22). Calbor and Făgăraș — Combinat did not change and keep their release. In Constanța the roof colours move by about 1 of 255 (the aerial fit of 2026-12-24).
+- **Done:** a model of 4,775 triangles from the scan of Dok11 (CC BY 4.0) in `bucegi-sud`. The first view grows by 23 KB gzip. Two more outlines are gone from that release: fountains, which the rule of 2026-12-25 already removed from Sinaia.
+- **Done:** 23 cards of the start page again. Râșnov keeps its old picture: the citadel is larger there.
+- **Checked:** each of the 32 places opens without an error. Full e2e on ten of them and on `bucegi-sud`. Nine squares seen from close: no tree on a roadway or on a roof.
+- **Hard:** the e2e of `brasov-mare` clicked on a link of the row under the title that lay over a trail line. The part that tests clicks on lines now hides the row.

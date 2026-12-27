@@ -127,8 +127,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Measured 2026-12-27: every town has at least one. None in the villages Mândra, Calbor and Șona, in the coast scenes Mamaia and Petromidia, in Făgăraș — Combinat, and in Poiana Brașov.
 - [ ] Baia Mare, next: models of the new cathedral (no free photo found), Bastionul Măcelarilor (free photos show one side only; the tower is round) and Casa Iancu de Hunedoara; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [x] (3d-worker-2312, 2026-12-27, briefs 154 to 156, uploaded; releases in `work/merge-1227/release` and `work/brief-154/release`) The ground photo on the squares of every town; trees on the squares of six rebuilt towns; seven models in Baia Mare, Miercurea Ciuc, Suceava and Târgu Mureș.
-- [~] (3d-worker-2312, 2026-12-27) Trees on the squares of the other 31 towns: rebuild in `work/squares-1227/release`.
-- [~] (3d-worker-2312, 2026-12-27, brief 158) Castelul Cantacuzino as a model in the Bucegi scene.
+- [x] (3d-worker-2312, 2026-12-27, not uploaded, `work/squares-1227/release`) Trees on the squares of 32 more places. Calbor and Făgăraș — Combinat have none to add.
+- [x] (3d-worker-2312, 2026-12-27, brief 158, not uploaded, `work/brief-158/release`) Castelul Cantacuzino is a model in `bucegi-sud`, with the view `cantacuzino`.
+- [ ] Cantacuzino, next: the front terrace wall shows 3 to 5 m of about 7 m (the 20 m terrain cell); the draft scene `bucegi` still has the plain blocks.
 - [ ] Squares, next: Timișoara: park paths and narrow pedestrian streets are paler under the photo.
 - [ ] Miercurea Ciuc: Biserica Mileniului and Sf. Augustin need outside photos of two sides. Târgu Mureș: Biserica Sf. Ioan Botezătorul and the Reformed church need the same.
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
@@ -148,7 +149,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] The pipeline tests take 33 minutes in the slowest of three parts (2026-12-26, with browser checks beside them): find the slow files and split them.
 - [x] (2026-12-25) e2e: start the round-trip check at the chosen building when `home_camera.target` is far from the centre (Buzău needs `FID=4994`).
 - [x] (3d-worker-2312, 2026-12-27, brief 157, uploaded) Pages from the photo scans of Castelul Cantacuzino, Cetatea Rupea and Biserica din Prejmer (all CC BY 4.0).
-- [ ] Scan pages, next: Prejmer has a hole in the courtyard and a 1k texture (the 4k one is a download); Rupea: check its height against a published one; Cantacuzino as a mesh in the Bucegi scene.
+- [ ] Scan pages, next: Prejmer has a hole in the courtyard and a 1k texture (the 4k one is a download); Rupea: check its height against a published one.
 - [ ] Proposed places after them: Târgoviște, Curtea de Argeș, Piatra-Neamț, Sighetu Marmației, Bistrița, București (2 km first).
 - [ ] Siebenbürgen villages with fortified churches (owner, 2026-12-24: "we should eventually cover" them; see also Colinele Transilvaniei). Today: Viscri as a bare scene without its church, Biertan and Râșnov as monuments. First step: a list of the villages with OSM buildings, height share, open scans (Prejmer, Rupea, Slimnic are known) and free photos; then a small village scene of about 1 km with its church as a mesh. Candidates: Biertan, Viscri, Prejmer, Saschiz, Valea Viilor, Câlnic, Dârjiu (UNESCO), Hărman, Moșna, Cincșor, Dealu Frumos.
 - [ ] Via Transilvanica (owner, 2026-12-24): interesting places and mountain parts along the trail. First step: the line from OSM (route relations), cut into parts; mark which existing or planned scenes it crosses (Suceava county, Bistrița, Sighișoara, Colinele Transilvaniei, Alba, Hunedoara, Herculane are probable: check). Tracks from the website of the trail or from a trail platform need the owner's yes (`docs/specs/trails.md` §10).

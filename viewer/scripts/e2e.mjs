@@ -918,11 +918,9 @@ try {
     check('trails: the link lists the layer that is off', (await hash(page)).includes('l=hiking'), await hash(page));
     if (!(await page.isHidden('#layers'))) await page.click('#btn-layers'); // the menu has grown with the sliders and may cover the line: close it first
     pos = await tr(page, 'screenOfLine', single.id); // the first click may have framed the route: the view moved
-    const over = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y)?.closest('#scene-links a'); document.querySelector('#scene-links')?.style.setProperty('display', 'none'); return e?.textContent ?? null; }, pos);
-    if (over) console.log(`     the link "${over}" lies over the line: hidden for this click`);
+    await page.addStyleTag({ content: '#scene-links { display: none !important; }' }); // the rest of this page clicks on lines of the map: a link of the row under the title may lie over one
     await page.mouse.click(pos[0], pos[1]);
     await settle(page);
-    await page.evaluate(() => document.querySelector('#scene-links')?.style.removeProperty('display'));
     check('trails: a hidden line cannot be picked', (await tr(page, 'route')) === null);
     if (await page.isHidden('#layers')) await page.click('#btn-layers'); // a click on the map closes the menu (the click may land on the menu itself, which has grown with the sliders)
     await page.check('#layers [data-layer="hiking"] input');
