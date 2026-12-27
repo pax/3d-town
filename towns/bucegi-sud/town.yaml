@@ -18,7 +18,7 @@ home_camera: {bearing: 300, tilt: 40, zoom: 0.12, target: [-150, -3230]}   # the
 views:
   - {id: sinaia, name: "Sinaia și Castelul Peleș", bearing: 290, tilt: 40, zoom: 1.2, cx: 7200, cz: 5500}
   - {id: busteni, name: "Bușteni", bearing: 270, tilt: 40, zoom: 0.8, cx: 6400, cz: -700}
-  - {id: cantacuzino, name: "Castelul Cantacuzino", bearing: 90, tilt: 32, zoom: 4, cx: 7096, cz: -548}
+  - {id: cantacuzino, name: "Castelul Cantacuzino", bearing: 90, tilt: 32, zoom: 6, cx: 7096, cz: -548}
   - {id: platou, name: "Platoul și Vârful Omu", bearing: 0, tilt: 45, zoom: 0.4, cx: 300, cz: -3600}
   - {id: moeciu, name: "Moeciu de Sus", bearing: 300, tilt: 40, zoom: 0.8, cx: -9500, cz: -3700}
 layers: [osm-water, uat-ancpi, protected-areas, huts]
