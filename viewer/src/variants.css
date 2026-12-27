@@ -211,3 +211,5 @@ html[data-ui] body:has(#landing:not([hidden])) { min-height: 100svh; } /* few ca
 #look-names button[aria-pressed=true] { color: #ffdf8a; font-weight: 800; }
 #look-names button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 #look-names button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* An open panel lies above the link row under the title: a long row must not catch its clicks (brief 157). The place picker stays above both (60). */
+html[data-ui] :is(#display, #layers, #trail-list) { z-index: 12; }
