@@ -1861,3 +1861,9 @@
 ### 2026-12-27 — Upload of `72c1af5`
 
 - **Done:** session 3d-worker-2312, on the owner's yes: the viewer (one checkbox for all browsers), the pages `scene` (the current tab stays centred) and `jurnal` (two new pictures, the link of Bucegi opens at the castle). A second dry run leaves 0 files; the site answers 401 without a login. `main` is not pushed.
+
+### 2026-12-27 — No password on the site
+
+- **Decided (owner):** `lab.gov2.ro/ro3d` has no password. The owner had commented the lines out of the live `.htaccess` more than once; each viewer upload put them back.
+- **Cause:** `TOWN3D_HTPASSWD` in `~/.3d-town-deploy.env` makes `deploy.sh` add the login block. The line is commented out now. A dry run no longer adds the login. The live file was already open (changed by the owner at 18:39), so nothing was uploaded.
+- **Found:** two things relied on the password: `brasov-mtb` with 258 Trailforks lines, and the backup folders beside the site, which answer without a login. The friends files are encrypted.
