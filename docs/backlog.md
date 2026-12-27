@@ -127,7 +127,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Owner, 2026-12-24: each town gets at least one better defined building (a landmark model). Measured 2026-12-27: every town has at least one. None in the villages Mândra, Calbor and Șona, in the coast scenes Mamaia and Petromidia, in Făgăraș — Combinat, and in Poiana Brașov.
 - [ ] Baia Mare, next: models of the new cathedral (no free photo found), Bastionul Măcelarilor (free photos show one side only; the tower is round) and Casa Iancu de Hunedoara; about 1 in 12 fill buildings is false (small sample); a height from Wikipedia shows as "Verificată" (check the wording).
 - [x] (3d-worker-2312, 2026-12-27, briefs 154 to 156, uploaded; releases in `work/merge-1227/release` and `work/brief-154/release`) The ground photo on the squares of every town; trees on the squares of six rebuilt towns; seven models in Baia Mare, Miercurea Ciuc, Suceava and Târgu Mureș.
-- [ ] Squares, next: the other towns get trees on their squares at their next build; Timișoara: park paths and narrow pedestrian streets are paler under the photo.
+- [~] (3d-worker-2312, 2026-12-27) Trees on the squares of the other 31 towns: rebuild in `work/squares-1227/release`.
+- [~] (3d-worker-2312, 2026-12-27, brief 158) Castelul Cantacuzino as a model in the Bucegi scene.
+- [ ] Squares, next: Timișoara: park paths and narrow pedestrian streets are paler under the photo.
 - [ ] Miercurea Ciuc: Biserica Mileniului and Sf. Augustin need outside photos of two sides. Târgu Mureș: Biserica Sf. Ioan Botezătorul and the Reformed church need the same.
 - [x] (3d-worker-2312, 2026-12-24, branch `monument-castelul-bran`, brief 127) Castelul Bran: a monument page from the scan of VibrantNebula (CC BY-SA 4.0, `sources/sketchfab-scans/`).
 - [x] (2026-12-24, brief 128) Suceava: the fortress page and the town.
