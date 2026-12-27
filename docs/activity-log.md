@@ -1874,3 +1874,8 @@
 - **Hard:** the scenes differ only after `#`, which no chat application sends. Each scene needed an address of its own. The alternative, real addresses for the viewer itself, changes how all files load: too much before the show-off.
 - **Decided:** the coloured card pictures, not the clay ones: they are easier to read when small. They are rendered again, because the small cards have only 560 × 350.
 - **Checked:** a short link, both share buttons, and the way back to the same view, on the built site. Not checked: a real chat application (the pages are not live).
+
+### 2026-12-27 — Upload of `cc2bec1`; the backups on the host are deleted
+
+- **Done:** session 3d-worker-2312, on the owner's yes: the viewer with the link previews, the pages `scene` and `jurnal`. A second dry run leaves 0 files. Six pages read without a login: title and picture (JPEG, 200) are right. Not checked: a real chat application.
+- **Done (owner):** the 75 folders `lab.gov2.ro/3d-town-backup-*` are deleted (3.1 GB, no way back). No link of the site pointed to them. The backups of other projects (`gisint-`, `x-`, `gov2.ro-`) are untouched. The next upload makes a new backup folder.
