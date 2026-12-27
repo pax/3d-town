@@ -15,6 +15,7 @@ thumb_camera: {bearing: 0, tilt: 28, zoom: 3.2, cx: 270, cz: -500}   # the old s
 views:
   - {id: piata, name: "Piața Libertății", bearing: 30, tilt: 40, zoom: 3.5, cx: 250, cz: -580}
   - {id: turn, name: "Turnul Ștefan", bearing: 0, tilt: 30, zoom: 4.5, cx: 290, cz: -460}
+  - {id: treime, name: "Biserica Sfânta Treime", bearing: 200, tilt: 25, zoom: 6.0, cx: 360, cz: -432}   # the front and the east side (brief 155)
   - {id: bastion, name: "Bastionul Măcelarilor", bearing: 30, tilt: 35, zoom: 4.5, cx: 300, cz: -144}
   - {id: catedrala, name: "Catedrala Sfânta Treime", bearing: 0, tilt: 30, zoom: 3.0, cx: -435, cz: 890}
 terrain: {source: gedtm30}

@@ -1260,6 +1260,89 @@ Each entry has `suppress: []` and `area_outline: true`. It adds a ground floor i
 | `Ansamblul urban Sugălete Bistrița.JPG` | CC BY-SA 3.0 ro |
 | `Palat Episcopal AG-II-m-A-13628.03.jpg` and three more of its set, `Palat Episcopal.jpg`, `Curte spre palat.jpg`, five park views of the monastery | CC BY-SA 4.0 |
 
+## 40. Brief 155: Baia Mare and Miercurea Ciuc (2026-12-27)
+
+Method: as section 1. All models are `composed` parameter sets. Plans are the OSM outlines of the pinned extract (Geofabrik 2026-12-10).
+No published measure was used. Each height is a pixel ratio on a photo against an OSM length: about ±10 % for a main height and ±25 % for a small part.
+Nothing was measured on site. All floors are `centroid`.
+
+| Model | Outline | Frame: angle from east, area m² | Height m | Triangles |
+|---|---|---|---:|---:|
+| `biserica_sfanta_treime_bm` | `way/467723691` | −71.96°, 1,041.7 | 39.2 | 1,678 |
+| `palatul_justitiei_mc` | `relation/17087218` | −85.44°, 2,629.9 | 24.2 | 3,420 |
+| `primaria_mc` | `relation/16017083` | −73.68°, 3,606.1 | 24.5 | 3,702 |
+
+### 40.1 Baia Mare, Biserica Sfânta Treime (the former Jesuit church)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan: front 28 m, nave 27 m long, narrower chancel 15 m, a low annex | | measured, OSM |
+| Front to the north-north-west with two towers | | OSM outline, the orthophoto and the photos |
+| Cornices of the front 14 m and 18.5 m, tower walls to 27.4 m | | measured, two photos, ±10 % |
+| Top of the crosses 39.2 m | | measured, two photos, ±10 % |
+| Tower width 8.2 m; dome radius 3.3 m | | measured, front photo |
+| Central gable to 26.6 m, nave eave 13.5 m, ridge 21.8 m | | eave from one side photo; the ridge is assumed |
+| East side: two rows of windows, plain yellow wall | | one photo |
+| West side and the south end, the chancel windows | | assumed: as the east side |
+| Grey nave roof | | orthophoto |
+| Statues, portal, pilasters | | from the photos; simplified |
+
+### 40.2 Miercurea Ciuc, Palatul Justiției (Igazságügyi Palota)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan with three courtyards | | measured, OSM |
+| Main front to the east: centre, two risalits with curved gables, two wings, two corner pavilions with a chamfer and a turret | | photos of the front, one corner and 1907 |
+| Eave 15 m; ground floor cornice 6.2 m; mansard top 20.4 m; turret finials 24.2 m | | measured on the front photo, ±10 % (OSM `height` is 20) |
+| Section widths: centre 14 m, risalits 6 m, wings 9 m, pavilions 6.5 m and the chamfer | | read from the front photo, ±15 % |
+| The front edge of the outline is cut back to one line at the centre | | choice: the OSM edge is 1 to 1.5 m before the wall of the photos |
+| North, west and south fronts: three rows of plain windows | | assumed; one photo shows a part of one short side |
+| Roofs behind the front, chimneys, courtyards | | assumed from the orthophoto; simplified |
+| The sign with the name, the stucco | | not modelled |
+
+### 40.3 Miercurea Ciuc, Primăria (town hall, Városháza)
+
+| Number | Value | Label |
+|---|---|---|
+| Plan with two courtyards | | measured, OSM |
+| Main front to the west: centre with pediment and dome, two wings with grey stone strips, two corner pavilions | | four photos |
+| Wing eave 11 m, attic 15.8 m, pediment 19.6 m, finials 24.5 m | | measured on the winter front photo with the 17 m centre, ±10 % |
+| Pavilions: eight-sided drum, dome to 18 m, temple front on the chamfer | | two photos; radius 6.3 m assumed |
+| East, north and south fronts: two rows of plain windows | | assumed |
+| The clock in the pediment (in the photos a medallion) | | simplified |
+
+The four `building:part` ways (`way/1184789748`, `way/1254327731`, `way/1254327732`, `way/1254327734`) and the outline are suppressed.
+
+The town has `terrain.flatten: true`, with `flatten_also` for both outlines (`terrain.md` section 13). Measured: the ground rose 1.8 m and
+1.4 m under the two buildings; after the change 0.1 m and 0.3 m. The level floor over the lowest outline point fell from 4.2 m to 2.1 m
+(Palace of Justice) and from 5.0 m to 2.6 m (town hall). The rest is the slope of the terrain model.
+
+### 40.4 Candidates that were not modelled
+
+| Candidate | Reason |
+|---|---|
+| Baia Mare, Bastionul Măcelarilor (`way/1079975750`) | All five photos show the same side, from the courtyard. |
+| Baia Mare, Catedrala Ortodoxă Sfânta Treime (`way/443642540`) | No photo found (one category search and one text search). |
+| Baia Mare, Casa Iancu de Hunedoara | No OSM outline with that name. |
+| Miercurea Ciuc, Biserica Mileniului (`way/224539481`) | The free photos show only the inside. |
+| Miercurea Ciuc, Sfântul Augustin (`way/217349329`) | No photo found. |
+
+### 40.9 Photos used (Wikimedia Commons, not committed)
+
+| File | Licence |
+|---|---|
+| `Biserica romano-catolică "Sfânta Treime".jpg` | CC BY-SA 3.0 ro |
+| `Nagybánya, Szentháromság-templom 03.jpg` (inscription only) | CC BY-SA 3.0 |
+| `Nagybánya, jezsuita templom 2025 01.jpg`, `… 05.jpg`, `… 14.jpg` | CC BY-SA 4.0 |
+| Five pictures of Bastionul Măcelarilor (not used for a model) | CC BY-SA 3.0, 3.0 ro, 4.0 |
+| Four pictures of the Makovecz church (inside; not used) | public domain, CC BY-SA 3.0 |
+| `Csíkszereda 1907, Igazságügyi Palota. Fortepan 86584.jpg` | public domain |
+| `Igazságűgyi palota 2014.JPG`, `Miercurea Ciuc Tribunalul.JPG` | CC BY-SA 3.0, 3.0 ro |
+| `Justice Palace Csíkszereda.JPG`, `Törvényszék.JPG` | CC BY 3.0 |
+| `Csíkszereda Mayor office.jpg`, `Városháza.JPG` | CC BY 3.0 |
+| `Miercurea Ciuc Primaria.JPG` | CC BY-SA 3.0 ro |
+| `Primăria Miercurea Ciuc, Mai 1996.jpg` | CC BY-SA 2.0 |
+
 ## 41. Brief 156: Suceava and Târgu Mureș (2026-12-27)
 
 Method: as section 1. All models are `composed` parameter sets. Plans are the OSM outlines. No published measure was used. In Suceava each height is a pixel ratio on a photo, ±10 % for a main height and ±25 % for a small part. In Târgu Mureș the main heights are the OSM `building:part` heights, checked by eye against the photos. Nothing was measured on site. All floors are `centroid`.
