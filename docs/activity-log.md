@@ -1857,3 +1857,7 @@
 - **Fixed, not uploaded:** (1) Safari drew the empty checkboxes nearly invisible, Firefox in different sizes: one checkbox for all browsers. (2) Firefox cut the current tab of the monument pages in 4 of 8 loads, because the font arrived after the scroll: centred again on `loadingdone`, 10 of 10 good in both engines.
 - **Checked after the fix:** Vitest 292; e2e in Chromium `fixture` 174, `suceava` 241, 0 failed.
 - **Not checked:** a real phone, pinch gestures in these engines, frame rate, memory of an iPhone, the live site with a login.
+
+### 2026-12-27 — Upload of `72c1af5`
+
+- **Done:** session 3d-worker-2312, on the owner's yes: the viewer (one checkbox for all browsers), the pages `scene` (the current tab stays centred) and `jurnal` (two new pictures, the link of Bucegi opens at the castle). A second dry run leaves 0 files; the site answers 401 without a login. `main` is not pushed.
