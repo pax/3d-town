@@ -22,7 +22,9 @@ const SHORT: Record<string, string> = {
 };
 
 /** Monuments without a town scene: longitude, latitude. The towns bring theirs from the manifest. */
-export const MONUMENT_AT: Record<string, [number, number]> = { 'm:castelul-bran': [25.3672, 45.5149] };
+export const MONUMENT_AT: Record<string, [number, number]> = {
+  'm:castelul-bran': [25.3672, 45.5149], 'm:castelul-cantacuzino': [25.5429, 45.414], 'm:cetatea-rupea': [25.2124, 46.0374], 'm:biserica-prejmer': [25.7737, 45.722],
+};
 
 export const placeName = (id: string, name: string): string => NAMES[id] ?? name;
 /** The name of a link under "în apropiere": the short name of a detailed scene ("Cetatea") says nothing there, so it is the full one. */
