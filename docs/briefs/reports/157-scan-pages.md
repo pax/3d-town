@@ -18,7 +18,7 @@
 
 Build (from the repository root): `GLTFPACK=<gltfpack 0.22 cli.js> python experiments/scans/monument.py <name> <work folder>`, with the pipeline Python. The work folder keeps the output of `prep.py`; an existing file there is used again. Two builds gave the same bytes.
 
-Cards: 12 files in `viewer/public/atlas/` and `atlas/icons/`, 90 KB in all.
+Cards: 12 files in `viewer/public/atlas/` and `atlas/icons/`, 93 KB in all.
 
 ## Scale, turn and level
 
@@ -69,7 +69,7 @@ Each scan was turned, scaled and placed with a similarity fit to OpenStreetMap (
 | Sinaia, Bucegi | Castelul Cantacuzino | Râșnov and its citadel |
 | Poiana Brașov | Castelul Cantacuzino | Bucegi |
 | Ploiești | Castelul Cantacuzino | Bucegi |
-| Viscri | Cetatea Rupea | Sighișoara is not in the row any more |
+| Viscri | Cetatea Rupea | Sighișoara |
 | Saschiz | Cetatea Rupea | Biertan and its church |
 | Făgăraș and its parts | Cetatea Rupea | Saschiz or Piatra Craiului |
 | Miercurea Ciuc | Cetatea Rupea | Saschiz |
