@@ -1900,3 +1900,14 @@
 - **Found:** a national orthoimage of 0.5 m (BIG, 2013 to 2015) covers the city, without a stated licence, and a 5 cm drone image of the UGM campus is CC BY 4.0 (`docs/data-sources.md`). The search of brief 65 had found none.
 - **Wrong turn:** I first added the views without the link, because the contract still said that the picker shows them. It does not since 2026-12-24.
 - **Upload:** session jogja1, 20:00, on the owner's yes: the viewer and the town `yogyakarta`, from `d07665f` (the town was built from `326fa15`). Backup on the host: `3d-town-backup-20261229-1958`.
+
+### 2026-12-29 — Yogyakarta: roof colours and ground photo from the BIG orthoimage (session jogja1)
+
+- **Done:** the national orthoimage (BIG, 2013 to 2015, about 0.5 m; 32 pieces, 162 MB, pinned) gives the roof families and the layer "Ortofoto". The aerial stage now takes an image from a service other than MApN (contract v2.71). Credit in the info panel; the licence reads "nedeclarată de editor".
+- **Decided (owner):** use the image with a credit, do not ask the publisher.
+- **Hard, haze:** the raw image is violet and flat: 15,757 of 17,999 trusted roofs read as grey. The build subtracts a haze light (40, 34, 58) before the gain. A coarse map from 18,888 points on the main roads (`scripts/haze_map.py`, at most 2 levels) removes the slow change over the city.
+- **Hard, position:** one shift for the city is not trusted (ratio 1.030). The shift field is: 268 of 311 blocks, 3.6 m at most to the east or west and 4.0 m to the north or south. It now moves the roof samples also (`aerial.roof_shift: field`).
+- **Hard, clay:** aged clay keeps a violet tint and read as grey round Taman Sari. On a sheet of 56 grey roofs, those with Lab a* of 6 or more were mostly clay (looked at, not measured on the ground). `aerial.clay_a: 6` makes them brown.
+- **Numbers:** 92,724 buildings: 66,976 with their own colour (72 %), 20,362 from the neighbours, 5,386 from the palette. Families of the first group: brown 33,743, red 27,006, grey 3,723, light 2,504. Before the haze map and `clay_a`: 43,891 with their own colour.
+- **Limits:** the image is 11 to 13 years old: a new roof has its old colour. The crowns still come from the canopy height, so a crown and its shadow in the photo can differ.
+- **Wrong turns:** (1) a haze map from the darkest pixels moved the grey error from the south-west to the south-east; the roads are the better reference. (2) My measuring scripts wrote the pins into the common lock file; `haze_map.py` now uses the lock of the town.
