@@ -1912,3 +1912,11 @@
 - **Limits:** the image is 11 to 13 years old: a new roof has its old colour. The crowns still come from the canopy height, so a crown and its shadow in the photo can differ.
 - **Wrong turns:** (1) a haze map from the darkest pixels moved the grey error from the south-west to the south-east; the roads are the better reference. (2) My measuring scripts wrote the pins into the common lock file; `haze_map.py` now uses the lock of the town.
 - **Upload:** session jogja1, 21:52, on the owner's yes: the town `yogyakarta` only, built from `7cc4077` (`main` at `3b0d994`). Six live files have the same sha256 as the release, a second dry run leaves 0 files, and two live views open without errors. Backup on the host: `3d-town-backup-20261229-2152`.
+
+### 2026-12-29 — Yogyakarta: plan check of the models against the orthoimage (session jogja1)
+
+- **Done:** the plan of each of the 25 models drawn over the BIG image, with the local shift. Thirteen fit. Rebuilt: Plengkung Gading and Plengkung Wijilan (lobed gable on the outer face, pediment on the inner face, ramps), the four bastions (sentry boxes, grey deck, parapet to 5 m), the roof of Bangsal Kencana (its high part stood about 6 m too far east), the depth of the two gate pavilions of Taman Sari. Details and limits: `docs/specs/landmarks-ten-places.md` 35.4.
+- **Hard:** the first push had found no ground photos of the gates. Wikimedia Commons has them under "Plengkung Gading" and "Plengkung Wijilan". Search by the name of the object, not only by the name of the site.
+- **Decided:** the UGM drone image (5 cm) is not used: no ground control, more than 15 m off, holes, and the ground layer has 0.5 m pixels. The campus mosque stays on its OSM position, 3 to 6 m from the image, because the paths of the photo meet its portal.
+- **Numbers:** a bastion has 412 to 472 triangles, Plengkung Gading 928 (limit for gates now 1,000), Wijilan 560. Against the release `7cc4077`, seven tiles, the overview, `buildings.json` and the manifest differ.
+- **Wrong turns:** two builds stopped or were cancelled: a declared height was 0.1 m off, and the models broke the triangle limit. Run `test_landmarks_*.py` (1 minute) before a build of 13 minutes.
