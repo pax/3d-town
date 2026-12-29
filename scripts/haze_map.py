@@ -9,7 +9,7 @@ import numpy as np
 import shapely
 import yaml
 
-from pipeline import aerial
+from pipeline import aerial, fetch
 from pipeline.features import read_osm, split_features, to_local_transformer
 
 SIGMA_M, CELL_M = 1000.0, 500.0
@@ -17,6 +17,8 @@ SIGMA_M, CELL_M = 1000.0, 500.0
 
 def main(town, crop):
     cfg = yaml.safe_load(Path(town).read_text())
+    if cfg.get("sources_lock"):
+        fetch.LOCK = fetch.LOCK.with_name(cfg["sources_lock"])      # the pins of this town stay in its own lock, as in a build
     crs, c = cfg["crs"], cfg["centre"]
     _, e0, n0 = to_local_transformer(c["lon"], c["lat"], crs)
     half = [s / 2 for s in cfg["size_m"]]
