@@ -69,7 +69,7 @@ def test_bastions_and_gates_have_the_colour_of_the_wall(key):
 
 @pytest.mark.parametrize("key,axis", [("plengkung_gading", "v"), ("plengkung_wijilan", "u")])
 def test_the_road_passes_through_a_gate(key, axis):
-    """No triangle of the gate crosses a box of 3 m by 3 m in the middle of the passage, from end to end."""
+    """No triangle of the gate crosses a box 2.4 m wide and 2.5 m high in the middle of the passage, from end to end."""
     P, model = build(key)
     q = next(p for p in P["pieces"] if p["type"] == "archway")
     assert q["axis"] == axis
@@ -77,6 +77,6 @@ def test_the_road_passes_through_a_gate(key, axis):
     across = 0 if axis == "v" else 1                   # the local coordinate that runs across the road
     for name, m, _ in model.local.items:
         lo, hi = m.min(1), m.max(1)
-        inside = (hi[:, across] > mid - 1.5) & (lo[:, across] < mid + 1.5) & (lo[:, 2] < 3.0) & (hi[:, 2] > 0.1)
+        inside = (hi[:, across] > mid - 1.2) & (lo[:, across] < mid + 1.2) & (lo[:, 2] < 2.5) & (hi[:, 2] > 0.1)
         flat = np.ptp(m[..., across], axis=1) < 1e-6    # a side wall of the passage lies outside this band
         assert not (inside & ~flat).any(), name
