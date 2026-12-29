@@ -1088,3 +1088,92 @@ menara_masjid_kampus:
     - {face: [u, -6.19, -1], at: [0], w: 3.2, h: [0, 5.4], head: round, arc: 5, color: "#3A322B"}
     - {face: [v, 6.19, 1], at: [0], w: 3.2, h: [0, 5.4], head: round, arc: 5, color: "#3A322B"}
     - {face: [v, -6.19, -1], at: [0], w: 3.2, h: [0, 5.4], head: round, arc: 5, color: "#3A322B"}
+
+# Gapura Agung, the west gate of Taman Sari: a carved white gable with stepped arches and wings, a low door. u points north, v west; the face to the court is at v = -5.
+gapura_agung:
+  model: composed
+  name: Gedhong Gapura Hageng
+  outline: way/610111222
+  frame_part: way/610111222
+  suppress: [way/610111222]
+  expect: {area_m2: 142.5, angle_deg: 78.82, centroid: [-1151.53, -1958.36], axis_fold: 90}
+  floor_m: centroid
+  height_m: 12
+  eave_m: 6
+  openings_color: "#4A4036"
+  pieces:
+    - {id: body.s, type: box, u: [-5.6, -1.1], v: [-3.8, 3.8], h: [0, 5.6], color: "#E4DFD1"}
+    - {id: body.n, type: box, u: [0.3, 5.6], v: [-3.8, 3.8], h: [0, 5.6], color: "#E4DFD1"}
+    - {id: body.over, type: box, u: [-1.1, 0.3], v: [-3.8, 3.8], h: [2.6, 5.6], color: "#E4DFD1"}
+    - {id: e.low.s, type: box, u: [-6, -1.1], v: [-5, -3.8], h: [0, 3.4], color: "#E4DFD1"}
+    - {id: e.low.n, type: box, u: [0.3, 6], v: [-5, -3.8], h: [0, 3.4], color: "#E4DFD1"}
+    - {id: e.lintel, type: box, u: [-1.1, 0.3], v: [-5, -3.8], h: [2.6, 3.4], color: "#E4DFD1"}
+    - {id: e.gable, type: slab_u, poly: [[6, 3.4], [6, 6.4], [5.7, 6.95], [5, 7.15], [4.3, 6.9], [4.15, 7.9], [3.7, 8.6], [2.9, 8.95], [2.1, 8.8], [1.95, 9.5], [1.4, 10.2], [0.6, 10.55], [-0.6, 10.55], [-1.4, 10.2], [-1.95, 9.5], [-2.1, 8.8], [-2.9, 8.95], [-3.7, 8.6], [-4.15, 7.9], [-4.3, 6.9], [-5, 7.15], [-5.7, 6.95], [-6, 6.4], [-6, 3.4]], v: [-5, -3.8], color: "#E4DFD1"}
+    - {id: e.cornice0, type: box, u: [-6.2, 6.2], v: [-5.3, -5], h: [3.15, 3.45], color: "#C9C3B4"}
+    - {id: e.cornice1, type: box, u: [-6.2, 6.2], v: [-5.3, -5], h: [5.25, 5.55], color: "#C9C3B4"}
+    - {id: e.cornice2, type: box, u: [-6.1, 6.1], v: [-5.3, -5], h: [6.6, 6.9], color: "#C9C3B4"}
+    - {id: e.pil0, type: box, u: [-4.9, -4.3], v: [-5.18, -5], h: [0, 6.6], color: "#E4DFD1"}
+    - {id: e.pil1, type: box, u: [-2.8, -2.2], v: [-5.18, -5], h: [0, 6.6], color: "#E4DFD1"}
+    - {id: e.pil2, type: box, u: [2, 2.6], v: [-5.18, -5], h: [0, 6.6], color: "#E4DFD1"}
+    - {id: e.pil3, type: box, u: [4.1, 4.7], v: [-5.18, -5], h: [0, 6.6], color: "#E4DFD1"}
+    - {id: e.pil.top, type: box, u: [-0.3, 0.3], v: [-5.18, -5], h: [6.9, 10.2], color: "#E4DFD1"}
+    - {id: e.pil.mid0, type: box, u: [-2.78, -2.22], v: [-5.15, -5], h: [6.9, 8.7], color: "#E4DFD1"}
+    - {id: e.pil.mid1, type: box, u: [2.02, 2.58], v: [-5.15, -5], h: [6.9, 8.7], color: "#E4DFD1"}
+    - {id: e.fin0, type: turned, c: [-5.6, -4.4], n: 6, rings: [[0.45, 6.8], [0.2, 7.35], [0.33, 7.65], [0.05, 7.95]], color: "#C9C3B4"}
+    - {id: e.horn01, type: slab_u, poly: [[-5.2, 6.7], [-4.3, 6.6], [-4.2, 7.55], [-4.7, 7.05]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.fin1, type: turned, c: [-3.4, -4.4], n: 6, rings: [[0.45, 8.7], [0.2, 9.25], [0.33, 9.55], [0.05, 9.85]], color: "#C9C3B4"}
+    - {id: e.horn10, type: slab_u, poly: [[-4.3, 8.95], [-4.8, 9.45], [-4.7, 8.5], [-3.8, 8.6]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.horn11, type: slab_u, poly: [[-3, 8.6], [-2.1, 8.5], [-2, 9.45], [-2.5, 8.95]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.fin2, type: turned, c: [0, -4.4], n: 6, rings: [[0.59, 10.4], [0.26, 11.09], [0.43, 11.47], [0.05, 12]], color: "#C9C3B4"}
+    - {id: e.horn20, type: slab_u, poly: [[-0.9, 10.65], [-1.4, 11.15], [-1.3, 10.2], [-0.4, 10.3]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.horn21, type: slab_u, poly: [[0.4, 10.3], [1.3, 10.2], [1.4, 11.15], [0.9, 10.65]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.fin3, type: turned, c: [3.4, -4.4], n: 6, rings: [[0.45, 8.7], [0.2, 9.25], [0.33, 9.55], [0.05, 9.85]], color: "#C9C3B4"}
+    - {id: e.horn30, type: slab_u, poly: [[2.5, 8.95], [2, 9.45], [2.1, 8.5], [3, 8.6]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.horn31, type: slab_u, poly: [[3.8, 8.6], [4.7, 8.5], [4.8, 9.45], [4.3, 8.95]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: e.fin4, type: turned, c: [5.6, -4.4], n: 6, rings: [[0.45, 6.8], [0.2, 7.35], [0.33, 7.65], [0.05, 7.95]], color: "#C9C3B4"}
+    - {id: e.horn40, type: slab_u, poly: [[4.7, 7.05], [4.2, 7.55], [4.3, 6.6], [5.2, 6.7]], v: [-4.6, -4.1], color: "#E4DFD1"}
+    - {id: w.low.s, type: box, u: [-6, -1.1], v: [3.8, 5], h: [0, 3.4], color: "#E4DFD1"}
+    - {id: w.low.n, type: box, u: [0.3, 6], v: [3.8, 5], h: [0, 3.4], color: "#E4DFD1"}
+    - {id: w.lintel, type: box, u: [-1.1, 0.3], v: [3.8, 5], h: [2.6, 3.4], color: "#E4DFD1"}
+    - {id: w.gable, type: slab_u, poly: [[6, 3.4], [6, 6.4], [5.7, 6.95], [5, 7.15], [4.3, 6.9], [4.15, 7.9], [3.7, 8.6], [2.9, 8.95], [2.1, 8.8], [1.95, 9.5], [1.4, 10.2], [0.6, 10.55], [-0.6, 10.55], [-1.4, 10.2], [-1.95, 9.5], [-2.1, 8.8], [-2.9, 8.95], [-3.7, 8.6], [-4.15, 7.9], [-4.3, 6.9], [-5, 7.15], [-5.7, 6.95], [-6, 6.4], [-6, 3.4]], v: [3.8, 5], color: "#E4DFD1"}
+    - {id: w.cornice0, type: box, u: [-6.2, 6.2], v: [5, 5.3], h: [3.15, 3.45], color: "#C9C3B4"}
+    - {id: w.cornice1, type: box, u: [-6.2, 6.2], v: [5, 5.3], h: [5.25, 5.55], color: "#C9C3B4"}
+    - {id: w.cornice2, type: box, u: [-6.1, 6.1], v: [5, 5.3], h: [6.6, 6.9], color: "#C9C3B4"}
+    - {id: w.fin0, type: turned, c: [-5.6, 4.4], n: 6, rings: [[0.45, 6.8], [0.2, 7.35], [0.33, 7.65], [0.05, 7.95]], color: "#C9C3B4"}
+    - {id: w.horn01, type: slab_u, poly: [[-5.2, 6.7], [-4.3, 6.6], [-4.2, 7.55], [-4.7, 7.05]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.fin1, type: turned, c: [-3.4, 4.4], n: 6, rings: [[0.45, 8.7], [0.2, 9.25], [0.33, 9.55], [0.05, 9.85]], color: "#C9C3B4"}
+    - {id: w.horn10, type: slab_u, poly: [[-4.3, 8.95], [-4.8, 9.45], [-4.7, 8.5], [-3.8, 8.6]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.horn11, type: slab_u, poly: [[-3, 8.6], [-2.1, 8.5], [-2, 9.45], [-2.5, 8.95]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.fin2, type: turned, c: [0, 4.4], n: 6, rings: [[0.59, 10.4], [0.26, 11.09], [0.43, 11.47], [0.05, 12]], color: "#C9C3B4"}
+    - {id: w.horn20, type: slab_u, poly: [[-0.9, 10.65], [-1.4, 11.15], [-1.3, 10.2], [-0.4, 10.3]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.horn21, type: slab_u, poly: [[0.4, 10.3], [1.3, 10.2], [1.4, 11.15], [0.9, 10.65]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.fin3, type: turned, c: [3.4, 4.4], n: 6, rings: [[0.45, 8.7], [0.2, 9.25], [0.33, 9.55], [0.05, 9.85]], color: "#C9C3B4"}
+    - {id: w.horn30, type: slab_u, poly: [[2.5, 8.95], [2, 9.45], [2.1, 8.5], [3, 8.6]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.horn31, type: slab_u, poly: [[3.8, 8.6], [4.7, 8.5], [4.8, 9.45], [4.3, 8.95]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: w.fin4, type: turned, c: [5.6, 4.4], n: 6, rings: [[0.45, 6.8], [0.2, 7.35], [0.33, 7.65], [0.05, 7.95]], color: "#C9C3B4"}
+    - {id: w.horn40, type: slab_u, poly: [[4.7, 7.05], [4.2, 7.55], [4.3, 6.6], [5.2, 6.7]], v: [4.1, 4.6], color: "#E4DFD1"}
+    - {id: wing.s0, type: slab_u, poly: [[-5.9, 4.45], [-6.4, 4.6], [-7.1, 5.1], [-6.6, 4.1], [-5.9, 3.6]], v: [-4.9, -4.2], color: "#E4DFD1"}
+    - {id: wing.s1, type: slab_u, poly: [[-5.9, 5.2], [-6.5, 5.35], [-7.15, 5.85], [-6.77, 4.85], [-5.9, 4.35]], v: [-4.9, -4.2], color: "#C9C3B4"}
+    - {id: wing.s2, type: slab_u, poly: [[-5.9, 5.95], [-6.6, 6.1], [-7.2, 6.6], [-6.94, 5.6], [-5.9, 5.1]], v: [-4.9, -4.2], color: "#E4DFD1"}
+    - {id: wing.s3, type: slab_u, poly: [[-5.9, 6.7], [-6.7, 6.85], [-7.25, 7.35], [-7.11, 6.35], [-5.9, 5.85]], v: [-4.9, -4.2], color: "#C9C3B4"}
+    - {id: wing.n0, type: slab_u, poly: [[5.9, 3.6], [6.6, 4.1], [7.1, 5.1], [6.4, 4.6], [5.9, 4.45]], v: [-4.9, -4.2], color: "#E4DFD1"}
+    - {id: wing.n1, type: slab_u, poly: [[5.9, 4.35], [6.77, 4.85], [7.15, 5.85], [6.5, 5.35], [5.9, 5.2]], v: [-4.9, -4.2], color: "#C9C3B4"}
+    - {id: wing.n2, type: slab_u, poly: [[5.9, 5.1], [6.94, 5.6], [7.2, 6.6], [6.6, 6.1], [5.9, 5.95]], v: [-4.9, -4.2], color: "#E4DFD1"}
+    - {id: wing.n3, type: slab_u, poly: [[5.9, 5.85], [7.11, 6.35], [7.25, 7.35], [6.7, 6.85], [5.9, 6.7]], v: [-4.9, -4.2], color: "#C9C3B4"}
+    - {id: step, type: box, u: [-1.6, 0.8], v: [-5.9, -5], h: [0, 0.25], color: "#C9C3B4"}
+  openings:
+    - {id: carve0, face: [v, -5, -1], at: [-3.55], w: 1.3, h: [3.8, 4.95], color: "#CBC5B4"}
+    - {id: carve1, face: [v, -5, -1], at: [-0.1], w: 4, h: [3.75, 5.05], color: "#CBC5B4"}
+    - {id: carve2, face: [v, -5, -1], at: [3.35], w: 1.3, h: [3.8, 4.95], color: "#CBC5B4"}
+    - {id: carve3, face: [v, -5, -1], at: [-3.55], w: 1.3, h: [5.7, 6.45], color: "#CBC5B4"}
+    - {id: carve4, face: [v, -5, -1], at: [-1.28], w: 1.65, h: [5.7, 6.45], color: "#CBC5B4"}
+    - {id: carve5, face: [v, -5, -1], at: [1.18], w: 1.45, h: [5.7, 6.45], color: "#CBC5B4"}
+    - {id: carve6, face: [v, -5, -1], at: [3.35], w: 1.3, h: [5.7, 6.45], color: "#CBC5B4"}
+    - {id: carve7, face: [v, -5, -1], at: [-1.3], w: 1.6, h: [7.1, 8.4], color: "#CBC5B4"}
+    - {id: carve8, face: [v, -5, -1], at: [1.2], w: 1.4, h: [7.1, 8.4], color: "#CBC5B4"}
+    - {id: carve9, face: [v, -5, -1], at: [-3.5], w: 1, h: [7.1, 8.1], color: "#CBC5B4"}
+    - {id: carve10, face: [v, -5, -1], at: [3.5], w: 1, h: [7.1, 8.1], color: "#CBC5B4"}
+    - {id: carve11, face: [v, -5, -1], at: [-0.88], w: 0.85, h: [8.8, 9.8], color: "#CBC5B4"}
+    - {id: carve12, face: [v, -5, -1], at: [0.88], w: 0.85, h: [8.8, 9.8], color: "#CBC5B4"}
+    - {id: carve13, face: [v, -5, -1], at: [-3.5], w: 1.2, h: [0.7, 2.6], color: "#CBC5B4"}
+    - {id: carve14, face: [v, -5, -1], at: [3.35], w: 1.3, h: [0.7, 2.6], color: "#CBC5B4"}
