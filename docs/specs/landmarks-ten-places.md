@@ -1064,6 +1064,7 @@ The plan of each of the 25 models was drawn over the image, with the local shift
 - **`bangsal_kencana`:** the high roof stands over the west part, its ridge north to south; a low roof of its own covers the front (image). Heights as before (assumed).
 - **`taman_sari`:** the two gate pavilions are about 7.5 m deep, not 3.6 m (image).
 - **`masjid_kampus_ugm`, `menara_masjid_kampus`:** the model lies 3 to 6 m west of the image. The dome stands at the correct place on the roof. The paths of the ground photo meet the portal, so the models stay on the OSM position.
+- **`gapura_agung`:** the model lies about 2 m west of the image, within the error of the shift. No change.
 - **`pasar_prawirotaman`:** the image shows the market before it was rebuilt. No check is possible.
 
 Commons photos (for measurement only): `Plengkung Gading.jpg` (CC BY-SA 4.0); `Plengkung Gading in Yogyakarta 1.jpg`, `2.jpg` (Christophe95, CC BY-SA 4.0); `Konservasi Plengkung Nirbaya Gading Kraton.jpg` (Candramawa99, CC BY 4.0); `Plengkung Wijilan 2024.jpg` (RaFaDa20631, CC BY-SA 4.0); `Wijilan 2.jpg` (Slleong, CC0).
