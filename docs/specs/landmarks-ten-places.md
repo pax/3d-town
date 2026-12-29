@@ -1010,6 +1010,22 @@ Photos (Wikimedia Commons, for measurement only, not committed; 16 MB, generic c
 From the photos: the roof forms (a low skirt with a steep top; the green gable of Siti Hinggil; the columned front of Gedung Agung).
 Assumed: every height, the post grids, the rear sides, and the choice of the OSM outline of Bangsal Kencana, which has no name in OSM.
 
+### 35.3 Brief 159 part B: the campus, the gates of Taman Sari, the bastions and gates of the Kraton (2026-12-29)
+
+All entries are `composed` parameter sets at the end of the landmarks file. The labels are published, photo, google-earth and assumed. The outlines in `landmark_outlines_159b.json` come from the OSM crop of the whole city. Pictures of the owner and Google Earth views are for measurement only and are not in git.
+
+| Entry | OSM outline | Plan | Heights | Assumed |
+|---|---|---|---|---|
+| `grha_sabha_pramana` | way/119054315 (`axis_fold` 45: the roof axes are at 45 degrees to the long side of the outline) | podium on the outline; joglo of 73 x 64.5 m, porch on the south axis, two side pavilions (google-earth, OSM) | podium 4, eave 12.5, break 22, ridge 35, total 35.8 m. Photo: a camera fit on the owner's aerial photo gives eave 11 to 13 and ridge 33 to 36 m above the square (focal length 842 to 900 px, error 4 px). About +-15 % | the rear and side walls, the column grid, the stairs, the pavilion heights |
+| `masjid_kampus_ugm` | way/265567214 (suppresses the walks way/265567219 and way/265567220) | two tiers of tile roof; drum and cone at the centre of the OSM roof way/1084197567; portal to the east (photo, OSM) | eave 6, drum 14, cone 24.5, finial 26 m (photo, camera fit, +-15 %) | the rear and side walls, the height of the portal, the walks |
+| `menara_masjid_kampus` | way/571860581 | octagonal foot, shaft with three ring balconies and a small top ring, gold tip | 70 m (photo). A camera fit on the owner's aerial photo, with five ground points from OSM and Google Earth, gives 66 to 77 m for a focal length of 264 to 640 px, and balconies at 16, 26 and 40 m. OSM says 60 m, Open Buildings 2.5D measures 57 m. Published claims of 70 to 99 m are not confirmed | the shaft radii, the arches of the foot |
+| `gapura_agung` | way/610111222, the west side of the octagonal court; a footway with `tunnel` passes it | carved gable with stepped arches and wings, door open (photo) | 12 m (photo; the scale comes from the door and the stone jars, about +-20 %) | the west face (a plain mirror of the east face), the body between the faces |
+| `taman_sari` (change) | unchanged | the east gate has its carved gable to the pool, and its roof runs back from the pool (photo) | gable 10.2 m (photo, +-20 %) | the west gate stays as it was |
+| `pojok_beteng_lor`, `_kulon`, `_lor_wetan`, `_wetan` | way/273193684, 928792511, 1152817623, 1266063992 | white platform on the OSM ring with a parapet (google-earth, OSM) | platform 4.0 m (the wall of part C), parapet 4.8 m (assumed) | the whole elevation. No ground photo exists here. No turret |
+| `plengkung_gading`, `plengkung_wijilan` | way/121643301, 529349093 | white block with one arched passage on the road (OSM) | block 5.0, parapet 5.4 m (assumed) | the whole elevation and the arch. No photo exists here; the ramps of Gading are left out |
+
+Commons photos (Wikimedia, fetched by the overseer of brief 159, for measurement only): `Gedung Grha Sabha Pramana (GSP).jpg` and `Gedung Grha Sabha Pramana di Universitas Gadjah Mada.jpg` (Risanprasetyo/Febri Ady Prasetyo, CC BY-SA 4.0); `After ied fitri praying @ UGM mosque Yogya` (JS Barry, CC BY 3.0); `Masjid Kampus UGM - panoramio.jpg` (Kurniawan Dwi, CC BY 3.0); `Masjid Kampus Universitas Gadjah Mada.jpg` (Siaparara, CC BY 4.0); `Masjid Kampus Universitas Gadjah Mada 2026 oleh Denas.jpg` (Rahmatdenas, CC BY 4.0); `Mosque of Gadjah Mada University - panoramio.jpg` (el legowo, CC BY-SA 3.0); `Eastern face of west gate, Taman Sari` (Crisco 1492, CC BY-SA 3.0); `Gedhong Gapura Hageng - Taman Sari Yogya (2025) - img 01.jpg` (Chainwit., CC BY 4.0); three Tropenmuseum photos of the same gate (Kassian Cephas and unknown, public domain and CC BY-SA 3.0).
+
 ## 36. Brief 141: Buzău (2026-12-25)
 
 Method: as section 1. Both models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.
