@@ -817,4 +817,5 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - `aerial.trees` stays refused with `trees.source: canopy_height`.
 - **`aerial.grade.haze: [r, g, b]`** (only with `gain`): each pixel becomes (value - haze) × gain. A satellite image has haze light that is an offset, so a gain alone leaves the roofs grey. It holds for the roof colours and the ground photo; the ground photo then takes `ground_grade: none`.
 - **`aerial.grade.haze_map: overrides/haze.json`** (only with `haze`): a coarse grid that is added to `haze`, bilinear over the pinned window. `scripts/haze_map.py` writes it from the edges of the main roads, which must be grey.
+- **`aerial.clay_a: <Lab a*>`:** a roof that reads as grey, or as no family, is brown when its a* is at least this value and its b* at least -6. For an image in which aged clay has a violet tint. Without the key the rule of v2.10 holds.
 - **`aerial.roof_shift: field`:** the roof colours read the image with the shift field of the ground photo (v2.45), also when the one shift of the scene is not trusted.

@@ -771,3 +771,11 @@ def test_the_haze_map_changes_slowly_and_a_window_reads_the_same_pixels_as_the_w
     grey = np.full((600, 400, 3), 120, np.uint8)
     out = aerial._dehaze(grey, (flat[0], grid), [1.6, 1.6, 1.8], size=(400, 600)).astype(int)
     assert out[300, 0, 2] - out[300, 399, 2] == 18 and out[300, 0, 0] == out[300, 399, 0]
+
+
+def test_violet_clay_is_brown_only_with_clay_a():
+    """Contract v2.71, `aerial.clay_a`."""
+    s = {"clean": 200, "rgb": [1, 1, 1], "veg": 0.0, "shadow": 0.0, "lum_iqr": 10.0, "lab_lit": [55, 7, -2], "lab_hi": [52.0, 7.0, -2.0]}
+    assert aerial.judge(s)[0] == "grey" and aerial.judge(s, 6)[0] == "brown"
+    assert aerial.judge({**s, "lab_hi": [55.0, 2.0, 0.0]}, 6)[0] == "grey"          # real grey
+    assert aerial.judge({**s, "lab_hi": [55.0, 7.0, -8.0]}, 6)[0] != "brown"        # blue metal

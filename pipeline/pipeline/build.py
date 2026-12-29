@@ -562,7 +562,7 @@ def _build_town(town_yaml, out_dir, cfg):
         if cfg["aerial"].get("roof_shift") == "field":      # contract v2.71: the field of the ground photo, for a scene where one shift does not fit
             aerial_mod.set_grade(sid, grade)
             cfg["_photo_field"] = _photo_field(aerial_mod, sid, near, e0, n0, cfg["size_m"])
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(in_detail(buildings, det), e0, n0, sid, grade=grade, stable=near, field=cfg.get("_photo_field"))
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(in_detail(buildings, det), e0, n0, sid, grade=grade, stable=near, field=cfg.get("_photo_field"), clay_a=cfg["aerial"].get("clay_a"))
     if "eubucco_fill_roofs" in cfg:      # brief 113: an irregular fill outline loses the flat tag only under a trusted tile colour
         for b in buildings:
             if b.osm is None and b.source and b.aerial and b.aerial.method == "trusted" and b.aerial.family in ("red", "brown"):

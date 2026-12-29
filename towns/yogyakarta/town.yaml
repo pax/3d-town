@@ -29,8 +29,9 @@ trees: {source: canopy_height, tile: "310013122", shift_m: [0, 4]}
 # Owner, 2026-12-29: satellite orthoimage of BIG, used with a credit (contract v2.71). The crowns stay from the canopy height.
 # haze: the dark end of the image is (70, 64, 88) in cells of 250 m; gain: the edges of the main roads (107, 103, 118) become grey 110.
 # haze_map: the cast changes slowly (at most 4 levels); without it the clay roofs in the south-west read as grey (scripts/haze_map.py).
+# clay_a: aged clay has a violet tint in this image; of the roofs that read as grey, those with Lab a* of 6 or more are clay (checked on a sheet of 56 roofs).
 # field: the image lies 1.3 m east and 1.5 m north of OSM in the north, and 2 to 3 m west and south in the old town (measured with three settings).
-aerial: {source: big-ctsrt-2015/yogyakarta, roof_colour: true, roof_shift: field, grade: {haze: [40, 34, 58], gain: [1.642, 1.594, 1.833], haze_map: overrides/haze.json}, ground_photo: true, ground_px_m: 2, ground_grade: none, ground_shift: field, ground_tiles_px_m: 0.5}
+aerial: {source: big-ctsrt-2015/yogyakarta, roof_colour: true, roof_shift: field, clay_a: 6, grade: {haze: [40, 34, 58], gain: [1.642, 1.594, 1.833], haze_map: overrides/haze.json}, ground_photo: true, ground_px_m: 2, ground_grade: none, ground_shift: field, ground_tiles_px_m: 0.5}
 overview_min_area_m2: 140              # brief 159: 130 plus 25 models gave a first view of 4.70 MB (limit 4.5); measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 overview_landmark_skip: [2, 5]         # brief 159: no triangle under 2 m2 without an edge of 5 m in the far view of a model
 cover_mpp: 8

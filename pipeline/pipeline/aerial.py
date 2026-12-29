@@ -839,13 +839,19 @@ class RoofColour:
         return d
 
 
-def judge(s):
-    """Apply the trust rule to the statistics of `sample_pixels`. Return (family, score) or (None, 0)."""
+CLAY_B = -6.0         # with `clay_a`: a bluer colour is painted metal, not clay
+
+
+def judge(s, clay_a=None):
+    """Apply the trust rule to the statistics of `sample_pixels`. Return (family, score) or (None, 0).
+    `clay_a` (contract v2.71, `aerial.clay_a`): a roof that reads as grey or as nothing is brown clay when its Lab a* is at least this."""
     if s["clean"] < MIN_PX or s["rgb"] is None or s["veg"] >= MAX_VEG_SHARE or s["shadow"] >= MAX_SHADOW_SHARE or s["lum_iqr"] > LUM_IQR_CAP:
         return None, 0.0
     fam = family(s["lab_hi"])
     if fam is None and s["lab_hi"][0] < DARK_L and family(s["lab_lit"]) == "brown":
         fam = "brown"       # a dark neutral roof whose lit slope is warm and not dark: a brown roof in half shade (audit, brief 38)
+    if clay_a is not None and fam in (None, "grey") and s["lab_hi"][1] >= clay_a and s["lab_hi"][2] >= CLAY_B:
+        fam = "brown"
     if fam is None:
         return None, 0.0
     score = min(1.0, s["clean"] / (5 * MIN_PX)) * (1 - 0.5 * max(s["veg"] / MAX_VEG_SHARE, s["shadow"] / MAX_SHADOW_SHARE, s["lum_iqr"] / LUM_IQR_CAP))
@@ -859,7 +865,7 @@ def _rank(sorted_values, v):
     return float((np.searchsorted(sorted_values, v, "left") + np.searchsorted(sorted_values, v, "right")) / 2 / len(sorted_values))
 
 
-def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None, stable=None, field=None):
+def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None, stable=None, field=None, clay_a=None):
     """Sample the pinned orthophoto for every generated building (not a landmark, not context) and set `Building.aerial`.
     `stable`: the buildings before the landmark replacements (default: `buildings`). The fit, the field, the lightness ranks and the
     neighbour votes use them, so that a landmark edit changes none of these; the counts in the result name `buildings` only.
@@ -884,7 +890,7 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
         px = np.vstack([roof_pixels(ortho, g, e0, n0, shift if field is None else tuple(float(v) for v in field.at(g.centroid.x, g.centroid.y)), b.height_m)
                         for g in polys])
         s = sample_pixels(px)
-        fam, score = judge(s)
+        fam, score = judge(s, clay_a)
         rows[b.fid] = s
         if fam is not None:
             b.aerial = RoofColour("trusted", fam, None, s["clean"], score)
