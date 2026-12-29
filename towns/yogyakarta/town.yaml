@@ -46,6 +46,10 @@ labels:
   - {kind: sight, name: Gedung Agung, lon: 110.36378, lat: -7.80026}
   - {kind: sight, name: Universitas Gadjah Mada, lon: 110.37809, lat: -7.77072}
   - {kind: sight, name: Pura Pakualaman, lon: 110.37604, lat: -7.7995}
+  - {kind: sight, name: Titik Nol, lon: 110.36493, lat: -7.80125}
+  - {kind: sight, name: Pasar Beringharjo, lon: 110.36809, lat: -7.79859}
+  - {kind: sight, name: Masjid Kampus UGM, lon: 110.38002, lat: -7.77338}
+  - {kind: sight, name: Plengkung Gading, lon: 110.36288, lat: -7.81376}
   - {kind: quarter, name: Prawirotaman, lon: 110.37049, lat: -7.81914}
   - {kind: quarter, name: Kotabaru, lon: 110.37423, lat: -7.78589}
   - {kind: quarter, name: Sosrowijayan, lon: 110.3639, lat: -7.7909}
