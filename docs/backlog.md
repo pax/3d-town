@@ -107,7 +107,9 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [x] (2026-12-26, brief 147) Yogyakarta: varied crowns (in every scene with instanced crowns), footways in the overview, quiet terrain lines, models of Bangsal Kencana, Siti Hinggil and Gedung Agung.
 - [x] (jogja1, 2026-12-29, brief 159, contract v2.69) Yogyakarta, second push: fifteen models, the wall of the Kraton, wrong OSM heights rejected, sand on Alun-Alun Kidul. Live since 2026-12-29.
 - [x] (jogja1, 2026-12-29, brief-159) Yogyakarta: roof colours and the layer "Ortofoto" from the BIG orthoimage (0.5 m, 2013 to 2015), with a credit (owner, 2026-12-29).
-- [~] (jogja1, 2026-12-29, brief-159) Yogyakarta: check the plans of the models against the orthoimage; use the UGM drone image (5 cm, CC BY 4.0, 144 MB) for the campus.
+- [x] (jogja1, 2026-12-29, brief-159) Yogyakarta: the plans of the 25 models checked against the orthoimage; the gates and bastions of the Kraton wall, Bangsal Kencana and the gates of Taman Sari corrected (`docs/specs/landmarks-ten-places.md` 35.4).
+- [-] (2026-12-29) Yogyakarta: the UGM drone image (5 cm, 2017, CC BY 4.0) as a ground photo. It has no ground control: it lies more than 15 m off and its scale differs by 3 to 7 % between buildings, it has holes, and it does not reach the campus mosque. The ground layer has 0.5 m pixels, so 5 cm would not show.
+- [ ] Yogyakarta: ground photos of the corner bastions (Pojok Beteng) and of the inner face of Plengkung Wijilan; both faces are partly assumed.
 - [ ] Yogyakarta: photos from the ground of a Pojok Beteng, Plengkung Gading and Plengkung Wijilan (Commons search answered "too busy"). Today: plain white blocks.
 - [ ] Yogyakarta: the barracks inside Vredeburg from the CC BY models of aviena.lovi1902 (about 20, Sketchfab; the download needs the owner's login).
 - [ ] Yogyakarta: platform roofs of the station (way/683479758) still draw as one solid block; Monumen Jogja Kembali needs a scene 1.3 km longer to the north, or a page of its own.

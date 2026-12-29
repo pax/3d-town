@@ -1639,8 +1639,8 @@ pojok_beteng_lor:
     - {id: parapet5, type: prism, ring: [[7.69, -1.24], [14.88, -0.19], [14, 0.29], [7.01, -0.74]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet6, type: prism, ring: [[14.88, -0.19], [9.76, 10.87], [9.38, 10.27], [14, 0.29]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet7, type: prism, ring: [[9.76, 10.87], [-12.42, 10.87], [-11.72, 10.27], [9.38, 10.27]], h: [3.7, 5], color: "#EDE8DC"}
-    - {id: turret0, type: turned, c: [-11.9, 10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
-    - {id: turret1, type: turned, c: [-8.8, -10.6], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-11.9, 10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-8.8, -10.6], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
 
 # Pojok Beteng Kulon: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_kulon:
@@ -1665,8 +1665,8 @@ pojok_beteng_kulon:
     - {id: parapet5, type: prism, ring: [[-11.67, -10.85], [9.19, -10.85], [8.81, -10.25], [-11.03, -10.25]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet6, type: prism, ring: [[9.19, -10.85], [14.13, -0.05], [13.54, 0.11], [8.81, -10.25]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet7, type: prism, ring: [[14.13, -0.05], [14.54, 4.03], [13.88, 3.46], [13.54, 0.11]], h: [3.7, 5], color: "#EDE8DC"}
-    - {id: turret0, type: turned, c: [-9.7, 10.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
-    - {id: turret1, type: turned, c: [-11.2, -10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-9.7, 10.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-11.2, -10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
 
 # Pojok Beteng Lor Wetan: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_lor_wetan:
@@ -1694,8 +1694,8 @@ pojok_beteng_lor_wetan:
     - {id: parapet8, type: prism, ring: [[11.23, -12], [12.58, -10.94], [11.93, -10.68], [11.04, -11.39]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet9, type: prism, ring: [[12.58, -10.94], [9.56, 9.03], [9.01, 8.62], [11.93, -10.68]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet10, type: prism, ring: [[9.56, 9.03], [-0.99, 13.87], [-1.11, 13.27], [9.01, 8.62]], h: [3.7, 5], color: "#EDE8DC"}
-    - {id: turret0, type: turned, c: [10.9, -11.5], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
-    - {id: turret1, type: turned, c: [-8.5, -10.2], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [10.9, -11.5], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-8.5, -10.2], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
 
 # Pojok Beteng Wetan: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_wetan:
@@ -1723,8 +1723,8 @@ pojok_beteng_wetan:
     - {id: parapet8, type: prism, ring: [[-6.72, -8.89], [-11.73, -8.32], [-11.2, -8.99], [-6.19, -9.56]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet9, type: prism, ring: [[-11.73, -8.32], [-12.27, -13.03], [-11.6, -12.51], [-11.2, -8.99]], h: [3.7, 5], color: "#EDE8DC"}
     - {id: parapet10, type: prism, ring: [[-12.27, -13.03], [-7.29, -13.67], [-7.29, -13.07], [-11.6, -12.51]], h: [3.7, 5], color: "#EDE8DC"}
-    - {id: turret0, type: turned, c: [8.6, -10.9], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
-    - {id: turret1, type: turned, c: [-9.2, 11.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [8.6, -10.9], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-9.2, 11.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.2], [1.05, 6.7], [0.3, 7.1], [0, 7.7]], color: "#EDE8DC"}
 
 # Plengkung Gading: an arched gate of the Kraton wall, a white gate over the road: a gable of round lobes on the outer face, a plain pediment on the inner face (Commons photos).
 plengkung_gading:
@@ -1753,8 +1753,8 @@ plengkung_gading:
     - {id: ramp1, type: slab_v, poly: [[6.08, 0], [20, 0], [6.08, 4]], u: [13.8, 16.6], color: "#A9A59C"}
     - {id: ramp1.wall0, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [13.4, 13.8], color: "#EDE8DC"}
     - {id: ramp1.wall1, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [16.6, 17.0], color: "#EDE8DC"}
-    - {id: turret0, type: turned, c: [-16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.35], [1.3, 6.55], [1.05, 7], [0.55, 7.3], [0.15, 7.4], [0.22, 7.7], [0.04, 8]], color: "#EDE8DC"}
-    - {id: turret1, type: turned, c: [16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.35], [1.3, 6.55], [1.05, 7], [0.55, 7.3], [0.15, 7.4], [0.22, 7.7], [0.04, 8]], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.5], [1.05, 7], [0.3, 7.4], [0, 8]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.5], [1.05, 7], [0.3, 7.4], [0, 8]], color: "#EDE8DC"}
     - {id: outer.pil0, type: box, u: [-4.85, -3.15], v: [-6.54, -5.79], h: [0, 5], color: "#EDE8DC"}
     - {id: outer.belt0, type: box, u: [-4.97, -3.03], v: [-6.69, -5.79], h: [3.4, 3.7], color: "#DDD7C9"}
     - {id: outer.cap0, type: box, u: [-5, -3], v: [-6.74, -5.79], h: [4.7, 5], color: "#DDD7C9"}
@@ -1762,7 +1762,7 @@ plengkung_gading:
     - {id: outer.belt1, type: box, u: [1.33, 3.27], v: [-6.69, -5.79], h: [3.4, 3.7], color: "#DDD7C9"}
     - {id: outer.cap1, type: box, u: [1.3, 3.3], v: [-6.74, -5.79], h: [4.7, 5], color: "#DDD7C9"}
     - {id: outer.head, type: slab_u, poly: [[-4.85, 3.8], [3.15, 3.8], [3.15, 5], [-4.85, 5]], v: [-6.29, -5.79], color: "#EDE8DC"}
-    - {id: outer.lobes, type: slab_u, poly: [[-4.4, 4.9], [-4.4, 5.35], [-4.34, 5.68], [-4.17, 5.97], [-3.91, 6.18], [-3.59, 6.29], [-3.25, 6.28], [-3.26, 6.28], [-3.11, 6.59], [-2.86, 6.83], [-2.54, 6.97], [-2.2, 6.99], [-1.86, 6.9], [-1.86, 6.89], [-1.69, 7.23], [-1.4, 7.49], [-1.04, 7.63], [-0.66, 7.63], [-0.3, 7.49], [-0.01, 7.23], [0.16, 6.89], [0.16, 6.9], [0.5, 6.99], [0.84, 6.97], [1.16, 6.83], [1.41, 6.59], [1.56, 6.28], [1.55, 6.28], [1.89, 6.29], [2.21, 6.18], [2.47, 5.97], [2.64, 5.68], [2.7, 5.35], [2.7, 4.9]], v: [-6.19, -5.69], color: "#EDE8DC"}
+    - {id: outer.lobes, type: slab_u, poly: [[-4.4, 4.9], [-4.4, 5.35], [-4.31, 5.76], [-4.05, 6.09], [-3.68, 6.27], [-3.26, 6.28], [-3.05, 6.66], [-2.7, 6.92], [-2.28, 7], [-1.86, 6.9], [-1.64, 7.29], [-1.29, 7.56], [-0.85, 7.65], [-0.41, 7.56], [-0.06, 7.29], [0.16, 6.9], [0.58, 7], [1, 6.92], [1.35, 6.66], [1.56, 6.28], [1.98, 6.27], [2.35, 6.09], [2.61, 5.76], [2.7, 5.35], [2.7, 4.9]], v: [-6.19, -5.69], color: "#EDE8DC"}
     - {id: outer.pediment, type: slab_u, poly: [[-3.17, 4.7], [1.47, 4.7], [1.47, 5], [-0.85, 5.8], [-3.17, 5]], v: [-6.54, -6.19], color: "#DDD7C9"}
     - {id: outer.field, type: slab_u, poly: [[-2.47, 5], [0.77, 5], [-0.85, 5.45]], v: [-6.59, -6.54], color: "#EDE8DC"}
     - {id: outer.crown, type: slab_u, poly: [[-1.05, 7.55], [-0.65, 7.55], [-0.2, 8.1], [-0.55, 8.25], [-0.85, 8.6], [-1.15, 8.25], [-1.5, 8.1]], v: [-6.14, -5.79], color: "#EDE8DC"}
@@ -1807,7 +1807,7 @@ plengkung_wijilan:
     - {id: outer.belt1, type: box, v: [1.63, 4.32], u: [7, 7.9], h: [3.9, 4.2], color: "#DDD7C9"}
     - {id: outer.cap1, type: box, v: [1.6, 4.35], u: [7, 7.95], h: [5.1, 5.4], color: "#DDD7C9"}
     - {id: outer.head, type: slab_v, poly: [[-4.8, 3.45], [4.2, 3.45], [4.2, 5.4], [-4.8, 5.4]], u: [7, 7.5], color: "#EDE8DC"}
-    - {id: outer.lobes, type: slab_v, poly: [[-3.65, 5.3], [-3.65, 6.75], [-3.55, 7.23], [-3.27, 7.63], [-2.84, 7.88], [-2.36, 7.95], [-1.89, 7.81], [-1.9, 7.81], [-1.52, 8.36], [-0.96, 8.72], [-0.3, 8.85], [0.36, 8.72], [0.92, 8.36], [1.3, 7.81], [1.29, 7.81], [1.76, 7.95], [2.24, 7.88], [2.67, 7.63], [2.95, 7.23], [3.05, 6.75], [3.05, 5.3]], u: [6.9, 7.4], color: "#EDE8DC"}
+    - {id: outer.lobes, type: slab_v, poly: [[-3.65, 5.3], [-3.65, 6.75], [-3.55, 7.23], [-3.27, 7.63], [-2.85, 7.88], [-2.37, 7.95], [-1.9, 7.82], [-1.41, 8.45], [-0.7, 8.8], [0.1, 8.8], [0.81, 8.45], [1.3, 7.82], [1.77, 7.95], [2.25, 7.88], [2.67, 7.63], [2.95, 7.23], [3.05, 6.75], [3.05, 5.3]], u: [6.9, 7.4], color: "#EDE8DC"}
     - {id: outer.pediment, type: slab_v, poly: [[-3, 5.1], [2.4, 5.1], [2.4, 5.4], [-0.3, 7.5], [-3, 5.4]], u: [7.4, 7.75], color: "#DDD7C9"}
     - {id: outer.field, type: slab_v, poly: [[-2.3, 5.4], [1.7, 5.4], [-0.3, 7.15]], u: [7.75, 7.8], color: "#EDE8DC"}
     - {id: outer.crown, type: slab_v, poly: [[-0.5, 8.75], [-0.1, 8.75], [0.35, 9.3], [0, 9.45], [-0.3, 9.8], [-0.6, 9.45], [-0.95, 9.3]], u: [7, 7.35], color: "#EDE8DC"}

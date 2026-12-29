@@ -44,7 +44,7 @@ def built(request):
 def test_height_and_triangle_budget(built):
     key, P, model = built
     assert model.max_h == pytest.approx(P["height_m"], abs=0.01)
-    low, high = (50, 600) if key in BASTIONS + GATES else (600, 2500)
+    low, high = (50, 600) if key in BASTIONS else (50, 1000) if key in GATES else (600, 2500)
     assert low <= model.triangles <= high, key
 
 
@@ -62,8 +62,9 @@ def test_each_model_replaces_its_own_outline(built):
 
 @pytest.mark.parametrize("key", BASTIONS + GATES)
 def test_bastions_and_gates_have_the_colour_of_the_wall(key):
+    """The masonry is white. The deck, the cornices and the relief of the gables have their own tones (section 35.4)."""
     _, model = build(key)
-    colours = {tuple(c) for n, _, c in model.local.items if not n.startswith("deck")}
+    colours = {tuple(c) for n, _, c in model.local.items if n.startswith(("platform", "gate", "parapet", "turret")) or ".pil" in n or ".lobes" in n}
     assert colours == {WALL}
 
 
