@@ -1056,6 +1056,14 @@ kantor_pos:
     - {id: dormer.roof, type: gable, u: [18.4, 22], v: [-4.2, 1.2], h: [13, 13.9], axis: u, color: "#54453F"}
     - {id: veranda, type: slab_v, poly: [[25.9, 4.1], [27.3, 3.7], [27.3, 3.9], [25.9, 4.6]], u: [-10.8, 21.5], color: "#54453F"}
     - {id: veranda.top, type: slab_v, poly: [[25.9, 8.4], [26.9, 8.1], [26.9, 8.3], [25.9, 8.9]], u: [-10.8, 21.5], color: "#54453F"}
+    - {id: ridge.finial0, type: spire, u: [9.75, 10.25], v: [-13.25, -12.75], h: [15.4, 16.6], color: "#C8C4B8"}
+    - {id: ridge.finial1, type: spire, u: [9.75, 10.25], v: [13.75, 14.25], h: [15.4, 16.6], color: "#C8C4B8"}
+    - {id: veranda.post0, type: box, u: [-9.12, -8.88], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
+    - {id: veranda.post1, type: box, u: [-3.12, -2.88], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
+    - {id: veranda.post2, type: box, u: [2.88, 3.12], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
+    - {id: veranda.post3, type: box, u: [8.88, 9.12], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
+    - {id: veranda.post4, type: box, u: [14.88, 15.12], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
+    - {id: veranda.post5, type: box, u: [20.38, 20.62], v: [26.9, 27.14], h: [0, 4], color: "#F2F2EE"}
   openings:
     - {face: [seg, 24.9, -13.7, 24.9, -7.2, 0, -10.45], at: [3.25], w: 6.5, h: [9.6, 9.9], color: "#E0702A"}
     - {face: [seg, 24.9, -13.7, 24.9, -7.2, 0, -10.45], at: [3.25], w: 6.5, h: [4.55, 4.8], color: "#3B5C9C"}
@@ -1084,6 +1092,11 @@ kantor_pos:
     - {face: [seg, 22.4, 25.9, -11.3, 25.8, 0, 0], along: [0.4, 33.3], n: 11, w: 1.6, h: [5.4, 7.7], color: "#5C6E80"}
     - {face: [seg, 22.4, 25.9, -11.3, 25.8, 0, 0], at: [16.8], w: 33, h: [4.65, 4.95], color: "#E0702A"}
     - {face: [seg, 22.4, 25.9, -11.3, 25.8, 0, 0], at: [16.8], w: 33, h: [9.6, 9.9], color: "#E0702A"}
+    - {face: [seg, 22.4, -7.2, 22.4, 4.2, 0, 0], at: [2, 5.7, 9.4], w: 3.5, h: [5.5, 9.1], color: "#C6C8C6", head: round, arc: 4, offset: 0.03}
+    - {face: [seg, 22.4, -7.2, 22.4, 4.2, 0, 0], at: [1.5, 2.5, 5.2, 6.2, 8.9, 9.9], w: 0.12, h: [5.6, 8.5], color: "#F2F2EE", offset: 0.09}
+    - {face: [seg, 22.4, -7.2, 22.4, 4.2, 0, 0], at: [2, 5.7, 9.4], w: 2.9, h: [7.15, 7.3], color: "#F2F2EE", offset: 0.09}
+    - {face: [seg, 22.4, -24.5, 22.4, -13.7, 0, 0], along: [0.4, 10.4], n: 2, w: 2.75, h: [5.3, 8.85], color: "#C6C8C6", head: round, arc: 4, offset: 0.03}
+    - {face: [seg, 22.4, 11.7, 22.4, 25.9, 0, 0], along: [0.4, 13.8], n: 3, w: 2.75, h: [5.3, 8.85], color: "#C6C8C6", head: round, arc: 4, offset: 0.03}
     - {face: [seg, 6.2, -24.4, 22.4, -24.5, 10, 0], along: [0.4, 15.8], n: 4, w: 1.9, h: [5.4, 8.4], color: "#5C6E80", head: round, arc: 4}
     - {face: [seg, 6.2, -24.4, 22.4, -24.5, 10, 0], along: [0.4, 15.8], n: 4, w: 1.6, h: [0.9, 3.2]}
     - {face: [seg, -26.4, -22.4, 6.1, -22.6, 0, 0], along: [0.4, 32.1], n: 9, w: 1.5, h: [5.4, 8], color: "#5C6E80"}

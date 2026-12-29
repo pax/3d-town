@@ -1010,6 +1010,33 @@ Photos (Wikimedia Commons, for measurement only, not committed; 16 MB, generic c
 From the photos: the roof forms (a low skirt with a steep top; the green gable of Siti Hinggil; the columned front of Gedung Agung).
 Assumed: every height, the post grids, the rear sides, and the choice of the OSM outline of Bangsal Kencana, which has no name in OSM.
 
+### 35.2 Brief 159, part A: the Titik Nol corner, Pasar Prawirotaman, Gramedia Sudirman (2026-12-29)
+
+All five are `composed` models. Plans are the OSM outlines (**OSM**). There is no orthophoto and no published height. Every height is a pixel ratio of a photo against an OSM width, a storey or a door (**photo**, about ±2 m; Pasar and Gramedia ±3 m).
+The OSM tags `height` 25 and 30 at Titik Nol are not used. Google Open Buildings 2.5D (a cross-check only, biased low) gives BNI 11.6 m, Kantor Pos 9.9 m and Javasche Bank 10.9 m for the walls.
+Owner pictures and screenshots are for measurement only. They are not in git. A screenshot of another person's model is weaker evidence than a photo; no geometry is copied.
+
+| Entry | OSM outline | Plan | Heights (above the floor) | Evidence | Assumed |
+|---|---|---|---|---|---|
+| `bni_titik_nol` | relation/6264058 | four wings about the courtyard, corner pavilion with a cut corner, entrance tower, pilasters | wall 12.5, roof 16, tower 20 m | owner photo and one Commons photo, north and east faces | west and south faces, roofs behind the fronts, courtyard |
+| `javasche_bank` | way/283720504 | two towers with domes, pediment bay, steep roof with three finials, rear block | wall 11.2, towers 15.9, domes 19.2, finials 19.6 m | one Commons front photo; four views of a CC BY model by aviena lovi (rear and sides) | rear windows, rear roof |
+| `kantor_pos` | way/283720477 | north front with two pavilions, three arched windows, canopy; west verandas; wings | wall 10.5, roof 15.5, finials 16.6 m | two Commons photos (north, north-west) and one view of the square | east and south faces, the roof plan of the wings |
+| `pasar_prawirotaman` | way/279488024 | west front: two corner towers, open galleries, gable; set-back hall | wall 14.5, towers 18.4, roof tops 21.2 and 22 m | owner pictures: one aerial and one street photo of the front | rear, side windows, the hall plan behind the front |
+| `gramedia_sudirman` | way/120853117 | two tile skirts, ribbed panel, dormers, flat rear part | eave 10, top roof 19.2 m | six screenshots of a model by gattagrowy (no photo) | every height, the wall colour, the east-west orientation from the corner monument |
+
+The Javasche Bank domes are copper brown, as in the two recent sunlit photos. The brief and the model by aviena lovi show grey.
+
+Commons photos (`work/brief-159/photos/`, not committed):
+
+| File | Author | Licence |
+|---|---|---|
+| Bank Indonesia Building, Yogyakarta.jpg | Ofsh | CC BY-SA 3.0 |
+| Bank Indonesia di Daerah Istimewa Yogyakarta.jpg | Aldi Fauzan | CC BY-SA 4.0 |
+| Gedung Bank Indonesia Jogja.jpg | Ayudamayanti | CC BY-SA 4.0 |
+| Kantor Pos Besar Yogyakarta.jpg | Aqilla Rahmi | CC BY 4.0 |
+| The Post Office building of Yogyakarta (2021).jpg | Sam Hidayat | CC BY-SA 4.0 |
+| Yogyakarta 0 kilometer point area (2021).jpg | Sam Hidayat | CC BY-SA 4.0 |
+
 ## 36. Brief 141: Buzău (2026-12-25)
 
 Method: as section 1. Both models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.
