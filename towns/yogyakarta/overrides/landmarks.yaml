@@ -1735,7 +1735,7 @@ plengkung_gading:
   suppress: [way/121643301]
   expect: {area_m2: 423.2, angle_deg: -7.86, centroid: [-671.57, -2384.29]}
   floor_m: centroid
-  height_m: 8.7
+  height_m: 8.6
   eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
