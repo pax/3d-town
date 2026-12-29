@@ -245,9 +245,13 @@ taman_sari:
     - {id: gate0.front0, type: slab_u, poly: [[-24.1, 6.4], [-19.9, 6.4], [-21.3, 8.6], [-22, 9.6], [-22.7, 8.6]], v: [-9.4, -9], color: "#C6A988"}
     - {id: gate0.front1, type: slab_u, poly: [[-24.1, 6.4], [-19.9, 6.4], [-21.3, 8.6], [-22, 9.6], [-22.7, 8.6]], v: [-1, -0.6], color: "#C6A988"}
     - {id: gate1, type: box, u: [-1, 2.6], v: [-9, -1], h: [0, 6.4], color: "#D8C3A4"}
-    - {id: gate1.roof, type: gable, u: [-1.3, 2.9], v: [-9.4, -0.6], h: [6.4, 8.8], axis: v, color: "#CFC9BC"}
-    - {id: gate1.front0, type: slab_u, poly: [[-1.3, 6.4], [2.9, 6.4], [1.5, 8.6], [0.8, 9.6], [0.1, 8.6]], v: [-9.4, -9], color: "#C6A988"}
-    - {id: gate1.front1, type: slab_u, poly: [[-1.3, 6.4], [2.9, 6.4], [1.5, 8.6], [0.8, 9.6], [0.1, 8.6]], v: [-1, -0.6], color: "#C6A988"}
+    - {id: gate1.roof, type: gable, u: [-1, 2.9], v: [-8.6, -1.4], h: [6.4, 8.8], axis: u, color: "#CFC9BC"}
+    - {id: gate1.gable, type: slab_v, poly: [[-8.6, 5.4], [-1.4, 5.4], [-1.7, 6.8], [-4.4, 9.5], [-5, 10.2], [-5.6, 9.5], [-8.3, 6.8]], u: [-1.35, -1], color: "#C6A988"}
+    - {id: gate1.mask, type: slab_v, poly: [[-5.5, 6.4], [-4.5, 6.4], [-4, 7.1], [-4.1, 8], [-4.6, 8.5], [-5.4, 8.5], [-5.9, 8], [-6, 7.1]], u: [-1.45, -1.35], color: "#EDE3D0"}
+    - {id: gate1.pil0, type: box, u: [-1.45, -1], v: [-9, -7.9], h: [0, 6.8], color: "#E3D3BA"}
+    - {id: gate1.pil1, type: box, u: [-1.45, -1], v: [-2.1, -1], h: [0, 6.8], color: "#E3D3BA"}
+    - {id: gate1.knob0, type: turned, c: [-1.2, -8.45], n: 4, rings: [[0.4, 6.8], [0.2, 7.3], [0.3, 7.6], [0.05, 8]], color: "#CFC9BC"}
+    - {id: gate1.knob1, type: turned, c: [-1.2, -1.55], n: 4, rings: [[0.4, 6.8], [0.2, 7.3], [0.3, 7.6], [0.05, 8]], color: "#CFC9BC"}
   openings:
     - {face: [v, -15.4, 1], at: [-11.1], w: 1.4, h: [7.3, 8.7], color: "#5B4A3C"}
     - {face: [v, -15.4, 1], at: [-11.1], w: 1.4, h: [9.9, 11.2], color: "#5B4A3C"}
@@ -264,7 +268,7 @@ taman_sari:
     - {face: [v, -22, -1], along: [-7.6, -0.2], n: 3, w: 1.2, h: [1.4, 2.8], color: "#5B4A3C"}
     - {face: [v, -22, -1], at: [-11.1], w: 2, h: [0.2, 2.6], color: "#5B4A3C", head: round, arc: 3}
     - {face: [u, -20.2, 1], at: [-5], w: 2.6, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
-    - {face: [u, -1, -1], at: [-5], w: 2.6, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
+    - {face: [u, -1.35, -1], at: [-5], w: 2.8, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
 
 # Fort Vredeburg: white rampart on the OSM outline, four corner bastions, the gate house with its portico to the west (-u). The buildings inside stay as they are.
 benteng_vredeburg:
