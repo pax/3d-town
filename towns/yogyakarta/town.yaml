@@ -11,7 +11,7 @@ seed: 1
 home_camera: {bearing: 0, tilt: 45, zoom: 1.7, target: [-450, 1500]}    # the Kraton and the Alun-Alun Utara, Malioboro behind
 crs: "EPSG:32749"                      # UTM zone 49 S
 osm: {url: "https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf"}
-heights: {source: open_buildings, tile: "2e7a4_2023_06_30/tile_bAO5xbjXosg.tif"}
+heights: {source: open_buildings, tile: "2e7a4_2023_06_30/tile_bAO5xbjXosg.tif", tag_check: 0.65}   # brief 159: 216 of 308 OSM height tags of 12 m or more are about twice the measured height (two floors tagged 17 or 18 m)
 terrain: {source: glo30}
 # Brief 142, contract v2.62: round crowns from the canopy height of Meta and WRI. The raw canopy lies 4 m south of the OSM map
 # (measured on the OSM trees and the building outlines): `shift_m` moves it north.
@@ -19,6 +19,19 @@ trees: {source: canopy_height, tile: "310013122", shift_m: [0, 4]}
 overview_min_area_m2: 130              # measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 cover_mpp: 8
 overview_paths: true                  # brief 147: the far view keeps the footways (2 m), which the opening of the squares dropped
+# Brief 159: the ground of Alun-Alun Kidul is sand, as on the north square (OSM: a park; owner's Google Earth view of 2026-12-29).
+osm_tags:
+  way/550611994: {leisure: null, place: square, surface: sand}
+# Brief 159: Benteng Baluwerti, the white wall of the Kraton. Lines: OSM. Published heights differ (3 m, 3.5 m, nearly 5 m), the width is 3 to 4 m; we take 4.0 and 3.5.
+walls:
+  height_m: 4.0
+  thickness_m: 3.5
+  colour: "#EDE8DC"
+  ways:            # the rampart of Vredeburg has its own model
+    way/541539351: {drop: true}
+    way/1266561614: {drop: true}
+    way/1266561615: {drop: true}
+    way/1266561616: {drop: true}
 sources_lock: sources.lock.yogyakarta.json
 # The names that a visitor looks for (contract v2.60). Positions: the OSM features, except Kraton (the middle of the palace courts, set by eye on the scene).
 labels:

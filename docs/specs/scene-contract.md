@@ -797,3 +797,9 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - **Pipeline (amends v2.15).** `aerial.trees` also keeps a crown with its centre on a plaza. The crown disc must have a vegetation index of at least 0.13 and a luminance deviation of at least 9.0. The centre must be 0.5 m clear of a road, a rail, a tram track and water, and 4 m clear of a monument or memorial (`historic=monument|memorial`, `tourism=artwork`, `man_made=obelisk`). The other crown rules apply too.
 - **Budget.** These crowns are added after the choice by the gzip budget, so that no other crown or yard green patch changes. They can put a tile a little over the 10% of v2.14.
 - **Statistics.** `stats.aerial.trees_green`: `trees_plaza` (found) and `trees_plaza_kept` (in the tiles). `trees_kept` does not count them.
+
+## v2.69: a check of the OSM height tags, and corrected tags (2026-12-29, brief 159)
+
+- **`heights.tag_check: <share>`** in `town.yaml`, only with `source: open_buildings`. An OSM `height` of 12 m or more is rejected when the measured raster height is less than this share of it. The building then takes the raster height, or 3 m for each mapped floor when that is higher. `height_method` is `open_buildings` or `osm_levels`, and the rule in `height_source` names the rejected tag. Without the key, nothing changes.
+- Measured in Yogyakarta with 0.65: 216 of 308 such tags are rejected. Houses of two floors carry tags of 17 and 18 m; tags of 25 m measure 11.5 m (median of 22). The raster is not too low on tall buildings there: 57 m for a minaret that OSM tags with 60 m.
+- **`osm_tags: {<osm id>: {<key>: <value or null>}}`** in `town.yaml` replaces or removes tags of an OSM area before the build sorts the features. An id that is no area in the crop stops the build.

@@ -30,6 +30,7 @@ DEFAULT_M = 8.0
 TOWER_DEFAULT_M = 15.0     # a small tower outline (lighthouse, tower, chimney) without a height tag (brief 24, rule 5; assumed)
 MIN_TYPE_SAMPLE = 5
 MIN_H, MAX_H = 3.0, 150.0
+TAG_CHECK_MIN_M = 12.0     # `heights.tag_check`: lower tags stay (the raster error is about 1.5 m)
 METHODS = ["override", "landmark_model", "osm_height", "osm_levels", "eubucco_estimate", "eubucco_area", "open_buildings", "default"]
 # area-weighted transfer (brief 14)
 TRANSFER_MIN_COVER = 0.5     # EUBUCCO polygons must cover at least this share of the outline
@@ -189,7 +190,7 @@ def load_overrides(folder):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def assign_heights(items, matches, overrides, finish=True, half_det=None, transfers=None, raster=None):
+def assign_heights(items, matches, overrides, finish=True, half_det=None, transfers=None, raster=None, tag_check=None):
     """Apply the chain. `raster`: {index: height} of open_buildings.heights, for a town without EUBUCCO. `transfers`: result of transfer_heights (None: the rule is off). `half_det`: half the side of the detailed square; an item whose representative
     point lies outside it is a context volume and is always flat, so it gets no roof allowance. `items`: list of dicts with keys osm, tags, poly (local). Mutates each item:
     height_m, eave_hint, levels, height_method, height_source. Items without a known height are
@@ -211,6 +212,12 @@ def assign_heights(items, matches, overrides, finish=True, half_det=None, transf
                       height_source={"dataset": "towns overrides", "note": ov.get("note", "")})
             if ov.get("eave_m"):
                 it["eave_hint"] = float(ov["eave_m"])
+        elif h_tag and tag_check and raster and h_tag >= TAG_CHECK_MIN_M and raster.get(k, h_tag) < tag_check * h_tag:     # brief 159: the tag is about twice the measured height
+            floors = (levels or 0) * LEVEL_M
+            it.update(height_m=max(raster[k], floors), height_method="osm_levels" if floors > raster[k] else "open_buildings",
+                      height_source={"dataset": "OpenStreetMap" if floors > raster[k] else "Open Buildings 2.5D",
+                                     "rule": f"{open_buildings.RULE}; the OSM tag height={tags['height']} is rejected: the measured {raster[k]:g} m is less than {tag_check:g} of it"
+                                             + (f"; {LEVEL_M:g} m for each of {levels:g} floors is higher" if floors > raster[k] else "")})
         elif h_tag and MIN_H <= h_tag <= MAX_H:
             it.update(height_m=h_tag, height_method="osm_height",
                       height_source={"dataset": "OpenStreetMap", "tag": f"height={tags['height']}"})

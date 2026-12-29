@@ -173,6 +173,19 @@ def is_named_street(tg):
     return bool(tg.get("name")) and is_road(tg) and tg["highway"] not in NO_STREET
 
 
+def correct_tags(raw, changes):
+    """`osm_tags` of town.yaml (brief 159): {osm id: {key: value}} replaces tags of a closed way or a relation before the features are sorted; None removes a key.
+    For a fact that OSM lacks or has wrong. An id that is not in the crop stops the build."""
+    for oid, new in (changes or {}).items():
+        hit = [tg for o, tg, _g, _s in raw["polys"] if o == oid]
+        if not hit:
+            raise ValueError(f"town.yaml osm_tags: {oid} is no area in the OSM crop")
+        for tg in hit:
+            tg.update(new)
+            for k in [k for k, v in new.items() if v is None]:
+                del tg[k]
+
+
 def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`. With `wall_polygons`, a thin closed

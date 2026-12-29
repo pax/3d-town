@@ -398,6 +398,7 @@ def _build_town(town_yaml, out_dir, cfg):
 
     # 3. features
     raw = read_osm(crop, lon0, lat0, crs)
+    correct_tags(raw, cfg.get("osm_tags"))
     # a thin city_wall polygon becomes a wall only when this town draws walls (tiled scene with `walls:`); otherwise it stays a building
     feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")), pistes=kind == "area")
     trails = trails_mod.collect(raw, half_ter) if kind == "area" else None      # routes, pistes, lifts, places (trails.md sections 5 to 8)
@@ -432,7 +433,8 @@ def _build_town(town_yaml, out_dir, cfg):
         ob_path, cfg["_open_buildings"] = open_buildings.ensure_window(tid, cfg["heights"]["tile"], (x - wx, y - wy, x + wx, y + wy), crs)
         raster = open_buildings.heights(ob_path, [o["poly"] for o in outlines], e0, n0)
         log.info("Open Buildings: %d of %d outlines have a height", len(raster), len(outlines))
-    assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers, raster=raster)
+    assign_heights(outlines, matches, overrides, half_det=half_det, transfers=transfers, raster=raster,
+                   tag_check=(cfg.get("heights") or {}).get("tag_check"))
     by_idx = {id(o): o for o in outlines}
     # parts: own tags first, else inherit from the parent outline
     part_items = []
