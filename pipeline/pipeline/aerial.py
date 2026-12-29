@@ -37,8 +37,47 @@ CLIENT = "town-pipeline/1.0"
 PAUSE_S = 3.0               # between two requests
 
 
+@dataclass(frozen=True)
+class Provider:
+    """An orthophoto service (contract v2.71). The id of a pinned set is `<town>` for the MApN service, `<provider>/<town>` for another one."""
+    key: str
+    dataset: str
+    service: str
+    image_date: str
+    licence: str
+    credit: str
+    max_px: int
+    bbox_key: str           # name of the window in SOURCES.json
+    request: str            # the export call after the service URL
+    licence_url: str = ""
+    caveat: str = ""
+
+
+MAPN = Provider("mapn-rgbs42s70", DATASET, SERVICE, IMAGE_DATE, LICENCE, CREDIT, MAX_PX, "bbox_epsg3844",
+                "/export?bbox={bbox}&bboxSR={sr}&imageSR={sr}&size={w},{h}&format=png24&f=image")
+# Yogyakarta (owner, 2026-12-29: use it with a credit). The service and the catalogue state no licence.
+BIG = Provider("big-ctsrt-2015", "BIG Citra Tegak Satelit Resolusi Tinggi, Jawa Tengah dan DIY",
+               "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer", "2013-2015",
+               "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+               "Citra satelit © Badan Informasi Geospasial (BIG), Indonesia", 2048, "bbox",
+               "/exportImage?bbox={bbox}&bboxSR={sr}&imageSR={sr}&size={w},{h}&format=png24&interpolation=RSP_BilinearInterpolation&f=image",
+               caveat="serviciul este public, dar editorul nu declară o licență")
+PROVIDERS = {p.key: p for p in (MAPN, BIG)}
+
+
+def provider(town_id):
+    head, _, town = town_id.rpartition("/")
+    if head and head not in PROVIDERS:
+        raise ValueError(f"unknown orthophoto provider {head!r} in aerial.source {town_id!r}; known: {', '.join(PROVIDERS)}")
+    return PROVIDERS[head] if head else MAPN
+
+
+def pin_name(town_id, file):
+    return f"{provider(town_id).key}-{town_id.rpartition('/')[2]}-{file}"
+
+
 def source_dir(town_id):
-    return fetch.SOURCES / "mapn-rgbs42s70" / town_id
+    return fetch.SOURCES / provider(town_id).key / town_id.rpartition("/")[2]
 
 
 def source_id(cfg):
@@ -55,12 +94,12 @@ def window_bbox(cfg, e0, n0):
     return xmin, ymin, xmin + nx * PX_M, ymin + ny * PX_M
 
 
-def pieces(bbox):
-    """Cut the window into the fewest equal pieces of at most MAX_PX pixels a side (columns and rows count separately for a rectangle).
+def pieces(bbox, max_px=MAX_PX):
+    """Cut the window into the fewest equal pieces of at most `max_px` pixels a side (columns and rows count separately for a rectangle).
     Return [(r, c, (xmin, ymin, xmax, ymax), w, h)]."""
     xmin, ymin, xmax, ymax = bbox
     nx, ny = int(round((xmax - xmin) / PX_M)), int(round((ymax - ymin) / PX_M))
-    kx, ky = math.ceil(nx / MAX_PX), math.ceil(ny / MAX_PX)
+    kx, ky = math.ceil(nx / max_px), math.ceil(ny / max_px)
     ex = [round(i * nx / kx) for i in range(kx + 1)]          # pixel edges
     ey = [round(i * ny / ky) for i in range(ky + 1)]
     out = []
@@ -72,9 +111,8 @@ def pieces(bbox):
     return out
 
 
-def _piece_url(bbox, w, h):
-    return (f"{SERVICE}/export?bbox={bbox[0]:.2f},{bbox[1]:.2f},{bbox[2]:.2f},{bbox[3]:.2f}&bboxSR=3844&imageSR=3844"
-            f"&size={w},{h}&format=png24&f=image")
+def _piece_url(bbox, w, h, prov=MAPN, sr="3844"):
+    return prov.service + prov.request.format(bbox=",".join(f"{v:.2f}" for v in bbox), sr=sr, w=w, h=h)
 
 
 def fetch_town(town_yaml, max_bytes=300_000_000):
@@ -85,19 +123,23 @@ def fetch_town(town_yaml, max_bytes=300_000_000):
     from pathlib import Path
     cfg = yaml.safe_load(Path(town_yaml).read_text(encoding="utf-8"))
     tid = source_id(cfg)
-    _, e0, n0 = to_local_transformer(cfg["centre"]["lon"], cfg["centre"]["lat"])
+    prov, crs = provider(tid), cfg.get("crs", "EPSG:3844")
+    if prov is MAPN and crs != "EPSG:3844":
+        raise ValueError("the MApN service covers Romania in EPSG:3844: another crs needs `aerial.source: <provider>/<town>`")
+    _, e0, n0 = to_local_transformer(cfg["centre"]["lon"], cfg["centre"]["lat"], *([] if crs == "EPSG:3844" else [crs]))
     bbox = window_bbox(cfg, e0, n0)
     folder = source_dir(tid)
     folder.mkdir(parents=True, exist_ok=True)
-    kept = _pinned_window(tid, folder, bbox, pieces(bbox))
+    parts = pieces(bbox, prov.max_px)
+    kept = _pinned_window(tid, folder, bbox, parts)
     if kept is not None:
         return kept
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     index, total, requests_made = [], 0, 0
-    for r, c, bb, w, h in pieces(bbox):
+    for r, c, bb, w, h in parts:
         name = f"p{r}_{c}.png"
         path = folder / name
-        url = _piece_url(bb, w, h)
+        url = _piece_url(bb, w, h, prov, crs.split(":")[1])
         if not path.exists():
             if requests_made:
                 time.sleep(PAUSE_S)
@@ -119,13 +161,13 @@ def fetch_town(town_yaml, max_bytes=300_000_000):
             part.replace(path)
             requests_made += 1
         entry = {"url": url, "date": date, "last_modified": None, "sha256": fetch.sha256(path), "bytes": path.stat().st_size,
-                 "licence": LICENCE, "bbox_epsg3844": list(bb), "size_px": [w, h]}
-        entry = fetch.pin(fetch.SOURCES / "SOURCES.json", f"mapn-rgbs42s70-{tid}-{name}", entry)
+                 "licence": prov.licence, prov.bbox_key: list(bb), "size_px": [w, h]}
+        entry = fetch.pin(fetch.SOURCES / "SOURCES.json", pin_name(tid, name), entry)
         index.append({"file": name, "r": r, "c": c, "bbox": list(bb), "w": w, "h": h, "sha256": entry["sha256"], "bytes": entry["bytes"]})
-    (folder / "index.json").write_text(json.dumps({"town": tid, "px_m": PX_M, "crs": "EPSG:3844", "bbox": list(bbox), "pieces": index},
+    (folder / "index.json").write_text(json.dumps({"town": tid, "px_m": PX_M, "crs": crs, "bbox": list(bbox), "pieces": index},
                                                   indent=1) + "\n")
     (folder / "SHA256SUMS").write_text("".join(f"{p['sha256']}  {p['file']}\n" for p in index))
-    (folder / "README.md").write_text(_readme(tid, bbox, index, date))
+    (folder / "README.md").write_text(_readme(tid, bbox, index, date) if prov is MAPN else _readme_other(prov, tid, crs, bbox, index, date))
     log.info("%s: %d pieces, %d requests, %d bytes", tid, len(index), requests_made, sum(p["bytes"] for p in index))
     return index
 
@@ -144,8 +186,8 @@ def _pinned_window(tid, folder, bbox, parts):
         name = f"p{r}_{c}.png"
         if not (folder / name).exists():
             continue
-        entry = registry.get(f"mapn-rgbs42s70-{tid}-{name}")
-        if entry is None or not _same_window(entry["bbox_epsg3844"], bb) or list(entry["size_px"]) != [w, h]:
+        entry = registry.get(pin_name(tid, name))
+        if entry is None or not _same_window(entry[provider(tid).bbox_key], bb) or list(entry["size_px"]) != [w, h]:
             bad.append(name)
     if not bad:
         return None
@@ -161,6 +203,17 @@ def _pinned_window(tid, folder, bbox, parts):
                        f"pinned window: {old['bbox'] if old else 'unknown (no index.json)'}. A pinned piece never changes its coordinates. "
                        f"To fetch a new window, move the old folder aside: `mv {folder} {folder}.old-$(date +%F)`, then run "
                        f"`python -m pipeline aerial-fetch towns/{tid}/town.yaml` again (the pins of the old files stay in SOURCES.json).")
+
+
+def _readme_other(prov, tid, crs, bbox, index, date):
+    return f"""# {prov.dataset}: window of {tid}
+
+- Fetched: {date}, one request at a time, User-Agent `{CLIENT}`, no login, no token. {len(index)} piece(s) of at most {prov.max_px} px.
+- Service: `{prov.service}`. The exact URL of each piece is in `SOURCES.json` (`{pin_name(tid, '<file>')}`) and in `pipeline/sources.lock.json`.
+- Window ({crs}): {', '.join(f'{v:.1f}' for v in bbox)}; pixel {PX_M} m. Imagery of {prov.image_date}.
+- Licence: {prov.licence}.
+- Credit: {prov.credit}
+"""
 
 
 def _readme(tid, bbox, index, date):
@@ -208,13 +261,13 @@ class Ortho:
             if not path.exists():
                 raise RuntimeError(f"pinned file missing: {path}; run `python -m pipeline aerial-fetch towns/{town_id}/town.yaml`")
             digest = fetch.sha256(path)
-            name = f"mapn-rgbs42s70-{town_id}-{p['file']}"
+            name = pin_name(town_id, p["file"])
             entry = registry.get(name)
             if digest != p["sha256"] or entry is None or entry["sha256"] != digest:
                 raise RuntimeError(f"{path}: sha256 {digest} does not match index.json / SOURCES.json")
-            if not _same_window(entry["bbox_epsg3844"], p["bbox"]) or list(entry["size_px"]) != [p["w"], p["h"]]:
+            if not _same_window(entry[provider(town_id).bbox_key], p["bbox"]) or list(entry["size_px"]) != [p["w"], p["h"]]:
                 raise RuntimeError(f"{path}: bbox/size in index.json ({p['bbox']}, {p['w']}x{p['h']}) differ from SOURCES.json "
-                                   f"({entry['bbox_epsg3844']}, {entry['size_px']})")
+                                   f"({entry[provider(town_id).bbox_key]}, {entry['size_px']})")
             fetch.pin(fetch.SOURCES / "SOURCES.json", name, entry)       # copy the pin into sources.lock.json when it is missing
             c0, r0 = round((p["bbox"][0] - self.xmin) / self.px), round((self.ymax - p["bbox"][3]) / self.px)
             with Image.open(path) as im:
@@ -224,7 +277,7 @@ class Ortho:
         gain = GRADE.get(town_id)
         if gain:        # a flight with a colour cast: a fixed gain for each channel, set in town.yaml with its measurement (no pixel file changes)
             self.rgb = np.clip(np.rint(self.rgb * np.array(gain, np.float32)), 0, 255).astype(np.uint8)
-        self.date = min((registry[f"mapn-rgbs42s70-{town_id}-{p['file']}"]["date"] for p in idx["pieces"]))
+        self.date = min((registry[pin_name(town_id, p["file"])]["date"] for p in idx["pieces"]))
 
     def to_px(self, x, y):
         """Local metres plus the origin offsets are the caller's: this takes EPSG:3844 east, north and gives float (col, row)."""
@@ -822,7 +875,8 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     if debug_dump:
         json.dump({str(b.fid): {**rows[b.fid], "method": b.aerial.method, "family": b.aerial.family} for b in cand}, open(debug_dump, "w"))
     log.info("aerial %s: %d buildings, %s, trusted families %s, %.1f s", town_id, len(cand), by, fams, time.time() - t0)
-    return {"dataset": DATASET, "service": SERVICE, "image_date": IMAGE_DATE, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
+    prov = provider(town_id)
+    return {"dataset": prov.dataset, "service": prov.service, "image_date": prov.image_date, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
             "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason") + (("sharpness", "accepted_by") if fit.get("accepted_by") else ())},
             **({"shift_field": field.to_stats()} if field else {}),
             **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
@@ -1219,11 +1273,16 @@ def ground_shift(ortho, e0, n0, rings, groups=3, seed=1, pad_m=80.0):
 def credit_entry(stats):
     """The `manifest.sources` entry of the imagery. `stats["ground_photo"]` (brief T07): the release holds a down-sampled copy of the image, not only values read from it."""
     photo = stats.get("ground_photo")
+    prov = next((p for p in PROVIDERS.values() if p.dataset == stats.get("dataset")), MAPN)
     changes = ("Culorile acoperișurilor: familia fiecărui acoperiș citită din imagine (culoarea mediană a pixelilor acoperișului, fără copaci și umbre), "
                "redată ca un ton din paletă apropiat de mostră; niciun pixel din imagine nu este păstrat")
     if photo:
         changes = (f"Imaginea terenului (stratul „Ortofoto”): ortofotografia redusă la {photo['px_m']:g} m pe pixel și comprimată (WebP), afișată ca textură a terenului; "
                    "pixelii imaginii sunt păstrați în fișierul ortho.webp" + ("; " + changes if stats.get("by_result") is not None else ""))
+    if prov is not MAPN:
+        return {"name": prov.dataset, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {len(stats['pinned'])} files, {stats['pinned'][0]} ...",
+                "licence": "nedeclarată de editor", **({"licence_url": prov.licence_url} if prov.licence_url else {}), "credit": prov.credit, "url": prov.service,
+                "changes": changes, "caveat": prov.caveat}
     return {"name": DATASET, "release": f"{stats['image_date']}; fetched {stats['fetched']}; pinned {', '.join(stats['pinned'])}",
             "licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/", "credit": CREDIT, "url": SERVICE,
             "changes": changes,

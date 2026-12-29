@@ -26,6 +26,8 @@ terrain: {source: glo30}
 # Brief 142, contract v2.62: round crowns from the canopy height of Meta and WRI. The raw canopy lies 4 m south of the OSM map
 # (measured on the OSM trees and the building outlines): `shift_m` moves it north.
 trees: {source: canopy_height, tile: "310013122", shift_m: [0, 4]}
+# Owner, 2026-12-29: satellite orthoimage of BIG, used with a credit (contract v2.71). The crowns stay from the canopy height.
+aerial: {source: big-ctsrt-2015/yogyakarta, roof_colour: true, ground_photo: true, ground_px_m: 2, ground_grade: neutral, ground_tiles_px_m: 0.5}
 overview_min_area_m2: 140              # brief 159: 130 plus 25 models gave a first view of 4.70 MB (limit 4.5); measured: 200 gives an overview of 1.7 MB gzip and an empty far view, 90 gives 4.4 MB (35,567 of 92,760 volumes)
 overview_landmark_skip: [2, 5]         # brief 159: no triangle under 2 m2 without an edge of 5 m in the far view of a model
 cover_mpp: 8

@@ -700,3 +700,34 @@ def test_ground_photo_refuses_a_pixel_that_is_no_multiple_of_the_source(monkeypa
         with pytest.raises(ValueError, match="no multiple of the source pixel"):
             aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=bad, grade_mode="none")
     assert aerial.ground_photo("t", 50.0, 50.0, 60.0, px_m=1.0, grade_mode="none")["size"] == 60
+
+
+def test_another_provider_has_its_own_folder_pins_grid_and_credit(tmp_path, monkeypatch):
+    """Contract v2.71: `aerial.source: <provider>/<town>`; the MApN names and URL stay as they were."""
+    import json
+    from pipeline import fetch
+    _isolate(monkeypatch, tmp_path)
+    y = tmp_path / "yy.yaml"
+    y.write_text("id: yy\ncentre: {lon: 110.369, lat: -7.7922}\nsize_m: [1000, 2000]\nbuffer_m: 0\ncrs: 'EPSG:32749'\naerial: {source: big-ctsrt-2015/yy}\n")
+    index = aerial.fetch_town(y)
+    assert len(index) == 6 and all(p["w"] <= 2048 and p["h"] <= 2048 for p in index)
+    folder = aerial.source_dir("big-ctsrt-2015/yy")
+    assert folder.parent.name == "big-ctsrt-2015" and json.loads((folder / "index.json").read_text())["crs"] == "EPSG:32749"
+    pins = fetch._read(fetch.SOURCES / "SOURCES.json")
+    pin = pins["big-ctsrt-2015-yy-p0_0.png"]
+    assert "imageSR=32749" in pin["url"] and "exportImage" in pin["url"] and "none stated" in pin["licence"]
+    ortho = aerial.Ortho("big-ctsrt-2015/yy")
+    assert ortho.xmin < 430428 < ortho.xmax and ortho.rgb.shape == (4200, 2200, 3)
+    entry = aerial.credit_entry({"dataset": aerial.BIG.dataset, "image_date": "2013-2015", "fetched": "x", "pinned": ["a"], "ground_photo": {"px_m": 2}})
+    assert "Badan Informasi Geospasial" in entry["credit"] and "CC BY" not in entry["licence"] and "MApN" not in str(entry)
+    assert aerial.source_dir("brasov").parent.name == "mapn-rgbs42s70" and aerial.pin_name("brasov", "p0_0.png") == "mapn-rgbs42s70-brasov-p0_0.png"
+    assert aerial._piece_url((1, 2, 3, 4), 5, 6) == aerial.SERVICE + "/export?bbox=1.00,2.00,3.00,4.00&bboxSR=3844&imageSR=3844&size=5,6&format=png24&f=image"
+
+
+def test_an_unknown_provider_and_a_foreign_grid_without_a_provider_are_refused(tmp_path):
+    with pytest.raises(ValueError, match="unknown orthophoto provider"):
+        aerial.provider("nobody/yy")
+    y = tmp_path / "yy.yaml"
+    y.write_text("id: yy\ncentre: {lon: 110.369, lat: -7.7922}\nsize_m: 1000\nbuffer_m: 0\ncrs: 'EPSG:32749'\n")
+    with pytest.raises(ValueError, match="<provider>/<town>"):
+        aerial.fetch_town(y)

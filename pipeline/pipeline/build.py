@@ -372,8 +372,8 @@ def _build_town(town_yaml, out_dir, cfg):
         if not tiling or (cfg.get("aerial") or {}).get("trees"):
             raise ValueError("trees.source canopy_height needs a tiled scene without aerial.trees")
     sea_level = float((cfg.get("sea") or {}).get("level_m", sea_mod.SEA_LEVEL_M))
-    if crs != "EPSG:3844" and (cfg.get("aerial") or {}).get("roof_colour"):
-        raise ValueError("the aerial stage reads a Romanian service in EPSG:3844: it needs crs EPSG:3844")
+    if crs != "EPSG:3844" and cfg.get("aerial") and "/" not in str(cfg["aerial"].get("source", "")):
+        raise ValueError("the MApN service covers Romania in EPSG:3844: another crs needs `aerial.source: <provider>/<town>`")
     out_dir = Path(out_dir) if out_dir else REPO / "viewer/public/towns" / tid
 
     # 2. fetch
@@ -1001,7 +1001,8 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
         if cfg.get("_aerial"):      # the roof stage ran too: one credit entry names both uses
             cfg["_aerial"]["ground_photo"] = {"px_m": ortho["px_m"]}
         else:
-            cfg["_ortho"] = {"image_date": aerial_mod.IMAGE_DATE, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
+            prov = aerial_mod.provider(aerial_mod.source_id(cfg))
+            cfg["_ortho"] = {"dataset": prov.dataset, "image_date": prov.image_date, "fetched": ortho["date"], "pinned": ortho["pinned"], "ground_photo": {"px_m": ortho["px_m"]}}
         log.info("ortho.webp: %d x %d px, %d bytes; grade %s", *(ortho["size"] if isinstance(ortho["size"], list) else (ortho["size"], ortho["size"])), len(ortho["webp"]), json.dumps(ortho["grade"]))
     return ortho
 

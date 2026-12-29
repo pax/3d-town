@@ -106,7 +106,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Yogyakarta: measure the frame time with the crowns on a real GPU (about a third slower with software rendering).
 - [x] (2026-12-26, brief 147) Yogyakarta: varied crowns (in every scene with instanced crowns), footways in the overview, quiet terrain lines, models of Bangsal Kencana, Siti Hinggil and Gedung Agung.
 - [x] (jogja1, 2026-12-29, brief 159, contract v2.69) Yogyakarta, second push: fifteen models, the wall of the Kraton, wrong OSM heights rejected, sand on Alun-Alun Kidul. Live since 2026-12-29.
-- [ ] Yogyakarta: use the BIG orthoimage (0.5 m, 2013 to 2015; `docs/data-sources.md`) for roof colours, trees and a plan check of the models. The reuse terms are not stated: ask info@big.go.id, or the owner decides. The UGM drone image (5 cm, CC BY 4.0) is free to use now.
+- [~] (jogja1, 2026-12-29, brief-159) Yogyakarta: roof colours and the layer "Ortofoto" from the BIG orthoimage (0.5 m, 2013 to 2015). Owner, 2026-12-29: use it with a credit, do not ask the publisher. Also open: a plan check of the models, and the UGM drone image (5 cm, CC BY 4.0).
 - [ ] Yogyakarta: photos from the ground of a Pojok Beteng, Plengkung Gading and Plengkung Wijilan (Commons search answered "too busy"). Today: plain white blocks.
 - [ ] Yogyakarta: the barracks inside Vredeburg from the CC BY models of aviena.lovi1902 (about 20, Sketchfab; the download needs the owner's login).
 - [ ] Yogyakarta: platform roofs of the station (way/683479758) still draw as one solid block; Monumen Jogja Kembali needs a scene 1.3 km longer to the north, or a page of its own.

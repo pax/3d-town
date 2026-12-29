@@ -809,3 +809,9 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 ## v2.70: a named view as a link under the title (2026-12-29, owner)
 
 - **`views[].link: true`** (optional): the view is also a link in the row under the title, before the links to other scenes. A click moves the camera; the link holds the view, so it can be copied. A view without the key stays as in v2.24 (not shown in the picker, owner 2026-12-24).
+
+## v2.71: an orthoimage from another service (2026-12-29, owner)
+
+- **`aerial.source: <provider>/<town>`** in `town.yaml` selects another imagery service. A name without a provider stays the MApN service in EPSG:3844. A town with another `crs` must name a provider; the pieces are fetched in the grid of the town.
+- **Provider `big-ctsrt-2015`:** the orthorectified satellite mosaic of BIG (Indonesia), 0.5 m, 2013 to 2015. The publisher states no licence. The owner decided on 2026-12-29 to use it with a credit. The source entry of the manifest says so (`licence`: "nedeclarată de editor"). The files `ortho.webp` and `tiles/*.webp` hold the pixels, so they can be removed on their own; the roof colours are values read from the image.
+- `aerial.trees` stays refused with `trees.source: canopy_height`.
