@@ -240,12 +240,12 @@ taman_sari:
     - {id: tower.belt2, type: box, u: [-14.4, -7.8], v: [-21.8, -15.2], h: [9, 9.4], color: "#CFC9BC"}
     - {id: tower.cornice, type: box, u: [-14.6, -7.6], v: [-22, -15], h: [11.6, 12], color: "#CFC9BC"}
     - {id: tower.roof, type: hip, u: [-14.7, -7.5], v: [-22.1, -14.9], h: [12, 14.6], color: "#CFC9BC"}
-    - {id: gate0, type: box, u: [-23.8, -20.2], v: [-9, -1], h: [0, 6.4], color: "#D8C3A4"}
-    - {id: gate0.roof, type: gable, u: [-24.1, -19.9], v: [-9.4, -0.6], h: [6.4, 8.8], axis: v, color: "#CFC9BC"}
-    - {id: gate0.front0, type: slab_u, poly: [[-24.1, 6.4], [-19.9, 6.4], [-21.3, 8.6], [-22, 9.6], [-22.7, 8.6]], v: [-9.4, -9], color: "#C6A988"}
-    - {id: gate0.front1, type: slab_u, poly: [[-24.1, 6.4], [-19.9, 6.4], [-21.3, 8.6], [-22, 9.6], [-22.7, 8.6]], v: [-1, -0.6], color: "#C6A988"}
-    - {id: gate1, type: box, u: [-1, 2.6], v: [-9, -1], h: [0, 6.4], color: "#D8C3A4"}
-    - {id: gate1.roof, type: gable, u: [-1, 2.9], v: [-8.6, -1.4], h: [6.4, 8.8], axis: u, color: "#CFC9BC"}
+    - {id: gate0, type: box, u: [-27.8, -20.2], v: [-9, -1], h: [0, 6.4], color: "#D8C3A4"}
+    - {id: gate0.roof, type: gable, u: [-28.1, -19.9], v: [-9.4, -0.6], h: [6.4, 8.8], axis: v, color: "#CFC9BC"}
+    - {id: gate0.front0, type: slab_u, poly: [[-28.1, 6.4], [-19.9, 6.4], [-23, 8.6], [-24, 9.6], [-25, 8.6]], v: [-9.4, -9], color: "#C6A988"}
+    - {id: gate0.front1, type: slab_u, poly: [[-28.1, 6.4], [-19.9, 6.4], [-23, 8.6], [-24, 9.6], [-25, 8.6]], v: [-1, -0.6], color: "#C6A988"}
+    - {id: gate1, type: box, u: [-1, 6.4], v: [-9, -1], h: [0, 6.4], color: "#D8C3A4"}
+    - {id: gate1.roof, type: gable, u: [-1, 6.7], v: [-8.6, -1.4], h: [6.4, 8.8], axis: u, color: "#CFC9BC"}
     - {id: gate1.gable, type: slab_v, poly: [[-8.6, 5.4], [-1.4, 5.4], [-1.7, 6.8], [-4.4, 9.5], [-5, 10.2], [-5.6, 9.5], [-8.3, 6.8]], u: [-1.35, -1], color: "#C6A988"}
     - {id: gate1.mask, type: slab_v, poly: [[-5.5, 6.4], [-4.5, 6.4], [-4, 7.1], [-4.1, 8], [-4.6, 8.5], [-5.4, 8.5], [-5.9, 8], [-6, 7.1]], u: [-1.45, -1.35], color: "#EDE3D0"}
     - {id: gate1.pil0, type: box, u: [-1.45, -1], v: [-9, -7.9], h: [0, 6.8], color: "#E3D3BA"}
@@ -269,6 +269,8 @@ taman_sari:
     - {face: [v, -22, -1], at: [-11.1], w: 2, h: [0.2, 2.6], color: "#5B4A3C", head: round, arc: 3}
     - {face: [u, -20.2, 1], at: [-5], w: 2.6, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
     - {face: [u, -1.35, -1], at: [-5], w: 2.8, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
+    - {face: [u, 6.4, 1], at: [-5], w: 2.6, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
+    - {face: [u, -27.8, -1], at: [-5], w: 2.6, h: [0.2, 4.6], color: "#5B4A3C", head: round, arc: 3}
 
 # Fort Vredeburg: white rampart on the OSM outline, four corner bastions, the gate house with its portico to the west (-u). The buildings inside stay as they are.
 benteng_vredeburg:
@@ -756,15 +758,16 @@ bangsal_kencana:
     - {id: post.21, type: box, u: [11.40, 11.80], v: [4.03, 4.43], h: [0.7, 4.4], color: "#3A2A22"}
     - {id: post.22, type: box, u: [-13.60, -13.20], v: [8.17, 8.57], h: [0.7, 4.4], color: "#3A2A22"}
     - {id: post.23, type: box, u: [11.40, 11.80], v: [8.17, 8.57], h: [0.7, 4.4], color: "#3A2A22"}
-    - {id: post.guru0, type: box, u: [-5.20, -4.60], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
-    - {id: post.guru1, type: box, u: [-5.20, -4.60], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
-    - {id: post.guru2, type: box, u: [2.80, 3.40], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
-    - {id: post.guru3, type: box, u: [2.80, 3.40], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru0, type: box, u: [-9.30, -8.70], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru1, type: box, u: [-9.30, -8.70], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru2, type: box, u: [-2.30, -1.70], v: [-4.00, -3.40], h: [0.7, 6.8], color: "#5A2F24"}
+    - {id: post.guru3, type: box, u: [-2.30, -1.70], v: [3.60, 4.20], h: [0.7, 6.8], color: "#5A2F24"}
     - {id: fascia, type: box, u: [-14.5, 12.7], v: [-13.4, 13.6], h: [4.3, 4.6], color: "#B8902F"}
-    - {id: skirt, type: mansard, u: [-14.4, 12.6], v: [-13.3, 13.5], inset: [7.6, 7.6], h: [4.6, 7], color: "#86432F"}
-    - {id: neck, type: box, u: [-6.6, 4.8], v: [-5.5, 5.7], h: [6.7, 7.5], color: "#3A2A22"}
-    - {id: brunjung, type: mansard, u: [-7.4, 5.6], v: [-6.3, 6.5], inset: [4.4, 4.4, 6, 6], h: [7.5, 12], color: "#6F3727"}
-    - {id: ridge, type: box, u: [-3.1, 1.3], v: [-0.45, 0.65], h: [11.9, 12.3], color: "#B8902F"}
+    - {id: skirt, type: mansard, u: [-14.4, 3.4], v: [-13.3, 13.5], inset: [4.6, 6.6], h: [4.6, 7], color: "#86432F"}
+    - {id: neck, type: box, u: [-9.6, -1.4], v: [-6.5, 6.7], h: [6.7, 7.5], color: "#3A2A22"}
+    - {id: brunjung, type: mansard, u: [-10.4, -0.6], v: [-7.3, 7.5], inset: [4, 4, 5.5, 5.5], h: [7.5, 12], color: "#6F3727"}
+    - {id: ridge, type: box, u: [-6, -5], v: [-2, 2.2], h: [11.9, 12.3], color: "#B8902F"}
+    - {id: tratag, type: hip, u: [3.4, 12.7], v: [-13.4, 13.6], h: [4.6, 6.3], color: "#857A72"}
     - {id: porch.roof, type: gable, u: [12.4, 18.6], v: [-5, 2.6], h: [4.4, 5.8], color: "#86432F"}
     - {id: post.porch0, type: box, u: [17.80, 18.20], v: [-4.60, -4.20], h: [0.45, 4.4], color: "#3A2A22"}
     - {id: post.porch1, type: box, u: [17.80, 18.20], v: [1.80, 2.20], h: [0.45, 4.4], color: "#3A2A22"}
@@ -1613,7 +1616,7 @@ gapura_agung:
     - {id: carve13, face: [v, -5, -1], at: [-3.5], w: 1.2, h: [0.7, 2.6], color: "#CBC5B4"}
     - {id: carve14, face: [v, -5, -1], at: [3.35], w: 1.3, h: [0.7, 2.6], color: "#CBC5B4"}
 
-# Pojok Beteng Lor: a corner bastion of the Kraton wall, a white platform with a parapet.
+# Pojok Beteng Lor: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_lor:
   model: composed
   name: Pojok Beteng Lor
@@ -1622,22 +1625,24 @@ pojok_beteng_lor:
   suppress: [way/273193684]
   expect: {area_m2: 488.4, angle_deg: -9.9, centroid: [-1387.07, -1357.91]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 7.7
+  eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
-    - {id: platform, type: prism, ring: [[-12.42, 10.87], [-9.16, -11], [4.58, -13.93], [4.3, -11.96], [9.15, -11.27], [7.69, -1.24], [9.11, -1.04], [12.18, -0.59], [14.88, -0.19], [9.76, 10.87]], h: [0, 3.5], color: "#EDE8DC"}
-    - {id: deck, type: prism, ring: [[-11.6, 10.17], [-8.54, -10.42], [3.75, -13.03], [3.51, -11.37], [8.36, -10.68], [6.89, -0.65], [13.85, 0.37], [9.32, 10.17]], h: [3.5, 3.55], color: "#D3CEC0"}
-    - {id: parapet0, type: prism, ring: [[-12.42, 10.87], [-9.16, -11], [-8.63, -10.5], [-11.72, 10.27]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet1, type: prism, ring: [[-9.16, -11], [4.58, -13.93], [3.87, -13.16], [-8.63, -10.5]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet2, type: prism, ring: [[4.58, -13.93], [4.3, -11.96], [3.62, -11.46], [3.87, -13.16]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet3, type: prism, ring: [[4.3, -11.96], [9.15, -11.27], [8.47, -10.76], [3.62, -11.46]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet4, type: prism, ring: [[9.15, -11.27], [7.69, -1.24], [7.01, -0.74], [8.47, -10.76]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet5, type: prism, ring: [[7.69, -1.24], [14.88, -0.19], [14, 0.29], [7.01, -0.74]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet6, type: prism, ring: [[14.88, -0.19], [9.76, 10.87], [9.38, 10.27], [14, 0.29]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet7, type: prism, ring: [[9.76, 10.87], [-12.42, 10.87], [-11.72, 10.27], [9.38, 10.27]], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: platform, type: prism, ring: [[-12.42, 10.87], [-9.16, -11], [4.58, -13.93], [4.3, -11.96], [9.15, -11.27], [7.69, -1.24], [9.11, -1.04], [12.18, -0.59], [14.88, -0.19], [9.76, 10.87]], h: [0, 3.7], color: "#EDE8DC"}
+    - {id: deck, type: prism, ring: [[-11.6, 10.17], [-8.54, -10.42], [3.75, -13.03], [3.51, -11.37], [8.36, -10.68], [6.89, -0.65], [13.85, 0.37], [9.32, 10.17]], h: [3.7, 3.75], color: "#A9A59C"}
+    - {id: parapet0, type: prism, ring: [[-12.42, 10.87], [-9.16, -11], [-8.63, -10.5], [-11.72, 10.27]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet1, type: prism, ring: [[-9.16, -11], [4.58, -13.93], [3.87, -13.16], [-8.63, -10.5]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet2, type: prism, ring: [[4.58, -13.93], [4.3, -11.96], [3.62, -11.46], [3.87, -13.16]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet3, type: prism, ring: [[4.3, -11.96], [9.15, -11.27], [8.47, -10.76], [3.62, -11.46]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet4, type: prism, ring: [[9.15, -11.27], [7.69, -1.24], [7.01, -0.74], [8.47, -10.76]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet5, type: prism, ring: [[7.69, -1.24], [14.88, -0.19], [14, 0.29], [7.01, -0.74]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet6, type: prism, ring: [[14.88, -0.19], [9.76, 10.87], [9.38, 10.27], [14, 0.29]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet7, type: prism, ring: [[9.76, 10.87], [-12.42, 10.87], [-11.72, 10.27], [9.38, 10.27]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-11.9, 10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-8.8, -10.6], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
 
-# Pojok Beteng Kulon: a corner bastion of the Kraton wall, a white platform with a parapet.
+# Pojok Beteng Kulon: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_kulon:
   model: composed
   name: Pojok Beteng Kulon
@@ -1646,22 +1651,24 @@ pojok_beteng_kulon:
   suppress: [way/928792511]
   expect: {area_m2: 484.8, angle_deg: -2.1, centroid: [-1416.42, -2280.25]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 7.7
+  eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
-    - {id: platform, type: prism, ring: [[14.54, 4.03], [9.8, 4.19], [7.53, 4.31], [5.44, 4.44], [5.62, 13.47], [1.28, 13.47], [-10.14, 10.61], [-11.67, -10.85], [9.19, -10.85], [14.13, -0.05]], h: [0, 3.5], color: "#EDE8DC"}
-    - {id: deck, type: prism, ring: [[13.77, 3.36], [4.73, 3.77], [4.9, 12.77], [1.37, 12.77], [-9.48, 10.05], [-10.92, -10.15], [8.74, -10.15], [13.45, 0.14]], h: [3.5, 3.55], color: "#D3CEC0"}
-    - {id: parapet0, type: prism, ring: [[14.54, 4.03], [5.44, 4.44], [4.83, 3.87], [13.88, 3.46]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet1, type: prism, ring: [[5.44, 4.44], [5.62, 13.47], [5, 12.87], [4.83, 3.87]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet2, type: prism, ring: [[5.62, 13.47], [1.28, 13.47], [1.35, 12.87], [5, 12.87]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet3, type: prism, ring: [[1.28, 13.47], [-10.14, 10.61], [-9.57, 10.13], [1.35, 12.87]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet4, type: prism, ring: [[-10.14, 10.61], [-11.67, -10.85], [-11.03, -10.25], [-9.57, 10.13]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet5, type: prism, ring: [[-11.67, -10.85], [9.19, -10.85], [8.81, -10.25], [-11.03, -10.25]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet6, type: prism, ring: [[9.19, -10.85], [14.13, -0.05], [13.54, 0.11], [8.81, -10.25]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet7, type: prism, ring: [[14.13, -0.05], [14.54, 4.03], [13.88, 3.46], [13.54, 0.11]], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: platform, type: prism, ring: [[14.54, 4.03], [9.8, 4.19], [7.53, 4.31], [5.44, 4.44], [5.62, 13.47], [1.28, 13.47], [-10.14, 10.61], [-11.67, -10.85], [9.19, -10.85], [14.13, -0.05]], h: [0, 3.7], color: "#EDE8DC"}
+    - {id: deck, type: prism, ring: [[13.77, 3.36], [4.73, 3.77], [4.9, 12.77], [1.37, 12.77], [-9.48, 10.05], [-10.92, -10.15], [8.74, -10.15], [13.45, 0.14]], h: [3.7, 3.75], color: "#A9A59C"}
+    - {id: parapet0, type: prism, ring: [[14.54, 4.03], [5.44, 4.44], [4.83, 3.87], [13.88, 3.46]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet1, type: prism, ring: [[5.44, 4.44], [5.62, 13.47], [5, 12.87], [4.83, 3.87]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet2, type: prism, ring: [[5.62, 13.47], [1.28, 13.47], [1.35, 12.87], [5, 12.87]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet3, type: prism, ring: [[1.28, 13.47], [-10.14, 10.61], [-9.57, 10.13], [1.35, 12.87]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet4, type: prism, ring: [[-10.14, 10.61], [-11.67, -10.85], [-11.03, -10.25], [-9.57, 10.13]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet5, type: prism, ring: [[-11.67, -10.85], [9.19, -10.85], [8.81, -10.25], [-11.03, -10.25]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet6, type: prism, ring: [[9.19, -10.85], [14.13, -0.05], [13.54, 0.11], [8.81, -10.25]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet7, type: prism, ring: [[14.13, -0.05], [14.54, 4.03], [13.88, 3.46], [13.54, 0.11]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-9.7, 10.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-11.2, -10.4], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
 
-# Pojok Beteng Lor Wetan: a corner bastion of the Kraton wall, a white platform with a parapet.
+# Pojok Beteng Lor Wetan: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_lor_wetan:
   model: composed
   name: Pojok Beteng Lor Wetan
@@ -1670,25 +1677,27 @@ pojok_beteng_lor_wetan:
   suppress: [way/1152817623]
   expect: {area_m2: 499.7, angle_deg: 82.74, centroid: [13.64, -1304.15]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 7.7
+  eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
-    - {id: platform, type: prism, ring: [[-5.3, 13.87], [-9.47, 13.64], [-9.21, 8.9], [-5.05, 9.13], [-4.98, 6.86], [-4.93, 4.77], [-13.92, 4.04], [-13.74, 0.63], [-8.79, -10.63], [11.23, -12], [12.58, -10.94], [9.56, 9.03], [-0.99, 13.87]], h: [0, 3.5], color: "#EDE8DC"}
-    - {id: deck, type: prism, ring: [[-1.13, 13.17], [-8.74, 12.96], [-8.55, 9.64], [-4.37, 9.87], [-4.21, 4.13], [-13.19, 3.4], [-13.05, 0.8], [-8.32, -9.97], [11.01, -11.29], [11.82, -10.64], [8.92, 8.55]], h: [3.5, 3.55], color: "#D3CEC0"}
-    - {id: parapet0, type: prism, ring: [[-0.99, 13.87], [-9.47, 13.64], [-8.84, 13.06], [-1.11, 13.27]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet1, type: prism, ring: [[-9.47, 13.64], [-9.21, 8.9], [-8.64, 9.53], [-8.84, 13.06]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet2, type: prism, ring: [[-9.21, 8.9], [-5.05, 9.13], [-4.46, 9.77], [-8.64, 9.53]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet3, type: prism, ring: [[-5.05, 9.13], [-4.93, 4.77], [-4.32, 4.22], [-4.46, 9.77]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet4, type: prism, ring: [[-4.93, 4.77], [-13.92, 4.04], [-13.29, 3.49], [-4.32, 4.22]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet5, type: prism, ring: [[-13.92, 4.04], [-13.74, 0.63], [-13.15, 0.77], [-13.29, 3.49]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet6, type: prism, ring: [[-13.74, 0.63], [-8.79, -10.63], [-8.38, -10.06], [-13.15, 0.77]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet7, type: prism, ring: [[-8.79, -10.63], [11.23, -12], [11.04, -11.39], [-8.38, -10.06]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet8, type: prism, ring: [[11.23, -12], [12.58, -10.94], [11.93, -10.68], [11.04, -11.39]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet9, type: prism, ring: [[12.58, -10.94], [9.56, 9.03], [9.01, 8.62], [11.93, -10.68]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet10, type: prism, ring: [[9.56, 9.03], [-0.99, 13.87], [-1.11, 13.27], [9.01, 8.62]], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: platform, type: prism, ring: [[-5.3, 13.87], [-9.47, 13.64], [-9.21, 8.9], [-5.05, 9.13], [-4.98, 6.86], [-4.93, 4.77], [-13.92, 4.04], [-13.74, 0.63], [-8.79, -10.63], [11.23, -12], [12.58, -10.94], [9.56, 9.03], [-0.99, 13.87]], h: [0, 3.7], color: "#EDE8DC"}
+    - {id: deck, type: prism, ring: [[-1.13, 13.17], [-8.74, 12.96], [-8.55, 9.64], [-4.37, 9.87], [-4.21, 4.13], [-13.19, 3.4], [-13.05, 0.8], [-8.32, -9.97], [11.01, -11.29], [11.82, -10.64], [8.92, 8.55]], h: [3.7, 3.75], color: "#A9A59C"}
+    - {id: parapet0, type: prism, ring: [[-0.99, 13.87], [-9.47, 13.64], [-8.84, 13.06], [-1.11, 13.27]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet1, type: prism, ring: [[-9.47, 13.64], [-9.21, 8.9], [-8.64, 9.53], [-8.84, 13.06]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet2, type: prism, ring: [[-9.21, 8.9], [-5.05, 9.13], [-4.46, 9.77], [-8.64, 9.53]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet3, type: prism, ring: [[-5.05, 9.13], [-4.93, 4.77], [-4.32, 4.22], [-4.46, 9.77]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet4, type: prism, ring: [[-4.93, 4.77], [-13.92, 4.04], [-13.29, 3.49], [-4.32, 4.22]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet5, type: prism, ring: [[-13.92, 4.04], [-13.74, 0.63], [-13.15, 0.77], [-13.29, 3.49]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet6, type: prism, ring: [[-13.74, 0.63], [-8.79, -10.63], [-8.38, -10.06], [-13.15, 0.77]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet7, type: prism, ring: [[-8.79, -10.63], [11.23, -12], [11.04, -11.39], [-8.38, -10.06]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet8, type: prism, ring: [[11.23, -12], [12.58, -10.94], [11.93, -10.68], [11.04, -11.39]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet9, type: prism, ring: [[12.58, -10.94], [9.56, 9.03], [9.01, 8.62], [11.93, -10.68]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet10, type: prism, ring: [[9.56, 9.03], [-0.99, 13.87], [-1.11, 13.27], [9.01, 8.62]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [10.9, -11.5], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-8.5, -10.2], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
 
-# Pojok Beteng Wetan: a corner bastion of the Kraton wall, a white platform with a parapet.
+# Pojok Beteng Wetan: a corner bastion of the Kraton wall, a white platform with a parapet and domed sentry boxes (BIG orthoimage; the box from a photo at Plengkung Gading).
 pojok_beteng_wetan:
   model: composed
   name: Pojok Beteng Wetan
@@ -1697,25 +1706,27 @@ pojok_beteng_wetan:
   suppress: [way/1266063992]
   expect: {area_m2: 541.4, angle_deg: -89.19, centroid: [-64.86, -2467.67]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 7.7
+  eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
-    - {id: platform, type: prism, ring: [[-7.29, -13.67], [-4.04, -12.88], [8.97, -11.36], [14.05, 11.56], [-9.53, 11.56], [-13.54, -0.11], [-10.86, -0.63], [-11.46, -5.88], [-6.44, -6.46], [-6.58, -7.68], [-6.72, -8.89], [-11.73, -8.32], [-12.27, -13.03]], h: [0, 3.5], color: "#EDE8DC"}
-    - {id: deck, type: prism, ring: [[-7.29, -12.97], [8.39, -10.74], [13.18, 10.86], [-9.03, 10.86], [-12.62, 0.43], [-10.09, -0.06], [-10.68, -5.26], [-5.67, -5.85], [-6.1, -9.67], [-11.11, -9.1], [-11.49, -12.42]], h: [3.5, 3.55], color: "#D3CEC0"}
-    - {id: parapet0, type: prism, ring: [[-7.29, -13.67], [8.97, -11.36], [8.48, -10.83], [-7.29, -13.07]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet1, type: prism, ring: [[8.97, -11.36], [14.05, 11.56], [13.3, 10.96], [8.48, -10.83]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet2, type: prism, ring: [[14.05, 11.56], [-9.53, 11.56], [-9.11, 10.96], [13.3, 10.96]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet3, type: prism, ring: [[-9.53, 11.56], [-13.54, -0.11], [-12.75, 0.35], [-9.11, 10.96]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet4, type: prism, ring: [[-13.54, -0.11], [-10.86, -0.63], [-10.2, -0.14], [-12.75, 0.35]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet5, type: prism, ring: [[-10.86, -0.63], [-11.46, -5.88], [-10.79, -5.35], [-10.2, -0.14]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet6, type: prism, ring: [[-11.46, -5.88], [-6.44, -6.46], [-5.78, -5.93], [-10.79, -5.35]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet7, type: prism, ring: [[-6.44, -6.46], [-6.72, -8.89], [-6.19, -9.56], [-5.78, -5.93]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet8, type: prism, ring: [[-6.72, -8.89], [-11.73, -8.32], [-11.2, -8.99], [-6.19, -9.56]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet9, type: prism, ring: [[-11.73, -8.32], [-12.27, -13.03], [-11.6, -12.51], [-11.2, -8.99]], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet10, type: prism, ring: [[-12.27, -13.03], [-7.29, -13.67], [-7.29, -13.07], [-11.6, -12.51]], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: platform, type: prism, ring: [[-7.29, -13.67], [-4.04, -12.88], [8.97, -11.36], [14.05, 11.56], [-9.53, 11.56], [-13.54, -0.11], [-10.86, -0.63], [-11.46, -5.88], [-6.44, -6.46], [-6.58, -7.68], [-6.72, -8.89], [-11.73, -8.32], [-12.27, -13.03]], h: [0, 3.7], color: "#EDE8DC"}
+    - {id: deck, type: prism, ring: [[-7.29, -12.97], [8.39, -10.74], [13.18, 10.86], [-9.03, 10.86], [-12.62, 0.43], [-10.09, -0.06], [-10.68, -5.26], [-5.67, -5.85], [-6.1, -9.67], [-11.11, -9.1], [-11.49, -12.42]], h: [3.7, 3.75], color: "#A9A59C"}
+    - {id: parapet0, type: prism, ring: [[-7.29, -13.67], [8.97, -11.36], [8.48, -10.83], [-7.29, -13.07]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet1, type: prism, ring: [[8.97, -11.36], [14.05, 11.56], [13.3, 10.96], [8.48, -10.83]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet2, type: prism, ring: [[14.05, 11.56], [-9.53, 11.56], [-9.11, 10.96], [13.3, 10.96]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet3, type: prism, ring: [[-9.53, 11.56], [-13.54, -0.11], [-12.75, 0.35], [-9.11, 10.96]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet4, type: prism, ring: [[-13.54, -0.11], [-10.86, -0.63], [-10.2, -0.14], [-12.75, 0.35]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet5, type: prism, ring: [[-10.86, -0.63], [-11.46, -5.88], [-10.79, -5.35], [-10.2, -0.14]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet6, type: prism, ring: [[-11.46, -5.88], [-6.44, -6.46], [-5.78, -5.93], [-10.79, -5.35]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet7, type: prism, ring: [[-6.44, -6.46], [-6.72, -8.89], [-6.19, -9.56], [-5.78, -5.93]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet8, type: prism, ring: [[-6.72, -8.89], [-11.73, -8.32], [-11.2, -8.99], [-6.19, -9.56]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet9, type: prism, ring: [[-11.73, -8.32], [-12.27, -13.03], [-11.6, -12.51], [-11.2, -8.99]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: parapet10, type: prism, ring: [[-12.27, -13.03], [-7.29, -13.67], [-7.29, -13.07], [-11.6, -12.51]], h: [3.7, 5], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [8.6, -10.9], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [-9.2, 11.1], n: 8, rings: [[1.1, 0], [1.1, 6], [1.3, 6.05], [1.3, 6.25], [1.05, 6.7], [0.55, 7], [0.15, 7.1], [0.22, 7.4], [0.04, 7.7]], color: "#EDE8DC"}
 
-# Plengkung Gading: an arched gate of the Kraton wall, a white block over the road.
+# Plengkung Gading: an arched gate of the Kraton wall, a white gate over the road: a gable of round lobes on the outer face, a plain pediment on the inner face (Commons photos).
 plengkung_gading:
   model: composed
   name: Plengkung Gading
@@ -1724,15 +1735,53 @@ plengkung_gading:
   suppress: [way/121643301]
   expect: {area_m2: 423.2, angle_deg: -7.86, centroid: [-671.57, -2384.29]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 8.7
+  eave_m: 5
   openings_color: "#EDE8DC"
   pieces:
-    - {id: gate, type: archway, u: [-17.46, 17.43], v: [-6.09, 6.08], h: [0, 3.5], open: [-2.65, 0.95], spring: 1.3, axis: v, color: "#EDE8DC"}
-    - {id: parapet.near, type: box, u: [-17.46, 17.43], v: [-6.09, -5.59], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet.far, type: box, u: [-17.46, 17.43], v: [5.58, 6.08], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: gate, type: archway, u: [-17.46, 17.43], v: [-6.09, 6.08], h: [0, 4], open: [-2.9, 1.1999999999999997], spring: 1.6, axis: v, color: "#EDE8DC"}
+    - {id: deck, type: box, u: [-17, 17], v: [-5.6, 5.6], h: [4, 4.05], color: "#A9A59C"}
+    - {id: parapet.s, type: box, u: [-17.46, 17.43], v: [-6.09, -5.59], h: [4, 5], color: "#EDE8DC"}
+    - {id: parapet.n, type: box, u: [-11.6, 13.4], v: [5.58, 6.08], h: [4, 5], color: "#EDE8DC"}
+    - {id: parapet.w, type: box, u: [-17.46, -16.96], v: [-5.59, 6.08], h: [4, 5], color: "#EDE8DC"}
+    - {id: parapet.e, type: box, u: [16.93, 17.43], v: [-5.59, 6.08], h: [4, 5], color: "#EDE8DC"}
+    - {id: parapet.mid0, type: box, u: [-6.4, -5.9], v: [-5.59, 2], h: [4, 5], color: "#EDE8DC"}
+    - {id: parapet.mid1, type: box, u: [7, 7.5], v: [-5.59, 2], h: [4, 5], color: "#EDE8DC"}
+    - {id: ramp0, type: slab_v, poly: [[6.08, 0], [20, 0], [6.08, 4]], u: [-14.8, -12.0], color: "#A9A59C"}
+    - {id: ramp0.wall0, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [-15.2, -14.8], color: "#EDE8DC"}
+    - {id: ramp0.wall1, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [-12.0, -11.6], color: "#EDE8DC"}
+    - {id: ramp1, type: slab_v, poly: [[6.08, 0], [20, 0], [6.08, 4]], u: [13.8, 16.6], color: "#A9A59C"}
+    - {id: ramp1.wall0, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [13.4, 13.8], color: "#EDE8DC"}
+    - {id: ramp1.wall1, type: slab_v, poly: [[6.08, 0], [20.4, 0], [20.4, 0.9], [6.08, 5]], u: [16.6, 17.0], color: "#EDE8DC"}
+    - {id: turret0, type: turned, c: [-16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.35], [1.3, 6.55], [1.05, 7], [0.55, 7.3], [0.15, 7.4], [0.22, 7.7], [0.04, 8]], color: "#EDE8DC"}
+    - {id: turret1, type: turned, c: [16.9, -5.6], n: 8, rings: [[1.1, 0], [1.1, 6.3], [1.3, 6.35], [1.3, 6.55], [1.05, 7], [0.55, 7.3], [0.15, 7.4], [0.22, 7.7], [0.04, 8]], color: "#EDE8DC"}
+    - {id: outer.pil0, type: box, u: [-4.85, -3.15], v: [-6.54, -5.79], h: [0, 5], color: "#EDE8DC"}
+    - {id: outer.belt0, type: box, u: [-4.97, -3.03], v: [-6.69, -5.79], h: [3.4, 3.7], color: "#DDD7C9"}
+    - {id: outer.cap0, type: box, u: [-5, -3], v: [-6.74, -5.79], h: [4.7, 5], color: "#DDD7C9"}
+    - {id: outer.pil1, type: box, u: [1.45, 3.15], v: [-6.54, -5.79], h: [0, 5], color: "#EDE8DC"}
+    - {id: outer.belt1, type: box, u: [1.33, 3.27], v: [-6.69, -5.79], h: [3.4, 3.7], color: "#DDD7C9"}
+    - {id: outer.cap1, type: box, u: [1.3, 3.3], v: [-6.74, -5.79], h: [4.7, 5], color: "#DDD7C9"}
+    - {id: outer.head, type: slab_u, poly: [[-4.85, 3.8], [3.15, 3.8], [3.15, 5], [-4.85, 5]], v: [-6.29, -5.79], color: "#EDE8DC"}
+    - {id: outer.lobes, type: slab_u, poly: [[-4.4, 4.9], [-4.4, 5.35], [-4.34, 5.68], [-4.17, 5.97], [-3.91, 6.18], [-3.59, 6.29], [-3.25, 6.28], [-3.26, 6.28], [-3.11, 6.59], [-2.86, 6.83], [-2.54, 6.97], [-2.2, 6.99], [-1.86, 6.9], [-1.86, 6.89], [-1.69, 7.23], [-1.4, 7.49], [-1.04, 7.63], [-0.66, 7.63], [-0.3, 7.49], [-0.01, 7.23], [0.16, 6.89], [0.16, 6.9], [0.5, 6.99], [0.84, 6.97], [1.16, 6.83], [1.41, 6.59], [1.56, 6.28], [1.55, 6.28], [1.89, 6.29], [2.21, 6.18], [2.47, 5.97], [2.64, 5.68], [2.7, 5.35], [2.7, 4.9]], v: [-6.19, -5.69], color: "#EDE8DC"}
+    - {id: outer.pediment, type: slab_u, poly: [[-3.17, 4.7], [1.47, 4.7], [1.47, 5], [-0.85, 5.8], [-3.17, 5]], v: [-6.54, -6.19], color: "#DDD7C9"}
+    - {id: outer.field, type: slab_u, poly: [[-2.47, 5], [0.77, 5], [-0.85, 5.45]], v: [-6.59, -6.54], color: "#EDE8DC"}
+    - {id: outer.crown, type: slab_u, poly: [[-1.05, 7.55], [-0.65, 7.55], [-0.2, 8.1], [-0.55, 8.25], [-0.85, 8.6], [-1.15, 8.25], [-1.5, 8.1]], v: [-6.14, -5.79], color: "#EDE8DC"}
+    - {id: outer.wing0, type: slab_u, poly: [[-3.95, 5], [-4.95, 5], [-5.2, 5.9], [-4.95, 6.5], [-4.4, 6.2], [-3.95, 5.5]], v: [-6.14, -5.79], color: "#DDD7C9"}
+    - {id: outer.wing1, type: slab_u, poly: [[2.25, 5], [3.25, 5], [3.5, 5.9], [3.25, 6.5], [2.7, 6.2], [2.25, 5.5]], v: [-6.14, -5.79], color: "#DDD7C9"}
+    - {id: inner.pil0, type: box, u: [-4.55, -3.15], v: [5.78, 6.53], h: [0, 5], color: "#EDE8DC"}
+    - {id: inner.belt0, type: box, u: [-4.67, -3.03], v: [5.78, 6.68], h: [3, 3.3], color: "#DDD7C9"}
+    - {id: inner.cap0, type: box, u: [-4.7, -3], v: [5.78, 6.73], h: [4.7, 5], color: "#DDD7C9"}
+    - {id: inner.pil1, type: box, u: [1.45, 2.85], v: [5.78, 6.53], h: [0, 5], color: "#EDE8DC"}
+    - {id: inner.belt1, type: box, u: [1.33, 2.97], v: [5.78, 6.68], h: [3, 3.3], color: "#DDD7C9"}
+    - {id: inner.cap1, type: box, u: [1.3, 3], v: [5.78, 6.73], h: [4.7, 5], color: "#DDD7C9"}
+    - {id: inner.head, type: slab_u, poly: [[-4.55, 3.8], [2.85, 3.8], [2.85, 5], [-4.55, 5]], v: [5.78, 6.28], color: "#EDE8DC"}
+    - {id: inner.pediment, type: slab_u, poly: [[-4.05, 4.9], [2.35, 4.9], [2.35, 5.3], [-0.85, 6.5], [-4.05, 5.3]], v: [5.68, 6.28], color: "#EDE8DC"}
+    - {id: inner.post0, type: box, u: [-4.55, -3.75], v: [5.68, 6.48], h: [5, 5.6], color: "#EDE8DC"}
+    - {id: inner.knob0, type: turned, c: [-4.15, 6.08], n: 6, rings: [[0.18, 5.6], [0.28, 5.85], [0.05, 6.3]], color: "#EDE8DC"}
+    - {id: inner.post1, type: box, u: [2.05, 2.85], v: [5.68, 6.48], h: [5, 5.6], color: "#EDE8DC"}
+    - {id: inner.knob1, type: turned, c: [2.45, 6.08], n: 6, rings: [[0.18, 5.6], [0.28, 5.85], [0.05, 6.3]], color: "#EDE8DC"}
 
-# Plengkung Wijilan: an arched gate of the Kraton wall, a white block over the road.
+# Plengkung Wijilan: an arched gate of the Kraton wall, a white gate over the road: a gable of round lobes on the outer face, a plain pediment on the inner face (Commons photos).
 plengkung_wijilan:
   model: composed
   name: Plengkung Wijilan
@@ -1741,10 +1790,39 @@ plengkung_wijilan:
   suppress: [way/529349093]
   expect: {area_m2: 152.8, angle_deg: 89.39, centroid: [-259.24, -1277.07]}
   floor_m: centroid
-  height_m: 4.3
-  eave_m: 3.5
+  height_m: 9.8
+  eave_m: 5.4
   openings_color: "#EDE8DC"
   pieces:
-    - {id: gate, type: archway, u: [-7.3, 7.3], v: [-5.24, 5.23], h: [0, 3.5], open: [-2.1, 1.5], spring: 1.3, axis: u, color: "#EDE8DC"}
-    - {id: parapet.near, type: box, u: [-7.3, -6.8], v: [-5.24, 5.23], h: [3.5, 4.3], color: "#EDE8DC"}
-    - {id: parapet.far, type: box, u: [6.8, 7.3], v: [-5.24, 5.23], h: [3.5, 4.3], color: "#EDE8DC"}
+    - {id: gate, type: archway, u: [-7.3, 7.3], v: [-5.24, 5.23], h: [0, 4], open: [-2.1, 1.5], spring: 1.5, axis: u, color: "#EDE8DC"}
+    - {id: deck, type: box, u: [-6.8, 6.8], v: [-4.8, 4.8], h: [4, 4.05], color: "#A9A59C"}
+    - {id: parapet.s, type: box, u: [-7.3, -6.8], v: [-5.24, 5.23], h: [4, 5.4], color: "#EDE8DC"}
+    - {id: parapet.n, type: box, u: [6.8, 7.3], v: [-5.24, 5.23], h: [4, 5.4], color: "#EDE8DC"}
+    - {id: parapet.e, type: box, u: [-6.8, 6.8], v: [-5.24, -4.74], h: [4, 5.4], color: "#EDE8DC"}
+    - {id: parapet.w, type: box, u: [-6.8, 6.8], v: [4.73, 5.23], h: [4, 5.4], color: "#EDE8DC"}
+    - {id: outer.pil0, type: box, v: [-4.8, -2.35], u: [7, 7.75], h: [0, 5.4], color: "#EDE8DC"}
+    - {id: outer.belt0, type: box, v: [-4.92, -2.23], u: [7, 7.9], h: [3.9, 4.2], color: "#DDD7C9"}
+    - {id: outer.cap0, type: box, v: [-4.95, -2.2], u: [7, 7.95], h: [5.1, 5.4], color: "#DDD7C9"}
+    - {id: outer.pil1, type: box, v: [1.75, 4.2], u: [7, 7.75], h: [0, 5.4], color: "#EDE8DC"}
+    - {id: outer.belt1, type: box, v: [1.63, 4.32], u: [7, 7.9], h: [3.9, 4.2], color: "#DDD7C9"}
+    - {id: outer.cap1, type: box, v: [1.6, 4.35], u: [7, 7.95], h: [5.1, 5.4], color: "#DDD7C9"}
+    - {id: outer.head, type: slab_v, poly: [[-4.8, 3.45], [4.2, 3.45], [4.2, 5.4], [-4.8, 5.4]], u: [7, 7.5], color: "#EDE8DC"}
+    - {id: outer.lobes, type: slab_v, poly: [[-3.65, 5.3], [-3.65, 6.75], [-3.55, 7.23], [-3.27, 7.63], [-2.84, 7.88], [-2.36, 7.95], [-1.89, 7.81], [-1.9, 7.81], [-1.52, 8.36], [-0.96, 8.72], [-0.3, 8.85], [0.36, 8.72], [0.92, 8.36], [1.3, 7.81], [1.29, 7.81], [1.76, 7.95], [2.24, 7.88], [2.67, 7.63], [2.95, 7.23], [3.05, 6.75], [3.05, 5.3]], u: [6.9, 7.4], color: "#EDE8DC"}
+    - {id: outer.pediment, type: slab_v, poly: [[-3, 5.1], [2.4, 5.1], [2.4, 5.4], [-0.3, 7.5], [-3, 5.4]], u: [7.4, 7.75], color: "#DDD7C9"}
+    - {id: outer.field, type: slab_v, poly: [[-2.3, 5.4], [1.7, 5.4], [-0.3, 7.15]], u: [7.75, 7.8], color: "#EDE8DC"}
+    - {id: outer.crown, type: slab_v, poly: [[-0.5, 8.75], [-0.1, 8.75], [0.35, 9.3], [0, 9.45], [-0.3, 9.8], [-0.6, 9.45], [-0.95, 9.3]], u: [7, 7.35], color: "#EDE8DC"}
+    - {id: outer.wing0, type: slab_v, poly: [[-3.9, 5.4], [-4.9, 5.4], [-5.15, 6.3], [-4.9, 6.9], [-4.35, 6.6], [-3.9, 5.9]], u: [7, 7.35], color: "#DDD7C9"}
+    - {id: outer.wing1, type: slab_v, poly: [[3.3, 5.4], [4.3, 5.4], [4.55, 6.3], [4.3, 6.9], [3.75, 6.6], [3.3, 5.9]], u: [7, 7.35], color: "#DDD7C9"}
+    - {id: inner.pil0, type: box, v: [-4, -2.35], u: [-7.75, -7], h: [0, 5.4], color: "#EDE8DC"}
+    - {id: inner.belt0, type: box, v: [-4.12, -2.23], u: [-7.9, -7], h: [3.4, 3.7], color: "#DDD7C9"}
+    - {id: inner.cap0, type: box, v: [-4.15, -2.2], u: [-7.95, -7], h: [5.1, 5.4], color: "#DDD7C9"}
+    - {id: inner.pil1, type: box, v: [1.75, 3.4], u: [-7.75, -7], h: [0, 5.4], color: "#EDE8DC"}
+    - {id: inner.belt1, type: box, v: [1.63, 3.52], u: [-7.9, -7], h: [3.4, 3.7], color: "#DDD7C9"}
+    - {id: inner.cap1, type: box, v: [1.6, 3.55], u: [-7.95, -7], h: [5.1, 5.4], color: "#DDD7C9"}
+    - {id: inner.head, type: slab_v, poly: [[-4, 3.45], [3.4, 3.45], [3.4, 5.4], [-4, 5.4]], u: [-7.5, -7], color: "#EDE8DC"}
+    - {id: inner.pediment, type: slab_v, poly: [[-3.5, 5.3], [2.9, 5.3], [2.9, 5.7], [-0.3, 6.9], [-3.5, 5.7]], u: [-7.5, -6.9], color: "#EDE8DC"}
+    - {id: inner.post0, type: box, v: [-4, -3.2], u: [-7.7, -6.9], h: [5.4, 6], color: "#EDE8DC"}
+    - {id: inner.knob0, type: turned, c: [-7.3, -3.6], n: 6, rings: [[0.18, 6], [0.28, 6.25], [0.05, 6.7]], color: "#EDE8DC"}
+    - {id: inner.post1, type: box, v: [2.6, 3.4], u: [-7.7, -6.9], h: [5.4, 6], color: "#EDE8DC"}
+    - {id: inner.knob1, type: turned, c: [-7.3, 3], n: 6, rings: [[0.18, 6], [0.28, 6.25], [0.05, 6.7]], color: "#EDE8DC"}
+

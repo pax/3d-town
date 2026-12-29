@@ -1053,6 +1053,21 @@ All entries are `composed` parameter sets at the end of the landmarks file. The 
 
 Commons photos (Wikimedia, fetched by the overseer of brief 159, for measurement only): `Gedung Grha Sabha Pramana (GSP).jpg` and `Gedung Grha Sabha Pramana di Universitas Gadjah Mada.jpg` (Risanprasetyo/Febri Ady Prasetyo, CC BY-SA 4.0); `After ied fitri praying @ UGM mosque Yogya` (JS Barry, CC BY 3.0); `Masjid Kampus UGM - panoramio.jpg` (Kurniawan Dwi, CC BY 3.0); `Masjid Kampus Universitas Gadjah Mada.jpg` (Siaparara, CC BY 4.0); `Masjid Kampus Universitas Gadjah Mada 2026 oleh Denas.jpg` (Rahmatdenas, CC BY 4.0); `Mosque of Gadjah Mada University - panoramio.jpg` (el legowo, CC BY-SA 3.0); `Eastern face of west gate, Taman Sari` (Crisco 1492, CC BY-SA 3.0); `Gedhong Gapura Hageng - Taman Sari Yogya (2025) - img 01.jpg` (Chainwit., CC BY 4.0); three Tropenmuseum photos of the same gate (Kassian Cephas and unknown, public domain and CC BY-SA 3.0).
 
+### 35.4 Plan check against the BIG orthoimage (2026-12-29)
+
+The plan of each of the 25 models was drawn over the image, with the local shift of the ground photo.
+
+- **No change:** Vredeburg, Balairung, Grha Sabha Pramana, BNI, De Javasche Bank, Kantor Pos, Gedung Agung, the station, Masjid Gedhe, Pagelaran, Siti Hinggil, Gramedia, Tugu.
+- **`plengkung_gading`, `plengkung_wijilan`:** rebuilt. The outer face has a gable of round lobes, the inner face of Gading a plain pediment with knobs (photos). The inner face of Wijilan is assumed equal to that of Gading. Gading has two ramps on the inner side and two partition walls (image). Terrace 4 m, parapet 5 to 5.4 m; the gable tops are photo ratios with a face of about 9 m (+-15 %).
+- **`pojok_beteng_*`:** deck 3.7 m, parapet 5 m (published: about 5 m), and domed sentry boxes at the outer corners. The image shows the boxes of Lor and Kulon and one of Wetan. The other box of Wetan and both boxes of Lor Wetan are assumed. The form of the box is from a photo at Plengkung Gading.
+- **`pojok_beteng_lor_wetan`** is not in the image: it was destroyed in 1812, and the reconstruction is newer than the image (press: 2020). The model stays.
+- **`bangsal_kencana`:** the high roof stands over the west part, its ridge north to south; a low roof of its own covers the front (image). Heights as before (assumed).
+- **`taman_sari`:** the two gate pavilions are about 7.5 m deep, not 3.6 m (image).
+- **`masjid_kampus_ugm`, `menara_masjid_kampus`:** the model lies 3 to 6 m west of the image. The dome stands at the correct place on the roof. The paths of the ground photo meet the portal, so the models stay on the OSM position.
+- **`pasar_prawirotaman`:** the image shows the market before it was rebuilt. No check is possible.
+
+Commons photos (for measurement only): `Plengkung Gading.jpg` (CC BY-SA 4.0); `Plengkung Gading in Yogyakarta 1.jpg`, `2.jpg` (Christophe95, CC BY-SA 4.0); `Konservasi Plengkung Nirbaya Gading Kraton.jpg` (Candramawa99, CC BY 4.0); `Plengkung Wijilan 2024.jpg` (RaFaDa20631, CC BY-SA 4.0); `Wijilan 2.jpg` (Slleong, CC0).
+
 ## 36. Brief 141: Buzău (2026-12-25)
 
 Method: as section 1. Both models are `composed` parameter sets. Heights are pixel ratios on photos against an OSM length, ±10 % for a main height and ±25 % for a small part. Nothing was measured on site. All floors are `centroid`.
