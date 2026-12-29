@@ -35,9 +35,9 @@ def built(request):
     return request.param, cfg[request.param], lm.build_model(request.param, cfg, p, p, steep())
 
 
-def test_the_file_has_these_models_and_no_other():
-    cfg = lm.load_landmarks(CFG)
-    assert sorted(k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v) == sorted(KEYS)
+def test_the_file_has_these_models():
+    cfg = lm.load_landmarks(CFG)      # brief 159 adds more; its own tests hold their keys
+    assert set(KEYS) <= {k for k, v in cfg.items() if isinstance(v, dict) and "outline" in v}
 
 
 def test_height_and_triangle_budget(built):
