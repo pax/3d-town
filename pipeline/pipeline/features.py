@@ -186,7 +186,7 @@ def correct_tags(raw, changes):
                 del tg[k]
 
 
-def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
+def split_features(raw, half, forest=False, wall_polygons=False, pistes=False, wall_thin_m=walls_mod.THIN_MAX_M):
     """Classify the parsed OSM data. Return buildings, parts and surfaces in local metres. With `forest`, wooded
     ground (natural=wood, landuse=forest) goes to its own list `forest` and not to `green`. With `wall_polygons`, a thin closed
     polygon with `barrier=city_wall` and a building tag (mean width 2 A / P of 4 m or less) becomes a wall; the caller sets it
@@ -205,10 +205,10 @@ def split_features(raw, half, forest=False, wall_polygons=False, pistes=False):
             out["monuments"].append(geom)
         if tg.get("building:part") and tg["building:part"] != "no":
             out["parts"].append((oid, tg, geom))
-        elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon" and wall_polygons and walls_mod.is_thin(geom):
+        elif b and tg.get("barrier") == "city_wall" and geom.geom_type == "Polygon" and wall_polygons and walls_mod.is_thin(geom, wall_thin_m):
             # a wall drawn as a thin closed polygon with building=yes (Sighisoara way/264049593, 63 m long on a 28 m slope):
             # a building floor cannot follow the slope (burial 23 m), so it is a wall along its outline (brief 20)
-            out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords))))
+            out["walls"].append((oid, tg, walls_mod.centreline(LineString(geom.exterior.coords), wall_thin_m)))
         elif b and 0 < (parse_number(tg.get("height")) or 0) < 1 and not tg.get("building:levels"):
             log.info("%s: height=%s, a curb or a basin, not a building", oid, tg["height"])      # 1 and 2 stay: they often mean floors
         elif b and b not in ("no", "roof", "disused"):

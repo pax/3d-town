@@ -22,12 +22,29 @@ overview_paths: true                  # brief 147: the far view keeps the footwa
 # Brief 159: the ground of Alun-Alun Kidul is sand, as on the north square (OSM: a park; owner's Google Earth view of 2026-12-29).
 osm_tags:
   way/550611994: {leisure: null, place: square, surface: sand}
-# Brief 159: Benteng Baluwerti, the white wall of the Kraton. Lines: OSM. Published heights differ (3 m, 3.5 m, nearly 5 m), the width is 3 to 4 m; we take 4.0 and 3.5.
+  # Benteng Baluwerti, mapped as long thin buildings with height=3.5 and with gaps at the streets: walls, see `walls` below
+  way/529349092: {barrier: city_wall}
+  way/592298578: {barrier: city_wall}
+  way/610143238: {barrier: city_wall}
+  way/610686489: {barrier: city_wall}
+  way/1149012688: {barrier: city_wall}
+  way/1271410830: {barrier: city_wall}
+  way/1271410835: {barrier: city_wall}
+  way/1380170528: {barrier: city_wall}
+  way/1380170530: {barrier: city_wall}
+# Brief 159: Benteng Baluwerti, the white wall of the Kraton, from the outlines above (mean width 3.1 to 5.7 m, height 3.5 m in OSM; published: 3 to nearly 5 m
+# high, 3 to 4 m wide). The OSM lines of the same wall run on across the streets, so they are left out. The rampart of Vredeburg has its own model.
 walls:
-  height_m: 4.0
-  thickness_m: 3.5
+  height_m: 3.5
+  thickness_m: 4.0
+  thin_max_m: 6.0
   colour: "#EDE8DC"
-  ways:            # the rampart of Vredeburg has its own model
+  ways:
+    way/1249482375: {drop: true}
+    way/1271252552: {drop: true}
+    way/1271410829: {drop: true}
+    way/1271410834: {drop: true}
+    way/1380170529: {drop: true}
     way/541539351: {drop: true}
     way/1266561614: {drop: true}
     way/1266561615: {drop: true}

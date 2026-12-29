@@ -400,7 +400,8 @@ def _build_town(town_yaml, out_dir, cfg):
     raw = read_osm(crop, lon0, lat0, crs)
     correct_tags(raw, cfg.get("osm_tags"))
     # a thin city_wall polygon becomes a wall only when this town draws walls (tiled scene with `walls:`); otherwise it stays a building
-    feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")), pistes=kind == "area")
+    feats = split_features(raw, half_ctx, forest=use_forest, wall_polygons=bool(tiling and cfg.get("walls")), pistes=kind == "area",
+                           wall_thin_m=float((cfg.get("walls") or {}).get("thin_max_m", walls_mod.THIN_MAX_M)))
     trails = trails_mod.collect(raw, half_ter) if kind == "area" else None      # routes, pistes, lifts, places (trails.md sections 5 to 8)
     outlines, attached, orphans = _make_items(feats, half_ctx)
     outlines += orphans
