@@ -957,7 +957,7 @@ The Catholic church suppresses also its two tower parts (`way/850576828`, `way/8
 ## 35. Brief 139: Yogyakarta (2026-12-25)
 
 Method: as section 1. All models are `composed` parameter sets. A joglo is a `mansard` skirt with a steeper `hip` on it. A tajug is a stack of `mansard` skirts with a `spire`. So `composed` needs no new piece type.
-There is no orthophoto of Yogyakarta. Plans come from OSM only. Heights are pixel ratios of the photos against an assumed or OSM width: about ±20 %.
+No orthophoto was known when these models were made (one was found on 2026-12-29: `docs/data-sources.md`, BIG). Plans come from OSM only. Heights are pixel ratios of the photos against an assumed or OSM width: about ±20 %.
 All floors are `centroid`. Frames are in EPSG:32749 about the town centre.
 
 One engine change: an entry with `area_outline: true` stands on an OSM area that is no building (the Tugu island, the Taman Sari complex, the Vredeburg rampart). `apply_landmarks` then takes the outline from all OSM areas. Such an outline is no neighbour in the party-wall test: the roofs inside the rampart stay as they are.
