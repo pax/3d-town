@@ -540,6 +540,10 @@ def _build_town(town_yaml, out_dir, cfg):
                                 [(o["osm"], o["poly"]) for o in outlines + part_items], terrain, lines=feats["lines"], walls=feats["barrier_walls"], origin=(ox, oy),
                                 areas=((o, g) for o, _, g, _ in raw["polys"]))
 
+    if cfg.get("overview_landmark_skip"):     # brief 159: [area m2, edge m]; the far view leaves out the small triangles of the models (windows, posts)
+        for b in buildings:
+            if b.model is not None:
+                b.model.overview_skip = tuple(float(v) for v in cfg["overview_landmark_skip"])
     buildings = add_sign(ov_dir / "landmarks.yaml", buildings, feats["points"], terrain)
     buildings = add_meshes(meshes, buildings, elevation0)
 

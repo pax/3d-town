@@ -70,3 +70,13 @@ def test_an_area_outline_is_found_among_the_areas(tmp_path):
     assert [b.osm for b in built] == [P["outline"]]
     assert built[0].open_ground        # the outline does not count as a neighbour for the party walls
     assert lm.apply_landmarks(CFG, [], [other], steep()) == []
+
+
+def test_the_overview_can_leave_out_small_triangles(built):
+    """Brief 159, `overview_landmark_skip`: the far view gets lighter, the height and the tile model stay."""
+    key, P, model = built
+    whole = model.arrays()
+    model.overview_skip = (2.0, 5.0)
+    far, near = model.arrays(overview=True), model.arrays()
+    model.overview_skip = None
+    assert len(near[1]) == len(whole[1]) and 0 < len(far[1]) <= len(whole[1])

@@ -804,3 +804,4 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - Measured in Yogyakarta with 0.65: 216 of 308 such tags are rejected. Houses of two floors carry tags of 17 and 18 m; tags of 25 m measure 11.5 m (median of 22). The raster is not too low on tall buildings there: 57 m for a minaret that OSM tags with 60 m.
 - **`osm_tags: {<osm id>: {<key>: <value or null>}}`** in `town.yaml` replaces or removes tags of an OSM area before the build sorts the features. An id that is no area in the crop stops the build.
 - **`walls.thin_max_m`** (default 4.0): the largest mean width (2 A / P) at which an outline with a building tag and `barrier=city_wall` becomes a wall.
+- **`overview_landmark_skip: [<area m2>, <edge m>]`** in `town.yaml`: the overview leaves out a triangle of a landmark model that is smaller than the area and has no edge of that length. The tiles keep the whole model.
