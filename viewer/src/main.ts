@@ -66,6 +66,7 @@ function showMessage(title: string, text: string): void {
 /** Named views (v2.24): the place picker lists them under "Vederi", above the towns. Idempotent: the menu and the camera are ready in either order. */
 let namedViews: { views: NamedView[]; go: (v: NamedView) => void } | null = null;
 function renderViews(): void {
+  renderViewLinks();
   const menu = document.getElementById('town-menu');
   if (!menu || !namedViews) return;
   menu.querySelector('#town-views')?.remove();
@@ -90,6 +91,33 @@ function renderViews(): void {
     li.append(b);
   }
   menu.insertBefore(li, menu.querySelector('#town-related, #town-head, #town-list'));
+}
+
+/** v2.70: the views with `link` stand first in the row under the title. Idempotent, like `renderViews`. */
+function renderViewLinks(): void {
+  document.querySelectorAll('#scene-links [data-view]').forEach((a) => a.remove());
+  const views = namedViews?.views.filter((v) => v.link) ?? [];
+  if (!views.length || !document.documentElement.dataset.ui) return;
+  let nav = document.getElementById('scene-links');
+  if (!nav) {
+    nav = document.createElement('nav');
+    nav.id = 'scene-links';
+    document.getElementById('title')!.append(nav);
+  }
+  nav.setAttribute('aria-label', 'Vederi și alte scene');
+  nav.prepend(...views.map((v) => {
+    const a = document.createElement('a');
+    const hash = new URLSearchParams(location.hash.slice(1));
+    a.href = `#t=${hash.get('t') ?? ''}&b=${v.bearing}&p=${v.tilt}&z=${v.zoom}&c=${v.cx},${v.cz}`;
+    a.textContent = v.name;
+    a.dataset.view = v.id;
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      namedViews?.go(v);
+    });
+    return a;
+  }));
 }
 
 /** Related scenes (brief 104): the place picker lists them under "În apropiere", between "Vederi" and the towns. `here` is set when the scene is loaded. */
@@ -235,9 +263,9 @@ async function setupTownMenu(root: string, currentId: () => string): Promise<voi
       close();
       go(id, near);
     })));
-    const nav = document.createElement('nav');
+    const nav = document.getElementById('scene-links') ?? document.createElement('nav'); // the views can be there already
     nav.id = 'scene-links';
-    nav.setAttribute('aria-label', 'Alte scene');
+    if (!nav.childElementCount) nav.setAttribute('aria-label', 'Alte scene');
     const related = new Set([...relatedOf(list, currentId()).map((t) => t.id), ...joinsOf(list, currentId())]);
     let split = false;
     for (const l of sceneLinks(root, list, currentId())) {

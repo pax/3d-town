@@ -15,6 +15,8 @@ export interface NamedView extends HomeCamera {
   name: string;
   cx: number;
   cz: number;
+  /** v2.70: the view is also a link in the row under the title. */
+  link?: boolean;
 }
 
 export interface SourceCredit {

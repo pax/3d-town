@@ -10,15 +10,15 @@ forest: true                           # an area scene needs it
 seed: 1
 home_camera: {bearing: 0, tilt: 45, zoom: 1.7, target: [-450, 1500]}    # the Kraton and the Alun-Alun Utara, Malioboro behind
 views:   # contract v2.24; scene x east, z south from the centre. Owner, 2026-12-29: only views with a model in them.
-  - {id: kraton, name: "Kraton, palatul sultanului", bearing: 0, tilt: 38, zoom: 3.6, cx: -520, cz: 1510}
-  - {id: titik-nol, name: "Titik Nol, kilometrul zero", bearing: 200, tilt: 35, zoom: 4.6, cx: -420, cz: 1005}
-  - {id: vredeburg, name: "Fortul Vredeburg", bearing: 60, tilt: 38, zoom: 4.2, cx: -310, cz: 890}
-  - {id: masjid-gedhe, name: "Moscheea Mare din Kauman", bearing: 270, tilt: 35, zoom: 6.0, cx: -735, cz: 1290}
-  - {id: taman-sari, name: "Taman Sari, băile regale", bearing: 270, tilt: 35, zoom: 6.5, cx: -1100, cz: 1965}
-  - {id: tugu, name: "Monumentul Tugu", bearing: 0, tilt: 30, zoom: 8.0, cx: -213, cz: -1027}
-  - {id: prawirotaman, name: "Piața Prawirotaman", bearing: 90, tilt: 32, zoom: 6.5, cx: -70, cz: 3075}
-  - {id: grha-sabha, name: "Grha Sabha Pramana, UGM", bearing: 0, tilt: 32, zoom: 5.0, cx: 985, cz: -2430}
-  - {id: masjid-ugm, name: "Moscheea campusului UGM", bearing: 290, tilt: 30, zoom: 4.5, cx: 1230, cz: -2090}
+  - {id: kraton, name: "Kraton", bearing: 0, tilt: 38, zoom: 3.6, cx: -520, cz: 1510, link: true}
+  - {id: titik-nol, name: "Titik Nol", bearing: 200, tilt: 35, zoom: 4.6, cx: -420, cz: 1005, link: true}
+  - {id: vredeburg, name: "Vredeburg", bearing: 60, tilt: 38, zoom: 4.2, cx: -310, cz: 890, link: true}
+  - {id: masjid-gedhe, name: "Masjid Gedhe", bearing: 270, tilt: 35, zoom: 6.0, cx: -735, cz: 1290, link: true}
+  - {id: taman-sari, name: "Taman Sari", bearing: 270, tilt: 35, zoom: 6.5, cx: -1100, cz: 1965, link: true}
+  - {id: tugu, name: "Tugu", bearing: 0, tilt: 30, zoom: 8.0, cx: -213, cz: -1027, link: true}
+  - {id: prawirotaman, name: "Pasar Prawirotaman", bearing: 90, tilt: 32, zoom: 6.5, cx: -70, cz: 3075, link: true}
+  - {id: grha-sabha, name: "Grha Sabha Pramana", bearing: 0, tilt: 32, zoom: 5.0, cx: 985, cz: -2430, link: true}
+  - {id: masjid-ugm, name: "Masjid Kampus UGM", bearing: 290, tilt: 30, zoom: 4.5, cx: 1230, cz: -2090, link: true}
 crs: "EPSG:32749"                      # UTM zone 49 S
 osm: {url: "https://download.geofabrik.de/asia/indonesia/java-latest.osm.pbf"}
 heights: {source: open_buildings, tile: "2e7a4_2023_06_30/tile_bAO5xbjXosg.tif", tag_check: 0.65}   # brief 159: 216 of 308 OSM height tags of 12 m or more are about twice the measured height (two floors tagged 17 or 18 m)

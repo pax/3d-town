@@ -805,3 +805,7 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - **`osm_tags: {<osm id>: {<key>: <value or null>}}`** in `town.yaml` replaces or removes tags of an OSM area before the build sorts the features. An id that is no area in the crop stops the build.
 - **`walls.thin_max_m`** (default 4.0): the largest mean width (2 A / P) at which an outline with a building tag and `barrier=city_wall` becomes a wall.
 - **`overview_landmark_skip: [<area m2>, <edge m>]`** in `town.yaml`: the overview leaves out a triangle of a landmark model that is smaller than the area and has no edge of that length. The tiles keep the whole model.
+
+## v2.70: a named view as a link under the title (2026-12-29, owner)
+
+- **`views[].link: true`** (optional): the view is also a link in the row under the title, before the links to other scenes. A click moves the camera; the link holds the view, so it can be copied. A view without the key stays as in v2.24 (not shown in the picker, owner 2026-12-24).

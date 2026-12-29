@@ -1187,7 +1187,7 @@ try {
   // 19. Brief 72, contract v2.24: named views in the town menu (the manifest is patched in the route, so no rebuild is needed).
   if (town === 'fixture-py') console.log('SKIP views');
   else {
-    const view = { id: 'test', name: 'Vedere de probă', bearing: 100, tilt: 35, zoom: 2, cx: 40, cz: -30 };
+    const view = { id: 'test', name: 'Vedere de probă', bearing: 100, tilt: 35, zoom: 2, cx: 40, cz: -30, link: true };
     const { context, page, errors } = await openView(browser, url, `#t=${town}`, {}, (p) => p.route(`**/towns/${town}/manifest.json*`, async (route) => {
       const res = await route.fetch();
       const j = await res.json();
@@ -1209,6 +1209,12 @@ try {
       await page.waitForFunction(() => /b=100/.test(location.hash) && /c=40,-30/.test(location.hash), null, { timeout: 10000 }).catch(() => {}); // the hash is written after a short delay
       const hash = await page.evaluate(() => location.hash);
       check('views: the link carries the view', /b=100/.test(hash) && /c=40,-30/.test(hash), hash);
+      await page.click('#btn-home');
+      await settle(page);
+      await page.click('#scene-links a[data-view="test"]');
+      await settle(page);
+      const st2 = await state(page);
+      check('views: a view with `link` is a link under the title and moves the camera', near(st2.bearing, 100, 0.06) && near(st2.zoom, 2, 0.002) && near(st2.cx, 40, 0.06), JSON.stringify(st2));
       check('views: the menu closes and there are no console errors', (await page.$eval('#town-menu', (e) => e.hidden)) && errors.length === 0, errors.join(' | '));
     }
     await context.close();
@@ -1798,7 +1804,7 @@ try {
         const hereCard = await page.$eval('#town-menu .atlas a.card[aria-current]', (a) => a.dataset.town);
         const marks = await page.$$eval('#town-menu .atlas a[data-mark="în apropiere"]', (as) => as.map((x) => x.dataset.town));
         check('related: the cards of the neighbours have the mark', expected.filter((id) => cards.includes(id) && id !== hereCard).every((id) => marks.includes(id)), marks.join());
-        const links = await page.$$eval('#scene-links a', (as) => as.map((x) => x.dataset.scene));
+        const links = await page.$$eval('#scene-links a[data-scene]', (as) => as.map((x) => x.dataset.scene));
         // the wide scene of a place does not link to the small one (brief 136: the same place)
         check('title links: the related scenes are there', expected.every((id) => links.includes(id) || (town === 'brasov-mare' && id === 'brasov')), links.join());
         check('related: a draft scene is not offered', !got.some((id) => realIndex.find((t) => t.id === id)?.draft));
