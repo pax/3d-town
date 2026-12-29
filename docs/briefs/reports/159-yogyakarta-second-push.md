@@ -1,6 +1,6 @@
 # Report 159: Yogyakarta, second push (2026-12-29)
 
-Branch `brief-159` (parts A and B merged). Release: `work/brief-159/release/yogyakarta`. Not uploaded.
+Branch `brief-159` (parts A and B merged). Release: `work/brief-159/release-2/yogyakarta`. Not uploaded.
 
 ## 1. New in the scene
 
@@ -21,7 +21,7 @@ The highest pixel of the 2.5D raster (1 m) inside or near the outline is an inde
 | Pasar Prawirotaman | 22 m | 23.0 m | agree |
 | Gramedia Sudirman | 19.2 m | 19.0 m | agree |
 | BNI, tower | 20 m | 13.0 m | the walls agree (12.5 m); the narrow tower does not show in the raster |
-| Grha Sabha Pramana | 35.8 m | 23.2 m | **disagree.** Two photos give 32 to 40 m. The model follows the photos |
+| Grha Sabha Pramana | 35.8 m | 23.2 m | **disagree.** Camera fits on two photos give the ridge at 33 to 36 m (aerial) and 34 m (ground; 29 to 42 m over the tried cameras). Both use the plan from Google Earth. The model follows the photos |
 
 ## 3. Sketchfab
 
@@ -37,6 +37,11 @@ The models that the owner captured for Gramedia, Tugu, Vredeburg (diorama) and M
 
 ## 5. Checks
 
-CHECKS
+- **First view: 4.27 MB** (limit 4.5; before this work 4.46). With the new models it was 4.70. Two changes: the far view draws buildings from 140 m² (was 130), and it leaves out triangles of a model under 2 m² without an edge of 5 m (`overview_landmark_skip`). The tiles keep the whole models. `overview.glb`: 3.02 MB gzip.
+- Browser checks: `yogyakarta` 202, `fixture-tiled` 228, `fixture` 175, 0 failed. An earlier run failed on the size limit and on missing links to the other towns in this worktree. Vitest 292, `tsc` clean.
+- pytest on the merged code: 1,355 passed, 31 skipped. `build.py` changed after that run (the far view setting), so the 18 test files that use it ran again: 209 passed.
+- Two builds with the same inputs gave the same bytes, except the build time in `manifest.json`. This was before the far view setting.
+- Pictures of 12 views: no page errors, no floating parts seen.
+- Not checked: a real phone, the frame time.
 
 Requests: about 40 to Wikimedia Commons (13 photos, several answers 429), about 40 to the Sketchfab API and its thumbnails. No download of source data.

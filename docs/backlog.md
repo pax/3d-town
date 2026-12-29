@@ -109,7 +109,7 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 - [ ] Yogyakarta: photos from the ground of a Pojok Beteng, Plengkung Gading and Plengkung Wijilan (Commons search answered "too busy"). Today: plain white blocks.
 - [ ] Yogyakarta: the barracks inside Vredeburg from the CC BY models of aviena.lovi1902 (about 20, Sketchfab; the download needs the owner's login).
 - [ ] Yogyakarta: platform roofs of the station (way/683479758) still draw as one solid block; Monumen Jogja Kembali needs a scene 1.3 km longer to the north, or a page of its own.
-- [ ] Yogyakarta: the first view is 4.46 of 4.5 MB: free some room before the next addition to the overview.
+- [x] (2026-12-29, brief 159) Yogyakarta: the first view was 4.46 of 4.5 MB. Now 4.27 MB with 25 models (`overview_landmark_skip`, far view from 140 m²).
 - [ ] Landmarks that need photos of a second side: Sinagoga Mare and the platform side of the station (Iași), Turnul Olarilor (Sibiu), Sf. Arhangheli (Brăila), Palatul Poștei (Galați).
 - [-] Constanța "till the train station" (owner, 2026-12-24): the live scene `constanta-port` reaches 1.6 km west and 2.6 km north of the station already. The station itself is a detail for brief 132.
 - [ ] Then, for the towns with few models against many named monuments (measured 2026-12-24, named and not modelled): Iași 59, Cluj 59, Sibiu 38, Timișoara 31, Galați 23, Târgu Mureș 23, Brăila 22, Brașov 18.
