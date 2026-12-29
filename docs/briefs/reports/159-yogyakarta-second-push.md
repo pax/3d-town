@@ -1,6 +1,6 @@
 # Report 159: Yogyakarta, second push (2026-12-29)
 
-Branch `brief-159` (parts A and B merged). Release: `work/brief-159/release-2/yogyakarta`. Not uploaded.
+Branch `brief-159` (parts A and B merged). Release: `work/brief-159/release-2/yogyakarta`. Uploaded on 2026-12-29.
 
 ## 1. New in the scene
 

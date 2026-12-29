@@ -1882,10 +1882,13 @@
 
 ### 2026-12-29 — Yogyakarta, second push (brief 159, session jogja1)
 
-- **Done (not uploaded):** fifteen models (now 25), 3,991 m of the Kraton wall, sand on Alun-Alun Kidul, four names. Two Sonnet agents built the models, the overseer did the ground, the walls and the heights. Report 159.
+- **Done:** fifteen models (now 25), 3,991 m of the Kraton wall, sand on Alun-Alun Kidul, four names. Two Sonnet agents built the models, the overseer did the ground, the walls and the heights. Report 159.
 - **Found:** OSM `height` tags of 12 m and more are about twice the measured height here (25 m tags: median 11.5 m; houses of two floors: 17 and 18 m). `heights.tag_check` rejects 216 of 308. The first build had Titik Nol at 25 to 30 m; the photos give 16 to 20 m.
 - **Decided:** own `composed` models, not Sketchfab meshes. The good ones need a login, and the models that the owner captured have no licence. Cost: less detail than the CC BY meshes.
 - **Decided:** Grha Sabha Pramana stays at 35.8 m against 23 m in the raster, because two photos agree. The other tall models agree with the raster within 1.2 m.
 - **First view:** the new models took it to 4.70 MB (limit 4.5). The far view now leaves out the small triangles of the models and buildings under 140 m²: 4.27 MB.
 - **Wrong turns:** (1) the OSM crop that I gave to the agents covered only the centre; corrected after some minutes. (2) The first wall used the OSM lines and gave 438 m: the wall is also mapped as buildings, and the lines cross the streets. (3) A build failed on a missing import, and `tail` hid the exit code. (4) Two agents and the overseer ran the whole test suite at the same time: one test group did not end in 20 minutes. One run on the merged code is enough.
 
+### 2026-12-29 — Upload of Yogyakarta (`691eeeb`)
+
+- **Done:** session jogja1, 18:57, on the owner's yes: the town `yogyakarta` only, built from `691eeeb`. `main` is merged and pushed (`fdb8a8e`). A second dry run leaves 0 files. Six live files have the same sha256 as the release; the live page at Titik Nol opens without errors. Backup on the host: `3d-town-backup-20261229-1857`.
