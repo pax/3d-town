@@ -29,7 +29,7 @@ from . import cranes as cranes_mod
 from . import industry
 from . import open_buildings
 from . import roadlook as roadlook_mod
-from .features import read_osm, repair, sea_polygon, split_features, to_local_transformer
+from .features import correct_tags, read_osm, repair, sea_polygon, split_features, to_local_transformer
 from .landmarks import add_sign, apply_landmarks
 from . import flatten as flatten_mod
 from .meshes import add_meshes, load_meshes, patch_relief
