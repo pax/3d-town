@@ -736,10 +736,10 @@ def test_an_unknown_provider_and_a_foreign_grid_without_a_provider_are_refused(t
 def test_haze_is_an_offset_before_the_gain_and_needs_a_gain():
     """Contract v2.71, `aerial.grade.haze`."""
     px = np.array([[[107, 103, 118], [40, 34, 58], [255, 255, 255]]], np.uint8)
-    out = aerial._dehaze(px, [40, 34, 58], [1.642, 1.594, 1.833])
+    out = aerial._dehaze(px, ([40, 34, 58], None), [1.642, 1.594, 1.833])
     assert out[0, 0].tolist() == [110, 110, 110] and out[0, 1].tolist() == [0, 0, 0] and out[0, 2].tolist() == [255, 255, 255]
     aerial.set_grade("hz", {"haze": [1, 2, 3], "gain": [1, 1, 1]})
-    assert aerial.HAZE["hz"] == [1, 2, 3]
+    assert aerial.HAZE["hz"] == ([1, 2, 3], None)
     aerial.set_grade("hz", None)
     assert "hz" not in aerial.HAZE and "hz" not in aerial.GRADE
     with pytest.raises(ValueError, match="needs aerial.grade.gain"):
@@ -756,3 +756,18 @@ def test_a_given_field_moves_the_roof_samples():
         aerial.apply_roof_colour([b], 0.0, 0.0, "ff", ortho=ortho, field=f)
         fam[name] = b.aerial.family
     assert fam == {"field": "red", "none": "grey"}
+
+
+def test_the_haze_map_changes_slowly_and_a_window_reads_the_same_pixels_as_the_whole():
+    """Contract v2.71, `aerial.grade.haze_map`."""
+    rgb = np.random.default_rng(2).integers(0, 256, (600, 400, 3), dtype=np.uint8)
+    grid = np.zeros((3, 2, 3), np.float32)
+    flat = ([40, 34, 58], None)
+    assert np.abs(aerial._dehaze(rgb, (flat[0], grid), [1.6, 1.6, 1.8], size=(400, 600)).astype(int) - aerial._dehaze(rgb, flat, [1.6, 1.6, 1.8])).max() <= 1
+    grid[:, 1, 2] = 10          # the east half has more blue haze
+    whole = aerial._dehaze(rgb, (flat[0], grid), [1.6, 1.6, 1.8], size=(400, 600))
+    part = aerial._dehaze(rgb[130:560, 90:350], (flat[0], grid), [1.6, 1.6, 1.8], 90, 130, (400, 600))
+    assert (part == whole[130:560, 90:350]).all()
+    grey = np.full((600, 400, 3), 120, np.uint8)
+    out = aerial._dehaze(grey, (flat[0], grid), [1.6, 1.6, 1.8], size=(400, 600)).astype(int)
+    assert out[300, 0, 2] - out[300, 399, 2] == 18 and out[300, 0, 0] == out[300, 399, 0]

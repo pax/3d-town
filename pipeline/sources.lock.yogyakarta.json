@@ -7,6 +7,582 @@
     "sha256": "a05b868a38f3af770ad72dbcaf6310ad2bb904ec0e7dc723449caeb5b7eb521c",
     "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S08_00_E110_00_DEM/Copernicus_DSM_COG_10_S08_00_E110_00_DEM.tif"
   },
+  "big-ctsrt-2015-yogyakarta-p0_0.png": {
+    "bbox": [
+      428628.0,
+      9141472.5,
+      429528.0,
+      9142422.5
+    ],
+    "bytes": 4570341,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "92bb5d6126313ff99a16f07400802a94d2fa97a35905c9e46eae8f0e5668f49b",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9141472.50,429528.00,9142422.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p0_1.png": {
+    "bbox": [
+      429528.0,
+      9141472.5,
+      430428.0,
+      9142422.5
+    ],
+    "bytes": 5200397,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "72c3c5b3965de7ed8823a14d6138df14823974077c7fd023a8d7546c9fc3fc3a",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9141472.50,430428.00,9142422.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p0_2.png": {
+    "bbox": [
+      430428.0,
+      9141472.5,
+      431328.0,
+      9142422.5
+    ],
+    "bytes": 5096258,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "b16f021c5d0e196d222aa0bfe0c75f90ef50bdea9d8cf67954e7a38e36bb6ee9",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9141472.50,431328.00,9142422.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p0_3.png": {
+    "bbox": [
+      431328.0,
+      9141472.5,
+      432228.0,
+      9142422.5
+    ],
+    "bytes": 5267850,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "9467f3d4779a309fc3ebf2b3ea126fd2b705ba21dcda1e08a83d8a324f7a8fc1",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9141472.50,432228.00,9142422.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p1_0.png": {
+    "bbox": [
+      428628.0,
+      9140522.5,
+      429528.0,
+      9141472.5
+    ],
+    "bytes": 5123855,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "859b5605e4270393bcdc3ac64ba0b61d1d8ba620d5a829e658a348838fccf4ab",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9140522.50,429528.00,9141472.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p1_1.png": {
+    "bbox": [
+      429528.0,
+      9140522.5,
+      430428.0,
+      9141472.5
+    ],
+    "bytes": 5077352,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "454e279a7d609d8aff8ff7100389bde68e228fa87984e5f4e7c62bbb387916f4",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9140522.50,430428.00,9141472.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p1_2.png": {
+    "bbox": [
+      430428.0,
+      9140522.5,
+      431328.0,
+      9141472.5
+    ],
+    "bytes": 5185763,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "c441059b8383227424e3e2bb650ea5827bb6e789fc1c9f0ef1fcad0e0efa9d4b",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9140522.50,431328.00,9141472.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p1_3.png": {
+    "bbox": [
+      431328.0,
+      9140522.5,
+      432228.0,
+      9141472.5
+    ],
+    "bytes": 5040700,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "d23d073967e123551a13c9c56d164204129b8ec6bda7d415242ff5cf87e5a473",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9140522.50,432228.00,9141472.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p2_0.png": {
+    "bbox": [
+      428628.0,
+      9139572.5,
+      429528.0,
+      9140522.5
+    ],
+    "bytes": 5214138,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "059d09010732f91af9ea2a63fbc2b5cf266ff11bcd82f4fd3cc409edb7fa8154",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9139572.50,429528.00,9140522.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p2_1.png": {
+    "bbox": [
+      429528.0,
+      9139572.5,
+      430428.0,
+      9140522.5
+    ],
+    "bytes": 5225753,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "c5a5a1634d43442adc7cd12dcf5d7468f0f4e9b7262e963f998b137c14afe3c4",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9139572.50,430428.00,9140522.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p2_2.png": {
+    "bbox": [
+      430428.0,
+      9139572.5,
+      431328.0,
+      9140522.5
+    ],
+    "bytes": 5141558,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "cb083dec325375d1862aa314bd22925fa9e1abda1f4d247eb8bdbc59e02bf770",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9139572.50,431328.00,9140522.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p2_3.png": {
+    "bbox": [
+      431328.0,
+      9139572.5,
+      432228.0,
+      9140522.5
+    ],
+    "bytes": 5199863,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "4378e32701a272b852b3253eca113b5667005e523704533a9ce405b73491949b",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9139572.50,432228.00,9140522.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p3_0.png": {
+    "bbox": [
+      428628.0,
+      9138622.5,
+      429528.0,
+      9139572.5
+    ],
+    "bytes": 5116038,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "55f4c4079dd66c38e2640d32023c6f45b62aad5e719b256effbdc2718af4bb1b",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9138622.50,429528.00,9139572.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p3_1.png": {
+    "bbox": [
+      429528.0,
+      9138622.5,
+      430428.0,
+      9139572.5
+    ],
+    "bytes": 5036985,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "31552a60337af7169294154b2db823cb9399c207f73822e1f7115c2f3f6c3b77",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9138622.50,430428.00,9139572.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p3_2.png": {
+    "bbox": [
+      430428.0,
+      9138622.5,
+      431328.0,
+      9139572.5
+    ],
+    "bytes": 4922591,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "be7b52a1d88c1cb0148dc2821963c95d28e3f75b0b33fcb2bcd7ccc1e57b0ffa",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9138622.50,431328.00,9139572.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p3_3.png": {
+    "bbox": [
+      431328.0,
+      9138622.5,
+      432228.0,
+      9139572.5
+    ],
+    "bytes": 4759047,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "f008198ec89350333cc50086427cb77492383a03d31be951e3938f808e3fff89",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9138622.50,432228.00,9139572.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p4_0.png": {
+    "bbox": [
+      428628.0,
+      9137672.5,
+      429528.0,
+      9138622.5
+    ],
+    "bytes": 5112045,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "1f2ebef3dfeeb974b1c65f5489c24cda08b8f7e872ec2ca630897fb3e74cb9a4",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9137672.50,429528.00,9138622.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p4_1.png": {
+    "bbox": [
+      429528.0,
+      9137672.5,
+      430428.0,
+      9138622.5
+    ],
+    "bytes": 5112958,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "95ad76b2165c7c8f26405ad56ab9739306702d56a1c790c30f0ed11134a7fec5",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9137672.50,430428.00,9138622.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p4_2.png": {
+    "bbox": [
+      430428.0,
+      9137672.5,
+      431328.0,
+      9138622.5
+    ],
+    "bytes": 5074940,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "ec79669dffdf18eecf58892751ae7b8a2fcabd2747d50981c02df649d0f60c7b",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9137672.50,431328.00,9138622.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p4_3.png": {
+    "bbox": [
+      431328.0,
+      9137672.5,
+      432228.0,
+      9138622.5
+    ],
+    "bytes": 4955515,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "e28d780d17dbd4478cf0103eb6a6899ab231ab5caef66539b99a230e6fde14e1",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9137672.50,432228.00,9138622.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p5_0.png": {
+    "bbox": [
+      428628.0,
+      9136722.5,
+      429528.0,
+      9137672.5
+    ],
+    "bytes": 5068085,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "b0abe7d068eb8cc009f2da5633cd813210590123264b5718729c777aae13bc50",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9136722.50,429528.00,9137672.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p5_1.png": {
+    "bbox": [
+      429528.0,
+      9136722.5,
+      430428.0,
+      9137672.5
+    ],
+    "bytes": 5068232,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "32227b94f5c6a282446f2961deaf30e2cdf792bb92b206ca957bccb3a22dd1d5",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9136722.50,430428.00,9137672.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p5_2.png": {
+    "bbox": [
+      430428.0,
+      9136722.5,
+      431328.0,
+      9137672.5
+    ],
+    "bytes": 5095707,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "f4c46f839e4096396d268050df5036ed702ee113153ff9676787d91602a95ac3",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9136722.50,431328.00,9137672.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p5_3.png": {
+    "bbox": [
+      431328.0,
+      9136722.5,
+      432228.0,
+      9137672.5
+    ],
+    "bytes": 4966649,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "0af3e3d5b65802e100cd2b321556f4dff77f018c66639b33836b026c739a8f90",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9136722.50,432228.00,9137672.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p6_0.png": {
+    "bbox": [
+      428628.0,
+      9135772.5,
+      429528.0,
+      9136722.5
+    ],
+    "bytes": 4999585,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "41ae9521af4574f7763180cdb62ccd2a24f5df57f94bbc19fb8ee6732fc62619",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9135772.50,429528.00,9136722.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p6_1.png": {
+    "bbox": [
+      429528.0,
+      9135772.5,
+      430428.0,
+      9136722.5
+    ],
+    "bytes": 5066122,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "d5fcfcfbdc600c7a4dfe8fbd48cfe7a7c1be24d333a0b46e77d872bef34284a1",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9135772.50,430428.00,9136722.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p6_2.png": {
+    "bbox": [
+      430428.0,
+      9135772.5,
+      431328.0,
+      9136722.5
+    ],
+    "bytes": 5083077,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "633ac3eb930ab6166175eb009fb39dded1ba9410bfebf9c75a6871321b4d3cbe",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9135772.50,431328.00,9136722.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p6_3.png": {
+    "bbox": [
+      431328.0,
+      9135772.5,
+      432228.0,
+      9136722.5
+    ],
+    "bytes": 4999384,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "0c3c331b17e3ab7522508b04319848ec3750aaf2e9358bfbcf6e54e84e13da41",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9135772.50,432228.00,9136722.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p7_0.png": {
+    "bbox": [
+      428628.0,
+      9134822.5,
+      429528.0,
+      9135772.5
+    ],
+    "bytes": 5200753,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "204eb050053d2596210b2b920f22f91274d4eb417d2b4dd848fb0179c6ba07e9",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=428628.00,9134822.50,429528.00,9135772.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p7_1.png": {
+    "bbox": [
+      429528.0,
+      9134822.5,
+      430428.0,
+      9135772.5
+    ],
+    "bytes": 5236947,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "98ba77312708e3a611cbca261a05fed54b385804b52851e4018f785939063867",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=429528.00,9134822.50,430428.00,9135772.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p7_2.png": {
+    "bbox": [
+      430428.0,
+      9134822.5,
+      431328.0,
+      9135772.5
+    ],
+    "bytes": 4998809,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "c3271aa07180381d9777a09d6a65309b9c45d11519948a1e12872378a34c5681",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=430428.00,9134822.50,431328.00,9135772.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
+  "big-ctsrt-2015-yogyakarta-p7_3.png": {
+    "bbox": [
+      431328.0,
+      9134822.5,
+      432228.0,
+      9135772.5
+    ],
+    "bytes": 4983009,
+    "date": "2026-12-29",
+    "last_modified": null,
+    "licence": "none stated by the publisher (public service, copyright text 'Badan Informasi Geospasial'); used with a credit on the owner's decision of 2026-12-29",
+    "sha256": "c1e61a95a6efe0704f7d6825cbce71b9ac2e2af43f41b4fdc5a438cb3b6dfb67",
+    "size_px": [
+      1800,
+      1900
+    ],
+    "url": "https://geoservices.big.go.id/raster/rest/services/IMAGERY/CTSRT_2015_JAWA_TENGAH/ImageServer/exportImage?bbox=431328.00,9134822.50,432228.00,9135772.50&bboxSR=32749&imageSR=32749&size=1800,1900&format=png24&interpolation=RSP_BilinearInterpolation&f=image"
+  },
   "canopy_yogyakarta_cb2b8f48.tif": {
     "bytes": 1371634,
     "crs": "EPSG:32749",

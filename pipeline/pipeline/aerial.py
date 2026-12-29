@@ -240,24 +240,46 @@ def _readme(tid, bbox, index, date):
 GRADE = {}      # town id -> [gain red, green, blue] (brief 50): set by `apply_roof_colour` from `aerial.grade.gain`; every reader of the window sees it
 
 
-HAZE = {}       # town id -> [red, green, blue]: the haze light that `aerial.grade.haze` subtracts before the gain (contract v2.71)
+HAZE = {}       # town id -> ([red, green, blue], grid or None): the haze light that `aerial.grade.haze` subtracts before the gain, and its slow change over the window (v2.71)
 
 
 def set_grade(town_id, grade):
-    """`aerial.grade` of town.yaml: `gain`, and `haze` (only with `gain`)."""
+    """`aerial.grade` of town.yaml: `gain`, and `haze` (only with `gain`) with its `haze_map` (the content of the file: {"grid": [row from the north][column][3]})."""
     GRADE.pop(town_id, None)
     HAZE.pop(town_id, None)
     if grade and grade.get("gain"):
         GRADE[town_id] = [float(v) for v in grade["gain"]]
         if grade.get("haze"):
-            HAZE[town_id] = [float(v) for v in grade["haze"]]
+            grid = grade.get("haze_map")
+            HAZE[town_id] = ([float(v) for v in grade["haze"]], np.array(grid["grid"], np.float32) if grid else None)
     elif grade and grade.get("haze"):
         raise ValueError("aerial.grade.haze needs aerial.grade.gain")
 
 
-def _dehaze(rgb, haze, gain):
-    """(pixel - haze) * gain for each channel, by a table of 256 values."""
+def _grid_weights(n, start, count, total):
+    """(count, n) weights of the bilinear read of `n` cells over `total` pixels, at the pixels start .. start + count."""
+    at = np.clip((np.arange(start, start + count) + 0.5) * n / total - 0.5, 0, n - 1)
+    lo = np.minimum(at.astype(int), max(n - 2, 0))
+    w = np.zeros((count, n), np.float32)
+    w[np.arange(count), lo] = 1 - (at - lo)
+    if n > 1:
+        w[np.arange(count), lo + 1] = at - lo
+    return w
+
+
+def _dehaze(rgb, haze, gain, c0=0, r0=0, size=None):
+    """(pixel - haze) * gain for each channel. `haze`: (three numbers, grid or None). With a grid, `rgb` starts at the pixel (c0, r0) of a window of `size` (width, height)."""
+    haze, grid = haze
     out = np.empty_like(rgb)
+    if grid is not None:
+        h, w = rgb.shape[:2]
+        across = _grid_weights(grid.shape[1], c0, w, size[0]).T
+        for a in range(0, h, 256):
+            b = min(h, a + 256)
+            down = _grid_weights(grid.shape[0], r0 + a, b - a, size[1])
+            for i in range(3):
+                out[a:b, :, i] = np.clip(np.rint((rgb[a:b, :, i] - (haze[i] + down @ grid[..., i] @ across)) * np.float32(gain[i])), 0, 255)
+        return out
     for i in range(3):
         out[..., i] = np.clip(np.rint((np.arange(256) - haze[i]) * gain[i]), 0, 255).astype(np.uint8)[rgb[..., i]]
     return out
@@ -299,7 +321,7 @@ class Ortho:
             self.pins.append((p["file"], digest))
         gain, haze = GRADE.get(town_id), HAZE.get(town_id)
         if haze:
-            self.rgb = _dehaze(self.rgb, haze, gain)
+            self.rgb = _dehaze(self.rgb, haze, gain, size=(w, h))
         elif gain:      # a flight with a colour cast: a fixed gain for each channel, set in town.yaml with its measurement (no pixel file changes)
             self.rgb = np.clip(np.rint(self.rgb * np.array(gain, np.float32)), 0, 255).astype(np.uint8)
         self.date = min((registry[pin_name(town_id, p["file"])]["date"] for p in idx["pieces"]))
@@ -901,7 +923,7 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     return {"dataset": prov.dataset, "service": prov.service, "image_date": prov.image_date, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
             "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason") + (("sharpness", "accepted_by") if fit.get("accepted_by") else ())},
             **({"shift_field": field.to_stats()} if field else {}),
-            **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), **({"grade_haze": HAZE[town_id]} if town_id in HAZE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
+            **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), **({"grade_haze": HAZE[town_id][0], "grade_haze_map": HAZE[town_id][1] is not None} if town_id in HAZE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
 GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the ground photo of an area scene
@@ -1022,7 +1044,7 @@ class _Pieces:
             if x0 < x1 and y0 < y1:
                 out[y0 - r0:y1 - r0, x0 - c0:x1 - c0] = self._piece(name)[y0 - pr:y1 - pr, x0 - pc:x1 - pc]
         if self.haze:
-            out = _dehaze(out, self.haze, self.gain)
+            out = _dehaze(out, self.haze, self.gain, c0, r0, (round((self.xmax - self.xmin) / self.px), round((self.ymax - self.ymin) / self.px)))
         elif self.gain:
             out = np.clip(np.rint(out * np.array(self.gain, np.float32)), 0, 255).astype(np.uint8)
         return out

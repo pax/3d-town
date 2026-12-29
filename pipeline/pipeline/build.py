@@ -2,6 +2,7 @@
 from collections import Counter
 import copy
 import hashlib
+import json
 import logging
 from pathlib import Path
 import time
@@ -556,6 +557,8 @@ def _build_town(town_yaml, out_dir, cfg):
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
         sid, grade, near = aerial_mod.source_id(cfg), cfg["aerial"].get("grade"), in_detail(stable, det)
+        if grade and grade.get("haze_map"):      # a file beside town.yaml, written by scripts/haze_map.py
+            grade = {**grade, "haze_map": json.loads((ov_dir.parent / grade["haze_map"]).read_text())}
         if cfg["aerial"].get("roof_shift") == "field":      # contract v2.71: the field of the ground photo, for a scene where one shift does not fit
             aerial_mod.set_grade(sid, grade)
             cfg["_photo_field"] = _photo_field(aerial_mod, sid, near, e0, n0, cfg["size_m"])
