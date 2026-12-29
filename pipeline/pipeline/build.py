@@ -555,7 +555,11 @@ def _build_town(town_yaml, out_dir, cfg):
     # aerial stage (brief 36): roof colour from the pinned orthophoto. Off unless town.yaml sets `aerial: {roof_colour: true}`.
     if (cfg.get("aerial") or {}).get("roof_colour"):
         from . import aerial as aerial_mod
-        cfg["_aerial"] = aerial_mod.apply_roof_colour(in_detail(buildings, det), e0, n0, aerial_mod.source_id(cfg), grade=(cfg.get("aerial") or {}).get("grade"), stable=in_detail(stable, det))
+        sid, grade, near = aerial_mod.source_id(cfg), cfg["aerial"].get("grade"), in_detail(stable, det)
+        if cfg["aerial"].get("roof_shift") == "field":      # contract v2.71: the field of the ground photo, for a scene where one shift does not fit
+            aerial_mod.set_grade(sid, grade)
+            cfg["_photo_field"] = _photo_field(aerial_mod, sid, near, e0, n0, cfg["size_m"])
+        cfg["_aerial"] = aerial_mod.apply_roof_colour(in_detail(buildings, det), e0, n0, sid, grade=grade, stable=near, field=cfg.get("_photo_field"))
     if "eubucco_fill_roofs" in cfg:      # brief 113: an irregular fill outline loses the flat tag only under a trusted tile colour
         for b in buildings:
             if b.osm is None and b.source and b.aerial and b.aerial.method == "trusted" and b.aerial.family in ("red", "brown"):
@@ -945,6 +949,12 @@ def _town_ground_px(size_m):
     return 0.5 if max(size_m if isinstance(size_m, (list, tuple)) else [size_m]) <= 2000 else 1.0      # size_m may be a pair (a rectangle, v2.38)
 
 
+def _photo_field(aerial_mod, source, buildings, e0, n0, size_m):
+    outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in buildings
+                for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
+    return aerial_mod.photo_field(aerial_mod.Ortho(source), outlines, e0, n0, size_m)
+
+
 def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
     """The ground photo (`aerial: {ground_photo: true}`): area scene (brief T07 part C) or town scene, schema 1 or 2 (brief 102). Return None without the switch."""
     ortho = None
@@ -976,9 +986,7 @@ def _ground_photo(cfg, stable, e0, n0, overview=None, tiling=None, sea=None):
             shift = (dx, dy)
             log.info("ortho shift applied: east %+.2f north %+.2f m (mean of %d trusted fits)", dx, dy, used)
             if mode == "field":      # brief 109: a slow shift field replaces the one shift, which stays in `shift_m`
-                outlines = [(shapely.Polygon(p.exterior).exterior, b.height_m) for b in stable
-                            for p in ([b.poly] if b.poly.geom_type == "Polygon" else b.poly.geoms)]
-                field = aerial_mod.photo_field(aerial_mod.Ortho(aerial_mod.source_id(cfg)), outlines, e0, n0, size_m)
+                field = cfg.get("_photo_field") or _photo_field(aerial_mod, aerial_mod.source_id(cfg), stable, e0, n0, size_m)
         open_water = None
         if sea:      # contract v2.53: a hole of the photo takes the sea colour beside it
             solid = [p for _, p in sea["piers"]] + list(sea["body"][0] if sea.get("body") else [])

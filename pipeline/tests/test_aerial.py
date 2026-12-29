@@ -731,3 +731,28 @@ def test_an_unknown_provider_and_a_foreign_grid_without_a_provider_are_refused(t
     y.write_text("id: yy\ncentre: {lon: 110.369, lat: -7.7922}\nsize_m: 1000\nbuffer_m: 0\ncrs: 'EPSG:32749'\n")
     with pytest.raises(ValueError, match="<provider>/<town>"):
         aerial.fetch_town(y)
+
+
+def test_haze_is_an_offset_before_the_gain_and_needs_a_gain():
+    """Contract v2.71, `aerial.grade.haze`."""
+    px = np.array([[[107, 103, 118], [40, 34, 58], [255, 255, 255]]], np.uint8)
+    out = aerial._dehaze(px, [40, 34, 58], [1.642, 1.594, 1.833])
+    assert out[0, 0].tolist() == [110, 110, 110] and out[0, 1].tolist() == [0, 0, 0] and out[0, 2].tolist() == [255, 255, 255]
+    aerial.set_grade("hz", {"haze": [1, 2, 3], "gain": [1, 1, 1]})
+    assert aerial.HAZE["hz"] == [1, 2, 3]
+    aerial.set_grade("hz", None)
+    assert "hz" not in aerial.HAZE and "hz" not in aerial.GRADE
+    with pytest.raises(ValueError, match="needs aerial.grade.gain"):
+        aerial.set_grade("hz", {"haze": [1, 2, 3]})
+
+
+def test_a_given_field_moves_the_roof_samples():
+    """Contract v2.71, `aerial.roof_shift: field`: the red roof lies 14 m east of its outline, on grey ground."""
+    ortho = FakeOrtho(np.full((400, 400, 3), 128, np.uint8))
+    paint(ortho.rgb, ortho, box(94, 80, 106, 92), (190, 95, 70))
+    fam = {}
+    for name, f in (("field", aerial.ShiftField(0, 0, 200, 200, [[14.0]], [[0.0]])), ("none", None)):
+        b = SimpleNamespace(fid=1, poly=box(80, 80, 92, 92), height_m=6.0, kind="building", model=None, aerial=None)
+        aerial.apply_roof_colour([b], 0.0, 0.0, "ff", ortho=ortho, field=f)
+        fam[name] = b.aerial.family
+    assert fam == {"field": "red", "none": "grey"}

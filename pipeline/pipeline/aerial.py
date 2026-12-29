@@ -240,6 +240,29 @@ def _readme(tid, bbox, index, date):
 GRADE = {}      # town id -> [gain red, green, blue] (brief 50): set by `apply_roof_colour` from `aerial.grade.gain`; every reader of the window sees it
 
 
+HAZE = {}       # town id -> [red, green, blue]: the haze light that `aerial.grade.haze` subtracts before the gain (contract v2.71)
+
+
+def set_grade(town_id, grade):
+    """`aerial.grade` of town.yaml: `gain`, and `haze` (only with `gain`)."""
+    GRADE.pop(town_id, None)
+    HAZE.pop(town_id, None)
+    if grade and grade.get("gain"):
+        GRADE[town_id] = [float(v) for v in grade["gain"]]
+        if grade.get("haze"):
+            HAZE[town_id] = [float(v) for v in grade["haze"]]
+    elif grade and grade.get("haze"):
+        raise ValueError("aerial.grade.haze needs aerial.grade.gain")
+
+
+def _dehaze(rgb, haze, gain):
+    """(pixel - haze) * gain for each channel, by a table of 256 values."""
+    out = np.empty_like(rgb)
+    for i in range(3):
+        out[..., i] = np.clip(np.rint((np.arange(256) - haze[i]) * gain[i]), 0, 255).astype(np.uint8)[rgb[..., i]]
+    return out
+
+
 class Ortho:
     """The pinned window of a town as one array. `rgb[row, col]`; pixel centres at +0.5; EPSG:3844 `xmin`, `ymax` at the north-west corner."""
 
@@ -274,8 +297,10 @@ class Ortho:
                 self.rgb[r0:r0 + p["h"], c0:c0 + p["w"]] = np.asarray(im.convert("RGB"))
             self.files.append(f"{town_id}/{p['file']}#sha256:{digest[:12]}")
             self.pins.append((p["file"], digest))
-        gain = GRADE.get(town_id)
-        if gain:        # a flight with a colour cast: a fixed gain for each channel, set in town.yaml with its measurement (no pixel file changes)
+        gain, haze = GRADE.get(town_id), HAZE.get(town_id)
+        if haze:
+            self.rgb = _dehaze(self.rgb, haze, gain)
+        elif gain:      # a flight with a colour cast: a fixed gain for each channel, set in town.yaml with its measurement (no pixel file changes)
             self.rgb = np.clip(np.rint(self.rgb * np.array(gain, np.float32)), 0, 255).astype(np.uint8)
         self.date = min((registry[pin_name(town_id, p["file"])]["date"] for p in idx["pieces"]))
 
@@ -812,25 +837,22 @@ def _rank(sorted_values, v):
     return float((np.searchsorted(sorted_values, v, "left") + np.searchsorted(sorted_values, v, "right")) / 2 / len(sorted_values))
 
 
-def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None, stable=None):
+def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, grade=None, stable=None, field=None):
     """Sample the pinned orthophoto for every generated building (not a landmark, not context) and set `Building.aerial`.
     `stable`: the buildings before the landmark replacements (default: `buildings`). The fit, the field, the lightness ranks and the
     neighbour votes use them, so that a landmark edit changes none of these; the counts in the result name `buildings` only.
+    `field` (contract v2.71, `aerial.roof_shift: field`): a ShiftField of `photo_field` in place of the fit of the whole scene and its block field.
     Return the `manifest.stats.aerial` dict. Reads pinned files only."""
     from shapely import STRtree
     t0 = time.time()
-    if grade and grade.get("gain"):
-        GRADE[town_id] = [float(v) for v in grade["gain"]]
-    else:
-        GRADE.pop(town_id, None)
+    set_grade(town_id, grade)
     ortho = ortho or Ortho(town_id)
     pool = buildings if stable is None else stable
     cand = [b for b in pool if b.kind == "building" and b.model is None and not getattr(b, "tank", False)]
     rings = [p.exterior for b in pool for p in ([b.poly] if b.poly.geom_type == "Polygon" else list(b.poly.geoms))]
     fit = fit_shift(ortho, rings, e0, n0)
     shift = (fit["dx"], fit["dy"]) if fit["trusted"] else (0.0, 0.0)
-    field = None
-    if fit["trusted"]:
+    if field is None and fit["trusted"]:
         field = fit_field(ortho, rings, e0, n0, shift)
     log.info("aerial %s: shift east %+.2f north %+.2f m (gradient ratio %.3f, %d points)%s", town_id, shift[0], shift[1], fit["ratio"], fit["points"],
              "" if fit["trusted"] else f"; NOT TRUSTED ({fit['reason']}): zero shift used")
@@ -879,7 +901,7 @@ def apply_roof_colour(buildings, e0, n0, town_id, ortho=None, debug_dump=None, g
     return {"dataset": prov.dataset, "service": prov.service, "image_date": prov.image_date, "fetched": ortho.date, "method": METHOD, "pinned": ortho.files,
             "shift_m": [shift[0], shift[1]], "fit": {k: fit[k] for k in ("dx", "dy", "ratio", "points", "trusted", "reason") + (("sharpness", "accepted_by") if fit.get("accepted_by") else ())},
             **({"shift_field": field.to_stats()} if field else {}),
-            **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
+            **({"grade_gain": GRADE[town_id]} if town_id in GRADE else {}), **({"grade_haze": HAZE[town_id]} if town_id in HAZE else {}), "buildings": len(cand), "by_result": by, "trusted_by_family": fams}
 
 
 GROUND_PX_M = 2.0           # brief T07: metres of ground for one pixel of the ground photo of an area scene
@@ -917,7 +939,9 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
     if gain is not None and (grade_mode != "neutral" or len(gain) != 3):
         raise ValueError(f"aerial.ground_gain needs three numbers and ground_grade neutral, not {gain!r} with {grade_mode!r}")
     undo = None
-    if grade_mode != "palette" and GRADE.get(town_id):      # `aerial.grade.gain` (roof colour, brief 50) is applied to the whole window; the modes none and neutral start from the pixels as fetched
+    if town_id in HAZE and grade_mode == "neutral":
+        raise ValueError("aerial.grade.haze corrects the ground photo too: use ground_grade none")
+    if grade_mode != "palette" and GRADE.get(town_id) and town_id not in HAZE:      # `aerial.grade.gain` (roof colour, brief 50) is applied to the whole window; the modes none and neutral start from the pixels as fetched
         undo = np.array(GRADE[town_id], np.float32)
     out = np.zeros((ny, nx, 3), np.uint8)
     empty = np.zeros((ny, nx), np.float32)          # share of the source pixels of each output pixel that the service left empty
@@ -934,7 +958,7 @@ def ground_photo(town_id, e0, n0, size_m, px_m=GROUND_PX_M, quality=GROUND_QUALI
             band = np.minimum(band / undo, 255.0)
             near = np.minimum(near / undo, 255.0)
         out[i:j] = np.rint(band.reshape(j - i, k, nx, k, 3).mean((1, 3))).astype(np.uint8)
-        hole = (near.min(2) >= NODATA_MIN) & (near.max(2) - near.min(2) <= NODATA_SPREAD)
+        hole = (near.min(2) >= NODATA_MIN) & (near.max(2) - near.min(2) <= NODATA_SPREAD) & (provider(town_id) is MAPN)      # only MApN marks a hole with flat grey
         empty[i:j] = hole.reshape(j - i, k, nx, k).mean((1, 3))
     nodata = nodata_mask(empty, px_m)
     valid = ~nodata
@@ -977,7 +1001,7 @@ class _Pieces:
         idx = json.loads((self.folder / "index.json").read_text())
         self.xmin, self.ymin, self.xmax, self.ymax = idx["bbox"]
         self.px = idx["px_m"]
-        self.gain = GRADE.get(town_id)
+        self.gain, self.haze = GRADE.get(town_id), HAZE.get(town_id)
         self.parts = [(round((p["bbox"][0] - self.xmin) / self.px), round((self.ymax - p["bbox"][3]) / self.px), p["w"], p["h"], p["file"]) for p in idx["pieces"]]
         self.cache = {}
 
@@ -997,7 +1021,9 @@ class _Pieces:
             x0, y0, x1, y1 = max(c0, pc), max(r0, pr), min(c0 + w, pc + pw), min(r0 + h, pr + ph)
             if x0 < x1 and y0 < y1:
                 out[y0 - r0:y1 - r0, x0 - c0:x1 - c0] = self._piece(name)[y0 - pr:y1 - pr, x0 - pc:x1 - pc]
-        if self.gain:
+        if self.haze:
+            out = _dehaze(out, self.haze, self.gain)
+        elif self.gain:
             out = np.clip(np.rint(out * np.array(self.gain, np.float32)), 0, 255).astype(np.uint8)
         return out
 
