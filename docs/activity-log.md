@@ -1892,3 +1892,10 @@
 ### 2026-12-29 — Upload of Yogyakarta (`691eeeb`)
 
 - **Done:** session jogja1, 18:57, on the owner's yes: the town `yogyakarta` only, built from `691eeeb`. `main` is merged and pushed (`fdb8a8e`). A second dry run leaves 0 files. Six live files have the same sha256 as the release; the live page at Titik Nol opens without errors. Backup on the host: `3d-town-backup-20261229-1857`.
+
+### 2026-12-29 — Links under the title of Yogyakarta; an orthoimage found (session jogja1)
+
+- **Done (not uploaded):** nine named views of Yogyakarta stand as links under the title (`views[].link`, contract v2.70, viewer and town). Each one shows a place with a model. On a phone the row scrolls. All nine tested on both sizes.
+- **Decided:** a key for each view, not all views of all towns. The owner took the views out of the picker on 2026-12-24, and about twenty other towns have views. To show them there, add `link: true`.
+- **Found:** a national orthoimage of 0.5 m (BIG, 2013 to 2015) covers the city, without a stated licence, and a 5 cm drone image of the UGM campus is CC BY 4.0 (`docs/data-sources.md`). The search of brief 65 had found none.
+- **Wrong turn:** I first added the views without the link, because the contract still said that the picker shows them. It does not since 2026-12-24.
