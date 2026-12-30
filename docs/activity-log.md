@@ -1920,3 +1920,4 @@
 - **Decided:** the UGM drone image (5 cm) is not used: no ground control, more than 15 m off, holes, and the ground layer has 0.5 m pixels. The campus mosque stays on its OSM position, 3 to 6 m from the image, because the paths of the photo meet its portal.
 - **Numbers:** a bastion has 412 to 472 triangles, Plengkung Gading 928 (limit for gates now 1,000), Wijilan 560. Against the release `7cc4077`, seven tiles, the overview, `buildings.json` and the manifest differ.
 - **Wrong turns:** two builds stopped or were cancelled: a declared height was 0.1 m off, and the models broke the triangle limit. Run `test_landmarks_*.py` (1 minute) before a build of 13 minutes.
+- **Upload:** session `jogja1`, 2026-12-30 09:55, Yogyakarta scene only (built from `ca54761`, `main` at `a770b9c`), on the owner's yes. Ten files sent; all ten have the same hash on the host. A second dry run sends nothing. Backup: `3d-town-backup-20261230-0955`.
