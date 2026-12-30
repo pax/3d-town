@@ -304,3 +304,10 @@ Address: `http://192.168.57.40:8093/` (LAN and VPN, no login; since 2026-12-30).
 | `bin/` | `serve_site.py` | replaces it, then restart the service |
 
 To update the viewer, build in `viewer/` with `TOWN3D_DEPLOY_URL=http://192.168.57.40:8093/`. Copy `dist/` to `www/` without `towns/`, `friends/` and `site.json`. Copy each `experiments/<name>/site/` to `www/<name>/` (`monument_kit` becomes `monument-kit`). Send `index.html` last. To update a town, copy its release folder to `towns/<id>/`, with `manifest.json` last. Never send a release with private tracks (`files.tracks` in the manifest).
+
+Two traps, both met on 2026-12-30:
+
+- **Git ignores the monument models** (`*.glb`, `scan.bin`, `atlas-*.webp`, `trees*.json` in `experiments/<name>/site/`). A copy from a checkout without them gives pages that say "Modelul nu s-a încărcat". The main checkout has them all since that day.
+- **The town folders of the main checkout can be older than the public site.** Compare `built` and `files` of each manifest with the public one before you copy a town.
+
+After an update, compare the sha256 of all files with the public host, and open each page of `scene/` and each town in a headless browser.

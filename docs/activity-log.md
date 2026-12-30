@@ -529,6 +529,13 @@
 - **Wrong turn:** brief 161 let the VPS build the viewer, so its session asked for Node. The owner stopped it. The Mac builds in seconds without the town files, and the VPS only serves.
 - **Decided:** a small Python server, because the VPS has Python and no web server was found. Cost: about 100 lines to maintain. Caddy or nginx would need an install or sudo.
 
+### 2026-12-30 — eptm VPS: missing monument models, 29 old towns (session jogja1)
+
+- **Done (owner's yes for this host):** 26 model and tree files sent, 29 towns replaced with the builds of the public site, and `streets.json` with its manifest for six more places. Replaced files: `~/3d-town-data-backup-20261230/` on the VPS, 612 MB.
+- **Cause:** git ignores the monument models, and the main checkout had only those of five monuments. Its town folders held builds of 23 and 24 December. The hash check of the first copy compared each town with its own manifest, so it could not see an old build.
+- **Measured:** before, 16 of 20 pages of `scene/` failed; after, 20 of 20 load. 49 of 49 towns load, before and after. Each town file on the VPS has the same sha256 as on the public host, except the menu, which has no `brasov-mtb`. The start page, the Changelog and the monument list have no missing file.
+- **Decided:** the main checkout now has the 26 files too, so that the next copy is complete. `friends/` and `brasov-mtb` stay out, as before.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
