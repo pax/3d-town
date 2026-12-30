@@ -522,6 +522,13 @@
 - **Decided:** straight to the disk of the VPS, not through the NAS, because the VPS mounts the NAS read-only. `brasov-mtb` stays out: its local build holds private tracks.
 - **Hard:** the session `3d-eptm` ended before it answered, so the brief is also a file on the VPS (`INSTALL.md`).
 
+### 2026-12-30 — 3d-town runs on the eptm VPS (3d-local-3012)
+
+- **Done:** `http://192.168.57.40:8093/`, systemd user unit `3d-town.service`, viewer built from `3885db2`, 49 places in the menu. `scripts/serve_site.py` serves it.
+- **Measured from the Mac over the VPN, headless:** Brașov 3.3 s and Iași 1.6 s with a building selected; start page, Sibiu on a phone screen and Castelul Bran without an error or a missing file. The port was open: no `ufw` rule was needed for this route. The LAN route is not tested.
+- **Wrong turn:** brief 161 let the VPS build the viewer, so its session asked for Node. The owner stopped it. The Mac builds in seconds without the town files, and the VPS only serves.
+- **Decided:** a small Python server, because the VPS has Python and no web server was found. Cost: about 100 lines to maintain. Caddy or nginx would need an install or sudo.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

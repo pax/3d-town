@@ -1,5 +1,7 @@
 # Brief 161: install 3d-town on the eptm VPS (`xptm`)
 
+> **Replaced on 2026-12-30, do not carry it out.** The site runs, without Node on the VPS: the Mac builds and the VPS serves ready files. See `docs/deploy.md`, "The site on the eptm VPS".
+
 Owner request, 2026-12-30. For a session that runs on `xptm` as the user `eptm`. The owner's yes for the install must come in that session.
 
 **Goal.** 3d-town answers on port 8093 for the LAN and the VPN, without a login, as GISint does on port 8092. For now it shows the same layers as the public site. Later it gets more: some layers common to both sites, some only here.

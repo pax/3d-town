@@ -291,3 +291,16 @@ Example of `index.json`:
 {"layers": [{"id": "my-points", "extent": "brasov", "file": "my-points.brasov.20261230.geojson",
   "meta": "my-points.brasov.20261230.meta.json", "sha256": "<sha256 of the .geojson>"}]}
 ```
+
+### The site on the eptm VPS
+
+Address: `http://192.168.57.40:8093/` (LAN and VPN, no login; since 2026-12-30). The VPS builds nothing and needs no Node: the Mac builds, the VPS serves files. `scripts/serve_site.py` (Python standard library) is the web server, `scripts/3d-town.service` its systemd user unit. The public host does not use them.
+
+| Folder in `~/3d-town-data/` | Holds | An update |
+|---|---|---|
+| `www/` | the built viewer and the monument pages | replaces it |
+| `towns/` | the releases and `index.json` (no drafts, no `brasov-mtb`) | replaces the changed towns |
+| `site/` | `site.json` and `extra/` of this site | never touches it |
+| `bin/` | `serve_site.py` | replaces it, then restart the service |
+
+To update the viewer, build in `viewer/` with `TOWN3D_DEPLOY_URL=http://192.168.57.40:8093/`. Copy `dist/` to `www/` without `towns/`, `friends/` and `site.json`. Copy each `experiments/<name>/site/` to `www/<name>/` (`monument_kit` becomes `monument-kit`). Send `index.html` last. To update a town, copy its release folder to `towns/<id>/`, with `manifest.json` last. Never send a release with private tracks (`files.tracks` in the manifest).

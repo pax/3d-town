@@ -1,0 +1,10 @@
+# systemd user unit of the second site (docs/deploy.md, "A second site"): ~/.config/systemd/user/3d-town.service
+[Unit]
+Description=3d-town: 3D maps of towns, port 8093 (LAN and VPN)
+
+[Service]
+ExecStart=/usr/bin/python3 %h/3d-town-data/bin/serve_site.py %h/3d-town-data 8093
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
