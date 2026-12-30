@@ -4,6 +4,7 @@ import { CanvasTexture, Float32BufferAttribute, BufferGeometry, Points, PointsMa
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
+import { extraUrls, loadExtras, mergeLayers, type Site } from './site';
 import type { Manifest } from './types';
 
 export interface LayerFeature {
@@ -244,6 +245,13 @@ interface Opts {
   onChange: (on: string[]) => void;
   /** The layers have loaded (the card of the selected building can show joined features now). */
   onLoaded: () => void;
+  /** Contract v2.72: what this site shows. The layers wait for it; the first view does not. */
+  site: Promise<Site>;
+  town: string;
+  /** The root of the viewer: the extra layer files lie under it. */
+  root: string;
+  /** The extra layers that the scene shows, once, for the credit list. */
+  onExtra: (added: LayerDef[]) => void;
 }
 
 interface Group {
@@ -263,6 +271,14 @@ export function createLayers(o: Opts) {
   let layers: LayerDef[] = [];
   const groups: Group[] = [];
   let loading: Promise<void> | null = null;
+  let loaded = false;
+  let site: Site | null = null;
+  let extras: string[] = [];
+  let rows = 0;      // the menu rows, after the load
+  const known = o.site.then((s) => {
+    site = s;
+    extras = extraUrls(s, o.root, o.town);
+  });
   const pending = new Set<string>(); // layers that a link asked for before the file loaded
   let timer = 0;
   const textures = [pinTexture(false), pinTexture(true)];
@@ -342,7 +358,7 @@ export function createLayers(o: Opts) {
   }
   /** Set all layers at once, from a link. Ids that the release lacks are ignored. Before the load, the ids wait. */
   function setOn(ids: string[]): void {
-    if (!layers.length) {
+    if (!loaded) {
       ids.forEach((i) => pending.add(i));
       return;
     }
@@ -386,6 +402,7 @@ export function createLayers(o: Opts) {
       label.append(box, sw, name);
       list.append(label);
     });
+    rows = list.children.length;
   }
 
   /** Contract v2.27: the lines of a polygon layer are one `LineSegments`; each `label` is a DOM text tag. */
@@ -428,28 +445,44 @@ export function createLayers(o: Opts) {
     }
   }
 
-  function load(): Promise<void> {
-    if (!file || loading) return loading ?? Promise.resolve();
-    loading = fetch(`${o.base}/${file.path}?v=${encodeURIComponent(o.manifest.built)}`)
+  /** The release layers and the extra layers of this site (contract v2.72). A file that fails leaves the others. */
+  async function loadAll(): Promise<void> {
+    await known;
+    if (!file && !extras.length) return;
+    const own = !file ? Promise.resolve<LayerDef[]>([]) : fetch(`${o.base}/${file.path}?v=${encodeURIComponent(o.manifest.built)}`)
       .then((r) => (r.ok ? (r.json() as Promise<{ layers: LayerDef[] }>) : Promise.reject(new Error(String(r.status)))))
-      .then((j) => {
-        layers = j.layers;
-        layers.forEach((def, i) => {
-          const colour = LAYER_COLOURS[i % LAYER_COLOURS.length]!;
-          const g: Group = { def, colour, on: pending.has(def.id), solid: makePoints(colour, false), hollow: makePoints(colour, true), shown: [], tags: [] };
-          groups.push(g);
-          if (def.geometry === 'polygon') {
-            polygonGroup(g);
-            return;
-          }
-          o.scene.add(g.solid, g.hollow);
-        });
-        buildMenu();
-        refresh();
-        o.onLoaded();
-        if (on().length) o.onChange(on());
+      .then((j) => j.layers)
+      .catch((e) => {
+        console.warn('layers.json:', e);
+        return [];
+      });
+    const [release, files] = await Promise.all([own, loadExtras(extras, o.town)]);
+    const merged = mergeLayers(release, site!.hide, files, o.manifest.built);
+    if (merged.stale) console.warn('extra layers: made for another build of this release; their features are not joined to buildings');
+    layers = merged.layers.map((x) => x.def);
+    loaded = true;
+    for (const { def, colour: n } of merged.layers) {
+      const colour = LAYER_COLOURS[n % LAYER_COLOURS.length]!;
+      const g: Group = { def, colour, on: pending.has(def.id), solid: makePoints(colour, false), hollow: makePoints(colour, true), shown: [], tags: [] };
+      groups.push(g);
+      if (def.geometry === 'polygon') {
+        polygonGroup(g);
+        continue;
+      }
+      o.scene.add(g.solid, g.hollow);
+    }
+    buildMenu();
+    o.onExtra(merged.added);
+    refresh();
+    o.onLoaded();
+  }
+  function load(): Promise<void> {
+    loading ??= loadAll()
+      .then(() => {
+        // a link key of a hidden layer goes away
+        if (on().length || site!.hide.size) o.onChange(on());
       })
-      .catch((e) => console.warn('layers.json:', e));
+      .catch((e) => console.warn('layers:', e));
     return loading;
   }
 
@@ -594,7 +627,13 @@ export function createLayers(o: Opts) {
     },
     addressFor: (fids: number[]) => layerAddress(layers, fids),
     load, set, setOn, on, viewMoved, pinAt, showJoined, showPin, screenOfPin,
-    has: !!file,
+    /** The scene has a "Straturi" part for information layers. It can change when `site.json` and the layers arrive. */
+    get has(): boolean {
+      if (loaded && !rows && (site!.hide.size || !file)) return false;      // all layers hidden and no extra layer
+      return !!file || extras.length > 0;
+    },
+    /** Resolves when the site is known: `has` counts the extra layers from then on. */
+    known,
     get layers(): LayerDef[] { return layers; },
     shown: (id: string): number => groups.find((g) => g.def.id === id)?.shown.length ?? 0,
     refresh,

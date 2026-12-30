@@ -1,5 +1,6 @@
 // Brief P02, contract v2.34: historical photos (`photos.json`). The switch "Fotografii istorice", the place markers, the view cones,
 // the photo card, the list of photos of a place and of a building. Every text of the catalogue goes in with `textContent`.
+import type { Site } from './site';
 import {
   BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, Points, PointsMaterial,
   Vector2, Vector3, type OrthographicCamera, type PerspectiveCamera, type Scene,
@@ -165,6 +166,8 @@ export interface PhotosOpts {
   selectBuilding: (fid: number) => void;
   /** The file has loaded (the card of the selected building shows its photos now). */
   onLoaded: () => void;
+  /** Contract v2.72: what this site shows. */
+  site: Promise<Site>;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string): HTMLElementTagNameMap[K] {
@@ -207,6 +210,7 @@ export function createPhotos(o: PhotosOpts) {
   let data: PhotosFile | null = null;
   let loading: Promise<void> | null = null;
   let on = false;
+  let hidden = false;
   let openId: string | null = null;
   let wantId: string | null = null;      // a link asked for a photo before the file loaded
   let wantFocus = false;
@@ -661,7 +665,7 @@ export function createPhotos(o: PhotosOpts) {
   }
 
   function setOn(value: boolean, notify = true): void {
-    if (on === value) return;
+    if (on === value || (value && hidden)) return;
     on = value;
     faint.visible = on;
     place();
@@ -673,7 +677,11 @@ export function createPhotos(o: PhotosOpts) {
 
   function load(): Promise<void> {
     if (!file || loading) return loading ?? Promise.resolve();
-    loading = fetch(`${o.base}/${file.path}?v=${encodeURIComponent(o.manifest.built)}`)
+    loading = known.then(() => (hidden ? undefined : read()));
+    return loading;
+  }
+  function read(): Promise<void> {
+    return fetch(`${o.base}/${file!.path}?v=${encodeURIComponent(o.manifest.built)}`)
       .then((r) => (r.ok ? (r.json() as Promise<PhotosFile>) : Promise.reject(new Error(String(r.status)))))
       .then((j) => {
         if (!Array.isArray(j.photos) || !Array.isArray(j.places)) throw new Error('shape');
@@ -698,8 +706,17 @@ export function createPhotos(o: PhotosOpts) {
         o.requestRender();
       })
       .catch((e) => console.warn('photos.json:', e));
-    return loading;
   }
+
+  // Contract v2.72: a site can hide the photos. A link that asks for them loses its keys.
+  const known = o.site.then((s) => {
+    if (!s.hide.has('photos')) return;
+    hidden = true;
+    if (!on && wantId === null) return;
+    wantId = null;
+    setOn(false, false);
+    o.onChange({ on: false, photo: null });
+  });
 
   // ---- pointer on the map ----
   function dotAt(clientX: number, clientY: number): string | null {
@@ -735,6 +752,9 @@ export function createPhotos(o: PhotosOpts) {
 
   return {
     has: !!file,
+    /** The site hides the photos (contract v2.72); known when `known` has resolved. The credits still name them. */
+    get hidden(): boolean { return hidden; },
+    known,
     load,
     setOn,
     on: (): boolean => on,

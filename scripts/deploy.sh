@@ -114,7 +114,13 @@ if [ "$VIEWER" = 1 ]; then
   [ -z "$(find "$DIST" -name '*.map' -print -quit)" ] || fail "a source map is in viewer/dist."
   grep -q 'id="credit-line"' "$DIST/index.html" || fail "the credit line is not in the built page."
   grep -lq 'OpenStreetMap' "$DIST"/assets/*.js || fail "the attribution text (OpenStreetMap) is not in the built script."
-  echo "viewer build: ok (no source map, credit line present)"
+  # Contract v2.72: this script serves the public site. Extra layer files and a `site.json` of another site stay off it.
+  [ ! -e "$DIST/extra" ] && [ ! -L "$DIST/extra" ] || fail "viewer/dist/extra is there. Extra layer files are not for the public site."
+  if [ -e "$DIST/site.json" ]; then
+    python3 -c 'import json,sys; s=json.load(open(sys.argv[1],encoding="utf-8")); l=s.get("layers") or {}; sys.exit("extra" in s or "extra" in l)' "$DIST/site.json" \
+      || fail "viewer/dist/site.json has \"extra\" or is not JSON. It is not for the public site."
+  fi
+  echo "viewer build: ok (no source map, credit line present, public site.json)"
 fi
 if [ "$TOWNS" = 1 ]; then
   # Per town: every file of the manifest exists with the right size and sha256; the manifest names OSM, EUBUCCO (when a height uses it) and a terrain source with licence.
