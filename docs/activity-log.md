@@ -515,6 +515,13 @@
 - **Decided:** a runtime file, not a build option: one build serves both sites. Cost: a hidden layer can still be downloaded, so internal data must be an extra file on the LAN server. A stale extra file loses its joins: a free pin is better than a wrong building.
 - **Not checked:** the LAN server, live Apache headers, an area scene or a schema 1 release with `layers-extra`.
 
+### 2026-12-30 — The data for the second site is on the eptm VPS (3d-local-3012)
+
+- **Done (owner's yes):** `main` pushed to `b6748ad`. 51 built towns and 10 monument files copied over SSH to `~/3d-town-data/` on `xptm`. The install is brief 161; it is not started.
+- **Measured:** 2.7 GB in under 5 minutes, in three parallel groups. 4,581 files equal to the sha256 of their manifests. The VPS has 58 GB free after it.
+- **Decided:** straight to the disk of the VPS, not through the NAS, because the VPS mounts the NAS read-only. `brasov-mtb` stays out: its local build holds private tracks.
+- **Hard:** the session `3d-eptm` ended before it answered, so the brief is also a file on the VPS (`INSTALL.md`).
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)

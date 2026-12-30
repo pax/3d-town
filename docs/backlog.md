@@ -4,10 +4,10 @@ Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
 ## Second site on the LAN server (owner, 2026-12-30; session 3d-local-3012)
 
-- [x] (2026-12-30, merged, not pushed or uploaded) One viewer, several sites: `site.json` hides layers, `extra/` adds layers that only one site has (contract v2.72, brief 160).
-- [ ] Install 3d-town on the eptm VPS (LAN and VPN): the session `3d-eptm` has the brief by message; it waits for the owner's yes there, and for the built towns and the monument models.
+- [x] (2026-12-30, merged and pushed; the public site does not have it yet) One viewer, several sites: `site.json` hides layers, `extra/` adds layers that only one site has (contract v2.72, brief 160).
+- [ ] Install 3d-town on the eptm VPS (LAN and VPN, port 8093): brief 161, also on the VPS as `~/3d-town-data/INSTALL.md`. The towns and monument files were copied on 2026-12-30. It waits for a session on the VPS and the owner's yes there.
 - [ ] e2e `brasov`: the jump to `brasov-mare` times out (`e2e.mjs` line 1816), also without brief 160, in a worktree with few releases. The later checks do not run there. Repeat it with all releases.
-- [ ] Waits for owner: which information layers does each of the two sites show, and which internal datasets does the LAN site add?
+- [ ] Extra layers of the LAN site: the owner names the datasets later (2026-12-30: the two sites are equal for now; some layers will be common, some will differ).
 
 ## Pilot: Brașov, 500 × 500 m around Piața Sfatului
 
