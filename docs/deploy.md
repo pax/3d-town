@@ -221,3 +221,73 @@ A chat application does not see the part of a link after `#`. The build therefor
 - The full addresses use `TOWN3D_DEPLOY_URL`.
 - A link that a visitor copies from the address bar has a `#` and shows the general preview.
 - Chat applications keep an old preview for some time.
+
+## A second site
+
+The same viewer build and the same town releases can serve another site, for example a server on a LAN (contract v2.72). The other site shows other information layers. `scripts/deploy.sh` serves the public site only.
+
+A hidden layer is not protected. Its data stays in the release, and each visitor of that site can download it. An extra layer file is protected only by the network of the site. Do not put it on the public site.
+
+### The files that a site owner writes
+
+Put these files on the server, beside `index.html`. Keep them outside git.
+
+```
+index.html, assets/, towns/     from the same build and releases as the public site
+site.json                       replaces the public file
+extra/<set>/<town>.json         one file for each town of a set
+```
+
+- A copy of the viewer brings the public `site.json` again. After each copy, put the `site.json` of the site back, or exclude it from the copy (`rsync --exclude /site.json --exclude /extra/`).
+- Make the server send `Cache-Control: no-cache` for `site.json` and `extra/`. `scripts/htaccess.template` does this on Apache. The viewer also asks the server again for these files on each visit.
+
+Example `site.json` of a LAN site:
+
+```json
+{"schema": 1, "id": "lan",
+ "layers": {
+   "hide": ["overture-places", "photos"],
+   "extra": [{"set": "institute", "towns": ["brasov", "iasi"]}]
+ }}
+```
+
+- `hide`: layer ids of the release that the site does not show. `photos` hides the historical photos.
+- `extra`: the sets, and the towns that have a file in each set.
+- A missing or wrong file gives the public behaviour and one warning in the browser console.
+
+### How to make an extra file
+
+The input is a folder with point or polygon layers in the GISint format (`contract-out.md` v1): `index.json`, and a `.geojson` with a `.meta.json` for each layer. Each `.meta.json` needs `licence` and `credit`.
+
+Run the command in `pipeline/`. It needs the release folder and the input folder. It does not need the OSM or EUBUCCO files.
+
+```sh
+uv run python -m pipeline layers-extra ../viewer/public/towns/brasov --from /path/to/layers --layers my-points,my-areas --set institute --out /path/to/site
+```
+
+The command writes `/path/to/site/extra/institute/brasov.json`.
+
+- Make the file again after each new release of the town. An older file still shows its features, but not on buildings.
+- A layer with the id of a release layer replaces that layer on this site.
+- The command warns when a layer needs `approval` and has none.
+
+Example `my-points.meta.json`:
+
+```json
+{"id": "my-points", "title": "Puncte ale institutului", "bbox": [25.55, 45.62, 25.65, 45.68],
+ "licence": "CC BY 4.0", "credit": "Institutul, 2026"}
+```
+
+Example of one feature of `my-points.<extent>.<date>.geojson`:
+
+```json
+{"type": "Feature", "id": "p1", "geometry": {"type": "Point", "coordinates": [25.589, 45.642]},
+ "properties": {"title": "Un punct", "kind": "example", "coord_quality": "exact", "fields": {"Stare": "bună"}}}
+```
+
+Example of `index.json`:
+
+```json
+{"layers": [{"id": "my-points", "extent": "brasov", "file": "my-points.brasov.20261230.geojson",
+  "meta": "my-points.brasov.20261230.meta.json", "sha256": "<sha256 of the .geojson>"}]}
+```
