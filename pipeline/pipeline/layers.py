@@ -367,6 +367,81 @@ def polygon_changes(simplify_m):
     return f"Contururi decupate la oraș, simplificate la {simplify_m:g} m și așezate pe teren"
 
 
+def _entry(meta, records, geometry=None, around=None):
+    """The layer object of `layers.json`."""
+    return {"id": meta["id"], "title": meta["title"], "licence": meta["licence"], "credit": meta["credit"],
+            "separable": bool(meta.get("separable", True)), "count": len(records), **({"geometry": geometry} if geometry else {}),
+            **({"around": around} if around else {}), **({"approval": meta["approval"]} if meta.get("approval") else {}), "features": records}
+
+
+def point_records(feats, terrain):
+    """The records of a point layer from its joined features (`join_all`)."""
+    recs = []
+    for f in feats:
+        px, py = f["rp"] if "fid" in f else (f["x"], f["y"])      # v2.25: a joined pin stands on the building
+        ground = float(terrain.height(px, py))
+        top = ground + (f["top"] if "fid" in f else 0.0)
+        r = {"id": f["id"], "title": f["title"], "kind": f["kind"], "coord_quality": f["coord_quality"]}
+        if f["kind_label"]:
+            r["kind_label"] = f["kind_label"]
+        if f["precision_m"] is not None:
+            r["precision_m"] = f["precision_m"]
+        r["fields"] = f["fields"]
+        for k in ("url", "lmi", "osm"):
+            if f[k]:
+                r[k] = f[k]
+        r["xz"] = [round(px, 2), round(-py, 2)]
+        r["y"] = round(top, 2)
+        if "fid" in f:
+            r["fid"], r["join"] = f["fid"], f["join"]
+            r["src_xz"] = [round(f["x"], 2), round(-f["y"], 2)]
+        recs.append(r)
+    return recs
+
+
+def make_layer(lid, meta, documents, buildings, outline_tags, terrain, size_m, buffer_m, fwd, e0, n0, after_join=None):
+    """One layer from the GeoJSON `documents` of its files (in extent order). Return (layer object, stats, `changes` text).
+    `after_join(feats)` can correct the joined point features before the records are made (`layers-extra`)."""
+    hx, hy = (h / 2 + buffer_m for h in halves(size_m))
+    poly = lid in POLYGON_LAYERS
+    seen, pgeoms, skipped = {}, {}, 0
+    for document in documents:
+        for g in document["features"]:
+            if poly:
+                t = g["geometry"]["type"]
+                if t == "Point" and lid == "neighbourhoods":
+                    skipped += 1
+                elif t not in ("Polygon", "MultiPolygon"):
+                    raise RuntimeError(f"layer {lid} mixes geometry types ({t} feature {g['id']}): a polygon layer holds polygons only")
+                else:
+                    pgeoms.setdefault(g["id"], g)
+                continue
+            if g["id"] in seen:
+                continue
+            ll = _parts(g["geometry"])
+            if ll is None:
+                continue
+            e, n_ = fwd.transform(ll[0], ll[1])
+            x, y = e - e0, n_ - n0
+            if abs(x) > hx or abs(y) > hy:
+                continue
+            pr = g["properties"]
+            seen[g["id"]] = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"], "coord_quality": pr["coord_quality"],
+                             "precision_m": pr.get("precision_m"), "fields": pr.get("fields") or {}, "url": pr.get("url"),
+                             "lmi": pr.get("lmi"), "osm": pr.get("osm"), "kind_label": pr.get("kind_label"), "x": x, "y": y, "p": Point(x, y)}
+    if poly:
+        recs, around, pst = polygon_layer(lid, pgeoms, terrain, hx if hx == hy else (hx, hy), fwd, e0, n0)
+        pst["points_skipped"] = skipped
+        st = {**pst, "around_ids": [a["id"] for a in around], "crossing": [r["title"] for r in recs]}
+        return _entry(meta, recs, "polygon", around), st, polygon_changes(pst["simplify_m"])
+    feats = sorted(seen.values(), key=lambda f: f["id"])
+    j = join_all(feats, buildings, outline_tags, JOIN_MODE.get(lid, "identity"))
+    if after_join:
+        after_join(feats)
+    recs = point_records(feats, terrain)
+    return _entry(meta, recs), {"in_box": len(recs), "joined": j}, point_changes(feats)
+
+
 def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     """Return {"layers": {"schema": 1, "layers": [...]}, "sources": [manifest source entries], "stats": {...}} for the layers in
     town.yaml, or None without `layers:`. Deterministic."""
@@ -374,8 +449,6 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
     if not ids:
         return None
     box = town_box(cfg)
-    hx, hy = (h / 2 + cfg.get("buffer_m", 0) for h in halves(cfg["size_m"]))
-    half = hx if hx == hy else (hx, hy)
     out, sources, stats = [], [], {}
     for lid in ids:
         cands = _pinned_candidates(lid)
@@ -387,87 +460,27 @@ def build_layers(cfg, buildings, terrain, outline_tags, fwd, e0, n0):
             continue
         if cov < COVER_OK:
             log.warning("layer %s covers only %.0f %% of the town box (files: %s)", lid, cov * 100, [f["extent"] for f in files])
-        seen, feats, meta0, rel = {}, [], None, []
-        poly = lid in POLYGON_LAYERS
-        pgeoms, skipped = {}, 0
+        meta0, rel, documents = None, [], []
         for c in sorted(files, key=lambda c: c["extent"]):
             path, _ = _pinned(c["file"].name)
             _, mentry = _pinned(c["meta"].name)
             meta = json.loads(c["meta"].read_text(encoding="utf-8"))
             meta0 = meta0 or meta
             rel.append(f"{path.name}, sha256 {fetch.sha256(path)[:12]}")
-            for g in json.loads(path.read_text(encoding="utf-8"))["features"]:
-                if poly:
-                    t = g["geometry"]["type"]
-                    if t == "Point" and lid == "neighbourhoods":
-                        skipped += 1
-                    elif t not in ("Polygon", "MultiPolygon"):
-                        raise RuntimeError(f"layer {lid} mixes geometry types ({t} feature {g['id']}): a polygon layer holds polygons only")
-                    else:
-                        pgeoms.setdefault(g["id"], g)
-                    continue
-                if g["id"] in seen:
-                    continue
-                ll = _parts(g["geometry"])
-                if ll is None:
-                    continue
-                e, n_ = fwd.transform(ll[0], ll[1])
-                x, y = e - e0, n_ - n0
-                if abs(x) > hx or abs(y) > hy:
-                    continue
-                pr = g["properties"]
-                seen[g["id"]] = {"id": str(g["id"]), "title": pr["title"], "kind": pr["kind"], "coord_quality": pr["coord_quality"],
-                                 "precision_m": pr.get("precision_m"), "fields": pr.get("fields") or {}, "url": pr.get("url"),
-                                 "lmi": pr.get("lmi"), "osm": pr.get("osm"), "kind_label": pr.get("kind_label"), "x": x, "y": y, "p": Point(x, y)}
-        if poly:
-            recs, around, pst = polygon_layer(lid, pgeoms, terrain, half, fwd, e0, n0)
-            pst["points_skipped"] = skipped
-            out.append({"id": meta0["id"], "title": meta0["title"], "licence": meta0["licence"], "credit": meta0["credit"],
-                        "separable": bool(meta0.get("separable", True)), "count": len(recs), "geometry": "polygon",
-                        **({"around": around} if around else {}),
-                        **({"approval": meta0["approval"]} if meta0.get("approval") else {}), "features": recs})
-            src = (meta0.get("sources") or [{}])[0]
-            sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
-                            "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
-                            **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                            "changes": polygon_changes(pst["simplify_m"])})
-            stats[lid] = {**pst, "coverage": round(cov, 4), "files": [f["extent"] for f in files],
-                          "around_ids": [a["id"] for a in around], "crossing": [r["title"] for r in recs]}
-            log.info("layer %s: %d polygons with lines, %d around, %d vertices, lines %d bytes gzip, %d point features skipped", lid,
-                     pst["in_box"], pst["around"], pst["vertices"], pst["lines_gzip"], skipped)
-            continue
-        feats = sorted(seen.values(), key=lambda f: f["id"])
-        j = join_all(feats, buildings, outline_tags, JOIN_MODE.get(lid, "identity"))
-        recs = []
-        for f in feats:
-            px, py = f["rp"] if "fid" in f else (f["x"], f["y"])      # v2.25: a joined pin stands on the building
-            ground = float(terrain.height(px, py))
-            top = ground + (f["top"] if "fid" in f else 0.0)
-            r = {"id": f["id"], "title": f["title"], "kind": f["kind"], "coord_quality": f["coord_quality"]}
-            if f["kind_label"]:
-                r["kind_label"] = f["kind_label"]
-            if f["precision_m"] is not None:
-                r["precision_m"] = f["precision_m"]
-            r["fields"] = f["fields"]
-            for k in ("url", "lmi", "osm"):
-                if f[k]:
-                    r[k] = f[k]
-            r["xz"] = [round(px, 2), round(-py, 2)]
-            r["y"] = round(top, 2)
-            if "fid" in f:
-                r["fid"], r["join"] = f["fid"], f["join"]
-                r["src_xz"] = [round(f["x"], 2), round(-f["y"], 2)]
-            recs.append(r)
-        out.append({"id": meta0["id"], "title": meta0["title"], "licence": meta0["licence"], "credit": meta0["credit"],
-                    "separable": bool(meta0.get("separable", True)), "count": len(recs),
-                    **({"approval": meta0["approval"]} if meta0.get("approval") else {}), "features": recs})
+            documents.append(json.loads(path.read_text(encoding="utf-8")))
+        entry, st, changes = make_layer(lid, meta0, documents, buildings, outline_tags, terrain, cfg["size_m"], cfg.get("buffer_m", 0), fwd, e0, n0)
+        out.append(entry)
         src = (meta0.get("sources") or [{}])[0]
         sources.append({"name": meta0["title"], "release": "GISint " + "; ".join(rel), "licence": meta0["licence"],
                         "credit": meta0["credit"], **({"url": src["url"]} if src.get("url") else {}),
                         **({"licence_url": lu} if (lu := licence_url(meta0["licence"])) else {}),
-                        "changes": point_changes(feats)})
-        stats[lid] = {"in_box": len(recs), "joined": j, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
-        log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, len(recs), j, cov * 100)
+                        "changes": changes})
+        stats[lid] = {**st, "coverage": round(cov, 4), "files": [f["extent"] for f in files]}
+        if entry.get("geometry") == "polygon":
+            log.info("layer %s: %d polygons with lines, %d around, %d vertices, lines %d bytes gzip, %d point features skipped", lid,
+                     st["in_box"], st["around"], st["vertices"], st["lines_gzip"], st["points_skipped"])
+        else:
+            log.info("layer %s: %d features in the town box, joins %s, coverage %.0f %%", lid, st["in_box"], st["joined"], cov * 100)
     return {"layers": {"schema": 1, "layers": out}, "sources": sources, "stats": stats}
 
 

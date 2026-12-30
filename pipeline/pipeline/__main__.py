@@ -7,16 +7,19 @@ REPO = Path(__file__).resolve().parents[2]
 
 def main():
     p = argparse.ArgumentParser(prog="pipeline", description="Build a 3D town scene release.")
-    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "friends", "mtb", "layers-pin", "photos-pin", "photos", "streets"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
-    p.add_argument("town", nargs="?", type=Path, help="path to town.yaml")
+    p.add_argument("command", nargs="?", choices=["build", "preview", "aerial-fetch", "aerial-export", "tracks", "friends", "mtb", "layers-pin", "layers-extra", "photos-pin", "photos", "streets"], help="build a town, render previews of a release, or add own GPX tracks to a copy of a release")
+    p.add_argument("town", nargs="?", type=Path, help="path to town.yaml; for `layers-extra`: the release folder")
     p.add_argument("--fixture", action="store_true", help="write the synthetic fixture release")
     p.add_argument("--debug", action="store_true", help="verbose logging")
-    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos` and `streets`: the existing release to update; for `friends`: a private folder")
+    p.add_argument("--out", type=Path, help="release folder (default viewer/public/towns/<id>); for `photos` and `streets`: the existing release to update; for `friends`: a private folder; for `layers-extra`: the folder that gets extra/")
     p.add_argument("--gpx", type=Path, help="tracks: folder with the GPX files (.gpx, .gpx.gz)")
     p.add_argument("--segments", type=Path, nargs="+", help="friends: segments.geojson files of trackheat --friends")
     p.add_argument("--trails", type=Path, help="mtb: trails.geojson of scripts/mtb_trails.py")
     p.add_argument("--release", type=Path, help="tracks, mtb: the public release to copy (default viewer/public/towns/<id>)")
     p.add_argument("--trim-ends-m", type=float, default=200.0, help="tracks: erase this radius around the start and the end of each activity")
+    p.add_argument("--from", dest="source", type=Path, help="layers-extra: folder with index.json and the layer files (GISint format)")
+    p.add_argument("--layers", help="layers-extra: layer ids, for example lmi,schools")
+    p.add_argument("--set", help="layers-extra: the name of the set, as in site.json")
     a = p.parse_args()
     logging.basicConfig(level=logging.DEBUG if a.debug else logging.INFO, format="%(asctime)s %(message)s",
                         datefmt="%H:%M:%S")
@@ -67,6 +70,11 @@ def main():
         import yaml
         from .layers import pin_layers
         pin_layers(yaml.safe_load(a.town.read_text(encoding="utf-8")))
+    elif a.command == "layers-extra":
+        if not (a.town and a.source and a.layers and a.set and a.out):
+            p.error("layers-extra needs <release folder>, --from <folder>, --layers a,b, --set <slug> and --out <folder>")
+        from .layers_extra import run as run_extra
+        run_extra(a.town, a.source, a.layers.split(","), a.set, a.out)
     elif a.command == "photos-pin":
         from .photos import pin_photos
         pin_photos()

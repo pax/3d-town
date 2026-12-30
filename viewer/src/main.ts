@@ -21,8 +21,9 @@ import type { FriendsLayer } from './friends';
 import { buildOsmIndex, linkReference, pickSelection, resolveLink } from './features';
 import { KINDS, METHODS, PART_KIND, creditItems, formatHeight, groupCard, isEstimate, methodInfo, releaseNotice, shortName, sourceRows } from './labels';
 import { createInfoCard } from './info';
-import { createLayers } from './layers';
+import { createLayers, type LayerDef } from './layers';
 import { createPhotos } from './photos';
+import { loadSite } from './site';
 import { createSearch } from './search';
 import { createStreets } from './streets';
 import { createTrailList } from './trail-list';
@@ -36,7 +37,7 @@ import { sceneSides } from './types';
 import { joinsOf, boxOf, createJoined, removeStill, takeArrival, type JoinedScene } from './joined';
 import { loadProjects } from './projects';
 import { relatedOf, frameOf, jumpView, jumpHash, type IndexEntry, type SceneFrame, type JumpView } from './related';
-import type { AerialOff, Look, NamedView, Overlay, ViewState } from './types';
+import type { AerialOff, Look, NamedView, Overlay, SourceCredit, ViewState } from './types';
 import { buildPlaces, sceneHash, sceneLinks } from './atlas';
 import { WIDE, shortName as shortPlaceName, placeName } from './places';
 import './style.css';
@@ -341,7 +342,9 @@ async function start(): Promise<void> {
   // ---- town ----
   const initial = decodeHash(location.hash);
   const arrival = takeArrival(); // brief 117: this page is an automatic change of the open scene; a still covers the map
-  const root = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'towns/';
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const root = base + 'towns/';
+  const site = loadSite(`${base}site.json`);      // contract v2.72: beside the manifest; only the layers wait for it
   let townId = initial.town ?? '';
   $('town-name').textContent = arrival?.name ?? townId;
   const menuReady = setupTownMenu(root, () => townId);
@@ -481,6 +484,13 @@ async function start(): Promise<void> {
     base: `${root}${townId}`,
     centre: () => ({ x: cam.view.cx, z: cam.view.cz }),
     requestRender: () => requestRender(),
+    site,
+    town: townId,
+    root: base,
+    onExtra: (added) => {
+      addExtraCredits(added);
+      showLayerUi();
+    },
     onChange: (on) => {
       state.layers = [...on, ...(photosCtl.on() ? ['photos'] : [])];
       scheduleHash();
@@ -500,6 +510,7 @@ async function start(): Promise<void> {
     base: `${root}${townId}`,
     groundAt: (x, z, fallback) => groundHeightAt(town, x, z, fallback),
     requestRender: () => requestRender(),
+    site,
     onChange: ({ on, photo }) => {
       state.layers = [...layersCtl.on(), ...(on ? ['photos'] : [])];
       state.photo = photo;
@@ -1564,7 +1575,6 @@ async function start(): Promise<void> {
     roadsRow.querySelector('input')!.addEventListener('change', (e) => { setRoadDetail((e.target as HTMLInputElement).checked); requestRender(); });
     orthoRow.after(roadsRow);
   }
-  if (layersCtl.has) $('info-layers').hidden = false;
   if (photosCtl.has) {      // brief P02: the switch row shows when photos.json has loaded; its count comes from the file
     const photoBox = $('photo-layer').querySelector<HTMLInputElement>('input')!;
     photoBox.addEventListener('change', () => photosCtl.setOn(photoBox.checked));
@@ -1587,8 +1597,7 @@ async function start(): Promise<void> {
     // the file is no part of the first view
     void firstViewDone.then(() => (state.streetsOn ? streets.load() : undefined));
   }
-  if (trails || layersCtl.has || photosCtl.has || streets.has) {
-    layersBtn.hidden = false;
+  {      // no menu part, no button: `showLayerUi` decides; it runs again when the site and the layers are known
     layersBtn.addEventListener('click', () => {
       layersMenu.hidden = !layersMenu.hidden;
       layersBtn.setAttribute('aria-expanded', String(!layersMenu.hidden));
@@ -1605,6 +1614,18 @@ async function start(): Promise<void> {
       }
     });
   }
+
+  /** Show the "Straturi" part of the information layers and the menu button, only when they hold something (contract v2.72). */
+  function showLayerUi(): void {
+    $('info-layers').hidden = !layersCtl.has;
+    layersBtn.hidden = !(trails || layersCtl.has || (photosCtl.has && !photosCtl.hidden) || streets.has);
+    if (layersBtn.hidden) {
+      layersMenu.hidden = true;
+      layersBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+  showLayerUi();
+  void Promise.all([layersCtl.known, photosCtl.known]).then(showLayerUi);
 
   // ---- table of the bike trails (trails.md section 14) ----
   if (trails && Object.values(trails.data.routes).some((r) => r.kind === 'bike')) {
@@ -1659,7 +1680,7 @@ async function start(): Promise<void> {
   }
   $('panel-title').textContent = `Harta aceasta: ${m.name}`;
   const list = $('panel-sources');
-  for (const s of sources) {
+  function addCredit(s: Pick<SourceCredit, 'name' | 'credit' | 'licence' | 'licence_url' | 'changes' | 'caveat' | 'url'>): void {
     const li = document.createElement('li');
     const strong = document.createElement('strong');
     strong.textContent = shortName(s.name);
@@ -1675,6 +1696,11 @@ async function start(): Promise<void> {
     if (s.caveat) li.append(`Rezervă: ${s.caveat.replace(/[.\s]+$/, '')}. `);
     if (safe(s.url)) li.append(link('Sursa datelor', s.url));
     list.append(li);
+  }
+  for (const s of sources) addCredit(s);
+  /** Contract v2.72: the extra layers of this site, after the sources of the release. */
+  function addExtraCredits(added: LayerDef[]): void {
+    for (const l of added) addCredit({ name: l.title, credit: l.credit.replace(/[.\s]+$/, ''), licence: l.licence });
   }
   // Release names and file names: for readers who want the exact inputs. Kept apart from the credits.
   const tech = $('panel-tech');
