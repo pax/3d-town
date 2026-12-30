@@ -2,6 +2,12 @@
 
 Statuses: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped.
 
+## Second site on the LAN server (owner, 2026-12-30; session 3d-local-3012)
+
+- [~] (3d-local-3012, 2026-12-30, branch `brief-160`) One viewer, several sites: `site.json` hides layers, `extra/` adds layers that only one site has (contract v2.72, brief 160).
+- [ ] Install 3d-town on the eptm VPS (LAN and VPN): the session `3d-eptm` has the brief by message; it waits for the owner's yes there, and for the built towns and the monument models.
+- [ ] Waits for owner: which information layers does each of the two sites show, and which internal datasets does the LAN site add?
+
 ## Pilot: Brașov, 500 × 500 m around Piața Sfatului
 
 - [x] Research report, height audit, pilot decision (`docs/pilot-decision.md`).

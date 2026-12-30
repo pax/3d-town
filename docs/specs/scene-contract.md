@@ -819,3 +819,15 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - **`aerial.grade.haze_map: overrides/haze.json`** (only with `haze`): a coarse grid that is added to `haze`, bilinear over the pinned window. `scripts/haze_map.py` writes it from the edges of the main roads, which must be grey.
 - **`aerial.clay_a: <Lab a*>`:** a roof that reads as grey, or as no family, is brown when its a* is at least this value and its b* at least -6. For an image in which aged clay has a violet tint. Without the key the rule of v2.10 holds.
 - **`aerial.roof_shift: field`:** the roof colours read the image with the shift field of the ground photo (v2.45), also when the one shift of the scene is not trusted.
+
+## v2.72: one viewer, several sites: `site.json` and extra layers (2026-12-30, owner; proposed, brief 160)
+
+The same viewer build and the same town releases serve several sites, each with its own information layers. The first two sites are the public one and an instance on a LAN server.
+
+- **`site.json`** beside `index.html`: `{"schema": 1, "id": "<slug>", "layers": {"hide": ["<layer id>", ...], "extra": [{"set": "<slug>", "towns": ["<town id>", ...]}]}}`. Each key except `schema` is optional. The file in git (`viewer/public/site.json`) is the public site: `{"schema": 1, "id": "public"}`. It changes nothing. Another site puts its own file in its place on the server, outside git.
+- **A bad file does no harm:** a missing or invalid file, or another `schema`, gives the public behaviour and one console warning. An unknown key is ignored.
+- **`hide`:** the viewer treats a listed layer as absent from `layers.json`: no switch, pin, card line, address, search result or link key. The other layers keep their colours. The id `photos` hides the historical photos. **This is not access control:** the data stays in the release and anybody can download it.
+- **`extra`:** for a listed town the viewer loads `extra/<set>/<town>.json` with `layers.json`, after the first view. The shape is that of `layers.json` plus `"town"` and `"built"` (the `built` time of the release that the joins belong to). An extra layer comes after the others. When it has the id of a layer of the release, it replaces that layer in its place. `hide` applies to the layers of the release only.
+- **Stale joins:** when `built` differs from the manifest, the viewer ignores `fid` and `join` of the extra layers, draws each feature as a free pin, and writes one console warning. A wrong building is worse than no building.
+- **Credits:** the credit list of the scene also shows the title, licence and credit of each extra layer. A hidden layer stays in the credit list, because its data is in the release.
+- **Deploy gate:** `scripts/deploy.sh` serves the public site. It refuses a build that holds an `extra/` folder, or a `site.json` that has `extra`.
