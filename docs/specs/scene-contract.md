@@ -820,7 +820,7 @@ A surveyed height, when we have one, needs its own `height_method`: do not put i
 - **`aerial.clay_a: <Lab a*>`:** a roof that reads as grey, or as no family, is brown when its a* is at least this value and its b* at least -6. For an image in which aged clay has a violet tint. Without the key the rule of v2.10 holds.
 - **`aerial.roof_shift: field`:** the roof colours read the image with the shift field of the ground photo (v2.45), also when the one shift of the scene is not trusted.
 
-## v2.72: one viewer, several sites: `site.json` and extra layers (2026-12-30, owner; proposed, brief 160)
+## v2.72: one viewer, several sites: `site.json` and extra layers (2026-12-30, owner; accepted, brief 160)
 
 The same viewer build and the same town releases serve several sites, each with its own information layers. The first two sites are the public one and an instance on a LAN server.
 

@@ -507,6 +507,14 @@
 - **Found:** repeated password prompts on the live site. `/tabele-cfr/admin/` on the same host has the same login label ("Private preview") and refuses the user, so Chrome drops the login for both (server log; the owner confirmed). A label of its own for this site needs the owner's yes.
 - **Decided:** the viewer now always writes `l=` in a link: a link with it is complete and wins over the kept settings. The mountain scenes have no photo file, so nothing changes there.
 
+### 2026-12-30 — One viewer, several sites: `site.json` and extra layers (brief 160, Sonnet; 3d-local-3012 reviewed and merged)
+
+- **Done:** contract v2.72. `site.json` hides layers of the release and names extra layer files that only one site has. `layers-extra` makes such a file from a finished release, without the sources. The deploy script refuses extra files for the public site. `docs/deploy.md` has the section "A second site".
+- **Measured (by the agent):** `lmi` and `schools` on Brașov and Iași: 616 of 616 joins equal to `layers.json`, heights within 0.01 m. `overture-places`: 3,062 of 3,066. Vitest 301 passed; pytest 1,382 passed, 31 skipped. e2e `brasov` 300 passed, then a timeout at the jump to `brasov-mare`; the code before the brief gives the same.
+- **Hard:** a release holds no OSM tags, so the LMI join uses the codes in its own `lmi` layer. Only a fixture test covers that rule: no measured feature used it.
+- **Decided:** a runtime file, not a build option: one build serves both sites. Cost: a hidden layer can still be downloaded, so internal data must be an extra file on the LAN server. A stale extra file loses its joins: a free pin is better than a wrong building.
+- **Not checked:** the LAN server, live Apache headers, an area scene or a schema 1 release with `layers-extra`.
+
 ## Surfaces
 
 ### 2026-12-16 — Brief 34: spike, roof and ground colour from the MApN orthophoto (merged: scripts and report only)
