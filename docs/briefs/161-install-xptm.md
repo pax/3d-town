@@ -13,8 +13,9 @@ Owner request, 2026-12-30. For a session that runs on `xptm` as the user `eptm`.
 2. Link the towns into `viewer/public/towns/`. Keep the `index.json` of git. Copy the monument files to the same relative paths in the clone.
 3. Build with `TOWN3D_DEPLOY_URL` set to the address of this site. The build copies all towns into `dist/` (2.7 GB): serve the towns from `~/3d-town-data/` and remove that copy. Put the monument pages beside the viewer, with the layout that `scripts/deploy.sh --pages` gives.
 4. Make one folder outside the clone, `~/3d-town-data/site/`, with `site.json` = `{"schema": 1, "id": "eptm"}` and an empty `extra/`. The server gives these before the files of the build, so that a rebuild never brings back the public `site.json`.
-5. Write the server config and a systemd user unit, and keep both in git on a branch. Needed: `model/gltf-binary` for `.glb`; gzip for `.glb`, `.json`, `.js`, `.css`; `no-cache` for HTML, `index.json`, `manifest.json`, `site.json` and `extra/`; answers 304; no folder listing.
-6. Write one script for an update: pull, build, switch to the new build only when it passed.
+5. Write the server config and a systemd user unit with the name `3d-town.service` (the dashboard card uses this name and port 8093), and keep both in git on a branch. Needed: `model/gltf-binary` for `.glb`; gzip for `.glb`, `.json`, `.js`, `.css`; `no-cache` for HTML, `index.json`, `manifest.json`, `site.json` and `extra/`; answers 304; no folder listing.
+6. The firewall can block the new port: the notes of `dash` say that a direct LAN port needs a `ufw` rule by the owner. Test from another machine. If it is blocked, give the owner the exact command, with the same scope as the rule of port 8092. It needs sudo: do not try to get around it.
+7. Write one script for an update: pull, build, switch to the new build only when it passed.
 
 **Limits:** `brasov-mtb` is left out because its build holds private tracks. Do not fetch it; check that the menu shows no dead card. Do not use the public deploy target. Do not push to `main`. Do not stop or change the other services (ports 8080, 8090, 8091, 8092).
 
